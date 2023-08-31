@@ -1,27 +1,36 @@
 <template>
   <div>
     <el-row v-for="(option, index) in categoryOptions" :key="index">
-      <el-select :style="{ width: '100%' }" v-model="category[index]" value-key="value">
+      <el-select
+        :style="{ width: '100%' }"
+        v-model="category[index]"
+        value-key="value"
+      >
         <el-option
           v-for="item in option"
           :key="index + '' + item.value"
           :label="item.label"
           :value="item"
           :disabled="item.disabled"
-          @click="throttleHandleClick(item.disabled, item.value, index, item.isParent)"
+          @click="
+            throttleHandleClick(item.disabled, item.value, index, item.isParent)
+          "
         />
       </el-select>
       <div
         class="b-flex b-align-center"
         v-if="loading && index === categoryOptions.length - 1"
       >
-        <img src="~assets/img/loading.gif" style="height: 15px; width: 15px" />
+        <div class="loaderWrapper-inline">
+          <div class="loader-inline"></div>
+        </div>
       </div>
     </el-row>
   </div>
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
+
 import { debounce } from 'quasar'
 export default {
   name: 'Category',
@@ -42,7 +51,10 @@ export default {
       state.category = []
       state.categoryOptions = []
       return props
-        .getCategoryApi({ market: props.market, cid: '0', amazontree: props.amazontree })
+        .getCategoryApi({
+          market: props.market,
+          amazontree: props.amazontree
+        })
         .then((res) => {
           if (res.data?.code === 20000) {
             geneOption(res.data.data.category)
@@ -62,7 +74,16 @@ export default {
       state.categoryOptions.splice(index + 1, deleteNum)
       state.category.splice(index + 1, deleteNum)
       emit('update:modelValue', formatCategoryResult())
-      if (pid !== '0') {
+      function all0() {
+        const map = {
+          rakuten: '1#0@',
+          yahoo: '2#0@',
+          amazon: props.amazontree ? '3#0@' : 0
+        }
+        return map[props.market]
+      }
+
+      if (pid !== all0()) {
         if (
           state.category.length >= 2 &&
           pid === state.category[state.category.length - 2].value
@@ -73,7 +94,7 @@ export default {
         return props
           .getCategoryApi({
             market: props.market,
-            cid: pid,
+            cid_path: pid,
             amazontree: props.amazontree
           })
           .then((res) => {
@@ -94,7 +115,11 @@ export default {
         const item = state.categoryOptions[state.categoryOptions.length - 1][i]
         if (item.value === cid) {
           state.category[state.category.length - 1] = item
-          await handleClick(item.disabled, item.value, state.category.length - 1)
+          await handleClick(
+            item.disabled,
+            item.value,
+            state.category.length - 1
+          )
           break
         }
       }
@@ -118,16 +143,16 @@ export default {
       option.forEach((item1) => {
         if (item1.selected === 1) {
           state.category.push({
-            label: item1.cname,
-            value: item1.cid,
+            label: item1.cid_name,
+            value: item1.cid_path,
             isParent: item1.is_parent,
             disabled: item1.flag === 3
           })
           exitDefault = true
         }
         const obj = {
-          label: item1.cname,
-          value: item1.cid,
+          label: item1.cid_name,
+          value: item1.cid_path,
           isParent: item1.is_parent,
           disabled: item1.flag === 3
         }
@@ -156,18 +181,18 @@ export default {
 </script>
 <style scoped lang="scss">
 .splitLine {
-  margin: 0 auto;
   border-bottom: 1px dashed black;
   height: 2px;
+  margin: 0 auto;
   width: 100%;
 }
 
 .bold {
-  color: #000000;
+  align-items: center;
+  color: #000;
+  display: flex;
   font-size: 12px;
   font-weight: 700;
-  display: flex;
-  align-items: center;
 }
 
 .orange {
@@ -175,6 +200,7 @@ export default {
   font-size: 12px;
   font-weight: 700;
 }
+
 :deep(.el-row) {
   margin-bottom: 8px;
 }

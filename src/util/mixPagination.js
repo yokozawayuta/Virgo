@@ -1,5 +1,6 @@
-import { cloneDeep } from 'lodash'
 import { reactive, onMounted, watch, toRefs, ref, toRaw } from 'vue'
+
+import { cloneDeep } from 'lodash'
 /*
     option = {
         apiFunc,
@@ -7,7 +8,8 @@ import { reactive, onMounted, watch, toRefs, ref, toRaw } from 'vue'
         params: {}, // 除page pageSize之外的参数，
         initPageSize: 20,
         initPage: 1,
-        resultFunc: func  一般传format
+        resultFunc: func  一般传format,
+        cancelMountedQuery: true // 是否在这里的onMounted执行，否则手动执行queryData(1,true)
     }
  */
 function useMixPagination(options) {
@@ -25,14 +27,16 @@ function useMixPagination(options) {
   let isTotalLessFlag = false
 
   const queryData = (curPage, isFocus) => {
-    state.loading = true
+    if (state.loading === false) {
+      state.loading = true
+    }
     const step = options.step
     let sliceFrom =
       (curPage % step ? (curPage % step) - 1 : step - 1) * state.pageSize
     if (
       step &&
       totalData.value.length > 0 &&
-      parseInt(curPage / (step + 1) + 1) === oldPage.value &&
+      parseInt((curPage - 1) / step + 1) === oldPage.value &&
       !isFocus
     ) {
       // 假分页
@@ -45,8 +49,9 @@ function useMixPagination(options) {
         const data = cloneDeep(state.result)
         state.result = options.resultFunc(data)
       }
-
-      state.loading = false
+      if (state.loading === true) {
+        state.loading = false
+      }
     } else {
       // mix分页提前获取数据
       let handlePageSize = 0
@@ -57,7 +62,7 @@ function useMixPagination(options) {
       }
       options
         .apiFunc({
-          page: parseInt(curPage / (step + 1) + 1),
+          page: parseInt((curPage - 1) / step + 1),
           page_size: handlePageSize,
           ...toRaw(options.params)
         })
@@ -71,7 +76,10 @@ function useMixPagination(options) {
               state.curPage = curPage
             } else {
               // 如果总数减少，默认去最后一页
-              if (state.curPage !== parseInt(resData.total_num / state.pageSize) + 1) {
+              if (
+                state.curPage !==
+                parseInt(resData.total_num / state.pageSize) + 1
+              ) {
                 isTotalLessFlag = true
               }
               state.curPage = parseInt(resData.total_num / state.pageSize) + 1
@@ -93,14 +101,19 @@ function useMixPagination(options) {
             oldPage.value = resData.cur_page
           }
         })
+        .catch(() => {})
         .finally(() => {
-          state.loading = false
+          if (state.loading === true) {
+            state.loading = false
+          }
         })
     }
   }
 
   onMounted(() => {
-    queryData(1)
+    if (!options.cancelMountedQuery) {
+      queryData(1)
+    }
   })
 
   watch(
@@ -122,7 +135,8 @@ function useMixPagination(options) {
 
   return {
     ...toRefs(state),
-    queryData
+    queryData,
+    totalData
   }
 }
 

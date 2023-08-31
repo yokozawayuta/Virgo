@@ -9,7 +9,6 @@
 // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js
 
 const ESLintPlugin = require('eslint-webpack-plugin')
-
 const { configure } = require('quasar/wrappers')
 module.exports = configure(function (ctx) {
   return {
@@ -25,7 +24,7 @@ module.exports = configure(function (ctx) {
     boot: ['i18n', 'axios', 'elementui', 'directive', 'gtm', 'mock'],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-css
-    css: ['font.scss', 'app.scss', 'element.scss'],
+    css: ['font.scss', 'app.scss', 'element.scss', 'main.scss'],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -87,6 +86,10 @@ module.exports = configure(function (ctx) {
         chain
           .plugin('eslint-webpack-plugin')
           .use(ESLintPlugin, [{ extensions: ['js', 'vue'] }])
+
+        // chain.entry('/src').output.filename('js/index.js')
+        // chain.output.filename('js/[name].js?v=' + new Date().getTime())
+        // chain.output.chunkFilename('js/[name].js?v=' + new Date().getTime())
       }
     },
 
@@ -207,7 +210,8 @@ module.exports = configure(function (ctx) {
       manifest: {
         name: 'EC',
         short_name: 'EC',
-        description: '市場・競合の売上を見える化。革新的ECリサーチツール　Nint ECommerce',
+        description:
+          '市場・競合の売上を見える化。革新的ECリサーチツール　Nint ECommerce',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#ffffff',

@@ -1,0 +1,51 @@
+import { _post } from 'boot/axios'
+
+export const MARKETING_URL = {
+  NOTICESHOPLIST: '/marketing/get-notice-shop-list',
+  ORDERSHOP: '/marketing/order-shop',
+  DELETESHOP: '/marketing/del-notice-shop',
+  ADDNOTICESHOP: '/marketing/add-notice',
+  SHOPADANALYSIS: '/marketing/notice-shop-ad-analysis',
+  RAKUTENEVENT: '/marketing/rakuten-event',
+  SEARCHSHOP: '/marketing/search-shop',
+  SHOPADDETAIL: '/marketing/notice-shop-ad-detail',
+  SHOPITEMADDETAIL: '/marketing/notice-shop-item-ad-detail'
+}
+export function noticeShopList(params) {
+  return _post(MARKETING_URL.NOTICESHOPLIST, params)
+}
+
+export function orderShop(params) {
+  return _post(MARKETING_URL.ORDERSHOP, params)
+}
+
+export function deleteNoticeShop(params) {
+  return _post(MARKETING_URL.DELETESHOP, params)
+}
+
+export function addNoticeShop(params) {
+  return _post(MARKETING_URL.ADDNOTICESHOP, params)
+}
+export function shopAdsAnalysis(params) {
+  return _post(MARKETING_URL.SHOPADANALYSIS, params)
+}
+
+export function getRakutenEvent(params) {
+  return _post(MARKETING_URL.RAKUTENEVENT, params)
+}
+
+export function searchShop(params) {
+  if (params.cur_month_sales_start !== '') {
+    params.cur_month_sales_start = params.cur_month_sales_start * 1000
+  }
+
+  return _post(MARKETING_URL.SEARCHSHOP, params)
+}
+
+export function noticeShopAdDetail(params) {
+  return _post(MARKETING_URL.SHOPADDETAIL, params)
+}
+
+export function noticeShopItemAdDetail(params) {
+  return _post(MARKETING_URL.SHOPITEMADDETAIL, params)
+}

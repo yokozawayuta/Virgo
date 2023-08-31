@@ -1,6 +1,6 @@
 <template>
   <div class="title">
-    <q-icon name="fas fa-search"></q-icon>
+    <q-icon :name="icon"></q-icon>
     <span>{{ $t('$condition') }}</span>
   </div>
   <div class="main">
@@ -12,24 +12,39 @@
 import { defineComponent } from 'vue'
 export default defineComponent({
   name: 'ConditionFrame',
+  props: {
+    icon: {
+      default: 'fas fa-search'
+    }
+  },
   setup() {}
 })
 </script>
 <style lang="scss" scoped>
 .title {
-  color: #777777;
+  align-items:center ;
+  color: #777;
+  display: flex;
+  flex-flow: row nowrap;
   font-size: 18px;
-  margin: 20px 0 10px 0;
+  margin: 10px 0;
+
+  i{
+    font-size: 16px;
+  }
+
   span {
     margin-left: 8px;
   }
 }
+
 .main {
-  width: 100%;
-  padding: 15px;
   background-color: #fafafa;
-  box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
   border: solid 1px #eee;
   border-radius: 4px;
+  box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
+  margin: 0 10px;
+  // width: 100%;
+  padding: 15px;
 }
 </style>

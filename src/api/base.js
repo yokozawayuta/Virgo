@@ -1,9 +1,14 @@
 import { _post } from 'boot/axios'
 
-const BASE_URL = {
-  GETAUTH: '/auth/get-auth'
+export const BASE_URL = {
+  GETALLAUTH: '/auth/get-all-auths',
+  NOTICE: 'site/get-notice'
 }
 
-export function getAuth(params) {
-  return _post(BASE_URL.GETAUTH, params)
+export function getAllAuth(params) {
+  return _post(BASE_URL.GETALLAUTH, params)
+}
+
+export function getNotices(params) {
+  return _post(BASE_URL.NOTICE, params)
 }

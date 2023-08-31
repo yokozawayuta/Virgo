@@ -1,0 +1,190 @@
+<template>
+  <div>
+    <ChartFrame @download="emitDownload" :collapse="true">
+      <template #title>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+        {{
+          segmentTypeMap[segmentType] +
+          (showType === 'sales' ? $t('$scale_tablep2') : $t('$scale_tablep3')) +
+          $t('$scale_tablep1')
+        }}
+      </template>
+
+      <template #content>
+        <NTable
+          :tableName="tableName"
+          :tableData="result"
+          border
+          :header-cell-style="{ background: '#f5f7fa' }"
+        >
+          <template #empty>
+            <div style="color: #000">
+              {{ $t('$scale_table9') }}
+            </div>
+          </template>
+        </NTable>
+      </template>
+      <template
+        #btns
+        v-if="
+          $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
+        "
+      >
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('xls_all')"
+          v-if="getAllAuthEnt('XLSall')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS ALL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('xls')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('csv')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import { reactive, toRefs, nextTick } from 'vue'
+import { useStore } from 'vuex'
+
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
+import { numFormat, getShare } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
+import NTable from 'src/components/NTable'
+export default {
+  name: 'Table1',
+  components: {
+    ChartFrame,
+    NTable,
+    NButton
+  },
+  props: {
+    data: {},
+    segmentType: {},
+    showType: {
+      default: 'sales'
+    },
+    showDlall: {
+      default: false
+    }
+  },
+  emits: ['download'],
+  setup(props, { emit }) {
+    const state = reactive({
+      result: [],
+      tableName: [],
+      segmentTypeMap: {
+        category: $t('$trend_tablep4'),
+        maker: $t('$trend_tablep5'),
+        gender: $t('$trend_tablep6'),
+        price_segment: $t('$trend_tablep7')
+      }
+    })
+
+    function geneData() {
+      const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
+      if (props.data.total_data) {
+        if (props.segmentType === 'maker') {
+          dataTmp.push(props.data.total_data.top_sum)
+          dataTmp.push(props.data.total_data.other_sum)
+        }
+
+        dataTmp.push(props.data.total_data.condition_sum)
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
+      }
+
+      dataTmp.forEach((item, index) => {
+        const dataObj = {
+          title: item.title,
+          [props.showType]:
+            props.showType === 'sales'
+              ? numFormat(item[props.showType] / 1000)
+              : numFormat(item[props.showType]),
+          [props.showType + '_o']: item[props.showType],
+          [props.showType + '_share']: getShare(
+            item[props.showType + '_share'],
+            '-'
+          ),
+          [props.showType + '_share_o']: item[props.showType + '_share']
+        }
+        state.result.push(dataObj)
+      })
+    }
+    nextTick(() => {
+      state.tableName = [
+        {
+          label: '',
+          prop: 'title',
+          minWidth: '40%',
+          render(h, row) {
+            return <div style="font-weight:700">{row.title}</div>
+          }
+        },
+        {
+          label:
+            props.showType === 'sales'
+              ? $t('$trend_table4')
+              : $t('$trend_table5'),
+          minWidth: '30%',
+          align: 'right',
+          fitColumn: true,
+          prop: props.showType
+        },
+        {
+          label: $t('$trend_table3'),
+          minWidth: '30%',
+          align: 'right',
+          fitColumn: true,
+          prop: props.showType + '_share'
+        }
+      ]
+      geneData()
+    })
+
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
+    const store = useStore()
+    const getAllAuthEnt = (auth) => {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    return {
+      ...toRefs(state),
+      emitDownload,
+      getAllAuthEnt
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.btn {
+  margin-right: 8px;
+}
+</style>

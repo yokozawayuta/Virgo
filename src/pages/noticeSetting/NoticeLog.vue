@@ -3,7 +3,7 @@
     <q-icon name="fas fa-sliders-h"></q-icon>
     <span class="noticeLogTitle">&nbsp;&nbsp;{{ $t('$logList') }}</span>
   </div>
-  <div v-loading="loading">
+  <div v-loading2="loading">
     <div class="b-flex header b-align-center">
       <div class="dateHeader bold">{{ $t('$logDate') }}</div>
       <div class="bold">{{ $t('$logTitle') }}</div>
@@ -16,7 +16,7 @@
             <div class="marginLeft27">
               <div>{{ log.detail[0].text }}</div>
               <div>
-                <a :href="log.detail[0].url" >{{ log.detail[0].url }}</a>
+                <a :href="log.detail[0].url">{{ log.detail[0].url }}</a>
               </div>
             </div>
           </el-row>
@@ -29,12 +29,16 @@
         </template>
 
         <template v-if="log.summary !== ''">
-          <el-row class="detail" v-for="(logDetail, index) in log.detail" :key="index">
+          <el-row
+            class="detail"
+            v-for="(logDetail, index) in log.detail"
+            :key="index"
+          >
             <div class="date">{{ log.date }}</div>
             <div>
               <div>{{ logDetail.text }}</div>
               <div>
-                <a :href="logDetail.url" >{{ logDetail.url }}</a>
+                <a :href="logDetail.url">{{ logDetail.url }}</a>
               </div>
             </div>
           </el-row>
@@ -54,8 +58,9 @@
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-import { getLog } from 'src/api/noticeLog.js'
 import { useRouter } from 'vue-router'
+
+import { getLog } from 'src/api/noticeLog.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 export default {
   name: 'NoticeLog',
@@ -67,7 +72,13 @@ export default {
       activeNames: undefined
     })
 
-    const { loading, curPage, pageSize, result: logs, totalNum } = useMixPagination({
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: logs,
+      totalNum
+    } = useMixPagination({
       step: 10,
       apiFunc: getLog,
       params: { market: state.market }
@@ -86,40 +97,47 @@ export default {
 </script>
 <style lang="scss" scoped>
 .detail {
-  padding: 10px 0px;
-  padding-left: 86px;
   border-bottom: 1px solid #efebeb;
   display: flex;
   flex-wrap: nowrap;
+  padding: 10px 0;
+  padding-left: 86px;
 }
+
 :deep(.el-collapse-item__header) {
   border-bottom: 1px solid #efebeb;
+  height: unset;
   line-height: unset;
   min-height: 48px;
-  height: unset;
 }
+
 :deep(.el-collapse-item__content) {
   padding-bottom: 0;
 }
+
 .date {
-  min-width: 184px;
-  display: flex;
   align-items: center;
+  display: flex;
+  min-width: 184px;
 }
+
 .dateHeader {
-  width: 210px;
   margin-left: 60px;
+  width: 210px;
 }
+
 .header {
-  height: 38px;
   background: #f8f8f8;
+  height: 38px;
 }
+
 .collapseTitle {
   flex: 1 0 90%;
-  order: 1;
-  margin-left: 30px;
   flex-wrap: nowrap;
+  margin-left: 30px;
+  order: 1;
 }
+
 :deep(.el-collapse-item__arrow) {
   margin-left: 8px;
 }
@@ -127,10 +145,11 @@ export default {
 :deep(.noArrow + .el-collapse-item__arrow) {
   visibility: hidden;
 }
+
 .title {
-  margin-bottom: 20px;
+  color: #777;
   font-size: 18px;
-  color:#777
+  margin-bottom: 20px;
 }
 
 :deep(.el-collapse-item__wrap) {
@@ -139,6 +158,7 @@ export default {
 
 .marginLeft27 {
   margin-left: 27px;
+
   span {
     line-height: 28px;
   }
@@ -147,8 +167,8 @@ export default {
 .noticeLogTitle {
   font-weight: 500;
 }
-.bold{
-  font-weight:900
-}
 
+.bold {
+  font-weight: 900;
+}
 </style>

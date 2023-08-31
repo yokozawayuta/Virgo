@@ -1,27 +1,35 @@
 <template>
   <div class="breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0"> > </span>
+      <span class="split" v-if="index !== 0">></span>
       <span>{{ item }}</span>
     </template>
   </div>
   <div class="b-flex">
-    <div :class="[tab === 'maker' ? 'active' : '', 'tab']" @click="switchTab('maker')">
-      <q-icon name="factory"></q-icon>
+    <div
+      :class="[tab === 'maker' ? 'stat-tab-active' : '', 'stat-tab']"
+      @click="switchTab('maker')"
+    >
+      <font-awesome-icon :icon="['fas', 'industry']" class="b-mr-5" />
       {{ $t('$makerGrowthLoss') }}
     </div>
     <div
-      :class="[tab === 'shop' ? 'active' : '', 'tab']"
+      :class="[tab === 'shop' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('shop')"
-      v-if="shopAnalysisVisiable"
+      v-if="shopAnalysisVisible"
     >
-      <q-icon name="store"></q-icon>
+      <font-awesome-icon :icon="['fas', 'shop']" class="b-mr-5" />
       {{ $t('$shopGrowthLoss') }}
     </div>
   </div>
 
-  <div class="mainBox" v-loading="loading">
-    <Condition @search="handleSearch" ref="conditionRef" :tab="tab"></Condition>
+  <div class="tab-contents" v-loading2="loading">
+    <Condition
+      @search="handleSearch"
+      ref="conditionRef"
+      :tab="tab"
+      @clearResult="clearResult"
+    ></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -38,16 +46,20 @@
 
 <script>
 import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { $t } from 'boot/i18n.js'
+import { ElMessage } from 'element-plus'
+
+import { CODE } from 'src/api/code.js'
+import { getData, MAKERGROWTH_URL } from 'src/api/makerGrowth.js'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+import { NDownLoad } from 'src/util/download'
+
 import Condition from './Condition'
 import Result from './Result'
-import { getData, dlData, isSupported, dlDataByHref } from 'src/api/makerGrowth.js'
-import { $t } from 'boot/i18n.js'
-import store from 'src/store/index.js'
-import { CODE } from 'src/api/code.js'
-import { ElMessage } from 'element-plus'
-import { useRouter } from 'vue-router'
-import router from 'src/router/index.js'
-const download = require('downloadjs')
+
 export default defineComponent({
   name: 'Index',
   components: {
@@ -74,6 +86,13 @@ export default defineComponent({
       tab: route.currentRoute.value.name === 'shopGrowth' ? 'shop' : 'maker'
     })
 
+    function reGenMarketValue(params) {
+      if (params.market === 'amazon' && params.amazontree === 1) {
+        params.market = 'amazontree'
+      }
+      delete params.amazontree
+      return params
+    }
     function handleSearch(condition, level, snapShot) {
       state.loading = true
       state.condition = condition
@@ -85,7 +104,8 @@ export default defineComponent({
       }
       geneBreadCrumb()
       geneCategoryColumns()
-      getData(condition).then((res) => {
+
+      getData(reGenMarketValue(condition)).then((res) => {
         if (res.data.code === 20000) {
           state.result = res.data.data
         } else if (
@@ -102,11 +122,15 @@ export default defineComponent({
     }
 
     async function handleSearchNext(cids) {
+      state.loading = true
       Object.assign(state.conditionRef.condition, state.snapShot.condition)
       Object.assign(state.conditionRef.options, state.snapShot.options)
-      Object.assign(state.conditionRef.categoryRef.state, state.snapShot.categoryState)
+      Object.assign(
+        state.conditionRef.categoryRef.state,
+        state.snapShot.categoryState
+      )
       let i = 1
-      if (state.condition.cid * 1 === 0) {
+      if (state.condition.cid_path === all0()) {
         i = 0
       }
 
@@ -115,12 +139,29 @@ export default defineComponent({
       state.conditionRef.emitSearch()
     }
 
+    function all0() {
+      const map = {
+        rakuten: '1#0@',
+        yahoo: '2#0@',
+        amazon: state.snapShot.condition.amazontree ? '3#0@' : 0
+      }
+      return map[
+        state.condition.market === 'amazontree'
+          ? 'amazon'
+          : state.condition.market
+      ]
+    }
     async function handleChartSearchNext(cids) {
+      state.loading = true
       Object.assign(state.conditionRef.condition, state.snapShot.condition)
       Object.assign(state.conditionRef.options, state.snapShot.options)
-      Object.assign(state.conditionRef.categoryRef.state, state.snapShot.categoryState)
+      Object.assign(
+        state.conditionRef.categoryRef.state,
+        state.snapShot.categoryState
+      )
       let i = 1
-      if (state.condition.cid * 1 === 0) {
+
+      if (state.condition.cid_path === all0()) {
         i = 0
       }
 
@@ -198,7 +239,9 @@ export default defineComponent({
       const condition = state.snapShot.condition
       const category = state.snapShot.categoryState.category
       state.breadCrumb = []
-      state.breadCrumb.push(condition.market.replace(/^\S/, (s) => s.toUpperCase()))
+      state.breadCrumb.push(
+        condition.market.replace(/^\S/, (s) => s.toUpperCase())
+      )
       state.breadCrumb.push($t('$growthAnalysis'))
 
       if (state.tab === 'maker') {
@@ -217,74 +260,54 @@ export default defineComponent({
     }
 
     function handleDownload(type) {
-      const params = { ...state.condition, is_xls: type === 'xls' ? 1 : 0 }
-
-      if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
-        dlDataByHref(params)
-      } else {
-        dlData(params).then((resp) => {
-          try {
-            let data = {}
-            const res = resp.data
-            const enc = new TextDecoder('utf-8')
-            data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
-            if (data?.code) {
-              if (
-                data.code === CODE.DATE_NO_AUTH ||
-                data.code === CODE.CID_NO_AUTH ||
-                data.code === CODE.PARAMSERROR
-              ) {
-                store.commit('example/setError', $t('$paramsInValid'))
-              } else if (data.code === CODE.DL_NO_AUTH) {
-                store.commit('example/setError', data.message)
-              }
-              return
-            }
-          } catch {
-            const arrayBufferView = new Uint8Array(resp.data)
-            if (type === 'csv') {
-              download(
-                new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-                new Date().getTime() + '.csv'
-              )
-            } else if (type === 'xls') {
-              const result = new Blob([arrayBufferView], {
-                type: 'application/vnd.ms-excel;charset=utf-8'
-              })
-              download(result, new Date().getTime() + '.xlsx')
-            }
-          }
-        })
-      }
+      const params = { ...state.condition, dl_type: type }
+      NDownLoad(reGenMarketValue(params), MAKERGROWTH_URL.GETDATA, type)
     }
 
     function handleJump(type, cid) {
-      const typeMap = {
+      let typeMap = {
         price: 7,
         hotJan: 3,
-        hotShop: 5
+        hotShop: 4
       }
-      const action = {
-        rakuten: 'index',
-        yahoo: 'yahooindex',
-        amazon: 'amazonindex',
-        amazontree: 'amazonindex'
-      }
-
-      let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
       if (state.condition.market === 'amazon') {
+        typeMap = {
+          price: 7,
+          hotJan: 3,
+          hotShop: 5
+        }
+        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
+
         query += '&amazontree=0'
-        query = query + '&AttributeForm[calculation]=' + state.condition.calculation
+        query =
+          query + '&AttributeForm[calculation]=' + state.condition.calculation
+
+        window.open(
+          `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
+        )
+      } else {
+        const params = {
+          cid_path: cid,
+          date_start: state.condition.after_start_month,
+          date_end: state.condition.after_end_month,
+          type: typeMap[type],
+          calculation: state.condition.calculation,
+          Cpage:
+            state.condition.market === 'amazontree'
+              ? 'amazon'
+              : state.condition.market,
+          amazontree: state.condition.market === 'amazontree' ? 1 : 0
+        }
+
+        if (params.Cpage === 'rakuten' || params.Cpage === 'yahoo') {
+          delete params.amazontree
+        }
+        const routeData = router.resolve({
+          query: { ...params },
+          name: 'ent'
+        })
+        window.open(routeData.href, '_blank')
       }
-      if (state.condition.market === 'amazontree') {
-        query += '&amazontree=1'
-        query = query + '&AttributeForm[calculation]=' + state.condition.calculation
-      }
-      window.open(
-        `${process.env.BASEURL}/statPro/attribute/${
-          action[state.condition.market]
-        }?${query}`
-      )
     }
 
     function switchTab(newTab) {
@@ -296,10 +319,24 @@ export default defineComponent({
       }
     }
 
-    const shopAnalysisVisiable = computed(() =>
-      store.getters['example/getAuth']('shopAnalysisVisiable')
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    const shopAnalysisVisible = computed(
+      () =>
+        getAllAuthEnt('RakutenPage') ||
+        getAllAuthEnt('YahooPage') ||
+        getAllAuthEnt('AmazonCalculationBeta') ||
+        getAllAuthEnt('AmazonCalculationFormal')
     )
 
+    function clearResult() {
+      state.result = {
+        chartData: [],
+        tableData: [],
+        auth: {}
+      }
+    }
     return {
       ...toRefs(state),
       handleSearch,
@@ -308,33 +345,43 @@ export default defineComponent({
       handleJump,
       handleChartSearchNext,
       switchTab,
-      shopAnalysisVisiable
+      shopAnalysisVisible,
+      clearResult
     }
   }
 })
 </script>
 <style lang="scss" scoped>
 .mainBox {
-  border: 1px solid #cccccc;
-  padding: 0 20px 20px 20px;
   background: white;
+  border: 1px solid #ccc;
+  padding: 0 20px 20px;
 }
+
 .tab {
-  padding: 10px;
-  border: 1px solid #cccccc;
-  font-weight: 700;
-  color: #777777;
+  align-items: center;
   background: white;
+  border: 1px solid #ccc;
+  bottom: -1px;
+  color: #777;
   cursor: pointer;
   display: flex;
-  align-items: center;
+  font-weight: 700;
+  padding: 10px;
   position: relative;
-  bottom: -1px;
+
+  i {
+    font-size: 16px;
+  }
 }
 
 .active {
+  border-bottom: 0;
   border-top: 2px solid #0f55ad;
   color: #0f55ad;
-  border-bottom: 0;
+
+  i {
+    color: #0f55ad;
+  }
 }
 </style>

@@ -1,7 +1,12 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+  <ChartFrame
+    :chartId="chartId"
+    @resize="resize"
+    @download="emitDownload"
+    :collapse="true"
+  >
     <template #title>
-      <q-icon name="fas fa-chart-line"></q-icon>
+      <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
       {{ $t('$growthLoss') }}
     </template>
     <template #content>
@@ -12,12 +17,22 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, onMounted, nextTick, watch } from 'vue'
-import ChartFrame from 'src/components/ChartFrame'
-import * as echarts from 'echarts'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  onMounted,
+  nextTick,
+  watch
+} from 'vue'
+
 import { $t } from 'boot/i18n.js'
+import * as echarts from 'echarts'
+
 import { getRotate } from 'src/util/chartsRotate.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { numFormat, formatSalesUnit } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
 export default defineComponent({
   name: 'Chart',
   components: {
@@ -89,9 +104,30 @@ export default defineComponent({
             textStyle: {
               color: 'black'
             },
+            backgroundColor: 'rgba(255,255,255,0.8)',
+            borderColor: 'rgba(255,255,255,0.8)',
             formatter: function (params) {
               const tar = params[1]
-              return tar.name + '<br/>' + tar.seriesName + ' : ' + numFormat(tar.value)
+              return `
+                <div class="toolTip-table-div">
+                  <div class="toolTip-title">${tar.name}</div>
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td>
+                        ${tar.seriesName}:
+                        </td>
+                        <td>
+                        ${
+                          numFormat(tar.value / 1000) +
+                          $t('$dashboard_shopCategory_21')
+                        }
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              `
             }
           },
           grid: {
@@ -120,7 +156,12 @@ export default defineComponent({
             type: 'value',
             axisLabel: {
               formatter: function (value, index) {
-                return numFormat(value) + $t('$kunit')
+                if (value < 5 && value > 0) {
+                  return ''
+                }
+                let data = formatSalesUnit(value, 2, true)
+                data = data.replace('.00', '')
+                return data
               }
             }
           },
@@ -148,7 +189,8 @@ export default defineComponent({
               data: state.seriesData,
               color: '#1054ab'
             }
-          ]
+          ],
+          textStyle: { fontFamily: 'Noto Sans' }
         }
 
         option && chartInstance.setOption(option)
@@ -213,7 +255,7 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .showNoData {
-  text-align: center;
   padding: 10px;
+  text-align: center;
 }
 </style>

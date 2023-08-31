@@ -1,11 +1,11 @@
 <template>
   <div>
     <ConditionFrame>
-      <div v-loading="loading">
+      <div v-loading2="loading">
         <el-row justify="center" :gutter="20">
           <el-col :span="4" class="borderRight">
             <div class="label">{{ $t('$market') }}</div>
-            <el-select v-model="market" @change="initCondition(true)">
+            <el-select v-model="market" @change="() => clickMarket()">
               <el-option
                 v-for="item in marketOption"
                 :key="item.value"
@@ -21,7 +21,9 @@
               v-model="noticeId"
               :class="[noticeOption.length === 0 ? 'placeholder' : '']"
               :placeholder="
-                noticeOption.length === 0 ? $t('$pleaseAddMaker') : $t('$pleaseChoose')
+                noticeOption.length === 0
+                  ? $t('$pleaseAddMaker')
+                  : $t('$pleaseChoose')
               "
             >
               <el-option
@@ -29,7 +31,10 @@
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
-                :disabled="tab === 'shop' && item.value.split('_')[0] !== market"
+                :disabled="
+                  tab === 'shop' &&
+                  item.value.split('#:@')[0] !== marketMap[market]
+                "
                 @click="handleClick(item.label)"
               />
               <div class="addBtn">
@@ -38,7 +43,9 @@
                   :label="tab === 'maker' ? $t('$addMaker') : $t('$addShop')"
                   class="blueBtn"
                   @click="addNotice"
-                  :disabled="managerAuth !== 'manager' && noticeOption.length >= limit"
+                  :disabled="
+                    managerAuth !== 'manager' && noticeOption.length >= limit
+                  "
                 ></NormalBtn>
               </div>
 
@@ -64,7 +71,7 @@
               v-model="category"
               ref="categoryRef"
             />
-            <template v-if="market === 'amazon'">
+            <template v-if="market === 'amazon' || market === 'rakuten'">
               <div class="label">{{ $t('$amazonType') }}</div>
               <el-select v-model="calculation">
                 <el-option
@@ -74,10 +81,14 @@
                   :value="item.value"
                 />
               </el-select>
-              <div class="label" v-if="amazontreeShow">{{ $t('$amazontree') }}</div>
+            </template>
+            <template v-if="market === 'amazon'">
+              <div class="label" v-if="amazontreeShow">
+                {{ $t('$amazontree') }}
+              </div>
               <el-select
                 v-model="amazontree"
-                @change="initCondition(true)"
+                @change="clickAmazontreeShow()"
                 v-if="amazontreeShow"
               >
                 <el-option
@@ -130,12 +141,12 @@
                 {{ $t('$showLevel1') }}
               </el-checkbox>
               <el-radio-group v-model="showLevelNum" class="ml-4">
-                <el-radio :label="2" :disabled="!isShowLevel">{{
-                  $t('$show2Level')
-                }}</el-radio>
-                <el-radio :label="3" :disabled="!isShowLevel">{{
-                  $t('$show3Level')
-                }}</el-radio>
+                <el-radio :label="2" :disabled="!isShowLevel">
+                  {{ $t('$show2Level') }}
+                </el-radio>
+                <el-radio :label="3" :disabled="!isShowLevel">
+                  {{ $t('$show3Level') }}
+                </el-radio>
               </el-radio-group>
             </div>
           </el-col>
@@ -156,7 +167,6 @@
 
   <!-- 弹框部分 -->
   <AddMaker
-    v-if="dialogVisible"
     v-model="dialogVisible"
     :noticeList="noticeOption"
     @updateNotice="handleUpdateNotice"
@@ -164,23 +174,37 @@
     :auth="managerAuth"
     :limit="limit"
     :tab="tab"
+    :key="key"
   ></AddMaker>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, nextTick, watch, computed } from 'vue'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NormalBtn from 'src/components/NormalBtn'
-import DateRange from 'src/components/DateRange'
-import Category from 'src/components/Category'
-import AddMaker from './AddMaker'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  nextTick,
+  watch,
+  computed
+} from 'vue'
+import { useStore } from 'vuex'
+
+import { $t } from 'boot/i18n.js'
+import { cloneDeep } from 'lodash'
+
 import {
   getChildCategories,
   getInitCondition as makerGetInitCondition
 } from 'src/api/makerGrowth.js'
 import { getInitCondition as shopGetInitCondition } from 'src/api/shopGrowth.js'
-import { $t } from 'boot/i18n.js'
-import { cloneDeep } from 'lodash'
+
+import Category from 'src/components/Category'
+import ConditionFrame from 'src/components/ConditionFrame'
+import DateRange from 'src/components/DateRange'
+import NormalBtn from 'src/components/NormalBtn'
+
+import AddMaker from './AddMaker'
+
 export default defineComponent({
   name: 'Condition',
   components: {
@@ -258,10 +282,13 @@ export default defineComponent({
       categoryRef: null,
       loading: false,
       managerAuth: '',
-      limit: 0
+      limit: 0,
+      auth: {},
+      key: 0
     })
     function addNotice() {
       state.dialogVisible = true
+      state.key++
     }
 
     function handleValidate() {
@@ -297,7 +324,10 @@ export default defineComponent({
       ) {
         state.validate = false
       }
-      if (condition.afterDate.startMonth === '' || condition.afterDate.endMonth === '') {
+      if (
+        condition.afterDate.startMonth === '' ||
+        condition.afterDate.endMonth === ''
+      ) {
         state.validate = false
       }
       if (Object.keys(condition.category).length === 0) {
@@ -325,6 +355,12 @@ export default defineComponent({
       }
     }
 
+    const marketMap = {
+      rakuten: '1',
+      yahoo: '2',
+      amazon: '3'
+    }
+
     function getFirstAllowedNoticeOption() {
       let value = '',
         label = ''
@@ -336,7 +372,7 @@ export default defineComponent({
         } else {
           for (let i = 0; i < options.noticeOption.length; i++) {
             const item = options.noticeOption[i]
-            if (item.value.split('_')[0] === condition.market) {
+            if (item.value.split('#:@')[0] === marketMap[condition.market]) {
               value = item.value
               label = item.label
               break
@@ -351,7 +387,106 @@ export default defineComponent({
         condition.noticeName = ''
       }
     }
+    const store = useStore()
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    function geneCalculationOption(auth) {
+      const resultArr = []
+      let result = 'v1'
+      if (condition.market === 'rakuten') {
+        if (getAllAuthEnt('RakutenCalculationV2')) {
+          resultArr.push({ label: $t('$condition32'), value: 'v2' })
+        }
+        if (getAllAuthEnt('RakutenCalculationV1')) {
+          resultArr.push({ label: $t('$condition31'), value: 'v1' })
+        }
+        if (getAllAuthEnt('RakutenCalculationV1Default')) {
+          result = 'v1'
+        }
+        if (getAllAuthEnt('RakutenCalculationV2Default')) {
+          result = 'v2'
+        }
+        options.calculationOption = resultArr
+      } else {
+        if (auth.AmazonCalculationBeta) {
+          resultArr.push({
+            label: $t('$amazonCalculation3'),
+            value: 'v3'
+          })
+        }
+        if (auth.AmazonCalculationFormal) {
+          resultArr.push({
+            label: $t('$amazonCalculation2'),
+            value: 'v2'
+          })
+        }
+        if (auth.AmazonCalculationOrigin) {
+          resultArr.push({
+            label: $t('$amazonCalculation1'),
+            value: 'v1'
+          })
+        }
+        options.calculationOption = resultArr
 
+        if (
+          condition.market === 'amazon' ||
+          condition.market === 'amazontree'
+        ) {
+          if (auth.AmazonCalculationBetaDefault) {
+            result = 'v3'
+          }
+          if (auth.AmazonCalculationFormalDefault) {
+            result = 'v2'
+          }
+          if (auth.AmazonCalculationOriginDefault) {
+            result = 'v1'
+          }
+        }
+      }
+
+      // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
+      if (
+        props.tab === 'shop' &&
+        (condition.market === 'amazon' || condition.market === 'amazontree')
+      ) {
+        if (resultArr.length === 1 && resultArr[0].value === 'v1') {
+          let index = -1
+          options.marketOption.forEach((item, index2) => {
+            if (item.value === 'amazon') {
+              index = index2
+            }
+          })
+          if (index >= 0) {
+            options.marketOption.splice(index, 1)
+          }
+        }
+        let index = -1
+
+        options.calculationOption.forEach((item, index2) => {
+          if (item.value === 'v1') {
+            index = index2
+          }
+        })
+        if (index >= 0) {
+          options.calculationOption.splice(index, 1)
+        }
+        if (result === 'v1') {
+          result = options.calculationOption?.[0]?.value
+        }
+      }
+
+      condition.calculation = result
+    }
+
+    function geneAmazontreeOption(auth) {
+      if (auth.AmazonCategoryTree) {
+        condition.amazontreeShow = true
+      } else {
+        condition.amazontreeShow = false
+      }
+      condition.amazontree = auth.AmazonCategory
+    }
     function initCondition(onlyMonth = false) {
       state.loading = true
       const params = {
@@ -410,79 +545,6 @@ export default defineComponent({
         }
       }
 
-      function geneCalculationOption(auth) {
-        const resultArr = []
-        if (auth.AmazonCalculationBeta) {
-          resultArr.push({
-            label: $t('$amazonCalculation3'),
-            value: 'beta'
-          })
-        }
-        if (auth.AmazonCalculationFormal) {
-          resultArr.push({
-            label: $t('$amazonCalculation2'),
-            value: 'formal'
-          })
-        }
-        if (auth.AmazonCalculationOrigin) {
-          resultArr.push({
-            label: $t('$amazonCalculation1'),
-            value: 'origin'
-          })
-        }
-        options.calculationOption = resultArr
-
-        let result = 'beta'
-        if (auth.AmazonCalculationBetaDefault) {
-          result = 'beta'
-        }
-        if (auth.AmazonCalculationFormalDefault) {
-          result = 'formal'
-        }
-        if (auth.AmazonCalculationOriginDefault) {
-          result = 'origin'
-        }
-
-        // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
-        if (props.tab === 'shop') {
-          if (resultArr.length === 1 && resultArr[0].value === 'origin') {
-            let index = -1
-            options.marketOption.forEach((item, index2) => {
-              if (item.value === 'amazon') {
-                index = index2
-              }
-            })
-            if (index >= 0) {
-              options.marketOption.splice(index, 1)
-            }
-          }
-          let index = -1
-
-          options.calculationOption.forEach((item, index2) => {
-            if (item.value === 'origin') {
-              index = index2
-            }
-          })
-          if (index >= 0) {
-            options.calculationOption.splice(index, 1)
-          }
-          if (result === 'origin') {
-            result = options.calculationOption?.[0]?.value
-          }
-        }
-
-        condition.calculation = result
-      }
-
-      function geneAmazontreeOption(auth) {
-        if (auth.AmazonCategoryTree) {
-          condition.amazontreeShow = true
-        } else {
-          condition.amazontreeShow = false
-        }
-        condition.amazontree = auth.AmazonCategory
-      }
-
       function geneMarketOption(marketList) {
         const resultArr = []
         const map = {
@@ -523,6 +585,7 @@ export default defineComponent({
               geneNoticeOption(res.data.data.notice_list)
               geneCalculationOption(res.data.data.auth)
               geneAmazontreeOption(res.data.data.auth)
+              state.auth = res.data.data.auth
             }
             if (onlyMonth) {
               // 更新店铺的默认值
@@ -531,16 +594,30 @@ export default defineComponent({
           }
         })
         .then(() => {
-          return state.categoryRef.init().then(() => {
+          return state.categoryRef.init().finally(() => {
             state.loading = false
           })
+        })
+        .finally(() => {
+          state.loading = false
         })
     }
 
     function emitSearch() {
       function formatCondition() {
+        function all0() {
+          const map = {
+            rakuten: '1#0@',
+            yahoo: '2#0@',
+            amazon: condition.amazontree ? '3#0@' : 0
+          }
+          return map[
+            condition.market === 'amazontree' ? 'amazon' : condition.market
+          ]
+        }
+
         const params = {
-          cid: condition.category.value,
+          cid_path: condition.category.value,
           is_parent: condition.category.isParent,
           before_start_month: condition.beforeDate.startMonth,
           before_end_month: condition.beforeDate.endMonth,
@@ -550,17 +627,18 @@ export default defineComponent({
           calculation: condition.calculation,
           amazontree: condition.amazontree,
           show_level:
-            condition.isShowLevel === false && condition.category.value === '0'
+            condition.isShowLevel === false &&
+            condition.category.value === all0()
               ? 1
               : condition.isShowLevel === false
-                ? 2
-                : condition.showLevelNum,
+              ? 2
+              : condition.showLevelNum,
           limit: condition.maxItems
         }
         if (props.tab === 'maker') {
           params.mkname = condition.noticeName
         } else {
-          params.shop_id = condition.noticeId
+          params.platform_shop_code = condition.noticeId
         }
         return params
       }
@@ -575,7 +653,12 @@ export default defineComponent({
         return result
       }
       if (state.validate) {
-        emit('search', formatCondition(), condition.category.level, geneSnapshot())
+        emit(
+          'search',
+          formatCondition(),
+          condition.category.level,
+          geneSnapshot()
+        )
       }
     }
 
@@ -593,6 +676,28 @@ export default defineComponent({
       immediate: true,
       deep: true
     })
+
+    function clickMarket() {
+      Promise.all([initCondition(true)]).then(() => {
+        geneAmazontreeOption(state.auth)
+        geneCalculationOption(state.auth)
+        nextTick(() => {
+          emitSearch()
+        })
+      })
+      if (props.tab === 'shop') {
+        emit('clearResult')
+      }
+    }
+
+    function clickAmazontreeShow() {
+      Promise.all([initCondition(true)]).then(() => {
+        nextTick(() => {
+          emitSearch()
+        })
+      })
+    }
+
     return {
       condition,
       options,
@@ -606,7 +711,10 @@ export default defineComponent({
       handleUpdateNotice,
       emitSearch,
       handleClick,
-      initCondition
+      initCondition,
+      marketMap,
+      clickMarket,
+      clickAmazontreeShow
     }
   }
 })
@@ -615,27 +723,31 @@ export default defineComponent({
 .addBtn {
   border-top: 1px solid #c0c0c0;
   height: 51px;
-  margin: 0px 10px;
-  padding: 8px 0px;
+  margin: 0 10px;
+  padding: 8px 0;
 }
+
 .blueBtn {
   background: #5bc0dd;
   color: white;
   width: 100%;
 }
+
 :deep(.el-checkbox) {
   height: 20px;
 }
+
 :deep(.el-radio) {
   height: 20px;
   margin-right: 4px;
 }
 
 :deep(.el-col) {
+  align-items: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
+
 .borderRight {
   border-right: 1px solid #959595;
 }
@@ -644,30 +756,32 @@ export default defineComponent({
   max-width: 192px;
   min-width: 130px;
   width: 100%;
+
   :deep(span) {
     color: #333;
     font-weight: bold;
   }
 }
+
 .label {
-  color: #777777;
-  font-weight: 700;
+  color: #777;
   font-size: 12px;
+  font-weight: 700;
   margin: 5px;
 }
 
 .searchBtn {
   font-size: 16px;
-  padding: 11px;
   height: 42px;
+  padding: 11px;
 }
 
 .linkIcon {
   border: 1px solid #939393;
-  padding: 0px 5px;
   border-radius: 3px;
   height: 25px;
   margin-top: 70px;
+  padding: 0 5px;
 }
 
 .placeholder :deep(.el-input__inner::placeholder) {

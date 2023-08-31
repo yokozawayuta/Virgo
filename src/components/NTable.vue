@@ -1,46 +1,76 @@
 <template>
-  <el-table
-    v-bind="$attrs"
-    class="r-table"
-    ref = 'TableRef'
-    :data="tableData"
-    v-stickyHeader
-    @sort-change='changeSort'
-    @select="selectHandle"
-    :default-sort="defaultSort"
-    @select-all="selectAllHandle">
-      <TableColumn  v-for="item in columnList" :key="item" :Col="item"></TableColumn>
+  <div>
+    <el-table
+      v-bind="$attrs"
+      class="r-table"
+      ref="TableRef"
+      :empty-text="$t('$stat_no_data')"
+      :data="tableData"
+      v-stickyHeader="{ cancel: cancelSticky }"
+      v-stickyScroller="{ cancel: cancelStickyScroller }"
+      @sort-change="changeSort"
+      :span-method="arraySpanMethod"
+      :header-cell-style="headerMethod"
+      @select="selectHandle"
+      :default-sort="defaultSort"
+      @select-all="selectAllHandle"
+      :scrollbar-always-on="true"
+    >
+      <TableColumn
+        v-for="item in columnList"
+        :key="item"
+        :Col="item"
+      ></TableColumn>
       <template v-for="(index, name) in $slots" v-slot:[name]>
         <slot :name="name"></slot>
       </template>
-  </el-table>
+    </el-table>
+  </div>
 </template>
 <script>
-import { cloneDeep } from 'lodash'
-import TableColumn from './TableColumn.vue'
 import { defineComponent, nextTick, onUpdated, ref, watch } from 'vue'
+
+import { cloneDeep } from 'lodash'
+
+import TableColumn from './TableColumn.vue'
 export default defineComponent({
   name: 'NTable',
   components: { TableColumn },
   props: {
-    tableName: { // 列名称数组,每一项的width必传 可传项 label: 列的名称 prop, 显示的值 fixed,是否固定 render, 内容自定义 headerRender, 表头自定义 fitColumn 是否固定宽度, children: 子列数组 sortable 可排序列
+    tableName: {
+      // 列名称数组,每一项的width必传 可传项 label: 列的名称 prop, 显示的值 fixed,是否固定 render, 内容自定义 headerRender, 表头自定义 fitColumn 是否固定宽度, children: 子列数组 sortable 可排序列
       type: Array,
       default: () => []
     },
-    tableData: { // 表格数据
+    tableData: {
+      // 表格数据
       type: Array,
       default: () => []
     },
-    multipleSelect: { // 是否需要分页多选
+    multipleSelect: {
+      // 是否需要分页多选
       type: Boolean,
       default: false
     },
-    defaultSort: { // 默认排序图标高亮 { prop: '', order: 'descending' || 'ascending'}
+    defaultSort: {
+      // 默认排序图标高亮 { prop: '', order: 'descending' || 'ascending'}
       type: Object,
       default: () => {}
     },
     selectFunc: {
       type: Function
+    },
+    arraySpanMethod: {
+      type: Function
+    },
+    headerMethod: {
+      type: Function
+    },
+    cancelSticky: {
+      default: false
+    },
+    cancelStickyScroller: {
+      default: false
     }
   },
   setup(prop, context) {
@@ -51,7 +81,10 @@ export default defineComponent({
     const codeList = ref([])
     // 排序
     function changeSort(row) {
-      if (row.prop === prop.defaultSort.prop && row.order === prop.defaultSort.order) {
+      if (
+        row.prop === prop.defaultSort.prop &&
+        row.order === prop.defaultSort.order
+      ) {
         return
       }
       const param = {
@@ -62,11 +95,13 @@ export default defineComponent({
     }
     // 单选
     function selectHandle(val, row) {
-      if (val.indexOf(row) > -1) { // 选中
+      if (val.indexOf(row) > -1) {
+        // 选中
         if (!codeList.value.includes(row)) {
           codeList.value.push(row)
         }
-      } else { // 取消勾选
+      } else {
+        // 取消勾选
         if (codeList.value.includes(row)) {
           codeList.value.splice(codeList.value.indexOf(row), 1)
         }
@@ -75,14 +110,18 @@ export default defineComponent({
     }
     // 全选
     function selectAllHandle(val) {
-      if (val.length > 0) { // 勾选上全选按钮
-        prop.tableData.forEach(item => { // 遍历表格数据
+      if (val.length > 0) {
+        // 勾选上全选按钮
+        prop.tableData.forEach((item) => {
+          // 遍历表格数据
           if (!codeList.value.includes(item)) {
             codeList.value.push(item)
           }
         })
-      } else { // 取消全选勾选
-        prop.tableData.forEach(item => { // 遍历表格数据
+      } else {
+        // 取消全选勾选
+        prop.tableData.forEach((item) => {
+          // 遍历表格数据
           if (codeList.value.includes(item)) {
             codeList.value.splice(codeList.value.indexOf(item), 1)
           }
@@ -90,19 +129,32 @@ export default defineComponent({
       }
       context.emit('checkSelect', codeList.value)
     }
+
+    function getSelectionRows() {
+      return TableRef.value.getSelectionRows()
+    }
+    function clearSelection() {
+      TableRef.value.clearSelection()
+    }
+    function toggleAllSelection() {
+      TableRef.value.toggleAllSelection()
+    }
     // 页面渲染完在调用
 
     onUpdated(() => {
       nextTick(() => {
         if (prop.tableData.length > 0) {
           adjustColumnWidth()
+          if (!prop.cancelStickyScroller) {
+            TableRef.value.setScrollLeft(10000)
+          }
         }
       })
     })
     // 深度有先扁平化数组
     function flatArr(data) {
       let arr = []
-      data.forEach(item => {
+      data.forEach((item) => {
         if (item?.children?.length > 0) {
           arr = arr.concat(flatArr(item.children))
         } else {
@@ -113,7 +165,7 @@ export default defineComponent({
     }
     // 递归遍历
     function recursion(Arr1, Arr) {
-      Arr1.forEach(item => {
+      Arr1.forEach((item) => {
         if (item?.children?.length > 0) {
           recursion(item?.children, Arr)
         } else {
@@ -129,21 +181,28 @@ export default defineComponent({
       const columnFlatArr = flatArr(cloneDeep(columnList.value))
       colDefs.forEach((col, index) => {
         const clsName = col.getAttribute('name')
-        const cells = [
-          ...TableRef.value.$el.querySelectorAll(`td.${clsName}`)
-        ]
+        const cells = [...TableRef.value.$el.querySelectorAll(`td.${clsName}`)]
         if (cells[0]?.classList?.contains?.('leave-alone')) {
           return
         }
         const widthList = cells.map((el) => {
           return el.querySelector('.cell')?.getBoundingClientRect().width || 0
         })
-        const max = Math.max(...widthList, nameList[index]?.minWidth ? nameList[index]?.minWidth : nameList[index]?.width ? nameList[index]?.width : 0)
+        const max = Math.max(
+          ...widthList,
+          nameList[index]?.minWidth
+            ? nameList[index]?.minWidth
+            : nameList[index]?.width
+            ? nameList[index]?.width
+            : 0
+        )
         columnFlatArr[index].width = max
       })
       recursion(columnList.value, columnFlatArr)
       TableRef.value.doLayout()
-      TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+      if (prop.defaultSort) {
+        TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+      }
       toggleRow()
     }
     // 默认勾选
@@ -151,10 +210,10 @@ export default defineComponent({
       if (!prop.multipleSelect) {
         codeList.value = []
       } else {
-        prop.tableData.forEach(item => {
+        prop.tableData.forEach((item) => {
           if (item.checked) {
             let flag = true
-            codeList.value.forEach(items => {
+            codeList.value.forEach((items) => {
               if (prop.selectFunc(item, items)) {
                 flag = false
               }
@@ -164,8 +223,8 @@ export default defineComponent({
             }
           }
         })
-        codeList.value.forEach(item => {
-          prop.tableData.forEach(items => {
+        codeList.value.forEach((item) => {
+          prop.tableData.forEach((items) => {
             if (prop.selectFunc(item, items)) {
               nextTick(() => {
                 TableRef.value.toggleRowSelection(items, true)
@@ -184,35 +243,54 @@ export default defineComponent({
         deep: true
       }
     )
+
+    function scrollToTop() {
+      TableRef.value.setScrollTop(0)
+    }
+
     return {
       TableRef,
       columnList,
       selectHandle,
       selectAllHandle,
-      changeSort
+      changeSort,
+      clearSelection,
+      toggleAllSelection,
+      getSelectionRows,
+      scrollToTop
     }
   }
 })
 </script>
 <style lang="scss" scoped>
-:deep(.el-table__header .el-table-column--selection .cell .el-checkbox:after) {
+:deep(.el-table__header .el-table-column--selection .cell .el-checkbox::after) {
   color: #333;
-  content: "選択";
+  content: '選択';
   font-size: 14px;
-  margin-left: 5px;
   font-weight: bold;
+  margin-left: 5px;
 }
-:deep(.displayNone){
+
+:deep(.displayNone) {
   display: none;
 }
+
 :deep(.el-table.r-table td:not(.leave-alone) .cell) {
   display: inline-block;
+  overflow: auto;
   white-space: nowrap;
   width: auto;
-  overflow: auto;
 }
 
 :deep(.el-table.r-table .el-table__body-wrapper) {
   overflow-x: auto;
+}
+:deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
+  // background: #116bdb;
+  opacity: 0.3;
+  height: 80%;
+}
+:deep(.el-table .el-scrollbar .is-horizontal) {
+  height: 10px;
 }
 </style>

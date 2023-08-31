@@ -1,18 +1,20 @@
 function handleScroll(el, newDomId) {
   const heightTop = el.getBoundingClientRect().top // 距离顶部高度
-  const dom = document.getElementsByClassName('el-table__header-wrapper')[0]
-  const bodyDom = document.getElementsByClassName('el-table__body-wrapper')[0]
-  const tableDom = document.getElementsByClassName('el-table__inner-wrapper')[0]
-  const bodyDom2 = document.getElementsByClassName('el-scrollbar__wrap')[0]
-
+  const dom = el.getElementsByClassName('el-table__header-wrapper')[0]
+  const bodyDom = el.getElementsByClassName('el-table__body-wrapper')[0]
+  const tableDom = el.getElementsByClassName('el-table__inner-wrapper')[0]
+  const bodyDom2 = el.getElementsByClassName('el-scrollbar__wrap')[0]
+  const windowScrollLeft = el.getBoundingClientRect().left + 'px'
+  const height = el.getBoundingClientRect().height
   if (dom) {
-    if (heightTop < 0) {
+    if (-height <= heightTop && heightTop < 0) {
       bodyDom.style.marginTop = dom.getBoundingClientRect().height + 'px'
       dom.style.position = 'fixed'
       dom.style.zIndex = '500'
       dom.style.top = '0'
       dom.style.width = tableDom.getBoundingClientRect().width + 'px'
       dom.scrollLeft = bodyDom2.scrollLeft
+      dom.style.left = windowScrollLeft
     } else {
       bodyDom.style.marginTop = 0
       dom.style.position = ''
@@ -20,6 +22,7 @@ function handleScroll(el, newDomId) {
       dom.style.zIndex = ''
       dom.style.width = ''
       dom.scrollLeft = bodyDom2.scrollLeft
+      dom.style.left = windowScrollLeft
     }
   }
 }
@@ -42,6 +45,9 @@ const myDirective = {
   // 在绑定元素的父组件
   // 及他自己的所有子节点都挂载完成后调用
   mounted(el, binding, vnode, prevVnode) {
+    if (binding?.value?.cancel === true) {
+      return
+    }
     const scrollParent = binding?.value?.parent || window
     const uid = binding.instance._.uid
     const newDomId = uid + 'clone'
@@ -65,6 +71,9 @@ const myDirective = {
   beforeUnmount(el, binding, vnode, prevVnode) {},
   // 绑定元素的父组件卸载后调用
   unmounted(el, binding, vnode, prevVnode) {
+    if (binding?.value?.cancel === true) {
+      return
+    }
     const scrollParent = binding?.value?.parent || window
     const uid = binding.instance._.uid
     scrollParent.removeEventListener('scroll', fixFunObj[uid], true)

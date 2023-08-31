@@ -26,26 +26,27 @@
           href="https://www.nint.jp/"
           target="_blank"
           style="font-size: 14px; font-weight: 600; padding-bottom: 13px"
-          ><q-icon
-            name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right:8px"
-          ></q-icon
-          >Nint Lineup</a
         >
+          <q-icon
+            name="fas fa-arrow-circle-right"
+            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+          ></q-icon>
+          Nint Lineup
+        </a>
         <a href="http://ec.nint.jp/" target="_blank" class="padding">
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right:8px"
-          ></q-icon
-          >Nint ECommerce</a
-        >
+            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+          ></q-icon>
+          Nint ECommerce
+        </a>
         <a href="http://china.nint.jp/" target="_blank" class="padding">
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right:8px"
-          ></q-icon
-          >Nint China</a
-        >
+            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+          ></q-icon>
+          Nint China
+        </a>
       </div>
       <div>
         <p class="title">Profile</p>
@@ -53,49 +54,67 @@
           href="https://www.nint.jp/site/company#company_"
           target="_blank"
           class="padding"
-          ><q-icon
-            name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right:8px"
-          ></q-icon
-          >会社情報</a
         >
-        <a href="https://www.nint.jp/site/privacy" target="_blank" class="padding">
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right:8px"
-          ></q-icon
-          >プライバシーポリシー</a
+            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+          ></q-icon>
+          会社情報
+        </a>
+        <a
+          href="https://www.nint.jp/site/privacy"
+          target="_blank"
+          class="padding"
         >
+          <q-icon
+            name="fas fa-arrow-circle-right"
+            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+          ></q-icon>
+          プライバシーポリシー
+        </a>
         <a
           href="https://www.nint.jp/site/anti-social-forces"
           target="_blank"
           class="padding"
-          ><q-icon
-            name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right:8px"
-          ></q-icon
-          >反社会的勢力に対する基本方針</a
         >
+          <q-icon
+            name="fas fa-arrow-circle-right"
+            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+          ></q-icon>
+          反社会的勢力に対する基本方針
+        </a>
       </div>
       <div>
         <p class="title">Contact</p>
         <p>Mail : info@nint.jp</p>
-        <a href="https://ec.nint.jp/contact.html" target="_blank" class="padding">
+        <a
+          href="https://ec.nint.jp/contact.html"
+          target="_blank"
+          class="padding"
+        >
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right:8px"
-          ></q-icon
-          >お問い合わせはこちら</a
-        >
+            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+          ></q-icon>
+          お問い合わせはこちら
+        </a>
       </div>
       <div>
         <p class="title">Social</p>
-        <a href="https://www.facebook.com/nint.jp" target="_blank" style="display:inline-block;margin-left:23px">
-          <q-icon name="fab fa-facebook-square"  style="font-size:35px;"
-        /></a>
-        <a href="https://twitter.com/Nint_jp" target="_blank" style="display:inline-block;margin-left:23px">
-          <q-icon name="fab fa-twitter-square"  style="font-size:35px;"
-        /></a>
+        <a
+          href="https://www.facebook.com/nint.jp"
+          target="_blank"
+          style="display: inline-block; margin-left: 23px"
+        >
+          <q-icon name="fab fa-facebook-square" style="font-size: 35px" />
+        </a>
+        <a
+          href="https://twitter.com/Nint_jp"
+          target="_blank"
+          style="display: inline-block; margin-left: 23px"
+        >
+          <q-icon name="fab fa-twitter-square" style="font-size: 35px" />
+        </a>
       </div>
     </div>
   </div>
@@ -153,11 +172,11 @@ export default defineComponent({
 
 .footer {
   background: url(../assets/img/tile_footer.png);
-  position: absolute;
+  position: fixed;
   bottom: 0;
   width: 100%;
   color: white;
-  padding-bottom:80px;
+  padding-bottom: 80px;
   .title {
     font-size: 30px;
     color: #0b4895;
@@ -168,7 +187,8 @@ export default defineComponent({
     width: 285px;
   }
 
-  a,p {
+  a,
+  p {
     color: #fff;
     text-decoration: none;
     vertical-align: top;

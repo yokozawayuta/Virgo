@@ -1,4 +1,12 @@
+import dashboard from './dashboard.js'
+import item from './item.js'
+import shop from './shop.js'
+import stat from './stat.js'
 export default {
+  ...stat,
+  ...shop,
+  ...item,
+  ...dashboard,
   // 报错msg
   $permissionDenied: '権限がありません',
   //
@@ -31,6 +39,8 @@ export default {
   $addMakerDialogTitle2: '貴社のメーカー名を指定して下さい。',
   $addMakerNotice: '一度追加したメーカーは、変更できません。',
   $add: '追加',
+  $added: 'に追加しました',
+  $added2: '追加しました',
   $hasNoticed: '追加済み：',
   $resultMakerName: '検索結果（メーカー名）',
   $choose: '選択',
@@ -69,7 +79,8 @@ export default {
   $chanceLossp1: '機会損失', // p1 + p2 = 機会損失（千円）
   $chanceLossp2: '（千円）',
   $chanceLossTip: 'クリックすると説明が表示されます',
-  $chanceLossTip2: 'ご契約中のジャンルは機会損失の数字を表示します。未契約のジャンルの場合は空白です。下層のジャンルを契約している場合は、記号で表示します。機会損失「大 / 中 / 小」の判定基準は以下の通りです。表示されている機会損失全体に占めるジャンルの機会損失の構成比が、50% 以上の場合は「大」10~49% の場合は「中」10% 未満の場合は「小」と表示されます。',
+  $chanceLossTip2:
+    'ご契約中のジャンルは機会損失の数字を表示します。未契約のジャンルの場合は空白です。下層のジャンルを契約している場合は、記号で表示します。機会損失「大 / 中 / 小」の判定基準は以下の通りです。表示されている機会損失全体に占めるジャンルの機会損失の構成比が、50% 以上の場合は「大」10~49% の場合は「中」10% 未満の場合は「小」と表示されます。',
   $operation: '操作',
   $next: '下の階層へ',
   $hotShop: '人気ショップ',
@@ -152,10 +163,12 @@ export default {
   $noticeSettingTitle: '通知方法と連絡先',
   $noticeSettingEmail: 'メールアドレス',
   $noticeSettingPolicyP1: 'プライバシーポリシー',
-  $noticeSettingPolicyP2: '記載の「各サービスに関する情報提供」の目的で利用します。',
+  $noticeSettingPolicyP2:
+    '記載の「各サービスに関する情報提供」の目的で利用します。',
   $save: '保存',
   $emailEmpty: 'メールアドレスを入力して下さい。',
-  $emailDuplicate: '同じメールアドレスが登録されています。別のメールアドレスをご登録ください。',
+  $emailDuplicate:
+    '同じメールアドレスが登録されています。別のメールアドレスをご登録ください。',
   $emailError: '正しいメールアドレスではありません。',
   $noChange: '何も変更されていません。入力内容をご確認下さい。',
   $saveSuccess: '連絡先を保存しました。',
@@ -168,7 +181,9 @@ export default {
   $itemNotice: '商品通知',
   $addUpdate: '追加・編集',
   $delete: '解除',
+  $deleted: '解除しました',
   $itemNameOrUrl: '商品名を入力 or 商品URLを入力',
+  $itemNameOrAsin: 'ASIN or 商品名を入力',
   $filter: 'フィルター',
   $itemAddTitle: '価格通知条件の編集（残り',
   $noticeDialog: '通知条件を設定して下さい。',
@@ -181,10 +196,13 @@ export default {
   $itemName: '商品名',
   $shopName: 'ショップ名',
   $price2: '価格',
+  $price5: 'ショップ価格動向',
+  $price4: '価格(円)',
   $price3: '平均価格',
   $freePostage: '送料',
   $inventory: '在庫',
   $point: 'ポイント',
+  $lastSaleAll30: '直近30日売上指数(千円)',
   $lastSaleAll: '直近売上指数(千円)・販売量',
   $sales7: '7日売上',
   $sales14: '14日売上',
@@ -197,6 +215,7 @@ export default {
   $status: 'ステータス',
   $operate: '操作',
   $asin: 'ASIN',
+  $jancode: 'JANコード',
   $visitors: '出品者数',
   $visitors1: '出品',
   $visitors2: '者数',
@@ -205,10 +224,12 @@ export default {
   $noticeSetting: '連絡先設定',
   $itemNoticeSetting: '商品通知設定',
   $noticeLog: '通知ログ',
-  $salesTootip: 'のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
+  $salesTooltip:
+    'のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
   $rakuten: '楽天',
   $yahoo: 'Yahoo',
   $amazon: 'Amazon',
+  $excludeAmazonRetail: 'Amazon直販',
   $cancleSuccess: '通知を解除しました',
   $isFreePostage: '込',
   $notFreePostage: '別',
@@ -223,6 +244,19 @@ export default {
   $itemDetail: '商品詳細',
   $noNoticeData: '追跡している商品がありません。',
   $itemMove: '商品分析へ移動',
-  $setSuccess: '通知を設定しました'
-
+  $setSuccess: '商品通知設定に成功しました',
+  // shop
+  $ShopSituation: 'ショップ情勢',
+  $shopAnalysis: 'ショップ分析',
+  $shopAdd: 'ショップ追跡',
+  $shopDetail: 'ショップ詳細',
+  $structuralAnalysis: '構造分析',
+  $categoryAnalysis: 'ジャンル分析',
+  $itemAdvertisement: '商品別広告解析',
+  $advertisementAnalysis: '広告解析',
+  // account
+  $personalInformation: '会員情報',
+  $personalPassword: 'パスワード変更',
+  $personalList: '会員情報',
+  $personal: 'アカウント'
 }

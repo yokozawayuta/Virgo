@@ -1,10 +1,10 @@
 <template>
   <div id="dialog">
-    <el-dialog v-bind="$attrs">
+    <el-dialog-v2 v-bind="$attrs">
       <template v-for="(index, name) in $slots" v-slot:[name]>
         <slot :name="name"></slot>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -14,38 +14,40 @@ export default {
 </script>
 <style scoped lang="scss">
 #dialog {
-  :deep(.el-dialog) {
-    border: 2px solid #999999;
+  :deep(.el-dialog__body) {
+    padding: 20px;
+    z-index: 999;
   }
 
-  :deep(.el-dialog__body) {
-    z-index: 999;
-    padding-left: 20px;
-    padding-right: 20px;
-    padding-bottom: 20px;
-    padding-top: 20px;
-  }
   :deep(.el-dialog__header) {
-    height: 40px;
-    padding: 8px 8px 8px 16px;
-    background: #1062cb;
-    margin-right: 0;
+    background-image: linear-gradient(
+      to right bottom,
+      rgba(15, 96, 196, 80%) 0%,
+      rgba(13, 84, 172, 80%) 100%
+    );
     color: white;
-    font-size: 16px;
-    font-weight: 700;
     display: flex;
-  }
-  :deep(.el-dialog__footer) {
-    padding-top:0px;
-  }
-  :deep(.el-dialog__title) {
     font-size: 16px;
     font-weight: 700;
-    color: white;
+    height: 40px;
+    justify-content: center;
+    margin-right: 0;
+    padding: 8px 8px 8px 16px;
   }
-  :deep(.el-dialog__headerbtn .el-dialog__close) {
-    top: -13px;
+
+  :deep(.el-dialog__footer) {
+    padding-top: 0;
+  }
+
+  :deep(.el-dialog__title) {
     color: white;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  :deep(.el-dialog__headerbtn .el-dialog__close) {
+    color: white;
+    top: -13px;
   }
 }
 </style>

@@ -1,0 +1,99 @@
+/* 业种分析主体结构 */
+.main-content {
+  align-items: stretch;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: center;
+  min-width: 1200px;
+  padding-top: 20px;
+  width: 100%;
+}
+
+.left-content {
+  margin: 0 15px;
+  max-width: 285px;
+  width: 17%;
+}
+
+.right-content {
+  flex: 1;
+  width: 0;
+}
+
+.stat-breadCrumb {
+  margin: 0;
+  padding: 8px 15px;
+
+  .split {
+    color: #ccc;
+    margin: 0 5px;
+  }
+}
+
+.category-search {
+  color: #777;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 10px 0;
+
+  i {
+    font-size: 18px;
+  }
+}
+// .stat-tab-content{
+//   border-top: ;
+// }
+.stat-tab {
+  align-items: center;
+  border: 1px solid transparent;
+  box-shadow: 0 -1px 1px rgb(0 0 0 / 8%);
+  color: #777;
+  cursor: pointer;
+  display: flex;
+  // box-shadow:0 -1px 1px rgb(0 0 0 / 8%);
+  font-weight: 700;
+  line-height: 1.42857;
+  margin-right: 2px;
+  padding: 10px;
+  position: relative;
+  a {
+    color: #777;
+  }
+  i {
+    color: #777;
+    font-size: 12px;
+    margin-right: 2px;
+  }
+}
+
+.stat-tab-active,
+.stat-tab:hover {
+  background: #fff;
+  border-top: solid 2px #0f55ad;
+  box-shadow: 0 -1px 2px rgb(0 0 0 / 20%);
+  color: #0f55ad;
+  a {
+    color: #0f55ad;
+  }
+  i {
+    color: #0f55ad;
+  }
+}
+.stat-tab:hover {
+  opacity: 0.7;
+}
+
+.n-margin-bottom20 {
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  margin-bottom: 20px;
+}
+/*超出4行显示省略号*/
+.line-clamp-4 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  line-height: 1.5;
+}

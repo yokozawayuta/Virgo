@@ -1,0 +1,109 @@
+.item {
+  &-table-content {
+    table {
+      color: var(--el-table-text-color);
+      text-decoration: none;
+
+      .category-split {
+        color: #ff8000;
+      }
+
+      .diff {
+        &-add {
+          color: #f00;
+        }
+
+        &-del {
+          color: #080;
+          text-decoration: line-through;
+        }
+      }
+
+      a {
+        color: inherit;
+
+        &.link,
+        &[href] {
+          color: #337ab7;
+
+          &:hover {
+            cursor: pointer;
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+
+  &-form {
+    .el-form-item {
+      margin-bottom: 10px;
+
+      .shop-input {
+        width: 194px;
+      }
+    }
+
+    .el-form-item__label {
+      color: black;
+      font-weight: bold;
+      padding: 0 0 0 10px;
+    }
+  }
+
+  &-search {
+    background-color: #337ab7;
+    border-color: #2e6da4;
+    border-radius: 4px;
+    color: #fff;
+    cursor: pointer;
+    display: inline-block;
+    margin-left: 10px;
+    padding: 6px 12px 7px;
+
+    &:hover {
+      background-color: #286090;
+      border-color: #204d74;
+      color: #fff;
+    }
+  }
+
+  &-arrow {
+    &-down {
+      i {
+        color: #00f;
+        font-size: 16px;
+      }
+    }
+
+    &-up {
+      i {
+        color: #f00;
+        font-size: 16px;
+      }
+    }
+  }
+
+  .main {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+.text-nowrap {
+  white-space: nowrap;
+}
+
+.category-split {
+  color: #ff8000;
+}
+
+.el-popper.tooltip span {
+  display: block !important;
+  font-size: 11px;
+  max-width: 200px !important;
+}
+
+.el-popper.tooltip .el-popper__arrow {
+  display: none !important;
+}

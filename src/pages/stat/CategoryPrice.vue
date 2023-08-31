@@ -1,0 +1,631 @@
+<template>
+  <div class="mainBox" v-show="!loading">
+    <ResultFrame>
+      <ChartFrame
+        :chartId="chartId"
+        @resize="resize"
+        @download="getData"
+        class="n-margin-bottom20"
+        :collapse="true"
+      >
+        <template #title>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+          {{ $t('$stat_shopPrice') }}
+        </template>
+        <template #content>
+          <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
+          <div
+            id="guer"
+            v-if="tableData.length > 0"
+            style="height: 700px"
+          ></div>
+          <div v-else style="height: 700px"></div>
+          <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
+        </template>
+      </ChartFrame>
+      <ChartFrame
+        :chartId="chartId"
+        @resize="resize"
+        @download="getData"
+        class="n-margin-bottom20"
+        :collapse="true"
+      >
+        <template #title>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+          {{ $t('$stat_category_price_table') }}
+        </template>
+        <template #content>
+          <NTable border :tableName="tableName" :tableData="tableData"></NTable>
+        </template>
+      </ChartFrame>
+    </ResultFrame>
+    <el-dialog-v2
+      v-model="showDialog"
+      :title="$t('$stat_route_change')"
+      width="600px"
+      close-on-click-modal="false"
+      modal-class="nint-dialog"
+    >
+      <div class="router-content">
+        <span
+          @click="goTo('3')"
+          v-if="
+            (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
+            (market === 'yahoo' && getAllAuthEnt('YahooProduct')) ||
+            market === 'amazon'
+          "
+        >
+          {{
+            market === 'amazon'
+              ? $t('$stat_asinHotItem')
+              : $t('$stat_janHotItem')
+          }}
+        </span>
+        <span
+          @click="goTo('5')"
+          v-if="
+            market === 'rakuten'
+              ? getAllAuthEnt('RakutenHotItem')
+              : market === 'yahoo'
+              ? getAllAuthEnt('YahooHotItem')
+              : getAllAuthEnt('AmazonHotItem')
+          "
+        >
+          {{ $t('$stat_hotItem') }}
+        </span>
+        <span
+          @click="goTo('4')"
+          v-if="
+            market === 'rakuten'
+              ? getAllAuthEnt('RakutenShopSearch')
+              : market === 'yahoo'
+              ? getAllAuthEnt('YahooShopSearch')
+              : getAllAuthEnt('AmazonShopSearch')
+          "
+        >
+          {{ $t('$stat_hotShop') }}
+        </span>
+      </div>
+    </el-dialog-v2>
+  </div>
+</template>
+<script>
+import { nextTick, reactive, toRefs } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
+import Highcharts from 'highcharts'
+import Exporting from 'highcharts/modules/exporting'
+import Oldie from 'highcharts/modules/oldie'
+import Variwide from 'highcharts/modules/variwide'
+import Xrange from 'highcharts/modules/xrange'
+
+import { getPriceDifferData } from 'src/api/stat.js'
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+import { colorArr } from 'src/util/chart'
+import { NDownLoad } from 'src/util/download'
+import { numFormat } from 'src/util/numFormat'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NTable from 'src/components/NTable'
+import ResultFrame from 'src/components/ResultFrame'
+Xrange(Highcharts)
+Exporting(Highcharts)
+Oldie(Highcharts)
+Variwide(Highcharts)
+export default {
+  components: { ResultFrame, ChartFrame, NTable },
+  name: 'CategoryPrice',
+  props: ['condition'],
+  setup(prop, { emit }) {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      tableName: [],
+      loading: true,
+      makerName: '',
+      minPrice: '',
+      maxPrice: '',
+      showDialog: false,
+      tableData: []
+    })
+    function getData(downloadType) {
+      if (downloadType) {
+        NDownLoad(
+          formatter(downloadType),
+          '/stat/get-price-differ-data',
+          downloadType
+        )
+      } else {
+        state.loading = true
+        getPriceDifferData(formatter())
+          .then((res) => {
+            state.tableData = []
+            if (res.data.code === 20000) {
+              if (res.data.data.list?.length > 0) {
+                let dataColNum = 0
+                res.data.data.list.forEach((item) => {
+                  const obj = {
+                    maker_name: item.maker_name,
+                    total: 0
+                  }
+                  dataColNum = item.data.length
+                  item.data.forEach((items, index) => {
+                    obj['data' + index] =
+                      prop.condition.show_type === 'sales'
+                        ? items.sales
+                        : items.num
+                    obj.total +=
+                      prop.condition.show_type === 'sales'
+                        ? items.sales * 1
+                        : items.num * 1
+                  })
+                  state.tableData.push(obj)
+                })
+
+                const totalObj = {
+                  maker_name: '合計',
+                  total: 0
+                }
+
+                for (let i = 0; i < dataColNum; i++) {
+                  totalObj['data' + i] = 0
+                  state.tableData.forEach((item) => {
+                    totalObj['data' + i] += item['data' + i] * 1
+                  })
+                }
+
+                state.tableData.forEach((item) => {
+                  totalObj.total += item.total * 1
+                })
+                state.tableData.push(totalObj)
+
+                nextTick(() => {
+                  getOption(res.data.data.list)
+                })
+              }
+              formatterTableName(res.data.data.list)
+            } else {
+              ElMessage.error(res.data.message)
+            }
+          })
+          .finally(() => {
+            state.loading = false
+          })
+      }
+    }
+    function formatterTableName(data) {
+      state.tableName = [
+        {
+          label:
+            prop.condition.show_type === 'sales'
+              ? $t('$stat_maker') +
+                '/' +
+                $t('$stat_sale') +
+                '(' +
+                $t('$stat_thousand_money') +
+                ')'
+              : $t('$stat_maker') +
+                '/' +
+                $t('$stat_sale_num') +
+                '(' +
+                $t('$stat_num') +
+                ')',
+          width: 'auto',
+          minWidth: 400,
+          prop: 'maker_name',
+          fixed: true
+        }
+      ]
+      if (data[0]?.data?.length > 0) {
+        data[0].data.forEach((item, index) => {
+          const str = item.min_price + '-' + item.max_price + $t('$stat_money')
+          state.tableName.push({
+            label: str,
+            fitColumn: false,
+            align: 'right',
+            width: str.length * 14,
+            prop: 'data' + index,
+            render(h, scope) {
+              return (
+                <div>
+                  <span>
+                    {numFormat(
+                      prop.condition.show_type === 'sales'
+                        ? scope['data' + index] / 1000
+                        : scope['data' + index]
+                    )}
+                  </span>
+                </div>
+              )
+            }
+          })
+        })
+        state.tableName.push({
+          label: $t('$stat_amount_to'),
+          width: 80,
+          align: 'right',
+          fitColumn: true,
+          prop: 'total',
+          render(h, scope) {
+            return (
+              <div>
+                <span>
+                  {numFormat(
+                    prop.condition.show_type === 'sales'
+                      ? scope.total / 1000
+                      : scope.total
+                  )}
+                </span>
+              </div>
+            )
+          }
+        })
+      }
+    }
+    function formatter(downloadType) {
+      const obj = {
+        market:
+          prop.condition.market === 'amazon'
+            ? 'amazontree'
+            : prop.condition.market, // 市场
+        cid_path: prop.condition?.cid_path, // 类目id
+        date_start: prop.condition?.date_start, // 开始日期
+        date_end: prop.condition?.date_end, // 结束日期
+        unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
+        shop_title: prop.condition?.shop_title, // 店铺code
+        maker_title: prop.condition?.maker_title, // maker名称
+        age: prop.condition?.age, // 年龄
+        gender: prop.condition?.gender, // 性别
+        calculation: prop.condition?.calculation, // 算法
+        price_start: prop.condition.priceStart,
+        price_end: prop.condition.priceEnd,
+        maker_num: prop.condition.maker_num,
+        show_type: prop.condition.show_type,
+        differ_num: prop.condition.differ_num,
+        differ_price: prop.condition.differ_price,
+        other_price: prop.condition.other_price,
+        other_maker: prop.condition.other_maker,
+        dl_type: downloadType // 下载方式
+      }
+      return obj
+    }
+
+    function getSummaries(param) {
+      const { columns, data } = param
+      const sumDic = {}
+      columns.forEach((column, index) => {
+        // 第 1 列
+        if (index === 0) {
+          sumDic[column.property] = $t('$stat_amount_to')
+          return
+        }
+        // 其他列默认求和
+        const values = data.map((item) => Number(item[column.property]))
+
+        if (!values.every((value) => isNaN(value))) {
+          // 可以求和的列
+          if (prop.condition.show_type === 'sales') {
+            sumDic[column.property] = numFormat(
+              values.reduce((prev, curr) => {
+                const value = Number(curr)
+                if (!isNaN(value)) {
+                  return prev + curr
+                } else {
+                  return prev
+                }
+              }, 0) / 1000
+            )
+          } else {
+            sumDic[column.property] = numFormat(
+              values.reduce((prev, curr) => {
+                const value = Number(curr)
+                if (!isNaN(value)) {
+                  return prev + curr
+                } else {
+                  return prev
+                }
+              }, 0)
+            )
+          }
+        } else {
+          // 无法求和的列
+          sumDic[column.property] = '——'
+        }
+      })
+      return Object.values(sumDic)
+    }
+    function getOption(data) {
+      let texts = ''
+      let total = 0
+      const seriesData = []
+      const totalArr = []
+      data.forEach((item) => {
+        total +=
+          prop.condition.show_type === 'sales' ? item.sales * 1 : item.num * 1
+        item.data.forEach((items, index) => {
+          totalArr[index] =
+            (totalArr[index] ? totalArr[index] : 0) +
+            (prop.condition.show_type === 'sales'
+              ? items.sales * 1
+              : items.num * 1)
+        })
+      })
+      if (total > 100000000) {
+        texts =
+          prop.condition.show_type === 'sales'
+            ? $t('$stat_item_million_total', {
+                value: numFormat(total / 1000000, 2)
+              })
+            : $t('$stat_item_million_num', {
+                value: numFormat(total / 1000000, 2)
+              })
+      } else if (total > 100000) {
+        texts =
+          prop.condition.show_type === 'sales'
+            ? $t('$stat_item_thousand_total', {
+                value: numFormat(total / 1000, 2)
+              })
+            : $t('$stat_item_thousand_num', {
+                value: numFormat(total / 1000, 2)
+              })
+      } else {
+        texts =
+          prop.condition.show_type === 'sales'
+            ? $t('$stat_item_total', { value: numFormat(total) })
+            : $t('$stat_item_num_total', { value: numFormat(total) })
+      }
+
+      data.forEach((item, index1) => {
+        const mayData = []
+        item.data.forEach((items, index) => {
+          const price = items.min_price + '-' + items.max_price
+          mayData.push([
+            price +
+              '(' +
+              numFormat((totalArr[index] / total) * 100, 2) * 1 +
+              '%)',
+            totalArr[index] > 0
+              ? numFormat(
+                  ((prop.condition.show_type === 'sales'
+                    ? items.sales * 1
+                    : items.num * 1) /
+                    totalArr[index]) *
+                    100,
+                  2
+                ) * 1
+              : 0,
+            numFormat((totalArr[index] / total) * 100, 2) * 1
+          ])
+        })
+        seriesData.unshift({
+          name: item.maker_name,
+          data: mayData,
+          dataLabels: {
+            enabled: true,
+            format: '{point.y:.2f}%'
+          },
+          tooltip: {
+            pointFormat:
+              "<tr><td style='color:" +
+              colorArr[index1] +
+              "'>" +
+              item.maker_name +
+              '：</td> <td>{point.y:.2f}%</td></tr>'
+          },
+          color: colorArr[index1]
+        })
+      })
+      Highcharts.chart('guer', {
+        credits: {
+          enabled: false
+        },
+        exporting: {
+          enabled: false
+        },
+        chart: {
+          type: 'variwide'
+        },
+        title: {
+          text: texts,
+          style: {
+            fontWeight: 'bold'
+          }
+        },
+        tooltip: {
+          shared: true,
+          useHTML: true, // 是否使用HTML编辑提示信息
+          borderColor: 'transparent',
+          headerFormat:
+            '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
+
+          footerFormat: '</tbody></table></div>',
+          valueDecimals: 2 // 数据值保留小数位数
+        },
+        xAxis: {
+          type: 'category',
+          labels: {
+            rotation: -45
+          }
+        },
+        yAxis: {
+          max: 100,
+          title: {
+            text: 'シェア(%)'
+          }
+        },
+        legend: {
+          enabled: true,
+          reversed: true
+        },
+        color: colorArr,
+        plotOptions: {
+          variwide: {
+            stacking: 'normal'
+          },
+          series: {
+            events: {
+              click: function (e) {
+                const jumpName = e.point.series.name
+                const price = e.point.name.split('-')
+                price[1] = price[1].split('(')[0]
+                openDialog(jumpName, price[0], price[1])
+              }
+            }
+          }
+        },
+        series: seriesData
+      })
+    }
+    function openDialog(name, price1, price2) {
+      state.makerName = name
+      state.minPrice = price1
+      price2 = price2 * 1
+      state.maxPrice = isNaN(price2) ? '' : price2
+      state.showDialog = true
+    }
+    function goTo(type) {
+      state.showDialog = false
+      nextTick(() => {
+        emit('changeTab', {
+          tab: type,
+          maker_title: state.makerName,
+          minPrice: state.minPrice,
+          maxPrice: state.maxPrice
+        })
+      })
+    }
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    return {
+      ...toRefs(state),
+      getData,
+      getSummaries,
+      goTo,
+      getAllAuthEnt
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.mainBox {
+  :deep(.main) {
+    padding: 0;
+    width: 100%;
+  }
+}
+
+:deep(.el-input.is-disabled .el-input__wrapper) {
+  background-color: #cecece !important;
+}
+
+:deep(.el-input.is-disabled .el-input__inner) {
+  -webkit-text-fill-color: black !important;
+}
+
+.frame-title {
+  :deep(.main) {
+    margin: 0 15px !important;
+    width: calc(100% - 30px);
+  }
+
+  margin-bottom: 30px;
+}
+
+.el-col {
+  font-size: 12px;
+  padding: 0 15px;
+}
+
+.search-condition {
+  height: 150px;
+  text-align: center;
+
+  .title {
+    color: rgb(0 0 0 / 40%);
+    font-size: 12px;
+    font-weight: 700;
+    margin: 4px 0;
+  }
+
+  .select {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    color: #555;
+    font-size: 14px;
+    height: auto;
+    margin-bottom: 10px;
+    overflow-y: scroll;
+    width: 100%;
+
+    option {
+      color: #666;
+      padding: 4px 10px;
+      text-shadow: none;
+    }
+  }
+
+  .select:focus {
+    border-color: #66afe9;
+    outline: none;
+  }
+}
+
+.btn {
+  align-items: center;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: center;
+
+  span {
+    background: #fff;
+    border-radius: 6px;
+    color: black;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 18px;
+    height: 45px;
+    padding: 10px 16px;
+  }
+
+  span:first-child {
+    border: 1px solid #46b8da;
+    margin-right: 20px;
+  }
+
+  span:last-child {
+    background: #46b8da;
+    color: #fff;
+  }
+}
+
+.conditon-header {
+  padding: 45px 15px 15px;
+}
+
+.router-content {
+  color: #fff;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: flex-start;
+
+  span {
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    color: #333;
+    cursor: pointer;
+    display: inline-block;
+    height: 35px;
+    margin-right: 20px;
+    padding: 6px 12px 7px;
+  }
+}
+</style>
+<style>
+.highcharts-point-hover {
+  cursor: pointer;
+}
+</style>

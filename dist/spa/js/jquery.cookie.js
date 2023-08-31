@@ -1,0 +1,8 @@
+/*!
+ * jQuery Cookie Plugin v1.4.1
+ * https://github.com/carhartl/jquery-cookie
+ *
+ * Copyright 2013 Klaus Hartl
+ * Released under the MIT license
+ */
+(function(e){"function"===typeof define&&define.amd?define(["jquery"],e):"object"===typeof exports?e(require("jquery")):e(jQuery)})((function(e){const n=/\+/g;function o(e){return u.raw?e:encodeURIComponent(e)}function t(e){return u.raw?e:decodeURIComponent(e)}function i(e){return o(u.json?JSON.stringify(e):String(e))}function r(e){0===e.indexOf('"')&&(e=e.slice(1,-1).replace(/\\"/g,'"').replace(/\\\\/g,"\\"));try{return e=decodeURIComponent(e.replace(n," ")),u.json?JSON.parse(e):e}catch(o){}}function c(n,o){const t=u.raw?n:r(n);return e.isFunction(o)?o(t):t}var u=e.cookie=function(n,r,s){if(void 0!==r&&!e.isFunction(r)){if(s=e.extend({},u.defaults,s),"number"===typeof s.expires){const e=s.expires,n=s.expires=new Date;n.setTime(+n+864e5*e)}return document.cookie=[o(n),"=",i(r),s.expires?"; expires="+s.expires.toUTCString():"",s.path?"; path="+s.path:"",s.domain?"; domain="+s.domain:"",s.secure?"; secure":""].join("")}let f=n?void 0:{};const d=document.cookie?document.cookie.split("; "):[];for(let e=0,o=d.length;e<o;e++){const o=d[e].split("="),i=t(o.shift());let u=o.join("=");if(n&&n===i){f=c(u,r);break}n||void 0===(u=c(u))||(f[i]=u)}return f};u.defaults={},e.removeCookie=function(n,o){return void 0!==e.cookie(n)&&(e.cookie(n,"",e.extend({},o,{expires:-1})),!e.cookie(n))}}));

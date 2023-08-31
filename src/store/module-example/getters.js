@@ -6,8 +6,20 @@ export function getErrorMsg(state) {
   return state.errorMsg
 }
 
-export function getAuth(state) {
+export function getAllAuthEnt(state) {
   return (auth) => {
-    return state.auth[auth]
+    return state.allAuth.ent.includes(auth)
+  }
+}
+
+export function getAllAuthPro(state) {
+  return (auth) => {
+    return state.allAuth.pro.includes(auth)
+  }
+}
+
+export function getAllAuthOther(state) {
+  return (auth) => {
+    return state.allAuth.other[auth]
   }
 }
