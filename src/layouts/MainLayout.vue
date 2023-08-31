@@ -275,7 +275,9 @@
         <a
           :class="['navItem', tab === 'I' ? 'navItemActive' : '']"
           :href="url.url10"
-          v-if="!getAllAuthPro('SeoInvisible')"
+          v-if="
+            !getAllAuthPro('SeoInvisible') && getAllAuthPro('SeoController')
+          "
         >
           SEO分析
         </a>
