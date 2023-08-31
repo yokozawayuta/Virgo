@@ -259,7 +259,9 @@
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
-          v-if="!getAllAuthPro('BrandInvisible')"
+          v-if="
+            !getAllAuthPro('BrandInvisible') && getAllAuthPro('BrandController')
+          "
         >
           ブランド分析
         </a>
