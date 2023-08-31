@@ -330,7 +330,11 @@ export default {
                         {scope.shop_title}
                       </a>
                       {state.isShow ? (
-                        <span class="add-btn" onClick={() => goToInfo(scope)}>
+                        <span
+                          class="add-btn"
+                          onClick={() => goToInfo(scope)}
+                          style="margin-bottom: 5px;"
+                        >
                           <i
                             class="far fa-chart-bar"
                             style="margin-right: 10px"

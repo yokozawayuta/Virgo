@@ -7,8 +7,8 @@
     @click.stop="addDialog"
   ></NormalBtn> -->
   <span
-    :class="disabled ? 'add-btn disabled-btn' : 'add-btn'"
-    @click.stop="disabled ? '' : addDialog()"
+    :class="disabled || !isAuth ? 'add-btn disabled-btn' : 'add-btn'"
+    @click.stop="!disabled && isAuth ? addDialog() : ''"
   >
     <i :class="iconLeft" style="margin-right: 5px"></i>
     {{ label }}
@@ -81,21 +81,23 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
 import { getCatalogs, noticeItems } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 
 // import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
   // components: { NormalBtn },
   props: ['label', 'iconLeft', 'checked', 'disabled'],
   setup(prop, { emit }) {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
       showDialog: false,
+      market: route.query.Cpage || 'rakuten',
       categoryId: '',
       folderList: [],
       errorDialog: false,
@@ -103,9 +105,19 @@ export default defineComponent({
       totalNum: 0,
       folderNum: 0
     })
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+    state.isAuth =
+      getAllAuthPro('ShopController') &&
+      (state.market === 'rakuten'
+        ? !getAllAuthPro('ShopInvisible')
+        : state.market === 'yahoo'
+        ? !getAllAuthPro('YahooShopInvisible')
+        : !getAllAuthPro('AmazonShopInvisible'))
     function addItem() {
       const params = {
-        market: route.currentRoute.value.query?.Cpage || 'rakuten',
+        market: state.market,
         unique_item_codes: prop.checked.map((item) => {
           return item.unique_item_code
         }),
