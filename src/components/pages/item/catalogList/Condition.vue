@@ -8,7 +8,7 @@
         <ItemFilterCatalogByWord />
       </el-col>
       <el-col :span="8">
-        <div class="grid-content">
+        <div class="grid-content" style="width: 100px">
           <NButton
             type="default"
             colorType="green"

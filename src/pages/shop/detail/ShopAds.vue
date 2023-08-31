@@ -332,7 +332,7 @@ export default {
               <div class="render-header-row ">
                 <div class="render-header-right">
                   <span>{$t('$point')}</span>
-                  <span>{$t('$shop_list_49')}</span>
+                  <span>{$t('$shop_list_491')}</span>
                 </div>
                 <Tooltip msg={$t('$shop_detail_16')}></Tooltip>
               </div>
@@ -342,7 +342,7 @@ export default {
               <div class="render-header-row ">
                 <div class="render-header-right">
                   <span>{$t('$point')}</span>
-                  <span>{$t('$shop_list_49')}</span>
+                  <span>{$t('$shop_list_491')}</span>
                 </div>
               </div>
             )
