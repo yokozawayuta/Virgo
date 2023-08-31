@@ -65,9 +65,9 @@
           :title="$t('$hotShop_index4')"
           :value="
             getShare(
-              isNaN(data?.summary?.top_total / 1)
+              isNaN(data?.summary?.top_share / 1)
                 ? '-'
-                : data?.summary?.top_total / 1
+                : data?.summary?.top_share / 1
             )
           "
         ></Total>

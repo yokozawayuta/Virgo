@@ -110,12 +110,12 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
     state.isAuth =
-      getAllAuthPro('ShopController') &&
+      getAllAuthPro('ItemController') &&
       (state.market === 'rakuten'
-        ? !getAllAuthPro('ShopInvisible')
+        ? !getAllAuthPro('ItemInvisible')
         : state.market === 'yahoo'
-        ? !getAllAuthPro('YahooShopInvisible')
-        : !getAllAuthPro('AmazonShopInvisible'))
+        ? !getAllAuthPro('YahooItemInvisible')
+        : !getAllAuthPro('AmazonItemInvisible'))
     function addItem() {
       const params = {
         market: state.market,

@@ -119,7 +119,7 @@ export default {
                 ? $t('$scale_table7')
                 : $t('$scale_table2')
               : props.title === 'all'
-              ? $t('$scale_table9')
+              ? $t('$scale_table8')
               : $t('$scale_table3'),
           children: [
             {

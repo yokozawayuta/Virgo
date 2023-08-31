@@ -94,12 +94,16 @@ import store from 'src/store/index.js'
 // import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
   // components: { NormalBtn },
-  props: ['label', 'iconLeft', 'checked', 'disabled'],
+  props: ['label', 'iconLeft', 'market', 'checked', 'disabled'],
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
       showDialog: false,
-      market: route.query.Cpage || 'rakuten',
+      market: prop.market
+        ? prop.market
+        : route.query.Cpage
+        ? route.query.Cpage
+        : 'rakuten',
       successDialog: false,
       errorDialog: false,
       errText: '',
