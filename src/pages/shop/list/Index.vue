@@ -490,12 +490,13 @@ export default {
 
     function showDeleteShopDialog(params, type) {
       if (params.length === 0) {
-        apiDialogState.apiDialogHeader = $t('$shop_search_38')
-        apiDialogState.apiDialogMsg = $t('$shop_list_17')
-        apiDialogState.apiDialogBtnFunc = () => {
-          cancelDialog('apiDialogShow')
-        }
-        dialogState.apiDialogShow = true
+        // apiDialogState.apiDialogHeader = $t('$shop_search_38')
+        // apiDialogState.apiDialogMsg = $t('$shop_list_17')
+        // apiDialogState.apiDialogBtnFunc = () => {
+        //   cancelDialog('apiDialogShow')
+        // }
+        // dialogState.apiDialogShow = true
+        ElMessage.warning($t('$shop_list_17'))
       } else {
         if (type === 'shop') {
           state.needDeleteLocal = true
