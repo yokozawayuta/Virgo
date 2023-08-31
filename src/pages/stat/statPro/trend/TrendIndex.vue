@@ -34,7 +34,7 @@
       class="q-mt-md"
     ></Pie>
     <Table2
-      v-if="finish && !loading"
+      v-if="finish && !loading && !hideTable"
       :data="data"
       :showType="dataShowType"
       @download="
@@ -117,11 +117,22 @@ export default {
       () => (props.condition.cid_path + '').split('@').length - 1 > 2
     )
 
+    const hideTable = computed(() => {
+      if (
+        (props.condition.cid_path + '').split('@').length - 1 <= 2 &&
+        props.isSimple
+      ) {
+        return true
+      } else {
+        return false
+      }
+    })
     return {
       ...toRefs(state),
       getData,
       handleDownload,
-      showPieAndTable
+      showPieAndTable,
+      hideTable
     }
   }
 }
