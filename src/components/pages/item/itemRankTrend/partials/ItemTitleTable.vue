@@ -233,7 +233,18 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
     const linkTo = (name, state, param) => {
-      router.push({ name, state, query: { ...param } })
+      if (route.path.indexOf('/shop') > -1) {
+        router.push({
+          name: 'shopItemDetailTrack',
+          query: {
+            Cpage: route.query.Cpage,
+            unique_item_codes: route.query?.unique_item_code,
+            platform_shop_code: route.query?.platform_shop_code
+          }
+        })
+      } else {
+        router.push({ name, state, query: { ...param } })
+      }
     }
 
     watch(

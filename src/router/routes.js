@@ -353,6 +353,11 @@ const routes = [
             component: () => import('src/pages/shop/shopItemDetail.vue')
           },
           {
+            path: 'shopItemDetailTrack',
+            name: 'shopItemDetailTrack',
+            component: () => import('src/pages/shop/shopItemDetailTrack.vue')
+          },
+          {
             path: 'detail',
             name: 'shopDetail',
             component: () => import('src/pages/shop/detail/index.vue')
