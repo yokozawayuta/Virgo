@@ -1089,17 +1089,19 @@ export default {
       addNoticeShopAPI(queryParams)
         .then((res) => {
           if (res.data.data.success) {
-            apiDialogState.apiDialogMsg = $t('$shop_search_40')
-            apiDialogState.apiDialogHeader = ''
+            ElMessage.success($t('$shop_search_40'))
           } else {
-            apiDialogState.apiDialogMsg = res.data.data.msg
-            apiDialogState.apiDialogHeader = $t('$shop_search_38')
+            let message = res.data.data.msg
+            if (Array.isArray(message)) {
+              message = res.data.data.msg.join('<br/>')
+            }
+            ElMessage({
+              message,
+              dangerouslyUseHTMLString: true,
+              type: 'error'
+            })
           }
-          apiDialogState.apiDialogBtnFunc = () => {
-            queryData(1, true)
-            cancelDialog('apiDialogShow')
-          }
-          apiDialogState.apiDialogShow = true
+          queryData(1, true)
         })
         .finally(() => {
           toggleRowAllSelection(false)
