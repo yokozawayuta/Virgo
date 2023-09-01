@@ -149,6 +149,7 @@ const checkEncoded = (code) => {
 }
 const state = reactive({
   market,
+  fromShop: route.path.indexOf('/shop') > -1,
   catalogId,
   typeList: [
     { label: $t('$trackTypePrice'), value: 'price' },
@@ -266,13 +267,25 @@ const getData = debounce(function (type, info) {
       break
     case 'search':
       delete params.market
-
-      router.push({ path: route.path, query: params })
-
       state.selectedTrackType = selectedTrackType()
-      breadCrumb().then((data) => {
-        emit('change-bread-crumb', data)
-      })
+      if (!state.fromShop) {
+        router.push({ path: route.path, query: params })
+        if (state.for)
+          breadCrumb().then((data) => {
+            emit('change-bread-crumb', data)
+          })
+      } else {
+        console.log(state.unique_item_codes)
+        router.push({
+          path: route.path,
+          query: {
+            ...params,
+            platform_shop_code: route.query.platform_shop_code,
+            unique_item_codes: state.unique_item_codes,
+            Cpage: route.query.Cpage || 'rakuten'
+          }
+        })
+      }
       fetchData(1)
       break
     default:
