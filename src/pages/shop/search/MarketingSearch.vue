@@ -1180,10 +1180,8 @@ export default {
     }
 
     function clearAllCheckboxStyle(type) {
-      const el2 = document.getElementsById('checkAll')
-      for (const element2 of el2) {
-        element2.checked = type
-      }
+      const el2 = document.getElementById('checkAll')
+      el2.checked = type
     }
     return {
       ...toRefs(state),
