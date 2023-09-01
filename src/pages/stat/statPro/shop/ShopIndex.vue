@@ -42,7 +42,13 @@
       <el-col :span="6" v-if="!isSimple">
         <Total
           :title="$t('$hotShop_index4')"
-          :value="getShare(data?.summary?.top_share)"
+          :value="
+            getShare(
+              isNaN(data?.summary?.top_share / 1)
+                ? '-'
+                : data?.summary?.top_share / 1
+            )
+          "
         ></Total>
       </el-col>
 
