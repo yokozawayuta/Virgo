@@ -1,5 +1,5 @@
 <template>
-  <Suspense>
+  <Suspense v-if="from">
     <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
 
     <template #fallback>
@@ -58,6 +58,7 @@ const changeBreadCrumb = (value) => {
 }
 
 const state = reactive({
+  from: route.query?.from || '',
   catalogTitle: '',
   market: route.query?.Cpage || 'rakuten',
   unique_item_codes: [],
@@ -82,6 +83,17 @@ const checkParams = async () => {
 checkParams()
 
 const linkTo = (name) => {
+  if (route.path.indexOf('/shop') > -1) {
+    router.push({
+      name: 'shopItemDetail',
+      query: {
+        Cpage: state.market,
+        unique_item_code: route.query?.unique_item_codes,
+        platform_shop_code: route.query?.platform_shop_code
+      }
+    })
+    return
+  }
   // first aid
   if (state.unique_item_codes[0] === undefined) {
     state.unique_item_codes[0] = route.query.unique_item_codes[0]
