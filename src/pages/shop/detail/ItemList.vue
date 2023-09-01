@@ -16,7 +16,7 @@
       <el-form-item
         prop="Col.prop"
         :label="$t('$shop_item_codes')"
-        v-if="market === 'rakuten'"
+        v-if="market === 'rakuten' || market === 'yahoo'"
       >
         <el-input v-model="itemCode" class="shop-input"></el-input>
       </el-form-item>
