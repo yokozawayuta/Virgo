@@ -113,7 +113,13 @@ import { debounce } from 'lodash'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { arrayToString, getAddDate, NDownLoad, usePagination } from 'src/util'
+import {
+  arrayToString,
+  filterParams,
+  getAddDate,
+  NDownLoad,
+  usePagination
+} from 'src/util'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
@@ -269,11 +275,13 @@ const getData = debounce(function (type, info) {
       delete params.market
       state.selectedTrackType = selectedTrackType()
       if (!state.fromShop) {
-        router.push({ path: route.path, query: params })
-        if (state.for)
-          breadCrumb().then((data) => {
-            emit('change-bread-crumb', data)
-          })
+        router.push({
+          path: route.path,
+          query: filterParams({ ...params, catalogId: route.query?.catalogId })
+        })
+        breadCrumb().then((data) => {
+          emit('change-bread-crumb', data)
+        })
       } else {
         router.push({
           path: route.path,
@@ -281,7 +289,8 @@ const getData = debounce(function (type, info) {
             ...params,
             platform_shop_code: route.query.platform_shop_code,
             unique_item_codes: state.unique_item_codes,
-            Cpage: route.query.Cpage || 'rakuten'
+            Cpage: route.query.Cpage || 'rakuten',
+            item_code: route.query?.item_code
           }
         })
       }
