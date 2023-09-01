@@ -688,6 +688,8 @@ export default {
         })
         state.checked = []
       }
+
+      clearAllCheckboxStyle(value)
     }
 
     function headerStyle({ row, rowIndex, columnIndex }) {
@@ -805,9 +807,16 @@ export default {
     function scrollIntoView() {
       const element = document.getElementById('searchTable' + 'Frame')
       element.scrollIntoView()
+
+      clearAllCheckboxStyle(false)
     }
     function formatterNum(key) {
       state.condition[key] = (state.condition[key] + '').replace(/\D/g, '')
+    }
+
+    function clearAllCheckboxStyle(type) {
+      const el2 = document.getElementById('checkAll')
+      el2.checked = type
     }
     return {
       ...toRefs(state),
