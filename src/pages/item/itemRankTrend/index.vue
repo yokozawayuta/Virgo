@@ -150,7 +150,8 @@ export default defineComponent({
           cid_path: '',
           from: state.form,
           platform_shop_code: state.platform_shop_code,
-          item_code: route.query?.item_code
+          item_code: route.query?.item_code,
+          type_local: route.query?.type_local
         })
       })
     }

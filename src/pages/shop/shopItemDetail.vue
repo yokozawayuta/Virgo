@@ -59,8 +59,8 @@ export default {
       })
       state.breadCrumb[4].title = getShopSession(state.platform_shop_code)
       state.breadCrumb[4].path = 'shopList'
-      state.breadCrumb[5].title = getShopSession(state.unique_item_code)
-      state.breadCrumb[5].path = 'itemList'
+      state.breadCrumb[6].title = getShopSession(state.unique_item_code)
+      state.breadCrumb[6].path = 'itemList'
     } else {
       state.breadCrumb[3].title = getShopSession(state.platform_shop_code)
       state.breadCrumb[3].path = 'shopList'
