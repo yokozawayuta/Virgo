@@ -365,7 +365,9 @@ export default defineComponent({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'itemListItem',
               linkParam: {
-                catalogId: historyCatalogId,
+                catalogId: route.query?.catalogId
+                  ? route.query?.catalogId
+                  : historyCatalogId,
                 catalogTitle: historyCatalogTitle
               },
               title: $t('$itemAll')

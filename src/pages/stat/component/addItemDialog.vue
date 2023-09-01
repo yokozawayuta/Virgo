@@ -7,8 +7,8 @@
     @click.stop="addDialog"
   ></NormalBtn> -->
   <span
-    :class="disabled || !isAuth ? 'add-btn disabled-btn' : 'add-btn'"
-    @click.stop="!disabled && isAuth ? addDialog() : ''"
+    :class="!isAuth ? 'add-btn disabled-btn' : 'add-btn'"
+    @click.stop="isAuth ? addDialog() : ''"
   >
     <i :class="iconLeft" style="margin-right: 5px"></i>
     {{ label }}
@@ -103,18 +103,19 @@ export default defineComponent({
       errorDialog: false,
       noticeNum: 0,
       totalNum: 0,
-      folderNum: 0
+      folderNum: 0,
+      isAuth: false
     })
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
     state.isAuth =
-      getAllAuthPro('ShopController') &&
+      getAllAuthPro('ItemController') &&
       (state.market === 'rakuten'
-        ? !getAllAuthPro('ShopInvisible')
+        ? !getAllAuthPro('ItemInvisible')
         : state.market === 'yahoo'
-        ? !getAllAuthPro('YahooShopInvisible')
-        : !getAllAuthPro('AmazonShopInvisible'))
+        ? !getAllAuthPro('YahooItemInvisible')
+        : !getAllAuthPro('AmazonItemInvisible'))
     function addItem() {
       const params = {
         market: state.market,
@@ -147,7 +148,7 @@ export default defineComponent({
     }
     function getData() {
       getCatalogs({
-        market: route.currentRoute.value.query?.Cpage || 'rakuten',
+        market: state.market,
         need_count: 1
       }).then((res) => {
         if (res.data.code === 20000) {

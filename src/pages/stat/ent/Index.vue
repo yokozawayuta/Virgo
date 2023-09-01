@@ -289,6 +289,12 @@ export default {
     if (route.query?.maker_title) {
       state.condition.maker_title = decodeURIComponent(route.query.maker_title)
     }
+    if (route.query?.price_start) {
+      state.condition.price_start = route.query.price_start
+    }
+    if (route.query?.price_end) {
+      state.condition.price_end = route.query.price_end
+    }
     if (route.query?.unique_shop_code) {
       state.condition.unique_shop_code = decodeURIComponent(
         route.query.unique_shop_code

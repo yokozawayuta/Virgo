@@ -199,7 +199,7 @@ const condition = {
 }
 
 const maker = {
-  $maker1: '売上指数(グラフ内合計{value1},总合計{value2})',
+  $maker1: '売上指数(グラフ内合計{value1},総合計{value2})',
   $maker2: 'ジャンル内階層規模 [売上指数（千円）]',
   $maker3: '曲線グラフ',
   $maker4: 'トレンド推移(TOP20)',

@@ -240,6 +240,7 @@
 import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash'
 
 import {
@@ -623,12 +624,14 @@ export default {
     )
     function handleNotice() {
       if (state.checked.length === 0) {
-        apiDialogState.apiDialogHeader = $t('$shop_search_38')
-        apiDialogState.apiDialogMsg = $t('$shop_search_39')
-        apiDialogState.apiDialogBtnFunc = () => {
-          cancelDialog('apiDialogShow')
-        }
-        apiDialogState.apiDialogShow = true
+        // apiDialogState.apiDialogHeader = $t('$shop_search_38')
+        // apiDialogState.apiDialogMsg = $t('$shop_search_39')
+        // apiDialogState.apiDialogBtnFunc = () => {
+        //   cancelDialog('apiDialogShow')
+        // }
+        // apiDialogState.apiDialogShow = true
+
+        ElMessage.warning('最低一件ショップを選択して下さい。')
         return
       }
       state.dialogShow = true
@@ -685,6 +688,8 @@ export default {
         })
         state.checked = []
       }
+
+      clearAllCheckboxStyle(value)
     }
 
     function headerStyle({ row, rowIndex, columnIndex }) {
@@ -742,17 +747,19 @@ export default {
       addNoticeShopAPI(queryParams)
         .then((res) => {
           if (res.data.data.success) {
-            apiDialogState.apiDialogMsg = $t('$shop_search_40')
-            apiDialogState.apiDialogHeader = ''
+            ElMessage.success($t('$shop_search_40'))
           } else {
-            apiDialogState.apiDialogMsg = res.data.data.msg
-            apiDialogState.apiDialogHeader = $t('$shop_search_38')
+            let message = res.data.data.msg
+            if (Array.isArray(message)) {
+              message = res.data.data.msg.join('<br/>')
+            }
+            ElMessage({
+              message,
+              dangerouslyUseHTMLString: true,
+              type: 'error'
+            })
           }
-          apiDialogState.apiDialogBtnFunc = () => {
-            queryData(1, true)
-            cancelDialog('apiDialogShow')
-          }
-          apiDialogState.apiDialogShow = true
+          queryData(1, true)
         })
         .finally(() => {
           toggleRowAllSelection(false)
@@ -800,9 +807,16 @@ export default {
     function scrollIntoView() {
       const element = document.getElementById('searchTable' + 'Frame')
       element.scrollIntoView()
+
+      clearAllCheckboxStyle(false)
     }
     function formatterNum(key) {
       state.condition[key] = (state.condition[key] + '').replace(/\D/g, '')
+    }
+
+    function clearAllCheckboxStyle(type) {
+      const el2 = document.getElementById('checkAll')
+      el2.checked = type
     }
     return {
       ...toRefs(state),

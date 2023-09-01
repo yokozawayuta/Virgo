@@ -51,7 +51,13 @@
             :headerMethod="headerStyle"
             v-loading2="loading"
             border
-          ></NTable>
+          >
+            <template #empty>
+              <div style="color: #000">
+                まだショップ一覧には追加されていません。
+              </div>
+            </template>
+          </NTable>
           <el-pagination
             background
             layout="prev, pager, next"

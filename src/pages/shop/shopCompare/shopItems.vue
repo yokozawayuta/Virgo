@@ -565,22 +565,15 @@ export default {
           nextTick(() => {
             categoryRef.value.init()
           })
-
-          // router.push({
-          //   name: 'shopCompetitionItem',
-          //   query: {
-          //     Cpage: route.query.Cpage || 'rakuten',
-          //     cid_path: encodeURIComponent(code),
-          //     shops: route.query.shops,
-          //     date: route.query.date,
-          //     report_id: route.query.report_id
-          //   }
-          // })
         }
       } else {
-        router.push({
-          name: 'shopItems',
-          query: { Cpage: state.market, cid_path: encodeURIComponent(code) }
+        loading.value = true
+        state.cidPath = code
+        state.date = params.date
+        state.shops = params.platform_shop_codes
+        changeShops()
+        nextTick(() => {
+          categoryRef.value.init()
         })
       }
     }
