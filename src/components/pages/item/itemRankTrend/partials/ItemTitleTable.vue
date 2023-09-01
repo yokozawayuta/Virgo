@@ -238,7 +238,8 @@ export default defineComponent({
             Cpage: route.query.Cpage,
             unique_item_codes: route.query?.unique_item_code,
             platform_shop_code: route.query?.platform_shop_code,
-            item_code: route.query?.item_code
+            item_code: route.query?.item_code,
+            type_local: route.query?.type_local
           }
         })
       } else {

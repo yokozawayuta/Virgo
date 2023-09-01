@@ -155,20 +155,26 @@ export const statScatterOption = function (data) {
 }
 export const lineOption = function (data) {
   const seriesArr = []
-  data.forEach((item, index) => {
-    seriesArr.push({
-      name: item.title,
-      type: 'line',
-      data: item.value,
-      smooth: true,
-      ...symbolList[index % 5]
+  if (data.length > 0) {
+    data.forEach((item, index) => {
+      seriesArr.push({
+        name: item.title,
+        type: 'line',
+        data: item.value,
+        smooth: true,
+        ...symbolList[index % 5]
+      })
     })
-  })
+  }
+
   const option = {
     legend: {
-      data: data.map((item) => {
-        return item.title
-      })
+      data:
+        data.length > 0
+          ? data.map((item) => {
+              return item.title
+            })
+          : []
     },
     grid: {
       left: 120,
@@ -193,7 +199,7 @@ export const lineOption = function (data) {
     xAxis: {
       type: 'category',
       boundaryGap: false,
-      data: data[0].xData
+      data: data.length > 0 ? data[0].xData : []
     },
     yAxis: {
       type: 'value',

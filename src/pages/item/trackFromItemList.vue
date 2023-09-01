@@ -87,7 +87,8 @@ const linkTo = (name) => {
       query: {
         Cpage: state.market,
         unique_item_code: route.query?.unique_item_codes,
-        platform_shop_code: route.query?.platform_shop_code
+        platform_shop_code: route.query?.platform_shop_code,
+        type_local: route.query?.type_local
       }
     })
     return

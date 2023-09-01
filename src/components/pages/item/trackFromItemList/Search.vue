@@ -290,7 +290,8 @@ const getData = debounce(function (type, info) {
             platform_shop_code: route.query.platform_shop_code,
             unique_item_codes: state.unique_item_codes,
             Cpage: route.query.Cpage || 'rakuten',
-            item_code: route.query?.item_code
+            item_code: route.query?.item_code,
+            type_local: route.query?.type_local
           }
         })
       }
