@@ -225,7 +225,7 @@ export default {
                 ></RakutenPlanIcon>
               )
             })
-            return <div style="display:flex">{result}</div>
+            return <div>{result}</div>
           }
         }
       },
@@ -244,7 +244,7 @@ export default {
               ></AdIcon>
             )
           })
-          return <div style="display:flex">{result}</div>
+          return <div>{result}</div>
         }
       },
       {
@@ -262,7 +262,7 @@ export default {
               ></AdIcon>
             )
           })
-          return <div style="display:flex">{result}</div>
+          return <div>{result}</div>
         }
       },
       {

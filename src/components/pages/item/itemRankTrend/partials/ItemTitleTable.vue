@@ -18,15 +18,13 @@
                   Cpage: market,
                   unique_item_codes: [uniqueItemCode],
                   type: 'price',
-                  catalog_id: catalogId,
-                  cid_path: ''
+                  catalogId: catalogId
                 },
                 {
                   Cpage: market,
                   unique_item_codes: [uniqueItemCode],
                   type: 'price',
-                  catalog_id: catalogId,
-                  cid_path: ''
+                  catalogId: catalogId
                 }
               )
             "
@@ -239,7 +237,8 @@ export default defineComponent({
           query: {
             Cpage: route.query.Cpage,
             unique_item_codes: route.query?.unique_item_code,
-            platform_shop_code: route.query?.platform_shop_code
+            platform_shop_code: route.query?.platform_shop_code,
+            item_code: route.query?.item_code
           }
         })
       } else {

@@ -36,6 +36,7 @@ import { defineComponent, toRefs, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { getItemInfo, getCatalogs } from 'src/api/item'
+import { filterParams } from 'src/util'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Daily from 'src/components/pages/item/itemRankTrend/Daily.vue'
@@ -141,15 +142,16 @@ export default defineComponent({
       router.push({
         name,
         state: {},
-        query: {
+        query: filterParams({
           Cpage: state.market,
           catalogId: route.query.catalogId,
           unique_item_codes: uic,
           type: 'price',
           cid_path: '',
           from: state.form,
-          platform_shop_code: state.platform_shop_code
-        }
+          platform_shop_code: state.platform_shop_code,
+          item_code: route.query?.item_code
+        })
       })
     }
     return {

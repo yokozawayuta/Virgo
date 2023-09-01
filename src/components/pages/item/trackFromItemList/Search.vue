@@ -275,7 +275,6 @@ const getData = debounce(function (type, info) {
             emit('change-bread-crumb', data)
           })
       } else {
-        console.log(state.unique_item_codes)
         router.push({
           path: route.path,
           query: {
