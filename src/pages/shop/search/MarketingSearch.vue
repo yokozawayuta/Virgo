@@ -1051,6 +1051,7 @@ export default {
         })
         state.checked = []
       }
+      clearAllCheckboxStyle(value)
     }
     function spanMethod({ row, column, rowIndex, columnIndex }) {
       let colmap = []
@@ -1175,6 +1176,14 @@ export default {
     function scrollIntoView() {
       const element = document.getElementById('searchTable' + 'Frame')
       element.scrollIntoView()
+      clearAllCheckboxStyle(false)
+    }
+
+    function clearAllCheckboxStyle(type) {
+      const el2 = document.getElementsById('checkAll')
+      for (const element2 of el2) {
+        element2.checked = type
+      }
     }
     return {
       ...toRefs(state),
