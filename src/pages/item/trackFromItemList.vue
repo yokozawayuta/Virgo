@@ -89,7 +89,7 @@ const linkTo = (name) => {
         unique_item_code: route.query?.unique_item_codes,
         platform_shop_code: route.query?.platform_shop_code,
         type_local: route.query?.type_local,
-        item_code: router.query.item_code
+        item_code: route.query.item_code
       }
     })
     return
