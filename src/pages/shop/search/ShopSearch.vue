@@ -747,7 +747,15 @@ export default {
           if (res.data.data.success) {
             ElMessage.success($t('$shop_search_40'))
           } else {
-            ElMessage.error(res.data.data.msg)
+            let message = res.data.data.msg
+            if (Array.isArray(message)) {
+              message = res.data.data.msg.join('<br/>')
+            }
+            ElMessage({
+              message,
+              dangerouslyUseHTMLString: true,
+              type: 'error'
+            })
           }
           queryData(1, true)
         })
