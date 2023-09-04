@@ -211,7 +211,18 @@ export default defineComponent({
         }
       }
 
-      mergedOption.grid.bottom = '100px'
+      const bottomMargin = () => {
+        if (state.option.series?.length >= 29) {
+          return '240px'
+        } else if (state.option.series?.length >= 14) {
+          return '180px'
+        } else if (state.option.series?.length >= 9) {
+          return '120px'
+        } else {
+          return '100px'
+        }
+      }
+      mergedOption.grid.bottom = bottomMargin()
 
       mergedOption.yAxis = [
         {
@@ -219,7 +230,7 @@ export default defineComponent({
           name: $t('$monthly') + $t('$trend_tablep2'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 65,
+          nameGap: 80,
           minInterval: 1,
           nameRotate: 90,
           splitLine: {
@@ -243,7 +254,7 @@ export default defineComponent({
           name: '合計（棒グラフ）',
           position: 'right',
           nameLocation: 'middle',
-          nameGap: 65,
+          nameGap: 80,
           minInterval: 1,
           nameRotate: -90,
           axisLabel: {
@@ -335,11 +346,10 @@ export default defineComponent({
       series: [],
       legend: {},
       grid: {
-        left: '45px',
-        right: '45px',
+        left: '120',
+        right: '120',
         top: '3%',
-        bottom: '1%',
-        containLabel: true
+        bottom: '1%'
       },
       graphic: [
         {

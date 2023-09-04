@@ -47,8 +47,8 @@
       modal-class="nint-dialog"
     >
       <div class="router-content">
-        <span
-          @click="goTo('3')"
+        <a
+          :href="url3"
           v-if="
             (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
             (market === 'yahoo' && getAllAuthEnt('YahooProduct')) ||
@@ -60,9 +60,9 @@
               ? $t('$stat_asinHotItem')
               : $t('$stat_janHotItem')
           }}
-        </span>
-        <span
-          @click="goTo('5')"
+        </a>
+        <a
+          :href="url5"
           v-if="
             market === 'rakuten'
               ? getAllAuthEnt('RakutenHotItem')
@@ -72,9 +72,9 @@
           "
         >
           {{ $t('$stat_hotItem') }}
-        </span>
-        <span
-          @click="goTo('4')"
+        </a>
+        <a
+          :href="url4"
           v-if="
             market === 'rakuten'
               ? getAllAuthEnt('RakutenShopSearch')
@@ -84,7 +84,7 @@
           "
         >
           {{ $t('$stat_hotShop') }}
-        </span>
+        </a>
       </div>
     </el-dialog-v2>
   </div>
@@ -128,7 +128,10 @@ export default {
       minPrice: '',
       maxPrice: '',
       showDialog: false,
-      tableData: []
+      tableData: [],
+      url3: '',
+      url4: '',
+      url5: ''
     })
     function getData(downloadType) {
       if (downloadType) {
@@ -484,6 +487,9 @@ export default {
       price2 = price2 * 1
       state.maxPrice = isNaN(price2) ? '' : price2
       state.showDialog = true
+      state.url3 = `${process.env.BASEURL}/v/statEnt?type=3&Cpage=${state.market}&maker_title=${state.makerName}&price_start=${state.minPrice}&price_end=${state.maxPrice}`
+      state.url5 = `${process.env.BASEURL}/v/statEnt?type=5&Cpage=${state.market}&maker_title=${state.makerName}&price_start=${state.minPrice}&price_end=${state.maxPrice}`
+      state.url4 = `${process.env.BASEURL}/v/statEnt?type=4&Cpage=${state.market}&maker_title=${state.makerName}&price_start=${state.minPrice}&price_end=${state.maxPrice}`
     }
     function goTo(type) {
       state.showDialog = false
@@ -611,7 +617,7 @@ export default {
   flex-flow: row nowrap;
   justify-content: flex-start;
 
-  span {
+  a {
     background-color: #fff;
     border: 1px solid #ccc;
     border-radius: 5px;

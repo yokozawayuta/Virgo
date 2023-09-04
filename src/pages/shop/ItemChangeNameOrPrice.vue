@@ -686,8 +686,8 @@ export default {
             name: 'shopItemDetail',
             query: {
               Cpage: state.market,
-              unique_item_code: encodeURIComponent(code.unique_item_code),
-              platform_shop_code: encodeURIComponent(code.platform_shop_code),
+              unique_item_code: code.unique_item_code,
+              platform_shop_code: code.platform_shop_code,
               type_local: state.type,
               item_code: code.item_code,
               form: 'shop'

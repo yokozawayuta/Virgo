@@ -45,7 +45,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
@@ -105,20 +105,23 @@ export default defineComponent({
       geneBreadCrumb()
       geneCategoryColumns()
 
-      getData(reGenMarketValue(condition)).then((res) => {
-        if (res.data.code === 20000) {
-          state.result = res.data.data
-        } else if (
-          res.data.data === CODE.DATE_NO_AUTH ||
-          res.data.data === CODE.CID_NO_AUTH
-        ) {
-          ElMessage({
-            message: res.data.message,
-            type: 'error'
-          })
-        }
-        state.loading = false
-      })
+      getData(reGenMarketValue(condition))
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.result = res.data.data
+          } else if (
+            res.data.data === CODE.DATE_NO_AUTH ||
+            res.data.data === CODE.CID_NO_AUTH
+          ) {
+            ElMessage({
+              message: res.data.message,
+              type: 'error'
+            })
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     async function handleSearchNext(cids) {
@@ -135,8 +138,11 @@ export default defineComponent({
       }
 
       await state.conditionRef.categoryRef.handleClickByCid(cids[i])
-
-      state.conditionRef.emitSearch()
+      state.conditionRef.beforeDateRef.validate()
+      state.conditionRef.afterDateRef.validate()
+      nextTick(() => {
+        state.conditionRef.emitSearch()
+      })
     }
 
     function all0() {
@@ -168,8 +174,11 @@ export default defineComponent({
       for (i; i < cids.length; i++) {
         await state.conditionRef.categoryRef.handleClickByCid(cids[i])
       }
-
-      state.conditionRef.emitSearch()
+      state.conditionRef.beforeDateRef.validate()
+      state.conditionRef.afterDateRef.validate()
+      nextTick(() => {
+        state.conditionRef.emitSearch()
+      })
     }
 
     function geneCategoryColumns() {

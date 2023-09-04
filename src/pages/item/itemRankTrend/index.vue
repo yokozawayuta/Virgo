@@ -5,14 +5,19 @@
       :itemTitle="itemTitle"
       v-if="!form"
     />
-    <div class="b-flex" v-if="!isShop">
+    <div class="b-flex">
       <div class="stat-tab stat-tab-active">
         <span>
           <font-awesome-icon :icon="['fas', 'info-circle']" />
           {{ $t('$gotoItemDetail') }}
         </span>
       </div>
-      <div class="stat-tab link" @click="linkTo('itemTrackFromItemList')">
+      <div
+        class="stat-tab link"
+        @click="
+          form ? linkTo('shopItemDetailTrack') : linkTo('itemTrackFromItemList')
+        "
+      >
         <span>
           <font-awesome-icon :icon="['fas', 'eye']" />
           {{ $t('$trackItem') }}
@@ -31,6 +36,7 @@ import { defineComponent, toRefs, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { getItemInfo, getCatalogs } from 'src/api/item'
+import { filterParams } from 'src/util'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Daily from 'src/components/pages/item/itemRankTrend/Daily.vue'
@@ -49,7 +55,7 @@ export default defineComponent({
     const router = useRouter()
     const state = reactive({
       catalogTitle: '',
-      form: route.query?.form || '',
+      form: route.path.indexOf('/shop') > -1,
       market: route.query?.Cpage || 'rakuten',
       unique_item_codes: [],
       platform_shop_code: '',
@@ -73,7 +79,7 @@ export default defineComponent({
         state.unique_item_codes = [query.unique_item_code]
       }
       if (query?.platform_shop_code !== '') {
-        state.platform_shop_code = decodeURIComponent(query.platform_shop_code)
+        state.platform_shop_code = query.platform_shop_code
         state.access_type = 'shop'
       } else {
         state.access_type = 'item'
@@ -102,7 +108,7 @@ export default defineComponent({
       if (query?.unique_item_code !== '' && query?.platform_shop_code === '') {
         const uic =
           state.platform_shop_code !== ''
-            ? [decodeURIComponent(query?.unique_item_code)]
+            ? [query?.unique_item_code]
             : query?.unique_item_code
 
         const res = await getItemInfo({
@@ -136,13 +142,17 @@ export default defineComponent({
       router.push({
         name,
         state: {},
-        query: {
+        query: filterParams({
           Cpage: state.market,
           catalogId: route.query.catalogId,
           unique_item_codes: uic,
           type: 'price',
-          cid_path: ''
-        }
+          cid_path: '',
+          from: state.form,
+          platform_shop_code: state.platform_shop_code,
+          item_code: route.query?.item_code,
+          type_local: route.query?.type_local
+        })
       })
     }
     return {

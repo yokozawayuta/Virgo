@@ -751,10 +751,14 @@ export default {
         obj.value.or = trim(dialogObj.keywordOr)
         arr.forEach((item, index) => {
           if (item !== '') {
-            if (index === 0 && obj.key) {
-              obj.key += '&& || ' + item
+            if (obj.key) {
+              if (index === 0) {
+                obj.key += '&& || ' + item
+              } else {
+                obj.key += '||' + item
+              }
             } else {
-              obj.key += '||' + item
+              obj.key += item
             }
           }
         })

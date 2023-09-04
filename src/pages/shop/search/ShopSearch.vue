@@ -688,6 +688,8 @@ export default {
         })
         state.checked = []
       }
+
+      clearAllCheckboxStyle(value)
     }
 
     function headerStyle({ row, rowIndex, columnIndex }) {
@@ -745,17 +747,19 @@ export default {
       addNoticeShopAPI(queryParams)
         .then((res) => {
           if (res.data.data.success) {
-            apiDialogState.apiDialogMsg = $t('$shop_search_40')
-            apiDialogState.apiDialogHeader = ''
+            ElMessage.success($t('$shop_search_40'))
           } else {
-            apiDialogState.apiDialogMsg = res.data.data.msg
-            apiDialogState.apiDialogHeader = $t('$shop_search_38')
+            let message = res.data.data.msg
+            if (Array.isArray(message)) {
+              message = res.data.data.msg.join('<br/>')
+            }
+            ElMessage({
+              message,
+              dangerouslyUseHTMLString: true,
+              type: 'error'
+            })
           }
-          apiDialogState.apiDialogBtnFunc = () => {
-            queryData(1, true)
-            cancelDialog('apiDialogShow')
-          }
-          apiDialogState.apiDialogShow = true
+          queryData(1, true)
         })
         .finally(() => {
           toggleRowAllSelection(false)
@@ -803,9 +807,16 @@ export default {
     function scrollIntoView() {
       const element = document.getElementById('searchTable' + 'Frame')
       element.scrollIntoView()
+
+      clearAllCheckboxStyle(false)
     }
     function formatterNum(key) {
       state.condition[key] = (state.condition[key] + '').replace(/\D/g, '')
+    }
+
+    function clearAllCheckboxStyle(type) {
+      const el2 = document.getElementById('checkAll')
+      el2.checked = type
     }
     return {
       ...toRefs(state),

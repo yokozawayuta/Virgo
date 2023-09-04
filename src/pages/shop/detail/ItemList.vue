@@ -16,7 +16,7 @@
       <el-form-item
         prop="Col.prop"
         :label="$t('$shop_item_codes')"
-        v-if="market === 'rakuten'"
+        v-if="market === 'rakuten' || market === 'yahoo'"
       >
         <el-input v-model="itemCode" class="shop-input"></el-input>
       </el-form-item>
@@ -710,7 +710,7 @@ export default {
             query: {
               Cpage: state.market,
               unique_item_code: code.unique_item_code,
-              platform_shop_code: encodeURIComponent(state.platform_shop_code),
+              platform_shop_code: state.platform_shop_code,
               item_code: code.item_code,
               form: 'shop'
             }

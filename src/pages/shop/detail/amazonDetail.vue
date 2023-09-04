@@ -274,9 +274,9 @@ export default {
         market: state.market,
         unique_item_codes: [state.uniqueItemCode]
       }
-      if (getShopSession(state.platformShopCode)) {
+      if (getShopSession(state.uniqueItemCode)) {
         state.breadCrumb.push(
-          { title: getShopSession(state.platformShopCode) },
+          { title: getShopSession(state.uniqueItemCode) },
           { title: $t('$shop_tableName27') }
         )
       } else {
@@ -405,7 +405,78 @@ export default {
             }
             const categoryList = []
             if (res.data.data.list[0].category_rank.length === 0) {
-              state.lineCompareOption2 = null
+              state.lineCompareOption2 = lineOption([])
+              state.lineCompareOption2.tooltip.formatter = function (params) {
+                let data = ''
+                params.forEach((item, index) => {
+                  data += `<div>
+                        <div>
+                          <span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${
+                            colorArr[index]
+                          }"></span>
+                          <span>${item.seriesName}:</span>
+                          <span>${item.value > 100 ? '圈外' : item.value}</span>
+                        </div>
+                      </div>
+                  `
+                })
+                const html =
+                  '<div style="font-size:10px; font-weight: 700; color:#000">' +
+                  data +
+                  '</div>'
+                return html
+              }
+              state.lineCompareOption2.tooltip.position = function (
+                point,
+                params,
+                dom,
+                rect,
+                size
+              ) {
+                // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
+                // 提示框位置
+                let x = 0 // x坐标位置
+                let y = 0 // y坐标位置
+
+                // 当前鼠标位置
+                const pointX = point[0]
+                const pointY = point[1]
+
+                // 外层div大小
+                const viewWidth = size.viewSize[0]
+                // 提示框大小
+                const boxWidth = size.contentSize[0]
+                const boxHeight = size.contentSize[1]
+
+                // boxWidth > pointX 说明鼠标左边放不下提示框
+                if (viewWidth - pointX > boxWidth) {
+                  x = pointX + 20
+                } else {
+                  // 左边放的下
+                  x = pointX - boxWidth - 10
+                }
+
+                // boxHeight > pointY 说明鼠标上边放不下提示框
+                if (boxHeight > pointY) {
+                  y = 5
+                } else {
+                  // 上边放得下
+                  y = pointY - boxHeight
+                }
+
+                return [x, y]
+              }
+              state.lineCompareOption2.title = {
+                text: $t('$shop_rank'),
+                x: 'center',
+                y: 'top'
+              }
+              state.lineCompareOption2.legend = {
+                bottom: '10'
+              }
+              state.lineCompareOption2.xAxis.data = priceArr[0].xData
+              state.lineCompareOption2.yAxis.inverse = true
+              state.lineCompareOption2.yAxis.name = $t('$shop_rank')
             } else {
               res.data.data.list[0].category_rank.forEach((item, index) => {
                 categoryList.push({
@@ -522,7 +593,7 @@ export default {
               myChart2.group = 'group1'
               echarts.connect('group1')
               state.lineCompareOption2.xAxis = {
-                ...state.lineCompareOption2.xAxis,
+                ...state.lineCompareOption2?.xAxis,
                 axisLabel: {
                   fontSize: 11,
                   color: '#000',
@@ -557,8 +628,8 @@ export default {
                   rotate: 45
                 }
               }
-              myChart1.setOption(state.lineCompareOption1)
               myChart2.setOption(state.lineCompareOption2)
+              myChart1.setOption(state.lineCompareOption1)
             })
           }
         })
