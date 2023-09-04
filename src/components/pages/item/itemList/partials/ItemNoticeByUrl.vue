@@ -100,6 +100,7 @@ export default defineComponent({
                   res.data.data.success + $t('$itemTrackSuccess')
                 )
                 state.inputUrl = ''
+                state.refresh = false
               } else {
                 ElMessage.warning($t('$itemTrackAlreadyInFolder'))
               }
@@ -129,6 +130,7 @@ export default defineComponent({
           ElMessage.success('1' + $t('$itemTrackSuccess'))
           state.inputUrl = ''
           document.getElementById('inputUrl').value = ''
+          state.refresh = false
         }
       })
     }

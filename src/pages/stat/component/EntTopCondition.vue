@@ -718,6 +718,7 @@ export default {
 
     function openDialog() {
       state.showKey = true
+      state.keywordList = JSON.parse(localStorage.getItem('keyWordList'))
       dialogObj.keywordAll = state.keyword.value.all
       dialogObj.keywordLike = state.keyword.value.have
       dialogObj.keywordOr = state.keyword.value.or
