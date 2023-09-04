@@ -112,6 +112,7 @@
               "
               :condition="condition"
               ref="janItemRef"
+              @refresh="refresh($event)"
             ></JanHotItem>
             <AsinHotItem
               v-if="
@@ -121,6 +122,7 @@
               "
               :condition="condition"
               ref="asinItemRef"
+              @refresh="refresh($event)"
             ></AsinHotItem>
             <HotItem
               v-if="
@@ -135,6 +137,7 @@
               system="ent"
               ref="hotItemRef"
               @callback="switchTab('1', $event)"
+              @refresh="refresh($event)"
             ></HotItem>
           </div>
         </div>
@@ -409,11 +412,17 @@ export default {
       window.removeEventListener('keydown', keyDown, false)
       window.removeEventListener('keyup', keyDown1, false)
     })
+    function refresh(param) {
+      state.condition.cid_path = param.cid_path
+      state.conditionRef.nextCid(state.condition.cid_path)
+    }
     function switchTab(type, param) {
       state.tab = type
       if (param) {
-        state.condition.shop_title = param.shop_title
-        state.condition.platform_shop_code = param.platform_shop_code
+        state.condition = {
+          ...state.condition,
+          ...param
+        }
       }
       const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
       if (
@@ -431,11 +440,7 @@ export default {
           name: 'ent',
           query: { type: state.tab, Cpage: state.market }
         })
-        if (state.tab === '7') {
-          state.topConditionRef.searchData(true)
-        } else {
-          state.topConditionRef.searchData()
-        }
+        state.topConditionRef.searchData()
       }
     }
 
@@ -719,7 +724,8 @@ export default {
       getReload,
       // selectCondition,
       consitionlist,
-      allCategoryClickAble
+      allCategoryClickAble,
+      refresh
       // openDialog
     }
   }

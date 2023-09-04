@@ -38,20 +38,14 @@
   </ChartFrame>
 </template>
 <script>
-import { useRouter } from 'vue-router'
-
 import ChartFrame from 'src/components/ChartFrame'
 export default {
   name: 'CategoryList',
   components: { ChartFrame },
   props: ['categoryNum'],
-  setup() {
-    const route = useRouter()
+  setup(prop, { emit }) {
     function goToPath(item) {
-      route.push({
-        name: route.currentRoute.value.name,
-        query: { cid_path: item.cid_path, ...route.currentRoute.value.query }
-      })
+      emit('callback', item.cid_path)
     }
     return {
       goToPath
