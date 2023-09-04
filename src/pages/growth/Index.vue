@@ -296,7 +296,7 @@ export default defineComponent({
         query += '&amazontree=0'
         query =
           query +
-          '&AttributeForm[calculation]=' +
+          '&AttributeForm[amazonCalculation]=' +
           calMap[state.condition.calculation]
 
         window.open(
