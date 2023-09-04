@@ -285,11 +285,19 @@ export default defineComponent({
           hotJan: 3,
           hotShop: 5
         }
+
+        const calMap = {
+          v1: 'origin',
+          v2: 'formal',
+          v3: 'beta'
+        }
         let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
 
         query += '&amazontree=0'
         query =
-          query + '&AttributeForm[calculation]=' + state.condition.calculation
+          query +
+          '&AttributeForm[calculation]=' +
+          calMap[state.condition.calculation]
 
         window.open(
           `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
