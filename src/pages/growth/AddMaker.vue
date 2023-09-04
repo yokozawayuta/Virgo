@@ -372,6 +372,10 @@ export default defineComponent({
     }
 
     function search() {
+      if (state.keyword.trim() === '') {
+        return
+      }
+
       state.loading = true
 
       let market = ''
@@ -381,18 +385,22 @@ export default defineComponent({
         market = state.shopMarket
       }
       state.pickedTemp = []
-      getSearch.value({ name: state.keyword, market }).then((res) => {
-        state.loading = false
-        if (res.data.code === 20000) {
-          state.searchResult = res.data.data
-          if (props.tab !== 'maker') {
-            state.searchResult.forEach((item) => {
-              item.id = item.platform_shop_code
-              item.name = item.shop_title
-            })
+      getSearch
+        .value({ name: state.keyword, market })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.searchResult = res.data.data
+            if (props.tab !== 'maker') {
+              state.searchResult.forEach((item) => {
+                item.id = item.platform_shop_code
+                item.name = item.shop_title
+              })
+            }
           }
-        }
-      })
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     function deleteOriNotice(item) {

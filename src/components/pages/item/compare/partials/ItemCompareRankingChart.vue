@@ -274,7 +274,7 @@ export default defineComponent({
             title: trim(list[index].info.item_title, 20),
             cid: 'Lv' + i.cid_path_level + '：' + i.cid_path_title,
             level: i.cid_path_level + '_',
-            has_ad: list[index].ad_count[index2].value
+            ad_count: list[index].ad_count
           })
 
           if (i.cid_path_level === 3) {
@@ -314,7 +314,7 @@ export default defineComponent({
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item, index) => {
             const ads =
-              state.result.list[index].ad_count[params[0].dataIndex].value
+              info[item.seriesIndex].ad_count[params[0].dataIndex].value
             html += `<tr>
               <td style="color:${item.color}">${
               item.seriesIndex + 1 + '. '
@@ -440,6 +440,7 @@ export default defineComponent({
             state.max = 0
           }
           generateChart()
+          getRankMax()
         }
       }
     )
