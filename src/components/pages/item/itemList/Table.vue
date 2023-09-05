@@ -197,6 +197,7 @@ export default defineComponent({
     const state = reactive({
       chartId: 'itemList',
       catalog: '',
+      isAllChecked: false,
       catalogList: [],
       catalogId: route.query?.catalogId ? route.query.catalogId : 0,
       catalogTitle: history.state.catalogTitle,
@@ -718,6 +719,7 @@ export default defineComponent({
               onChange(event) {
                 selectAllCheckBox(event.srcElement.checked)
               },
+              checked: state.isAllChecked,
               class: 'all-check',
               style: 'margin-right: 0px; transform: scale(1.4);',
               name: 'checkbox'
@@ -738,6 +740,8 @@ export default defineComponent({
               )
             },
             value: scope.item_code,
+            disabled: !scope.can_delete,
+            checked: scope.isChecked,
             class: 'each-check',
             style: 'transform: scale(1.4);',
             name: 'checkbox'
@@ -848,57 +852,82 @@ export default defineComponent({
         .catch((res) => {
           errorHandler(res)
         })
-      clearAllCheckbox()
+      clearAllCheckboxStyle()
     }
 
     const selectAllCheckBox = (checked) => {
+      // 全选
+      state.unique_item_codes = []
+      state.checkedName = []
       if (checked) {
-        checkAllCheckbox()
+        tableData.value.forEach((item) => {
+          if (item.can_delete * 1 > 0) {
+            state.unique_item_codes.push(item.unique_item_code)
+            state.checkedName.push(item.item_title)
+            item.isChecked = true
+          }
+        })
       } else {
-        clearAllCheckbox()
+        tableData.value.forEach((item) => {
+          if (item.can_delete * 1 > 0) {
+            item.isChecked = false
+          }
+        })
       }
     }
     const selectEachCheckBox = (name, uniqueItemCode, checked) => {
       if (checked) {
-        checkCheckbox(name, uniqueItemCode)
+        state.unique_item_codes.push(uniqueItemCode)
+        state.checkedName.push(name)
       } else {
-        clearCheckbox(name, uniqueItemCode)
+        state.unique_item_codes.splice(
+          state.unique_item_codes.indexOf(uniqueItemCode),
+          1
+        )
+        state.checkedName.splice(state.checkedName.indexOf(name), 1)
       }
     }
-    const checkAllCheckbox = () => {
+    // const checkAllCheckbox = () => {
+    //   state.checkedName = []
+    //   state.unique_item_codes = []
+    //   for (const element of tableData.value) {
+    //     state.checkedName.push(element?.item_title)
+    //     state.unique_item_codes.push(element?.unique_item_code)
+    //   }
+    //   const el = document.getElementsByClassName('each-check')
+    //   for (const element of el) {
+    //     element.checked = true
+    //   }
+    // }
+    function clearAllCheckboxStyle() {
       state.checkedName = []
       state.unique_item_codes = []
-      for (const element of tableData.value) {
-        state.checkedName.push(element?.item_title)
-        state.unique_item_codes.push(element?.unique_item_code)
-      }
-      const el = document.getElementsByClassName('each-check')
-      for (const element of el) {
-        element.checked = true
-      }
+      tableData.value.forEach((item) => {
+        item.isChecked = false
+      })
     }
-    const clearAllCheckbox = () => {
-      state.checkedName = []
-      state.unique_item_codes = []
-      const el = document.getElementsByClassName('each-check')
-      for (const element of el) {
-        element.checked = false
-      }
-      const el2 = document.getElementsByClassName('all-check')
-      for (const element2 of el2) {
-        element2.checked = false
-      }
-    }
-    const checkCheckbox = (name, uniqueItemCode) => {
-      state.checkedName.push(name)
-      state.unique_item_codes.push(uniqueItemCode)
-    }
-    const clearCheckbox = (name, uniqueItemCode) => {
-      const index2 = state.checkedName.indexOf(name)
-      state.checkedName.splice(index2, 1)
-      const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
-      state.unique_item_codes.splice(index3, 1)
-    }
+    // const clearAllCheckbox = () => {
+    //   state.checkedName = []
+    //   state.unique_item_codes = []
+    //   const el = document.getElementsByClassName('each-check')
+    //   for (const element of el) {
+    //     element.checked = false
+    //   }
+    //   const el2 = document.getElementsByClassName('all-check')
+    //   for (const element2 of el2) {
+    //     element2.checked = false
+    //   }
+    // }
+    // const checkCheckbox = (name, uniqueItemCode) => {
+    //   state.checkedName.push(name)
+    //   state.unique_item_codes.push(uniqueItemCode)
+    // }
+    // const clearCheckbox = (name, uniqueItemCode) => {
+    //   const index2 = state.checkedName.indexOf(name)
+    //   state.checkedName.splice(index2, 1)
+    //   const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
+    //   state.unique_item_codes.splice(index3, 1)
+    // }
 
     const NormalMember = computed(() => {
       if (store.getters['example/getAllAuthPro']('NormalMember')) {
@@ -935,7 +964,7 @@ export default defineComponent({
             }
           })
         })
-        if (!NormalMember.value && count <= 0) {
+        if (!NormalMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
@@ -943,7 +972,7 @@ export default defineComponent({
               count
             })
           )
-          clearAllCheckbox()
+          clearAllCheckboxStyle()
         } else {
           state.showDialog = true
         }
@@ -980,7 +1009,8 @@ export default defineComponent({
           errorHandler(res)
         })
       state.showDialog = false
-      clearAllCheckbox()
+      state.isAllChecked = false
+      clearAllCheckboxStyle()
     }
 
     const params = reactive({
@@ -1113,7 +1143,7 @@ export default defineComponent({
     watch(
       () => state.myCurPage,
       () => {
-        clearAllCheckbox()
+        clearAllCheckboxStyle()
       }
     )
 
