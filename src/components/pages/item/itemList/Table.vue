@@ -728,25 +728,57 @@ export default defineComponent({
           return vnode
         },
         label: $t('$choose'),
-        width: 30,
+        width: 60,
         render(h, scope) {
-          const vnode = h('input', {
-            type: 'checkbox',
-            onChange(event) {
-              selectEachCheckBox(
-                scope.item_title,
-                scope.unique_item_code,
-                event.srcElement.checked
-              )
-            },
-            value: scope.item_code,
-            disabled: !scope.can_delete,
-            checked: scope.isChecked,
-            class: 'each-check',
-            style: 'transform: scale(1.4);',
-            name: 'checkbox'
-          })
-          return vnode
+          if (scope.can_delete) {
+            const vnode = h('input', {
+              type: 'checkbox',
+              onChange(event) {
+                selectEachCheckBox(
+                  scope.item_title,
+                  scope.unique_item_code,
+                  event.srcElement.checked
+                )
+              },
+              value: scope.item_code,
+              disabled: !scope.can_delete,
+              checked: scope.isChecked,
+              class: 'each-check',
+              style: 'transform: scale(1.4);',
+              name: 'checkbox'
+            })
+            return vnode
+          } else {
+            const vnode = h(
+              'div',
+              {
+                style:
+                  'display:flex;flex-flow: row nowrap;  align-items: center;justify-content:center ;'
+              },
+              [
+                h('input', {
+                  type: 'checkbox',
+                  onChange(event) {
+                    selectEachCheckBox(
+                      scope.item_title,
+                      scope.unique_item_code,
+                      event.srcElement.checked
+                    )
+                  },
+                  value: scope.item_code,
+                  disabled: !scope.can_delete,
+                  checked: scope.isChecked,
+                  class: 'each-check',
+                  style: 'transform: scale(1.4);',
+                  name: 'checkbox'
+                }),
+                h(Tooltip, {
+                  msg: messageFor30days(scope.notice_date)
+                })
+              ]
+            )
+            return vnode
+          }
         }
       }
     )
@@ -831,7 +863,11 @@ export default defineComponent({
         ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
     }
-
+    function messageFor30days(date) {
+      return dayjs(new Date(date).getTime() + 30 * 3600 * 24 * 1000).format(
+        'YYYY-MM-DD' + 'より変更可'
+      )
+    }
     const setMoveItem = () => {
       state.showMoveDialog = false
       const params = {
