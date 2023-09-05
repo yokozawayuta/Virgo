@@ -110,12 +110,12 @@ import {
   defineComponent,
   reactive,
   toRefs,
+  toRaw,
+  computed,
   inject,
   ref,
   watch,
-  toRaw,
-  nextTick,
-  computed
+  nextTick
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -197,6 +197,7 @@ export default defineComponent({
     const state = reactive({
       chartId: 'itemList',
       catalog: '',
+      isAllChecked: false,
       catalogList: [],
       catalogId: route.query?.catalogId ? route.query.catalogId : 0,
       catalogTitle: history.state.catalogTitle,
@@ -707,7 +708,8 @@ export default defineComponent({
             h(
               'label',
               {
-                style: 'display: inline-block; margin-bottom: 4px;',
+                style:
+                  'display: inline-block; margin-bottom: 4px;margin-right: 5px;',
                 for: 'checkAll'
               },
               $t('$choose')
@@ -718,6 +720,7 @@ export default defineComponent({
               onChange(event) {
                 selectAllCheckBox(event.srcElement.checked)
               },
+              checked: state.isAllChecked,
               class: 'all-check',
               style: 'margin-right: 0px; transform: scale(1.4);',
               name: 'checkbox'
@@ -726,23 +729,57 @@ export default defineComponent({
           return vnode
         },
         label: $t('$choose'),
-        width: 30,
+        width: 60,
         render(h, scope) {
-          const vnode = h('input', {
-            type: 'checkbox',
-            onChange(event) {
-              selectEachCheckBox(
-                scope.item_title,
-                scope.unique_item_code,
-                event.srcElement.checked
-              )
-            },
-            value: scope.item_code,
-            class: 'each-check',
-            style: 'transform: scale(1.4);',
-            name: 'checkbox'
-          })
-          return vnode
+          if (scope.can_delete) {
+            const vnode = h('input', {
+              type: 'checkbox',
+              onChange(event) {
+                selectEachCheckBox(
+                  scope.item_title,
+                  scope.unique_item_code,
+                  event.srcElement.checked
+                )
+              },
+              value: scope.item_code,
+              disabled: !scope.can_delete,
+              checked: scope.isChecked,
+              class: 'each-check',
+              style: 'transform: scale(1.4);',
+              name: 'checkbox'
+            })
+            return vnode
+          } else {
+            const vnode = h(
+              'div',
+              {
+                style:
+                  'display:flex;flex-flow: row nowrap;  align-items: center;justify-content:center ;'
+              },
+              [
+                h('input', {
+                  type: 'checkbox',
+                  onChange(event) {
+                    selectEachCheckBox(
+                      scope.item_title,
+                      scope.unique_item_code,
+                      event.srcElement.checked
+                    )
+                  },
+                  value: scope.item_code,
+                  disabled: !scope.can_delete,
+                  checked: scope.isChecked,
+                  class: 'each-check',
+                  style: 'transform: scale(1.4);',
+                  name: 'checkbox'
+                }),
+                h(Tooltip, {
+                  msg: messageFor30days(scope.notice_date)
+                })
+              ]
+            )
+            return vnode
+          }
         }
       }
     )
@@ -827,7 +864,11 @@ export default defineComponent({
         ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
     }
-
+    function messageFor30days(date) {
+      return dayjs(new Date(date).getTime() + 31 * 3600 * 24 * 1000).format(
+        'YYYY-MM-DD' + 'より変更可'
+      )
+    }
     const setMoveItem = () => {
       state.showMoveDialog = false
       const params = {
@@ -848,61 +889,102 @@ export default defineComponent({
         .catch((res) => {
           errorHandler(res)
         })
-      clearAllCheckbox()
+      clearAllCheckboxStyle()
     }
 
     const selectAllCheckBox = (checked) => {
+      // 全选
+      state.unique_item_codes = []
+      state.checkedName = []
       if (checked) {
-        checkAllCheckbox()
+        tableData.value.forEach((item) => {
+          if (item.can_delete * 1 > 0) {
+            state.unique_item_codes.push(item.unique_item_code)
+            state.checkedName.push(item.item_title)
+            item.isChecked = true
+          }
+        })
       } else {
-        clearAllCheckbox()
+        tableData.value.forEach((item) => {
+          if (item.can_delete * 1 > 0) {
+            item.isChecked = false
+          }
+        })
       }
     }
     const selectEachCheckBox = (name, uniqueItemCode, checked) => {
       if (checked) {
-        checkCheckbox(name, uniqueItemCode)
+        state.unique_item_codes.push(uniqueItemCode)
+        state.checkedName.push(name)
       } else {
-        clearCheckbox(name, uniqueItemCode)
+        state.unique_item_codes.splice(
+          state.unique_item_codes.indexOf(uniqueItemCode),
+          1
+        )
+        state.checkedName.splice(state.checkedName.indexOf(name), 1)
       }
     }
-    const checkAllCheckbox = () => {
+    // const checkAllCheckbox = () => {
+    //   state.checkedName = []
+    //   state.unique_item_codes = []
+    //   for (const element of tableData.value) {
+    //     state.checkedName.push(element?.item_title)
+    //     state.unique_item_codes.push(element?.unique_item_code)
+    //   }
+    //   const el = document.getElementsByClassName('each-check')
+    //   for (const element of el) {
+    //     element.checked = true
+    //   }
+    // }
+    function clearAllCheckboxStyle() {
       state.checkedName = []
       state.unique_item_codes = []
-      for (const element of tableData.value) {
-        state.checkedName.push(element?.item_title)
-        state.unique_item_codes.push(element?.unique_item_code)
-      }
-      const el = document.getElementsByClassName('each-check')
-      for (const element of el) {
-        element.checked = true
-      }
+      tableData.value.forEach((item) => {
+        item.isChecked = false
+      })
     }
-    const clearAllCheckbox = () => {
-      state.checkedName = []
-      state.unique_item_codes = []
-      const el = document.getElementsByClassName('each-check')
-      for (const element of el) {
-        element.checked = false
-      }
-      const el2 = document.getElementsByClassName('all-check')
-      for (const element2 of el2) {
-        element2.checked = false
-      }
-    }
-    const checkCheckbox = (name, uniqueItemCode) => {
-      state.checkedName.push(name)
-      state.unique_item_codes.push(uniqueItemCode)
-    }
-    const clearCheckbox = (name, uniqueItemCode) => {
-      const index2 = state.checkedName.indexOf(name)
-      state.checkedName.splice(index2, 1)
-      const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
-      state.unique_item_codes.splice(index3, 1)
-    }
+    // const clearAllCheckbox = () => {
+    //   state.checkedName = []
+    //   state.unique_item_codes = []
+    //   const el = document.getElementsByClassName('each-check')
+    //   for (const element of el) {
+    //     element.checked = false
+    //   }
+    //   const el2 = document.getElementsByClassName('all-check')
+    //   for (const element2 of el2) {
+    //     element2.checked = false
+    //   }
+    // }
+    // const checkCheckbox = (name, uniqueItemCode) => {
+    //   state.checkedName.push(name)
+    //   state.unique_item_codes.push(uniqueItemCode)
+    // }
+    // const clearCheckbox = (name, uniqueItemCode) => {
+    //   const index2 = state.checkedName.indexOf(name)
+    //   state.checkedName.splice(index2, 1)
+    //   const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
+    //   state.unique_item_codes.splice(index3, 1)
+    // }
 
-    const NormalMember = computed(() =>
-      store.getters['example/getAllAuthPro']('NormalMember')
-    )
+    const NormalMember = computed(() => {
+      if (store.getters['example/getAllAuthPro']('NormalMember')) {
+        // 普通用户
+        if (
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackSuperAdmin' ||
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackAdmin'
+        ) {
+          // 管理员模拟登陆
+          return true
+        } else {
+          return false
+        }
+      } else {
+        return true
+      }
+    })
+
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
@@ -919,7 +1001,7 @@ export default defineComponent({
             }
           })
         })
-        if (NormalMember.value && count > 0) {
+        if (!NormalMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
@@ -927,7 +1009,7 @@ export default defineComponent({
               count
             })
           )
-          clearAllCheckbox()
+          clearAllCheckboxStyle()
         } else {
           state.showDialog = true
         }
@@ -946,7 +1028,16 @@ export default defineComponent({
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
             queryData(curPage.value, true)
-            ElMessage.success($t('$deleteItemComplete'))
+            if (res.data.data.failure > 0) {
+              ElMessage.warning(
+                $t('$deleteItemComplete1', {
+                  value: res.data.data.success,
+                  value1: res.data.data.failure
+                })
+              )
+            } else {
+              ElMessage.success($t('$deleteItemComplete'))
+            }
           } else {
             ElMessage.error($t('$deleteItemFailed'))
           }
@@ -955,7 +1046,8 @@ export default defineComponent({
           errorHandler(res)
         })
       state.showDialog = false
-      clearAllCheckbox()
+      state.isAllChecked = false
+      clearAllCheckboxStyle()
     }
 
     const params = reactive({
@@ -1088,7 +1180,7 @@ export default defineComponent({
     watch(
       () => state.myCurPage,
       () => {
-        clearAllCheckbox()
+        clearAllCheckboxStyle()
       }
     )
 

@@ -28,6 +28,7 @@
         :categoryNum="categoryNum"
         v-if="categoryNum.length > 0 && !loading"
         class="n-margin-bottom20"
+        @callback="searchData"
       ></CategoryList>
       <ChartFrame
         v-if="!loading"
@@ -763,12 +764,19 @@ export default {
         }
       })
     }
+    function searchData(cidPath) {
+      const params = {
+        cid_path: cidPath
+      }
+      emit('refresh', params)
+    }
     return {
       ...toRefs(state),
       janRef,
       makerRef,
       arraySpanMethod,
-      getData
+      getData,
+      searchData
     }
   }
 }
