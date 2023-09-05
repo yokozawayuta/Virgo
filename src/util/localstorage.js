@@ -12,6 +12,8 @@ function clearNintLocalStorage() {
   // localStorage.removeItem('yahooentSearchCondition')
   // localStorage.removeItem('amazonproSearchCondition')
   // localStorage.removeItem('amazonentSearchCondition')
+  const keyWordList = localStorage.getItem('keyWordList')
   localStorage.clear()
+  localStorage.setItem('keyWordList', keyWordList)
 }
 export { clearNintLocalStorage }
