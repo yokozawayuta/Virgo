@@ -73,6 +73,7 @@ export default {
     margin-right: 8px;
     padding: 6px 12px 7px;
     text-align: center;
+    cursor: pointer;
 
     span {
       background-color: #333;

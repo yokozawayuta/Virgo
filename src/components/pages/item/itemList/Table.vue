@@ -113,9 +113,7 @@ import {
   inject,
   ref,
   watch,
-  toRaw,
-  nextTick,
-  computed
+  nextTick
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -900,37 +898,36 @@ export default defineComponent({
       state.unique_item_codes.splice(index3, 1)
     }
 
-    const NormalMember = computed(() =>
-      store.getters['example/getAllAuthPro']('NormalMember')
-    )
+    // const NormalMember = computed(() =>
+    //   store.getters['example/getAllAuthPro']('NormalMember')
+    // )
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
-        const today = dayjs()
-        const thirtyDaysAgo = today.subtract(30, 'day')
-        const raw = toRaw(tableData)
-        let count = 0
-        state.unique_item_codes.forEach((item, index) => {
-          raw.value.forEach((item2, index2) => {
-            if (item2?.unique_item_code === item) {
-              const noticeDate = new Date(item2.notice_date)
-              if (thirtyDaysAgo < noticeDate) {
-                count++
-              }
-            }
-          })
-        })
-        if (NormalMember.value && count > 0) {
-          const title = state.catalogTitle ? state.catalogTitle : 'ALL'
-          ElMessage.error(
-            $t('$deleteCatalogError', {
-              catalog: title,
-              count
-            })
-          )
-          clearAllCheckbox()
-        } else {
-          state.showDialog = true
-        }
+        // const today = dayjs()
+        // const thirtyDaysAgo = today.subtract(30, 'day')
+        // const raw = toRaw(tableData)
+        // let count = 0
+        // state.unique_item_codes.forEach((item, index) => {
+        //   raw.value.forEach((item2, index2) => {
+        //     if (item2?.unique_item_code === item) {
+        //       const noticeDate = new Date(item2.notice_date)
+        //       if (thirtyDaysAgo < noticeDate) {
+        //         count++
+        //       }
+        //     }
+        //   })
+        // })
+        // if (NormalMember.value && count > 0) {
+        //   const title = state.catalogTitle ? state.catalogTitle : 'ALL'
+        //   ElMessage.error(
+        //     $t('$deleteCatalogError', {
+        //       catalog: title,
+        //       count
+        //     })
+        //   )
+        //   clearAllCheckbox()
+        // } else {
+        state.showDialog = true
       } else {
         ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
