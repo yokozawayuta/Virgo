@@ -427,11 +427,14 @@ export default {
           {
             label: $t('$shop_marketing_10'),
             render(h, row) {
-              const result = []
-              row.rpp_word?.forEach((item) => {
-                result.push(<div>{item}</div>)
-              })
-              return result
+              const result =
+                row.rpp_word?.length > 20
+                  ? row.rpp_word.splice(0, 20).join(',') + '...'
+                  : row.rpp_word?.length > 0
+                  ? row.rpp_word?.join(',')
+                  : ''
+
+              return <div>{result}</div>
             }
           }
         ]

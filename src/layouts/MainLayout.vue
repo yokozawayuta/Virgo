@@ -35,7 +35,7 @@
             class="market noMinWidth"
             no-caps
             :menu-offset="[0, 3]"
-            content-style=" opacity:0.9;width:170px"
+            content-style=" opacity:0.9;width:170px;z-index: 999999999999;"
           >
             <template #label>
               <span style="text-transform: capitalize">{{ market }}</span>
@@ -109,7 +109,7 @@
             no-caps
             content-class="layoutMinWidth"
             :menu-offset="[-4, 7]"
-            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9;"
+            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9; z-index: 999999999999;"
           >
             <template #label>
               {{ username }}
