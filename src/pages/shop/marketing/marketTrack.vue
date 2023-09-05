@@ -693,7 +693,8 @@ export default {
       step: 10,
       apiFunc: getTrack,
       params,
-      resultFunc: formatter
+      resultFunc: formatter,
+      cancelMountedQuery: true
     })
     function formatter(data) {
       data.forEach((item, index) => {
