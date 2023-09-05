@@ -110,6 +110,8 @@ import {
   defineComponent,
   reactive,
   toRefs,
+  toRaw,
+  computed,
   inject,
   ref,
   watch,
@@ -898,36 +900,53 @@ export default defineComponent({
       state.unique_item_codes.splice(index3, 1)
     }
 
-    // const NormalMember = computed(() =>
-    //   store.getters['example/getAllAuthPro']('NormalMember')
-    // )
+    const NormalMember = computed(() => {
+      if (store.getters['example/getAllAuthPro']('NormalMember')) {
+        // 普通用户
+        if (
+          store.getters['example/getAllAuthInfo']('SalesRole') ===
+            'ServicePackSuperAdmin' ||
+          store.getters['example/getAllAuthInfo']('SalesRole') ===
+            'ServicePackAdmin'
+        ) {
+          // 管理员模拟登陆
+          return true
+        } else {
+          return false
+        }
+      } else {
+        return true
+      }
+    })
+
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
-        // const today = dayjs()
-        // const thirtyDaysAgo = today.subtract(30, 'day')
-        // const raw = toRaw(tableData)
-        // let count = 0
-        // state.unique_item_codes.forEach((item, index) => {
-        //   raw.value.forEach((item2, index2) => {
-        //     if (item2?.unique_item_code === item) {
-        //       const noticeDate = new Date(item2.notice_date)
-        //       if (thirtyDaysAgo < noticeDate) {
-        //         count++
-        //       }
-        //     }
-        //   })
-        // })
-        // if (NormalMember.value && count > 0) {
-        //   const title = state.catalogTitle ? state.catalogTitle : 'ALL'
-        //   ElMessage.error(
-        //     $t('$deleteCatalogError', {
-        //       catalog: title,
-        //       count
-        //     })
-        //   )
-        //   clearAllCheckbox()
-        // } else {
-        state.showDialog = true
+        const today = dayjs()
+        const thirtyDaysAgo = today.subtract(30, 'day')
+        const raw = toRaw(tableData)
+        let count = 0
+        state.unique_item_codes.forEach((item, index) => {
+          raw.value.forEach((item2, index2) => {
+            if (item2?.unique_item_code === item) {
+              const noticeDate = new Date(item2.notice_date)
+              if (thirtyDaysAgo < noticeDate) {
+                count++
+              }
+            }
+          })
+        })
+        if (!NormalMember.value && count <= 0) {
+          const title = state.catalogTitle ? state.catalogTitle : 'ALL'
+          ElMessage.error(
+            $t('$deleteCatalogError', {
+              catalog: title,
+              count
+            })
+          )
+          clearAllCheckbox()
+        } else {
+          state.showDialog = true
+        }
       } else {
         ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
@@ -943,7 +962,16 @@ export default defineComponent({
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
             queryData(curPage.value, true)
-            ElMessage.success($t('$deleteItemComplete'))
+            if (res.data.data.failure > 0) {
+              ElMessage.warning(
+                $t('$deleteItemComplete1', {
+                  value: res.data.data.success,
+                  value1: res.data.data.failure
+                })
+              )
+            } else {
+              ElMessage.success($t('$deleteItemComplete'))
+            }
           } else {
             ElMessage.error($t('$deleteItemFailed'))
           }
