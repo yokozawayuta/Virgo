@@ -904,9 +904,9 @@ export default defineComponent({
       if (store.getters['example/getAllAuthPro']('NormalMember')) {
         // 普通用户
         if (
-          store.getters['example/getAllAuthInfo']('SalesRole') ===
+          store.getters['example/getAllAuthInfo']('salesRole') ===
             'ServicePackSuperAdmin' ||
-          store.getters['example/getAllAuthInfo']('SalesRole') ===
+          store.getters['example/getAllAuthInfo']('salesRole') ===
             'ServicePackAdmin'
         ) {
           // 管理员模拟登陆
