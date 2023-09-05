@@ -708,7 +708,8 @@ export default defineComponent({
             h(
               'label',
               {
-                style: 'display: inline-block; margin-bottom: 4px;',
+                style:
+                  'display: inline-block; margin-bottom: 4px;margin-right: 5px;',
                 for: 'checkAll'
               },
               $t('$choose')
@@ -864,7 +865,7 @@ export default defineComponent({
       }
     }
     function messageFor30days(date) {
-      return dayjs(new Date(date).getTime() + 30 * 3600 * 24 * 1000).format(
+      return dayjs(new Date(date).getTime() + 31 * 3600 * 24 * 1000).format(
         'YYYY-MM-DD' + 'より変更可'
       )
     }

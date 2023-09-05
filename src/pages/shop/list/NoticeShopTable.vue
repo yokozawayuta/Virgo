@@ -85,7 +85,6 @@ import { noticeShopList, SHOP_URL } from 'src/api/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { getAddDate } from 'src/util/date.js'
 import { setShopSession } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -409,13 +408,7 @@ export default {
               return (
                 <div>
                   <input type="checkbox" disabled={true} />
-                  <ToolTip
-                    msg={
-                      dayjs(
-                        getAddDate(new Date(scope.notice_date), 'month', +1)
-                      ).format('YYYY-MM-DD') + 'より変更可'
-                    }
-                  ></ToolTip>
+                  <ToolTip msg={messageFor31days(scope.notice_date)}></ToolTip>
                 </div>
               )
             }
@@ -483,6 +476,11 @@ export default {
           }
         }
       }
+    }
+    function messageFor31days(date) {
+      return dayjs(new Date(date).getTime() + 31 * 3600 * 24 * 1000).format(
+        'YYYY-MM-DD' + 'より変更可'
+      )
     }
     function getTableName() {
       formatterTableName()
