@@ -120,7 +120,10 @@ export default {
       ],
       showCategory: true,
       adsList1: [],
-      date: route.currentRoute.value.query?.date || '',
+      date:
+        route.currentRoute.value.query?.date ||
+        route.currentRoute.value.query?.date_start ||
+        '',
       item_title: route.currentRoute.value.query?.item_title
         ? decodeURIComponent(route.currentRoute.value.query?.item_title)
         : '',
