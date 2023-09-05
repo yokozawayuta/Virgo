@@ -126,7 +126,7 @@ import {
 } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { isEqual } from 'lodash'
+import { cloneDeep, isEqual } from 'lodash'
 
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
@@ -181,6 +181,16 @@ export default {
       : []
     if (list.length > 0) {
       state.condition = list[list.length - 1]
+    }
+    if (route.currentRoute.value.query?.date_start) {
+      state.condition.date_start = cloneDeep(
+        route.currentRoute.value.query?.date_start
+      )
+    }
+    if (route.currentRoute.value.query?.date_end) {
+      state.condition.date_end = cloneDeep(
+        route.currentRoute.value.query?.date_end
+      )
     }
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
