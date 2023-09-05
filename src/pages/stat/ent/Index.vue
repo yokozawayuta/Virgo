@@ -102,7 +102,6 @@
               v-if="tab === '7' && getAllAuthEnt('AttributePrice')"
               :condition="condition"
               ref="priceRef"
-              @changeTab="changeTab"
             ></CategoryPrice>
             <JanHotItem
               v-if="
@@ -440,7 +439,11 @@ export default {
           name: 'ent',
           query: { type: state.tab, Cpage: state.market }
         })
-        state.topConditionRef.searchData()
+        if (state.tab === '7') {
+          state.topConditionRef.searchData(true)
+        } else {
+          state.topConditionRef.searchData()
+        }
       }
     }
 
@@ -668,7 +671,6 @@ export default {
         query: { type: state.tab, Cpage: state.market }
       })
       state.topConditionRef.searchData()
-      searchData()
     }
 
     function changeTabFromShopToScale(shopInfo) {
