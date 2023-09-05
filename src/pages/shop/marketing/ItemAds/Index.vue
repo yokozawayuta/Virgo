@@ -285,7 +285,7 @@ export default {
           }
         }
       },
-      date: route.query?.date,
+      date: route.query?.date || route.query?.date_start || '',
       market: route.query?.Cpage || 'rakuten',
       searchType: 1,
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code)

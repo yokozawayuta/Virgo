@@ -58,6 +58,8 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.name || 'itemList',
       date: route.currentRoute.value.query.date || '',
+      dateStart: route.currentRoute.value.query.date_start || '',
+      dateEnd: route.currentRoute.value.query.date_end || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code
         ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
         : '',
@@ -231,6 +233,8 @@ export default {
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
             date: state.date,
+            date_start: state.dateStart,
+            date_end: state.dateEnd,
             type:
               item.type === '4'
                 ? 'title'
@@ -249,7 +253,9 @@ export default {
           query: filterParams({
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
-            date: state.date
+            date: state.date,
+            date_start: state.dateStart,
+            date_end: state.dateEnd
           })
         })
       }
