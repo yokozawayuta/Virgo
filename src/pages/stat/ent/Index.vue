@@ -68,6 +68,7 @@
                 :tab="tab"
                 :condition="condition"
                 @changeCondition="changeCondition('changeCondition', $event)"
+                @changePrice="changeCondition('changePrice', $event)"
                 @searchData="changeCondition('getData', $event)"
                 ref="topConditionRef"
               ></EntTopCondition>
@@ -376,6 +377,22 @@ export default {
         keyword: params.keyword,
         cutType: params.cutType,
         defaultPrice: params.defaultPrice
+      }
+      if (type === 'changePrice') {
+        if (
+          state.condition.price_start &&
+          state.condition.price_start > params.priceStart
+        ) {
+          state.condition.price_start = params.priceStart
+        }
+        if (
+          state.condition.price_end &&
+          state.condition.price_end < params.priceEnd
+        ) {
+          state.condition.price_end = params.priceEnd
+        }
+
+        searchData()
       }
       if (type === 'getData') {
         searchData()

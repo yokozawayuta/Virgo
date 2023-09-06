@@ -163,7 +163,7 @@
       <span @click="getDefault(true)" v-if="tab === '7'">
         {{ $t('$stat_reset') }}
       </span>
-      <span @click="searchData(false)">{{ $t('$stat_search') }}</span>
+      <span @click="submit(false)">{{ $t('$stat_search') }}</span>
     </div>
   </div>
   <el-dialog-v2
@@ -228,6 +228,22 @@
       </div>
     </div>
   </el-dialog-v2>
+  <el-dialog-v2
+    v-model="changePriceDialog"
+    width="350px"
+    :title="$t('$warning')"
+    :show-close="true"
+    :append-to-body="true"
+    modal-class="nint-dialog"
+    @keyup.enter="callback"
+  >
+    <p>{{ $t('$changePrice') }}</p>
+    <template #footer>
+      <el-button @click="changePrice">
+        {{ $t('$confirm') }}
+      </el-button>
+    </template>
+  </el-dialog-v2>
 </template>
 <script>
 import { reactive, computed, toRefs, watch, ref } from 'vue'
@@ -250,6 +266,7 @@ export default {
       price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
       show_type: cloneDeep(props.condition.show_type) || 'sales',
       showTypeList: [],
+      changePriceDialog: false,
       priceStart: cloneDeep(props.condition.priceStart) || 0,
       priceEnd: cloneDeep(props.condition.priceEnd) || null,
       defaultPrice: cloneDeep(props.condition.defaultPrice) || null,
@@ -637,7 +654,7 @@ export default {
       }
       return str
     })
-    const searchData = debounce(function (flag) {
+    function searchData(flag) {
       if (flag) {
         getDefault()
         return
@@ -712,7 +729,7 @@ export default {
         }
       }
       emit('searchData', state)
-    }, 500)
+    }
 
     emit('changeCondition', state)
 
@@ -805,6 +822,28 @@ export default {
       })
       localStorage.setItem('keyWordList', JSON.stringify(state.keywordList))
     }
+    const submit = debounce(function () {
+      if (props.condition.price_start || props.condition.price_end) {
+        if (
+          props.tab === '7' &&
+          (props.condition.price_start > state.priceStart ||
+            props.condition.price_end < state.priceEnd)
+        ) {
+          openPriceChangeDialog()
+        } else {
+          searchData(false)
+        }
+      } else {
+        searchData(false)
+      }
+    }, 500)
+    function openPriceChangeDialog() {
+      state.changePriceDialog = true
+    }
+    const changePrice = debounce(function () {
+      state.changePriceDialog = false
+      emit('changePrice', state)
+    }, 500)
     return {
       ...toRefs(state),
       ...toRefs(dialogObj),
@@ -820,7 +859,9 @@ export default {
       deleteKey,
       setKeyWord,
       getKeyWord,
-      placeholderValue
+      submit,
+      placeholderValue,
+      changePrice
     }
   }
 }
