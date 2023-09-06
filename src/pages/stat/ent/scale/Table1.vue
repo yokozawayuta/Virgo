@@ -104,10 +104,8 @@ export default {
     })
 
     function geneData() {
-      const dataTmp = cloneDeep(props.data.list)
-      if (dataTmp.length === 0) {
-        return
-      }
+      const dataTmp = cloneDeep(props.data.list || [])
+
       if (props.data.total_data) {
         if (props.segmentType === 'maker') {
           dataTmp.push(props.data.total_data.top_sum)
