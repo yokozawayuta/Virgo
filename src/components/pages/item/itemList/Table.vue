@@ -58,10 +58,12 @@
             border
             stripe
             scrollbar-always-on
+            ref="tableRef"
             :tableName="tableName"
             :tableData="tableData"
             :multipleSelect="true"
             :defaultSort="defaultSort"
+            @checkSelect="selectAllCheckBox"
             @changeSort="fetchItemData('order', $event)"
           ></NTable>
         </div>
@@ -197,7 +199,7 @@ export default defineComponent({
     const state = reactive({
       chartId: 'itemList',
       catalog: '',
-      isAllChecked: false,
+      tableRef: null,
       catalogList: [],
       catalogId: route.query?.catalogId ? route.query.catalogId : 0,
       catalogTitle: history.state.catalogTitle,
@@ -703,31 +705,32 @@ export default defineComponent({
         }
       },
       {
-        headerRender(h) {
-          const vnode = h('div', [
-            h(
-              'label',
-              {
-                style:
-                  'display: inline-block; margin-bottom: 4px;margin-right: 5px;',
-                for: 'checkAll'
-              },
-              $t('$choose')
-            ),
-            h('input', {
-              type: 'checkbox',
-              id: 'checkAll',
-              onChange(event) {
-                selectAllCheckBox(event.srcElement.checked)
-              },
-              checked: state.isAllChecked,
-              class: 'all-check',
-              style: 'margin-right: 0px; transform: scale(1.4);',
-              name: 'checkbox'
-            })
-          ])
-          return vnode
-        },
+        // headerRender(h) {
+        //   const vnode = h('div', [
+        //     h(
+        //       'label',
+        //       {
+        //         style:
+        //           'display: inline-block; margin-bottom: 4px;margin-right: 5px;',
+        //         for: 'checkAll'
+        //       },
+        //       $t('$choose')
+        //     ),
+        //     h('input', {
+        //       type: 'checkbox',
+        //       id: 'checkAll',
+        //       onChange(event) {
+        //         selectAllCheckBox(event.srcElement.checked)
+        //       },
+        //       checked: isAllChecked.value,
+        //       class: 'all-check',
+        //       style: 'margin-right: 0px; transform: scale(1.4);',
+        //       name: 'checkbox'
+        //     })
+        //   ])
+        //   return vnode
+        // },
+        type: 'selection',
         label: $t('$choose'),
         width: 60,
         render(h, scope) {
@@ -759,13 +762,6 @@ export default defineComponent({
               [
                 h('input', {
                   type: 'checkbox',
-                  onChange(event) {
-                    selectEachCheckBox(
-                      scope.item_title,
-                      scope.unique_item_code,
-                      event.srcElement.checked
-                    )
-                  },
                   value: scope.item_code,
                   disabled: !scope.can_delete,
                   checked: scope.isChecked,
@@ -896,7 +892,7 @@ export default defineComponent({
       // 全选
       state.unique_item_codes = []
       state.checkedName = []
-      if (checked) {
+      if (checked.length > 0) {
         tableData.value.forEach((item) => {
           if (item.can_delete * 1 > 0) {
             state.unique_item_codes.push(item.unique_item_code)
@@ -904,19 +900,37 @@ export default defineComponent({
             item.isChecked = true
           }
         })
+        const el = document.getElementsByClassName('each-check')
+        for (const element of el) {
+          element.checked = true
+        }
       } else {
         tableData.value.forEach((item) => {
           if (item.can_delete * 1 > 0) {
             item.isChecked = false
           }
         })
+        const el = document.getElementsByClassName('each-check')
+        for (const element of el) {
+          element.checked = false
+        }
       }
     }
     const selectEachCheckBox = (name, uniqueItemCode, checked) => {
       if (checked) {
         state.unique_item_codes.push(uniqueItemCode)
         state.checkedName.push(name)
+        let count = 0
+        tableData.value.forEach((item) => {
+          if (item.can_delete * 1 > 0) {
+            count++
+          }
+        })
+        if (count === state.unique_item_codes.length) {
+          state.tableRef.toggleAllSelection()
+        }
       } else {
+        state.tableRef.clearSelection()
         state.unique_item_codes.splice(
           state.unique_item_codes.indexOf(uniqueItemCode),
           1
@@ -1046,7 +1060,7 @@ export default defineComponent({
           errorHandler(res)
         })
       state.showDialog = false
-      state.isAllChecked = false
+      state.tableRef.clearSelection()
       clearAllCheckboxStyle()
     }
 
@@ -1228,6 +1242,15 @@ export default defineComponent({
       params,
       resultFunc: resultFunction
     })
+    watch(
+      () => curPage,
+      (newVal) => {
+        tableData.value.forEach((item) => {
+          item.isChecked = false
+        })
+        state.tableRef.clearSelection()
+      }
+    )
 
     return {
       unescapeHtml,
@@ -1238,6 +1261,7 @@ export default defineComponent({
       curPage,
       pageSize,
       tableData,
+      selectAllCheckBox,
       totalNum,
       resData,
       queryData,
