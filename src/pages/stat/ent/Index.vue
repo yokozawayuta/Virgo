@@ -379,10 +379,16 @@ export default {
         defaultPrice: params.defaultPrice
       }
       if (type === 'changePrice') {
-        if (state.condition.price_start > params.priceStart) {
+        if (
+          state.condition.price_start &&
+          state.condition.price_start > params.priceStart
+        ) {
           state.condition.price_start = params.priceStart
         }
-        if (state.condition.price_end < params.priceEnd) {
+        if (
+          state.condition.price_end &&
+          state.condition.price_end < params.priceEnd
+        ) {
           state.condition.price_end = params.priceEnd
         }
 

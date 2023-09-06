@@ -53,7 +53,7 @@ import {
 } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { ElMessage } from 'element-plus'
+// import { ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -115,7 +115,7 @@ export default defineComponent({
     ]
 
     const getRankMax = () => {
-      const currentMax = state.max
+      // const currentMax = state.max
       const selected = getMyChart().getOption().legend[0].selected
       const count = Object.values(selected).filter(
         (value) => value === true
@@ -152,9 +152,9 @@ export default defineComponent({
           }
         ]
         mergedOption.legend.selected = selected
-        if (currentMax !== state.max) {
-          ElMessage.success('グラフのY軸を変更します')
-        }
+        // if (currentMax !== state.max) {
+        //   ElMessage.success('グラフのY軸を変更します')
+        // }
         getMyChart().setOption(mergedOption)
       } else {
         state.currentDisplayed = count
@@ -188,9 +188,9 @@ export default defineComponent({
           }
         ]
         mergedOption.legend.selected = selected
-        if (currentMax !== state.max) {
-          ElMessage.success('グラフのY軸を変更します')
-        }
+        // if (currentMax !== state.max) {
+        //   ElMessage.success('グラフのY軸を変更します')
+        // }
         getMyChart().setOption(mergedOption)
       }
     }
