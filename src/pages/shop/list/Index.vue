@@ -578,7 +578,7 @@ export default {
 
     const noticeNum = computed(() => {
       if (state.activeTab === 'shop') {
-        return state.shopTableRef?.resData?.total_num || 0
+        return state.shopTableRef?.resData?.notice_shop_count || 0
       } else {
         return state.marketingTableRef?.resData?.notice_shop_count || 0
       }
