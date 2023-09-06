@@ -262,7 +262,7 @@ export default {
           // img 商品名 单品确认 category 旧价格 新价格 日期
           {
             label: $t('$itemName'),
-            minWidth: 70,
+            width: 80,
             render(h, scope) {
               return (
                 <div class="img-div">
@@ -381,7 +381,7 @@ export default {
           // img 商品名 单品确认 category 旧商品名， 現在価格 日期
           {
             label: $t('$itemName'),
-            minWidth: 70,
+            width: 80,
             render(h, scope) {
               return (
                 <img
@@ -483,7 +483,7 @@ export default {
           // img 商品名 category 日期
           {
             label: $t('$itemName'),
-            minWidth: 70,
+            width: 80,
             render(h, scope) {
               return (
                 <img
@@ -608,7 +608,7 @@ export default {
           // img 商品名 category 日期
           {
             label: $t('$itemName'),
-            minWidth: 70,
+            width: 80,
             render(h, scope) {
               return (
                 <img

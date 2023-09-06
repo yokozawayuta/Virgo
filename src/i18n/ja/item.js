@@ -123,6 +123,7 @@ export default {
   $deleteCatalogFailed: 'フォルダの削除に失敗しました。',
   $includeCannotDeleteItem: '削除できない商品が含まれています。',
   $deleteItemComplete: '追跡商品を削除しました。',
+  $changePrice: '金額の入れ替えを行いますか？',
   $deleteItemComplete1:
     '{value}件成功しましたが,{value1}件失敗しました(追加後30日間は削除ができません)',
   $deleteItemFailed: '追跡商品の削除に失敗しました。',
