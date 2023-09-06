@@ -1,13 +1,13 @@
 <template>
+  <div class="shop-breadCrumb1">
+    <template v-for="(item, index) in breadCrumb" :key="index">
+      <span class="split" v-if="index !== 0">></span>
+      <span :class="item.type">
+        {{ item.title }}
+      </span>
+    </template>
+  </div>
   <div class="main-box">
-    <div class="shop-breadCrumb1">
-      <template v-for="(item, index) in breadCrumb" :key="index">
-        <span class="split" v-if="index !== 0">></span>
-        <span :class="item.type">
-          {{ item.title }}
-        </span>
-      </template>
-    </div>
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form
         label-width="120px"
@@ -67,20 +67,18 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$dashboard_grow_title18') }}
         </template>
         <template #content>
-          <div class="table-content" v-loading="loading">
+          <div class="table-content" v-loading2="loading">
             <NTable border :tableName="tableName" :tableData="tableData">
               <template #empty>
                 {{ $t('$scale_table9') }}
               </template>
             </NTable>
           </div>
-          <div class=".shop-pagination-contentt">
+          <div class=".shop-pagination-content">
             <el-pagination
               background
               layout="prev, pager, next"
@@ -101,13 +99,11 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$dashboard_grow_title19') }}
         </template>
         <template #content>
-          <div class="table-content" v-loading="loading">
+          <div class="table-content" v-loading2="loading">
             <NTable
               border
               :tableName="tableName1"
@@ -119,7 +115,7 @@
               </template>
             </NTable>
           </div>
-          <div class=".shop-pagination-contentt">
+          <div class=".shop-pagination-content">
             <el-pagination
               background
               layout="prev, pager, next"
@@ -170,7 +166,7 @@ export default {
       report_id: route.query.report_id,
       date: route.query.date,
       breadCrumb: [],
-      shops: [route.query.platform_shop_codes],
+      shops: [decodeURIComponent(route.query.platform_shop_codes)],
       shopList: [],
       dateRange: [],
       checkAll: false,
@@ -258,7 +254,7 @@ export default {
       },
       {
         label: $t('$itemName'),
-        width: 80,
+        width: 85,
         render(h, scope) {
           return <img src={scope.item_image} width="70" height="70" />
         }
@@ -462,6 +458,12 @@ export default {
 </script>
 <style scoped lang="scss">
 .red {
-  color: rgb(255, 0, 0);
+  color: rgb(255 0 0);
+}
+.main-box {
+  background: #fff;
+  border: 1px solid transparent;
+  margin-bottom: 40px;
+  padding: 0 20px 20px;
 }
 </style>

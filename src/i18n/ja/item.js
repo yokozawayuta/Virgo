@@ -16,6 +16,7 @@ export default {
   $searchFolder: 'フォルダを検索',
   $searchItem: '商品検索',
   $amountItem: '商品数',
+  $amountAsin: 'ASIN数',
   $sort: '並替',
   $delete3: '削除',
   $move: '移動',
@@ -64,6 +65,7 @@ export default {
     '該当商品が総合ランキングでランク入りした際の最高順位を確認することができます。',
   $dailyTotalRankingDescrioption:
     '該当商品が総合ランキングでランク入りした際の順位を確認することができます。',
+  $averagePriceDescription: '最近30日平均価格',
   $itemOmit: '商',
   $detail: '詳細',
   $detailOmit: '詳',
@@ -105,10 +107,11 @@ export default {
   $oldPrice: '旧価格',
   $newPrice: '新価格',
   $caution: '要注意！',
-  $warning: '警告',
+  $warning: '注意',
   $deleteCatalog: 'フォルダを削除しますか？',
   $deleteItem: 'をフォルダから削除しますか？',
   $checkboxIsEmpty: '最低一件以上フォルダを選択して下さい。',
+  $allFoldersAreSelected: 'フォルダは最低１つは一覧に残す必要があります。',
   $itemCheckboxIsEmpty: '最低一件商品を選択して下さい。',
   $AdjustDate: '調整日時',
   $toTop: '先頭へ',
@@ -116,9 +119,12 @@ export default {
   $toTheEnd: '末尾へ',
   $downOne: '1つ下へ',
   $removeFilter: 'キーワードでの絞り込みを解除します。',
-  $deleteCatalogComplete: 'フォルダを削除しました。',
+  $deleteCatalogComplete: '完了',
   $deleteCatalogFailed: 'フォルダの削除に失敗しました。',
+  $includeCannotDeleteItem: '削除できない商品が含まれています。',
   $deleteItemComplete: '追跡商品を削除しました。',
+  $deleteItemComplete1:
+    '{value}件成功しましたが,{value1}件失敗しました(追加後30日間は削除ができません)',
   $deleteItemFailed: '追跡商品の削除に失敗しました。',
   $operationIncomplete: '操作を完了できませんでした。',
   $item_on: 'ON',
@@ -139,6 +145,7 @@ export default {
   $filteredByCategoryLv1: '第1階層ジャンルでフィルタしました。',
   $confirmNoticeItem: 'を追跡しますか?',
   $itemTrackSuccess: '件の追跡に成功しました',
+  $itemTrackAlreadyInFolder: '商品は既にフォルダに入っています。',
   $gotoItemDetail: '商品詳細',
   $gotoItemInCatalog: '商品一覧',
   $gotoItemTrend: '商品情勢',
@@ -188,5 +195,30 @@ export default {
   $alreadyTracked: 'この商品は既に追加されています。',
   $searchByAsin: 'ASINで検索します。',
   $noSalesInLastThirtyDays:
-    'この商品はデータベースにありません。直近の売上が少ないなどが原因として挙げられます。暫く経ってから再度お試し下さい。'
+    'この商品はデータベースにありません。直近の売上が少ないなどが原因として挙げられます。暫く経ってから再度お試し下さい。',
+  $totaling: '集計',
+  $compareItem: '商品比較',
+  $filterByGenre: 'ジャンルでフィルタする',
+  $displayToggleSwitch: '表示/非表示を切替',
+  $folderAlreadyExist: 'このフォルダ名は既に存在します。',
+  $confirmDelete:
+    'フォルダ【{folder}】の{total}商品のうち、<br/>{cannot_delete}商品は登録日から30日以上経過していないため削除できません。<br/>{can_delete}商品は削除可能です。',
+  $confirmDeleteOK: '【{folder}】フォルダを削除可能です。<br/>',
+  $confirmDeleteShort:
+    '【{folder}】削除可能商品：{can_delete} / 削除不可商品：{cannot_delete}<br/>',
+  $confirmDelete2: '続行しますか？<br/>(フォルダは削除されません)。',
+  $confirmDelete3:
+    '続行しますか？<br/>(削除可能な商品は削除され、削除不可能な商品がある場合は、フォルダは削除されません)。',
+  $rakutenPointDescription:
+    '赤く表示されるものは「楽天スーパーDEAL」によるポイントバック、それ以外は通常購入のポイント倍率になります',
+  $nowSearchingByAsin: 'ASINを検索します',
+  $nowNoticingByAsin: 'ASINが特定できました、追跡処理を行ないます',
+  $deleteNoticeItem: 'フォルダ【{value}】の',
+  $deleteNoticeItem5: ' 商品のうち、',
+  $deleteNoticeItem1:
+    '商品は登録日から３０日以上経過していないため削除できません。',
+  $deleteNoticeItem2: '商品は削除可能です。続行しますか？',
+  $deleteNoticeItem3: '(フォルダも削除されます)',
+  $deleteNoticeItem4: '(フォルダは削除されません)',
+  $textIsInvalid: '形式が正しくありません。'
 }

@@ -7,10 +7,13 @@
     style="display: block"
   >
     <template v-if="showLastLevel || index !== categoryList.length - 1">
-      <span class="condition-title">{{ categoryNameList[index] }}</span>
+      <span class="condition-title b-paddingLeft10">
+        {{ categoryNameList[index] }}
+      </span>
       <el-select
         v-model="item.cidPath"
-        @change="changeCategoey(item.cidPath, item.list, item.level)"
+        class="condition-select"
+        @change="changeCategory(item.cidPath, item.list, item.level)"
       >
         <el-option
           v-for="items in item.list"
@@ -56,7 +59,7 @@ export default {
       }
     )
     async function init(cidPath = prop.cidPath) {
-      open()
+      open({ noMark: true })
       state.categoryList = []
       if (cidPath === '') {
         // 取一级类目
@@ -79,7 +82,7 @@ export default {
         } else {
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
-          changeCategoey(obj.cidPath, obj.list, 1)
+          changeCategory(obj.cidPath, obj.list, 1)
         }
       } else {
         state.categoryList = []
@@ -114,8 +117,8 @@ export default {
     }
     init()
 
-    async function changeCategoey(cidPath, list, level) {
-      open()
+    async function changeCategory(cidPath, list, level) {
+      open({ noMark: true })
       let cid = ''
       state.categoryList.splice(level, state.categoryList.length)
       if (state.categoryList.length === 5) {
@@ -239,7 +242,7 @@ export default {
 
     return {
       ...toRefs(state),
-      changeCategoey,
+      changeCategory,
       init
     }
   }

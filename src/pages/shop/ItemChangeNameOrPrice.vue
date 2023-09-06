@@ -32,7 +32,7 @@
           <el-form-item prop="Col.prop" :label="$t('$shop_url')">
             <el-input v-model="shopUrl" class="shop-input"></el-input>
           </el-form-item>
-          <span @click="getData('search', '')" class="shop-search">
+          <span @click="submit" class="shop-search">
             {{ $t('$search') }}
           </span>
         </el-form>
@@ -43,38 +43,44 @@
           :chartId="chartId"
           @resize="resize"
           class="n-margin-bottom20"
-          :collapse="true"
         >
           <template #title>
-            <q-icon
-              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-            ></q-icon>
+            <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
             {{ tableTitle }}
           </template>
           <template #btns>
             <div
               v-if="!getAllAuthPro('CsvDownloadForbidden')"
-              class="margin-right20"
+              class="margin-right20 b-flex b-align-center"
             >
-              <span @click.stop="showDialog = true" class="compare-item">
+              <span
+                @click.stop="showDialog = true"
+                class="compare-item b-flex b-align-center"
+              >
                 {{ $t('$wayOfCompareItems') }}
               </span>
-              <NormalBtn
-                class="btn margin-right20"
-                label="XLS DL"
-                iconLeft="fas fa-download"
-                @click.stop="getData('download', 'xls')"
-              ></NormalBtn>
-              <NormalBtn
+
+              <NButton
+                colorType="white"
                 class="btn"
-                label="CSV DL"
-                iconLeft="fas fa-download"
+                @click.stop="getData('download', 'xls')"
+              >
+                <q-icon class="fas fa-download q-mr-xs"></q-icon>
+                XLS DL
+              </NButton>
+
+              <NButton
+                colorType="white"
+                class="btn"
                 @click.stop="getData('download', 'csv')"
-              ></NormalBtn>
+              >
+                <q-icon class="fas fa-download q-mr-xs"></q-icon>
+                CSV DL
+              </NButton>
             </div>
           </template>
           <template #content>
-            <div class="table-content" v-loading="loading">
+            <div class="table-content" v-loading2="loading">
               <NTable
                 border
                 :tableName="tableName"
@@ -103,7 +109,11 @@
         v-model="showDialog"
         @callback="showDialog = false"
       ></ItemCompareDialog>
-      <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+      <ItemCompare
+        :isShop="true"
+        ref="compareRef"
+        @compare="goToCompare"
+      ></ItemCompare>
       <ItemNoticePanel
         v-if="tableData.length > 0"
         class="notice-track"
@@ -112,8 +122,10 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, ref, computed, nextTick } from 'vue'
+import { reactive, toRefs, ref, computed, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import { getItemListTrack } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -127,8 +139,8 @@ import { numFormat } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
+import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
-import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 import NSelect from 'src/components/form/NSelect.vue'
@@ -146,7 +158,7 @@ export default {
     ChartFrame,
     NTable,
     NSelect,
-    NormalBtn,
+    NButton,
     ItemCompareDialog,
     ItemCompare,
     ItemNoticePanel
@@ -168,7 +180,19 @@ export default {
       shopTitle: route.currentRoute.value.query?.shop_title || '',
       cidPath: route.currentRoute.value.query?.cid_path
         ? decodeURIComponent(route.currentRoute.value.query.cid_path)
-        : ''
+        : '',
+      screenWidth: window.innerWidth / 1218
+    })
+    onMounted(() => {
+      window.onresize = () => {
+        return (() => {
+          state.screenWidth =
+            window.innerWidth / 1218 ||
+            document.documentElement.clientWidth / 1218 ||
+            document.body.clientWidth / 1218
+          getTableName()
+        })()
+      }
     })
     if (state.market !== 'rakuten' && state.market !== 'yahoo') {
       // 权限判断
@@ -206,8 +230,7 @@ export default {
       state.tableName = [
         {
           label: $t('$shopName'),
-          width: 100,
-          fixed: true,
+          width: 80 * state.screenWidth > 120 ? 120 : 80 * state.screenWidth,
           prop: 'shop_title',
           render(h, scope) {
             return (
@@ -224,7 +247,6 @@ export default {
         {
           label: $t('$itemName'),
           width: 80,
-          fixed: true,
           render(h, scope) {
             return (
               <div class="img-div">
@@ -241,13 +263,13 @@ export default {
         },
         {
           label: $t('$itemName'),
-          minWidth: 310,
-          fixed: true,
+          minWidth: 150,
           render(h, scope) {
             return (
-              <div class="table-title">
+              <div class="table-title line-clamp-4">
                 <a
                   target="_blank"
+                  title={scope.item_title}
                   href={scope.item_url}
                   v-html={scope.item_title}
                 ></a>
@@ -257,7 +279,7 @@ export default {
         },
         {
           label: $t('$category'),
-          width: 180,
+          minWidth: 90,
           render(h, scope) {
             return h(
               <div class="table-category">
@@ -284,14 +306,15 @@ export default {
         {
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
           prop: 'price',
-          width: 70,
+          align: 'right',
+          width: 50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
           sortable: 'custom',
           fitColumn: true
         },
         {
           label: $t('$freePostage'),
           prop: 'free_postage',
-          width: 40,
+          width: 30,
           render(h, scope) {
             return h(
               <div>
@@ -312,7 +335,7 @@ export default {
         {
           label: $t('$inventory'),
           prop: 'has_inventory',
-          width: 40,
+          width: 30,
           render(h, scope) {
             return h(
               <div>
@@ -333,7 +356,7 @@ export default {
         {
           label: $t('$point'),
           prop: 'point',
-          width: 40,
+          width: 30,
           sortable: 'custom',
           render(h, scope) {
             return h(
@@ -352,7 +375,6 @@ export default {
           children: [
             {
               label: $t('$7days'),
-              width: 100,
               prop: 'last_7',
               headerRender(h, scope) {
                 return (
@@ -375,22 +397,26 @@ export default {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  width: 70,
+                  align: 'right',
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_7_num',
                   sortable: 'custom',
-                  width: 70,
+                  align: 'right',
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   fitColumn: true
                 }
               ]
             },
             {
               label: $t('$14days'),
-              width: 60,
               prop: 'last_14',
+              align: 'right',
               headerRender(h, scope) {
                 return (
                   <span class="flex-container">
@@ -411,14 +437,18 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  width: 70,
+                  align: 'right',
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
+                  align: 'right',
                   prop: 'last_14_num',
-                  width: 70,
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -426,7 +456,6 @@ export default {
             },
             {
               label: $t('$30days'),
-              width: 100,
               prop: 'last_30',
               headerRender(h, scope) {
                 return (
@@ -448,40 +477,44 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  width: 100,
+                  align: 'right',
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
-                  width: 70,
+                  align: 'right',
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
                   fitColumn: true
                 }
               ]
             }
-          ],
-          width: 540
+          ]
         },
         {
           label: $t('$reviewNum2'),
           prop: 'review_num',
-          width: 65,
+          align: 'right',
+          width: 50,
           sortable: 'custom',
           fitColumn: true
         },
         {
           label: $t('$evaluation'),
           prop: 'review_rate',
-          width: 50,
+          align: 'right',
+          width: 30,
           sortable: 'custom',
           fitColumn: true
         },
         {
           label: $t('$track'),
-          width: 80,
-          fixed: 'right',
+          width: 70 * state.screenWidth > 90 ? 90 : 70 * state.screenWidth,
           render(h, scope) {
             if (state.type === 'price') {
               return h(
@@ -520,8 +553,7 @@ export default {
         },
         {
           label: $t('$operate'),
-          width: 60,
-          fixed: 'right',
+          width: 50 * state.screenWidth > 60 ? 60 : 50 * state.screenWidth,
           render(h, scope) {
             return h(
               <span
@@ -654,8 +686,8 @@ export default {
             name: 'shopItemDetail',
             query: {
               Cpage: state.market,
-              unique_item_code: encodeURIComponent(code.unique_item_code),
-              platform_shop_code: encodeURIComponent(code.platform_shop_code),
+              unique_item_code: code.unique_item_code,
+              platform_shop_code: code.platform_shop_code,
               type_local: state.type,
               item_code: code.item_code,
               form: 'shop'
@@ -698,6 +730,9 @@ export default {
       state.shopTitle = params.shop_title
       state.shopUrl = params.shop_url
     }
+    const submit = debounce(function () {
+      getData('search', '')
+    }, 500)
     return {
       ...toRefs(state),
       loading,
@@ -713,14 +748,18 @@ export default {
       headerMethod,
       getAllAuthPro,
       goToCompare,
-      handleCurrentChange
+      handleCurrentChange,
+      submit
     }
   }
 }
 </script>
 <style lang="scss" scoped>
 .notice-track {
-  top: 596px !important;
   left: 109px !important;
+  top: 596px !important;
+}
+.btn {
+  margin-left: 3px;
 }
 </style>

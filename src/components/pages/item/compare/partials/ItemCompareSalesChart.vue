@@ -3,8 +3,8 @@
     <div class="q-mb-md">
       <ChartFrame :chartId="chartId" @resize="mResize" :collapse="true">
         <template #title>
-          <q-icon name="fas fa-list"></q-icon>
-          {{ $t('$splineChart') }}
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
+          {{ $t('$trend_tablep2') }}
         </template>
         <template #btns>
           <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -29,13 +29,13 @@
           </div>
         </template>
         <template #content>
-          <div v-loading="loading">
+          <div v-loading2="loading">
             <div class="chart-title">
               {{ title }}
             </div>
             <div
               :id="chartId + 'line'"
-              :style="{ height: '400px', minHeight: '400px' }"
+              :style="{ height: '500px', minHeight: '500px' }"
             ></div>
           </div>
         </template>
@@ -50,6 +50,7 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 import { numFormat } from 'src/util/numFormat.js'
 
 import { ResultFrame, ChartFrame, NButton } from 'src/components/'
@@ -70,7 +71,7 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      title: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+      title: $t('$monthly') + $t('$trend_tablep2'),
       showNoData: false,
       chartId: 'month',
       result: inject('monthlySalesResult'),
@@ -87,7 +88,8 @@ export default defineComponent({
             width: '200px'
           },
           borderWidth: 1,
-          borderColor: '#fff',
+          backgroundColor: 'rgba(255,255,255,0.8)',
+          borderColor: 'rgba(255,255,255,0.8)',
           formatter: (params) => {
             const date = params[0].axisValue
             const html = params.reduce(
@@ -102,9 +104,9 @@ export default defineComponent({
                       </td>
                       <td align="right">
                         <span style="font-size:14px;">
-                        ${numFormat(data)}円</span>
+                        ${numFormat(data / 1000)}千円</span>
                       </td>
-                      <td align="left">
+                      <td align="right">
                         <span style="font-weight:normal; font-size:8px; color:#666">
                           (${
                             data > 0 ? $t('$about') : ''
@@ -132,7 +134,7 @@ export default defineComponent({
         return str
       }
     }
-
+    const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const generateChart = () => {
       const dates = state.result?.dates
       const list = state.result?.list
@@ -146,19 +148,24 @@ export default defineComponent({
 
       const all = []
 
-      list?.forEach((item) => {
+      const isManyLine = () => {
+        return list.length > 2
+      }
+
+      list?.forEach((item, index) => {
         const data = []
         dates?.forEach((_, index) => {
           data.push(item.trend[index].sales)
         })
 
         all.push({
-          name: trim(item.info.item_title, 20),
+          name: trim(item.info.item_title, 20) + '商品' + (index + 1),
           type: 'line',
           data,
-          symbol: 'circle',
+          symbol: symbols[index],
           symbolSize: 10,
           z: 999,
+          yAxisIndex: isManyLine() ? 0 : undefined,
           emphasis: {
             itemStyle: {
               borderColor: 'rgba(100, 100, 100, 0.3)',
@@ -176,12 +183,11 @@ export default defineComponent({
         name: '合計',
         type: 'bar',
         data: sum,
-        symbol: 'circle',
-        symbolSize: 10,
         z: 999,
         itemStyle: {
           color: 'rgba(63,144,237,0.2)'
         },
+        yAxisIndex: isManyLine() ? 1 : 0,
         emphasis: {
           itemStyle: {
             borderColor: 'rgba(100, 100, 100, 0.3)',
@@ -205,31 +211,67 @@ export default defineComponent({
         }
       }
 
-      mergedOption.grid.bottom = '60px'
+      const bottomMargin = () => {
+        if (state.option.series?.length >= 29) {
+          return '240px'
+        } else if (state.option.series?.length >= 14) {
+          return '180px'
+        } else if (state.option.series?.length >= 9) {
+          return '120px'
+        } else {
+          return '100px'
+        }
+      }
+      mergedOption.grid.bottom = bottomMargin()
 
       mergedOption.yAxis = [
         {
           type: 'value',
-          name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+          name: $t('$monthly') + $t('$trend_tablep2'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 50,
+          nameGap: 80,
+          minInterval: 1,
           nameRotate: 90,
           splitLine: {
             show: true
           },
           axisLabel: {
             formatter: function (value) {
-              return formatSalesUnitModify(value)
+              return formatSalesUnit(value)
             },
             color: '#000',
             fontStyle: 'normal',
             fontWeight: 'normal',
             fontFamily: 'Helvetica',
-            fontSize: 10
+            fontSize: 12
           }
         }
       ]
+      if (isManyLine()) {
+        mergedOption.yAxis.push({
+          type: 'value',
+          name: '合計（棒グラフ）',
+          position: 'right',
+          nameLocation: 'middle',
+          nameGap: 80,
+          minInterval: 1,
+          nameRotate: -90,
+          axisLabel: {
+            formatter: function (value) {
+              return formatSalesUnit(value)
+            },
+            color: '#000',
+            fontStyle: 'normal',
+            fontWeight: 'normal',
+            fontFamily: 'Helvetica',
+            fontSize: 12
+          },
+          splitLine: {
+            show: false
+          }
+        })
+      }
 
       setOption(mergedOption)
       init()
@@ -265,7 +307,6 @@ export default defineComponent({
         unitType: 'sales'
       })
 
-    // for Reset
     const img = new Image()
     img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
     const lineBaseOption = {
@@ -276,7 +317,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          fontSize: 10,
+          fontSize: 12,
           interval: 0,
           formatter: function (value) {
             if (value.length > 11) {
@@ -289,6 +330,7 @@ export default defineComponent({
       },
       yAxis: {
         type: 'value',
+        minInterval: 1,
         splitLine: {
           show: true
         },
@@ -302,13 +344,12 @@ export default defineComponent({
         }
       },
       series: [],
-      legend: { show: false },
+      legend: {},
       grid: {
-        left: '2%',
-        right: '2%',
-        top: '5%',
-        bottom: '1%',
-        containLabel: true
+        left: '120',
+        right: '120',
+        top: '3%',
+        bottom: '1%'
       },
       graphic: [
         {
@@ -341,8 +382,10 @@ export default defineComponent({
 
     function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
       if (item >= 95000000) {
+        const needDecimal =
+          Math.floor((item / 100000000) * 10) % 10 !== 0 ? 1 : 0
         return (
-          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+          numFormat(item / 100000000, needDecimal) + $t('$oneHundredMillionYen')
         )
       } else if (item > 9500000) {
         return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
@@ -351,16 +394,17 @@ export default defineComponent({
       } else if (item > 95000) {
         return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
       } else if (item >= 9500) {
-        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+        const needDecimal = Math.floor((item / 10000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 10000, needDecimal) + $t('$tenThousandYen')
       } else if (item >= 950) {
-        return numFormat(item / 1000, decimals) + $t('$thousandYen')
+        const needDecimal = Math.floor((item / 1000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 1000, needDecimal) + $t('$thousandYen')
       } else if (isAxisUnit) {
         return numFormat(item, decimals) + $t('$yen')
       } else {
         return numFormat(item) + $t('$yen')
       }
     }
-
     return {
       excludePaleBlue,
       formatSalesUnitModify,

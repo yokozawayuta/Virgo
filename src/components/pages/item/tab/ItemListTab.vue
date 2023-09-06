@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="b-flex stat-tab-content" v-if="props.selectedTab">
+    <div class="b-flex" v-if="props.selectedTab">
       <div
         :class="{
           'stat-tab': true,
@@ -8,8 +8,10 @@
         }"
         @click="linkToItemList"
       >
-        <i class="fa fa-fw fa-cubes" />
-        {{ $t('$itemAll') }}
+        <span>
+          <font-awesome-icon :icon="['fas', 'rectangle-list']" />
+          {{ $t('$itemAll') }}
+        </span>
       </div>
       <div
         :class="{
@@ -18,8 +20,10 @@
         }"
         @click="linkToTrend"
       >
-        <i class="fa fa-w fa-chart-line" />
-        {{ $t('$trendItem') }}
+        <span>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" />
+          {{ $t('$trendItem') }}
+        </span>
       </div>
       <div
         :class="{
@@ -28,8 +32,10 @@
         }"
         @click="linkToTrack"
       >
-        <i class="fa fa-fw fa-eye" />
-        {{ $t('$trackItem') }}
+        <span>
+          <font-awesome-icon :icon="['fas', 'eye']" />
+          {{ $t('$trackItem') }}
+        </span>
       </div>
     </div>
     <div class="tab-contents">

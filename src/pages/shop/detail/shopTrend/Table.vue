@@ -3,7 +3,7 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ type === 'month' ? $t('$shop_detail_31') : $t('$shop_detail_30') }}
         </div>
       </template>
@@ -81,6 +81,7 @@ export default {
       },
       {
         prop: 'sales',
+        align: 'right',
         headerRender() {
           let msg = ''
           if (state.market === 'rakuten') {
@@ -102,6 +103,7 @@ export default {
       },
       {
         prop: 'hot_item_num',
+        align: 'right',
         headerRender() {
           const msg = $t('$shop_detail_41')
           return (
@@ -117,13 +119,14 @@ export default {
         label: $t('$shop_detail_42'),
         render(h, row) {
           return (
-            <div>
-              <img
-                src="op-detail.png"
-                class="b-pointer"
-                onClick={() => emitJump(row.date)}
-              ></img>
-            </div>
+            <span
+              class="shop-operate"
+              onClick={() => {
+                emitJump(row.date)
+              }}
+            >
+              {$t('$shop_operate')}
+            </span>
           )
         },
         width: 100
@@ -170,4 +173,3 @@ export default {
   }
 }
 </script>
-<style scoped lang="scss"></style>

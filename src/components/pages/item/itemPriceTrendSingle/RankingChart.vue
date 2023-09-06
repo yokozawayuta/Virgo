@@ -4,11 +4,10 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
 
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
-// import { $t } from 'src/boot/i18n'
-
 export default defineComponent({
   props: {
     resultState: {
@@ -32,29 +31,16 @@ export default defineComponent({
       type: 'line',
       id: 'ranking-trend-line-chart'
     })
-    // const tooltipHtml = (params) => {
-    //   const toolHtml = `
-    //   <div style="font-size:10px; font-weight: 700; color:#000">
-    //     <div>
-    //       <p>${params.data.date}</p>
-    //     </div>
-    //     ---------
-    //     <div>
-    //       <p>${$t('$trend_table4')}:${params.data.value}</p>
-    //     </div>
-    //   </div>
-    //   `
-    //   return toolHtml
-    // }
     const option = {
       title: {
         text: '',
         left: 'center'
       },
       grid: {
-        top: '40px',
-        left: '30px',
-        bottom: '30px'
+        top: '30px',
+        left: '100px',
+        bottom: '100px',
+        containLabel: false
       },
       legend: {
         show: true,
@@ -64,16 +50,40 @@ export default defineComponent({
         trigger: 'axis',
         axisPointer: {
           type: 'shadow'
+        },
+        textStyle: {
+          color: 'black',
+          width: '200px'
+        },
+        borderWidth: 1,
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
+        formatter: (params) => {
+          const date = params[0].axisValue
+          let html = `<div style="color:black; font-weight:700; font-size: 14px;"><div>${date}:</div><table>`
+          params.forEach((item) => {
+            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
+            <td style="width:30px">&nbsp;</td>
+            <td align="right">${
+              item.data <= 1000 ? `${item.data}位` : '圏外'
+            }</td></tr>`
+          })
+          html += '</table></div>'
+          return html
         }
       },
       yAxis: {
         data: [],
+        minInterval: 1,
         inverse: true,
         position: 'left',
         splitLine: {
           show: true
         },
         min: 1,
+        name: $t('$shop_rank'),
+        nameLocation: 'middle',
+        nameGap: 0,
         axisLabel: {
           color: '#000',
           fontStyle: 'normal',
@@ -89,21 +99,25 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 30
+          rotate: 30,
+          interval: 1
         }
       },
       series: []
     }
+    const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const updateOption = () => {
       const updatedOption = getOption()
 
-      const rankingState = state.categoryRanks.map((value) => {
+      const rankingState = state.categoryRanks.map((value, index) => {
         const rankingData = value.trend.map((rankValue) => {
           return rankValue.rank === 0 ? '圏外' : rankValue.rank
         })
         return {
           name: value.cid_path_title,
-          data: rankingData
+          data: rankingData,
+          symbol: symbols[index % 5],
+          symbolSize: 6
         }
       })
       updatedOption.series = rankingState
@@ -118,8 +132,9 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('ranking-trend-line-chart')
-
-      drawChart(dom)
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
 
     onMounted(() => {

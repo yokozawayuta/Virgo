@@ -5,7 +5,7 @@
       &nbsp;&nbsp;{{ $t('$personalList') }}
     </span>
   </div>
-  <div class="mainBox" v-loading="loading">
+  <div class="mainBox" v-loading2="loading">
     <table>
       <thead>
         <tr>
@@ -132,16 +132,17 @@ export default {
 </script>
 <style lang="scss" scoped>
 .mainBox {
-  border: 1px solid #cccccc;
-  padding: 15px 15px 15px 15px;
-  line-height: 1.42857;
+  background-color: #fafafa;
+  border: 1px solid #ccc;
   font-family: 'Noto Sans';
   font-size: 13px;
-  background-color: #fafafa;
+  line-height: 1.4286;
+  padding: 15px;
 }
+
 .title {
-  margin-bottom: 20px;
-  font-size: 18px;
   color: #777;
+  font-size: 18px;
+  margin-bottom: 20px;
 }
 </style>

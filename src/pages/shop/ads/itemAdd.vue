@@ -1,6 +1,13 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="70px"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
       <el-form-item :label="$t('$trackType')">
         <NSelect
           v-model="type"
@@ -8,12 +15,12 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <el-form-item :label="$t('$logDate')">
+      <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -25,16 +32,13 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             :tableName="tableName"
@@ -46,7 +50,7 @@
             </template>
           </NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -65,11 +69,11 @@
 import { computed, reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
-import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { getTrack } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
-import { getHtml } from 'src/util/diff'
+import { dateIsSameOrBefore, dayRangInMonth, getHtml } from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -83,8 +87,8 @@ import Tooltip from 'src/components/Tooltip.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 
+import { initDate } from '../commonJs/date.js'
 import HtmlText from '../component/htmlText.vue'
-import { getCompareShop } from '../list/compare/compare'
 export default {
   //   路由接收参数 platform_shop_code, type, date_start, date_end,unique_item_code
   components: {
@@ -98,23 +102,13 @@ export default {
   setup() {
     const route = useRouter()
     const state = reactive({
+      ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       typeList: [
         { label: $t('$price2'), value: 'price' },
         { label: $t('$shop_change_name'), value: 'title' },
         { label: $t('$point'), value: 'point' }
       ],
-      date: route.currentRoute.value.query?.date || '',
-      dateStart: route.currentRoute.value.query?.date_start
-        ? route.currentRoute.value.query?.date_start
-        : route.currentRoute.value.query?.date
-        ? route.currentRoute.value.query?.date
-        : '',
-      dateEnd: route.currentRoute.value.query?.date_end
-        ? route.currentRoute.value.query?.date_end
-        : route.currentRoute.value.query?.date
-        ? route.currentRoute.value.query?.date
-        : '',
       isSuperdeal: route.currentRoute.value.query?.is_superdeal || '',
       type: route.currentRoute.value.query?.type || 'price',
       unique_item_code: route.currentRoute.value.query.unique_item_code
@@ -123,43 +117,46 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code
         ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
         : '',
-      cidPath: route.currentRoute.value.query.cid_path
-        ? decodeURIComponent(route.currentRoute.value.query.cid_path)
-        : ''
+      cidPath: '',
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
-    const now = new Date()
-    if (
-      !state.dateStart ||
-      new Date(state.dateStart).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() ||
-      new Date(state.dateStart).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()
-    ) {
-      state.dateStart = dayjs(
-        new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
-      ).format('YYYY-MM-DD')
-      if (
-        new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()
-      ) {
-        state.dateEnd = state.dateStart
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
       }
     }
-    if (
-      !state.dateEnd ||
-      new Date(state.dateEnd).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() ||
-      new Date(state.dateEnd).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()
-    ) {
-      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format(
-        'YYYY-MM-DD'
-      )
-      if (
-        new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()
-      ) {
-        state.dateEnd = state.dateStart
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData('search', '')
+        } catch (error) {}
       }
-    }
+    }, 1000)
     const params = reactive({
       date_start: state.dateStart,
       date_end: state.dateEnd || '',
@@ -180,7 +177,7 @@ export default {
           // img 商品名 单品确认 category 旧价格 新价格 日期
           {
             label: $t('$itemName'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               return <img src={scope.item_image} width="60" height="60" />
             }
@@ -212,7 +209,7 @@ export default {
           // },
           {
             label: $t('$category'),
-            minWidth: 250,
+            minWidth: 200,
             render(h, scope) {
               return h(
                 <div class="table-category">
@@ -238,14 +235,16 @@ export default {
           },
           {
             label: $t('$oldPrice'),
-            width: 150,
+            width: 120,
             prop: 'pre_price',
+            align: 'right',
             fitColumn: true
           },
           {
             label: $t('$newPrice'),
-            width: 150,
+            width: 120,
             prop: 'after_price',
+            align: 'right',
             fitColumn: true,
             render(h, scope) {
               return (
@@ -265,7 +264,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            minWidth: 120
+            minWidth: 100
           }
         ]
       } else if (params.track_type === 'title') {
@@ -273,7 +272,7 @@ export default {
           // img 商品名 单品确认 category 旧商品名， 現在価格 日期
           {
             label: $t('$itemName'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               return <img src={scope.item_image} width="60" height="60" />
             }
@@ -305,7 +304,7 @@ export default {
           // },
           {
             label: $t('$category'),
-            minWidth: 280,
+            minWidth: 150,
             render(h, scope) {
               return h(
                 <div class="table-category">
@@ -331,7 +330,7 @@ export default {
           },
           {
             label: $t('$shop_old_item_name'),
-            minWidth: 250,
+            minWidth: 300,
             prop: 'pre_title',
             render(h, scope) {
               return h(
@@ -345,12 +344,13 @@ export default {
             label: $t('$shop_now_item_price'),
             width: 100,
             prop: 'price',
+            align: 'right',
             fitColumn: true
           },
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            width: 120
+            width: 100
           }
         ]
       } else {
@@ -358,7 +358,7 @@ export default {
           // img 商品名 category 日期
           {
             label: $t('$itemName'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               return <img src={scope.item_image} width="60" height="60" />
             }
@@ -381,7 +381,7 @@ export default {
           },
           {
             label: $t('$category'),
-            minWidth: 280,
+            minWidth: 200,
             render(h, scope) {
               return h(
                 <div class="table-category">
@@ -407,7 +407,7 @@ export default {
           },
           {
             label: $t('$shop_tableName7'),
-            width: 200,
+            width: 120,
             fitColumn: true,
             prop: 'pre_point',
             render(h, scope) {
@@ -422,7 +422,7 @@ export default {
           },
           {
             label: $t('$shop_tableName8'),
-            width: 200,
+            width: 120,
             prop: 'after_point',
             headerRender(h, scope) {
               return h(
@@ -445,7 +445,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            with: 120
+            with: 100
           }
         ]
       }
@@ -481,25 +481,12 @@ export default {
           info
         )
       } else if (type === 'search') {
-        if (
-          params.date_start === state.dateStart &&
-          params.date_end === state.dateEnd &&
-          params.track_type === state.type &&
-          params.is_superdeal === state.isSuperdeal
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.date_start = state.dateStart
-          params.date_end = state.dateEnd
-          params.track_type = state.type
-          params.is_superdeal = state.isSuperdeal
-          queryData(1, true)
-          getTableName()
-        }
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.track_type = state.type
+        params.is_superdeal = state.isSuperdeal
+        queryData(1, true)
+        getTableName()
       }
     }
     const tableTitle = computed(() => {
@@ -540,7 +527,9 @@ export default {
       totalNum,
       resData,
       getData,
-      headerMethod
+      headerMethod,
+      rules,
+      submitForm
     }
   }
 }

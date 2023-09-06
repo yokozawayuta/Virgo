@@ -7,7 +7,7 @@
       :collapse="false"
     >
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$amountItem') }}
         <el-tooltip
           class="box-item"
@@ -27,18 +27,21 @@
             class="btn"
             :class="{ active: isActive }"
           >
+            <q-icon name="fas fa-sort"></q-icon>
             {{ $t('$sort') }}
           </NButton>
         </span>
         <span class="q-mr-md">
           <NButton colorType="white" @click.stop="openDialog()">
+            <q-icon name="fas fa-minus-circle"></q-icon>
             {{ $t('$delete3') }}
           </NButton>
         </span>
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
+            ref="tableRef"
             :tableName="tableName"
             :tableData="tableData"
             :multipleSelect="true"
@@ -60,6 +63,7 @@
     </ChartFrame>
   </ResultFrame>
   <ItemDeleteCatalogDialog
+    :itemList="itemList"
     :checked="checked"
     :checkedName="checkedName"
     @reset="clearAllCheckbox"
@@ -70,11 +74,12 @@
 import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ElMessage, ElTooltip } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import {
   getCatalogList,
   orderCatalog,
+  deleteCatalog,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
@@ -107,6 +112,7 @@ export default defineComponent({
     }
     const state = reactive({
       chartId: 'catalog',
+      tableRef: null,
       market: route.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
@@ -114,266 +120,257 @@ export default defineComponent({
       isActive: false,
       showDialog: inject('showDialog'),
       refresh: inject('refresh'),
-      tableName: [
-        // image
-        {
-          label: $t('$itemImg'),
-          width: 80,
-          render(h, scope) {
-            const img = scope.item_image ? scope.item_image : ''
-            const url = getSmallImg(state.market, img)
-            return h('img', {
-              src: url,
-              style:
-                'width:auto; height:auto; max-width:60px; max-height:60px; vertical-align:middle;'
+      catalogTitles: inject('catalogTitles'),
+      tableName: [],
+      can_delete_item_count: inject('can_delete_item_count'),
+      cannot_delete_item_count: inject('cannot_delete_item_count'),
+      isAllDelete: inject('isAllDelete'),
+      itemList: []
+    })
+
+    state.tableName.push(
+      {
+        label: $t('$itemImg'),
+        width: 80,
+        render(h, scope) {
+          const img = scope.item_image ? scope.item_image : ''
+          const url = getSmallImg(state.market, img)
+          return h('img', {
+            src: url,
+            style:
+              'width:auto; height:auto; max-width:60px; max-height:60px; vertical-align:middle;'
+          })
+        }
+      },
+      {
+        label: $t('$folderName'),
+        width: 375,
+        prop: 'catalog_title',
+        render(h, scope) {
+          const props = `${scope.catalog_id} ${scope.catalog_title}`
+          return h('div', [
+            h('span', { id: scope.catalog_id }, scope.catalog_title + ' '),
+            h(ItemRenameCatalog, {
+              name: props
             })
-          }
-        },
-        // catalogTitle
-        {
-          label: $t('$folderName'),
-          width: 375,
-          prop: 'catalog_title',
-          render(h, scope) {
-            const props = `${scope.catalog_id} ${scope.catalog_title}`
-            return h('div', [
-              h('span', { id: scope.catalog_id }, scope.catalog_title + ' '),
-              h(ItemRenameCatalog, {
-                name: props
-              })
-            ])
-          }
-        },
-        // countItem
+          ])
+        }
+      }
+    )
+    if (state.market === 'amazon') {
+      state.tableName.push({
+        label: $t('$amountAsin'),
+        minWidth: 70,
+        prop: 'item_count'
+      })
+    } else
+      state.tableName.push(
         {
           label: $t('$amountItem'),
           minWidth: 70,
+          align: 'right',
           prop: 'item_count'
         },
-        // countShop
         {
           label: $t('$amountShop'),
           minWidth: 90,
+          align: 'right',
           prop: 'shop_count'
-        },
-        // averagePrice
-        {
-          label: $t('$price3'),
-          width: 'auto',
-          minWidth: 80,
-          render(h, scope) {
-            return h(<span>{numFormat(scope.avg_price)}</span>)
+        }
+      )
+    state.tableName.push(
+      {
+        label: $t('$price3'),
+        align: 'right',
+        width: 'auto',
+        minWidth: 80,
+        render(h, scope) {
+          return h(<span>{numFormat(scope.avg_price)}</span>)
+        }
+      },
+      {
+        label: $t('$lastSaleAll2'),
+        minWidth: 210,
+        children: [
+          {
+            label: $t('$7days'),
+            fitColumn: true,
+            children: [
+              {
+                label: $t('$sales'),
+                width: 'auto',
+                align: 'right',
+                fitColumn: true,
+                render(h, scope) {
+                  return h(
+                    <span>{numFormat((scope.last_7_sales * 1) / 1000)}</span>
+                  )
+                }
+              }
+            ],
+            width: 'auto'
+          },
+          {
+            label: $t('$14days'),
+            children: [
+              {
+                label: $t('$sales'),
+                fixed: false,
+                width: 'auto',
+                align: 'right',
+                fitColumn: true,
+                render(h, scope) {
+                  return h(
+                    <span>{numFormat((scope.last_14_sales * 1) / 1000)}</span>
+                  )
+                }
+              }
+            ],
+            fitColumn: true,
+            width: 'auto'
+          },
+          {
+            label: $t('$30days'),
+            children: [
+              {
+                label: $t('$sales'),
+                width: 'auto',
+                fitColumn: true,
+                align: 'right',
+                render(h, scope) {
+                  return h(
+                    <span>{numFormat((scope.last_30_sales * 1) / 1000)}</span>
+                  )
+                }
+              }
+            ],
+            fitColumn: true,
+            width: 'auto'
           }
-        },
-        // sales
-        {
-          label: $t('$lastSaleAll2'),
-          minWidth: 210,
-          children: [
-            {
-              label: $t('$7days'),
-              fitColumn: true,
-              children: [
+        ]
+      },
+      {
+        label: $t('$operation'),
+        width: 180,
+        fixed: 'right',
+        render(h, scope) {
+          return h('div', { class: 'text-center aj_addBorderLeft' }, [
+            h(() => [
+              h(
+                NButton,
                 {
-                  label: $t('$sales'),
-                  width: 'auto',
-                  fitColumn: true,
-                  render(h, scope) {
-                    return h(
-                      <span>{numFormat((scope.last_7_sales * 1) / 1000)}</span>
+                  colorType: 'orange',
+                  class: 'q-mr-xs',
+                  style: 'color: white;display: inline-block;',
+                  onClick(event) {
+                    linkTo(
+                      'itemListItem',
+                      {
+                        catalogId: scope.catalog_id,
+                        catalogTitle: scope.catalog_title
+                      },
+                      {
+                        Cpage: state.market,
+                        catalogId: scope.catalog_id
+                      }
                     )
                   }
-                }
-              ],
-              width: 'auto'
-            },
-            {
-              label: $t('$14days'),
-              children: [
+                },
+                () => $t('$itemOmit')
+              )
+            ]),
+            h(() => [
+              h(
+                NButton,
                 {
-                  label: $t('$sales'),
-                  fixed: false,
-                  width: 'auto',
-                  fitColumn: true,
-                  render(h, scope) {
-                    return h(
-                      <span>{numFormat((scope.last_14_sales * 1) / 1000)}</span>
+                  colorType: 'orange',
+                  class: 'q-mr-xs',
+                  style: 'color: white;display: inline-block;',
+                  onClick(event) {
+                    linkTo(
+                      'itemTrend',
+                      {
+                        catalogId: scope.catalog_id,
+                        catalogTitle: scope.catalog_title
+                      },
+                      { Cpage: state.market, catalogId: scope.catalog_id }
                     )
                   }
-                }
-              ],
-              fitColumn: true,
-              width: 'auto'
-            },
-            {
-              label: $t('$30days'),
-              children: [
+                },
+                () => $t('$trendOmit')
+              )
+            ]),
+            h(() => [
+              h(
+                NButton,
                 {
-                  label: $t('$sales'),
-                  width: 'auto',
-                  fitColumn: true,
-                  render(h, scope) {
-                    return h(
-                      <span>{numFormat((scope.last_30_sales * 1) / 1000)}</span>
+                  colorType: 'orange',
+                  class: 'q-mr-xs',
+                  style:
+                    state.market === 'amazon'
+                      ? 'color: white;display: none;'
+                      : 'color: white;display: inline-block;',
+                  onClick(event) {
+                    linkTo(
+                      'itemTrack',
+                      {
+                        catalogId: scope.catalog_id,
+                        catalogTitle: scope.catalog_title
+                      },
+                      { Cpage: state.market, catalogId: scope.catalog_id }
                     )
                   }
-                }
-              ],
-              fitColumn: true,
-              width: 'auto'
-            }
-          ]
-        },
-        // operation
-        {
-          label: $t('$operation'),
-          width: 180,
-          fixed: 'right',
-          render(h, scope) {
-            return h('div', { class: 'text-center aj_addBorderLeft' }, [
-              h(
-                ElTooltip,
-                {
-                  content: $t('$gotoItemInCatalog'),
-                  effect: 'light',
-                  offset: 1,
-                  transition: '',
-                  'popper-class': 'tooltip'
                 },
-                () => [
-                  h(
-                    NButton,
-                    {
-                      colorType: 'orange',
-                      class: 'q-mr-xs',
-                      style: 'color: white;display: inline-block;',
-                      onClick(event) {
-                        linkTo(
-                          'itemListItem',
-                          {
-                            catalogId: scope.catalog_id,
-                            catalogTitle: scope.catalog_title
-                          },
-                          {
-                            Cpage: state.market,
-                            catalogId: scope.catalog_id
-                          }
-                        )
-                      }
-                    },
-                    () => $t('$itemOmit')
-                  )
-                ]
-              ),
-              h(
-                ElTooltip,
-                {
-                  content: $t('$gotoItemTrend'),
-                  effect: 'light',
-                  offset: 1,
-                  transition: '',
-                  'popper-class': 'tooltip'
-                },
-                () => [
-                  h(
-                    NButton,
-                    {
-                      colorType: 'orange',
-                      class: 'q-mr-xs',
-                      style: 'color: white;display: inline-block;',
-                      onClick(event) {
-                        linkTo(
-                          'itemTrend',
-                          {
-                            catalogId: scope.catalog_id,
-                            catalogTitle: scope.catalog_title
-                          },
-                          { Cpage: state.market, catalogId: scope.catalog_id }
-                        )
-                      }
-                    },
-                    () => $t('$trendOmit')
-                  )
-                ]
-              ),
-              h(
-                ElTooltip,
-                {
-                  content: $t('$gotoItemTrack'),
-                  effect: 'light',
-                  offset: 1,
-                  transition: '',
-                  'popper-class': 'tooltip'
-                },
-                () => [
-                  h(
-                    NButton,
-                    {
-                      colorType: 'orange',
-                      class: 'q-mr-xs',
-                      style:
-                        state.market === 'amazon'
-                          ? 'color: white;display: none;'
-                          : 'color: white;display: inline-block;',
-                      onClick(event) {
-                        linkTo(
-                          'itemTrack',
-                          {
-                            catalogId: scope.catalog_id,
-                            catalogTitle: scope.catalog_title
-                          },
-                          { Cpage: state.market, catalogId: scope.catalog_id }
-                        )
-                      }
-                    },
-                    () => $t('$trackOmit')
-                  )
-                ]
+                () => $t('$trackOmit')
               )
             ])
-          }
-        },
-        // selector Checkbox
-        {
-          headerRender(h) {
-            const vnode = h('div', [
-              h('input', {
-                type: 'checkbox',
-                onChange(event) {
-                  selectAllCheckBox(event.srcElement.checked)
-                },
-                class: 'all-check',
-                style:
-                  'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
-              }),
-              h('span', $t('$choose'))
-            ])
-            return vnode
-          },
-          label: $t('$choose'),
-          fixed: 'right',
-          width: 90,
-          render(h, scope) {
-            const vnode = h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectEachCheckBox(
-                  scope.catalog_id,
-                  scope.catalog_title,
-                  event.srcElement.checked
-                )
-              },
-              value: scope.catalog_id,
-              class: 'each-check',
-              style: 'transform: scale(1.4);'
-            })
-            return vnode
-          }
+          ])
         }
-      ]
-    })
-    // end of state
-
+      },
+      {
+        headerRender(h) {
+          const vnode = h('div', [
+            h('input', {
+              type: 'checkbox',
+              id: 'checkAll',
+              onChange(event) {
+                selectAllCheckBox(event.srcElement.checked)
+              },
+              class: 'all-check',
+              style:
+                'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
+            }),
+            h(
+              'label',
+              {
+                for: 'checkAll'
+              },
+              $t('$choose')
+            )
+          ])
+          return vnode
+        },
+        label: $t('$choose'),
+        fixed: 'right',
+        width: 90,
+        render(h, scope) {
+          const vnode = h('input', {
+            type: 'checkbox',
+            onChange(event) {
+              selectEachCheckBox(
+                scope.catalog_id,
+                scope.catalog_title,
+                event.srcElement.checked
+              )
+            },
+            value: scope.catalog_id,
+            class: 'each-check',
+            style: 'transform: scale(1.4);'
+          })
+          return vnode
+        }
+      }
+    )
     const showOrder = () => {
       state.isOrderStatus = !state.isOrderStatus
       state.isActive = !state.isActive
@@ -493,13 +490,53 @@ export default defineComponent({
       state.checkedName.splice(index2, 1)
     }
     const openDialog = () => {
-      if (state.checked.length > 0) {
-        state.showDialog = true
-      } else {
+      if (state.checked.length === totalNum.value) {
+        ElMessage.error($t('$allFoldersAreSelected'))
+      } else if (state.checked.length === 0) {
         ElMessage.error($t('$checkboxIsEmpty'))
+      } else if (state.checked.length > 0) {
+        const checkedArray = []
+        for (const item of state.checked) {
+          checkedArray.push(item)
+        }
+        const params = {
+          market: state.market,
+          catalog_ids: checkedArray,
+          is_force: 0
+        }
+        deleteCatalog(params)
+          .then((res) => {
+            if (res.data.code === RESPONSE_CODE_SUCCESS) {
+              const list = res.data.data.list
+              state.itemList = list
+              let count = 0
+              list.forEach((item, _) => {
+                if (item.cannot_delete_item_count > 0) {
+                  count++
+                }
+                state.can_delete_item_count.push(item.can_delete_item_count)
+                state.cannot_delete_item_count.push(
+                  item.cannot_delete_item_count
+                )
+              })
+              if (count > 0) {
+                state.isAllDelete = false
+              } else {
+                state.isAllDelete = true
+              }
+              state.showDialog = true
+            } else {
+              ElMessage.error($t('$deleteCatalogFailed'))
+            }
+          })
+          .catch((res) => {
+            errorHandler(res)
+          })
       }
     }
+
     const resultFunction = (data) => {
+      state.catalogTitles = data.map((item) => item.catalog_title)
       clearAllCheckbox()
       state.refresh = false
       moveToTop()
@@ -531,6 +568,7 @@ export default defineComponent({
         behavior: 'smooth'
       })
     }
+
     watch(
       () => state.refresh,
       (newVal) => {

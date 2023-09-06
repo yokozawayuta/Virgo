@@ -19,12 +19,12 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item)"
         >
-          <i :class="item.icon"></i>
+          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
           {{ item.name }}
-          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
         </div>
       </div>
-      <div class="shop-condition-content">
+      <div class="tab-contents">
         <AnalysisItemList v-if="tab === '1'"></AnalysisItemList>
         <ShopAds v-if="tab === '2'" @addBreadCrumb="addBreadCrumb"></ShopAds>
         <ItemAds v-if="tab === '3'" @addBreadCrumb="addBreadCrumb"></ItemAds>
@@ -58,6 +58,8 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.name || 'itemList',
       date: route.currentRoute.value.query.date || '',
+      dateStart: route.currentRoute.value.query.date_start || '',
+      dateEnd: route.currentRoute.value.query.date_end || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code
         ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
         : '',
@@ -71,25 +73,25 @@ export default {
         {
           type: '1',
           name: $t('$itemAdvertisement'),
-          icon: 'fa fa-fw fa-cubes',
+          icon: ['fas', 'cubes'],
           path: 'analysisItemList'
         },
         {
           type: '2',
           name: $t('$shop_tableName9'),
-          icon: 'fas fa-chart-line',
+          icon: ['fas', 'calendar-days'],
           path: 'analysisShopAd'
         },
         {
           type: '3',
           name: $t('$shop_item_ads'),
-          icon: 'fa fa-fw fa-eye',
+          icon: ['fas', 'list'],
           path: 'analysisItemAd'
         },
         {
           type: '4',
           name: $t('$trackItem'),
-          icon: 'fa fa-fw fa-info-circle',
+          icon: ['fas', 'eye'],
           path: 'marketTrack'
         }
       ]
@@ -113,26 +115,28 @@ export default {
           { title: $t('$shopAnalysis') },
           { title: $t('$shop_all'), path: 'shopList' }
         )
-        if (route.currentRoute.value.path.indexOf('/analysisItemList') > -1) {
+        if (route.currentRoute.value.path.indexOf('/ad/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({
             title: state.date + '  ' + $t('$itemAdvertisement')
           })
         } else if (
-          route.currentRoute.value.path.indexOf('/analysisShopAd') > -1
+          route.currentRoute.value.path.indexOf('/ad/shopAdList') > -1
         ) {
           state.tab = '2'
           state.breadCrumb.push({
             title: state.date + '  ' + $t('$shop_tableName9')
           })
         } else if (
-          route.currentRoute.value.path.indexOf('/analysisItemAd') > -1
+          route.currentRoute.value.path.indexOf('/ad/itemAdList') > -1
         ) {
           state.tab = '3'
           state.breadCrumb.push({
             title: state.date + '  ' + $t('$shop_item_ads')
           })
-        } else if (route.currentRoute.value.path.indexOf('/marketTrack') > -1) {
+        } else if (
+          route.currentRoute.value.path.indexOf('/ad/itemTrack') > -1
+        ) {
           state.tab = '4'
           state.breadCrumb.push({ title: state.date + '  ' + $t('$trackItem') })
         }
@@ -229,6 +233,8 @@ export default {
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
             date: state.date,
+            date_start: state.dateStart,
+            date_end: state.dateEnd,
             type:
               item.type === '4'
                 ? 'title'
@@ -247,7 +253,9 @@ export default {
           query: filterParams({
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
-            date: state.date
+            date: state.date,
+            date_start: state.dateStart,
+            date_end: state.dateEnd
           })
         })
       }
@@ -270,16 +278,16 @@ export default {
 </script>
 <style lang="scss" scoped>
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 
 .mainBox {
-  border: 1px solid transparent;
-  padding: 20px 10px 60px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 20px 10px 60px;
 }
 </style>

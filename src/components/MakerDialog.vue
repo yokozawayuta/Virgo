@@ -1,10 +1,10 @@
 <template>
   <div id="dialog">
-    <el-dialog
+    <el-dialog-v2
       v-model="showDialog"
       :title="markerObj.maker_title"
       width="800px"
-      :show-close="false"
+      :show-close="true"
     >
       <div class="select-content">
         <a class="input-title">{{ $t('$stat_right_maker') }}</a>
@@ -39,7 +39,7 @@
           </template>
         </el-select>
       </div>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -57,7 +57,7 @@ export default defineComponent({
       selectData: '',
       makerList: [],
       name: '',
-      title: $t('stat_item_title') + ':' + prop.markerObj.title
+      title: $t('$stat_item_title') + ':' + prop.markerObj.title
     })
     function openDialog() {
       state.showDialog = true
@@ -83,49 +83,59 @@ export default defineComponent({
   :deep(.el-dialog) {
     min-height: 600px;
   }
+
   :deep(.el-dialog__body) {
-    z-index: 999;
     margin: 10px;
     padding: 0;
+    z-index: 999;
   }
+
   :deep(.el-dialog__header) {
+    background: #fff;
     min-height: 100px;
     padding: 20px 15px;
-    background: #ffffff;
     text-align: left;
   }
+
   :deep(.el-dialog__footer) {
-    padding-top: 0px;
+    padding-top: 0;
   }
+
   :deep(.el-dialog__title) {
-    font-size: 18px;
     color: black;
+    font-size: 18px;
     font-weight: 500;
   }
+
   :deep(.el-dialog__headerbtn .el-dialog__close) {
-    top: -13px;
     color: white;
+    top: -13px;
   }
 }
+
 .input-title {
-  color: #000000;
-  width: 100%;
-  font-size: 24px;
+  color: #000;
   cursor: pointer;
-  margin: 20px 0 10px 0;
+  font-size: 24px;
+  margin: 20px 0 10px;
+  width: 100%;
 }
+
 .input-title:hover {
   text-decoration: underline;
 }
+
 .select-content {
+  align-items: flex-start;
   display: flex;
   flex-flow: column;
-  align-items: flex-start;
   justify-content: flex-start;
 }
+
 :deep(.el-select) {
   width: 100%;
 }
+
 li {
   list-style: none;
 }

@@ -52,55 +52,63 @@ export default {
 </script>
 <style lang="scss" scoped>
 .title_button {
-  width: 60px;
-  height: 30px;
   border-radius: 5px;
-  position: relative;
-  box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.4);
-  margin: 7px auto;
+  box-shadow: 0 2px 2px rgb(0 0 0 / 40%);
   color: white;
+  height: 30px;
+  margin: 7px auto;
+  position: relative;
+  width: 60px;
 }
+
 .open1 {
   background: #46a3ff;
 }
+
 .close1 {
   background: #adadad;
 }
+
 .btn_bg {
   font-size: 14px;
 }
+
 .bg_right {
   float: right;
   margin-right: 6px;
   margin-top: 4px;
 }
+
 .bg_left {
   float: left;
   margin-left: 1px;
   margin-top: 4px;
 }
+
 .switch_right {
-  right: 0px;
-  bottom: 0px;
-  border: 0.5px solid rgba(0, 0, 0, 0.1);
+  border: 0.5px solid rgb(0 0 0 / 10%);
+  bottom: 0;
+  right: 0;
 }
+
 .switch_left {
-  left: 0px;
-  bottom: 0px;
-  border: 0.5px solid rgba(0, 0, 0, 0.1);
+  border: 0.5px solid rgb(0 0 0 / 10%);
+  bottom: 0;
+  left: 0;
 }
+
 .btn_switch {
-  line-height: 30px;
-  cursor: pointer;
   background: #ffa042;
-  width: 29.6px;
-  height: 29.6px;
   border-radius: 5px;
-  position: absolute;
-  font-size: 16px;
-  text-align: center;
-  box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 2px rgb(0 0 0 / 40%);
   color: white;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  font-size: 16px;
+  height: 29.6px;
+  line-height: 30px;
+  position: absolute;
+  text-align: center;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 50%);
+  width: 29.6px;
 }
 </style>

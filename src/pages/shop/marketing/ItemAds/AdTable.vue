@@ -3,7 +3,8 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+          {{ $t('$shop_tableName36') }}
         </div>
       </template>
       <template #content>
@@ -139,6 +140,7 @@ export default {
       {
         label: $t('$shop_marketing_2'),
         prop: 'rank',
+        align: 'right',
         width: 90,
         render(h, row) {
           if (row.rank === '') {
@@ -151,6 +153,7 @@ export default {
       {
         label: $t('$shop_marketing_2'),
         width: 90,
+        align: 'right',
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
@@ -424,11 +427,14 @@ export default {
           {
             label: $t('$shop_marketing_10'),
             render(h, row) {
-              const result = []
-              row.rpp_word?.forEach((item) => {
-                result.push(<div>{item}</div>)
-              })
-              return result
+              const result =
+                row.rpp_word?.length > 20
+                  ? row.rpp_word.splice(0, 20).join(',') + '...'
+                  : row.rpp_word?.length > 0
+                  ? row.rpp_word?.join(',')
+                  : ''
+
+              return <div>{result}</div>
             }
           }
         ]

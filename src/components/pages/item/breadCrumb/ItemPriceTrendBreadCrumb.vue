@@ -37,11 +37,20 @@ const state = reactive({
   catalogInfo: {}
 })
 
-const catalogId = route.query?.catalogId || 0
+const setCatalogId = () => {
+  if (history.state?.catalogId) {
+    return history.state.catalogId
+  } else if (route.query?.catalogId) {
+    return route.query?.catalogId
+  } else {
+    return 0
+  }
+}
+const catalogId = setCatalogId()
 
 onMounted(async () => {
   try {
-    if (catalogId !== 0) {
+    if (catalogId * 1 !== 0) {
       const res = await getCatalogList({ market, catalog_id: catalogId })
       const { data, code } = res.data
 
@@ -59,7 +68,7 @@ onMounted(async () => {
 })
 
 watchEffect(() => {
-  if (catalogId !== 0) {
+  if (catalogId * 1 !== 0) {
     state.breadCrumb = [
       ...state.defaultBreadCrumb,
       {
@@ -69,9 +78,11 @@ watchEffect(() => {
       {
         linkName: state.catalogInfo.catalog_title,
         routerParam: {
-          path: '',
-          name: 'itemListItem',
-          query: { Cpage: market, catalogId: state.catalogInfo.catalog_id }
+          name: 'catalogList',
+          query: {
+            catalogName: state.catalogInfo.catalog_title,
+            Cpage: market
+          }
         }
       },
       ...props.currentBreadCrumb
@@ -83,7 +94,7 @@ watchEffect(() => {
         linkName: $t('$allFolders'),
         routerParam: { path: '', name: 'catalogList', query: { Cpage: market } }
       },
-      { linkName: $t('$all') }, // TODO: ALL == catalogListで冗長では？
+      { linkName: $t('$all') },
       {
         linkName: $t('$asinList'),
         routerParam: {

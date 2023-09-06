@@ -1,17 +1,13 @@
 <template>
-  <div class="mainBox">
-    <div class="frame-title">
-      <ConditionFrame icon="fas fa-sliders-h">
-        <ItemCondition
-          @callback="callback"
-          :placeholder="$t('$stat_key_placholder')"
-        ></ItemCondition>
-      </ConditionFrame>
-    </div>
+  <div>
     <ResultFrame>
-      <div>
+      <div v-if="!loading">
         <el-row>
-          <el-col :span="4" v-for="(item, index) in resultList" :key="index">
+          <el-col
+            :span="item.span"
+            v-for="(item, index) in resultList"
+            :key="index"
+          >
             <Total
               :title="item.title"
               :value="item.value"
@@ -21,6 +17,7 @@
         </el-row>
       </div>
       <Scatter
+        v-if="!loading"
         :showcharts="showcharts"
         :lineCompareOption="lineCompareOption"
         class="n-margin-bottom20"
@@ -29,10 +26,11 @@
       ></Scatter>
       <CategoryList
         :categoryNum="categoryNum"
-        v-if="categoryNum.length > 0"
+        v-if="categoryNum.length > 0 && !loading"
         class="n-margin-bottom20"
       ></CategoryList>
       <ChartFrame
+        v-if="!loading"
         :chartId="chartId"
         @resize="resize"
         @download="getData"
@@ -40,10 +38,12 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
-          {{ $t('$stat_sale_top_item') }}
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+          {{
+            condition.show_type === 'sales'
+              ? $t('$stat_sale_top_item')
+              : $t('$stat_sale_top_item_num')
+          }}
         </template>
         <template #content>
           <NTable
@@ -73,7 +73,6 @@ import { statScatterOption } from 'src/util/echartsOption'
 import { numFormat } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
 import JanDialog from 'src/components/JanDialog.vue'
 import MakerDialog from 'src/components/MakerDialog.vue'
 import NTable from 'src/components/NTable'
@@ -81,20 +80,17 @@ import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 
 import CategoryList from './component/CategoryList.vue'
-import ItemCondition from './component/ItemCondition.vue'
 import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
 
 export default {
   name: 'AsinHotItem',
   components: {
-    ConditionFrame,
     ResultFrame,
     ChartFrame,
     NTable,
     JanDialog,
     MakerDialog,
-    ItemCondition,
     CategoryList,
     Scatter,
     Total
@@ -107,14 +103,12 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
       showcharts: false,
-      showType: 'sales',
-      sortType: 'total',
-      keyword: {},
       showKey: false,
       tableData: [],
       tableName: [],
       categoryNum: [],
-      resultList: []
+      resultList: [],
+      loading: false
     })
     function getData(downloadType) {
       if (downloadType) {
@@ -125,94 +119,72 @@ export default {
       state.showcharts = false
       state.lineCompareOption = null
       state.categoryNum = []
-      getTrendData(formatter(downloadType)).then((res) => {
-        if (res.data.code === 20000) {
-          state.categoryNum = res.data.data.summary?.category_num || []
-          let isDouble = false
-          if (getAllAuthEnt('HotProductDouble')) {
-            isDouble = true
-          }
-          state.resultList = [
-            {
-              title:
-                $t('$stat_specified_condition') +
-                (state.showType === 'sales'
-                  ? $t('$stat_k_money_unit')
-                  : $t('$stat_k_mum_unit')),
-              value: 0,
-              msg: $t('$hotShop_index2')
-            },
-            {
-              title:
-                $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) +
-                (state.showType === 'sales'
-                  ? $t('$stat_k_money_unit')
-                  : $t('$stat_k_mum_unit')),
-              value: 0
-            },
-            { title: $t('$stat_share'), value: 0 },
-            { title: $t('$stat_shop_num'), value: 0 },
-            { title: $t('$stat_item_num'), value: 0 },
-            { title: $t('$stat_avg_price'), value: 0 }
-          ]
-          state.resultList[0].value =
-            state.showType === 'sales'
-              ? numFormat(res.data.data.summary.condition_total / 1000)
-              : numFormat(res.data.data.summary.condition_total)
-          state.resultList[1].value =
-            state.showType === 'sales'
-              ? numFormat(res.data.data.summary.top_total / 1000)
-              : numFormat(res.data.data.summary.top_total)
-          state.resultList[2].value = res.data.data.summary.top_share
-            ? res.data.data.summary.top_share + '%'
-            : '0%'
-          state.resultList[3].value = res.data.data.summary.shop_num
-            ? numFormat(res.data.data.summary.shop_num)
-            : 0
-          state.resultList[4].value = res.data.data.summary.item_num
-            ? numFormat(res.data.data.summary.item_num)
-            : 0
-          state.resultList[5].value = res.data.data.summary.avg_price
-            ? numFormat(res.data.data.summary.avg_price)
-            : 0
-          if (res.data.data.list?.length > 0) {
-            getCharts(res.data.data.list)
-            formatterData(res.data.data)
-          }
-          formatterTableName(res.data.data.dates)
-          if (state.keyword.key !== '') {
-            const keywordList =
-              JSON.parse(localStorage.getItem('keyWordList')) || []
-            if (keywordList.length < 1) {
-              keywordList.unshift(state.keyword)
-            } else {
-              let flag = true
-              keywordList.forEach((item) => {
-                if (item.key === state.keyword.key) {
-                  flag = false
-                }
-              })
-              if (flag) {
-                keywordList.unshift(state.keyword)
-              }
+      state.loading = true
+      getTrendData(formatter(downloadType))
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.categoryNum = res.data.data.summary?.category_num || []
+            let isDouble = false
+            if (getAllAuthEnt('HotProductDouble')) {
+              isDouble = true
             }
-            keywordList.forEach((item, index) => {
-              if (item === '') {
-                keywordList.splice(index, 1)
-              }
-            })
-            localStorage.setItem('keyWordList', JSON.stringify(keywordList))
+            state.resultList = [
+              {
+                title:
+                  $t('$stat_specified_condition') +
+                  (prop.condition.show_type === 'sales'
+                    ? $t('$stat_k_money_unit')
+                    : $t('$stat_k_mum_unit')),
+                value: 0,
+                span: 5,
+                msg: $t('$hotShop_index2')
+              },
+              {
+                title:
+                  $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) +
+                  (prop.condition.show_type === 'sales'
+                    ? $t('$stat_k_money_unit')
+                    : $t('$stat_k_mum_unit')),
+                value: 0,
+                span: 5
+              },
+              { title: $t('$stat_share'), value: 0, span: 3 },
+              { title: $t('$stat_shop_num'), value: 0, span: 3 },
+              { title: $t('$stat_item_num'), value: 0, span: 4 },
+              { title: $t('$stat_avg_price'), value: 0, span: 4 }
+            ]
+            state.resultList[0].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.condition_total / 1000)
+                : numFormat(res.data.data.summary.condition_total)
+            state.resultList[1].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.top_total / 1000)
+                : numFormat(res.data.data.summary.top_total)
+            state.resultList[2].value = res.data.data.summary.top_share
+              ? res.data.data.summary.top_share + '%'
+              : '0%'
+            state.resultList[3].value = res.data.data.summary.shop_num
+              ? numFormat(res.data.data.summary.shop_num)
+              : 0
+            state.resultList[4].value = res.data.data.summary.item_num
+              ? numFormat(res.data.data.summary.item_num)
+              : 0
+            state.resultList[5].value = res.data.data.summary.avg_price
+              ? numFormat(res.data.data.summary.avg_price)
+              : 0
+            if (res.data.data.list?.length > 0) {
+              getCharts(res.data.data.list)
+              formatterData(res.data.data)
+            }
+            formatterTableName(res.data.data.dates)
+          } else {
+            ElMessage.error(res.data.message)
           }
-        } else {
-          ElMessage.error(res.data.message)
-        }
-      })
-    }
-    function callback(params) {
-      state.showType = params.showType
-      state.sortType = params.sortType
-      state.keyword = params.keyword
-      getData('')
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
     const janRef = ref(null)
     const makerRef = ref(null)
@@ -240,11 +212,17 @@ export default {
               )
             } else {
               return (
-                <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
+                <div style="display:flex;flex-flow: row nowrap; alige-item: flex-start;justify-content:flex-start;">
                   <img src={scope.item_image} width="60" height="60" />
-                  <span style="margin-left: 20px;" title={scope.title}>
+                  <a
+                    style="margin-left: 20px;flex:1;width:0;"
+                    class="shop-hover-underline line-clamp-4"
+                    target="_blank"
+                    title={scope.title}
+                    href={scope.item_url}
+                  >
                     {scope.title}
-                  </span>
+                  </a>
                 </div>
               )
             }
@@ -284,7 +262,7 @@ export default {
             return (
               <div>
                 <span>{$t('$stat_brand')}</span>
-                <Tooltip msg={$t('$stat_brand_tootip')}></Tooltip>
+                <Tooltip msg={$t('$stat_brand_tooltip')}></Tooltip>
               </div>
             )
           }
@@ -298,7 +276,7 @@ export default {
               return (
                 <div class="table-column">
                   <span>
-                    {state.showType === 'sales'
+                    {prop.condition.show_type === 'sales'
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
@@ -329,7 +307,7 @@ export default {
               return (
                 <div class="table-column">
                   <span>
-                    {state.showType === 'sales'
+                    {prop.condition.show_type === 'sales'
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
@@ -342,7 +320,7 @@ export default {
                 </div>
               )
             } else {
-              if (scope.jan === '--') {
+              if (scope.jan === '--' || !getAllAuthEnt('JanChange')) {
                 return (
                   <div>
                     <span>{scope.jan}</span>
@@ -372,7 +350,7 @@ export default {
         },
         {
           label:
-            state.showType === 'sales'
+            prop.condition.show_type === 'sales'
               ? getAllAuthEnt('RateVisible')
                 ? $t('$stat_jan_sales_table')
                 : $t('$stat_jan_sales_table1')
@@ -396,6 +374,7 @@ export default {
       arr.forEach((item) => {
         const obj = {
           index: item.index,
+          item_url: item.info.item_url,
           item_image: item.info.item_image,
           title: item.title?.substring(0, 200),
           maker_title: item.info.maker_title,
@@ -412,12 +391,18 @@ export default {
         state.tableData.push(obj)
       })
       const TotalArr = []
-      TotalArr.push(
-        data.total_data.top_sum,
-        data.total_data.condition_sum,
-        data.total_data.category_sum,
-        data.total_data.category_sum_cut
-      )
+      if (data.total_data) {
+        state.isNeedTotal = true
+        TotalArr.push(
+          data.total_data.top_sum,
+          data.total_data.condition_sum,
+          data.total_data.category_sum,
+          data.total_data.category_sum_cut
+        )
+      } else {
+        state.isNeedTotal = false
+      }
+
       TotalArr.forEach((item) => {
         const obj = {
           index: item.index,
@@ -441,6 +426,7 @@ export default {
       dates.forEach((item, index) => {
         arr.push({
           width: 160,
+          align: 'right',
           headerRender(h, scope) {
             return <div>{item.substring(0, 7).replace('-', '')}</div>
           },
@@ -448,7 +434,7 @@ export default {
             return (
               <div class="table-column">
                 <span>
-                  {state.showType === 'sales'
+                  {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales / 1000)
                     : numFormat(scope['date' + index]?.num)}
                 </span>
@@ -456,7 +442,7 @@ export default {
                   {numFormat(scope['date' + index]?.price)}
                 </span>
                 <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
-                  {state.showType === 'sales'
+                  {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales_share * 100, 2) +
                       '%'
                     : numFormat(scope['date' + index]?.num_share * 100, 2) +
@@ -470,12 +456,13 @@ export default {
       arr.push({
         label: $t('$stat_total'),
         width: 160,
+        align: 'right',
         prop: 'date' + dates.length,
         render(h, scope) {
           return (
             <div class="table-column">
               <span>
-                {state.showType === 'sales'
+                {prop.condition.show_type === 'sales'
                   ? numFormat(scope['date' + dates.length]?.sales / 1000)
                   : numFormat(scope['date' + dates.length]?.num)}
               </span>
@@ -483,7 +470,7 @@ export default {
                 {numFormat(scope['date' + dates.length]?.price)}
               </span>
               <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
-                {state.showType === 'sales'
+                {prop.condition.show_type === 'sales'
                   ? numFormat(
                       scope['date' + dates.length]?.sales_share * 100,
                       2
@@ -518,32 +505,32 @@ export default {
         gender: prop.condition?.gender, // 性别
         calculation: prop.condition?.calculation, // 算法
         segment_type: 'asin',
-        show_type: state.showType,
-        sort_type: state.sortType,
-        item_keyword: state.keyword.key,
+        show_type: prop.condition.show_type,
+        sort_type: prop.condition.sort_type,
+        item_keyword: prop.condition?.keyword?.key,
         dl_type: download // 下载方式
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
       if (getAllAuthEnt('AsinVisble')) {
         if (columnIndex === 4) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [1, 3]
           }
         }
         if (columnIndex === 6 || columnIndex === 5) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [0, 0]
           }
         }
       } else {
         if (columnIndex === 4) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [1, 2]
           }
         }
         if (columnIndex === 5) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [0, 0]
           }
         }
@@ -553,7 +540,7 @@ export default {
       const arr = []
       data.forEach((item, index) => {
         const data = {
-          name: item.info.item_title + index,
+          name: index + 1 + '.  ' + item.info.item_title,
           value: [item.total.price, item.total.num]
         }
         arr.push(data)
@@ -561,17 +548,12 @@ export default {
       state.lineCompareOption = statScatterOption(arr)
       state.showcharts = true
     }
-    // function openDialog(marketObj) {
-    //   state.makerObj = marketObj
-    //   makerRef.value.openDialog()
-    // }
     return {
       ...toRefs(state),
       janRef,
       makerRef,
       arraySpanMethod,
-      getData,
-      callback
+      getData
     }
   }
 }
@@ -579,37 +561,41 @@ export default {
 <style scoped lang="scss">
 .mainBox {
   margin-top: -20px;
+
   :deep(.main) {
+    padding: 0;
     width: 100%;
-    padding: 0px;
   }
 }
 
 .frame-title {
   :deep(.main) {
-    width: calc(100% - 30px);
     margin: 0 15px !important;
+    width: calc(100% - 30px);
   }
 }
+
 .el-col {
-  padding: 0 15px;
   font-size: 12px;
+  padding: 0 15px;
 }
 
 .category {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-start;
+
   .question-mark {
+    background: url('src/assets/img/question-mark.png') no-repeat;
+    cursor: pointer;
     display: inline-block;
-    width: 19px;
     height: 22px;
     margin: 0 2px;
-    background: url(src/assets/img/question-mark.png) no-repeat;
-    cursor: pointer;
     vertical-align: middle;
+    width: 19px;
   }
+
   .text-black {
     margin-left: 400px;
   }

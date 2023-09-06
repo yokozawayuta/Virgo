@@ -1,43 +1,47 @@
 <template>
-  <div v-loading="isLoadingAll">
-    <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+  <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
-    <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin" >
-      <div class="main-box">
-        <Condition
-          :conditionState="conditionState"
-          :itemState="itemState"
-          @get-result="getItemDetail"
-        />
-        <Result
-          :isLoading="isLoading"
-          :conditionState="conditionState"
-          :resultState="resultState"
-          :monthlyConditionState="monthlyConditionState"
-          :showingType="showingType"
-          @get-result="getTrendSales"
-          @download="download"
-          @downloadMonth="downloadMonth"
-        />
-      </div>
-    </ItemPriceTrendTab>
-  </div>
+  <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin">
+    <div class="main-box item">
+      <Condition
+        :isLoadingAsinContent="isLoadingAsinContent"
+        :conditionState="conditionState"
+        :itemState="itemState"
+        @get-result="getItemDetail"
+      />
+      <Result
+        :isLoadingDaily="isLoadingDaily"
+        :isLoadingMonthly="isLoadingMonthly"
+        :isLoadingSeller="isLoadingSeller"
+        :conditionState="conditionState"
+        :resultState="resultState"
+        :monthlyConditionState="monthlyConditionState"
+        :showingType="showingType"
+        @get-result="getTrendSales"
+        @get-result-sales="getSales"
+        @download="download"
+        @downloadMonth="downloadMonth"
+        @downloadSeller="downloadSeller"
+      />
+    </div>
+  </ItemPriceTrendTab>
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, ref } from 'vue'
+import { defineComponent, onMounted, reactive, ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 
 import {
+  getAmazonShopSales,
   getItemsTrendSales,
   getItemTrendDetail,
-  getRelationAsins,
-  ITEM_URL
+  getRelationAsins
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad, arrayToString, getAddDate } from 'src/util'
+import store from 'src/store/index.js'
+import { arrayToString, getAddDate, downloadCsv, downloadExcel } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -45,7 +49,6 @@ import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.
 import Result from 'src/components/pages/item/itemPriceTrendSingle/Result.vue'
 import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
 
-// FIXME: use shop,but current page is item
 import { initDate } from 'src/pages/shop/commonJs/date'
 
 export default defineComponent({
@@ -62,15 +65,35 @@ export default defineComponent({
     const market = 'amazon'
 
     const listOfAsin = ref([])
-    const isLoadingAll = ref(false)
-    const selectedTab = ref('')
+    const selectedTab = ref(route.query?.asin || '')
     const currentBreadCrumb = ref([])
-    const isLoading = ref(false)
+    const isLoadingAsinContent = ref(false)
+    const isLoadingDaily = ref(false)
+    const isLoadingMonthly = ref(false)
+    const isLoadingSeller = ref(false)
     const showingType = ref(1)
 
     const uic = decodeURIComponent(
       arrayToString(route.query?.unique_item_code) || ''
     )
+
+    const OtherPeriod = computed(() =>
+      store.getters['example/getAllAuthPro']('OtherPeriod')
+    )
+    const lastMaxMonth = () => {
+      if (OtherPeriod.value) {
+        return 13
+      } else {
+        return 5
+      }
+    }
+    const lastMaxDay = () => {
+      if (OtherPeriod.value) {
+        return 420
+      } else {
+        return 150
+      }
+    }
 
     const conditionState = reactive({
       market,
@@ -81,16 +104,17 @@ export default defineComponent({
       endDate: dateEnd
     })
 
-    const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
-    const lastYear = getAddDate(thisYear, 'year', -1)
+    const thisYearDateEnd = new Date(dayjs(dateEnd).format('YYYY-MM'))
+    const last14Month = new Date()
+    last14Month.setMonth(last14Month.getMonth() - lastMaxMonth())
 
     const monthlyConditionState = reactive({
       market,
       date_type: 'month',
       unique_item_code: uic,
-      startDate: dayjs(lastYear).format('YYYY-MM'),
-      endDate: dayjs(thisYear).format('YYYY-MM'),
-      options: getMonthsInRange(lastYear, dateEnd)
+      startDate: dayjs(last14Month).format('YYYY-MM'),
+      endDate: dayjs(thisYearDateEnd).format('YYYY-MM'),
+      options: getMonthsInRange(last14Month, dateEnd)
     })
 
     const itemState = reactive({
@@ -98,9 +122,9 @@ export default defineComponent({
       itemImage: '',
       itemUrl: '',
       asin: '',
-      price: 0,
+      price: '',
       reviewNum: '',
-      reviewRate: 0,
+      reviewRate: '',
       updatedAt: ''
     })
 
@@ -109,22 +133,27 @@ export default defineComponent({
       prices: [],
       minPrices: [],
       monthly: [],
-      categoryRanks: []
+      categoryRanks: [],
+      item_title: ''
     })
 
     const getItemsAsin = async () => {
       const toDay = new Date()
-      const last30Day = getAddDate(toDay, 'day', -30)
+      const last420Day = getAddDate(toDay, 'day', -lastMaxDay())
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'day',
-        date_start: dayjs(last30Day).format('YYYY-MM-DD'),
+        date_start: dayjs(last420Day).format('YYYY-MM-DD'),
         date_end: dayjs(toDay).format('YYYY-MM-DD')
       }
 
       const {
         data: { data }
       } = await getRelationAsins(params)
+
+      if (data?.top10?.length === 0) {
+        return
+      }
 
       listOfAsin.value = data.top10.map((list) => {
         return {
@@ -137,43 +166,50 @@ export default defineComponent({
     }
 
     const getItemDetail = async () => {
-      isLoading.value = true
+      isLoadingAsinContent.value = true
+      isLoadingDaily.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
         date_start: conditionState.startDate,
         date_end: conditionState.endDate,
-        with_sales: 1 // amazonの場合は常に1で取得
+        with_sales: 1 // In case of amazon -> always 1
       }
+      try {
+        const { data } = await getItemTrendDetail(params)
+        const info = data.data.info
+        itemState.itemTitle = info.item_title
+        itemState.itemImage = info.item_image
+          ? info.item_image.replace('_AC_US60_da.', '')
+          : ''
+        itemState.itemUrl = info.item_url
+        itemState.asin = info.asin
+        itemState.price = info.price
+        itemState.reviewNum = info.review_num
+        itemState.reviewRate = info.review_rate
+        itemState.updatedAt = info.updated_at
+        selectedTab.value = info.asin
 
-      const { data } = await getItemTrendDetail(params)
-      const info = data.data.info
-      itemState.itemTitle = info.item_title
-      itemState.itemImage = info.item_image
-      itemState.itemUrl = info.item_url
-      itemState.asin = info.asin
-      itemState.price = info.price
-      itemState.reviewNum = info.review_num
-      itemState.reviewRate = info.review_rate
-      itemState.updatedAt = info.updated_at
-      selectedTab.value = info.asin
+        resultState.item_title = info.item_title
+        resultState.prices = data.data.price
+        resultState.minPrices = data.data.min_price
+        resultState.categoryRanks = data.data.category_rank
+        resultState.sales = data.data.sales_data
 
-      resultState.prices = data.data.price
-      resultState.minPrices = data.data.min_price
-      resultState.categoryRanks = data.data.category_rank
-      resultState.sales = data.data.sales_data
+        showingType.value = conditionState.reportType
 
-      showingType.value = conditionState.reportType
-
-      currentBreadCrumb.value = [
-        { linkName: info.item_title },
-        { linkName: $t('$gotoItemDetail') }
-      ]
-      isLoading.value = false
+        currentBreadCrumb.value = [
+          { linkName: info.item_title },
+          { linkName: $t('$gotoItemDetail') }
+        ]
+      } finally {
+        isLoadingAsinContent.value = false
+        isLoadingDaily.value = false
+      }
     }
 
     const getTrendSales = async () => {
-      isLoading.value = true
+      isLoadingMonthly.value = true
       const params = {
         market,
         unique_item_codes: [conditionState.unique_item_code],
@@ -181,49 +217,139 @@ export default defineComponent({
         date_start: monthlyConditionState.startDate,
         date_end: monthlyConditionState.endDate
       }
-      const response = await getItemsTrendSales(params)
-      const salesData = response.data.data.list[0].trend.map((value) => {
-        return {
-          date: value.date,
-          sales: Math.round(value.sales / 1000),
-          num: value.num
-        }
-      })
-      resultState.monthly = salesData
-      isLoading.value = false
+      try {
+        const response = await getItemsTrendSales(params)
+        const salesData = response.data.data.list[0].trend.map((value) => {
+          return {
+            date: value.date,
+            sales: Math.round(value.sales / 1000),
+            num: value.num
+          }
+        })
+        resultState.monthly = salesData
+      } finally {
+        isLoadingMonthly.value = false
+      }
+    }
+
+    const getSales = async () => {
+      isLoadingSeller.value = true
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        sort_type: conditionState.sort_type,
+        order_type: conditionState.order_type
+      }
+      try {
+        const { data } = await getAmazonShopSales(params)
+        resultState.seller = data.data
+      } finally {
+        isLoadingSeller.value = true
+      }
     }
 
     const download = async (option) => {
-      const params = {
-        market,
-        unique_item_code: conditionState.unique_item_code,
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate,
-        with_sales: 1, // amazonの場合は常に1で取得
-        dl_type: option.type
+      const outputData = dailyData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMTRENDDETAIL, option.type)
+    }
+
+    const dailyData = () => {
+      const categories = resultState.categoryRanks.map((element) => {
+        return element.cid_path_title
+      })
+
+      categories.shift()
+      const header = ['日時', '売上指数', '価格', '最低価格', ...categories]
+      const content = resultState.sales.map((element) => {
+        return [element.date, element.sales]
+      })
+
+      resultState.prices.forEach((element, index) => {
+        content[index].push(element.value)
+      })
+
+      resultState.minPrices.forEach((element, index) => {
+        content[index].push(element.value)
+      })
+
+      resultState.categoryRanks.forEach((element, index) => {
+        if (index > 0) {
+          element.trend.forEach((rankElement, rankIndex) => {
+            const ranking = rankElement.rank > 0 ? rankElement.rank : '圏外'
+            content[rankIndex].push(ranking)
+          })
+        }
+      })
+      return [header, ...content]
+    }
+
+    const monthlyData = () => {
+      const header = ['日時', '売上指数（千円）']
+      const content = resultState.monthly.map((element) => {
+        return [element.date, element.sales]
+      })
+
+      return [header, ...content]
     }
 
     const downloadMonth = async (option) => {
-      const params = {
-        market,
-        unique_item_codes: [conditionState.unique_item_code],
-        date_type: 'month',
-        date_start: monthlyConditionState.startDate,
-        date_end: monthlyConditionState.endDate,
-        dl_type: option
+      const outputData = monthlyData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
+    }
+
+    const sellerData = async () => {
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        sort_type: conditionState.sort_type,
+        order_type: conditionState.order_type,
+        page_size: resultState.seller.total_num
+      }
+      const { data } = await getAmazonShopSales(params)
+      const header = [
+        'asin',
+        '商品URL',
+        '価格',
+        'ショップ名',
+        '最近7日売上指数（千円）',
+        '最近14日売上指数（千円）',
+        '最近30日売上指数（千円）'
+      ]
+      const content = data.data.list.map((element) => {
+        return [
+          itemState.asin,
+          itemState.itemUrl,
+          element.last_30_price,
+          element.shop_title,
+          element.last_7_sales,
+          element.last_14_sales,
+          element.last_30_sales
+        ]
+      })
+
+      return [header, ...content]
+    }
+
+    const downloadSeller = async (option) => {
+      const outputData = await sellerData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
     }
 
     onMounted(() => {
-      isLoadingAll.value = true
-      Promise.all([getItemsAsin(), getItemDetail(), getTrendSales()]).finally(
-        () => {
-          isLoadingAll.value = false
-        }
-      )
+      getItemsAsin()
+      getItemDetail()
+      getTrendSales()
+      getSales()
     })
     return {
       conditionState,
@@ -233,13 +359,17 @@ export default defineComponent({
       monthlyConditionState,
       itemState,
       resultState,
-      isLoading,
-      isLoadingAll,
+      isLoadingAsinContent,
+      isLoadingDaily,
+      isLoadingMonthly,
+      isLoadingSeller,
       showingType,
       download,
       getItemDetail,
       getTrendSales,
-      downloadMonth
+      getSales,
+      downloadMonth,
+      downloadSeller
     }
   }
 })

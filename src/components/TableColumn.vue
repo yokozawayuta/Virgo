@@ -10,6 +10,7 @@
     :fixed="Col.fixed"
     :resizable="false"
     :align="Col.align ? Col.align : 'center'"
+    :header-align="'center'"
     :type="Col?.type"
     :selectable="Col.selectable"
   >

@@ -1,11 +1,13 @@
 <template>
   <div>
     <div v-if="showType === 'sales'" class="total">
+      {{ data.summary.cid_path_name }}
       {{
         $t('$shop_detail_44', { value: formatSalesUnit(data.summary.sales, 2) })
       }}
     </div>
     <div v-else class="total">
+      {{ data.summary.cid_path_name }}
       {{
         $t('$shop_detail_45', { value: numFormat(data.summary.hot_item_num) })
       }}
@@ -43,15 +45,19 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div style="font-weight:900">${params.data.name}:</div>
-                        </div>
-                        <div>
-                         シェア:<span style="font-weight:900">${params.percent}%</span>
-                        </div>
+          const data = `
+                        <table>
+                        <tr>
+                          <td>${params.data.name}:</td>
+                          
+                        </tr>
+                        <tr>
+                          <td>シェア:</td>
+                          <td>${params.percent}%</td>
+                        </tr>
+                        </table>
                         `
-          const html =
-            '<div style="font-size:10px;  color:#000">' + data + '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -93,7 +99,7 @@ export default {
 
       const myChart = getMyChart()
       myChart.on('click', function (params) {
-        if (params.data.cid) {
+        if (params?.data?.cid) {
           emit('search', params.data.cid)
         }
       })
@@ -109,8 +115,8 @@ export default {
 </script>
 <style scoped lang="scss">
 .total {
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
 }
 </style>

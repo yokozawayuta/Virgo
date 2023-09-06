@@ -1,17 +1,26 @@
 <template>
-  <NormalBtn
+  <!-- <NormalBtn
     class="btn"
     :label="label"
     :iconLeft="iconLeft"
+    :disabled="disabled"
     @click.stop="addDialog"
-  ></NormalBtn>
-  <el-dialog
+  ></NormalBtn> -->
+  <span
+    :class="!isAuth ? 'add-btn disabled-btn' : 'add-btn'"
+    @click.stop="isAuth ? addDialog() : ''"
+  >
+    <i :class="iconLeft" style="margin-right: 5px"></i>
+    {{ label }}
+  </span>
+  <el-dialog-v2
     v-model="showDialog"
     :title="$t('$caution')"
     width="350px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content"
+    modal-class="nint-dialog"
+    @keyup.enter="addItem"
   >
     <p>{{ $t('$stat_select_folder') }}</p>
     <el-select v-model="categoryId" @change="setSubType">
@@ -33,22 +42,23 @@
       {{ $t('$stat_add_item_title3') }}
     </p>
     <p>{{ $t('$stat_sure_add') }}</p>
-    <span class="center">
-      <el-button @click="showDialog = false" class="popu-button">
-        {{ $t('$cancel2') }}
+    <template #footer>
+      <el-button @click="showDialog = false">
+        {{ $t('$cancel') }}
       </el-button>
-      <el-button @click="addItem" class="popu-button">
-        {{ $t('$confirm2') }}
+      <el-button @click="addItem" class="active">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
-  </el-dialog>
-  <el-dialog
+    </template>
+  </el-dialog-v2>
+  <el-dialog-v2
     v-model="errorDialog"
     :title="$t('$stat_add_item_title17')"
     width="460px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content dialog-content1"
+    modal-class="nint-dialog"
+    @keyup.enter="errorDialog = false"
   >
     <p>{{ $t('$stat_add_item_title10') }}</p>
     <p>{{ $t('$stat_add_item_title11') }}</p>
@@ -62,40 +72,53 @@
         {{ $t('$stat_add_item_title14') }}
       </a>
     </p>
-    <span class="center">
-      <el-button @click="errorDialog = false" class="waraning-button">
-        {{ $t('$confirm2') }}
+    <template #footer>
+      <el-button @click="errorDialog = false" class="active">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
-  </el-dialog>
+    </template>
+  </el-dialog-v2>
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { getCatalogList, noticeItems } from 'src/api/item'
+import { getCatalogs, noticeItems } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 
-import NormalBtn from 'src/components/NormalBtn'
+// import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
-  components: { NormalBtn },
-  props: ['label', 'iconLeft', 'checked'],
+  // components: { NormalBtn },
+  props: ['label', 'iconLeft', 'checked', 'disabled'],
   setup(prop, { emit }) {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
       showDialog: false,
+      market: route.query.Cpage || 'rakuten',
       categoryId: '',
       folderList: [],
       errorDialog: false,
       noticeNum: 0,
       totalNum: 0,
-      folderNum: 0
+      folderNum: 0,
+      isAuth: false
     })
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+    state.isAuth =
+      getAllAuthPro('ItemController') &&
+      (state.market === 'rakuten'
+        ? !getAllAuthPro('ItemInvisible')
+        : state.market === 'yahoo'
+        ? !getAllAuthPro('YahooItemInvisible')
+        : !getAllAuthPro('AmazonItemInvisible'))
     function addItem() {
       const params = {
-        market: route.currentRoute.value.query?.Cpage || 'rakuten',
+        market: state.market,
         unique_item_codes: prop.checked.map((item) => {
           return item.unique_item_code
         }),
@@ -124,8 +147,8 @@ export default defineComponent({
       })
     }
     function getData() {
-      getCatalogList({
-        market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      getCatalogs({
+        market: state.market,
         need_count: 1
       }).then((res) => {
         if (res.data.code === 20000) {

@@ -31,7 +31,8 @@ import { addCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item'
 export default defineComponent({
   name: 'AddFolderForm',
   components: {},
-  setup() {
+  emits: ['closeRename'],
+  setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
@@ -39,13 +40,16 @@ export default defineComponent({
       init: '',
       refresh: inject('refresh'),
       market: route.query?.Cpage || 'rakuten',
-      catalogId: route.query?.catalogId ? String(route.query.catalogId) : '0'
+      catalogId: route.query?.catalogId ? String(route.query.catalogId) : '0',
+      beforeKey: null,
+      catalogTitles: inject('catalogTitles')
     })
 
     const onKeyup = (e) => {
-      if (e.key === 'Enter') {
+      if (state.beforeKey === 'Enter' && e.key === 'Enter') {
         addCatalogAndRefresh()
       }
+      state.beforeKey = e.key
     }
 
     const onFocus = () => {
@@ -62,6 +66,14 @@ export default defineComponent({
     }
 
     const addCatalogAndRefresh = () => {
+      emit('closeRename')
+      if (state.catalogTitles.includes(state.folderNameRef)) {
+        ElMessage.warning($t('$folderAlreadyExist'))
+        return
+      } else if (state.folderNameRef === '') {
+        ElMessage.warning($t('$emptyIsNotAllowed'))
+        return
+      }
       const params = {
         market: state.market,
         catalog_title: state.folderNameRef
@@ -77,13 +89,8 @@ export default defineComponent({
           document.getElementById('addCatalogInput').value = ''
         })
         .catch((res) => {
-          errorHandler(res)
+          //
         })
-    }
-    const errorHandler = (res) => {
-      if (!res) {
-        ElMessage.warning($t('$emptyIsNotAllowed'))
-      }
     }
 
     return {
@@ -117,7 +124,7 @@ export default defineComponent({
   border-left: 0;
   border-radius: 0 5px 5px 0 !important;
   color: #fff;
-  height: 34px !important;
+  height: 32px !important;
   margin-left: 0;
   padding: 7px 12px !important;
 }

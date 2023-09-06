@@ -11,13 +11,14 @@
       </span>
     </div>
     <div class="chart-table-content">
-      <div class="table-content" v-loading="loading">
+      <div class="table-content table-content1" v-loading2="loading">
         <NTable
           border
           :tableName="tableName"
           :tableData="tableData"
           class="max-table"
           :cancelSticky="true"
+          :cancelStickyScroller="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -116,6 +117,13 @@ export default {
         label: $t('$dashboard_title_change'),
         align: 'left',
         minWidth: '200',
+        headerRender(h, scope) {
+          return h(
+            <span style="width: 100%;text-align: center">
+              {$t('$dashboard_title_change')}
+            </span>
+          )
+        },
         render(h, scope) {
           if (prop.emptyReport) {
             return h(
@@ -162,7 +170,7 @@ export default {
     ]
     function goToItemTrack() {
       window.open(
-        `${process.env.BASEURL}/v/dashboard/trackTitlePrice?Cpage=${state.market}&type=title&more=1`
+        `${process.env.BASEURL}/v/dashboard/trackTitlePrice?Cpage=${state.market}&track_type=title&more=1`
       )
     }
     return {

@@ -1,13 +1,13 @@
 <template>
   <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
   <div class="b-flex">
-    <div class="tab2 link" @click="linkTo('catalogList')">
+    <div class="stat-tab link" @click="linkTo('catalogList')">
       <span>
-        <q-icon name="fas fa-cubes"></q-icon>
+        <q-icon name="fas fa-folder"></q-icon>
         {{ $t('$allFolders') }}
       </span>
     </div>
-    <div class="tab2 active2">
+    <div class="stat-tab stat-tab-active">
       <span>
         <q-icon name="fas fa-search"></q-icon>
         {{ $t('$searchItem') }}
@@ -40,6 +40,8 @@ import {
   onMounted
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+
+import { $t } from 'src/boot/i18n'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/searchItem/Condition.vue'
@@ -82,7 +84,6 @@ export default defineComponent({
     provide('compareItems', compareItemsRef)
     const searchParamsRef = ref({
       market: route.query?.Cpage || 'rakuten',
-      cid_path: '',
       shop_keyword_like: '',
       shop_keyword_cut: '',
       item_keyword_like: '',
@@ -123,7 +124,7 @@ export default defineComponent({
       () => compareItemsRef.value.length,
       () => {
         localStorage.setItem(
-          state.market + '-item-compareItems',
+          state.market + 'CompareItems',
           JSON.stringify(compareItemsRef.value)
         )
       }
@@ -131,10 +132,13 @@ export default defineComponent({
 
     onMounted(() => {
       const status = JSON.parse(
-        localStorage.getItem(state.market + '-item-compareItems') || '[]'
+        localStorage.getItem(state.market + 'CompareItems') || '[]'
       )
       if (status.length) {
         compareItemsRef.value = status
+      }
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
       }
     })
 
@@ -163,7 +167,7 @@ export default defineComponent({
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   margin-bottom: 40px;
-  padding: 0 20px 20px;
+  padding: 20px;
 }
 
 .tab2 {

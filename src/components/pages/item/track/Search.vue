@@ -9,7 +9,18 @@
   </div>
 
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="item-form" label-position="left" label-width="70px">
+    <el-form
+      class="item-form"
+      label-position="left"
+      label-width="70px"
+      :model="state.ruleForm"
+      :rules="rules"
+      :ref="
+        (el) => {
+          state.formRef = el
+        }
+      "
+    >
       <el-form-item :label="$t('$trackType')" v-if="!state.more">
         <NSelect
           v-model="state.track_type"
@@ -17,15 +28,12 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <el-form-item :label="$t('$logDate')">
+      <el-form-item :label="$t('$logDate')" prop="day">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
-        <span class="b-margin10">〜</span>
+        <span class="b-margin10">&nbsp;〜&nbsp;</span>
         <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
-        <div class="errorMsg errorMsg1 q-ml-md" v-if="!state.passValidate">
-          {{ $t('$errorMsg') }}
-        </div>
       </el-form-item>
-      <span @click="getData('search', '')" class="item-search">
+      <span @click="submitForm('ruleForm')" class="item-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -36,12 +44,9 @@
       :chartId="chartId"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #btns>
@@ -67,7 +72,7 @@
         </div>
       </template>
       <template #content>
-        <div class="item-table-content" v-loading="loading">
+        <div class="item-table-content" v-loading2="loading">
           <NTable
             border
             :tableName="state.tableName"
@@ -96,16 +101,24 @@
 </template>
 
 <script setup>
-import { reactive, nextTick, watch } from 'vue'
+import { reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { DASHBOARDURL, getDashboardTrackData } from 'src/api/dashboard'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { arrayToString, getAddDate, NDownLoad, usePagination } from 'src/util'
+import {
+  arrayToString,
+  dateIsSameOrBefore,
+  filterParams,
+  getAddDate,
+  NDownLoad,
+  usePagination
+} from 'src/util'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
@@ -137,7 +150,7 @@ const state = reactive({
     { title: $t('$dashboard') },
     {
       title:
-        route.query.type === 'title'
+        route.query.track_type === 'title'
           ? $t('$trackTypeTitle')
           : $t('$trackTypePrice')
     }
@@ -148,12 +161,9 @@ const state = reactive({
     { label: $t('$trackTypePrice'), value: 'price' },
     { label: $t('$trackTypeTitle'), value: 'title' }
   ],
-  track_type:
-    arrayToString(route.query.type) ||
-    arrayToString(route.query.track_type) ||
-    defaultTrackType,
+  track_type: arrayToString(route.query.track_type) || defaultTrackType,
   dateStart:
-    arrayToString(route.query.dateStart) ||
+    arrayToString(route.query.date_start) ||
     dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
   dateEnd:
     arrayToString(route.query.date_end) ||
@@ -165,7 +175,31 @@ const state = reactive({
   selectedTrackType: '',
   tableName: [],
   pageSize: 20,
-  passValidate: true
+  ruleForm: {
+    startDate: '',
+    endDate: ''
+  },
+  formRef: null
+})
+const geneValidatePass = (type) => {
+  const validatePass = (rule, value, callback) => {
+    if (type === 'day') {
+      if (
+        state.dateStart &&
+        state.dateEnd &&
+        dateIsSameOrBefore(state.dateStart, state.dateEnd)
+      ) {
+        callback()
+      } else {
+        callback(new Error($t('$errorMsg')))
+      }
+    }
+  }
+  return validatePass
+}
+const rules = reactive({
+  day: [{ validator: geneValidatePass('day'), trigger: 'blur' }],
+  month: [{ validator: geneValidatePass('month'), trigger: 'blur' }]
 })
 state.selectedTrackType = selectedTrackType()
 
@@ -210,7 +244,7 @@ async function breadCrumb() {
     })
     ret.push({
       linkName: $t('$trackItem'),
-      routerParam: { query: { catalogId } }
+      routerParam: { query: { catalogId, Cpage: state.market } }
     })
     ret.push({ linkName: response.data.list[0].item_title })
   } else {
@@ -244,9 +278,6 @@ function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
 }
 
 function getData(type, info) {
-  if (!state.passValidate) {
-    return
-  }
   const params = getParams()
 
   state.tableName = tableRow.getTable(params.track_type)
@@ -263,12 +294,19 @@ function getData(type, info) {
       )
       break
     case 'search':
-      // apiとpageのparameterの違いを吸収
       params.catalogId = catalogId
+      params.cid_path = ''
+      params.unique_item_codes = []
       delete params.market
       delete params.catalog_id
-
-      router.push({ path: route.path, query: params })
+      if (route.query.more) {
+        router.push({
+          path: route.path,
+          query: filterParams({ ...params, more: route.query.more })
+        })
+      } else {
+        router.push({ path: route.path, query: filterParams(params) })
+      }
 
       state.selectedTrackType = selectedTrackType()
       breadCrumb().then((data) => {
@@ -294,30 +332,26 @@ function getAllAuthPro(auth) {
   return store.getters['example/getAllAuthPro'](auth)
 }
 
-watch(
-  () => state.dateEnd,
-  () => {
-    validate()
+// watch(
+//   () => state.dateEnd,
+//   () => {
+//     state.formRef.validateField('day')
+//   }
+// )
+// watch(
+//   () => state.dateStart,
+//   () => {
+//     state.formRef.validateField('day')
+//   }
+// )
+const submitForm = debounce(async () => {
+  if (state.formRef) {
+    try {
+      await state.formRef.validate()
+      getData('search', '')
+    } catch (error) {}
   }
-)
-watch(
-  () => state.dateStart,
-  () => {
-    validate()
-  }
-)
-const validate = () => {
-  nextTick(() => {
-    state.passValidate = true
-    if (state.dateStart && state.dateEnd) {
-      const date1 = new Date(state.dateStart)
-      const date2 = new Date(state.dateEnd)
-      if (Date.parse(date1) > Date.parse(date2)) {
-        state.passValidate = false
-      }
-    }
-  })
-}
+}, 500)
 </script>
 
 <style scoped lang="scss">

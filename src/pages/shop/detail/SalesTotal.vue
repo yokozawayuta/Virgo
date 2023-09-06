@@ -14,7 +14,7 @@
     </ConditionFrame>
     <div class="margin-collapse"></div>
     <ResultFrame>
-      <div v-loading="loading">
+      <div v-loading2="loading" v-if="!noData">
         <ChartFrame
           :chartId="chartId"
           @resize="resize"
@@ -25,14 +25,13 @@
             <span></span>
           </template>
           <template #title>
-            <q-icon
-              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-            ></q-icon>
+            <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
             {{ $t('$scale_bar4') }}
           </template>
           <template #content>
             <div class="table-content">
               <div
+                v-if="!noData"
                 id="barId"
                 style="height: 500px; padding: 20px"
                 :key="'bar' + chartKey"
@@ -51,14 +50,14 @@
             <span></span>
           </template>
           <template #title>
-            <q-icon
-              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-            ></q-icon>
+            <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
             {{ $t('$scale_pie4') }}
           </template>
           <template #content>
             <div class="table-content">
+              <p class="pie-title">{{ text }}</p>
               <div
+                v-if="!noData"
                 id="pieId"
                 style="height: 500px; padding: 20px"
                 :key="'pie' + chartKey"
@@ -68,6 +67,7 @@
           </template>
         </ChartFrame>
       </div>
+      <div v-else class="noData">{{ $t('$noData') }}</div>
     </ResultFrame>
   </div>
 </template>
@@ -75,8 +75,9 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
+// import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { getSalesTotal } from 'src/api/shop/shop'
 import { $t } from 'src/boot/i18n'
@@ -89,7 +90,7 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import NSelect from 'src/components/form/NSelect.vue'
 
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
 
 //  路由接收参数 platform_shop_code, date
 export default {
@@ -105,9 +106,11 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code
         ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
         : '',
-      chartKey: 0
+      chartKey: 0,
+      text: '',
+      noData: false
     })
-    const monthRange = getCompareShop('shop-dateRange').monthRange
+    const monthRange = getLocal('shop-dateRange').monthRange
     const arr = getMonthsInRange(monthRange.start, monthRange.end)
     arr.forEach((item) => {
       state.monthList.push({ value: item, label: item })
@@ -128,27 +131,39 @@ export default {
         left: 'center'
       },
       grid: {
-        top: 40
+        top: 40,
+        left: 40,
+        containLabel: true
       },
       tooltip: {
         confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.data.name}</div>
-                           <div>${
-                             numFormat(params.data.value / 1000000, 2) +
-                             $t('$shop_tableName18')
-                           } ${
-            params.data.price > 0
-              ? numFormat(params.data.price) + '(' + $t('$price2') + ')'
-              : ''
-          } </div>
-                        </div>
+          const data = `
+                           <div class="toolTip-title">${params.data.name}</div>
+                           <table>
+                            <tbody>
+                              <tr>
+                                <td> ${
+                                  numFormat(params.data.value / 1000000, 2) +
+                                  $t('$shop_tableName18')
+                                } </td>
+                                <td>
+                                 ${
+                                   params.data.price > 0
+                                     ? numFormat(params.data.price) +
+                                       '(' +
+                                       $t('$price2') +
+                                       ')'
+                                     : ''
+                                 }
+                                </td>
+                              </tr>
+                            </tbody>
+                           </table>
+
+
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -165,25 +180,33 @@ export default {
       tooltip: {
         confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.name}:</div>
-                           <div>${
-                             numFormat(params.data.value / 1000000, 2) +
-                             $t('$shop_tableName18')
-                           } ${
-            params.data.price > 0
-              ? numFormat(params.data.price) + $t('$price2')
-              : ''
-          }</div>
-                           <div>${
-                             $t('$stat_sale_share') + ':' + params.data.rate
-                           } </div>
-                        </div>
+          const data = `
+                           <div class="toolTip-title">${params.name}:</div>
+                            <table>
+                            <tbody>
+                              <tr>
+                                <td> ${
+                                  numFormat(params.data.value / 1000000, 2) +
+                                  $t('$shop_tableName18')
+                                } </td>
+                                <td>
+                                ${
+                                  params.data.price > 0
+                                    ? numFormat(params.data.price) +
+                                      $t('$price2')
+                                    : ''
+                                }
+                                </td>
+                              </tr>
+                              <tr>
+                              <td>
+                              ${$t('$stat_sale_share') + ':' + params.data.rate}
+                              </td>
+                              </tr>
+                            </tbody>
+                           </table>
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -216,32 +239,16 @@ export default {
         seriesData
       }
     }
-    function getData() {
-      if (params.date === state.date) {
-        // 页面条件不变
-        state.loading = true
-        setTimeout(() => {
-          state.loading = false
-        }, 1000)
-      } else {
-        params.date = state.date
-        getTableData()
-        // router.push({
-        //   name: 'salesTotal',
-        //   query: filterParams({
-        //     Cpage: state.market,
-        //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-        //     date: params.date
-        //   })
-        // })
-      }
-    }
+    const getData = debounce(function () {
+      params.date = state.date
+      getTableData()
+    }, 500)
     const {
       mergeOption: mergeOption1,
       getOption: getOption1,
       setOption: setOption1,
       init,
-      resize
+      resize: resize1
     } = useChart({
       type: 'pie',
       id: 'pieId'
@@ -252,7 +259,7 @@ export default {
       getOption,
       setOption,
       init: init1,
-      resize: resize1
+      resize
     } = useChart({
       type: 'bar',
       id: 'barId'
@@ -260,9 +267,14 @@ export default {
     function getTableData() {
       state.loading = true
       state.chartKey = Math.random()
+      state.noData = false
       getSalesTotal(params)
         .then((res) => {
           if (res.data.code === 20000) {
+            if (res.data.data.total_sales <= 0) {
+              state.noData = true
+              return
+            }
             setOption(cloneDeep(barBaseOption))
             setOption1(cloneDeep(PieBaseOption))
             const { seriesData } = geneData(res.data.data.list)
@@ -271,11 +283,11 @@ export default {
             option1.series = cloneDeep(seriesData)
             option1.series[0].data.reverse()
             if (state.market === 'amazon') {
-              option.title.text = $t('$stat_item_million_total', {
-                value: numFormat(res.data.data.total_sales / 1000000, 2)
+              option.title.text = $t('$shop_detail_44', {
+                value: formatSalesUnit(res.data.data.total_sales, 2)
               })
-              option1.title.text = $t('$stat_item_million_total', {
-                value: numFormat(res.data.data.total_sales / 1000000, 2)
+              state.text = $t('$shop_detail_44', {
+                value: formatSalesUnit(res.data.data.total_sales, 2)
               })
             } else {
               option.title.text =
@@ -283,16 +295,16 @@ export default {
                   value: numFormat(res.data.data.rank_item_num)
                 }) +
                 ' ' +
-                $t('$stat_item_million_total', {
-                  value: numFormat(res.data.data.total_sales / 1000000, 2)
+                $t('$shop_detail_44', {
+                  value: formatSalesUnit(res.data.data.total_sales, 2)
                 })
-              option1.title.text =
+              state.text =
                 $t('$shop_tableName17', {
                   value: numFormat(res.data.data.rank_item_num)
                 }) +
                 ' ' +
-                $t('$stat_item_million_total', {
-                  value: numFormat(res.data.data.total_sales / 1000000, 2)
+                $t('$shop_detail_44', {
+                  value: formatSalesUnit(res.data.data.total_sales, 2)
                 })
             }
             mergeOption1(option1)
@@ -330,6 +342,16 @@ export default {
             oriOption.series[0].barWidth = 20
             oriOption.series[0].barMinHeight = 0
             delete oriOption.yAxis.splitNumber
+            oriOption.yAxis = {
+              ...oriOption.yAxis,
+              name: $t('$asinSalesUnit'),
+              nameRotate: 90,
+              nameLocation: 'middle',
+              boundaryGap: false,
+              nameTextStyle: {
+                padding: [0, 0, 60, 0]
+              }
+            }
             setOption(oriOption)
             setOption1(oriOption1)
             init()
@@ -340,7 +362,7 @@ export default {
             myChart.on('click', function (params) {
               if (params.data.item_code) {
                 window.open(
-                  `${process.env.BASEURL}/v/shop/detail/itemList?Cpage=${
+                  `${process.env.BASEURL}/v/shop/itemList?Cpage=${
                     state.market
                   }&platform_shop_code=${encodeURIComponent(
                     state.platform_shop_code
@@ -366,3 +388,13 @@ export default {
   }
 }
 </script>
+<style lang="scss" scoped>
+.pie-title {
+  width: 100%;
+  margin-top: 20px;
+  text-align: center;
+  font-size: 18px;
+  font-family: Noto Sans;
+  font-weight: bold;
+}
+</style>

@@ -8,11 +8,8 @@
     >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$trend_line1') }}
-          <div>
-            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
-          </div>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
+          {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
         </div>
       </template>
       <template #content>
@@ -22,12 +19,6 @@
           v-if="!showNoData"
         ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
-        <div class="b-flex b-justify-center">
-          <NLegend
-            :legend="legend"
-            :legendToggleSelect="legendToggleSelect"
-          ></NLegend>
-        </div>
       </template>
     </ChartFrame>
   </div>
@@ -42,15 +33,13 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NLegend from 'src/components/NLegend'
-import Tooltip from 'src/components/Tooltip'
+
+import { symbolList } from '../../component/lineSymbol.js'
 
 export default {
   name: 'Line1',
   components: {
-    ChartFrame,
-    Tooltip,
-    NLegend
+    ChartFrame
   },
   props: {
     data: {},
@@ -62,16 +51,23 @@ export default {
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
-      legend: []
+      legend: [],
+      segmentTypeMap: {
+        category: $t('$trend_tablep4'),
+        maker: $t('$trend_tablep5'),
+        gender: $t('$trend_tablep6'),
+        price_segment: $t('$trend_tablep7')
+      }
     })
 
     const {
       mergeOption,
       init,
-      legendToggleSelect,
+
       resize,
       getOption,
-      setOption
+      setOption,
+      getMyChart
     } = useChart({
       type: 'line',
       id: state.chartId + 'line1',
@@ -83,21 +79,25 @@ export default {
         trigger: 'item',
         // confine: true,
         formatter: function (params) {
-          const title = `<div>${params.name}</div>`
-          const data = `<div style="display:flex">
-                          <div style="color:${params.color}">${
+          const title = `<div class="toolTip-title">${params.name}</div>`
+          const data = `
+                        <table>
+                          <tbody>
+                           <tr>
+                            <td style="color:${params.color}">${
             params.seriesName
-          }</div> <div style="margin-left:30px">${
-            props.showType === 'sales'
-              ? numFormat(params.data / 1000) + $t('$trend_bar4')
-              : numFormat(params.data) + $t('$trend_bar5')
-          }</div>
-                        </div>`
+          }:</td>
+                            <td>${
+                              props.showType === 'sales'
+                                ? numFormat(params.data / 1000) +
+                                  $t('$trend_bar4')
+                                : numFormat(params.data) + $t('$trend_bar5')
+                            }</td>
+                            </tr>
+                            </tbody>
+                        </table>`
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            title +
-            data +
-            '</div>'
+            '<div class="toolTip-table-div">' + title + data + '</div>'
           return html
         }
       },
@@ -112,9 +112,18 @@ export default {
       let xAxisHasGened = false
       const list = cloneDeep(props.data.list)
       if (props.segmentType === 'maker') {
-        list.push(props.data.total_data.other_sum)
+        if (props.data.total_data) {
+          list.push(props.data.total_data.other_sum)
+        }
       }
+      const nameMap = {}
       list.forEach((item, index) => {
+        if (nameMap[item.title]) {
+          nameMap[item.title]++
+          item.title = item.title + nameMap[item.title]
+        } else {
+          nameMap[item.title] = 1
+        }
         legend.push({
           title: item.title,
           isActive: index < 10,
@@ -132,7 +141,8 @@ export default {
         xAxisHasGened = true
         seriesData.push({
           name: item.title,
-          data: trendArr
+          data: trendArr,
+          ...symbolList[index % 5]
         })
       })
 
@@ -145,6 +155,23 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
+    function getLegendHeight() {
+      const mychart = getMyChart()
+      const legendModel = mychart.getModel().getComponent('legend')
+      const legendView = mychart.getViewOfComponentModel(legendModel)
+      const { height } = legendView.group.getBoundingRect()
+      return height + 40
+    }
+    function resizeLegendPosition() {
+      const mergedOption = getOption()
+      const height = getLegendHeight()
+      mergedOption.grid.bottom = height
+      mergedOption.grid.left = 80
+      const div = document.getElementById(state.chartId + 'line1')
+      div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
+      setOption(mergedOption)
+      init()
+    }
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
@@ -156,16 +183,31 @@ export default {
       const mergedOption = getOption()
 
       mergedOption.legend.selected = {}
+      mergedOption.legend.show = true
+      mergedOption.legend.bottom = 20
+      mergedOption.legend.itemHeight = 8
+      mergedOption.legend.itemWidth = 14
       state.legend.forEach((item) => {
         mergedOption.legend.selected[item.title] = item.isActive
       })
       mergedOption.animation = false
+      mergedOption.yAxis = {
+        ...mergedOption.yAxis,
+        name: props.showType === 'sales' ? $t('$sales') : $t('$trend_index11'),
+        nameRotate: 90,
+        nameLocation: 'middle',
+        boundaryGap: false
+      }
       setOption(mergedOption)
       init()
+      const mychart = getMyChart()
+      mychart.on('finished', () => {
+        resizeLegendPosition()
+      })
     })
     return {
       ...toRefs(state),
-      legendToggleSelect,
+
       resize,
       emitDownload
     }
@@ -174,12 +216,13 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 
   .tooltip {
     height: 45px;
     vertical-align: middle;
+
     :deep(.q-icon) {
       color: white !important;
     }

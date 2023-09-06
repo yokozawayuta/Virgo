@@ -1,21 +1,21 @@
 <template>
-  <Suspense>
+  <Suspense v-if="!state.from">
     <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
 
     <template #fallback>
-      <p>Loading...</p>
+      <p style="margin: 0; padding: 26px 0">Loading...</p>
     </template>
   </Suspense>
   <div class="b-flex">
-    <div class="tab2 link" @click="linkTo('itemRankTrend')">
+    <div class="stat-tab link" @click="linkTo('itemRankTrend')">
       <span>
-        <q-icon name="fas fa-cubes"></q-icon>
+        <font-awesome-icon :icon="['fas', 'info-circle']" />
         {{ $t('$gotoItemDetail') }}
       </span>
     </div>
-    <div class="tab2 active2">
+    <div class="stat-tab stat-tab-active">
       <span>
-        <q-icon name="fas fa-chart-line"></q-icon>
+        <font-awesome-icon :icon="['fas', 'eye']" />
         {{ $t('$trackItem') }}
       </span>
     </div>
@@ -29,6 +29,9 @@
 import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import { $t } from 'src/boot/i18n'
+import { filterParams } from 'src/util/diff'
+
 import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import ItemListTab from 'src/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from 'src/components/pages/item/trackFromItemList/Search.vue'
@@ -38,15 +41,23 @@ const currentBreadCrumb = ref([])
 
 const route = useRoute()
 const router = useRouter()
-/**
- * パンくずを変更する
- * @param {object[]} value
- */
+
 const changeBreadCrumb = (value) => {
+  value.unshift({
+    linkName: $t('$gotoItemInCatalog'),
+    routerParam: {
+      path: '',
+      name: 'itemListItem',
+      query: filterParams({
+        Cpage: route.query?.Cpage || 'rakuten',
+        catalogId: route.query.catalogId
+      })
+    }
+  })
   currentBreadCrumb.value = value
 }
-
 const state = reactive({
+  from: route.path.indexOf('/shop') > -1,
   catalogTitle: '',
   market: route.query?.Cpage || 'rakuten',
   unique_item_codes: [],
@@ -68,12 +79,25 @@ const checkParams = async () => {
   }
 }
 checkParams()
+
 const linkTo = (name) => {
-  // first aid (応急処置)
+  if (route.path.indexOf('/shop') > -1) {
+    router.push({
+      name: 'shopItemDetail',
+      query: {
+        Cpage: state.market,
+        unique_item_code: route.query?.unique_item_codes,
+        platform_shop_code: route.query?.platform_shop_code,
+        type_local: route.query?.type_local,
+        item_code: route.query.item_code
+      }
+    })
+    return
+  }
+  // first aid
   if (state.unique_item_codes[0] === undefined) {
     state.unique_item_codes[0] = route.query.unique_item_codes[0]
   }
-  // first aid (応急処置)
   if (state.unique_item_codes[0]?.length < 3) {
     state.unique_item_codes[0] = route.query.unique_item_codes
   }
@@ -82,12 +106,13 @@ const linkTo = (name) => {
     state: {},
     query: {
       Cpage: state.market,
-      catalogId: state.catalogId,
+      catalogId: route.query.catalogId,
       unique_item_code: state.unique_item_codes[0],
       platform_shop_code: route.query?.platform_shop_code
     }
   })
 }
+
 defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams'])
 </script>
 <style lang="scss" scoped>
@@ -102,6 +127,13 @@ defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams'])
     &:hover {
       background: #fff;
     }
+  }
+}
+
+:deep(.tab-contents) {
+  .main {
+    margin-left: 0;
+    margin-right: 0;
   }
 }
 </style>

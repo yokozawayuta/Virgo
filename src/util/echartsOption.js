@@ -3,6 +3,10 @@ import dayjs from 'dayjs'
 
 import { $t } from 'src/boot/i18n'
 
+import { symbolList } from 'src/pages/stat/component/lineSymbol'
+
+const img = new Image()
+img.src = require('../assets/img/graph_backtile_logo-plane-glay.png')
 import { colorArr } from './chart'
 import { formatSalesUnit, numFormat } from './numFormat'
 
@@ -56,17 +60,19 @@ export const statScatterOption = function (data) {
       itemHeight: 10,
       itemWidth: 10,
       itemGap: 7,
-      left: 60,
+      left: 50,
       top: 360 + 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
       bottom: 40,
       formatter: function (name) {
-        name = name.substr(0, name.length - 1)
+        name = name.substr(0, name.length)
         return name.length > 100 ? name.slice(0, 100) + '...' : name
       },
       tooltip: {
         show: true,
         trigger: 'item',
         padding: [10, 10],
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: function (param) {
           if (param.name.length > 100) {
             let str = ''
@@ -80,7 +86,7 @@ export const statScatterOption = function (data) {
       }
     },
     grid: {
-      left: '3%',
+      left: 80,
       right: '5%',
       top: 20,
       bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
@@ -91,12 +97,29 @@ export const statScatterOption = function (data) {
       borderWidth: '0',
       padding: 0,
       confine: true,
+      backgroundColor: 'rgba(255,255,255,0.8)',
+      borderColor: 'rgba(255,255,255,0.8)',
       formatter: function (param) {
-        return `<div class="scatter-tootip">
-        <p class="title">${param.seriesName}</p>
-        <p>販売数:${param.data[1].toLocaleString()}個</p>
-        <p>平均価格:${param.data[0].toLocaleString()}円</p>
-        </div>`
+        return `<div class="toolTip-table-div">
+        <div class="toolTip-title">${param.seriesName}</div>
+        <table>
+        <tbody>
+        <tr>
+        <td>販売数:
+        </td>
+        <td>${param.data[1].toLocaleString()}個
+        </td>
+        </tr>
+        <tr>
+        <td>平均価格:
+        </td>
+        <td>${param.data[0].toLocaleString()}円
+        </td>
+        </tr>
+        </tbody>
+        </table>
+        </div>
+       `
       }
     },
     xAxis: {
@@ -112,7 +135,10 @@ export const statScatterOption = function (data) {
     yAxis: {
       name: '販売数(個)',
       nameRotate: 90,
-      nameGap: 60,
+      nameTextStyle: {
+        padding: [0, 0, 60, 0]
+      },
+      minInterval: 1,
       axisLine: {
         show: false
       },
@@ -122,31 +148,39 @@ export const statScatterOption = function (data) {
       nameLocation: 'middle',
       boundaryGap: false
     },
-    series: setSeries
+    series: setSeries,
+    textStyle: { fontFamily: 'Noto Sans' }
   }
   return options
 }
 export const lineOption = function (data) {
   const seriesArr = []
-  data.forEach((item) => {
-    seriesArr.push({
-      name: item.title,
-      type: 'line',
-      data: item.value,
-      smooth: true
+  if (data.length > 0) {
+    data.forEach((item, index) => {
+      seriesArr.push({
+        name: item.title,
+        type: 'line',
+        data: item.value,
+        smooth: true,
+        ...symbolList[index % 5]
+      })
     })
-  })
+  }
+
   const option = {
     legend: {
-      data: data.map((item) => {
-        return item.title
-      })
+      data:
+        data.length > 0
+          ? data.map((item) => {
+              return item.title
+            })
+          : []
     },
     grid: {
-      left: '3%',
+      left: 120,
       right: '4%',
-      bottom: '10%',
-      containLabel: true
+      bottom: 90,
+      containLabel: false
     },
     tooltip: {
       trigger: 'axis',
@@ -158,18 +192,28 @@ export const lineOption = function (data) {
           width: 34,
           color: 'rgba(204,214,235,0.25)'
         }
-      }
+      },
+      backgroundColor: 'rgba(255,255,255,0.8)',
+      borderColor: 'rgba(255,255,255,0.8)'
     },
     xAxis: {
       type: 'category',
       boundaryGap: false,
-      data: data[0].xData
+      data: data.length > 0 ? data[0].xData : []
     },
     yAxis: {
-      type: 'value'
+      type: 'value',
+      minInterval: 1,
+      nameTextStyle: {
+        padding: [0, 0, 60, 0]
+      },
+      nameRotate: 90,
+      nameLocation: 'middle',
+      boundaryGap: true
     },
     color: colorArr,
-    series: seriesArr
+    series: seriesArr,
+    textStyle: { fontFamily: 'Noto Sans' }
   }
   return option
 }
@@ -224,21 +268,25 @@ export const barOption = function (data) {
           shadowColor: '#cccccc'
         }
       },
+      backgroundColor: 'rgba(255,255,255,0.8)',
+      borderColor: 'rgba(255,255,255,0.8)',
       formatter: function (param) {
-        let str = `<div class="dashboard-bar-tootip">
-        <p class="title">${param[0].name}</p>`
+        let str = `<div class="toolTip-table-div">
+        <div class="toolTip-title">${param[0].name}</div>`
+
+        let str1 = ''
         param.forEach((item, index) => {
-          str += `<p>
-          <span class="${'tootip' + index}">${item.seriesName}:</span>
-          <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
-          </p>`
+          str1 += `<tr>
+          <td style="color:${item.color}">${item.seriesName}:</td>
+          <td>${numFormat(item.value / 1000)}${$t('$kunit')}</td>
+          </tr>`
         })
         if (param[0].data?.rakuten_event?.length > 0) {
-          str += `<p><span>${$t('$dashboard_grow_title')}:</span><span>${
+          str1 += `<tr><td>${$t('$dashboard_grow_title')}:</td><td>${
             param[0].data?.rakuten_event[0]
-          }</span></p>`
+          }</td></tr>`
         }
-        str += `</div>`
+        str += `<table><tbody>${str1}</tbody></table>`
         return str
       }
     },
@@ -250,11 +298,25 @@ export const barOption = function (data) {
       bottom: '3%',
       icon: 'circle'
     },
+    graphic: [
+      {
+        type: 'image', // 图形元素类型
+        id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
+        right: 'center', // 根据父元素进行定位 （居中）
+        bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
+        z: 3, // 层叠
+        bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
+        style: {
+          image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
+          width: 140,
+          height: 40
+        }
+      }
+    ],
     grid: {
-      left: '3%',
+      left: 120,
       right: '4%',
-      bottom: '15%',
-      containLabel: true
+      bottom: 90
     },
     calculable: true,
     xAxis: {
@@ -273,9 +335,18 @@ export const barOption = function (data) {
     },
     yAxis: [
       {
+        name: '売上指数',
+        nameTextStyle: {
+          padding: [0, 0, 60, 0]
+        },
+        nameRotate: 90,
+        nameLocation: 'middle',
+        boundaryGap: true,
         type: 'value',
         show: true,
+        minInterval: 1,
         axisLabel: {
+          width: 100,
           formatter: function (value) {
             let data = formatSalesUnit(value, 2, true)
             data = data.replace('.00', '')
@@ -284,14 +355,9 @@ export const barOption = function (data) {
         }
       }
     ],
-    color: [
-      'rgb(252, 164, 140)',
-      'rgb(84, 212, 220)',
-      'rgb(188, 172, 236)',
-      'rgb(244, 196, 140)',
-      'rgb(108, 236, 243)'
-    ],
-    series: seriesData
+    color: colorArr,
+    series: seriesData,
+    textStyle: { fontFamily: 'Noto Sans' }
   }
 
   return option
@@ -325,26 +391,41 @@ export const dashboardLineOption = function (data, categoryTitle) {
       data: item.data.map((items) => {
         return items.sales
       }),
-      smooth: true
+      smooth: true,
+      ...symbolList[index % 5]
     })
   })
   const option = {
     legend: {
-      data: data.map((item, index) => {
-        return {
-          name: item.shop_title,
-          icon: iconType[index]
-        }
-      }),
-      itemHeight: 11,
-      itemWidth: 11,
+      // data: data.map((item, index) => {
+      //   return {
+      //     name: item.shop_title
+      //     // icon: iconType[index]
+      //   }
+      // }),
+      // itemHeight: 11,
+      // itemWidth: 11,
       bottom: 10
     },
+    graphic: [
+      {
+        type: 'image', // 图形元素类型
+        id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
+        right: 'center', // 根据父元素进行定位 （居中）
+        bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
+        z: 3, // 层叠
+        bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
+        style: {
+          image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
+          width: 140,
+          height: 40
+        }
+      }
+    ],
     grid: {
-      left: '5%',
+      left: 120,
       right: '4%',
-      bottom: '10%',
-      containLabel: true
+      bottom: '80'
     },
     tooltip: {
       trigger: 'axis',
@@ -354,21 +435,30 @@ export const dashboardLineOption = function (data, categoryTitle) {
           shadowColor: '#cccccc'
         }
       },
+      backgroundColor: 'rgba(255,255,255,0.8)',
+      borderColor: 'rgba(255,255,255,0.8)',
       formatter: function (param) {
-        let str = `<div class="dashboard-bar-tootip">
-        <p class="title">${param[0].name}</p>
-        <p class="title">
-        <span class="main-red">${$t('$category')}:</span>
-        <span>${categoryTitle}</span>
-        </p>
-        `
+        let str1 = ''
         param.forEach((item, index) => {
-          str += `<p>
-          <span class="${'tootip' + index}">${item.seriesName}:</span>
-          <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
-          </p>`
+          str1 += `<tr>
+          <td style="color:${item.color}">${item.seriesName}:</td>
+          <td>${numFormat(item.value / 1000)}${$t('$kunit')}</td>
+          </tr>`
         })
-        str += `</div>`
+        const str = `<div class="toolTip-table-div">
+        <div class="toolTip-title">${param[0].name}</div>
+        <table>
+          <tbody>
+          <tr>
+          <td class="main-red">${$t('$category')}:</td>
+          <td>${categoryTitle}</td>
+          </tr>
+          ${str1}
+          </tbody>
+        </table>
+
+        `
+
         return str
       }
     },
@@ -379,8 +469,15 @@ export const dashboardLineOption = function (data, categoryTitle) {
       })
     },
     yAxis: {
+      name: '売上指数',
+      nameRotate: 90,
+      nameTextStyle: {
+        padding: [0, 0, 60, 0]
+      },
+      nameLocation: 'middle',
       type: 'value',
       show: true,
+      minInterval: 1,
       axisLabel: {
         formatter: function (value) {
           let data = formatSalesUnit(value, 2, true)
@@ -389,14 +486,10 @@ export const dashboardLineOption = function (data, categoryTitle) {
         }
       }
     },
-    color: [
-      'rgb(252, 164, 140)',
-      'rgb(84, 212, 220)',
-      'rgb(188, 172, 236)',
-      'rgb(244, 196, 140)',
-      'rgb(108, 236, 243)'
-    ],
-    series: seriesArr
+    color: colorArr,
+    series: seriesArr,
+    textStyle: { fontFamily: 'Noto Sans' }
   }
+
   return option
 }

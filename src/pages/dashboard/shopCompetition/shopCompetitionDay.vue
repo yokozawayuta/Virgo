@@ -27,17 +27,23 @@
         :id="'shopCompetitionChart' + reportId"
         style="width: 100%; height: 100%; min-height: 350px"
       ></div>
-      <em v-if="!emptyReport && date_type === 'month'" class="dashboard-tootip">
+      <em
+        v-if="!emptyReport && date_type === 'month'"
+        class="dashboard-tooltip"
+      >
         {{ $t('$shop_compareShop_58') }}
       </em>
-      <em v-if="!emptyReport && date_type !== 'month'" class="dashboard-tootip">
+      <em
+        v-if="!emptyReport && date_type !== 'month'"
+        class="dashboard-tooltip"
+      >
         {{ $t('$shop_compareShop_59') }}
       </em>
     </div>
   </div>
-  <el-dialog
+  <el-dialog-v2
     :title="$t('$dashboard_grow_title10')"
-    class="growShop-dialog"
+    modal-class="nint-dialog "
     v-model="showDialog"
     style="width: 800px"
     :append-to-body="true"
@@ -56,7 +62,7 @@
       :tableData="dialogArr"
       class="max-table2"
     ></NTable>
-  </el-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 import { onMounted, reactive, toRefs } from 'vue'
@@ -104,7 +110,7 @@ export default {
         {
           label: $t('$trend_table4'),
           prop: 'sales',
-          align: 'left',
+          align: 'right',
           minWidth: '140'
         },
         {
@@ -162,11 +168,15 @@ export default {
         { renderer: 'svg' }
       )
       chart1.on('click', (params) => {
-        if (state.date_type === 'month' && !prop.emptyReport) {
+        if (state.date_type === 'month' && !prop.emptyReport && params.name) {
           window.open(
             `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}`
           )
-        } else if (state.date_type === 'day' && !prop.emptyReport) {
+        } else if (
+          state.date_type === 'day' &&
+          !prop.emptyReport &&
+          params?.data?.date
+        ) {
           openDialog(params.data.date)
         }
       })
@@ -176,7 +186,12 @@ export default {
       chart1.setOption(state.trackBarOption)
     })
     function resize() {
-      emit('refresh')
+      const chart1 = echarts.init(
+        document.getElementById('shopCompetitionChart' + prop.reportId),
+        null,
+        { renderer: 'svg' }
+      )
+      chart1.resize()
     }
     function openDialog(date) {
       state.dialogDate = date

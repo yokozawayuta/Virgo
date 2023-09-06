@@ -18,7 +18,7 @@
       :collapse="false"
     >
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       </template>
       <template #btns>
         <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -43,12 +43,13 @@
         </div>
         <div class="q-mr-md">
           <NButton colorType="white" @click.stop="openDialog()">
+            <q-icon class="fas fa-plus-circle q-mr-xs"></q-icon>
             {{ $t('$track') }}
           </NButton>
         </div>
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             stripe
@@ -68,6 +69,7 @@
             v-model:current-page="curPage"
             :pageSize="pageSize"
             class="b-justify-end q-mt-md"
+            @click="scrollIntoView"
           />
         </div>
       </template>
@@ -77,9 +79,9 @@
   <ItemNoticeDialog
     :unique_item_codes="unique_item_codes"
     :showDialog="showDialog"
+    @callback="queryData(1, true)"
   />
-  <ItemNoticeDialog />
-  <ItemCompare />
+  <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
 import {
@@ -93,7 +95,7 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { ElMessage, ElTooltip } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import {
@@ -105,6 +107,7 @@ import {
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { downloadCsv, downloadExcel } from 'src/util/'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -119,12 +122,12 @@ import {
 } from 'src/components/'
 import { NSelect } from 'src/components/form/'
 import {
-  ItemCompare,
   ItemNoticeDialog,
   ItemNoticePanel,
   Vhtml
 } from 'src/components/pages/item/'
 
+import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   inheritAttrs: false,
   name: 'searchItemTable',
@@ -148,6 +151,7 @@ export default defineComponent({
     'showDialog',
     'formSize'
   ],
+  emits: ['download'],
   setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
@@ -178,107 +182,88 @@ export default defineComponent({
       showDialog: inject('showDialog'),
       formSize: inject('formSize'),
       tableName: [],
-      myCurPage: null
+      myCurPage: null,
+      compareRef: null
     })
-    // end of state
-
-    // stat or statSimple
     const statSimpleController = computed(() =>
       store.getters['example/getAllAuthPro']('StatSimpleController')
     )
 
     state.tableName.push(
-      // image
       {
         width: 80,
-        fixed: true,
+        fixed: 'left',
         prop: 'item_image',
         render(h, scope) {
           const img = scope.item_image ? scope.item_image : ''
           const url = getSmallImg(state.market, img)
-          return h('img', {
-            src: url,
-            class: 'search-image',
-            onClick: () => {
-              if (checkInclude(scope.unique_item_code)) {
-                pushItems({
-                  item_image: scope.item_image,
-                  unique_item_code: scope.unique_item_code
-                })
-              } else {
-                ElMessage({ message: $t('$compare_info3'), type: 'warning' })
+          return h(() => [
+            h('img', {
+              src: url,
+              class: 'search-image b-pointer',
+              onClick: () => {
+                state.compareRef.addItem(scope)
               }
-            }
-          })
+            })
+          ])
         }
       },
-      // itemTitle
       {
         label: $t('$itemName'),
         width: 'auto',
-        minWidth: 210,
+        fixed: 'left',
         prop: 'item_title',
         render(h, scope) {
           const trimmed =
-            scope?.item_title?.length > 70
-              ? scope.item_title.substring(0, 70) + '...'
+            scope?.item_title?.length > 60
+              ? scope.item_title.substring(0, 60) + '...'
               : scope.item_title
 
-          return h(
-            ElTooltip,
-            {
-              content: scope.item_title + ' (' + $t('$externalLink') + ')',
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
+          return h(() => [
+            h(
+              'a',
+              {
+                href: scope.item_url,
+                target: '_blank',
+                class: 'shop-hover-underline',
+                title: scope?.item_title
+              },
+              [
+                h(Vhtml, {
+                  msg: trimmed
+                })
+              ]
+            )
+          ])
+        }
+      },
+      {
+        label: $t('$shopName'),
+        minWidth: 75,
+        prop: 'shop_url',
+        render(h, scope) {
+          return h(() => [
+            h('div', {}, [
               h(
                 'a',
                 {
-                  href: scope.item_url,
-                  target: '_blank'
+                  target: '_blank',
+                  href: scope.shop_url,
+                  class: 'shop-hover-underline'
                 },
                 [
                   h(Vhtml, {
-                    msg: trimmed
+                    msg: scope.shop_title
                   })
                 ]
               )
-            ]
-          )
+            ])
+          ])
         }
       },
-      // shop name
-      {
-        label: $t('$shopName'),
-        minWidth: 60,
-        prop: 'shop_url',
-        render(h, scope) {
-          return h(
-            ElTooltip,
-            {
-              content: $t('$externalLink'),
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h('div', {}, [
-                h('a', { target: '_blank', href: scope.shop_url }, [
-                  h(Vhtml, {
-                    msg: scope.shop_title
-                  })
-                ])
-              ])
-            ]
-          )
-        }
-      },
-      // genre
       {
         label: $t('$category'),
-        minWidth: 90,
+        minWidth: 110,
         prop: 'index',
         render(h, scope) {
           const html = () => {
@@ -297,26 +282,25 @@ export default defineComponent({
               )
             }
           }
-          return h('div', { class: 'table-category' }, [h(html)])
+          return h('div', { class: 'table-category genre' }, [h(html)])
         }
       },
-      // price
       {
         label: $t('$price2'),
-        width: 90,
+        minWidth: 60,
         prop: 'price',
         sortable: 'custom',
+        align: 'right',
         render(_, scope) {
           return numFormat(scope.price)
         }
       },
-      // advertise
       {
         label: $t('$advertise'),
-        width: 45,
+        minWidth: 24,
         prop: 'has_ads',
         render(h, scope) {
-          return h('div', {}, [
+          return h('div', { class: 'test' }, [
             h(
               'span',
               {
@@ -329,60 +313,51 @@ export default defineComponent({
       }
     )
     if (state.market === 'rakuten') {
-      state.tableName.push(
-        // fee
-        {
-          label: $t('$freePostage'),
-          width: 30,
-          prop: 'free_postage',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {
-                  class:
-                    scope.free_postage === true ? 'postage-red' : 'postage-blue'
-                },
-                scope.free_postage === true
-                  ? $t('$isFreePostage')
-                  : $t('$notFreePostage')
-              )
-            ])
-          }
+      state.tableName.push({
+        label: $t('$freePostage'),
+        minWidth: 24,
+        prop: 'free_postage',
+        render(h, scope) {
+          return h('div', {}, [
+            h(
+              'span',
+              {
+                class:
+                  scope.free_postage === true ? 'postage-red' : 'postage-blue'
+              },
+              scope.free_postage === true
+                ? $t('$isFreePostage')
+                : $t('$notFreePostage')
+            )
+          ])
         }
-      )
+      })
     }
-    if (state.market === 'rakuten' && statSimpleController.value) {
-      state.tableName.push(
-        // stock
-        {
-          label: $t('$inventory'),
-          width: 30,
-          prop: 'has_inventory',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {
-                  class:
-                    scope.has_inventory === true
-                      ? 'postage-green'
-                      : 'postage-red'
-                },
-                scope.has_inventory === true
-                  ? $t('$isInventory')
-                  : $t('$notInventory')
-              )
-            ])
-          }
+    if (statSimpleController.value) {
+      state.tableName.push({
+        label: $t('$inventory'),
+        minWidth: 24,
+        prop: 'has_inventory',
+        render(h, scope) {
+          return h('div', {}, [
+            h(
+              'span',
+              {
+                class:
+                  scope.has_inventory === true ? 'postage-green' : 'postage-red'
+              },
+              scope.has_inventory === true
+                ? $t('$isInventory')
+                : $t('$notInventory')
+            )
+          ])
         }
-      )
+      })
     }
     state.tableName.push(
-      // point
       {
         label: $t('$point'),
-        width: 45,
+        minWidth: 24,
         prop: 'point',
         sortable: 'custom',
         render(h, scope) {
@@ -395,13 +370,10 @@ export default defineComponent({
           ])
         }
       },
-      // sales
       {
         label: $t('$lastSaleAll'),
-        minWidth: 400,
         prop: 'last_total',
         children: [
-          // 1week
           {
             label: $t('$7days'),
             headerRender(h, _) {
@@ -435,12 +407,12 @@ export default defineComponent({
                 ]
               )
             },
-            width: 80,
             children: [
               {
                 label: $t('$sales'),
                 width: 70,
                 prop: 'last_7_sales',
+                align: 'right',
                 sortable: 'custom',
                 fitColumn: true,
                 render(_, scope) {
@@ -452,6 +424,7 @@ export default defineComponent({
                 width: 70,
                 prop: 'last_7_num',
                 sortable: 'custom',
+                align: 'right',
                 fitColumn: true,
                 render(_, scope) {
                   return numFormat(scope.last_7_num)
@@ -459,10 +432,8 @@ export default defineComponent({
               }
             ]
           },
-          // 2week
           {
             label: $t('$14days'),
-            width: 80,
             headerRender(h, _) {
               const twoWeeks = () => {
                 switch (state.market) {
@@ -500,6 +471,7 @@ export default defineComponent({
                 width: 70,
                 prop: 'last_14_sales',
                 sortable: 'custom',
+                align: 'right',
                 fitColumn: true,
                 render(_, scope) {
                   return numFormat((scope.last_14_sales * 1) / 1000)
@@ -509,6 +481,7 @@ export default defineComponent({
                 label: $t('$quantity'),
                 width: 70,
                 prop: 'last_14_num',
+                align: 'right',
                 sortable: 'custom',
                 fitColumn: true,
                 render(_, scope) {
@@ -517,7 +490,6 @@ export default defineComponent({
               }
             ]
           },
-          // 1month
           {
             label: $t('$30days'),
             headerRender(h, _) {
@@ -547,13 +519,13 @@ export default defineComponent({
                 })
               ])
             },
-            width: 80,
             children: [
               {
                 label: $t('$sales'),
                 width: 70,
                 prop: 'last_30_sales',
                 sortable: 'custom',
+                align: 'right',
                 fitColumn: true,
                 render(_, scope) {
                   return numFormat((scope.last_30_sales * 1) / 1000)
@@ -562,6 +534,7 @@ export default defineComponent({
               {
                 label: $t('$quantity'),
                 width: 70,
+                align: 'right',
                 prop: 'last_30_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -571,85 +544,79 @@ export default defineComponent({
               }
             ]
           }
-        ],
-        width: 360
+        ]
       },
-      // review
       {
         label: $t('$reviewNum2'),
-        width: 65,
+        minWidth: 55,
         prop: 'review_num',
+        fitColumn: true,
         sortable: 'custom',
+        align: 'right',
         render(_, scope) {
           return numFormat(scope.review_num)
         }
       },
-      // rating
       {
         label: $t('$evaluation'),
-        width: 45,
+        minWidth: 36,
         prop: 'review_rate',
+        fitColumn: true,
         sortable: 'custom',
+        align: 'right',
         render(_, scope) {
           return numFormat(scope.review_rate, 2)
         }
       },
-      // track_count
       {
         label: $t('$trackCount'),
-        width: 45,
-        prop: 'track_count'
+        minWidth: 24,
+        prop: 'track_count',
+        align: 'right'
       },
-      // operation
       {
         label: $t('$operate'),
         width: 55,
-        fixed: 'right',
         render(h, scope) {
-          return h(
-            ElTooltip,
-            {
-              content: $t('$gotoItemDetail'),
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h(
-                'span',
-                {
-                  class: 'shop-operate',
-                  onClick: () => {
-                    const myState = {
-                      Cpage: state.market,
-                      catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code
-                    }
-                    const query = {
-                      Cpage: state.market,
-                      catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code
-                    }
-                    linkTo('itemRankTrend', myState, query)
+          return h(() => [
+            h(
+              'span',
+              {
+                class: 'shop-operate',
+                onClick: () => {
+                  const myState = {
+                    Cpage: state.market,
+                    catalogId: state.catalogId,
+                    unique_item_code: scope.unique_item_code,
+                    itemTitle: scope.item_title
                   }
-                },
-                $t('$shop_operate')
-              )
-            ]
-          )
+                  const query = {
+                    Cpage: state.market,
+                    catalogId: state.catalogId,
+                    unique_item_code: scope.unique_item_code
+                  }
+                  linkTo('itemRankTrend', myState, query)
+                }
+              },
+              $t('$shop_operate')
+            )
+          ])
         }
       },
-      // checkbox
       {
         headerRender(h) {
           const vnode = h('div', [
             h(
-              'span',
-              { style: 'display: inline-block; margin-bottom: 4px;' },
+              'label',
+              {
+                style: 'display: inline-block; margin-bottom: 4px;',
+                for: 'checkAll'
+              },
               $t('$choose')
             ),
             h('input', {
               type: 'checkbox',
+              id: 'checkAll',
               onChange(event) {
                 selectAllCheckBox(event.srcElement.checked)
               },
@@ -661,7 +628,6 @@ export default defineComponent({
         },
         label: $t('$choose'),
         width: 30,
-        fixed: 'right',
         render(h, scope) {
           const vnode = h('input', {
             type: 'checkbox',
@@ -681,17 +647,17 @@ export default defineComponent({
       }
     )
 
-    const checkInclude = (code) => {
-      const arr = pickupItems.value || []
-      return (
-        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
-      )
-    }
-    const pushItems = (params) => {
-      if (pickupItems.value?.length < 20) {
-        pickupItems.value.push(params)
-      }
-    }
+    // const checkInclude = (code) => {
+    //   const arr = pickupItems.value || []
+    //   return (
+    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+    //   )
+    // }
+    // const pushItems = (params) => {
+    //   if (pickupItems.value?.length < 20) {
+    //     state.compareRef.addItem(params)
+    //   }
+    // }
     const clearItems = () => {
       pickupItems.value = []
     }
@@ -700,11 +666,12 @@ export default defineComponent({
       router.push({
         name: 'itemCompareItem',
         state: { uniqueItemCodes: uic },
-        query: {}
+        query: {
+          Cpage: route.query?.Cpage || 'rakuten'
+        }
       })
     }
 
-    // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
       getCatalogList({
@@ -727,7 +694,6 @@ export default defineComponent({
         })
     }
 
-    // init: create Destination Folder List
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {
@@ -830,7 +796,7 @@ export default defineComponent({
       }
     }
 
-    const fetchItemData = (type, info) => {
+    const fetchItemData = async (type, info) => {
       if (type === 'order') {
         state.params.sort_type = info.prop
         state.params.order_type = info.order === 'descending' ? 'desc' : 'asc'
@@ -840,12 +806,116 @@ export default defineComponent({
         mixParams.params = data
         queryData(1, true)
       } else if (type === 'download') {
-        NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
+        if (state.market === 'amazon') {
+          NDownLoad(
+            { ...state.params, dl_type: info },
+            ITEM_URL.SEARCHITEM,
+            info
+          )
+        } else {
+          const downloadData = await getDownloadData()
+          download(downloadData, info)
+        }
       } else if (type === 'search') {
+        state.params.sort_type = defaultSort.value.prop
+        state.params.order_type =
+          defaultSort.value.order === 'descending' ? 'desc' : 'asc'
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)
       }
+    }
+
+    const download = (data, info) => {
+      if (info === 'csv') {
+        downloadCsv(data)
+      } else {
+        downloadExcel(data)
+      }
+    }
+
+    const getDownloadData = async () => {
+      state.params.page_size = totalNum
+      const { data } = await searchItem(state.params)
+      state.params.pageSize = 20
+
+      const dlHasJanAuth = {
+        rakuten: 'DLFileHasJan',
+        yahoo: 'YahooDLFileHasJan',
+        amazon: 'AmazonDLFileHasJan'
+      }
+      const header = [
+        'JAN',
+        '商品名',
+        'ショップ名',
+        'ジャンル',
+        '価格',
+        '広告出稿',
+        '送料',
+        '在庫',
+        'ポイント',
+        '最近7日売上指数（千円）',
+        '最近7日販売量（個数）',
+        '最近14日売上指数（千円）',
+        '最近14日販売量（個数）',
+        '最近30日売上指数（千円）',
+        '最近30日販売量（個数）',
+        'レビュー数',
+        '商品評価',
+        'URL',
+        '画像URL',
+        state.market === 'rakuten' ? 'タグ' : ''
+      ]
+
+      if (!getAllAuthPro('StatSimpleController')) {
+        header.splice(7, 1)
+      }
+
+      if (!getAllAuthPro(dlHasJanAuth[state.market])) {
+        header.splice(0, 1)
+      }
+      const contentData = data.data.list.map((element) => {
+        let categoryString = ''
+        let categoryIndex = 0
+        Object.values(element.category).forEach(function (value) {
+          categoryString += value
+          categoryIndex += 1
+          if (categoryIndex === Object.values(element.category).length - 1) {
+            categoryString += ' » '
+          }
+        })
+
+        const result = [
+          String(element.jan),
+          element.item_title,
+          element.shop_title,
+          categoryString,
+          element.price,
+          element.has_ads ? '有' : '無',
+          element.free_postage ? '込' : '別',
+          element.has_inventory ? '有' : '無',
+          `${element.point}倍`,
+          Math.round(element.last_7_sales / 1000),
+          element.last_7_num,
+          Math.round(element.last_14_sales / 1000),
+          element.last_14_num,
+          Math.round(element.last_30_sales / 1000),
+          element.last_30_num,
+          element.review_num,
+          element.review_rate,
+          element.item_url,
+          element.item_image,
+          state.market === 'rakuten' ? element.tag : ''
+        ]
+        if (!getAllAuthPro('StatSimpleController')) {
+          result.splice(7, 1)
+        }
+        if (!getAllAuthPro(dlHasJanAuth[state.market])) {
+          result.splice(0, 1)
+        }
+        return result
+      })
+      return [header, ...contentData]
     }
 
     function insertLineBreaks(text, length) {
@@ -876,6 +946,41 @@ export default defineComponent({
       }
     )
 
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
+    function scrollIntoView() {
+      const element = document.getElementById('searchItem' + 'Frame')
+      element.scrollIntoView()
+    }
+
     const {
       loading,
       curPage,
@@ -887,6 +992,7 @@ export default defineComponent({
     } = useMixPagination(mixParams)
 
     return {
+      unescapeHtml,
       insertLineBreaks,
       resize,
       emitDownload,
@@ -905,7 +1011,8 @@ export default defineComponent({
       pickupItems,
       clearItems,
       statSimpleController,
-      ...toRefs(state)
+      ...toRefs(state),
+      scrollIntoView
     }
   }
 })
@@ -938,6 +1045,14 @@ export default defineComponent({
   margin-bottom: 8px;
 }
 
+:deep(.el-table .cell a) {
+  color: #3a6fab;
+}
+
+:deep(.el-table .cell .genre) {
+  line-height: 1.4286;
+}
+
 :deep(.el-table .cell .genre-text) {
   color: $grey-10 !important;
 }
@@ -947,9 +1062,8 @@ export default defineComponent({
 }
 
 :deep(.search-image) {
-  height: auto;
-  max-height: 60px !important;
-  max-width: 60px;
+  height: 60px !important;
+  width: 60px;
   vertical-align: middle;
   width: auto;
 }

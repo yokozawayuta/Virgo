@@ -38,6 +38,9 @@ const barBaseOption = {
   yAxis: {
     type: 'category',
     inverse: true,
+    nameTextStyle: {
+      padding: [0, 0, 60, 0]
+    },
     axisLine: {
       lineStyle: {
         color: '#CCD6EB',
@@ -59,7 +62,7 @@ const barBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '2%',
+    left: '4%',
     right: '2%',
     top: '2%',
     bottom: '1%',
@@ -81,9 +84,10 @@ const barBaseOption = {
     }
   ],
   tooltip: {
-    backgroundColor: 'rgba(235,235,235,0.8)',
-    borderColor: 'rgba(235,235,235,0.8)'
-  }
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderColor: 'rgba(255,255,255,0.8)'
+  },
+  textStyle: { fontFamily: 'Noto Sans' }
 }
 const lineBaseOption = {
   xAxis: {
@@ -105,6 +109,9 @@ const lineBaseOption = {
     splitLine: {
       show: true
     },
+    nameTextStyle: {
+      padding: [0, 0, 60, 0]
+    },
     zlevel: 0,
     axisLabel: {
       color: '#000',
@@ -117,7 +124,7 @@ const lineBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '2%',
+    left: '4%',
     right: '2%',
     top: '5%',
     bottom: '1%',
@@ -139,16 +146,17 @@ const lineBaseOption = {
     }
   ],
   tooltip: {
-    backgroundColor: 'rgba(235,235,235,0.8)',
-    borderColor: 'rgba(235,235,235,0.8)'
-  }
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderColor: 'rgba(255,255,255,0.8)'
+  },
+  textStyle: { fontFamily: 'Noto Sans' }
 }
 
 const PieBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '2%',
+    left: '4%',
     right: '2%',
     top: '1%',
     bottom: '1%',
@@ -157,6 +165,7 @@ const PieBaseOption = {
   label: {
     fontWeight: 'bold'
   },
+
   graphic: [
     {
       type: 'image', // 图形元素类型
@@ -173,9 +182,10 @@ const PieBaseOption = {
     }
   ],
   tooltip: {
-    backgroundColor: 'rgba(235,235,235,0.8)',
-    borderColor: 'rgba(235,235,235,0.8)'
-  }
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderColor: 'rgba(255,255,255,0.8)'
+  },
+  textStyle: { fontFamily: 'Noto Sans' }
 }
 
 const createColors = function (pre_colorBases, pre_color_step) {
@@ -253,13 +263,13 @@ function deepMerge(target, source) {
 
 const colorBases_ec = [
   '#0D54AC',
-  '#ECC81D',
   '#E74C3C',
+  '#ECC81D',
   '#1ca78b',
   '#a73dba',
   '#808080'
 ]
-const COLOR_STEP1 = 6
+const COLOR_STEP1 = 4
 // const COLOR_STEP2 = 8
 const colorArr = createColors(colorBases_ec, COLOR_STEP1)
 // const colorArr = createColors(colorArr1, COLOR_STEP2)
@@ -286,12 +296,18 @@ function useChart(options) {
 
   if (options.unitType === 'sales') {
     baseOption[axis].axisLabel.formatter = function (value) {
+      if (value < 5 && value > 0) {
+        return ''
+      }
       let data = formatSalesUnit(value, 2, true)
       data = data.replace('.00', '')
       return data
     }
   } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
+      if (value < 5 && value > 0) {
+        return ''
+      }
       let data = formatNumUnit(value, 2, true)
       data = data.replace('.00', '')
       return data
@@ -357,6 +373,7 @@ function useChart(options) {
               borderColor: 'grey'
             },
             radius: '75%',
+            selectedMode: 'single',
             itemStyle: {
               normal: {
                 color: function (colors) {
@@ -371,6 +388,13 @@ function useChart(options) {
                 shadowColor: 'rgba(0, 0, 0, 0.5)'
               },
               focus: 'item'
+            },
+            labelLine: {
+              length: 40,
+              length2: 42
+            },
+            labelLayout: {
+              hideOverlap: false
             }
           },
           item

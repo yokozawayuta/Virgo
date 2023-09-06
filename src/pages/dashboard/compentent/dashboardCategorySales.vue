@@ -3,7 +3,8 @@
     <span class="condition-title">{{ categoryNameList[index] }}</span>
     <el-select
       v-model="item.cidPath"
-      @change="changeCategoey(item.cidPath, item.list, item.level)"
+      @change="changeCategory(item.cidPath, item.list, item.level)"
+      style="font-weight: 500"
     >
       <el-option
         v-for="items in item.list"
@@ -84,9 +85,10 @@ export default {
         })
         obj.cidPath = obj.list[0].cid_path
         state.categoryList.push(obj)
+        emit('callback', '')
       } else {
         // 开始调用接口
-        open()
+        open({ noMark: true })
         state.categoryList = []
         const params = {
           market: prop.market,
@@ -111,6 +113,7 @@ export default {
             })
             obj.cidPath = obj.list[0].cid_path
             state.categoryList.push(obj)
+            emit('callback', '')
             return
           } else {
             init(true)
@@ -134,6 +137,7 @@ export default {
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
           close()
+          emit('callback', '')
           return
         }
         // 能返回cid_paths 表示传入的cid_path 与 shops 没问题 cid_paths指传入的cid_path的父类目以及本身
@@ -147,7 +151,7 @@ export default {
           obj.list = cloneDeep(state.lastData.list)
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
-          changeCategoey(obj.list[0].cid_path, obj.list, 1) // 获取默认类目的子类目
+          changeCategory(obj.list[0].cid_path, obj.list, 1) // 获取默认类目的子类目
         } else {
           // 不是初始化 有默认选择的类目
           // 储蓄该类目子类目
@@ -231,8 +235,8 @@ export default {
           close()
         })
     }
-    async function changeCategoey(cidPath, list, level) {
-      open()
+    async function changeCategory(cidPath, list, level) {
+      open({ noMark: true })
       let cid = ''
       state.categoryList?.splice(level, state.categoryList.length)
       if (state.categoryList?.length === 5) {
@@ -304,7 +308,7 @@ export default {
     }
     return {
       ...toRefs(state),
-      changeCategoey,
+      changeCategory,
       init
     }
   }

@@ -11,13 +11,14 @@
       </span>
     </div>
     <div class="chart-table-content">
-      <div class="table-content" v-loading="loading">
+      <div class="table-content table-content1" v-loading2="loading">
         <NTable
           border
           :tableName="tableName"
           :tableData="tableData"
           class="max-table"
           :cancelSticky="true"
+          :cancelStickyScroller="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -93,7 +94,7 @@ export default {
       {
         label: $t('$itemName'),
         prop: 'item_title',
-        width: '180',
+        minWidth: '180',
         render(h, scope) {
           if (prop.emptyReport) {
             return <span>{scope.item_title}</span>
@@ -111,7 +112,7 @@ export default {
       {
         label: $t('$category'),
         prop: 'category',
-        minWidth: '280',
+        minWidth: '120',
         render(h, scope) {
           if (scope?.category) {
             return h(
@@ -129,7 +130,7 @@ export default {
       },
       {
         label: $t('$dashboard_price_change'),
-        wdth: '140',
+        width: '140',
         render(h, scope) {
           return h(
             <div class="title-change">
@@ -138,7 +139,7 @@ export default {
                 {numFormat(scope.after_price)}
                 <i
                   class={
-                    scope.after_price > scope.pre_price
+                    scope.after_price * 1 > scope.pre_price * 1
                       ? 'fa fa-2x fa-arrow-up up-icon'
                       : 'fa fa-2x fa-arrow-down down-icon'
                   }
@@ -155,12 +156,12 @@ export default {
       {
         label: $t('$AdjustDate'),
         prop: 'update_date',
-        minWidth: '100'
+        width: '120'
       }
     ]
     function goToItemTrack() {
       window.open(
-        `${process.env.BASEURL}/v/dashboard/trackTitlePrice?Cpage=${state.market}&type=price&more=1`
+        `${process.env.BASEURL}/v/dashboard/trackTitlePrice?Cpage=${state.market}&track_type=price&more=1`
       )
     }
     return {

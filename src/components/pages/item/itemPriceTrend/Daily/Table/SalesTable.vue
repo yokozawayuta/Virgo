@@ -1,7 +1,7 @@
 <template>
   <ChartFrame id="daily-sales-table" @download="download">
     <template #title>
-      <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       {{ $t('$detail') }}
     </template>
     <template #btns>
@@ -56,7 +56,7 @@ export default defineComponent({
       data: [],
       tableName: [
         { label: $t('$logDate'), prop: 'date' },
-        { label: $t('$asinSalesUnit'), prop: 'sales' }
+        { label: $t('$asinSalesUnit'), prop: 'sales', align: 'right' }
       ]
     })
 

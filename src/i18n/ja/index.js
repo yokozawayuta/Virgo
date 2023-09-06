@@ -183,6 +183,7 @@ export default {
   $delete: '解除',
   $deleted: '解除しました',
   $itemNameOrUrl: '商品名を入力 or 商品URLを入力',
+  $itemNameOrAsin: 'ASIN or 商品名を入力',
   $filter: 'フィルター',
   $itemAddTitle: '価格通知条件の編集（残り',
   $noticeDialog: '通知条件を設定して下さい。',
@@ -195,6 +196,7 @@ export default {
   $itemName: '商品名',
   $shopName: 'ショップ名',
   $price2: '価格',
+  $price5: 'ショップ価格動向',
   $price4: '価格(円)',
   $price3: '平均価格',
   $freePostage: '送料',
@@ -222,7 +224,7 @@ export default {
   $noticeSetting: '連絡先設定',
   $itemNoticeSetting: '商品通知設定',
   $noticeLog: '通知ログ',
-  $salesTootip:
+  $salesTooltip:
     'のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
   $rakuten: '楽天',
   $yahoo: 'Yahoo',

@@ -20,24 +20,14 @@ body {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   padding: 15px;
   border-radius: 4px;
-  .el-checkbox__inner {
-    --el-checkbox-input-height: 20px;
-    --el-checkbox-input-width: 20px;
-    --el-font-size-base: 20px;
-  }
-  .el-checkbox__label {
-    font-size: 15px;
+
+  div {
+    font-size: 14px;
     color: black;
     font-weight: bold;
-  }
-  .el-checkbox__inner::after {
-    border: 3px solid var(--el-checkbox-checked-icon-color);
-    border-left: 0;
-    border-top: 0;
-    height: 11px;
-    left: 5px;
-    top: 1px;
-    width: 4px;
+    &:hover {
+      cursor: pointer;
+    }
   }
 }
 .report-title {
@@ -54,7 +44,7 @@ body {
   flex-flow: column;
   align-items: flex-start;
   justify-content: flex-start;
-  font-size: 14px;
+  font-size: 15px;
   margin-left: 10px;
   margin-bottom: 10px;
 }
@@ -111,11 +101,11 @@ body {
   justify-content: space-between;
 }
 .dashboard-more {
-  height: 40px;
+  height: 50px;
   width: 100%;
   padding: 10px 15px;
+  line-height: 30px;
   text-align: right;
-  background-color: #f5f5f5;
   border-top: 1px solid #ddd;
   border-bottom-right-radius: 3px;
   border-bottom-left-radius: 3px;
@@ -140,30 +130,48 @@ body {
     margin: 0;
     display: flex;
     flex-flow: row nowrap;
-    .condition-title {
-      display: inline-block;
-      width: 150px;
-      text-align: left;
-      font-weight: bold;
-      color: black;
-      font-size: 14px;
-    }
-    .condition-input {
-      width: 250px;
-      height: 36px;
-    }
-    .condition-input1 {
-      width: 170px;
-    }
-    .condition-select {
-      width: 250px;
-    }
-    .datepicker {
-      .el-date-editor {
-        margin: 10px 0;
-        width: 210px;
-        height: 34px;
-      }
+  }
+  .condition-title {
+    display: inline-block;
+    width: 120px;
+    text-align: left;
+    font-weight: bold;
+    color: black;
+    font-size: 14px;
+  }
+  .condition-title1 {
+    display: inline-block;
+    width: 150px;
+    text-align: left;
+    font-weight: bold;
+    color: black;
+    font-size: 14px;
+  }
+  .conidition-tooltip {
+    margin-bottom: 10px !important;
+  }
+  .b-flex-start {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .condition-input {
+    width: 250px;
+    height: 36px;
+  }
+  .condition-input1 {
+    width: 170px;
+  }
+  .condition-select {
+    width: 250px;
+    font-weight: 500;
+  }
+  .datepicker {
+    .el-date-editor {
+      margin: 10px 0;
+      width: 210px;
+      height: 34px;
     }
   }
 }
@@ -176,6 +184,14 @@ body {
     align-items: center;
     justify-content: center;
   }
+  .is-left {
+    .cell {
+      display: flex;
+      flex-flow: row;
+      align-items: center;
+      justify-content: flex-start;
+    }
+  }
 }
 .max-table1 {
   .el-table {
@@ -183,9 +199,37 @@ body {
     overflow-y: auto;
   }
 }
+.table-main {
+  .is-right {
+    .cell {
+      display: flex;
+      flex-flow: row;
+      align-items: center;
+      justify-content: flex-end;
+    }
+  }
+  // .cell {
+  //   display: flex;
+  //   flex-flow: row;
+  //   align-items: center;
+  //   justify-content: center;
+  // }
+}
 .render-header {
   display: flex;
   flex-flow: column;
+  align-items: center;
+  justify-content: center;
+}
+.render-header-right {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.render-header-row {
+  display: flex;
+  flex-flow: row;
   align-items: center;
   justify-content: center;
 }
@@ -195,36 +239,7 @@ body {
   font-weight: bold;
   font-size: 19px;
 }
-.growShop-dialog {
-  border: 2px solid #999999;
-  .el-dialog__body {
-    z-index: 999;
-    padding: 10px;
-  }
-  .el-dialog__header {
-    height: 50px;
-    padding: 8px 8px 8px 16px;
-    background: #1062cb;
-    margin-right: 0;
-    color: white;
-    font-size: 20px;
-    font-weight: 700;
-    display: flex;
-  }
-  .el-dialog__footer {
-    padding-top: 0px;
-  }
-  .el-dialog__title {
-    font-size: 20px;
-    line-height: 34px;
-    font-weight: 500;
-    color: white;
-  }
-  .el-dialog__headerbtn .el-dialog__close {
-    top: -13px;
-    color: white;
-  }
-}
+
 .dashboard-pagination {
   height: 50px;
   width: 100%;
@@ -235,16 +250,9 @@ body {
   border-bottom-left-radius: 3px;
 }
 .grown-info {
-  margin: 10px 0;
-}
-.max-table2 {
-  .el-table__header-wrapper {
-    thead {
-      th {
-        background-color: #e2e2e2;
-        padding: 5px 0;
-      }
-    }
+  margin: -10px 0 10px 0;
+  .split {
+    color: #ccc;
   }
 }
 .grown-btn {
@@ -252,29 +260,29 @@ body {
   flex-flow: row nowrap;
   align-items: center;
   justify-content: center;
-  padding: 10px 0;
-  .el-button {
-    background-color: #f0ad4e;
+  .el-button:first-child {
+    background-color: #337ab7;
     color: #ffffff;
     border-radius: 8px !important;
   }
   .el-button:hover {
-    background-color: #f0ad4e;
+    background-color: #337ab7;
     color: #ffffff;
   }
   .q-btn {
-    background-color: #f0ad4e !important;
-    color: #ffffff !important;
+    background-color: white !important;
+    color: black !important;
     border: none !important;
     margin-left: 20px;
   }
+
   .is-add {
-    background-color: #ddd;
+    background-color: white;
     color: black;
   }
-  .is-add:hover {
-    background-color: #ddd;
-    color: black;
+  .q-btn:hover {
+    background-color: #337ab7 !important;
+    color: #ffffff !important;
   }
   .go-back {
     color: #1473cb;
@@ -285,7 +293,7 @@ body {
 .pointer {
   cursor: pointer;
 }
-.dashboard-bar-tootip {
+.dashboard-bar-tooltip {
   width: auto;
   white-space: pre-line;
   color: black;
@@ -301,20 +309,20 @@ body {
     margin: 0;
     padding: 0;
   }
-  .tootip0 {
-    color: rgb(252, 164, 140);
+  .tooltip0 {
+    color: #0d54ac;
   }
-  .tootip1 {
-    color: rgb(84, 212, 220);
+  .tooltip1 {
+    color: #e74c3c;
   }
-  .tootip2 {
-    color: rgb(188, 172, 236);
+  .tooltip2 {
+    color: #ecc81d;
   }
-  .tootip3 {
-    color: rgb(244, 196, 140);
+  .tooltip3 {
+    color: #1ca78b;
   }
-  .tootip4 {
-    color: rgb(108, 236, 243);
+  .tooltip4 {
+    color: #a73dba;
   }
   p {
     width: 100%;
@@ -333,7 +341,7 @@ body {
   height: auto;
   overflow-y: auto;
 }
-.dashboard-tootip {
+.dashboard-tooltip {
   cursor: default;
   color: #000000;
   font-size: 14px;
@@ -361,9 +369,9 @@ body {
   width: 60px;
   height: 25px;
   color: white;
-  background: #f4b66b;
+  background: #337ab7;
   border: none;
-  border-radius: 6px;
+  border-radius: 5px;
   text-align: center;
   font-size: 16px;
   font-weight: 500;
@@ -374,5 +382,10 @@ body {
     .el-checkbox__label {
       color: #ff0000 !important;
     }
+  }
+}
+.b-left-150 {
+  .condition-title {
+    width: 150px !important;
   }
 }

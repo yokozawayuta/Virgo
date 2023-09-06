@@ -5,7 +5,7 @@
       &nbsp;&nbsp;{{ $t('$personalLetter') }}
     </span>
   </div>
-  <div v-loading="loadingRef">
+  <div v-loading2="loadingRef">
     <ul>
       <li v-for="item in itemRef" :key="item.name">
         <dl>
@@ -47,10 +47,11 @@ export default {
 
 <style lang="scss" scoped>
 .title {
-  margin-bottom: 20px;
-  font-size: 18px;
   color: #777;
+  font-size: 18px;
+  margin-bottom: 20px;
 }
+
 div {
   border: 1px solid #f00;
 }

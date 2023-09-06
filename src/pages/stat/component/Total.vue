@@ -26,34 +26,33 @@ export default {
 </script>
 <style lang="scss" scoped>
 p {
-  margin: 0px;
   font-size: 12px;
   font-weight: 900;
-}
-h3 {
-  font-style: normal;
-  font-size: 24px;
-  font-weight: bold;
-  color: rgb(62, 157, 234);
   margin: 0;
 }
+
+h3 {
+  color: rgb(62 157 234);
+  font-size: 24px;
+  font-style: normal;
+  font-weight: bold;
+  margin: 0;
+}
+
 .backlog {
+  border-radius: 2px;
+
+  /* background-color: #f8f8f8; */
+  color: #333;
   display: block;
   height: 80px;
   padding: 10px 2px;
-  /* background-color: #f8f8f8; */
-  color: #333;
-  border-radius: 2px;
-  transition: all 0.3s;
-  -webkit-transition: all 0.3s;
   text-decoration: none;
-  &:hover {
-    background-color: #cfcfcf;
-    color: #888;
-    cursor: pointer;
-  }
+  transition: all 0.3s;
+  transition: all 0.3s;
 }
-@media screen and (max-width: 1300px) {
+
+@media screen and (width <= 1300px) {
   h3 {
     font-size: 20px;
   }

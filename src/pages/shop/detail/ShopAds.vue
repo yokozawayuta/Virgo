@@ -1,14 +1,21 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item :label="$t('$shop_detail_1')">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        class="shop-form"
+        :model="ruleForm"
+        :rules="rules"
+        ref="formRef"
+      >
+        <el-form-item :label="$t('$shop_detail_1')" prop="date">
           <NDatePicker v-model="dateStart"></NDatePicker>
           〜
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex">
-          <NButton colorType="blue" @click="getData">
+          <NButton colorType="blue" @click="submitForm">
             {{ $t('$shop_detail_2') }}
           </NButton>
         </div>
@@ -18,7 +25,7 @@
       <ChartFrame @download="download">
         <template #title>
           <div class="title">
-            <q-icon name="fas fa-list"></q-icon>
+            <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
             {{ $t('$shop_detail_3') }}
           </div>
         </template>
@@ -27,7 +34,8 @@
             :tableName="tableName"
             :tableData="tableData"
             border
-            v-loading="loading"
+            class="table-main"
+            v-loading2="loading"
           >
             <template #empty>
               <div style="color: #000">
@@ -44,12 +52,16 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { shopAdsAnalysis, MARKETING_URL } from 'src/api/marketing.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
-import { filterParams } from 'src/util/diff.js'
+import {
+  dateIsSameOrBefore,
+  dayRangInMonth,
+  filterParams
+} from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 import { numFormat } from 'src/util/numFormat.js'
 
@@ -89,17 +101,55 @@ export default {
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       tableData: [],
       tableName: [],
-      loading: false
+      loading: false,
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
-
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 2)
+        if (!flag2) {
+          callback(new Error($t('$compare_info5')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData()
+        } catch (error) {}
+      }
+    }, 1000)
     const tableNameList = [
       {
         label: $t('$shop_detail_1'),
         prop: 'date',
-        width: 120
+        minWidth: 50
       },
       {
-        width: 150,
+        width: 100,
+        align: 'right',
         headerRender() {
           let msg
           if (state.market === 'rakuten') {
@@ -108,8 +158,11 @@ export default {
             msg = $t('$shop_detail_5')
           }
           return (
-            <div>
-              <span>{$t('$shop_detail_4')}</span>
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$scale_bar2')}</span>
+                <span>{$t('$stat_k_money_unit')}</span>
+              </div>
               <Tooltip msg={msg}></Tooltip>
             </div>
           )
@@ -119,13 +172,17 @@ export default {
       {
         headerRender() {
           return (
-            <div>
-              <span>{$t('$shop_detail_6')}</span>
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$shop_list_48')}</span>
+                <span>{$t('$shop_list_49')}</span>
+              </div>
               <Tooltip msg={$t('$shop_detail_7')}></Tooltip>
             </div>
           )
         },
-        width: 120,
+        width: 70,
+        fitColumn: true,
         render(h, row) {
           if (row.explosive_index >= 2) {
             return (
@@ -155,7 +212,7 @@ export default {
       {
         label: $t('$shop_detail_10'),
         prop: 'date',
-        minWidth: 150,
+        minWidth: 70,
         fitColumn: true,
         render(h, row) {
           if (row.rakuten_event && row.rakuten_event.length > 0) {
@@ -168,14 +225,13 @@ export default {
                 ></RakutenPlanIcon>
               )
             })
-            return <div style="display:flex">{result}</div>
+            return <div>{result}</div>
           }
         }
       },
       {
         label: $t('$shop_detail_11'),
-        prop: 'date',
-        minWidth: 150,
+        minWidth: 130,
         render(h, row) {
           const result = []
           Object.keys(row.shop_ad || {}).forEach((key) => {
@@ -188,13 +244,12 @@ export default {
               ></AdIcon>
             )
           })
-          return <div style="display:flex">{result}</div>
+          return <div>{result}</div>
         }
       },
       {
         label: $t('$shop_detail_12'),
-        prop: 'date',
-        minWidth: 150,
+        minWidth: 130,
         render(h, row) {
           const result = []
           Object.keys(row.item_ad || {}).forEach((key) => {
@@ -207,13 +262,22 @@ export default {
               ></AdIcon>
             )
           })
-          return <div style="display:flex">{result}</div>
+          return <div>{result}</div>
         }
       },
       {
         label: $t('$shop_detail_13'),
-        width: 100,
+        width: 80,
+        align: 'right',
         fitColumn: true,
+        headerRender() {
+          return (
+            <div class="render-header-right">
+              <span>{$t('$itemName')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, row) {
           return (
             <span
@@ -227,8 +291,17 @@ export default {
       },
       {
         label: $t('$shop_detail_14'),
-        width: 100,
+        width: 80,
+        align: 'right',
         fitColumn: true,
+        headerRender() {
+          return (
+            <div class="render-header-right">
+              <span>{$t('$price2')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, row) {
           return (
             <span
@@ -241,7 +314,8 @@ export default {
         }
       },
       {
-        width: 150,
+        minWidth: 100,
+        align: 'right',
         render(h, row) {
           return (
             <span
@@ -255,18 +329,29 @@ export default {
         headerRender() {
           if (state.market === 'rakuten') {
             return (
-              <div>
-                <span>{$t('$shop_detail_15')}</span>
+              <div class="render-header-row ">
+                <div class="render-header-right">
+                  <span>{$t('$point')}</span>
+                  <span>{$t('$shop_list_491')}</span>
+                </div>
                 <Tooltip msg={$t('$shop_detail_16')}></Tooltip>
               </div>
             )
           } else {
-            return <span>{$t('$shop_detail_15')}</span>
+            return (
+              <div class="render-header-row ">
+                <div class="render-header-right">
+                  <span>{$t('$point')}</span>
+                  <span>{$t('$shop_list_491')}</span>
+                </div>
+              </div>
+            )
           }
         }
       },
       {
-        width: 150,
+        minWidth: 100,
+        align: 'right',
         render(h, row) {
           return (
             <span
@@ -279,21 +364,44 @@ export default {
         },
         headerRender() {
           return (
-            <div>
-              <span>{$t('$shop_detail_17')}</span>
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$shop_detail_171')}</span>
+                <span>{$t('$shop_detail_172')}</span>
+              </div>
               <Tooltip msg={$t('$shop_detail_18')}></Tooltip>
             </div>
           )
         }
       },
       {
-        label: $t('$shop_detail_19'),
+        align: 'right',
         prop: 'shop_point',
-        width: 140
+        minWidth: 70,
+        headerRender() {
+          return (
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$shop_list_30')}</span>
+                <span>{$t('$point')}</span>
+              </div>
+            </div>
+          )
+        }
       },
       {
-        label: $t('$shop_detail_20'),
-        width: 150,
+        align: 'right',
+        minWidth: 90,
+        headerRender() {
+          return (
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$shop_detail_201')}</span>
+                <span>{$t('$shop_list_28')}</span>
+              </div>
+            </div>
+          )
+        },
         render(h, row) {
           return (
             <span
@@ -413,9 +521,10 @@ export default {
       ...toRefs(state),
       getData,
       download,
-      disabledDate
+      disabledDate,
+      rules,
+      submitForm
     }
   }
 }
 </script>
-<style lang="scss" scoped></style>

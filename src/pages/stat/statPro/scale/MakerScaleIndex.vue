@@ -65,11 +65,10 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'tag',
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales'
+        show_type: 'sales'
       }
       state.data = {}
-      state.dataShowType = props.condition.show_type
+      state.dataShowType = 'sales'
       state.loading = true
       state.finish = false
       getScaleData(params)
@@ -117,14 +116,14 @@ export default {
 
 <style scoped lang="scss">
 .dateRange {
+  color: rgb(0 0 0 / 40%);
   display: flex;
-  justify-content: center;
   font-size: 12px;
   font-weight: 700;
-
-  margin-bottom: 0px;
-  color: rgba(0, 0, 0, 0.4);
+  justify-content: center;
+  margin-bottom: 0;
 }
+
 .el-col {
   padding: 0 15px;
 }

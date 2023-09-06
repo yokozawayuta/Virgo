@@ -1,35 +1,50 @@
 <template>
   <ResultFrame>
-    <DailyChart
-      v-if="showingType === 1"
-      :isLoading="isLoading"
-      :resultState="resultState"
-      :showingType="showingType"
-      @download="download"
-    />
-    <DailyTable v-else :resultState="resultState" @download="download" />
+    <div v-loading2="isLoadingDaily">
+      <DailyChart
+        v-if="showingType === 1"
+        :resultState="resultState"
+        :showingType="showingType"
+        @download="download"
+      />
+      <DailyTable v-else :resultState="resultState" @download="download" />
+    </div>
   </ResultFrame>
-  <MonthlyCondition
-    :monthlyConditionState="monthlyConditionState"
-    @get-result="getResult"
-  />
-  <MonthlyChart
-    v-if="showingType === 1"
-    :isLoading="isLoading"
-    :resultState="resultState"
-    @downloadMonth="downloadMonth"
-  />
-  <MonthlyTable
-    v-else
-    :resultState="resultState"
-    @downloadMonth="downloadMonth"
-  />
+
+  <div v-loading2="isLoadingMonthly">
+    <MonthlyCondition
+      :monthlyConditionState="monthlyConditionState"
+      @get-result="getResult"
+    />
+    <div>
+      <MonthlyChart
+        v-if="showingType === 1"
+        :resultState="resultState"
+        @downloadMonth="downloadMonth"
+        :key="chartKey"
+      />
+      <MonthlyTable
+        v-else
+        :resultState="resultState"
+        @downloadMonth="downloadMonth"
+      />
+    </div>
+  </div>
+  <div :isLoadingSeller="isLoadingSeller">
+    <SellerSales
+      :resultState="resultState"
+      :isLoading="isLoading4"
+      @get-result-sales="getResultSales"
+      @downloadSeller="downloadSeller"
+    />
+  </div>
 </template>
 
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, watch, ref } from 'vue'
 
 import ResultFrame from 'src/components/ResultFrame.vue'
+import SellerSales from 'src/components/pages/item/itemPriceTrend/SellerSales.vue'
 
 import DailyChart from './DailyChart.vue'
 import DailyTable from './DailyTable.vue'
@@ -44,11 +59,26 @@ export default defineComponent({
     DailyTable,
     MonthlyChart,
     MonthlyCondition,
-    MonthlyTable
+    MonthlyTable,
+    SellerSales
   },
-  emits: ['get-result', 'download', 'downloadMonth'],
+  emits: [
+    'get-result',
+    'download',
+    'downloadMonth',
+    'get-result-sales',
+    'downloadSeller'
+  ],
   props: {
-    isLoading: {
+    isLoadingDaily: {
+      type: Boolean,
+      require: true
+    },
+    isLoadingMonthly: {
+      type: Boolean,
+      require: true
+    },
+    isLoadingSeller: {
       type: Boolean,
       require: true
     },
@@ -67,6 +97,7 @@ export default defineComponent({
     }
   },
   setup(props, { emit }) {
+    const getResultSales = () => emit('get-result-sales')
     const getResult = () => {
       emit('get-result')
     }
@@ -79,10 +110,27 @@ export default defineComponent({
       emit('downloadMonth', option)
     }
 
+    const downloadSeller = (type) => {
+      emit('downloadSeller', type)
+    }
+
+    const chartKey = ref(0)
+    watch(
+      () => props.isLoadingMonthly,
+      (val) => {
+        if (!val) {
+          chartKey.value++
+        }
+      }
+    )
+
     return {
+      getResultSales,
       getResult,
       download,
-      downloadMonth
+      downloadMonth,
+      downloadSeller,
+      chartKey
     }
   }
 })

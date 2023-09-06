@@ -30,9 +30,10 @@
           :tableData="tableData"
           :defaultSort="defaultSort"
           @changeSort="changeSort($event)"
-          class="max-table max-table1"
+          class="table-main"
           :style="{ height: emptyReport ? '350px' : '100%' }"
           :cancelSticky="true"
+          :cancelStickyScroller="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -105,12 +106,13 @@ export default {
       {
         label: $t('$dashboard_shopCategory_10'),
         prop: 'cid_path_title',
-        width: 'auto'
+        minWidth: '140'
       },
       {
         label: $t('$dashboard_categoryGrowth_2'),
         prop: 'sales',
-        width: '250',
+        minWidth: '120',
+        align: 'right',
         sortable: 'custom'
       },
       {
@@ -119,7 +121,8 @@ export default {
             ? $t('$dashboard_categoryGrowth_3')
             : $t('$dashboard_categoryGrowth_4'),
         prop: 'sales_growth',
-        width: '250',
+        minWidth: '160',
+        align: 'right',
         sortable: 'custom'
       },
       {
@@ -128,14 +131,14 @@ export default {
             ? $t('$dashboard_categoryGrowth_5')
             : $t('$dashboard_categoryGrowth_6'),
         prop: 'sales_growth_rate',
-        width: '200',
+        minWidth: '70',
+        align: 'right',
         sortable: 'custom'
       },
 
       {
-        label: $t('$dashboard_look'),
-        prop: 'shop_title',
-        width: '80',
+        label: $t('$dashboard_info'),
+        minWidth: '50',
         render(h, row) {
           if (props.emptyReport) {
             return <i class="fas fa-share-square"></i>

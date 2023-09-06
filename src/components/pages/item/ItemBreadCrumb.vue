@@ -25,11 +25,17 @@ const props = defineProps(['currentBreadCrumb'])
 const market = arrayToString(route.query.Cpage) || 'rakuten'
 const catalogId = Number(arrayToString(route.query?.catalogId) || '0')
 
+const analysisName = {
+  rakuten: $t('$itemAnalysis'),
+  yahoo: $t('$itemAnalysis'),
+  amazon: $t('$asinAnalysis')
+}
+
 const state = reactive({
   defaultBreadCrumb: [
     { linkName: toCamelize(market) },
     {
-      linkName: $t('$itemAnalysis'),
+      linkName: analysisName[market],
       routerParam: { path: '/item', query: {} }
     }
   ],
@@ -50,7 +56,7 @@ watchEffect(() => {
         }
       ]
     : [
-        { linkName: 'All' }, // TODO: ALL == catalogListで冗長ではは？
+        { linkName: 'All' },
         {
           linkName: $t('$gotoItemInCatalog'),
           routerParam: { path: '', name: 'itemListItem', query: {} }
@@ -69,7 +75,7 @@ watchEffect(() => {
 })
 
 try {
-  if (catalogId !== 0) {
+  if (catalogId * 1 !== 0) {
     const res = await getCatalogList({ market, catalog_id: catalogId })
     const { data, code } = res.data
 

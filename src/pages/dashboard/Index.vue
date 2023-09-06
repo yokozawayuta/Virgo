@@ -1,12 +1,12 @@
 <template>
-  <div class="main-container" v-loading="reportsLoading">
+  <div class="main-container" v-loading2="reportsLoading">
     <el-row class="b-align-center b-justify-end q-mt-md q-mb-md">
       <template v-if="!noReports">
         <span class="bold-font">{{ $t('$dashboard_index_1') }}</span>
         <Tooltip :msg="$t('$dashboard_index_2')"></Tooltip>
 
-        <div class="swtich-btn" @click="swtichBtn">
-          <div class="swtich-btn-row" :style="{ marginLeft: marketLeftPX }">
+        <div class="switch-btn" @click="switchBtn">
+          <div class="switch-btn-row" :style="{ marginLeft: marketLeftPX }">
             <div>ON</div>
             <div>xx</div>
             <div>OFF</div>
@@ -18,7 +18,7 @@
         @click="() => linkTo('addchart')"
         class="q-ml-md"
       >
-        {{ $t('$dashboard_reportFrame_23') }}
+        {{ $t('$dashboard_add_report') }}
       </NButton>
     </el-row>
 
@@ -44,7 +44,7 @@
           :i="layoutDataMap.get(item.reportId).i"
           :key="layoutDataMap.get(item.reportId).i"
           :minW="6"
-          :minH="3"
+          :minH="4"
           @resized="resizedEvent"
           drag-allow-from=".report-frame"
         >
@@ -132,7 +132,7 @@ export default {
     const reportsLoading = ref(true)
     // switchBtn
     const marketLeftPX = ref('-84px')
-    function swtichBtn() {
+    function switchBtn() {
       if (editable.value) {
         marketLeftPX.value = '-84px'
         editable.value = false
@@ -146,52 +146,52 @@ export default {
         layoutState.layoutConfig.isDragable = true
       }
     }
-    // swtichBtn
+    // switchBtn
 
     async function listReport() {
       reports.value = []
-      const res = await listReportApi()
-      const { code, data = {} } = res.data || {}
-      if (code === 20000 && data?.reports?.length > 0) {
-        data.reports.forEach((item) => {
-          const obj = {
-            reportType: item.report_type * 1,
-            reportId: item.report_id,
-            reportTitle: item.report_title
-          }
-          reports.value.push(obj)
-        })
-        // TODO: 消すこと必須 mockように入れているだけ
-        const mockObj = {
-          reportType: 9,
-          reportId: 3242,
-          reportTitle: 'ショップ分析'
-        }
-        reports.value.push(mockObj)
-        const mockShopObj = {
-          reportType: 10,
-          reportId: 32434,
-          reportTitle: 'AIショップレポート'
-        }
-        reports.value.push(mockShopObj)
-        const mockOtemObj = {
-          reportType: 11,
-          reportId: 324222,
-          reportTitle: 'AI商品レポート'
-        }
-        reports.value.push(mockOtemObj)
-        // ここまでを削除必須
-      } else if (data?.reports?.length === 0) {
-        noReports.value = true
-      }
-
       try {
+        const res = await listReportApi()
+        const { code, data = {} } = res.data || {}
+        if (code === 20000 && data?.reports?.length > 0) {
+          data.reports.forEach((item) => {
+            const obj = {
+              reportType: item.report_type * 1,
+              reportId: item.report_id,
+              reportTitle: item.report_title
+            }
+            reports.value.push(obj)
+          })
+          // TODO: 消すこと必須 mockように入れているだけ
+          const mockObj = {
+            reportType: 9,
+            reportId: 3242,
+            reportTitle: 'ショップ分析'
+          }
+          reports.value.push(mockObj)
+          const mockShopObj = {
+            reportType: 10,
+            reportId: 32434,
+            reportTitle: 'AIショップレポート'
+          }
+          reports.value.push(mockShopObj)
+          const mockOtemObj = {
+            reportType: 11,
+            reportId: 324222,
+            reportTitle: 'AI商品レポート'
+          }
+          reports.value.push(mockOtemObj)
+          // ここまでを削除必須
+        } else if (data?.reports?.length === 0) {
+          noReports.value = true
+        }
         layoutState.layoutData = JSON.parse(data.layout) || []
         const reportsId = reports.value.map((item) => item.reportId)
         layoutState.layoutData = layoutState.layoutData.filter((item) => {
           return reportsId.includes(item.i)
         })
-      } catch {
+      } catch (error) {
+        reportsLoading.value = false
         layoutState.layoutData = []
       }
 
@@ -355,57 +355,65 @@ export default {
       recordLayout,
       handleRefresh,
       linkTo,
-      swtichBtn
+      switchBtn
     }
   }
 }
 </script>
 <style lang="scss" scoped>
-.swtich-btn {
-  width: 170px;
+.switch-btn {
   border: 1px solid #ccc;
   border-radius: 4px;
   overflow: hidden;
+  width: 170px;
+
   &:hover {
     cursor: pointer;
   }
-  .swtich-btn-row {
-    width: 252px;
+
+  .switch-btn-row {
     height: 100%;
     transition: margin-left 0.5s;
+    width: 252px;
+
     div {
-      width: 84px;
       color: #fff;
+      display: inline-block;
       height: 100%;
       line-height: 33px;
-      display: inline-block;
       text-align: center;
+      width: 84px;
     }
+
     div:first-child {
       background: #5cb85c;
     }
+
     div:nth-child(2) {
       background: #fff;
     }
+
     div:nth-child(3) {
       background: #5bc0de;
     }
   }
 }
+
 .bold-font {
   font-weight: bold;
 }
-.main-container {
-}
+
 .no-report-info {
-  text-align: center;
   background: #ddd;
-  width: 70%;
   border-radius: 4px;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   padding: 80px 0;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  width: 70%;
+
   strong {
     font-size: 20px;
+
     a:hover {
       text-decoration: underline;
     }

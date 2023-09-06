@@ -9,8 +9,29 @@
         ></NSelect>
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
+        <div class="b-width-full b-flex b-align-start b-flex-direction-row">
+          <NDatePicker
+            v-model="state.dateStart"
+            :clearable="false"
+          ></NDatePicker>
+          <span class="b-margin10">&nbsp;〜&nbsp;</span>
+          <div class="q-mr-md">
+            <NDatePicker
+              v-model="state.dateEnd"
+              :clearable="false"
+            ></NDatePicker>
+          </div>
+          <NButton colorType="blue" @click="getData('search', '')">
+            {{ $t('$search') }}
+          </NButton>
+        </div>
+        <div class="errorMsg1 q-ml-md" v-if="!state.passValidate">
+          {{ $t('$errorMsg') }}
+        </div>
+      </el-form-item>
+      <!-- <el-form-item :label="$t('$logDate')">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
-        <span class="b-margin10">〜</span>
+        <span class="b-margin10">&nbsp;〜&nbsp;</span>
         <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
         <div class="errorMsg errorMsg1 q-ml-md" v-if="!state.passValidate">
           {{ $t('$errorMsg') }}
@@ -18,7 +39,7 @@
       </el-form-item>
       <span @click="getData('search', '')" class="item-search">
         {{ $t('$search') }}
-      </span>
+      </span> -->
     </el-form>
   </ConditionFrame>
   <ResultFrame>
@@ -29,9 +50,7 @@
       :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #btns>
@@ -39,7 +58,7 @@
           <NButton
             colorType="white"
             class="btn"
-            @click.stop="getItemData('download', 'xls')"
+            @click.stop="getData('download', 'xls')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             XLS DL
@@ -49,7 +68,7 @@
           <NButton
             colorType="white"
             class="btn"
-            @click.stop="getItemData('download', 'csv')"
+            @click.stop="getData('download', 'csv')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             CSV DL
@@ -57,7 +76,7 @@
         </div>
       </template>
       <template #content>
-        <div class="item-table-content" v-loading="loading">
+        <div class="item-table-content" v-loading2="loading">
           <NTable
             border
             :tableName="state.tableName"
@@ -78,7 +97,6 @@
             @size-change="handleSizeChange"
           />
         </div>
-
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
@@ -90,16 +108,17 @@ import { reactive, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import {
   arrayToString,
+  filterParams,
   getAddDate,
   NDownLoad,
   usePagination
-  // useMixPagination
 } from 'src/util'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
@@ -136,6 +155,7 @@ const checkEncoded = (code) => {
 }
 const state = reactive({
   market,
+  fromShop: route.path.indexOf('/shop') > -1,
   catalogId,
   typeList: [
     { label: $t('$trackTypePrice'), value: 'price' },
@@ -146,7 +166,7 @@ const state = reactive({
     arrayToString(route.query.track_type) ||
     defaultTrackType,
   dateStart:
-    arrayToString(route.query.dateStart) ||
+    arrayToString(route.query.date_start) ||
     dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
   dateEnd:
     arrayToString(route.query.date_end) ||
@@ -184,6 +204,7 @@ function nullOrArray(value) {
   if (value == null || !value.length) return undefined
   return [value]
 }
+
 function getParams() {
   const uic = nullOrArray(state.unique_item_codes)
   const clid = uic ? undefined : catalogId
@@ -237,7 +258,7 @@ function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
   return [1, 1]
 }
 
-function getData(type, info) {
+const getData = debounce(function (type, info) {
   if (!state.passValidate) {
     return
   }
@@ -247,28 +268,40 @@ function getData(type, info) {
 
   switch (type) {
     case 'download':
-      // delete params.page
-      // delete params.pageSize
       params.dl_type = info
       NDownLoad(params, ITEM_URL.GETTRACKDATA, info)
       break
     case 'search':
-      // apiとpageのparameterの違いを吸収
       delete params.market
-
-      router.push({ path: route.path, query: params })
-
       state.selectedTrackType = selectedTrackType()
-      breadCrumb().then((data) => {
-        emit('change-bread-crumb', data)
-      })
+      if (!state.fromShop) {
+        router.push({
+          path: route.path,
+          query: filterParams({ ...params, catalogId: route.query?.catalogId })
+        })
+        breadCrumb().then((data) => {
+          emit('change-bread-crumb', data)
+        })
+      } else {
+        router.push({
+          path: route.path,
+          query: {
+            ...params,
+            platform_shop_code: route.query.platform_shop_code,
+            unique_item_codes: state.unique_item_codes,
+            Cpage: route.query.Cpage || 'rakuten',
+            item_code: route.query?.item_code,
+            type_local: route.query?.type_local
+          }
+        })
+      }
       fetchData(1)
       break
     default:
       console.warn('invalid type')
       break
   }
-}
+}, 500)
 
 function selectedTrackType() {
   const { label } =
@@ -334,11 +367,12 @@ const validate = () => {
 }
 
 .errorMsg {
-  color: red;
 }
 
 .errorMsg1 {
-  height: 44px;
-  line-height: 22px;
+  color: red;
+  height: 12px;
+  line-height: 12px;
+  font-size: 12px;
 }
 </style>

@@ -9,49 +9,54 @@
       :modelValue="modelValue"
       @update:modelValue="changeSelect"
       :clearable="false"
-    >
-    </el-date-picker>
+      :prefix-icon="DateIcon"
+    ></el-date-picker>
   </div>
 </template>
 <script>
-import { getCompareShop } from 'src/pages/shop/list/compare/compare'
+import { getLocal } from 'src/pages/shop/list/compare/compare'
+
+import DateIcon from './DateIcon'
 export default {
   name: 'NDatePicker',
+
   props: ['modelValue'],
   emits: ['update:modelValue'],
   setup(props, { emit }) {
     function changeSelect(value) {
       emit('update:modelValue', value)
     }
-    const dayRange = getCompareShop('shop-dateRange').dayRange
+    const dayRange = getLocal('shop-dateRange').dayRange
     const disabledDate = (time) => {
-      if (time.getTime() > new Date(dayRange.end).getTime() || time.getTime() < new Date(dayRange.start).getTime() - 3600 * 24 * 1000) {
+      if (
+        time.getTime() > new Date(dayRange.end).getTime() ||
+        time.getTime() < new Date(dayRange.start).getTime() - 3600 * 24 * 1000
+      ) {
         return true
       }
       return false
     }
     return {
       changeSelect,
-      disabledDate
+      disabledDate,
+      DateIcon
     }
   }
 }
 </script>
 <style scoped lang="scss">
-.datepicker{
+.datepicker {
   :deep(.el-date-editor) {
+    padding: 0;
     position: relative;
     width: 148px;
-    padding: 0px ;
-    .el-input__prefix {
-      display: none;
-    }
-    .el-input__wrapper{
-      padding: 0 0px 0 12px
-    }
-    .el-input__inner {
-      background: url('src/assets/img/datepicker-icon.png') no-repeat;
-      background-position-x:right;
+
+    // .el-input__prefix {
+    //   display: none;
+    // }
+
+    .el-input__wrapper {
+      padding: 0 0 0 12px;
     }
   }
 }

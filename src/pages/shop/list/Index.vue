@@ -10,7 +10,7 @@
       </template>
     </div>
 
-    <div class="main-box" v-loading="loading">
+    <div class="main-box" v-loading2="loading">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="shop-title-search">
           <div
@@ -50,7 +50,7 @@
               activeTab === 'shop'
             "
           >
-            <a @click="gotoShopSeach('shop')">
+            <a @click="gotoShopSearch('shop')">
               <q-icon name="fas fa-search"></q-icon>
               {{ $t('$shop_list_8') }}
             </a>
@@ -81,7 +81,7 @@
                   condition.market !== 'amazon'
                 "
               >
-                <a @click="gotoShopSeach('marketing')">
+                <a @click="gotoShopSearch('marketing')">
                   <q-icon name="fas fa-search"></q-icon>
                   {{ $t('$shop_list_11') }}
                 </a>
@@ -92,17 +92,18 @@
       </ConditionFrame>
       <ResultFrame>
         <div class="b-flex">
-          <div :class="['tab2', activeTab === 'shop' ? 'active2' : '']">
+          <div
+            :class="['stat-tab', activeTab === 'shop' ? 'stat-tab-active' : '']"
+          >
             <span @click="switchTab('shop')">
-              <q-icon name="fas fa-cubes"></q-icon>
+              <font-awesome-icon :icon="['fas', 'shop']" class="b-mr-5" />
               {{ $t('$shop_list_12') }}
             </span>
           </div>
           <div
             :class="[
-              'tab2',
-              'noborderLeft',
-              activeTab === 'marketing' ? 'active2' : ''
+              'stat-tab',
+              activeTab === 'marketing' ? 'stat-tab-active' : ''
             ]"
             v-if="
               condition.market !== 'amazon' &&
@@ -110,7 +111,7 @@
             "
           >
             <span @click="switchTab('marketing')">
-              <q-icon name="fas fa-chart-line"></q-icon>
+              <font-awesome-icon :icon="['fas', 'cubes']" class="b-mr-5" />
               {{ $t('$shop_list_13') }}
             </span>
           </div>
@@ -139,11 +140,14 @@
       v-if="activeTab === 'shop'"
     ></Compare>
 
-    <NDialog
+    <el-dialog-v2
+      @keyup.enter="addNoticeShop"
       v-model="dialogShow"
       style="width: 360px"
-      :show-close="false"
+      :show-close="true"
       top="30vh"
+      modal-class="nint-dialog"
+      :modal="false"
     >
       <template #header>
         <div class="dialog-title">{{ $t('$shop_search_13') }}</div>
@@ -173,29 +177,23 @@
           <span class="add-text">30</span>
           {{ $t('$shop_search_20') }})
         </p>
-        <div class="dialog-footer" style="margin-bottom: 1.75em">
-          <NButton
-            colorType="orange"
-            style="width: 120px; color: black"
-            @click="cancelDialog('dialogShow')"
-          >
-            Cancel
-          </NButton>
-          <NButton
-            colorType="orange"
-            style="width: 120px; color: black"
-            @click="addNoticeShop"
-            class="q-ml-md"
-          >
-            OK
-          </NButton>
-        </div>
       </div>
-    </NDialog>
-    <NDialog
+      <template #footer>
+        <el-button @click="cancelDialog('dialogShow')">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="addNoticeShop" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
+      </template>
+    </el-dialog-v2>
+    <el-dialog-v2
+      @keyup.enter="deleteNoticeShop"
       v-model="deleteDialogShow"
+      modal-class="nint-dialog"
+      :modal="false"
       style="width: 360px"
-      :show-close="false"
+      :show-close="true"
       top="30vh"
     >
       <template #header>
@@ -203,31 +201,25 @@
       </template>
       <div class="dialog-text">
         <p>{{ $t('$shop_list_15') }}</p>
-        <div class="dialog-footer" style="margin-bottom: 1.75em">
-          <NButton
-            colorType="orange"
-            style="width: 120px; color: black"
-            @click="cancelDialog('deleteDialogShow')"
-          >
-            Cancel
-          </NButton>
-          <NButton
-            colorType="orange"
-            style="width: 120px; color: black"
-            @click="deleteNoticeShop"
-            class="q-ml-md"
-          >
-            OK
-          </NButton>
-        </div>
       </div>
-    </NDialog>
+      <template #footer>
+        <el-button @click="cancelDialog('deleteDialogShow')">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="deleteNoticeShop" class="warning">
+          {{ $t('$confirm') }}
+        </el-button>
+      </template>
+    </el-dialog-v2>
 
-    <NDialog
+    <el-dialog-v2
+      @keyup.enter="apiDialogBtnFunc"
       v-model="apiDialogShow"
       style="width: 360px"
-      :show-close="false"
+      :show-close="true"
       top="30vh"
+      modal-class="nint-dialog"
+      :modal="false"
     >
       <template #header>
         <div class="dialog-title">{{ apiDialogHeader }}</div>
@@ -237,22 +229,18 @@
       </div>
       <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
       <template #footer>
-        <div class="dialog-footer">
-          <NButton
-            colorType="orange"
-            style="width: 120px; color: black"
-            @click="apiDialogBtnFunc"
-          >
-            OK
-          </NButton>
-        </div>
+        <el-button @click="apiDialogBtnFunc" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </template>
-    </NDialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
 import { reactive, toRefs, computed } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
 
 import {
   orderShop as marketingOrderShop,
@@ -271,7 +259,6 @@ import store from 'src/store/index.js'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import NDialog from 'src/components/NDialog'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 import ResultFrame from 'src/components/ResultFrame'
 
@@ -286,7 +273,6 @@ export default {
     NInputWithBtn,
     NButton,
     ResultFrame,
-    NDialog,
     Compare,
     NoticeShopTable,
     MarkeingTable
@@ -322,6 +308,7 @@ export default {
       marketingTableRef: null,
       activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing',
       deletePlatformShopCodes: [],
+      needDeleteLocal: false,
       shopCodes: [],
       shopName: '',
       breadCrumb: []
@@ -436,14 +423,6 @@ export default {
       }
       addNoticeShopAPI(queryParams)
         .then((res) => {
-          if (!res.data.data.success) {
-            apiDialogState.apiDialogHeader = $t('$shop_search_38')
-            apiDialogState.apiDialogMsg = res.data.data.msg
-          } else {
-            apiDialogState.apiDialogMsg = $t('$shop_search_40')
-            apiDialogState.apiDialogHeader = ''
-          }
-
           let ref = state.shopTableRef
           if (state.activeTab === 'shop') {
             ref = state.shopTableRef
@@ -454,7 +433,14 @@ export default {
             ref.queryData(1, true)
             cancelDialog('apiDialogShow')
           }
-          dialogState.apiDialogShow = true
+          if (!res.data.data.success) {
+            apiDialogState.apiDialogHeader = $t('$shop_search_38')
+            apiDialogState.apiDialogMsg = res.data.data.msg
+            dialogState.apiDialogShow = true
+          } else {
+            ElMessage.success($t('$shop_search_40'))
+            ref.queryData(1, true)
+          }
         })
         .finally(() => {
           if (state.shopCodes.length > 0) {
@@ -502,15 +488,21 @@ export default {
       })
     }
 
-    function showDeleteShopDialog(params) {
+    function showDeleteShopDialog(params, type) {
       if (params.length === 0) {
-        apiDialogState.apiDialogHeader = $t('$shop_search_38')
-        apiDialogState.apiDialogMsg = $t('$shop_list_17')
-        apiDialogState.apiDialogBtnFunc = () => {
-          cancelDialog('apiDialogShow')
-        }
-        dialogState.apiDialogShow = true
+        // apiDialogState.apiDialogHeader = $t('$shop_search_38')
+        // apiDialogState.apiDialogMsg = $t('$shop_list_17')
+        // apiDialogState.apiDialogBtnFunc = () => {
+        //   cancelDialog('apiDialogShow')
+        // }
+        // dialogState.apiDialogShow = true
+        ElMessage.warning($t('$shop_list_17'))
       } else {
+        if (type === 'shop') {
+          state.needDeleteLocal = true
+        } else {
+          state.needDeleteLocal = false
+        }
         state.deletePlatformShopCodes = params
         dialogState.deleteDialogShow = true
       }
@@ -531,7 +523,14 @@ export default {
       deleteNoticeShopAPI(queryParams)
         .then((res) => {
           if (res.data.code === 20000) {
-            apiDialogState.apiDialogHeader = ''
+            if (state.needDeleteLocal) {
+              state.deletePlatformShopCodes.forEach((item) => {
+                state.compareRef.deleteShop(item)
+              })
+            } else {
+              state.needDeleteLocal = false
+            }
+
             let msg = ''
             if (res.data.data.result > 0) {
               msg += res.data.data.result + $t('$shop_list_64')
@@ -542,18 +541,18 @@ export default {
               }
               msg += res.data.data.fail + $t('$shop_list_65')
             }
-            apiDialogState.apiDialogMsg = msg
+
+            ElMessage.success(msg)
+
             let ref = state.shopTableRef
             if (state.activeTab === 'shop') {
               ref = state.shopTableRef
             } else {
               ref = state.marketingTableRef
             }
-            apiDialogState.apiDialogBtnFunc = () => {
-              ref.queryData(1, true)
-              cancelDialog('apiDialogShow')
-            }
-            dialogState.apiDialogShow = true
+
+            ref.queryData(1, true)
+            cancelDialog('apiDialogShow')
           }
         })
         .then(() => {
@@ -605,7 +604,7 @@ export default {
       })
     }
 
-    function gotoShopSeach(type) {
+    function gotoShopSearch(type) {
       router.push({
         name: type + 'Search',
         query: { Cpage: state.condition.market }
@@ -639,7 +638,7 @@ export default {
       noticeNum,
       switchTab,
       goToTrack,
-      gotoShopSeach,
+      gotoShopSearch,
       goToCompare,
       getAllAuthPro,
       showAddNoticeShopDialog2,
@@ -656,15 +655,16 @@ export default {
   font-weight: bold;
   margin-right: 5px;
 }
+
 .min-width {
   min-width: 470px;
 }
 
 .main-box {
-  border: 1px solid transparent;
-  padding: 20px 20px 20px 20px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 20px;
 }
 
 .index {
@@ -675,25 +675,28 @@ export default {
 
 .dialog-title {
   width: 100%;
-  text-align: center;
 }
+
 .dialog-text {
   color: black;
   font-size: 12px;
 }
+
 .dialog-footer {
-  width: 100%;
   display: flex;
   justify-content: center;
+  width: 100%;
 }
+
 .shop-title-search {
+  align-items: flex-end;
   display: flex;
   flex-flow: row wrap;
-  align-items: flex-end;
   justify-content: flex-start;
+
   div {
-    margin-top: 2px;
     margin-bottom: 2px;
+    margin-top: 2px;
   }
 }
 </style>

@@ -1,9 +1,8 @@
 <template>
   <Suspense>
     <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
-
     <template #fallback>
-      <p style="padding: 0 26px">Loading...</p>
+      <p style="margin: 0; padding: 26px 0">Loading...</p>
     </template>
   </Suspense>
 
@@ -36,3 +35,11 @@ const changeBreadCrumb = (value) => {
 
 defineExpose(['selectedTab', 'currentBreadCrumb'])
 </script>
+<style scoped lang="scss">
+:deep(.tab-contents) {
+  .main {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+</style>

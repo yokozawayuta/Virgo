@@ -1,21 +1,23 @@
 <template>
-  <el-dialog
+  <el-dialog-v2
     title="商品比較方法"
-    class="compare-dialog"
     @keyup.enter="callback"
+    modal-class="nint-dialog"
     v-bind="$attrs"
-    :show-close="false"
+    :modal="false"
+    width="500px"
+    :show-close="true"
   >
     <p>{{ $t('$shop_compare_item1') }}</p>
     <p>{{ $t('$shop_compare_item2') }}</p>
     <p>{{ $t('$shop_compare_item3') }}</p>
     <p class="red">{{ $t('$shop_compare_item4') }}</p>
-    <p class="center">
-      <el-button @click="callback" class="popu-button" :plain="true">
-        {{ $t('$confirm2') }}
+    <template #footer>
+      <el-button @click="callback" class="active" :plain="true">
+        {{ $t('$confirm') }}
       </el-button>
-    </p>
-  </el-dialog>
+    </template>
+  </el-dialog-v2>
 </template>
 <script>
 export default {
@@ -30,4 +32,3 @@ export default {
   }
 }
 </script>
-<style lang="scss" scoped></style>

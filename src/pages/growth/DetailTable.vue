@@ -1,7 +1,7 @@
 <template>
-  <ChartFrame :chartId="chartId" @download="emitDownload">
+  <ChartFrame :chartId="chartId" @download="emitDownload" :collapse="true">
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       {{ $t('$growthLoss2') }}
     </template>
     <template #content>
@@ -13,6 +13,8 @@
           :cell-style="top"
           v-stickyHeader
           v-fit-column
+          v-stickyScroller
+          :scrollbar-always-on="true"
         >
           <template #empty>
             <span class="textBlack">{{ $t('$noData') }}</span>
@@ -319,14 +321,15 @@
     </template>
   </ChartFrame>
 
-  <NDialog
+  <el-dialog-v2
     v-model="dialogVisible"
     width="800px"
     :show-close="true"
     align-center
+    modal-class="nint-dialog"
   >
     <template #header>
-      <div>{{ $t('$chanceLossTipTableTitle') }}</div>
+      <span>{{ $t('$chanceLossTipTableTitle') }}</span>
     </template>
     <p class="black">{{ $t('$chanceLossTipTableText') }}</p>
     <table class="chanceLossTip" cellpadding="0" cellspacing="0">
@@ -427,7 +430,7 @@
         </td>
       </tr>
     </table>
-  </NDialog>
+  </el-dialog-v2>
 </template>
 
 <script>
@@ -436,7 +439,6 @@ import { defineComponent, reactive, toRefs } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NDialog from 'src/components/NDialog'
 import NormalBtn from 'src/components/NormalBtn'
 import ToolTip from 'src/components/Tooltip'
 export default defineComponent({
@@ -444,8 +446,7 @@ export default defineComponent({
   components: {
     ChartFrame,
     ToolTip,
-    NormalBtn,
-    NDialog
+    NormalBtn
   },
   props: {
     result: {
@@ -553,21 +554,23 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .showNoData {
-  text-align: center;
   padding: 10px;
+  text-align: center;
 }
+
 :deep(.table .q-btn) {
   border: 1px solid #cdcdcd;
-  padding: 0px 5px 0px 5px;
-  height: 27px;
   border-radius: 3px;
-  margin-right: 2px;
   font-size: 13px;
+  height: 27px;
+  margin-right: 2px;
+  padding: 0 5px;
 }
 
 .up {
   color: #37bc7b;
 }
+
 .down {
   color: #fb597b;
 }
@@ -576,6 +579,7 @@ export default defineComponent({
   color: black;
   transform: rotate(-90deg);
 }
+
 .textBlack {
   color: black;
 }
@@ -587,36 +591,54 @@ export default defineComponent({
 .chanceLossTip {
   border-collapse: collapse;
   color: black;
+
   td {
     border: 1px solid #7f7f7f;
     padding: 5px;
   }
+
   .center {
     text-align: center;
   }
+
   .col1 {
     width: 160px;
   }
+
   .col2 {
     width: 125px;
   }
+
   .col3 {
     width: 400px;
   }
+
   .col4 {
     width: 82px;
   }
+
   .bold {
     font-weight: 900;
   }
+
   .top {
     background: #accd44;
   }
+
   .bgGrey {
     background: #f1f1f1;
   }
 }
+
 .black {
   color: black;
+}
+:deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
+  // background: #116bdb;
+  opacity: 0.3;
+  height: 80%;
+}
+:deep(.el-table .el-scrollbar .is-horizontal) {
+  height: 10px;
 }
 </style>

@@ -1,10 +1,8 @@
 <template>
-  <div>
+  <el-row v-for="(item, index) in categoryList" :key="index">
     <el-select
-      v-for="(item, index) in categoryList"
-      :key="index"
       v-model="item.cidPath"
-      @change="changeCategoey(item.cidPath, item.list, item.level)"
+      @change="changeCategory(item.cidPath, item.list, item.level)"
       :disabled="disabled"
     >
       <el-option
@@ -15,7 +13,15 @@
         :class="'option' + items.shopNum"
       ></el-option>
     </el-select>
-  </div>
+    <div v-if="disabled && index === categoryList.length - 1">
+      <div class="loaderWrapper-inline">
+        <div
+          class="loader-inline"
+          style="width: 20px; height: 20px; margin-top: 10px"
+        ></div>
+      </div>
+    </div>
+  </el-row>
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
@@ -27,7 +33,7 @@ import { getShopScaleSales } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import { getMonthsInRange } from 'src/util/date'
 
-import { getCompareShop } from 'src/pages/shop/list/compare/compare'
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 // import { cloneDeep } from 'lodash'
 export default {
   name: 'CategoryCascadeSales',
@@ -63,7 +69,7 @@ export default {
       params.date_start = cloneDeep(prop.date_start)
       params.date_end = cloneDeep(prop.date_end)
     } else {
-      const monthRange = getCompareShop('shop-dateRange').monthRange
+      const monthRange = getLocal('shop-dateRange').monthRange
       const arr = getMonthsInRange(monthRange.start, monthRange.end)
       params.date_start = arr[0]
       params.date_end = arr[arr.length - 1]
@@ -117,15 +123,29 @@ export default {
               state.categoryList.push(obj)
             }
           } else {
-            const obj = {
-              cidPath:
-                i === state.lastData.cid_paths.length - 1
-                  ? ''
-                  : state.lastData.cid_paths[i + 1],
-              list: formatter(lastList),
-              level: i + 1
+            title = state.lastData.cid_path_title
+            params.cid_path = prop.cidPath
+            if (title !== 'all') {
+              state.selectCategory.push({
+                cid_path_title: state.lastData.cid_path_title,
+                cid_path: prop.cidPath,
+                level: i
+              })
             }
-            state.categoryList.push(obj)
+
+            if (lastList.length > 0) {
+              const obj = {
+                cidPath:
+                  i === state.lastData.cid_paths.length - 1
+                    ? ''
+                    : state.lastData.cid_paths[i + 1],
+                list: [],
+                level: i + 1
+              }
+
+              obj.list = formatter(lastList)
+              state.categoryList.push(obj)
+            }
           }
         }
         state.disabled = false
@@ -177,10 +197,11 @@ export default {
         })
         .catch(() => {})
     }
-    async function changeCategoey(cidPath, list, level) {
+    async function changeCategory(cidPath, list, level) {
       state.disabled = true
       emit('callback', cidPath, '', false)
       state.categoryList.splice(level, state.categoryList.length)
+      state.categoryList[state.categoryList.length - 1].cidPath = cidPath
       state.selectCategory.splice(level - 1, state.selectCategory.length)
       let isParent = true
       let title = ''
@@ -188,11 +209,13 @@ export default {
         if (item.cid_path === cidPath) {
           isParent = item.is_parent
           title = item.title
-          state.selectCategory.push({
-            cid_path_title: title,
-            cid_path: cidPath,
-            level
-          })
+          if (level === 1 || title !== 'All') {
+            state.selectCategory.push({
+              cid_path_title: title,
+              cid_path: cidPath,
+              level
+            })
+          }
         }
       })
       if (isParent > 0) {
@@ -215,16 +238,20 @@ export default {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
       state.disabled = false
-      emit('callback', cidPath, title, false)
+      const titleChart =
+        state.selectCategory[state.selectCategory.length - 1].cid_path_title
+      emit('callback', cidPath, titleChart, false)
     }
 
-    async function changeCategoeyByLevel(cid, level) {
-      await changeCategoey(cid, state.categoryList[level - 1].list, level)
+    async function changeCategoryByLevel(cid, level) {
+      await changeCategory(cid, state.categoryList[level - 1].list, level)
     }
+
     return {
       ...toRefs(state),
-      changeCategoey,
-      changeCategoeyByLevel
+      init,
+      changeCategory,
+      changeCategoryByLevel
     }
   }
 }

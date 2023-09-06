@@ -2,8 +2,12 @@
   <div>
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$trend_table1') }}
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+        {{
+          segmentTypeMap[segmentType] +
+          (showType === 'sales' ? $t('$trend_tablep2') : $t('$trend_tablep3')) +
+          $t('$trend_tablep1')
+        }}
       </template>
 
       <template #content>
@@ -52,7 +56,13 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       result: [],
-      tableName: []
+      tableName: [],
+      segmentTypeMap: {
+        category: $t('$trend_tablep4'),
+        maker: $t('$trend_tablep5'),
+        gender: $t('$trend_tablep6'),
+        price_segment: $t('$trend_tablep7')
+      }
     })
 
     const geneDate = []
@@ -97,14 +107,18 @@ export default {
       if (dataTmp.length === 0) {
         return
       }
-      if (props.segmentType !== 'maker') {
-        dataTmp.push(props.data.total_data.condition_sum)
-        dataTmp.push(props.data.total_data.category_sum)
-        dataTmp.push(props.data.total_data.category_sum_cut)
-      } else {
-        dataTmp.push(props.data.total_data.other_sum)
-        dataTmp.push(props.data.total_data.category_sum)
-        dataTmp.push(props.data.total_data.category_sum_cut)
+
+      if (props.data.total_data) {
+        if (props.segmentType !== 'maker') {
+          dataTmp.push(props.data.total_data.condition_sum)
+          dataTmp.push(props.data.total_data.category_sum)
+          dataTmp.push(props.data.total_data.category_sum_cut)
+        } else {
+          dataTmp.push(props.data.total_data.top_sum)
+          dataTmp.push(props.data.total_data.other_sum)
+          dataTmp.push(props.data.total_data.category_sum)
+          dataTmp.push(props.data.total_data.category_sum_cut)
+        }
       }
 
       let xAxisHasGened = false
@@ -157,12 +171,14 @@ export default {
             {
               label,
               width: 130,
+              align: 'right',
               prop: date + '_' + props.showType,
               fitColumn: true
             },
             {
               label: $t('$trend_table3'),
               width: 100,
+              align: 'right',
               fitColumn: true,
               render(h, row) {
                 if (index > 0) {

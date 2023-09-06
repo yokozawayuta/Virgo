@@ -1,9 +1,9 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$trend_table6') }}
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+        {{ isSimple ? 'カテゴリ別シェア(月別)' : $t('$trend_table6') }}
       </template>
 
       <template #content>
@@ -13,6 +13,7 @@
           @changeSort="handleSort"
           :defaultSort="defaultSort"
           v-if="finish"
+          border
         >
           <template #empty>
             <div style="color: #000">
@@ -51,7 +52,8 @@ export default {
     data: {},
     showType: {
       default: 'sales'
-    }
+    },
+    isSimple: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -62,7 +64,10 @@ export default {
       finish: true,
       defaultSort: { prop: '', order: '' }
     })
-    state.dataTmp.push(props.data.total_data.condition_sum)
+
+    if (!props.isSimple) {
+      state.dataTmp.push(props.data.total_data.condition_sum)
+    }
 
     const geneDate = []
     const tableName1 = [
@@ -78,29 +83,31 @@ export default {
       }
     ]
     const tableName2 = []
-    const tableName3 = [
-      {
-        label: '',
-        children: [
+    const tableName3 = props.isSimple
+      ? []
+      : [
           {
-            label: $t('$trend_table2'),
-            width: 100,
-            prop: 'total_' + props.showType,
-            align: 'right',
-            fitColumn: true,
-            sortable: 'custom'
-          },
-          {
-            label: $t('$trend_table3'),
-            width: 100,
-            prop: 'total_' + props.showType + '_share',
-            align: 'right',
-            fitColumn: true,
-            sortable: 'custom'
+            label: '',
+            children: [
+              {
+                label: $t('$trend_table2'),
+                width: 100,
+                prop: 'total_' + props.showType,
+                align: 'right',
+                fitColumn: true,
+                sortable: 'custom'
+              },
+              {
+                label: $t('$trend_table3'),
+                width: 100,
+                prop: 'total_' + props.showType + '_share',
+                align: 'right',
+                fitColumn: true,
+                sortable: 'custom'
+              }
+            ]
           }
         ]
-      }
-    ]
 
     function geneData() {
       state.result = []
@@ -112,7 +119,7 @@ export default {
         const trendObj = {
           title: item.title
         }
-        const trend = item.trend
+        const trend = item.trend || []
         trend.forEach((trendData, date) => {
           trendObj[trendData.date + '_' + props.showType] =
             props.showType === 'sales'
@@ -142,12 +149,16 @@ export default {
         xAxisHasGened = true
 
         const total = item.total
-        trendObj['total' + '_' + props.showType] =
-          props.showType === 'sales'
-            ? numFormat(total[props.showType] / 1000)
-            : numFormat(total[props.showType])
-        trendObj['total' + '_' + props.showType + '_share'] = getShare(
-          total[props.showType + '_' + 'share']
+        trendObj['total' + '_' + props?.showType] =
+          props?.showType === 'sales'
+            ? numFormat(
+                total?.[props.showType] ? total?.[props.showType] / 1000 : 0
+              )
+            : numFormat(total?.[props.showType] ? total?.[props.showType] : 0)
+        trendObj['total' + '_' + props?.showType + '_share'] = getShare(
+          total?.[props?.showType + '_' + 'share']
+            ? total?.[props?.showType + '_' + 'share']
+            : 0
         )
         state.result.push(trendObj)
       })
@@ -157,7 +168,9 @@ export default {
       const label =
         props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table8')
       geneDate.forEach((date, index) => {
-        const header = {
+        let header = {}
+
+        header = {
           label: date,
           children: [
             {
@@ -182,7 +195,21 @@ export default {
           ]
         }
 
-        if (index > 0) {
+        if (props.isSimple) {
+          header = {
+            label: date,
+            width: 100,
+            prop: date + '_' + props.showType + '_share',
+            render(h, row) {
+              return <div>{row[date + '_' + props.showType + '_share']}</div>
+            },
+            align: 'right',
+            fitColumn: true,
+            sortable: 'custom'
+          }
+        }
+
+        if (index > 0 && !props.isSimple) {
           header.children.push({
             label: $t('$trend_table9'),
             width: 100,
@@ -210,9 +237,9 @@ export default {
       })
 
       state.tableName = [...tableName1, ...tableName2, ...tableName3]
-      state.tableName = [
-        { label: $t('$trend_table10'), children: state.tableName }
-      ]
+      // state.tableName = [
+      //   { label: $t('$trend_table10'), children: state.tableName, fixed: true }
+      // ]
     }
 
     nextTick(() => {
@@ -231,15 +258,15 @@ export default {
       const propo = prop + '_o'
       function compareFunc(a, b) {
         if (a[propo] === null || a[propo] === '-') {
-          return order === 'ascending' ? 1 : -1
+          return order === 'ascending' ? -1 : 1
         }
         if (b[propo] === null || b[propo] === '-') {
-          return order === 'ascending' ? -1 : 1
+          return order === 'ascending' ? 1 : -1
         }
         if (a[propo] > b[propo]) {
-          return order === 'ascending' ? -1 : 1
-        } else if (b[propo] > a[propo]) {
           return order === 'ascending' ? 1 : -1
+        } else if (b[propo] > a[propo]) {
+          return order === 'ascending' ? -1 : 1
         } else {
           return 0
         }

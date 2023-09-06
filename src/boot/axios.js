@@ -1,12 +1,36 @@
 import axios from 'axios'
-// import router from 'src/router/index.js'
-// import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
+import { BASE_URL } from 'src/api/base.js'
 import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
-import { messageBox } from 'src/util/messagebox'
+import { clearNintLocalStorage } from 'src/util/localstorage.js'
+
+// elmessage 单例
+let messageInstance = null
+const singleMessage = (options) => {
+  if (!messageInstance) {
+    messageInstance = ElMessage(options)
+    setTimeout(() => {
+      messageInstance.close()
+      messageInstance = false
+    }, 3000)
+  }
+}
+const array = ['error', 'success', 'info', 'warning']
+array.forEach((type) => {
+  singleMessage[type] = (options) => {
+    if (typeof options === 'string') {
+      options = {
+        message: options
+      }
+    }
+    options.type = type
+    return singleMessage(options)
+  }
+})
 
 // 加密处理
 const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
@@ -17,8 +41,8 @@ h/1nPiyUPYfUHx2z5QIDAQAB
 -----END PUBLIC KEY-----
 `
 
-const PRIVATE_KEY = `
-`
+// const PRIVATE_KEY = `
+// `
 
 function strSplitByStep(str, step) {
   const arr = []
@@ -29,27 +53,27 @@ function strSplitByStep(str, step) {
   return arr
 }
 
-function superLongPrivateKeyDecrypt(content) {
-  let result = ''
-  if ([].includes(process.env.ENV)) {
-    // 前端解密
-    const encrypt = new JSEncrypt()
-    encrypt.setPrivateKey(PRIVATE_KEY)
-    const strArr = strSplitByStep(content, 172)
-    strArr.forEach((value) => {
-      result += encrypt.decrypt(value)
-    })
-    result = decodeURIComponent(result)
-    result = JSON.parse(result)
-  } else {
-    result = content
-  }
-  return result
-}
+// function superLongPrivateKeyDecrypt(content) {
+//   let result = ''
+//   if ([].includes(process.env.ENV)) {
+//     // 前端解密
+//     const encrypt = new JSEncrypt()
+//     encrypt.setPrivateKey(PRIVATE_KEY)
+//     const strArr = strSplitByStep(content, 172)
+//     strArr.forEach((value) => {
+//       result += encrypt.decrypt(value)
+//     })
+//     result = decodeURIComponent(result)
+//     result = JSON.parse(result)
+//   } else {
+//     result = content
+//   }
+//   return result
+// }
 
 function superLongPublicKeyEncrypt(content) {
   let result = ''
-  if (['pre', 'prod'].includes(process.env.ENV)) {
+  if (['pre', 'local', 'prod'].includes(process.env.ENV)) {
     // 前端加密
     content = JSON.stringify(content)
     content = encodeURIComponent(content)
@@ -95,9 +119,22 @@ const api = axios.create({
     // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
+let authAlertCount = 0
+
 api.interceptors.response.use(
   (response) => {
-    response.data.data = superLongPrivateKeyDecrypt(response.data.data)
+    const excludeApi = [BASE_URL.GETALLAUTH]
+    if (
+      response.data.authVersion !== localStorage.getItem('-version') * 1 &&
+      !authAlertCount &&
+      !excludeApi.includes(response.config.url) &&
+      !response.config.dl_type
+    ) {
+      authAlertCount++
+      clearNintLocalStorage()
+      window.location.reload(true)
+      return
+    }
     return Promise.resolve(response)
   },
   (err) => {
@@ -107,30 +144,65 @@ api.interceptors.response.use(
         err.response.data =
           JSON.parse(enc.decode(new Uint8Array(err.response.data))) || {}
       }
+
+      const excludeApi = [BASE_URL.GETALLAUTH]
+      if (
+        err.response.data &&
+        err.response.data.authVersion &&
+        err.response.data.authVersion !==
+          localStorage.getItem('-version') * 1 &&
+        !authAlertCount &&
+        !excludeApi.includes(err.response.config.url) &&
+        !err.response.config.dl_type
+      ) {
+        authAlertCount++
+
+        clearNintLocalStorage()
+
+        window.location.reload(true)
+        return
+      }
       const code = err.response.data.code
       if ((code + '').match(/^3[0-9]*/g)) {
-        const url = encodeURI(
+        const url = encodeURIComponent(
           window.location.href.replace(process.env.BASEURL, '')
         )
         window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
       } else if ((code + '').match(/^4[0-9]*/g)) {
         // ElMessage.error($t('$stat_params_error'))
-        messageBox($t('$stat_params_error'))
+
+        singleMessage({
+          showClose: true,
+          message: $t('$stat_params_error'),
+          dangerouslyUseHTMLString: true,
+          type: 'error',
+          duration: 0
+        })
       } else if ((code + '').match(/^6[0-9]*/g)) {
         const excludeApi = [DASHBOARDURL.GETREPORTDATA]
         if (!excludeApi.includes(err.response.config.url)) {
-          messageBox(err.response.data.message)
-          // ElMessage({
-          //   message: err.response.data.message,
-          //   type: 'error',
-          //   dangerouslyUseHTMLString: true
-          // })
+          singleMessage({
+            showClose: true,
+            message: err.response.data.message,
+            dangerouslyUseHTMLString: true,
+            type: 'error',
+            duration: 0
+          })
         }
       } else if ((code + '').match(/^70003/g)) {
-        messageBox('リクエストがタイムアウトしました')
+        singleMessage({
+          showClose: true,
+          message: '接続タイムアウト',
+          type: 'error',
+          duration: 0
+        })
       } else {
-        messageBox($t('$stat_network_error'))
-        // ElMessage.error()
+        singleMessage({
+          showClose: true,
+          message: $t('$stat_network_error'),
+          type: 'error',
+          duration: 0
+        })
       }
     }
 
@@ -148,6 +220,7 @@ api.interceptors.response.use(
 // 添加请求拦截器
 api.interceptors.request.use(
   function (config) {
+    config.dl_type = config.data?.dl_type
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
     // 在发送请求之前做些什么
     return config

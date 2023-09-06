@@ -23,12 +23,12 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.path)"
         >
-          <i :class="item.icon"></i>
+          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
           {{ item.name }}
-          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
         </div>
       </div>
-      <div class="shop-condition-content">
+      <div class="tab-contents">
         <ShopItems
           v-if="tab === '4'"
           ref="shopItemsRef"
@@ -54,6 +54,7 @@ import { reactive, toRefs, watch, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
+import { debounce } from 'lodash'
 
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
@@ -80,18 +81,30 @@ export default {
       breadCrumb: [],
       type: '1',
       tabList: [
-        { type: '1', name: $t('$shop_shop_compare'), path: 'shopTrend' },
+        {
+          type: '1',
+          name: $t('$shop_shop_compare'),
+          icon: ['fas', 'chart-line'],
+          path: 'shopTrend'
+        },
         {
           type: '2',
           name: $t('$shop_category_compare'),
+          icon: ['fas', 'bars-progress'],
           path: 'categoryCompare'
         },
         {
           type: '3',
           name: $t('$shop_strategy_compare'),
+          icon: ['fas', 'cubes'],
           path: 'strategyCompare'
         },
-        { type: '4', name: $t('$itemAll'), path: 'shopItems' }
+        {
+          type: '4',
+          name: $t('$itemAll'),
+          icon: ['fas', 'rectangle-list'],
+          path: 'shopItems'
+        }
       ]
     })
 
@@ -210,13 +223,13 @@ export default {
       })
     }
 
-    function clickBreadcrumb(item) {
+    const clickBreadcrumb = debounce(function clickBreadcrumb(item) {
       if (item.type === 'path') {
         goToPath(item.path)
       } else if (item.type === 'category') {
         map[state.tab].value.resetBreadcrumb(item)
       }
-    }
+    }, 500)
     return {
       ...toRefs(state),
       switchTab,
@@ -232,16 +245,16 @@ export default {
 </script>
 <style lang="scss" scoped>
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 
 .mainBox {
-  border: 1px solid transparent;
-  padding: 20px 10px 60px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 20px 10px 60px;
 }
 </style>

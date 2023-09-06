@@ -1,6 +1,6 @@
 <template>
   <div id="dialog">
-    <el-dialog
+    <el-dialog-v2
       v-model="isShow"
       :title="$t('$wayOfCompareItems')"
       width="600px"
@@ -22,11 +22,11 @@
             @click="hideDialog"
             style="color: black; width: 120px"
           >
-            {{ $t('$confirm2') }}
+            {{ $t('$confirm') }}
           </el-button>
         </span>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>

@@ -1,7 +1,7 @@
 <template>
   <div>
     <ConditionFrame>
-      <div v-loading="loading">
+      <div v-loading2="loading">
         <el-row justify="center" :gutter="20">
           <el-col :span="4" class="borderRight">
             <div class="label">{{ $t('$market') }}</div>
@@ -167,7 +167,6 @@
 
   <!-- 弹框部分 -->
   <AddMaker
-    v-if="dialogVisible"
     v-model="dialogVisible"
     :noticeList="noticeOption"
     @updateNotice="handleUpdateNotice"
@@ -175,6 +174,7 @@
     :auth="managerAuth"
     :limit="limit"
     :tab="tab"
+    :key="key"
   ></AddMaker>
 </template>
 
@@ -283,10 +283,12 @@ export default defineComponent({
       loading: false,
       managerAuth: '',
       limit: 0,
-      auth: {}
+      auth: {},
+      key: 0
     })
     function addNotice() {
       state.dialogVisible = true
+      state.key++
     }
 
     function handleValidate() {
@@ -683,6 +685,9 @@ export default defineComponent({
           emitSearch()
         })
       })
+      if (props.tab === 'shop') {
+        emit('clearResult')
+      }
     }
 
     function clickAmazontreeShow() {
@@ -718,27 +723,31 @@ export default defineComponent({
 .addBtn {
   border-top: 1px solid #c0c0c0;
   height: 51px;
-  margin: 0px 10px;
-  padding: 8px 0px;
+  margin: 0 10px;
+  padding: 8px 0;
 }
+
 .blueBtn {
   background: #5bc0dd;
   color: white;
   width: 100%;
 }
+
 :deep(.el-checkbox) {
   height: 20px;
 }
+
 :deep(.el-radio) {
   height: 20px;
   margin-right: 4px;
 }
 
 :deep(.el-col) {
+  align-items: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
+
 .borderRight {
   border-right: 1px solid #959595;
 }
@@ -747,30 +756,32 @@ export default defineComponent({
   max-width: 192px;
   min-width: 130px;
   width: 100%;
+
   :deep(span) {
     color: #333;
     font-weight: bold;
   }
 }
+
 .label {
-  color: #777777;
-  font-weight: 700;
+  color: #777;
   font-size: 12px;
+  font-weight: 700;
   margin: 5px;
 }
 
 .searchBtn {
   font-size: 16px;
-  padding: 11px;
   height: 42px;
+  padding: 11px;
 }
 
 .linkIcon {
   border: 1px solid #939393;
-  padding: 0px 5px;
   border-radius: 3px;
   height: 25px;
   margin-top: 70px;
+  padding: 0 5px;
 }
 
 .placeholder :deep(.el-input__inner::placeholder) {

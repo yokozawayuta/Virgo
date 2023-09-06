@@ -1,9 +1,14 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="mResize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
           {{ $t('$shop_compareShop_16') }}
         </div>
       </template>
@@ -15,7 +20,7 @@
                 ? $t('$shop_compareShop_18')
                 : $t('$shop_compareShop_19')
             }}
-            {{ $t('$shop_compareShop_17') }}
+            {{ $t('$shop_compareShop_9') }}
           </div>
           <div
             :id="chartId + 'line'"
@@ -36,6 +41,8 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+
+import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
 export default {
   name: 'LineChart',
   components: {
@@ -68,19 +75,20 @@ export default {
         // confine: true,
         formatter: function (params) {
           const date = params[0].axisValue
-          let html = '<table>'
+          let html = ''
           params.forEach((item) => {
             html += `<tr>
                      <td style="color:${item.color}">${item.seriesName}</td>
                          <td align="right">${numFormat(item.data / 1000)}</td>
                       </tr>`
           })
-          html += ' </table>'
           html =
-            `<div class="tootip-day"><span>${date}:</span><span>${$t(
+            `<table><tr><td class="toolTip-title">${date}:</td><td>${$t(
               '$dashboard_grow_title22'
-            )}</span></div>` + html
-          html = `<div style="color:black; font-weight:700; font-size: 12px;">${html}</div>`
+            )}</td><tr>` +
+            html +
+            '</table>'
+          html = `<div class="toolTip-table-div">${html}</div>`
           return html
         }
       },
@@ -93,7 +101,7 @@ export default {
       const xAxisData = []
       const list = props.data.list
       let xAxisHasGened = false
-      list.forEach((item) => {
+      list.forEach((item, index) => {
         const data = []
         item.trend.forEach((item2) => {
           data.push(item2.sales)
@@ -106,7 +114,8 @@ export default {
         seriesData.push({
           name: item.shop_title,
           data,
-          itemColor: 'red'
+          itemColor: 'red',
+          ...symbolList[index % 5]
         })
       })
 
@@ -129,9 +138,18 @@ export default {
       // }
       mergedOption.legend = {
         show: true,
-        y: 'bottom'
+        bottom: 10
       }
-      mergedOption.grid.bottom = '30px'
+      mergedOption.grid.bottom = '100px'
+      mergedOption.grid.left = 110
+      mergedOption.grid.containLabel = false
+      mergedOption.yAxis = {
+        ...mergedOption.yAxis,
+        name: $t('$asinSalesUnit'),
+        nameRotate: 90,
+        nameLocation: 'middle',
+        boundaryGap: false
+      }
       setOption(mergedOption)
       init()
       // console.log(getMyChart()._dom.children[0].children[0].children[1].children[0].getBoundingClientRect().width)

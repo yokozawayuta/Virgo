@@ -1,9 +1,15 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-pie"></q-icon>
+          <!-- <q-icon name="fas fa-chart-pie"></q-icon> -->
+          <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
           {{ $t('$scale_pie4') }}
         </div>
       </template>
@@ -12,7 +18,7 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$scale_bar6', {
-                value: formatSalesUnit(data.summary.condition_total)
+                value: formatSalesUnit(data.summary.condition_total, 2)
               })
             }}
           </div>
@@ -28,8 +34,8 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$maker1', {
-                value1: formatSalesUnit(data.summary.top_total),
-                value2: formatSalesUnit(data.summary.condition_total)
+                value1: formatSalesUnit(data.summary.top_total, 2),
+                value2: formatSalesUnit(data.summary.condition_total, 2)
               })
             }}
           </div>
@@ -48,25 +54,33 @@
           showDlall
         "
       >
-        <NormalBtn
+        <NButton
+          colorType="white"
           class="btn"
-          label="XLS DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="CSV DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
           @click.stop="emitDownload('xls_all')"
           v-if="getAllAuthEnt('XLSall')"
-        ></NormalBtn>
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS ALL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('xls')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('csv')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
       </template>
     </ChartFrame>
   </div>
@@ -77,7 +91,6 @@ import { useStore } from 'vuex'
 
 import { cloneDeep } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import {
   getShare,
@@ -87,12 +100,12 @@ import {
 } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NormalBtn from 'src/components/NormalBtn'
+import NButton from 'src/components/NButton'
 export default {
   name: 'Pie1',
   components: {
     ChartFrame,
-    NormalBtn
+    NButton
   },
   props: {
     data: {},
@@ -119,24 +132,19 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.name}:</div>
-                        </div>
-                        <div style="display:flex">
-                          <div>${
-                            props.showType === 'sales'
-                              ? $t('$scale_pie3')
-                              : $t('$trend_table8')
-                          } </div>
-                         <div style="margin-left:30px">${getShare(
-                           params.data.share
-                         )}</div>
-                        </div>
+          const data = `<table>
+                          <tbody>
+                           <tr>
+                            <td style="color:${params.color}">${
+            params.name
+          }:</td>
+                            <td>${getShare(params.data.share)}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                      
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -145,7 +153,10 @@ export default {
 
     function geneData() {
       const seriesData = []
-      const list = cloneDeep(props.data.list)
+      let list = cloneDeep(props.data.list)
+      if (props.isTg && !getAllAuthPro('StatSimpleController')) {
+        list = list.slice(0, 20)
+      }
       const data = []
       list.forEach((item, index) => {
         data.push({
@@ -184,6 +195,10 @@ export default {
       return store.getters['example/getAllAuthEnt'](auth)
     }
 
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
     return {
       ...toRefs(state),
       resize,
@@ -198,15 +213,17 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .total {
-  padding-top: 20px;
-  text-align: center;
   font-size: 16px;
   font-weight: 600;
+  padding-top: 20px;
+  text-align: center;
 }
+
 .btn {
   margin-right: 8px;
 }

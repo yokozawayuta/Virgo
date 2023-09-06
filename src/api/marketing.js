@@ -1,9 +1,8 @@
 import { _post } from 'boot/axios'
 
-import Validator from './validator'
 export const MARKETING_URL = {
   NOTICESHOPLIST: '/marketing/get-notice-shop-list',
-  ODERSHOP: '/marketing/order-shop',
+  ORDERSHOP: '/marketing/order-shop',
   DELETESHOP: '/marketing/del-notice-shop',
   ADDNOTICESHOP: '/marketing/add-notice',
   SHOPADANALYSIS: '/marketing/notice-shop-ad-analysis',
@@ -17,7 +16,7 @@ export function noticeShopList(params) {
 }
 
 export function orderShop(params) {
-  return _post(MARKETING_URL.ODERSHOP, params)
+  return _post(MARKETING_URL.ORDERSHOP, params)
 }
 
 export function deleteNoticeShop(params) {
@@ -28,19 +27,6 @@ export function addNoticeShop(params) {
   return _post(MARKETING_URL.ADDNOTICESHOP, params)
 }
 export function shopAdsAnalysis(params) {
-  const rules = [
-    {
-      key: 'date_start',
-      rules: ['dateIsSameOrBefore'],
-      params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
   return _post(MARKETING_URL.SHOPADANALYSIS, params)
 }
 
@@ -53,36 +39,10 @@ export function searchShop(params) {
     params.cur_month_sales_start = params.cur_month_sales_start * 1000
   }
 
-  const rules = [
-    {
-      key: 'explosive_index_start',
-      rules: ['endIsBiggerThanStart'],
-      params: ['explosive_index_start', 'explosive_index_end'],
-      errorHandle: 'errorParams'
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
   return _post(MARKETING_URL.SEARCHSHOP, params)
 }
 
 export function noticeShopAdDetail(params) {
-  const rules = [
-    {
-      key: 'date_start',
-      rules: ['dateIsSameOrBefore'],
-      params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
   return _post(MARKETING_URL.SHOPADDETAIL, params)
 }
 

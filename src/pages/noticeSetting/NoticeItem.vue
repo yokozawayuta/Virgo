@@ -1,6 +1,6 @@
 <template>
   <div
-    class="b-flex b-row-nowarp b-align-center b-space-between container"
+    class="b-flex b-row-nowrap b-align-center b-space-between container"
     style="height: 23px"
   >
     <div class="title">
@@ -14,11 +14,11 @@
   </div>
   <div class="cateSelect">
     <el-select
-      v-model="catelog"
+      v-model="catalog"
       :key="reload"
       placeholder="Select"
       class="big"
-      @change="getItemData('catelog')"
+      @change="getItemData('catalog')"
     >
       <el-option
         v-for="(item, index) in cateList"
@@ -28,15 +28,15 @@
       />
     </el-select>
     <el-select
-      v-if="catelog?.child?.length > 0"
+      v-if="catalog?.child?.length > 0"
       :key="reload"
-      v-model="catelog2"
+      v-model="catalog2"
       placeholder="Select"
       size="large"
-      @change="getItemData('catelog')"
+      @change="getItemData('catalog')"
     >
       <el-option
-        v-for="(item, index) in catelog.child"
+        v-for="(item, index) in catalog.child"
         :key="index"
         :label="item.value"
         :value="item.key"
@@ -45,7 +45,7 @@
   </div>
   <div>
     <p class="notice">{{ $t('$itemNotice') }}</p>
-    <div class="b-flex b-row-nowarp b-align-center b-space-between">
+    <div class="b-flex b-row-nowrap b-align-center b-space-between">
       <span>
         <normal-btn
           :label="$t('$addUpdate')"
@@ -57,12 +57,12 @@
         <normal-btn
           :label="$t('$delete')"
           iconLeft="fas fa-minus-circle"
-          :disabled="showCancle"
+          :disabled="showCancel"
           class="blueBtn q-ml-md"
-          @click="!showCancle ? (relieve = true) : ''"
+          @click="!showCancel ? (relieve = true) : ''"
         ></normal-btn>
       </span>
-      <span class="b-flex b-row-nowarp b-align-center b-justify-start">
+      <span class="b-flex b-row-nowrap b-align-center b-justify-start">
         <el-input
           :placeholder="$t('$itemNameOrUrl')"
           v-model="params.title"
@@ -77,7 +77,7 @@
       </span>
     </div>
   </div>
-  <div class="table-content" v-loading="loading">
+  <div class="table-content" v-loading2="loading">
     <NTable
       border
       :tableName="tableName"
@@ -106,12 +106,13 @@
       class="b-justify-end q-mt-md"
     />
   </div>
-  <n-dialog
+  <el-dialog-v2
     v-model="dialogShow"
     width="35%"
     :show-close="true"
     align-center
     id="notice"
+    modal-class="nint-dialog"
   >
     <template #header>
       <div>
@@ -150,26 +151,22 @@
     </div>
     <template #footer>
       <div class="dialog-footer b-justify-center">
-        <NormalBtn
-          :label="$t('$confirm2')"
-          class="orangeBtn q-mr-md blueBtn"
-          @click="setNotice"
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel2')"
-          no-caps
-          class=""
-          @click="() => (dialogShow = false)"
-        ></NormalBtn>
+        <el-button @click="() => (dialogShow = false)">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="setNotice" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </div>
     </template>
-  </n-dialog>
-  <n-dialog
+  </el-dialog-v2>
+  <el-dialog-v2
     v-model="relieve"
     width="35%"
     :show-close="true"
     align-center
     id="notice"
+    modal-class="nint-dialog"
   >
     <template #header>
       <div>{{ $t('$deleteNotice') }}</div>
@@ -179,20 +176,15 @@
     </div>
     <template #footer>
       <div class="dialog-footer b-justify-center">
-        <NormalBtn
-          :label="$t('$confirm2')"
-          class="orangeBtn q-mr-md blueBtn"
-          @click="cancelItem"
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel2')"
-          no-caps
-          class=""
-          @click="() => (relieve = false)"
-        ></NormalBtn>
+        <el-button @click="() => (relieve = false)">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="cancelItem" class="warning">
+          {{ $t('$confirm') }}
+        </el-button>
       </div>
     </template>
-  </n-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
@@ -213,12 +205,11 @@ import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat'
 
-import NDialog from 'src/components/NDialog.vue'
 import NTable from 'src/components/NTable.vue'
 import NormalBtn from 'src/components/NormalBtn.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 export default defineComponent({
-  components: { NormalBtn, NTable, NDialog },
+  components: { NormalBtn, NTable },
   setup() {
     const route = useRouter()
 
@@ -232,14 +223,14 @@ export default defineComponent({
       reload: false,
       dialogShow: false,
       relieve: false,
-      catelog: {},
-      catelog2: '',
+      catalog: {},
+      catalog2: '',
       tableName: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       notice: 'price_num',
       price: '',
       priceError: false,
-      showCancle: true,
+      showCancel: true,
       percent: '',
       percentError: false,
       title: '',
@@ -427,7 +418,7 @@ export default defineComponent({
                       ? $t('$amazon')
                       : state.market === 'yahoo'
                       ? $t('$yahoo')
-                      : $t('$rakuten')) + $t('$salesTootip')
+                      : $t('$rakuten')) + $t('$salesTooltip')
                   }
                 ></Tooltip>
               </div>
@@ -605,12 +596,12 @@ export default defineComponent({
                   onClick={() => {
                     window.open(
                       state.market === 'amazon'
-                        ? `https://ec-test.nint.jp/v/item/detail?Cpage=${
+                        ? `${process.env.BASEURL}/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
                           )}&type=price`
-                        : `https://ec-test.nint.jp/v/item/detail?Cpage=${
+                        : `${process.env.BASEURL}/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
@@ -652,6 +643,10 @@ export default defineComponent({
         arr1.splice(4, 2)
         arr1.splice(7, 3)
       }
+
+      if (state.market === 'amazon') {
+        arr1.splice(-1, 1)
+      }
       state.tableName = cloneDeep(arr1)
     }
     getNameList()
@@ -662,9 +657,11 @@ export default defineComponent({
         if (state.notice === 'price_rate') {
           state.price = ''
           state.priceError = false
+          state.percentError = false
         } else {
           state.percent = ''
-          state.percentError00 = false
+          state.percentError = false
+          state.percentError = false
         }
       },
       {
@@ -680,23 +677,23 @@ export default defineComponent({
           cateList.value = res.data.data.catalog
           if (!flag) {
             if (cateList.value?.length > 0) {
-              state.catelog = cateList.value[0]
+              state.catalog = cateList.value[0]
             }
-            if (state.catelog?.child?.length > 0) {
-              state.catelog2 = state.catelog.child[0].key
+            if (state.catalog?.child?.length > 0) {
+              state.catalog2 = state.catalog.child[0].key
             }
             params.value.catalog_id =
-              state.catelog?.child?.length > 0
-                ? state.catelog2
-                : state.catelog.key
+              state.catalog?.child?.length > 0
+                ? state.catalog2
+                : state.catalog.key
           } else {
             cateList.value.forEach((item) => {
-              if (item.key === state.catelog.key) {
-                state.catelog = item
-                if (state.catelog?.child?.length > 0) {
-                  state.catelog.child?.forEach((item) => {
-                    if (item.key === state.catelog2.key) {
-                      state.catelog2 = item.key
+              if (item.key === state.catalog.key) {
+                state.catalog = item
+                if (state.catalog?.child?.length > 0) {
+                  state.catalog.child?.forEach((item) => {
+                    if (item.key === state.catalog2.key) {
+                      state.catalog2 = item.key
                     }
                   })
                 }
@@ -715,12 +712,12 @@ export default defineComponent({
         params.value.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
-      } else if (type === 'catelog') {
+      } else if (type === 'catalog') {
         params.value.catalog_id =
-          state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog.key
+          state.catalog?.child?.length > 0 ? state.catalog2 : state.catalog.key
       }
       state.selectData = []
-      state.showCancle = true
+      state.showCancel = true
       queryData(1, true)
     }
 
@@ -788,7 +785,7 @@ export default defineComponent({
       () => pageSize.value,
       (newVal, oldVal) => {
         state.selectData = []
-        state.showCancle = true
+        state.showCancel = true
       },
       {
         deep: true
@@ -798,7 +795,7 @@ export default defineComponent({
       () => curPage.value,
       (newVal, oldVal) => {
         state.selectData = []
-        state.showCancle = true
+        state.showCancel = true
       },
       {
         deep: true
@@ -807,10 +804,10 @@ export default defineComponent({
     // table勾选回调
     function checkSelect(data) {
       state.selectData = data
-      state.showCancle = true
+      state.showCancel = true
       state.selectData.forEach((item) => {
         if (item.status.notification) {
-          state.showCancle = false
+          state.showCancel = false
         }
       })
     }
@@ -834,6 +831,8 @@ export default defineComponent({
     }
     function openSetDialog() {
       state.dialogShow = true
+      state.priceError = false
+      state.percentError = false
       state.notice = state.selectData[0].status.notification
         ? state.selectData[0].status.notification.trigger_type
         : 'price_num'
@@ -919,100 +918,109 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .mainBox {
-  border: 1px solid #cccccc;
-  padding: 0 20px 20px 20px;
   background: white;
+  border: 1px solid #ccc;
+  padding: 0 20px 20px;
 }
+
 .cateSelect {
   margin-top: 10px;
+
   :deep(.big) {
     width: 260px;
+
     .el-input__wrapper {
       height: 42px;
     }
   }
 }
+
 .notice {
   margin-top: 20px;
 }
+
 .delete {
-  width: 18px;
-  font-size: 18px;
   color: black;
+  font-size: 18px;
+  width: 18px;
 }
+
 .blueBtn {
   background: #337ab7;
   color: white;
   font-size: 14px;
   font-weight: 700;
 }
+
 .q-ml-md {
   :deep(.block) {
     margin-left: 5px;
   }
 }
+
 .search {
-  width: 150px;
   margin-left: 5px;
+  width: 150px;
 }
+
 .table-content {
   margin-top: 10px;
 }
+
 .pagination-content {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-end;
   margin-top: 5px;
 }
-:deep(#notice .el-dialog__header) {
-  background: #ffffff;
-  padding: 14px 16px;
-  font-weight: bold;
-  margin-right: 0px;
-  border-bottom: 1px solid #cccccc;
-}
-:deep(.el-dialog__headerbtn) {
-  top: 2px;
-}
+
 .notice-obj {
+  align-items: flex-start;
   display: flex;
   flex-flow: column;
-  align-items: flex-start;
   justify-content: flex-start;
+
   :deep(.el-radio) {
     margin-bottom: 10px;
   }
+
   :deep(.el-radio__label) {
+    align-items: center;
     display: flex;
     flex-flow: row nowrap;
-    align-items: center;
     justify-content: flex-start;
   }
 }
+
 .small {
-  width: 90px;
   height: 30px;
+  width: 90px;
 }
+
 .error {
   :deep(.el-input__wrapper) {
     border: 1px solid red;
   }
 }
+
 .title {
-  font-size: 18px;
   color: #777;
+  font-size: 18px;
 }
+
 .noticeItemTitle {
   font-weight: 500;
 }
+
 .noData {
-  height: 200px;
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
+  height: 200px;
   justify-content: center;
 }
+
 .displayNone {
   display: none;
 }

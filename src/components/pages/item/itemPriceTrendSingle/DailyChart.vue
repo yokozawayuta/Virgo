@@ -1,15 +1,13 @@
 <template>
   <ChartFrame :chartId="chartId" @resize="chartResize" @download="download">
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>
-      <div v-loading="isLoading">
-        <SalesChart :resultState="resultState" ref="salesChart" />
-        <PriceChart :resultState="resultState" ref="priceChart" />
-        <RankingChart :resultState="resultState" ref="rankingChart" />
-      </div>
+      <SalesChart :resultState="resultState" ref="salesChart" />
+      <PriceChart :resultState="resultState" ref="priceChart" />
+      <RankingChart :resultState="resultState" ref="rankingChart" />
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -52,10 +50,6 @@ export default defineComponent({
   },
   emits: ['download'],
   props: {
-    isLoading: {
-      type: Boolean,
-      require: true
-    },
     showingType: {
       require: true
     },

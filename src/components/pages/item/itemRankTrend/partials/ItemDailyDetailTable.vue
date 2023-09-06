@@ -1,9 +1,9 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$detail') }}
         </div>
       </template>
@@ -157,8 +157,26 @@ export default defineComponent({
           }
         })
       })
-      table.push({ label: $t('$price2'), prop: 'price' })
-      table.push({ label: $t('$point'), prop: 'point' })
+      table.push({
+        label: $t('$price2'),
+        prop: 'price',
+        align: 'right'
+      })
+      table.push({
+        label: $t('$point'),
+        prop: 'point',
+        headerRender(h, scope) {
+          const pointContent = [h('span', {}, $t('$point'))]
+          if (state.market === 'rakuten') {
+            pointContent.push(
+              h(Tooltip, {
+                msg: $t('$rakutenPointDescription')
+              })
+            )
+          }
+          return h('div', {}, pointContent)
+        }
+      })
 
       state.tableName = table
       return all

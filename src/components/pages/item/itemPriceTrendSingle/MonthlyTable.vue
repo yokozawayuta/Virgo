@@ -1,7 +1,7 @@
 <template>
   <ChartFrame @download="download">
     <template #title>
-      <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       {{ $t('$detail') }}
     </template>
     <template #btns>
@@ -60,7 +60,8 @@ export default defineComponent({
       },
       {
         label: '売上指数（千円）',
-        prop: 'sales'
+        prop: 'sales',
+        align: 'right'
       }
     ]
 

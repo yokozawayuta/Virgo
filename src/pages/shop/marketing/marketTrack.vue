@@ -1,6 +1,13 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="70px"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascadeSales
           :cidPath="cidPath"
@@ -16,12 +23,12 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <el-form-item :label="$t('$logDate')">
+      <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -33,16 +40,13 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             :tableName="tableName"
@@ -52,7 +56,7 @@
             @changeSort="getData('order', $event)"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -65,6 +69,15 @@
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
+    <ItemCompare
+      :isShop="true"
+      ref="compareRef"
+      @compare="goToCompare"
+    ></ItemCompare>
+    <ItemNoticePanel
+      v-if="tableData.length > 0"
+      class="notice-track2"
+    ></ItemNoticePanel>
   </ResultFrame>
 </template>
 <script>
@@ -72,12 +85,18 @@ import { computed, nextTick, reactive, ref, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { getTrack } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { getHtml, setShopSession } from 'src/util/diff'
+import {
+  dateIsSameOrBefore,
+  dayRangInMonth,
+  getHtml,
+  setShopSession
+} from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -90,9 +109,11 @@ import ResultFrame from 'src/components/ResultFrame'
 import CategoryCascadeSales from 'src/components/categorySales.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
+import { ItemNoticePanel } from 'src/components/pages/item/'
 
 import HtmlText from '../component/htmlText.vue'
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
+import ItemCompare from '../list/compare/itemCompare.vue'
 export default {
   components: {
     ConditionFrame,
@@ -101,11 +122,14 @@ export default {
     NTable,
     NSelect,
     NDatePicker,
-    CategoryCascadeSales
+    CategoryCascadeSales,
+    ItemCompare,
+    ItemNoticePanel
   },
   setup() {
     const route = useRouter()
     const state = reactive({
+      compareRef: null,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       typeList: [
         { label: $t('$price2'), value: 'price' },
@@ -137,8 +161,46 @@ export default {
         ? decodeURIComponent(route.currentRoute.value.query.cid_path)
         : '',
       is_superdeal: route.currentRoute.value.query?.is_superdeal || '',
-      adsType: route.currentRoute.value.query?.type || 'price'
+      adsType: route.currentRoute.value.query?.type || 'price',
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData('search', '')
+        } catch (error) {}
+      }
+    }, 500)
     if (state.market === 'yahoo') {
       state.typeList.splice(3, 1)
     }
@@ -150,9 +212,9 @@ export default {
     if (
       !state.dateStart ||
       new Date(state.dateStart).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() ||
+        new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
       new Date(state.dateStart).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()
+        new Date(getLocal('shop-dateRange').dayRange.end).getTime()
     ) {
       state.dateStart = dayjs(
         new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
@@ -166,9 +228,9 @@ export default {
     if (
       !state.dateEnd ||
       new Date(state.dateEnd).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() ||
+        new Date(getLocal('shop-dateRange').dayRange.end).getTime() ||
       new Date(state.dateEnd).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()
+        new Date(getLocal('shop-dateRange').dayRange.start).getTime()
     ) {
       state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format(
         'YYYY-MM-DD'
@@ -202,7 +264,17 @@ export default {
             label: $t('$itemName'),
             minWidth: 70,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <div class="img-div">
+                  <img
+                    class="img-pointer"
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    onClick={() => addItem(scope)}
+                  />
+                </div>
+              )
             }
           },
           {
@@ -268,17 +340,24 @@ export default {
             label: $t('$oldPrice'),
             width: 150,
             prop: 'pre_price',
-            fitColumn: true
+            align: 'right',
+            fitColumn: true,
+            render(h, scope) {
+              return (
+                <span class="table-price">{numFormat(scope.pre_price)}</span>
+              )
+            }
           },
           {
             label: $t('$newPrice'),
             width: 150,
             prop: 'after_price',
             fitColumn: true,
+            align: 'right',
             render(h, scope) {
               return (
                 <span class="table-price">
-                  {scope.after_price}
+                  {numFormat(scope.after_price)}
                   <i
                     class={
                       scope.after_price > scope.pre_price
@@ -304,7 +383,15 @@ export default {
             label: $t('$itemName'),
             minWidth: 70,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {
@@ -380,6 +467,7 @@ export default {
           {
             label: $t('$shop_now_item_price'),
             width: 150,
+            align: 'right',
             prop: 'price',
             fitColumn: true
           },
@@ -397,7 +485,15 @@ export default {
             label: $t('$itemName'),
             minWidth: 70,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {
@@ -463,6 +559,7 @@ export default {
             label: $t('$shop_tableName7'),
             width: 150,
             prop: 'pre_point',
+            align: 'right',
             fitColumn: true,
             render(h, scope) {
               return (
@@ -478,6 +575,7 @@ export default {
             label: $t('$shop_tableName8'),
             width: 150,
             prop: 'after_point',
+            align: 'right',
             fitColumn: true,
             headerRender(h, scope) {
               return h(
@@ -512,7 +610,15 @@ export default {
             label: $t('$itemName'),
             minWidth: 70,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {
@@ -587,14 +693,13 @@ export default {
       step: 10,
       apiFunc: getTrack,
       params,
-      resultFunc: formatter
+      resultFunc: formatter,
+      cancelMountedQuery: true
     })
     function formatter(data) {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
         item.price = numFormat(item.price)
-        item.pre_price = numFormat(item.pre_price)
-        item.after_price = numFormat(item.after_price)
       })
       return data
     }
@@ -612,25 +717,12 @@ export default {
           info
         )
       } else if (type === 'search') {
-        if (
-          params.date_start === state.dateStart &&
-          params.date_end === state.dateEnd &&
-          params.track_type === state.type &&
-          params.cid_path === state.cidPath
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.date_start = state.dateStart
-          params.date_end = state.dateEnd
-          params.track_type = state.type
-          params.cid_path = state.cidPath
-          getTableName()
-          queryData(1, true)
-        }
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.track_type = state.type
+        params.cid_path = state.cidPath
+        getTableName()
+        queryData(1, true)
       }
     }
     function getCategory(category, title, flag) {
@@ -689,6 +781,19 @@ export default {
         queryData(1, true)
       }
     }
+    function addItem(row) {
+      state.compareRef.addItem(row)
+    }
+    function goToCompare() {
+      router.push({
+        name: 'shopItemCompare',
+        query: {
+          platform_shop_code:
+            route.currentRoute.value.query?.platform_shop_code,
+          Cpage: route.currentRoute.value.query?.Cpage
+        }
+      })
+    }
     return {
       ...toRefs(state),
       getAllAuthPro,
@@ -702,8 +807,17 @@ export default {
       resData,
       getData,
       headerMethod,
-      defaultSort
+      defaultSort,
+      rules,
+      submitForm,
+      goToCompare
     }
   }
 }
 </script>
+<style lang="scss" scoped>
+.notice-track2 {
+  left: 11px !important;
+  top: 530px !important;
+}
+</style>

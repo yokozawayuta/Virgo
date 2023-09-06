@@ -1,21 +1,12 @@
 <template>
   <div class="grid-content">
     <span class="label">{{ $t('$searchInTrack') }}</span>
-    <!-- <NInputWithBtn
-      v-model="filterWordRef"
-      :buttonLabel="$t('$search')"
-      @click="handleFilterItem('itemListItem')"
-      :placeholder="$t('$itemNameOrUrl')"
-      :initValue="queryParam"
-      class="calc-width"
-      clearable
-    ></NInputWithBtn> -->
     <div class="n-input-wrapper calc-width">
       <el-input
         v-model="filterWordRef"
         v-bind="$attrs"
         @keyup="onKeyup"
-        :placeholder="$t('$itemNameOrUrl')"
+        :placeholder="placeholder"
         :initValue="queryParam"
         class="input"
         clearable
@@ -28,52 +19,92 @@
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { defineComponent, reactive, toRefs } from 'vue'
+import { useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
 export default defineComponent({
   name: 'FilterForm',
   components: {},
-  setup() {
-    const router = useRouter()
+  setup(_, { emit }) {
+    // const router = useRouter()
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       queryParam: route.query.catalogName,
       filterWordRef: '',
-      catalogId: route.query?.catalogId
+      catalogId: route.query?.catalogId,
+      beforeKey: null,
+      placeholder:
+        route.query?.Cpage === 'amazon'
+          ? $t('$itemNameOrAsin')
+          : $t('$itemNameOrUrl')
     })
     if (state.queryParam) {
       state.filterWordRef = state.queryParam
     }
-    const urlParams = computed(() => {
-      return state.market === 'rakuten'
-        ? {
-            catalogName: state.filterWordRef,
-            catalogId: state.catalogId
-          }
-        : {
-            Cpage: state.market,
-            catalogName: state.filterWordRef,
-            catalogId: state.catalogId
-          }
-    })
+    // const urlParams = computed(() => {
+    //   return state.market === 'rakuten'
+    //     ? {
+    //         catalogName: removeProtocol(state.filterWordRef),
+    //         catalogId: state.catalogId
+    //       }
+    //     : {
+    //         Cpage: state.market,
+    //         catalogName: removeProtocol(state.filterWordRef),
+    //         catalogId: state.catalogId
+    //       }
+    // })
 
     const onKeyup = (e) => {
-      if (e.key === 'Enter') {
+      if (state.beforeKey === 'Enter' && e.key === 'Enter') {
         handleFilterItem()
       }
+      state.beforeKey = e.key
     }
 
-    const handleFilterItem = (name) => {
-      const catalogName = state.filterWordRef ? state.filterWordRef : ''
-      router.push({
-        name,
-        state: { catalogName },
-        query: urlParams.value
-      })
+    const handleFilterItem = debounce((name) => {
+      const asinPattern = /^[A-Z0-9]{10}$/
+      const isAsin = asinPattern.test(state.filterWordRef)
+      if (isAsin) {
+        emit('asin', state.filterWordRef)
+      } else {
+        emit('search', removeProtocol(state.filterWordRef))
+        // const catalogName = state.filterWordRef
+        //   ? removeProtocol(state.filterWordRef)
+        //   : ''
+        // router.push({
+        //   name,
+        //   state: { catalogName },
+        //   query: urlParams.value
+        // })
+      }
+    }, 500)
+
+    const removeProtocol = (word) => {
+      let str
+      if (state.market === 'rakuten' || state.market === 'amazon') {
+        str = word.replace(/https?/g, 'http')
+      } else {
+        str = word
+      }
+      if (str.endsWith('/')) {
+        str = str.slice(0, -1)
+      }
+      if (str.endsWith('.html')) {
+        str = str.slice(0, -5)
+      }
+      return str
     }
+
+    const search = () => {
+      emit('search')
+    }
+
     return {
+      search,
       onKeyup,
       handleFilterItem,
       ...toRefs(state)

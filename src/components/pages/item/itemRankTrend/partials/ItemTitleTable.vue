@@ -1,16 +1,16 @@
 <template>
   <div>
-    <ChartFrame @download="getData('download', $event)">
+    <ChartFrame @download="getData('download', $event)" :collapse="true">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$addChangeName') }}
         </div>
       </template>
       <template #btns>
         <div class="q-mr-md">
           <a
-            class="text-white text-bold text-subtitle1"
+            class="text-white text-bold text-subtitle1 pointer"
             @click="
               linkTo(
                 'itemTrackFromItemList',
@@ -18,15 +18,13 @@
                   Cpage: market,
                   unique_item_codes: [uniqueItemCode],
                   type: 'price',
-                  catalog_id: catalogId,
-                  cid_path: ''
+                  catalogId: catalogId
                 },
                 {
                   Cpage: market,
                   unique_item_codes: [uniqueItemCode],
                   type: 'price',
-                  catalog_id: catalogId,
-                  cid_path: ''
+                  catalogId: catalogId
                 }
               )
             "
@@ -59,7 +57,6 @@ import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
-import { ElTooltip } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -91,7 +88,7 @@ export default defineComponent({
 
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      uniqueItemCode: route?.query?.unique_item_code,
+      uniqueItemCode: route.query?.unique_item_code,
       catalogId,
       typeList: [
         { label: $t('$trackTypePrice'), value: 'price' },
@@ -99,7 +96,7 @@ export default defineComponent({
       ],
       track_type: arrayToString(route.query.track_type) || defaultTrackType,
       dateStart:
-        arrayToString(route.query.dateStart) ||
+        arrayToString(route.query.date_start) ||
         dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
       dateEnd:
         arrayToString(route.query.date_end) ||
@@ -132,24 +129,16 @@ export default defineComponent({
         render: (h, scope) => {
           if (scope?.pre_title == null && scope?.item_title == null) return ''
           const preTitle = scope.pre_title ?? scope.item_title
-          const itemTitle = scope.item_title ?? scope.pre_title
+          const afterTitle = scope.after_title ?? scope.item_title
           try {
-            const diffs = dmp.diff_main(preTitle, itemTitle, 0)
+            const diffs = dmp.diff_main(preTitle, afterTitle, 0)
             const html = diffs.map(([diff, text]) => {
-              if (diff === 0) return <>{text}</>
-              if (diff === 1) return <span class="diff-add">{text}</span>
+              if (diff === 0) return <>{unescapeHtml(text)}</>
+              if (diff === 1)
+                return <span class="diff-add">{unescapeHtml(text)}</span>
               return ''
             })
-            return h(
-              ElTooltip,
-              {
-                content: $t('$externalLink'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [h(externalTableLink(scope.item_url, <>{html}</>))]
-            )
+            return h(() => [h(externalTableLink(scope.item_url, <>{html}</>))])
           } catch (ex) {
             console.warn(ex)
           }
@@ -169,12 +158,13 @@ export default defineComponent({
         render: (_h, scope) => {
           if (scope?.pre_title == null && scope?.item_title == null) return ''
           const preTitle = scope.pre_title ?? scope.item_title
-          const itemTitle = scope.item_title ?? scope.pre_title
+          const afterTitle = scope.after_title ?? scope.item_title
           try {
-            const diffs = dmp.diff_main(itemTitle, preTitle, 0)
+            const diffs = dmp.diff_main(afterTitle, preTitle, 0)
             const html = diffs.map(([diff, text]) => {
-              if (diff === 0) return <>{text}</>
-              if (diff === 1) return <span class="diff-del">{text}</span>
+              if (diff === 0) return <>{unescapeHtml(text)}</>
+              if (diff === 1)
+                return <span class="diff-del">{unescapeHtml(text)}</span>
               return ''
             })
             return <>{html}</>
@@ -187,7 +177,9 @@ export default defineComponent({
         label: $t('$shop_now_item_price'),
         prop: 'price',
         width: 'auto',
-        minWidth: 35,
+        align: 'right',
+        fitColumn: true,
+        minWidth: 100,
         render: (h, scope) => numFormat(scope.price)
       },
       adjustDate: {
@@ -239,7 +231,20 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
     const linkTo = (name, state, param) => {
-      router.push({ name, state, query: { ...param } })
+      if (route.path.indexOf('/shop') > -1) {
+        router.push({
+          name: 'shopItemDetailTrack',
+          query: {
+            Cpage: route.query.Cpage,
+            unique_item_codes: route.query?.unique_item_code,
+            platform_shop_code: route.query?.platform_shop_code,
+            item_code: route.query?.item_code,
+            type_local: route.query?.type_local
+          }
+        })
+      } else {
+        router.push({ name, state, query: { ...param } })
+      }
     }
 
     watch(
@@ -251,7 +256,38 @@ export default defineComponent({
       }
     )
 
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
     return {
+      unescapeHtml,
       tableData,
       linkTo,
       arraySpanMethod,
@@ -270,5 +306,9 @@ export default defineComponent({
 :deep(.diff-del) {
   color: #080;
   text-decoration: line-through;
+}
+
+.pointer {
+  cursor: pointer;
 }
 </style>

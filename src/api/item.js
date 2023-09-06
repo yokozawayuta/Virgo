@@ -1,7 +1,5 @@
 import { _post } from 'boot/axios'
 
-import Validator from './validator'
-
 export const ITEM_URL = {
   ITEMFOLDERLISTFOLDER: 'item/get-catalog-list',
   GETITEMLIST: 'item/get-item-list',
@@ -25,7 +23,8 @@ export const ITEM_URL = {
   GETITEMSTRENDSALES: 'item/get-items-trend-sales',
   GETITEMSTRENDRANK: 'item/get-items-trend-rank',
   GETITEMTRENDDETAIL: 'item/get-item-trend-detail',
-  CATALOGTREND: 'item/get-catalog-trend'
+  CATALOGTREND: 'item/get-catalog-trend',
+  GETITEMSTRENDADCOUNT: 'item/get-items-trend-ad-count'
 }
 export const RESPONSE_CODE_SUCCESS = 20000
 
@@ -42,19 +41,6 @@ export async function getItemList(params) {
 }
 
 export async function addCatalog(params) {
-  const rules = [
-    {
-      key: 'required_params',
-      rules: ['noEmpty'],
-      params: ['catalog_title'],
-      errorHandle: 'errorParams'
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
   const res = await _post(ITEM_URL.ADDCATALOG, params)
   return res
 }
@@ -108,25 +94,6 @@ export async function deleteItems(params) {
 }
 
 export async function noticeItemByUrl(params) {
-  const rules = [
-    {
-      key: 'required_params',
-      rules: ['noEmpty'],
-      params: ['item_url'],
-      errorHandle: 'errorParams'
-    },
-    {
-      key: 'item_url',
-      rules: ['isUrl'],
-      params: ['item_url'],
-      errorHandle: 'errorUrl'
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
   const res = await _post(ITEM_URL.NOTICEITEMBYURL, params)
   return res
 }
@@ -172,25 +139,10 @@ export async function getItemTrendDetail(params) {
 }
 
 export async function getCatalogTrend(params) {
-  const rules = [
-    {
-      key: 'required_params',
-      rules: ['noEmpty'],
-      params: ['market'],
-      errorHandle: 'errorParams'
-    },
-    {
-      key: 'required_params',
-      rules: ['dateIsSameOrBefore'],
-      params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
   const res = await _post(ITEM_URL.CATALOGTREND, params)
+  return res
+}
+export async function getItemsTrendAdCount(params) {
+  const res = await _post(ITEM_URL.GETITEMSTRENDADCOUNT, params)
   return res
 }

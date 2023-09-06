@@ -7,7 +7,11 @@
       </p>
     </div>
 
-    <div v-for="tagGroup in tags" :key="tagGroup.tg_id" class="tagGroup">
+    <div
+      v-for="tagGroup in filterTop5Tags"
+      :key="tagGroup.tg_id"
+      class="tagGroup"
+    >
       <p
         class="groupTitle"
         @click="
@@ -48,12 +52,23 @@
         <q-icon name="fas fa-caret-square-right"></q-icon>
       </div>
     </div>
+    <div @click="expandFunc" class="expand">
+      <template v-if="!expand">
+        {{ $t('$condition7') }}
+        <img src="../../../assets/img/down-circle.png" />
+      </template>
+      <template v-else>
+        {{ $t('$condition8') }}
+        <img src="../../../assets/img/up-circle.png" />
+      </template>
+    </div>
   </div>
-  <NDialog
+  <el-dialog
     v-model="dialogVisible"
     width="688px"
     align-center
     @close="closeDialog"
+    modal-class="nint-dialog"
   >
     <template #header>
       <div class="dialogTitle">{{ tagGroupTitle }}</div>
@@ -73,18 +88,14 @@
         {{ item.title }}
       </div>
     </div>
-  </NDialog>
+  </el-dialog>
 </template>
 <script>
 import { reactive, toRefs, computed } from 'vue'
 
-import NDialog from 'src/components/NDialog'
-
 export default {
   name: 'Tag',
-  components: {
-    NDialog
-  },
+  components: {},
   props: {
     tags: {
       default() {
@@ -99,7 +110,8 @@ export default {
       checkedGroup: undefined,
       detailInput: '',
       searchDetailInput: '',
-      tagGroupTitle: ''
+      tagGroupTitle: '',
+      expand: false
     })
 
     function search() {
@@ -153,6 +165,25 @@ export default {
         tgId: arr?.[0]?.tg_id
       })
     }
+
+    const filterTop5Tags = computed(() => {
+      if (!state.expand) {
+        return props.tags.slice(0, 5)
+      } else {
+        return props.tags
+      }
+    })
+    function expandFunc() {
+      state.expand = !state.expand
+    }
+    function expandTag(tagInfo) {
+      const tgId = tagInfo.tgId
+      const top5 = props.tags.slice(0, 5)
+      if (!top5.map((item) => item.tg_id).includes(tgId)) {
+        state.expand = true
+      }
+    }
+
     return {
       ...toRefs(state),
       detailTag,
@@ -160,7 +191,10 @@ export default {
       closeDialog,
       emitTag,
       showDialog,
-      selectTag
+      selectTag,
+      filterTop5Tags,
+      expandFunc,
+      expandTag
     }
   }
 }
@@ -168,88 +202,119 @@ export default {
 <style lang="scss" scoped>
 .tags {
   background: white;
-  padding: 15px;
-  margin-bottom: 20px;
-  border: 0px solid transparent;
+  border: 0 solid transparent;
   border-radius: 4px;
-  -webkit-box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  margin-bottom: 20px;
+  padding: 15px;
 }
+
 p {
   margin-bottom: 0;
 }
+
 .title {
   color: #337ab7;
   font-size: 15px;
   font-weight: bold;
-  padding-top: 4px;
-  padding-bottom: 4px;
   margin-bottom: 8px;
+  padding-bottom: 4px;
+  padding-top: 4px;
 }
+
 .tagGroup {
   border-top: 2px solid #eee;
   padding: 5px;
 }
+
 .groupTitle {
-  font-size: 14px;
   color: #000;
-  font-weight: 700;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+
   &:hover {
     text-decoration: underline;
   }
 }
+
 .list {
-  margin-left: 22px;
   color: #0d54ac;
+  margin-left: 22px;
+
   div {
-    margin-left: 4px;
     cursor: pointer;
+    margin-left: 4px;
+
     &:hover {
       text-decoration: underline;
     }
   }
 }
+
 .showAll {
-  display: flex;
-  justify-content: flex-end;
+  align-items: center;
   color: #0d54ac;
   cursor: pointer;
-  align-items: center;
-}
-.dialogContent {
   display: flex;
+  justify-content: flex-end;
+}
+
+.dialogContent {
   align-items: center;
+  display: flex;
+  margin-bottom: 10px;
+
   :deep(.el-input) {
-    width: 200px;
     height: 30px;
+    width: 200px;
   }
+
   :deep(.q-icon) {
-    height: 28px;
-    width: 28px;
     background: #0d54ac;
     color: white;
     cursor: pointer;
+    height: 28px;
+    width: 28px;
   }
 }
+
 .detailList {
-  max-height: 500px;
-  overflow-y: auto;
+  align-items: flex-start;
   display: flex;
   flex-flow: row wrap;
-  align-items: flex-start;
   justify-content: flex-start;
+  max-height: 500px;
+  overflow-y: auto;
 
   .item {
-    width: 33%;
-    display: inline-block;
     color: #0d54ac;
-    font-size: 13px;
     cursor: pointer;
+    display: inline-block;
+    font-size: 13px;
     margin-bottom: 10px;
+    width: 33%;
+    text-align: left;
+
     &:hover {
       text-decoration: underline;
     }
+  }
+}
+.expand {
+  align-items: center;
+  color: #23527c;
+  cursor: pointer;
+  display: flex;
+  font-size: 12px;
+
+  img {
+    width: 15px;
+  }
+
+  &:hover {
+    text-decoration: underline;
   }
 }
 </style>

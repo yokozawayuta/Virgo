@@ -7,24 +7,29 @@
   </div>
   <div class="b-flex">
     <div
-      :class="[tab === 'maker' ? 'active' : '', 'tab']"
+      :class="[tab === 'maker' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('maker')"
     >
-      <q-icon name="factory"></q-icon>
+      <font-awesome-icon :icon="['fas', 'industry']" class="b-mr-5" />
       {{ $t('$makerGrowthLoss') }}
     </div>
     <div
-      :class="[tab === 'shop' ? 'active' : '', 'tab']"
+      :class="[tab === 'shop' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('shop')"
-      v-if="shopAnalysisVisiable"
+      v-if="shopAnalysisVisible"
     >
-      <q-icon name="store"></q-icon>
+      <font-awesome-icon :icon="['fas', 'shop']" class="b-mr-5" />
       {{ $t('$shopGrowthLoss') }}
     </div>
   </div>
 
-  <div class="mainBox" v-loading="loading">
-    <Condition @search="handleSearch" ref="conditionRef" :tab="tab"></Condition>
+  <div class="tab-contents" v-loading2="loading">
+    <Condition
+      @search="handleSearch"
+      ref="conditionRef"
+      :tab="tab"
+      @clearResult="clearResult"
+    ></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -40,7 +45,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
@@ -100,20 +105,23 @@ export default defineComponent({
       geneBreadCrumb()
       geneCategoryColumns()
 
-      getData(reGenMarketValue(condition)).then((res) => {
-        if (res.data.code === 20000) {
-          state.result = res.data.data
-        } else if (
-          res.data.data === CODE.DATE_NO_AUTH ||
-          res.data.data === CODE.CID_NO_AUTH
-        ) {
-          ElMessage({
-            message: res.data.message,
-            type: 'error'
-          })
-        }
-        state.loading = false
-      })
+      getData(reGenMarketValue(condition))
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.result = res.data.data
+          } else if (
+            res.data.data === CODE.DATE_NO_AUTH ||
+            res.data.data === CODE.CID_NO_AUTH
+          ) {
+            ElMessage({
+              message: res.data.message,
+              type: 'error'
+            })
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     async function handleSearchNext(cids) {
@@ -130,8 +138,11 @@ export default defineComponent({
       }
 
       await state.conditionRef.categoryRef.handleClickByCid(cids[i])
-
-      state.conditionRef.emitSearch()
+      state.conditionRef.beforeDateRef.validate()
+      state.conditionRef.afterDateRef.validate()
+      nextTick(() => {
+        state.conditionRef.emitSearch()
+      })
     }
 
     function all0() {
@@ -163,8 +174,11 @@ export default defineComponent({
       for (i; i < cids.length; i++) {
         await state.conditionRef.categoryRef.handleClickByCid(cids[i])
       }
-
-      state.conditionRef.emitSearch()
+      state.conditionRef.beforeDateRef.validate()
+      state.conditionRef.afterDateRef.validate()
+      nextTick(() => {
+        state.conditionRef.emitSearch()
+      })
     }
 
     function geneCategoryColumns() {
@@ -260,18 +274,31 @@ export default defineComponent({
     }
 
     function handleJump(type, cid) {
-      const typeMap = {
+      let typeMap = {
         price: 7,
         hotJan: 3,
         hotShop: 4
       }
       if (state.condition.market === 'amazon') {
-        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
-        if (state.condition.market === 'amazon') {
-          query += '&amazontree=0'
-          query =
-            query + '&AttributeForm[calculation]=' + state.condition.calculation
+        typeMap = {
+          price: 7,
+          hotJan: 3,
+          hotShop: 5
         }
+
+        const calMap = {
+          v1: 'origin',
+          v2: 'formal',
+          v3: 'beta'
+        }
+        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
+
+        query += '&amazontree=0'
+        query =
+          query +
+          '&AttributeForm[amazonCalculation]=' +
+          calMap[state.condition.calculation]
+
         window.open(
           `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
         )
@@ -312,7 +339,7 @@ export default defineComponent({
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
-    const shopAnalysisVisiable = computed(
+    const shopAnalysisVisible = computed(
       () =>
         getAllAuthEnt('RakutenPage') ||
         getAllAuthEnt('YahooPage') ||
@@ -320,6 +347,13 @@ export default defineComponent({
         getAllAuthEnt('AmazonCalculationFormal')
     )
 
+    function clearResult() {
+      state.result = {
+        chartData: [],
+        tableData: [],
+        auth: {}
+      }
+    }
     return {
       ...toRefs(state),
       handleSearch,
@@ -328,37 +362,41 @@ export default defineComponent({
       handleJump,
       handleChartSearchNext,
       switchTab,
-      shopAnalysisVisiable
+      shopAnalysisVisible,
+      clearResult
     }
   }
 })
 </script>
 <style lang="scss" scoped>
 .mainBox {
-  border: 1px solid #cccccc;
-  padding: 0 20px 20px 20px;
   background: white;
+  border: 1px solid #ccc;
+  padding: 0 20px 20px;
 }
+
 .tab {
-  padding: 10px;
-  border: 1px solid #cccccc;
-  font-weight: 700;
-  color: #777777;
+  align-items: center;
   background: white;
+  border: 1px solid #ccc;
+  bottom: -1px;
+  color: #777;
   cursor: pointer;
   display: flex;
-  align-items: center;
+  font-weight: 700;
+  padding: 10px;
   position: relative;
-  bottom: -1px;
+
   i {
     font-size: 16px;
   }
 }
 
 .active {
+  border-bottom: 0;
   border-top: 2px solid #0f55ad;
   color: #0f55ad;
-  border-bottom: 0;
+
   i {
     color: #0f55ad;
   }

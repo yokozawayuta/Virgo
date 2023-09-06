@@ -2,22 +2,25 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form label-width="120px" label-position="left" class="shop-form">
       <el-form-item :label="$t('$rankPeriod')">
-        <NDatePicker v-model="dateStart" />
-        &nbsp;〜&nbsp;
-        <div class="q-mr-md">
-          <NDatePicker v-model="dateEnd" />
+        <div class="b-width-full b-flex b-align-start b-flex-direction-row">
+          <NDatePicker v-model="dateStart" />
+          &nbsp;〜&nbsp;
+          <div class="q-mr-md">
+            <NDatePicker v-model="dateEnd" />
+          </div>
+          <NButton colorType="blue" @click="fetchDailyData()">
+            {{ $t('$search') }}
+          </NButton>
         </div>
-        <div class="errorMsg errorMsg1 q-mr-md" v-if="!passValidate">
+
+        <div class="errorMsg1 q-mr-md" v-if="!passValidate">
           {{ $t('$errorMsg') }}
         </div>
-        <NButton colorType="blue" @click="fetchDailyData()">
-          {{ $t('$search') }}
-        </NButton>
       </el-form-item>
     </el-form>
   </ConditionFrame>
   <ResultFrame>
-    <div v-loading="loading">
+    <div v-loading2="loading">
       <div class="q-mb-md">
         <ItemChartDailyRanking
           :data="result"
@@ -33,7 +36,7 @@
         ></ItemChartDailyPrice>
       </div>
     </div>
-    <div v-loading="loading2">
+    <div v-loading2="loading2">
       <div class="q-mb-md">
         <ItemDailyDetailTable :data="result" @download="handleDownload" />
       </div>
@@ -55,14 +58,14 @@ import {
 } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
 import {
   getItemTrendDetail,
   getItemTrackData,
-  ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
-import { NDownLoad } from 'src/util/download'
-// import { getShopTrackData } from 'src/api/shop.js'
+import { downloadCsv, downloadExcel } from 'src/util/'
 
 import { ConditionFrame, NButton, ResultFrame } from 'src/components/'
 import NDatePicker from 'src/components/form/NDatePicker'
@@ -112,7 +115,7 @@ export default defineComponent({
       passValidate: true
     })
 
-    const fetchDailyData = () => {
+    const fetchDailyData = debounce(() => {
       if (!state.passValidate) {
         return
       }
@@ -141,7 +144,7 @@ export default defineComponent({
           state.loading = false
         })
       fetchDailyTitleData()
-    }
+    }, 500)
 
     const fetchDailyTitleData = () => {
       state.loading2 = true
@@ -154,7 +157,7 @@ export default defineComponent({
 
         const params = {
           market: state.market,
-          unique_item_code: uic,
+          unique_item_codes: [uic],
           date_start: state.dateStart,
           date_end: state.dateEnd,
           catalog_id: '0',
@@ -176,7 +179,7 @@ export default defineComponent({
       } else {
         const params = {
           market: state.market,
-          unique_item_code: state.unique_item_codes[0],
+          unique_item_codes: [state.unique_item_codes[0]],
           date_start: state.dateStart,
           date_end: state.dateEnd,
           catalog_id: state.catalog_id,
@@ -218,15 +221,36 @@ export default defineComponent({
     }
 
     const handleDownload = (type) => {
-      const params = {
-        market: state.market,
-        unique_item_code: state.unique_item_codes[0],
-        date_type: 'day',
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        dl_type: type
+      const categoryTitles = state.result.category_rank.map((element) => {
+        return element.cid_path_title
+      })
+      const header = [
+        '日時',
+        ...categoryTitles,
+        '価格',
+        'ポイント',
+        'ポイント備考'
+      ]
+
+      const contentData = state.result.dates.map((element) => {
+        return [element]
+      })
+
+      contentData.forEach((element, index) => {
+        state.result.category_rank.forEach((categoryElement) => {
+          element.push(categoryElement.trend[index].rank)
+        })
+        element.push(state.result.price[index].value)
+        element.push(state.result.point[index].value)
+      })
+
+      const outputData = [header, ...contentData]
+
+      if (type === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMTRENDDETAIL, type)
     }
 
     initDate()
@@ -279,12 +303,10 @@ export default defineComponent({
   margin-bottom: 0;
 }
 
-.errorMsg {
-  color: red;
-}
-
 .errorMsg1 {
-  height: 44px;
+  color: red;
+  height: 12px;
   line-height: 22px;
+  font-size: 12px;
 }
 </style>

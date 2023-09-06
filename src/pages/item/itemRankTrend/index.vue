@@ -5,16 +5,21 @@
       :itemTitle="itemTitle"
       v-if="!form"
     />
-    <div class="b-flex" v-if="!isShop">
-      <div class="tab2 active2">
+    <div class="b-flex">
+      <div class="stat-tab stat-tab-active">
         <span>
-          <q-icon name="fas fa-cubes"></q-icon>
+          <font-awesome-icon :icon="['fas', 'info-circle']" />
           {{ $t('$gotoItemDetail') }}
         </span>
       </div>
-      <div class="tab2 link" @click="linkTo('itemTrackFromItemList')">
+      <div
+        class="stat-tab link"
+        @click="
+          form ? linkTo('shopItemDetailTrack') : linkTo('itemTrackFromItemList')
+        "
+      >
         <span>
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'eye']" />
           {{ $t('$trackItem') }}
         </span>
       </div>
@@ -30,7 +35,8 @@
 import { defineComponent, toRefs, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { getItemInfo } from 'src/api/item'
+import { getItemInfo, getCatalogs } from 'src/api/item'
+import { filterParams } from 'src/util'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Daily from 'src/components/pages/item/itemRankTrend/Daily.vue'
@@ -49,7 +55,7 @@ export default defineComponent({
     const router = useRouter()
     const state = reactive({
       catalogTitle: '',
-      form: route.query?.form || '',
+      form: route.path.indexOf('/shop') > -1,
       market: route.query?.Cpage || 'rakuten',
       unique_item_codes: [],
       platform_shop_code: '',
@@ -73,7 +79,7 @@ export default defineComponent({
         state.unique_item_codes = [query.unique_item_code]
       }
       if (query?.platform_shop_code !== '') {
-        state.platform_shop_code = decodeURIComponent(query.platform_shop_code)
+        state.platform_shop_code = query.platform_shop_code
         state.access_type = 'shop'
       } else {
         state.access_type = 'item'
@@ -84,24 +90,48 @@ export default defineComponent({
       if (history.state?.catalogTitle !== '') {
         state.catalogTitle = history.state?.catalogTitle
       }
+      if (
+        query?.catalogId * 1 !== '' &&
+        query?.catalogId !== undefined &&
+        query?.catalogId * 1 !== 0 &&
+        !state.catalogTitle
+      ) {
+        await getCatalogs({
+          market: state.market || 'rakuten',
+          catalog_id: query?.catalogId,
+          need_count: 0
+        }).then((res) => {
+          state.catalogTitle = res.data?.data?.list?.[0]?.catalog_title
+        })
+      }
+
       if (query?.unique_item_code !== '' && query?.platform_shop_code === '') {
         const uic =
           state.platform_shop_code !== ''
-            ? [decodeURIComponent(query?.unique_item_code)]
+            ? [query?.unique_item_code]
             : query?.unique_item_code
 
         const res = await getItemInfo({
           market: route.query?.Cpage || 'rakuten',
           unique_item_codes: [uic]
         })
-        state.itemTitle = res.data.data.list[0].item_title
+        setItemTitle(res)
       } else if (query?.unique_item_code !== '') {
         const uic = checkEncoded(query.unique_item_code)
         const res = await getItemInfo({
           market: route.query?.Cpage || 'rakuten',
           unique_item_codes: [uic]
         })
+        setItemTitle(res)
+      }
+    }
+    const setItemTitle = (res) => {
+      if (res.data.data.list[0]?.item_title) {
         state.itemTitle = res.data.data.list[0].item_title
+      } else if (history.state?.itemTitle) {
+        state.itemTitle = history.state.itemTitle
+      } else {
+        state.itemTitle = '(not set)'
       }
     }
     checkParams()
@@ -112,13 +142,17 @@ export default defineComponent({
       router.push({
         name,
         state: {},
-        query: {
+        query: filterParams({
           Cpage: state.market,
-          catalogId: state.catalogId,
+          catalogId: route.query.catalogId,
           unique_item_codes: uic,
           type: 'price',
-          cid_path: ''
-        }
+          cid_path: '',
+          from: state.form,
+          platform_shop_code: state.platform_shop_code,
+          item_code: route.query?.item_code,
+          type_local: route.query?.type_local
+        })
       })
     }
     return {
@@ -136,8 +170,7 @@ export default defineComponent({
   background: #fff;
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
-  margin-bottom: 40px;
-  padding: 0 20px 20px;
+  padding: 20px;
 }
 
 .tab2 {

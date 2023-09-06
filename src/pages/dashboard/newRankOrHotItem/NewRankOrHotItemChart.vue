@@ -30,9 +30,10 @@
           :tableData="tableData"
           :defaultSort="defaultSort"
           @changeSort="changeSort($event)"
-          class="max-table max-table1"
+          class="table-main"
           :style="{ height: emptyReport ? '350px' : '100%' }"
           :cancelSticky="true"
+          :cancelStickyScroller="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -57,13 +58,13 @@
 import { computed, reactive, toRefs, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import imgURL from 'src/assets/img/sample_img_4@1x.png'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { getSmallImg } from 'src/util/index.js'
-import { messageBox } from 'src/util/messagebox'
 import { numFormat } from 'src/util/numFormat'
 
 import NTable from 'src/components/NTable.vue'
@@ -153,19 +154,20 @@ export default {
       {
         label: $t('$dashboard_shopCategory_10'),
         prop: 'cid_name',
-        width: 120
+        width: 110
       },
 
       {
         label: $t('$dashboard_newItem_1'),
         prop: 'shop_title',
-        width: 120
+        width: 110
       },
 
       {
         label: $t('$dashboard_newItem_2'),
         prop: 'point',
         width: 70,
+        align: 'right',
         fitColumn: true
       },
       {
@@ -173,22 +175,20 @@ export default {
         prop: 'price',
         sortable: 'custom',
         width: 70,
+        align: 'right',
         fitColumn: true
       },
       {
         prop: 'last_7_days_sales_index',
-
         sortable: 'custom',
-        width: 110,
+        width: 160,
+        align: 'right',
         fitColumn: true,
         headerRender(h, row) {
           return (
-            <div>
+            <div class="render-header-right">
               <span>{$t('$dashboard_newItem_4')}</span>
-              <br />
-              <span>{$t('$dashboard_newItem_5')}</span>
-              <br />
-              <span>{$t('$dashboard_newItem_6')}</span>
+              <span>{$t('$shop_compareShop_17')}</span>
             </div>
           )
         }
@@ -197,19 +197,21 @@ export default {
         label: $t('$dashboard_newItem_7'),
         prop: 'review_num',
         sortable: 'custom',
+        align: 'right',
         width: 110,
         fitColumn: true
       },
       {
         label: $t('$dashboard_newItem_8'),
         prop: 'rank_date',
-        width: 110,
+        width: 120,
         fitColumn: true
       },
       {
         label: $t('$dashboard_newItem_9'),
         prop: 'review_rate',
         sortable: 'custom',
+        align: 'right',
         width: 100,
 
         fitColumn: true
@@ -294,8 +296,12 @@ export default {
         props.data.info.market === 'rakuten' &&
         (!getAllAuthPro('ItemController') || getAllAuthPro('ItemInvisible'))
       ) {
-        messageBox($t('$dashboard_newItem_17'))
-        return
+        return ElMessage({
+          showClose: true,
+          message: $t('$dashboard_newItem_17'),
+          type: 'error',
+          duration: 0
+        })
       }
 
       if (
@@ -303,8 +309,12 @@ export default {
         (!getAllAuthPro('ItemController') ||
           getAllAuthPro('YahooItemInvisible'))
       ) {
-        messageBox($t('$dashboard_newItem_17'))
-        return
+        return ElMessage({
+          showClose: true,
+          message: $t('$dashboard_newItem_17'),
+          type: 'error',
+          duration: 0
+        })
       }
       if (props.reportType === 5) {
         const params = {
@@ -320,7 +330,8 @@ export default {
       } else {
         const params = {
           Cpage: props.data.info.market,
-          item_keyword_like: encodeURIComponent(row.item_title)
+          item_keyword_like: encodeURIComponent(row.item_title),
+          cid_path: encodeURIComponent(row.platform_cid_path)
         }
         const routeData = router.resolve({
           query: { ...params },

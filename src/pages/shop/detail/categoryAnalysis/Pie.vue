@@ -3,7 +3,7 @@
     <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-pie"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
           {{ $t('$shop_detail_43') }}
         </div>
       </template>
@@ -87,4 +87,3 @@ export default {
   }
 }
 </script>
-<style scoped lang="scss"></style>

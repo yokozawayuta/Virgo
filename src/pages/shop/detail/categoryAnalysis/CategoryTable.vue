@@ -3,7 +3,7 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$shop_detail_9') }}
         </div>
       </template>
@@ -67,11 +67,13 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_detail_32'),
-        prop: 'sales'
+        prop: 'sales',
+        align: 'right'
       },
       {
         label: $t('$shop_detail_33'),
-        prop: 'hot_item_num'
+        prop: 'hot_item_num',
+        align: 'right'
       }
     ]
 
@@ -124,4 +126,3 @@ export default {
   }
 }
 </script>
-<style scoped lang="scss"></style>

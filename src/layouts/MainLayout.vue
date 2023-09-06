@@ -9,22 +9,33 @@
         <!-- Logo -->
         <div class="col-3 vertical-center imgPadding">
           <img
-            class="logo"
+            class="logo b-pointer"
             src="~assets/img/logoEC_white_landscape.png"
             alt="Logo"
+            @click="
+              () => {
+                getDefaultPage(market)
+              }
+            "
           />
         </div>
         <q-space />
         <!-- 市场 -->
-        <span style="color: red">
-          {{ noticeMessage?.[market]?.title || '' }}
-        </span>
+        <a
+          style="color: red"
+          class="b-pointer q-mr-md b-hover-underline"
+          :href="noticeMessageUrl(noticeMessage?.[market]?.notice_id)"
+          v-if="noticeMessage?.[market]?.notice_id"
+          target="_blank"
+        >
+          {{ noticeMessage[market].title }}
+        </a>
         <div>
           <q-btn-dropdown
             class="market noMinWidth"
             no-caps
             :menu-offset="[0, 3]"
-            content-style=" opacity:0.9;width:170px"
+            content-style=" opacity:0.9;width:170px;z-index: 999999999999;"
           >
             <template #label>
               <span style="text-transform: capitalize">{{ market }}</span>
@@ -98,7 +109,7 @@
             no-caps
             content-class="layoutMinWidth"
             :menu-offset="[-4, 7]"
-            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9;"
+            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9; z-index: 999999999999;"
           >
             <template #label>
               {{ username }}
@@ -143,7 +154,8 @@
                 class="mqitem"
                 v-if="
                   getAllAuthOther('casestudyVisiable') &&
-                  $route.fullPath.indexOf('/growth') > -1
+                  ($route.fullPath.indexOf('/growth') > -1 ||
+                    $route.fullPath.indexOf('/statEnt') > -1)
                 "
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">
@@ -167,7 +179,7 @@
                 class="mqitem"
                 v-if="getAllAuthOther('noticeVisiable')"
               >
-                <a :href="url.url37" target="_blank" class="noDecoration">
+                <a :href="url.url38" target="_blank" class="noDecoration">
                   自社ショップ確認／変更
                 </a>
               </q-item>
@@ -236,7 +248,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url36"
+          :href="url.url37"
           v-if="authVisibleMap.rakuten.item"
         >
           商品分析
@@ -259,9 +271,7 @@
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
           v-if="
-            !getAllAuthPro('BrandInvisible') ||
-            getAllAuthPro('ServicePackSuperAdmin') ||
-            getAllAuthPro('ServicePackAdmin')
+            !getAllAuthPro('BrandInvisible') && getAllAuthPro('BrandController')
           "
         >
           ブランド分析
@@ -276,7 +286,9 @@
         <a
           :class="['navItem', tab === 'I' ? 'navItemActive' : '']"
           :href="url.url10"
-          v-if="!getAllAuthPro('SeoInvisible')"
+          v-if="
+            !getAllAuthPro('SeoInvisible') && getAllAuthPro('SeoController')
+          "
         >
           SEO分析
         </a>
@@ -344,7 +356,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url36"
+          :href="url.url37"
           v-if="authVisibleMap.yahoo.item"
         >
           商品分析
@@ -455,7 +467,7 @@
       :class="['container', 'mbgBlue']"
       v-if="error === 'expired'"
     >
-      <q-page class="q-pb-md">
+      <q-page class="page-padding">
         <ErrorExpired />
       </q-page>
     </q-page-container>
@@ -464,22 +476,19 @@
       :class="['container', 'mbgBlue']"
       v-else-if="error === 'error'"
     >
-      <q-page class="q-pb-md">
+      <q-page class="page-padding">
         <Error />
       </q-page>
     </q-page-container>
 
-    <q-page-container
-      :class="['container', 'mbgBlue']"
-      v-else-if="error === 'noAuth'"
-    >
-      <q-page class="q-pb-md">
+    <q-page-container :class="['container']" v-else-if="error === 'noAuth'">
+      <q-page class="page-padding b-flex b-align-center b-justify-center">
         <ErrorNoAuth />
       </q-page>
     </q-page-container>
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
-      <q-page class="q-mb-md">
+      <q-page class="page-padding">
         <router-view v-if="$route.fullPath.includes('stat')" />
         <router-view v-else :key="$route.fullPath" />
       </q-page>
@@ -488,9 +497,10 @@
     <q-footer class="footer row items-center">
       <div class="col-3 vertical-center">
         <img
-          class="logo"
+          class="logo b-pointer"
           src="~assets/img/logoEC_white_landscape.png"
           alt="Logo"
+          @click="scrollToTop"
         />
       </div>
       <q-space />
@@ -551,7 +561,7 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
@@ -559,13 +569,14 @@ import { useGtm } from '@gtm-support/vue-gtm'
 
 import { getAllAuth, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { clearNintLocalStorage } from 'src/util/localstorage.js'
 
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
 import ErrorNoAuth from 'src/pages/ErrorNoAuth'
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 
 export default {
   name: 'MainLayout',
@@ -624,51 +635,165 @@ export default {
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
         url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
-        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
-        url37: `${process.env.BASEURL}/v/shop/my-shop?Cpage=${market.value}`
+        url38: `${process.env.BASEURL}/v/shop/my-shop?Cpage=${market.value}`,
+        url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
+        url36: `${process.env.BASEURL}/amazon/item`
       }
     })
 
     function logout() {
+      clearNintLocalStorage()
       form.value.submit()
     }
-
+    const zoom = ref('')
+    const keyDown = (e) => {
+      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
+    }
+    onMounted(() => {
+      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
+      window.addEventListener('resize', keyDown)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('resize', keyDown, false)
+    })
     const serviceTime = ref('')
     const username = ref('')
 
     const load = ref(false)
     const allAuthLoaded = ref(false)
     const noticeMessage = ref('')
+    const noticeMessageUrl = (noticeId) =>
+      `${process.env.BASEURL}/news/notice?Cpage=${market.value}&notice_id=${noticeId}`
+    const authVisibleMap = ref({
+      rakuten: {},
+      yahoo: {},
+      amazon: {}
+    })
+
+    function checkExpired() {
+      let now = new Date()
+      now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
+      const serviceDate = new Date(serviceTime.value)
+      now = new Date(now)
+
+      if (serviceDate < now) {
+        store.commit('example/setErrorExpired')
+        return false
+      }
+      return true
+    }
 
     function handleAuth(resData) {
       store.commit('example/setAllAuth', resData)
 
       serviceTime.value = resData.info.expireTime
       username.value = resData.info.userName + '(' + resData.info.userRole + ')'
-
-      let now = new Date()
-      now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
-      const serviceDate = new Date(serviceTime.value)
-      now = new Date(now)
-      if (serviceDate < now) {
-        store.commit('example/setErrorExpired')
-      }
+      checkExpired()
       setGtm(resData.info.userName)
-      allAuthLoaded.value = true
+      authVisibleMap.value = {
+        rakuten: {
+          dashboard: !getAllAuthPro('TopInvisible'),
+          stat:
+            (!getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('StatInvisible')) ||
+            (getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('StatSimpleInvisible')),
+          ent: getAllAuthEnt('RakutenPage'),
+          shop:
+            getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
+          item:
+            getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible'),
+          person:
+            getAllAuthPro('PersonalController') &&
+            !getAllAuthPro('PersonalInvisible'),
+          share:
+            getAllAuthPro('ShareController') &&
+            !getAllAuthPro('ShareLinkInvisible'),
+          analysis:
+            getAllAuthEnt('RakutenPage') ||
+            getAllAuthEnt('YahooPage') ||
+            getAllAuthEnt('AmazonPage'),
+          notification: getAllAuthPro('StatSimpleController')
+        },
+        yahoo: {
+          dashboard: !getAllAuthPro('TopInvisible'),
+          stat:
+            (!getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('YahooStatInvisible')) ||
+            (getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('YahooStatSimpleInvisible')),
+          ent: getAllAuthEnt('YahooPage'),
+          shop:
+            getAllAuthPro('ShopController') &&
+            !getAllAuthPro('YahooShopInvisible'),
+          item:
+            getAllAuthPro('ItemController') &&
+            !getAllAuthPro('YahooItemInvisible'),
+          person:
+            getAllAuthPro('PersonalController') &&
+            !getAllAuthPro('PersonalInvisible'),
+          share:
+            getAllAuthPro('ShareController') &&
+            !getAllAuthPro('ShareLinkInvisible'),
+          analysis:
+            getAllAuthEnt('RakutenPage') ||
+            getAllAuthEnt('YahooPage') ||
+            getAllAuthEnt('AmazonPage'),
+          notification: getAllAuthPro('StatSimpleController')
+        },
+        amazon: {
+          dashboard: !getAllAuthPro('TopInvisible'),
+          stat:
+            (!getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('AmazonStatInvisible')) ||
+            (getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('AmazonStatSimpleInvisible')),
+          ent: getAllAuthEnt('AmazonPage'),
+          shop:
+            getAllAuthPro('ShopController') &&
+            !getAllAuthPro('AmazonShopInvisible'),
+          item:
+            getAllAuthPro('ItemController') &&
+            !getAllAuthPro('AmazonItemInvisible'),
+          person:
+            getAllAuthPro('PersonalController') &&
+            !getAllAuthPro('PersonalInvisible'),
+          share:
+            getAllAuthPro('ShareController') &&
+            !getAllAuthPro('ShareLinkInvisible'),
+          analysis:
+            getAllAuthEnt('RakutenPage') ||
+            getAllAuthEnt('YahooPage') ||
+            getAllAuthEnt('AmazonPage'),
+          notification: getAllAuthPro('StatSimpleController')
+        }
+      }
+    }
+    function handleVersion(version) {
+      localStorage.setItem('-version', version)
     }
 
-    async function initAuth(PHPSESSID) {
+    async function initAuth() {
       const authRes = await getAllAuth()
       if (authRes.data.code === 20000) {
         const resData = authRes.data.data
         handleAuth(resData)
+        handleVersion(authRes.data.authVersion)
       }
 
       const res = await getNotices()
 
       if (res.data.code === 20000) {
-        noticeMessage.value = res.data.data
+        noticeMessage.value = res.data.data.data
       }
+
+      const params = JSON.stringify({
+        authData: authRes.data.data,
+        noticeMessage: res.data.data.data
+      })
+      const key = '-htua'
+
+      localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
 
       const dateRes = await getDateRange()
       if (dateRes.data.code === 20000) {
@@ -682,47 +807,39 @@ export default {
             end: dateRes.data.data.day.end
           }
         })
-        const key = 'shop-dateRange'
-        document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+        localStorage.setItem('shop-dateRange', params)
       }
 
-      const params = JSON.stringify({
-        authData: authRes.data.data,
-        noticeMessage: res.data.data
-      })
-      const key = PHPSESSID + '-auth'
-      sessionStorage.setItem(key, params)
+      allAuthLoaded.value = true
     }
 
     async function getBaseAuth() {
-      function getCookie(name) {
-        const strcookie = document.cookie // 获取cookie字符串
-        const arrcookie = strcookie.split('; ') // 分割
-        // 遍历匹配
-        for (let i = 0; i < arrcookie.length; i++) {
-          const arr = arrcookie[i].split('=')
-          if (arr[0] === name) {
-            return decodeURIComponent(arr[1])
+      if (localStorage.getItem('-htua') != null) {
+        const localStorageAuth = decodeURIComponent(
+          escape(atob(localStorage.getItem('-htua')))
+        )
+        noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
+        handleAuth(JSON.parse(localStorageAuth).authData)
+        if (!getLocal('shop-dateRange')) {
+          const dateRes = await getDateRange()
+          if (dateRes.data.code === 20000) {
+            const params = JSON.stringify({
+              monthRange: {
+                start: dateRes.data.data.month.start,
+                end: dateRes.data.data.month.end
+              },
+              dayRange: {
+                start: dateRes.data.data.day.start,
+                end: dateRes.data.data.day.end
+              }
+            })
+            localStorage.setItem('shop-dateRange', params)
           }
         }
-        return ''
-      }
-
-      function clearSessionStorage() {
-        for (let i = 0; i < sessionStorage.length; i++) {
-          if (sessionStorage.key(i).includes('-auth')) {
-            sessionStorage.removeItem(sessionStorage.key(i))
-          }
-        }
-      }
-      const PHPSESSID = getCookie('PHPSESSID')
-      const sessionStorageAuth = sessionStorage.getItem(PHPSESSID + '-auth')
-      if (PHPSESSID && sessionStorage.getItem(PHPSESSID + '-auth') != null) {
-        noticeMessage.value = JSON.parse(sessionStorageAuth).noticeMessage
-        handleAuth(JSON.parse(sessionStorageAuth).authData)
+        allAuthLoaded.value = true
       } else {
-        clearSessionStorage()
-        await initAuth(PHPSESSID)
+        clearNintLocalStorage()
+        await initAuth()
       }
     }
     getBaseAuth()
@@ -738,124 +855,54 @@ export default {
       gtm.enable(true)
     }
 
-    const getAllAuthPro = (auth) => {
+    function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    const getAllAuthEnt = (auth) => {
+    function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
 
-    const getAllAuthOther = (auth) => {
+    function getAllAuthOther(auth) {
       return store.getters['example/getAllAuthOther'](auth)
-    }
-
-    const authVisibleMap = {
-      rakuten: {
-        dashboard: !getAllAuthPro('TopInvisible'),
-        stat: getAllAuthPro('StatSimpleController')
-          ? !getAllAuthPro('StatSimpleInvisible')
-          : !getAllAuthPro('StatInvisible'),
-        ent: getAllAuthEnt('RakutenPage'),
-        shop:
-          getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
-        item:
-          getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible'),
-        person:
-          getAllAuthPro('PersonalController') &&
-          !getAllAuthPro('PersonalInvisible'),
-        share:
-          getAllAuthPro('ShareController') &&
-          !getAllAuthPro('ShareLinkInvisible'),
-        analysis: getAllAuthEnt('RakutenPage'),
-        notification:
-          getAllAuthPro('StatSimpleController') &&
-          !getAllAuthPro('StatSimpleInvisible')
-      },
-      yahoo: {
-        dashboard: !getAllAuthPro('TopInvisible'),
-        stat: getAllAuthPro('StatSimpleController')
-          ? !getAllAuthPro('YahooStatSimpleInvisible')
-          : !getAllAuthPro('YahooStatInvisible'),
-        ent: getAllAuthEnt('YahooPage'),
-        shop:
-          getAllAuthPro('ShopController') &&
-          !getAllAuthPro('YahooShopInvisible'),
-        item:
-          getAllAuthPro('ItemController') &&
-          !getAllAuthPro('YahooItemInvisible'),
-        person:
-          getAllAuthPro('PersonalController') &&
-          !getAllAuthPro('PersonalInvisible'),
-        share:
-          getAllAuthPro('ShareController') &&
-          !getAllAuthPro('ShareLinkInvisible'),
-        analysis: getAllAuthEnt('YahooPage'),
-        notification:
-          getAllAuthPro('StatSimpleController') &&
-          !getAllAuthPro('YahooStatSimpleInvisible')
-      },
-      amazon: {
-        dashboard: !getAllAuthPro('TopInvisible'),
-        stat: getAllAuthPro('StatSimpleController')
-          ? !getAllAuthPro('AmazonStatSimpleInvisible')
-          : !getAllAuthPro('AmazonStatInvisible'),
-        ent: getAllAuthEnt('AmazonPage'),
-        shop:
-          getAllAuthPro('ShopController') &&
-          !getAllAuthPro('AmazonShopInvisible'),
-        item:
-          getAllAuthPro('ItemController') &&
-          !getAllAuthPro('AmazonItemInvisible'),
-        person:
-          getAllAuthPro('PersonalController') &&
-          !getAllAuthPro('PersonalInvisible'),
-        share:
-          getAllAuthPro('ShareController') &&
-          !getAllAuthPro('ShareLinkInvisible'),
-        analysis: getAllAuthEnt('AmazonPage'),
-        notification:
-          getAllAuthPro('StatSimpleController') &&
-          !getAllAuthPro('AmazonStatSimpleInvisible')
-      }
     }
 
     function getDefaultPage(market) {
       if (market === 'rakuten') {
-        if (authVisibleMap.rakuten.dashboard) {
+        if (authVisibleMap.value.rakuten.dashboard) {
           router.push({ name: 'dashboard', query: { Cpage: 'rakuten' } })
-        } else if (authVisibleMap.rakuten.stat) {
+        } else if (authVisibleMap.value.rakuten.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.rakuten.ent) {
+        } else if (authVisibleMap.value.rakuten.ent) {
           window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.rakuten.shop) {
+        } else if (authVisibleMap.value.rakuten.shop) {
           router.push({ name: 'shopList', query: { Cpage: 'rakuten' } })
-        } else if (authVisibleMap.rakuten.item) {
+        } else if (authVisibleMap.value.rakuten.item) {
           router.push({ name: 'catalogList', query: { Cpage: 'rakuten' } })
-        } else if (authVisibleMap.rakuten.person) {
+        } else if (authVisibleMap.value.rakuten.person) {
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'rakuten' }
           })
-        } else if (authVisibleMap.rakuten.share) {
+        } else if (authVisibleMap.value.rakuten.share) {
           window.location.href = url.value.url2.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.rakuten.analysis) {
+        } else if (authVisibleMap.value.rakuten.analysis) {
           router.push({
             name: 'makerGrowth',
             query: { Cpage: 'rakuten' }
           })
         } else if (
           route.path.indexOf('/notification/') > -1 &&
-          authVisibleMap.rakuten.notification
+          authVisibleMap.value.rakuten.notification
         ) {
           router.push({
             name: 'log',
@@ -867,40 +914,40 @@ export default {
           })
         }
       } else if (market === 'yahoo') {
-        if (authVisibleMap.yahoo.dashboard) {
+        if (authVisibleMap.value.yahoo.dashboard) {
           router.push({ name: 'dashboard', query: { Cpage: 'yahoo' } })
-        } else if (authVisibleMap.yahoo.stat) {
+        } else if (authVisibleMap.value.yahoo.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.yahoo.ent) {
+        } else if (authVisibleMap.value.yahoo.ent) {
           window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.yahoo.shop) {
+        } else if (authVisibleMap.value.yahoo.shop) {
           router.push({ name: 'shopList', query: { Cpage: 'yahoo' } })
-        } else if (authVisibleMap.yahoo.item) {
+        } else if (authVisibleMap.value.yahoo.item) {
           router.push({ name: 'catalogList', query: { Cpage: 'yahoo' } })
-        } else if (authVisibleMap.yahoo.person) {
+        } else if (authVisibleMap.value.yahoo.person) {
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'yahoo' }
           })
-        } else if (authVisibleMap.yahoo.share) {
+        } else if (authVisibleMap.value.yahoo.share) {
           window.location.href = url.value.url12.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.yahoo.analysis) {
+        } else if (authVisibleMap.value.yahoo.analysis) {
           router.push({
             name: 'makerGrowth',
             query: { Cpage: 'yahoo' }
           })
         } else if (
           route.path.indexOf('/notification/') > -1 &&
-          authVisibleMap.yahoo.notification
+          authVisibleMap.value.yahoo.notification
         ) {
           router.push({
             name: 'log',
@@ -912,40 +959,40 @@ export default {
           })
         }
       } else {
-        if (authVisibleMap.amazon.dashboard) {
+        if (authVisibleMap.value.amazon.dashboard) {
           window.location.href = url.value.url19
-        } else if (authVisibleMap.amazon.stat) {
+        } else if (authVisibleMap.value.amazon.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.amazon.ent) {
+        } else if (authVisibleMap.value.amazon.ent) {
           window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.amazon.shop) {
+        } else if (authVisibleMap.value.amazon.shop) {
           router.push({ name: 'shopList', query: { Cpage: 'amazon' } })
-        } else if (authVisibleMap.amazon.item) {
+        } else if (authVisibleMap.value.amazon.item) {
           router.push({ name: 'catalogList', query: { Cpage: 'amazon' } })
-        } else if (authVisibleMap.amazon.person) {
+        } else if (authVisibleMap.value.amazon.person) {
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'amazon' }
           })
-        } else if (authVisibleMap.amazon.share) {
+        } else if (authVisibleMap.value.amazon.share) {
           window.location.href = url.value.url18.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.amazon.analysis) {
+        } else if (authVisibleMap.value.amazon.analysis) {
           router.push({
             name: 'makerGrowth',
             query: { Cpage: 'amazon' }
           })
         } else if (
           route.path.indexOf('/notification/') > -1 &&
-          authVisibleMap.amazon.notification
+          authVisibleMap.value.amazon.notification
         ) {
           router.push({
             name: 'log',
@@ -963,7 +1010,7 @@ export default {
       market.value = newMarket
       if (
         route.path.indexOf('/dashboard') > -1 &&
-        authVisibleMap[newMarket].dashboard
+        authVisibleMap.value[newMarket].dashboard
       ) {
         if (newMarket === 'amazon') {
           window.location.href = url.value.url19.replace(
@@ -975,17 +1022,21 @@ export default {
         }
       } else if (
         route.path.indexOf('/shop/') > -1 &&
-        authVisibleMap[newMarket].shop
+        authVisibleMap.value[newMarket].shop
       ) {
         router.push({ name: 'shopList', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/item/') > -1 &&
-        authVisibleMap[newMarket].item
+        authVisibleMap.value[newMarket].item
       ) {
+        if (newMarket === 'amazon') {
+          window.location.href = url.value.url36
+          return
+        }
         router.push({ name: 'catalogList', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/statEnt') > -1 &&
-        authVisibleMap[newMarket].ent
+        authVisibleMap.value[newMarket].ent
       ) {
         window.location.href = url.value.url101.replace(
           /Cpage=[a-zA-Z]+/g,
@@ -993,7 +1044,7 @@ export default {
         )
       } else if (
         route.path.indexOf('/statPro') > -1 &&
-        authVisibleMap[newMarket].stat
+        authVisibleMap.value[newMarket].stat
       ) {
         window.location.href = url.value.url100.replace(
           /Cpage=[a-zA-Z]+/g,
@@ -1001,7 +1052,7 @@ export default {
         )
       } else if (
         route.path.indexOf('/personal') > -1 &&
-        authVisibleMap[newMarket].person
+        authVisibleMap.value[newMarket].person
       ) {
         router.push({
           name: 'personalInformation',
@@ -1009,7 +1060,7 @@ export default {
         })
       } else if (
         route.path.indexOf('/growth/') > -1 &&
-        authVisibleMap[newMarket].analysis
+        authVisibleMap.value[newMarket].analysis
       ) {
         router.push({
           name: 'makerGrowth',
@@ -1017,7 +1068,7 @@ export default {
         })
       } else if (
         route.path.indexOf('/notification/') > -1 &&
-        authVisibleMap[newMarket].notification
+        authVisibleMap.value[newMarket].notification
       ) {
         router.push({
           name: 'log',
@@ -1032,7 +1083,7 @@ export default {
     function checkEnterAuth(newMarket) {
       if (
         route.path.indexOf('/dashboard') > -1 &&
-        authVisibleMap[newMarket].dashboard
+        authVisibleMap.value[newMarket].dashboard
       ) {
         if (newMarket === 'amazon') {
           window.location.href = url.value.url19.replace(
@@ -1044,7 +1095,7 @@ export default {
         }
       } else if (
         route.path.indexOf('/shop/') > -1 &&
-        authVisibleMap[newMarket].shop
+        authVisibleMap.value[newMarket].shop
       ) {
         const searchAuth = {
           rakuten: 'NoShopSearch',
@@ -1083,27 +1134,34 @@ export default {
         return true
       } else if (
         route.path.indexOf('/item/') > -1 &&
-        authVisibleMap[newMarket].item
+        authVisibleMap.value[newMarket].item
       ) {
+        if (
+          newMarket === 'amazon' &&
+          !getAllAuthPro('ServicePackSuperAdmin') &&
+          !getAllAuthPro('ServicePackAdmin')
+        ) {
+          return false
+        }
         return true
       } else if (
         route.path.indexOf('/statEnt') > -1 &&
-        authVisibleMap[newMarket].ent
+        authVisibleMap.value[newMarket].ent
       ) {
         return true
       } else if (
         route.path.indexOf('/statPro') > -1 &&
-        authVisibleMap[newMarket].stat
+        authVisibleMap.value[newMarket].stat
       ) {
         return true
       } else if (
         route.path.indexOf('/growth/') > -1 &&
-        authVisibleMap[newMarket].analysis
+        authVisibleMap.value[newMarket].analysis
       ) {
         return true
       } else if (
         route.path.indexOf('/notification/') > -1 &&
-        authVisibleMap[newMarket].notification
+        authVisibleMap.value[newMarket].notification
       ) {
         return true
       } else {
@@ -1121,7 +1179,10 @@ export default {
       } else if (route.path.indexOf('/item/') > -1) {
         tab.value = 'item'
       } else if (route.path.indexOf('/statEnt') > -1) {
-        if (!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent) {
+        if (
+          !authVisibleMap.value[market.value].stat &&
+          authVisibleMap.value[market.value].ent
+        ) {
           tab.value = 'ent'
         } else {
           tab.value = 'stat'
@@ -1139,13 +1200,18 @@ export default {
       [() => allAuthLoaded.value, () => route.fullPath],
       ([new1]) => {
         if (new1) {
+          if (!checkExpired()) {
+            load.value = true
+            getActiveTab()
+            return
+          }
           if (checkEnterAuth(market.value)) {
             load.value = true
             getActiveTab()
           } else {
             load.value = true
             tab.value = ''
-            store.commit('example/setError', $t('$permissionDenied'))
+            store.commit('example/setErrorNoAuth')
           }
         }
       },
@@ -1154,6 +1220,9 @@ export default {
       }
     )
 
+    function scrollToTop() {
+      window.scrollTo(0, 0)
+    }
     return {
       url,
       onItemClick,
@@ -1174,7 +1243,11 @@ export default {
       authVisibleMap,
       getAllAuthEnt,
       noticeMessage,
-      getAllAuthOther
+      getAllAuthOther,
+      getDefaultPage,
+      scrollToTop,
+      zoom,
+      noticeMessageUrl
     }
   }
 }
@@ -1184,125 +1257,135 @@ export default {
 .footer {
   background: #0d54ac;
 }
+
 .header {
   background: $dark;
 }
+
 .footer,
 .container {
   padding-left: 19px;
   padding-right: 19px;
 }
 
-.container {
-  padding-bottom: 39px !important;
-}
 .logo {
   height: 30px;
 }
 
 .market {
-  color: black;
   background-color: white;
+  color: black;
   font-size: 14px;
   font-weight: normal;
   margin-right: 15px;
   width: 92px;
 }
+
 .user {
-  font-weight: normal;
   color: #9d9d9d;
   font-size: 14px;
+  font-weight: normal;
   margin-right: 10px;
 }
+
 .user:hover {
   color: white;
 }
-.footer-btn {
-  color: rgba(255, 255, 255, 0.6);
-  padding: 17px 15px;
 
+.footer-btn {
+  color: rgb(255 255 255 / 60%);
+  padding: 17px 15px;
   text-decoration: none;
 }
 
 .footer-btn:hover {
-  background-color: rgba(17, 107, 219, 0.8);
+  background-color: rgb(17 107 219 / 80%);
 }
 
 .navigate {
+  background-color: white;
   background-image: linear-gradient(
     to right bottom,
-    rgba(15, 96, 196, 0.8) 0%,
-    rgba(13, 84, 172, 0.8) 100%
+    rgb(15 96 196 / 80%) 0%,
+    rgb(13 84 172 / 80%) 100%
   );
-  background-color: white;
 }
 
 .imgPadding {
   padding: 10px 15px 5px 0;
 }
+
 .serviceTime {
-  width: 165px;
-  padding: 15px;
   color: #9d9d9d;
   font-size: 13px;
+  padding: 15px;
+  width: 165px;
 }
+
 .serviceTime:hover {
   color: white;
   cursor: pointer;
 }
 
 :deep(.user .q-icon) {
-  margin-left: 0;
   font-size: 17px;
+  margin-left: 0;
 }
+
 :deep(.market .q-icon) {
-  margin-left: 0;
   font-size: 17px;
+  margin-left: 0;
 }
 
 :deep(.mqitem) {
-  padding: 4px 20px;
   font-size: 14px;
-  min-height: unset;
   line-height: unset !important;
+  min-height: unset;
+  padding: 4px 20px;
 }
+
 :deep(.mqitem:hover) {
-  background-color: rgba(13, 84, 172);
+  background-color: rgb(13 84 172);
   color: #fff;
+
   a {
     color: #fff;
   }
+
   span {
     color: #fff;
   }
 }
+
 .menu {
-  font-size: 14px;
   color: white;
+  font-size: 14px;
 }
+
 .nav {
+  background-color: white;
   background-image: linear-gradient(
     to right bottom,
-    rgba(15, 96, 196, 0.8) 0%,
-    rgba(13, 84, 172, 0.8) 100%
+    rgb(15 96 196 / 80%) 0%,
+    rgb(13 84 172 / 80%) 100%
   );
-  background-color: white;
   padding: 0 30px;
 }
+
 .nav .navItem {
+  color: white;
+  cursor: pointer;
+  display: inline-block;
   max-width: 198px;
-  width: 8.33333%;
   min-width: 121px;
   padding: 14px 0;
   text-align: center;
-  cursor: pointer;
-  display: inline-block;
   text-decoration: none;
-  color: white;
+  width: 8.33333%;
 }
 
 .nav .navItem:hover {
-  background-color: rgba(13, 84, 172, 0.8);
+  background-color: rgb(13 84 172 / 80%);
 }
 
 .nav .navItemActive {
@@ -1310,33 +1393,42 @@ export default {
 }
 
 .noDecoration {
-  text-decoration: none;
   color: black;
+  text-decoration: none;
   width: 100%;
 }
+
 .logout {
   border-top: 2px solid #eee;
 }
+
 .mlist {
-  margin-top: 5px;
   margin-bottom: 5px;
+  margin-top: 5px;
 }
+
 .marketActive {
   background-color: #0d54ac;
-  a {
+
+  span {
     color: #fff;
   }
 }
+
 .market:hover {
-  background-color: rgba(13, 84, 172, 0.8);
-  color: #fff;
+  background-color: rgb(13 84 172 / 80%);
   border: 1px solid white;
+  color: #fff;
 }
 
 .mbgBlue {
   background: #0c4d9e;
 }
+
 .mbgWhite {
   background: #f6f5f6;
+}
+.page-padding {
+  padding-bottom: 40px;
 }
 </style>

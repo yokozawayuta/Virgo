@@ -1,5 +1,5 @@
 <template>
-  <div class="report-frame" v-loading="loading">
+  <div class="report-frame" v-loading2="loading">
     <div class="b-flex b-space-between b-align-center">
       <strong>{{ reportTitleVal }}</strong>
 
@@ -20,7 +20,10 @@
               class="mqitem"
               @click="() => fetchCondition()"
             >
-              <span>{{ $t('$dashboard_reportFrame_2') }}</span>
+              <div class="b-flex b-align-center">
+                <font-awesome-icon :icon="['fas', 'fa-cog']" class="b-mr-5" />
+                <span>{{ $t('$dashboard_reportFrame_2') }}</span>
+              </div>
             </q-item>
             <q-item
               clickable
@@ -28,7 +31,10 @@
               class="mqitem"
               @click="() => setVisible('copyVisible', true)"
             >
-              <span>{{ $t('$dashboard_reportFrame_3') }}</span>
+              <div class="b-flex b-align-center">
+                <font-awesome-icon :icon="['fas', 'fa-copy']" class="b-mr-5" />
+                <span>{{ $t('$dashboard_reportFrame_3') }}</span>
+              </div>
             </q-item>
             <q-item
               clickable
@@ -36,7 +42,10 @@
               class="mqitem"
               @click="() => setVisible('renameVisible', true)"
             >
-              <span>{{ $t('$dashboard_reportFrame_4') }}</span>
+              <div class="b-flex b-align-center">
+                <font-awesome-icon :icon="['fas', 'fa-edit']" class="b-mr-5" />
+                <span>{{ $t('$dashboard_reportFrame_4') }}</span>
+              </div>
             </q-item>
             <q-item
               clickable
@@ -50,8 +59,8 @@
               @click="() => fetchReportData('download', 'xls')"
             >
               <div class="b-flex b-align-center">
-                <q-icon name="fas fa-download" style="font-size: 13px"></q-icon>
-                <span>&nbsp;XLS DL</span>
+                <font-awesome-icon :icon="['fas', 'download']" class="b-mr-5" />
+                <span>XLS DL</span>
               </div>
             </q-item>
             <q-item
@@ -66,8 +75,8 @@
               @click="() => fetchReportData('download', 'csv')"
             >
               <div class="b-flex b-align-center">
-                <q-icon name="fas fa-download" style="font-size: 13px"></q-icon>
-                <span>&nbsp;CSV DL</span>
+                <font-awesome-icon :icon="['fas', 'download']" class="b-mr-5" />
+                <span>CSV DL</span>
               </div>
             </q-item>
             <q-item
@@ -76,9 +85,17 @@
               class="mqitem block-box"
               @click="() => setVisible('deleteVisible', true)"
             >
-              <span>{{ $t('$dashboard_reportFrame_5') }}</span>
-              <br />
-              <span>{{ $t('$dashboard_reportFrame_6') }}</span>
+              <div class="b-flex b-align-start">
+                <font-awesome-icon
+                  :icon="['fas', 'fa-minus-circle']"
+                  class="b-mr-5"
+                />
+                <div>
+                  <span>{{ $t('$dashboard_reportFrame_5') }}</span>
+                  <br />
+                  <span>{{ $t('$dashboard_reportFrame_6') }}</span>
+                </div>
+              </div>
             </q-item>
           </q-list>
         </q-menu>
@@ -168,33 +185,35 @@
       {{ $t('$dashboard_reportFrame_7') }}
     </div>
 
-    <el-dialog
+    <el-dialog-v2
       v-model="settingVisible"
-      :title="$t('$dashboard_reportFrame_2')"
+      :title="$t('$dashboard_reportFrame_23')"
       :append-to-body="true"
-      class="report-dialog"
+      width="600px"
+      modal-class="nint-dialog "
+      :key="settingVisible"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
-        v-if="reportType === 1 && settingVisible"
+        v-if="reportType === 1"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
         ref="ref1"
       ></ShopCategoryCondition>
       <TitleTrackCondition
-        v-if="(reportType === 7 || reportType === 8) && settingVisible"
+        v-if="reportType === 7 || reportType === 8"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></TitleTrackCondition>
       <GrownShopCondition
-        v-if="reportType === 2 && settingVisible"
+        v-if="reportType === 2"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
       <ShopCompetitionCondition
-        v-if="reportType === 3 && settingVisible"
+        v-if="reportType === 3"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
@@ -202,14 +221,14 @@
       ></ShopCompetitionCondition>
 
       <NewRankOrHotItemCondition
-        v-if="(reportType === 5 || reportType === 6) && settingVisible"
+        v-if="reportType === 5 || reportType === 6"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></NewRankOrHotItemCondition>
 
       <CategoryGrowthCondition
-        v-if="reportType === 4 && settingVisible"
+        v-if="reportType === 4"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>
@@ -229,162 +248,83 @@
         :ref="'ref' + reportType"
       />
       <template #footer>
-        <div class="b-flex b-justify-center">
-          <NButton
-            @click="() => setVisible('confirmVisible', true)"
-            colorType="blue"
-          >
+        <div class="b-flex b-justify-end">
+          <el-button @click="setVisible('settingVisible', false)">
+            {{ $t('$cancel') }}
+          </el-button>
+          <el-button @click="() => debounceSetReport('set')" class="active">
             {{ $t('$dashboard_reportFrame_8') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
 
-    <el-dialog
+    <el-dialog-v2
       v-model="copyVisible"
       :title="$t('$dashboard_reportFrame_9')"
       :append-to-body="true"
-      class="report-dialog"
+      width="600px"
+      modal-class="nint-dialog "
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
       <NInput v-model="copyReportTitle"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => debounceSetReport('copy')"
-            colorType="blue"
-            class="q-mr-xs"
-          >
-            {{ $t('$dashboard_reportFrame_11') }}
-          </NButton>
-          <NButton
-            @click="() => setVisible('copyVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('copyVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
+          </el-button>
+          <el-button @click="() => debounceSetReport('copy')" class="active">
+            {{ $t('$dashboard_reportFrame_11') }}
+          </el-button>
         </div>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
 
-    <el-dialog
+    <el-dialog-v2
       v-model="renameVisible"
       :title="$t('$dashboard_reportFrame_13')"
       :append-to-body="true"
-      class="report-dialog"
+      width="600px"
+      modal-class="nint-dialog "
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
       <NInput v-model="renameReportTitleVal" :maxlength="50"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => debounceSetReport('rename')"
-            colorType="blue"
-            class="q-mr-xs"
-          >
-            {{ $t('$dashboard_reportFrame_4') }}
-          </NButton>
-          <NButton
-            @click="() => setVisible('renameVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('renameVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
+          </el-button>
+          <el-button @click="() => debounceSetReport('rename')" class="active">
+            {{ $t('$dashboard_reportFrame_4') }}
+          </el-button>
         </div>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
 
-    <el-dialog
+    <el-dialog-v2
       v-model="deleteVisible"
       :title="$t('$dashboard_reportFrame_14', { value: reportTitleVal })"
       :append-to-body="true"
-      class="report-dialog"
+      width="600px"
+      modal-class="nint-dialog "
+      @close="setVisible('deleteVisible', false)"
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_15') }}</div>
       <div class="blod-text">{{ $t('$dashboard_reportFrame_16') }}</div>
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => deleteReport()"
-            colorType="blue"
-            class="q-mr-xs"
-          >
-            {{ $t('$dashboard_reportFrame_17') }}
-          </NButton>
-          <NButton
-            @click="() => setVisible('deleteVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('deleteVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
+          </el-button>
+          <el-button @click="() => debounceDeleteReport()" class="warning">
+            {{ $t('$dashboard_reportFrame_17') }}
+          </el-button>
         </div>
       </template>
-    </el-dialog>
-
-    <NDialog
-      v-model="apiDialogVisible"
-      style="width: 360px"
-      :show-close="false"
-      top="30vh"
-      :append-to-body="true"
-      class="report-ndialog"
-      :close-on-click-modal="false"
-      :close-on-press-escape="false"
-    >
-      <template #header>
-        <div class="dialog-title">{{ apiDialogHeader }}</div>
-      </template>
-      <div class="dialog-text" v-if="Array.isArray(apiDialogMsg)">
-        <p v-for="item in apiDialogMsg" :key="item">{{ item }}</p>
-      </div>
-      <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
-      <template #footer>
-        <div class="dialog-footer b-flex b-justify-center">
-          <NButton
-            colorType="orange"
-            style="width: 120px; color: black"
-            @click="apiDialogBtnFunc"
-          >
-            OK
-          </NButton>
-        </div>
-      </template>
-    </NDialog>
-
-    <NDialog
-      v-model="confirmVisible"
-      style="width: 360px"
-      :show-close="false"
-      top="30vh"
-      :append-to-body="true"
-      class="report-ndialog"
-      :close-on-click-modal="false"
-      :close-on-press-escape="false"
-    >
-      <div>{{ $t('$dashboard_reportFrame_18') }}</div>
-      <template #footer>
-        <div class="dialog-footer b-flex b-justify-center">
-          <NButton
-            colorType="orange"
-            style="width: 120px; color: black"
-            @click="() => setVisible('confirmVisible', false)"
-          >
-            Cancel
-          </NButton>
-          <NButton
-            colorType="orange"
-            style="width: 120px; color: black"
-            @click="() => debounceSetReport('set')"
-            class="q-ml-xs"
-          >
-            OK
-          </NButton>
-        </div>
-      </template>
-    </NDialog>
+    </el-dialog-v2>
   </div>
 </template>
 
@@ -392,6 +332,7 @@
 import { computed, toRefs, reactive, onMounted } from 'vue'
 
 import dayjs from 'dayjs'
+import { ElMessage } from 'element-plus'
 import { debounce } from 'quasar'
 
 import {
@@ -407,7 +348,7 @@ import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/index.js'
 
-import { NButton, NInput, NDialog } from 'src/components/index.js'
+import { NButton, NInput } from 'src/components/index.js'
 
 import {
   TitleTrack,
@@ -437,7 +378,6 @@ export default {
   components: {
     NButton,
     NInput,
-    NDialog,
     TitleTrack,
     PriceTrack,
     GrownShop,
@@ -524,19 +464,25 @@ export default {
     // dialog--start
     const dialogState = reactive({
       settingVisible: false,
-      confirmVisible: false,
       renameVisible: false,
       copyVisible: false,
       deleteVisible: false,
-      apiDialogVisible: false,
       apiDialogHeader: '',
       apiDialogMsg: '',
       apiDialogBtnFunc: null
     })
-    function setVisible(key, status) {
+    async function setVisible(key, status) {
+      if (key === 'deleteVisible' && status === true) {
+        window.addEventListener('keydown', keyDown)
+      }
       dialogState[key] = status
     }
-
+    const keyDown = (e) => {
+      if (e.keyCode === 13 && dialogState.deleteVisible === true) {
+        debounceDeleteReport()
+        window.removeEventListener('keydown', keyDown, false)
+      }
+    }
     async function setReport(type) {
       let params = null
       switch (type) {
@@ -557,6 +503,13 @@ export default {
           break
 
         case 'set':
+          if (state['ref' + props.reportType].formRef) {
+            try {
+              await state['ref' + props.reportType].formRef.validate()
+            } catch (error) {
+              return
+            }
+          }
           params = {
             ...state['ref' + props.reportType].condition,
             report_id: emptyReport.value ? null : props.reportId,
@@ -574,63 +527,68 @@ export default {
       }
 
       try {
+        if (props.reportType === 5 || props.reportType === 6) {
+          params.last_7_sales_start = params.last_7_sales_start
+            ? params.last_7_sales_start * 1000
+            : ''
+          params.last_7_sales_end = params.last_7_sales_end
+            ? params.last_7_sales_end * 1000
+            : ''
+        }
+        if (props.reportType === 4) {
+          params.sales_start = params.sales_start
+            ? params.sales_start * 1000
+            : ''
+        }
         const res = await finalSetReportApi(params)
         const { code, data = {} } = res.data || {}
         if (code === 20000) {
-          dialogState.apiDialogHeader = ''
+          setVisible('copyVisible', false)
+          setVisible('settingVisible', false)
+          setVisible('renameVisible', false)
           switch (type) {
             case 'copy':
-              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
+              ElMessage.success($t('$dashboard_reportFrame_19'))
               break
 
             case 'rename':
-              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_20')
+              ElMessage.success($t('$dashboard_reportFrame_20'))
               break
 
             case 'set':
-              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
+              ElMessage.success($t('$dashboard_reportFrame_19'))
               break
           }
-          dialogState.apiDialogBtnFunc = () => {
-            setVisible('apiDialogVisible', false)
-            setVisible('confirmVisible', false)
-            setVisible('copyVisible', false)
-            setVisible('settingVisible', false)
-            setVisible('renameVisible', false)
-            // 刷新页面
-            if (!emptyReport.value) {
-              switch (type) {
-                case 'copy':
-                  emit('refresh', {
-                    type: 'copy',
-                    reportId: data.report_id,
-                    reportTitle: state.copyReportTitle,
-                    reportType: props.reportType
-                  })
-                  break
+          // 刷新页面
+          if (!emptyReport.value) {
+            switch (type) {
+              case 'copy':
+                emit('refresh', {
+                  type: 'copy',
+                  reportId: data.report_id,
+                  reportTitle: state.copyReportTitle,
+                  reportType: props.reportType
+                })
+                break
 
-                case 'rename':
-                  state.reportTitleVal = state.renameReportTitleVal
-                  state.renameReportTitleVal = state.reportTitleVal
-                  state.copyReportTitle =
-                    state.reportTitleVal + $t('$dashboard_reportFrame_22')
-                  break
-                case 'set':
-                  fetchReportData('search')
-                  state.reportTitleVal =
-                    state['ref' + props.reportType].condition.report_title
-                  state.renameReportTitleVal = state.reportTitleVal
-                  state.copyReportTitle =
-                    state.reportTitleVal + $t('$dashboard_reportFrame_22')
-                  break
-              }
+              case 'rename':
+                state.reportTitleVal = state.renameReportTitleVal
+                state.renameReportTitleVal = state.reportTitleVal
+                state.copyReportTitle =
+                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
+                break
+              case 'set':
+                fetchReportData('search')
+                state.reportTitleVal =
+                  state['ref' + props.reportType].condition.report_title
+                state.renameReportTitleVal = state.reportTitleVal
+                state.copyReportTitle =
+                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
+                break
             }
           }
-          setVisible('apiDialogVisible', true)
         }
-      } catch {
-        setVisible('confirmVisible', false)
-      }
+      } catch {}
     }
 
     const debounceSetReport = debounce((type) => {
@@ -793,27 +751,33 @@ export default {
       }
       const res = await deleteReportApi(params)
       const { data = {} } = res.data || {}
-
       if (data.success) {
-        dialogState.apiDialogHeader = ''
-        dialogState.apiDialogMsg = $t('$dashboard_reportFrame_21')
-        dialogState.apiDialogBtnFunc = () => {
-          setVisible('apiDialogVisible', false)
-          emit('refresh', { type: 'delete', reportId: props.reportId })
-        }
-        setVisible('apiDialogVisible', true)
-        setVisible('deleteVisible', true)
+        emit('refresh', { type: 'delete', reportId: props.reportId })
+        ElMessage.success($t('$dashboard_reportFrame_21'))
+        setVisible('deleteVisible', false)
       }
     }
 
+    const debounceDeleteReport = debounce(() => {
+      deleteReport()
+    }, 1000)
+
     async function fetchCondition() {
+      if (state.authError) {
+        setVisible('settingVisible', true)
+        return
+      }
       const params = {
         report_id: props.reportId,
         report_type: props.reportType
       }
-
+      if (state.authError) {
+        setVisible('settingVisible', true)
+        return
+      }
       const res = await getReportConfig(params)
-      const { code, data = {} } = res.data || {}
+
+      const { code, data = {} } = res?.data || {}
       if (code === 20000) {
         state.defaultCondition = data
         setVisible('settingVisible', true)
@@ -868,7 +832,7 @@ export default {
       setVisible,
       setReport,
       fetchReportData,
-      deleteReport,
+      debounceDeleteReport,
       fetchCondition,
       resize,
       debounceSetReport,
@@ -879,18 +843,21 @@ export default {
 </script>
 <style lang="scss" scoped>
 .report-frame {
-  padding: 10px 15px 20px 15px;
   // margin: 15px 20px 20px 15px;
   background-color: #fff;
-  border: 0px solid transparent;
+  border: 0 solid transparent;
   border-radius: 4px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  padding: 10px 15px 20px;
+
   strong {
-    font-size: 20px;
     color: #434343;
+    font-size: 20px;
   }
+
   .setting-icon {
     font-size: 20px;
+
     &:hover {
       cursor: pointer;
     }
@@ -901,23 +868,31 @@ export default {
   .block-box {
     display: block;
   }
+
   .mqitem {
-    padding: 4px 20px;
     font-size: 14px;
-    width: 180px;
-    min-height: unset;
     line-height: unset !important;
+    min-height: unset;
+    padding: 4px 20px;
+    width: 180px;
   }
+
   .mqitem:hover {
-    background-color: rgba(13, 84, 172);
+    background-color: rgb(13 84 172);
     color: #fff;
+
     a {
       color: #fff;
     }
   }
 }
+
 .report-container-div {
   height: calc(100% - 50px);
   position: relative;
+}
+.blod-text {
+  color: #333;
+  font-weight: 900;
 }
 </style>

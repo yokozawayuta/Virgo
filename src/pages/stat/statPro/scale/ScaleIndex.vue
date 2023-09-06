@@ -6,16 +6,16 @@
       :showType="dataShowType"
       @download="handleDownload"
       @research="handleResearch"
-      class="q-mt-md"
       :showDlall="!!condition.cid_path"
+      class="q-mt-md"
     ></Bar1>
     <Pie1
       v-if="!isSimple && finish && !loading"
       :data="data"
       :showType="dataShowType"
       @download="handleDownload"
-      class="q-mt-md"
       :showDlall="!!condition.cid_path"
+      class="q-mt-md"
     ></Pie1>
     <Table1
       v-if="!isSimple && finish && !loading"
@@ -24,8 +24,8 @@
       @download="handleDownload"
       :title="title"
       :market="condition.market"
-      class="q-mt-md"
       :showDlall="!!condition.cid_path"
+      class="q-mt-md"
     ></Table1>
   </ResultFrame>
 </template>
@@ -65,11 +65,11 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'category',
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales'
+        show_type: props.condition.show_type
       }
       state.data = {}
-      state.dataShowType = props.condition.show_type
+      state.dataShowType =
+        props.condition.show_type === 'hot_item_num' ? 'num' : 'sales'
       state.loading = true
       state.finish = false
       getScaleData(params)
@@ -88,8 +88,7 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'category',
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
+        show_type: props.condition.show_type,
         dl_type: type
       }
       NDownLoad(params, STAT_URL.GETSCALEDATA, type)
@@ -117,14 +116,14 @@ export default {
 
 <style scoped lang="scss">
 .dateRange {
+  color: rgb(0 0 0 / 40%);
   display: flex;
-  justify-content: center;
   font-size: 12px;
   font-weight: 700;
-
-  margin-bottom: 0px;
-  color: rgba(0, 0, 0, 0.4);
+  justify-content: center;
+  margin-bottom: 0;
 }
+
 .el-col {
   padding: 0 15px;
 }

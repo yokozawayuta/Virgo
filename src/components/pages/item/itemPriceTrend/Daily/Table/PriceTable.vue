@@ -1,7 +1,7 @@
 <template>
   <ChartFrame id="daily-price-table" @download="download">
     <template #title>
-      <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       {{ $t('$price2') }}
     </template>
     <template #btns>
@@ -66,7 +66,7 @@ export default defineComponent({
       prices?.dates.forEach((date) => tableData.push({ date }))
 
       prices?.list.forEach((list) => {
-        tableName.push({ label: list.asin, prop: list.asin })
+        tableName.push({ label: list.asin, prop: list.asin, align: 'right' })
 
         list.price.forEach((price) => {
           const row = tableData.find(({ date }) => date === price.date)

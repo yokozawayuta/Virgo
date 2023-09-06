@@ -8,7 +8,7 @@
         <el-select
           style="width: 110px"
           v-model="condition.market"
-          v-if="authVisiableMap.get('amazontree').value"
+          v-if="authVisibleMap.get('amazontree').value"
         >
           <el-option
             v-for="item in amazontreeOptions"
@@ -19,7 +19,13 @@
         </el-select>
       </p>
 
-      <h6 @click="clickAll">
+      <h6
+        @click="clickAll"
+        v-if="getAllAuthEnt('AttributeAllCategory') || type === 'pro'"
+      >
+        {{ $t('$condition5') }}
+      </h6>
+      <h6 v-else class="unClickAble">
         {{ $t('$condition5') }}
       </h6>
       {{ $t('$stat_add_item_title18') }}
@@ -40,10 +46,7 @@
       <el-tree
         id="tree"
         ref="treeRef"
-        :class="[
-          type === 'ent' ? 'tree' : '',
-          filterTreeLabel ? '' : 'needHidden'
-        ]"
+        :class="['tree', filterTreeLabel ? '' : 'needHidden']"
         :data="treeOption"
         :props="defaultProps"
         :highlight-current="true"
@@ -56,13 +59,9 @@
         @node-collapse="setTreeHeightAuto"
         :expand-on-click-node="false"
         @node-click="expandAndNodeClick"
-        v-loading="treeLoading"
+        v-loading2="treeLoading"
       />
-      <div
-        @click="expandFunc"
-        class="expand"
-        v-if="treeOption.length > 0 && type !== 'pro'"
-      >
+      <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
         <template v-if="!expand">
           {{ $t('$condition7') }}
           <img src="../../../assets/img/down-circle.png" />
@@ -74,7 +73,7 @@
       </div>
     </div>
 
-    <div v-if="authVisiableMap.get('date').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('date').value" class="q-mt-md">
       <p>
         <q-icon name="fas fa-calendar-alt"></q-icon>
         {{ $t('$condition9') }}
@@ -87,7 +86,7 @@
       />
     </div>
 
-    <div v-if="authVisiableMap.get('maker').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('maker').value" class="q-mt-md">
       <p>{{ $t('$condition10') }}</p>
       <div class="b-flex b-align-center">
         <el-select
@@ -109,14 +108,14 @@
             <div v-html="item.inner"></div>
           </el-option>
         </el-select>
-        <img
-          src="~assets/img/loading.gif"
-          style="height: 15px; width: 15px"
-          v-if="makerLoading"
-        />
+        <div v-if="makerLoading" class="b-flex b-align-center">
+          <div class="loaderWrapper-inline">
+            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+          </div>
+        </div>
       </div>
     </div>
-    <div v-if="authVisiableMap.get('shop').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('shop').value" class="q-mt-md">
       <p>{{ $t('$condition11') }}</p>
       <div class="b-flex b-align-center">
         <el-select
@@ -140,15 +139,16 @@
             <div v-html="item.inner"></div>
           </el-option>
         </el-select>
-        <img
-          src="~assets/img/loading.gif"
-          style="height: 15px; width: 15px"
-          v-if="shopLoading"
-        />
+
+        <div v-if="shopLoading" class="b-flex b-align-center">
+          <div class="loaderWrapper-inline">
+            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div v-if="authVisiableMap.get('price').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('price').value" class="q-mt-md">
       <p>{{ $t('$condition12') }}</p>
       <el-input
         v-model="condition.price_start"
@@ -162,7 +162,7 @@
       <div class="errorMsg" v-if="!passValidate">{{ $t('$condition34') }}</div>
     </div>
 
-    <div v-if="authVisiableMap.get('gender').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('gender').value" class="q-mt-md">
       <p>{{ $t('$condition21') }}</p>
       <el-select v-model="condition.gender" placeholder=" ">
         <el-option :label="$t('$condition22')" :value="0" />
@@ -174,7 +174,7 @@
     <!--  算法权限，后端返回 选项值？ -->
     <div
       v-if="
-        authVisiableMap.get('calculation').value &&
+        authVisibleMap.get('calculation').value &&
         calculationMap.get(market).list.length > 1
       "
       class="q-mt-md"
@@ -192,7 +192,12 @@
       <p>{{ calculationMap.get(market).tooltip }}</p>
     </div>
   </div>
-  <Tag :tags="tags" v-if="tags.length > 0" @getTags="handleGetTag"></Tag>
+  <Tag
+    :tags="tags"
+    v-if="tags.length > 0"
+    @getTags="handleGetTag"
+    ref="tagRef"
+  ></Tag>
 
   <div class="condition" v-if="entTreeOption.length > 0">
     <div>
@@ -292,13 +297,18 @@ export default {
           return
         } else if (
           props.market === 'amazon' &&
-          !getAllAuthEnt('AmazonCategoryTree')
+          !getAllAuthEnt('AmazonCategoryTree') &&
+          !getAllAuthEnt('AmazonCategory')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
         }
       } else {
-        if (props.market === 'amazon' && !getAllAuthEnt('AmazonCategory')) {
+        if (
+          props.market === 'amazon' &&
+          !getAllAuthEnt('AmazonCategoryTree') &&
+          !getAllAuthEnt('AmazonCategory')
+        ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
         }
@@ -325,7 +335,8 @@ export default {
       conditionFinish: false,
       amazontreeOptions: [],
       parentArr: [],
-      filterTreeLabel: false
+      filterTreeLabel: false,
+      tagRef: null
     })
     const customNodeClass = (data, node) => {
       if (
@@ -391,10 +402,10 @@ export default {
 
     function initCondition(force = 0) {
       if (!force) {
-        if (authVisiableMap.get('gender').value) {
+        if (authVisibleMap.get('gender').value) {
           condition.value.gender = condition.value.gender || 0
         }
-        if (authVisiableMap.get('date').value) {
+        if (authVisibleMap.get('date').value) {
           if (!condition.value.date_start) {
             if (state.monthOption.length >= 6 && props.type === 'pro') {
               condition.value.date_start =
@@ -408,7 +419,7 @@ export default {
             condition.value.date_end ||
             state.monthOption[state.monthOption.length - 1]
         }
-        if (authVisiableMap.get('calculation').value) {
+        if (authVisibleMap.get('calculation').value) {
           condition.value.calculation =
             condition.value.calculation ||
             calculationMap.get(props.market).default
@@ -418,11 +429,11 @@ export default {
           delete condition.value[key]
         })
 
-        if (authVisiableMap.get('gender').value) {
+        if (authVisibleMap.get('gender').value) {
           condition.value.gender = 0
         }
 
-        if (authVisiableMap.get('date').value) {
+        if (authVisibleMap.get('date').value) {
           if (state.monthOption.length >= 6) {
             condition.value.date_start =
               state.monthOption[state.monthOption.length - 6]
@@ -433,7 +444,7 @@ export default {
           condition.value.date_end =
             state.monthOption[state.monthOption.length - 1]
         }
-        if (authVisiableMap.get('calculation').value) {
+        if (authVisibleMap.get('calculation').value) {
           condition.value.calculation = calculationMap.get(
             props.market
           ).list[0].value
@@ -537,28 +548,28 @@ export default {
       }
     }
 
-    const authVisiableMap = new Map([
+    const authVisibleMap = new Map([
       [
         'calculation',
         computed(
           () =>
-            ['rakuten', 'amazon'].includes(props.market) &&
             ['ent'].includes(props.type) &&
             (props.market === 'amazon'
               ? getAllAuthEnt('AmazonCalculationOrigin') ||
                 getAllAuthEnt('AmazonCalculationFormal') ||
                 getAllAuthEnt('AmazonCalculationBeta')
-              : getAllAuthEnt('RakutenCalculationV1') ||
-                getAllAuthEnt('RakutenCalculationV2'))
+              : props.market === 'rakuten'
+              ? getAllAuthEnt('RakutenCalculationV1') ||
+                getAllAuthEnt('RakutenCalculationV2')
+              : getAllAuthEnt('YahooCalculationV1') ||
+                getAllAuthEnt('YahooCalculationV2'))
         )
       ],
       [
         'amazontree',
         computed(
           () =>
-            ['amazon'].includes(props.market) &&
-            ['ent'].includes(props.type) &&
-            getAllAuthEnt('AmazonCategoryTree')
+            ['amazon'].includes(props.market) && ['ent'].includes(props.type)
         )
       ],
       [
@@ -637,6 +648,24 @@ export default {
         rDefault = 'v2'
       }
 
+      const ylist = []
+      let yDefault = ''
+
+      if (getAllAuthEnt('YahooCalculationV1')) {
+        ylist.push({ label: $t('$condition35'), value: 'v1' })
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2')) {
+        ylist.push({ label: $t('$condition36'), value: 'v2' })
+        yDefault = 'v2'
+      }
+      if (getAllAuthEnt('YahooCalculationV1Default')) {
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2Default')) {
+        yDefault = 'v2'
+      }
+
       calculationMap = new Map([
         [
           'amazon',
@@ -653,6 +682,14 @@ export default {
             tooltip: '',
             default: rDefault
           }
+        ],
+        [
+          'yahoo',
+          {
+            list: ylist,
+            tooltip: '',
+            default: yDefault
+          }
         ]
       ])
     }
@@ -660,9 +697,8 @@ export default {
 
     function getAmazontreeOption() {
       state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
-      if (getAllAuthEnt('AmazonCategoryTree')) {
-        state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
-      }
+
+      state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
 
       if (props.market === 'amazon') {
         condition.value.market = 'amazontree'
@@ -759,9 +795,19 @@ export default {
         })
     }
 
-    function searchCategory(val) {
+    async function searchCategory(val) {
       if (!val.trim()) {
-        initTreeAndDate()
+        await initTreeAndDate()
+        state.parentArr = []
+        state.parentArr.unshift({
+          title: $t('$condition5'),
+          cid_path:
+            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+              ? state.treeOption[0].cid_path
+              : '',
+          unique_key: null
+        })
+        emit('search', state.parentArr)
         return
       }
 
@@ -982,16 +1028,33 @@ export default {
           { type: 'tagGroup', tgId: params.tgId, tgLabel: params.tgLabel }
         ]
         delete condition.value.tag_id
+        condition.value.tagInfo = {
+          type: 'tag_group_id',
+          tgId: params.tgId,
+          tgLabel: params.tgLabel
+        }
+        condition.value[params.type] = params.value
       } else {
         delete condition.value.tag_group_id
         breadCrumbParams = [
           {
             type: 'tagGroup',
+            value: params.tgId,
             tgId: params.tgId,
-            tgLabel: params.tgLabel
+            tgLabel: params.tgLabel,
+            tLabel: '',
+            tId: ''
           },
           { type: 'tag', tId: params.tId, tLabel: params.tLabel }
         ]
+        condition.value.tagInfo = {
+          type: 'tag_id',
+          value: params.tgId,
+          tgId: params.tgId,
+          tgLabel: params.tgLabel,
+          tLabel: params.tLabel,
+          tId: params.tId
+        }
       }
       condition.value[params.type] = params.value
       emit('search')
@@ -1001,9 +1064,7 @@ export default {
     function jumpToEnt(cid, jumpToType) {
       if (jumpToType === 'oldNet') {
         const query = `AttributeForm[cid]=${cid}`
-        window.open(
-          `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
-        )
+        location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
       } else {
         router.push({
           name: 'ent',
@@ -1099,18 +1160,18 @@ export default {
     }
 
     const statMap = {
-      rakuten: getAllAuthPro('StatController')
+      rakuten: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('StatSimpleInvisible')
         : !getAllAuthPro('StatInvisible'),
-      yahoo: getAllAuthPro('StatController')
+      yahoo: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('YahooStatSimpleInvisible')
         : !getAllAuthPro('YahooStatInvisible'),
 
-      amazon: getAllAuthPro('StatController')
+      amazon: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('AmazonStatSimpleInvisible')
         : !getAllAuthPro('AmazonStatInvisible'),
 
-      amazontree: getAllAuthPro('StatController')
+      amazontree: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('AmazonStatSimpleInvisible')
         : !getAllAuthPro('AmazonStatInvisible')
     }
@@ -1124,12 +1185,19 @@ export default {
 
     onMounted(async () => {
       if (condition.value.cid_path) {
+        setTreeHeightAuto()
         await initTreeByCid(condition.value.cid_path)
         if (props.market === 'rakuten' && props.type === 'pro') {
           getTags({ cid_path: condition.value.cid_path })
             .then((res) => {
               if (res.data.code === 20000) {
                 state.tags = res.data.data.list
+                if (condition.value.tag_group_id || condition.value.tag_id) {
+                  setTimeout(
+                    () => state.tagRef.expandTag(condition.value.tagInfo),
+                    200
+                  )
+                }
               }
             })
             .catch(() => {
@@ -1259,6 +1327,9 @@ export default {
 
     async function clickAll() {
       state.isTreeByName = false
+      delete condition.value.tag_group_id
+      delete condition.value.tag_id
+      state.tags = []
       await initTreeAndDate()
       state.parentArr = []
       state.parentArr.unshift({
@@ -1369,7 +1440,7 @@ export default {
       expandFunc,
       calculationMap,
       condition,
-      authVisiableMap,
+      authVisibleMap,
       updateShopValue,
       remoteShop,
       remoteMaker,
@@ -1393,53 +1464,61 @@ export default {
       ageDisabled,
       shopDisabled,
       customNodeClass,
-      expandAndNodeClick
+      expandAndNodeClick,
+      initTreeByCid,
+      initOption,
+      getAllAuthEnt
     }
   }
 }
 </script>
 <style lang="scss" scoped>
 .condition {
-  width: 100%;
-  padding: 15px;
   background: white;
-  margin-bottom: 20px;
-  border: 0px solid transparent;
+  border: 0 solid transparent;
   border-radius: 4px;
-  -webkit-box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  margin-bottom: 20px;
+  padding: 15px;
+  width: 100%;
+
   h6 {
-    margin: 0;
     color: #337ab7;
+    cursor: pointer;
     font-size: 15px;
     font-weight: 700;
-    cursor: pointer;
+    margin: 0;
+
     &:hover {
       text-decoration: underline;
     }
   }
+
   div p {
-    display: flex;
     align-items: center;
+    display: flex;
   }
 
   p {
-    margin-bottom: 0px;
     color: #333;
-    font-weight: bold;
     font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 0;
   }
 
   :deep(.el-select) {
     width: 100%;
   }
+
   :deep(.el-input__wrapper) {
     border-radius: 4px;
   }
+
   :deep(.el-radio) {
     color: #333;
-    font-weight: bold;
     font-size: 14px;
+    font-weight: bold;
     margin-right: 5px;
   }
 
@@ -1449,51 +1528,51 @@ export default {
   }
 
   :deep(.el-tree-node) {
-    position: relative;
     padding-left: 16px;
+    position: relative;
   }
 
   :deep(.el-tree-node__children) {
     // padding-left: 16px;
   }
 
-  :deep(.el-tree-node :last-child:before) {
+  :deep(.el-tree-node :last-child::before) {
     height: 38px;
   }
 
-  :deep(.el-tree > .el-tree-node:before) {
+  :deep(.el-tree > .el-tree-node::before) {
     border-left: none;
   }
 
-  :deep(.el-tree > .el-tree-node:after) {
+  :deep(.el-tree > .el-tree-node::after) {
     border-top: none;
   }
 
-  :deep(.el-tree-node:before) {
+  :deep(.el-tree-node::before) {
+    border-width: 1px;
     content: '';
     left: 10px;
     position: absolute;
     right: auto;
-    border-width: 1px;
   }
 
-  :deep(.el-tree-node:after) {
+  :deep(.el-tree-node::after) {
+    border-width: 1px;
     content: '';
     left: 10px;
     position: absolute;
     right: auto;
-    border-width: 1px;
   }
 
-  :deep(.el-tree-node:before) {
+  :deep(.el-tree-node::before) {
     border-left: 1px dashed #ddd;
-    bottom: 0px;
+    bottom: 0;
     height: 100%;
     top: -26px;
     width: 1px;
   }
 
-  :deep(.el-tree-node:after) {
+  :deep(.el-tree-node::after) {
     border-top: 1px dashed #ddd;
     height: 20px;
     top: 12px;
@@ -1503,6 +1582,7 @@ export default {
   :deep(.el-tree-node__content) {
     padding-left: 0 !important;
   }
+
   :deep(.el-tree) {
     margin-left: -14px;
   }
@@ -1522,9 +1602,9 @@ export default {
   //   color: #0d54ac;
   // }
   :deep(.is-leaf) {
-    visibility: hidden;
     padding: 0 3px;
-    width: 0px;
+    visibility: hidden;
+    width: 0;
   }
 
   // :deep(.el-tree-node__expand-icon.expanded) {
@@ -1539,23 +1619,27 @@ export default {
     color: #0d54ac;
     padding: 2px 4px;
   }
+
   :deep(
       .el-tree--highlight-current
         .el-tree-node.is-current
         > .el-tree-node__content
     ) {
     background: #f0f0f0;
+
     span {
       color: black;
     }
   }
+
   :deep(.btnInput .el-button) {
     background-color: #5bc0de;
     border: none;
   }
+
   :deep(.btnInput .el-input__wrapper) {
-    border-top-right-radius: 0;
     border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
   }
 
   :deep(.tree) {
@@ -1566,14 +1650,16 @@ export default {
   }
 
   .expand {
-    color: #23527c;
-    font-size: 12px;
-    display: flex;
     align-items: center;
+    color: #23527c;
+    cursor: pointer;
+    display: flex;
+    font-size: 12px;
+
     img {
       width: 15px;
     }
-    cursor: pointer;
+
     &:hover {
       text-decoration: underline;
     }
@@ -1582,24 +1668,37 @@ export default {
   :deep(.el-tree-node) {
     white-space: normal;
   }
+
   :deep(.el-tree-node__content) {
-    height: unset;
     align-items: flex-start;
+    height: unset;
   }
 }
+
 .item {
   color: #0d54ac;
-  font-size: 12px;
   cursor: pointer;
+  font-size: 12px;
+
   &:hover {
     text-decoration: underline;
   }
 }
+
 .errorMsg {
   text-align: center;
 }
 
 :deep(.needHidden .is-hidden) {
   display: none;
+}
+
+.unClickAble {
+  color: black !important;
+  &:hover {
+    text-decoration: none !important;
+    color: black !important;
+    cursor: unset !important;
+  }
 }
 </style>

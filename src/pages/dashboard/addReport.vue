@@ -1,19 +1,17 @@
 <template>
   <el-row class="report-content">
     <el-col :span="4">
-      <el-checkbox-group
-        v-model="reportArr"
-        class="report-check"
-        @change="getReport"
-      >
-        <el-checkbox
+      <div class="report-check" style="position: sticky; top: 60px">
+        <div
           v-for="(item, index) in reportTypeList"
           :label="item.type"
+          :class="[activeId * 1 === item.type * 1 ? 'active' : '', 'tagItem']"
           :key="index"
+          @click="scrollIntoView(item.type)"
         >
           {{ item.label }}
-        </el-checkbox>
-      </el-checkbox-group>
+        </div>
+      </div>
     </el-col>
     <el-col :span="20">
       <div class="stat-breadCrumb report-title">
@@ -35,13 +33,14 @@
           :key="item.reportType"
           :isMain="false"
           class="q-mb-md"
+          :id="item.id"
         ></Report>
       </div>
     </el-col>
   </el-row>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -83,8 +82,10 @@ export default {
       breadCrumb: [
         { title: $t('$dashboard') },
         { title: $t('$dashboard_add_report') }
-      ]
+      ],
+      activeId: '1'
     })
+
     function goTo(path) {
       router.push({ name: path, Cpage: state.market })
     }
@@ -96,12 +97,14 @@ export default {
       state.reportArr.forEach((item) => {
         const obj = {
           reportType: item,
-          fakeDateType: ''
+          fakeDateType: '',
+          id: item
         }
         if (item === 3 || item === 1) {
           state.reportList.push({
             reportType: item,
-            fakeDateType: 'month'
+            fakeDateType: 'month',
+            id: item
           })
 
           state.reportList.push({
@@ -114,11 +117,38 @@ export default {
       })
     }
     getReport()
+
+    function scrollIntoView(id) {
+      state.activeId = id
+      document.getElementById(id).scrollIntoView()
+    }
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[0]
+      if (entry.isIntersecting) {
+        state.activeId = entry.target.id
+      }
+    })
+    onMounted(() => {
+      state.reportTypeList.forEach((item) => {
+        observer.observe(document.getElementById(item.type))
+      })
+    })
     return {
       ...toRefs(state),
       goTo,
-      getReport
+      getReport,
+      scrollIntoView
     }
   }
 }
 </script>
+<style scoped lang="scss">
+.active {
+  color: rgb(13, 84, 172);
+  border-left: 5px solid rgb(13, 84, 172) !important;
+}
+.tagItem {
+  padding: 0 15px;
+  border-left: 5px solid rgba(13, 84, 172, 0);
+}
+</style>

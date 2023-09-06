@@ -20,103 +20,111 @@
       <span class="week-change" @click="() => changeDate('End', +1)">&gt;</span>
     </div>
 
-    <el-dialog v-model="changeStartVisible" width="400px">
-      <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
+    <el-dialog-v2
+      v-model="changeStartVisible"
+      width="400px"
+      modal-class="nint-dialog"
+    >
+      <div class="b-flex">
+        <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
 
-      <div class="b-flex b-align-center">
-        <span
-          class="dialog-week-change"
-          @click="() => changeNum('yearStartDialog', -1)"
-        >
-          &lt;
-        </span>
-        <el-input v-model.number="yearStartDialog" :max="2 ** 31"></el-input>
-        <span
-          class="dialog-week-change"
-          @click="() => changeNum('yearStartDialog', +1)"
-        >
-          &gt;
-        </span>
-      </div>
-      <span>{{ $t('$dashboard_shopCategory_1') }}：</span>
-      <div class="b-flex b-align-center">
-        <span
-          class="dialog-week-change"
-          @click="() => changeNum('weekStartDialog', -1)"
-        >
-          &lt;
-        </span>
-        <el-input v-model.number="weekStartDialog" :max="2 ** 31"></el-input>
-        <span
-          class="dialog-week-change"
-          @click="() => changeNum('weekStartDialog', +1)"
-        >
-          &gt;
-        </span>
+        <div class="b-flex b-align-center">
+          <span
+            class="dialog-week-change"
+            @click="() => changeNum('yearStartDialog', -1)"
+          >
+            &lt;
+          </span>
+          <el-input v-model.number="yearStartDialog" :max="2 ** 31"></el-input>
+          <span
+            class="dialog-week-change"
+            @click="() => changeNum('yearStartDialog', +1)"
+          >
+            &gt;
+          </span>
+        </div>
       </div>
 
-      <div
-        class="dialog-btn"
-        style="width: 140px"
-        @click="today('StartDialog')"
-      >
-        {{ $t('$dashboard_shopCategory_3') }}
-      </div>
-      <div
-        class="dialog-btn"
-        style="width: 160px; margin-left: 50px"
-        @click="confirm('StartDialog')"
-      >
-        {{ $t('$dashboard_shopCategory_4') }}
-      </div>
-    </el-dialog>
-
-    <el-dialog v-model="changeEndVisible" width="400px">
-      <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
-
-      <div class="b-flex b-align-center">
-        <span
-          class="dialog-week-change"
-          @click="() => changeNum('yearEndDialog', -1)"
-        >
-          &lt;
-        </span>
-        <el-input v-model.number="yearEndDialog" :max="2 ** 31"></el-input>
-        <span
-          class="dialog-week-change"
-          @click="() => changeNum('yearEndDialog', +1)"
-        >
-          &gt;
-        </span>
-      </div>
-      <span>{{ $t('$dashboard_shopCategory_1') }}：</span>
-      <div class="b-flex b-align-center">
-        <span
-          class="dialog-week-change"
-          @click="() => changeNum('weekEndDialog', -1)"
-        >
-          &lt;
-        </span>
-        <el-input v-model.number="weekEndDialog" :max="2 ** 31"></el-input>
-        <span
-          class="dialog-week-change"
-          @click="() => changeNum('weekEndDialog', +1)"
-        >
-          &gt;
-        </span>
+      <div class="b-flex">
+        <span>{{ $t('$dashboard_shopCategory_1') }}：</span>
+        <div class="b-flex b-align-center">
+          <span
+            class="dialog-week-change"
+            @click="() => changeNum('weekStartDialog', -1)"
+          >
+            &lt;
+          </span>
+          <el-input v-model.number="weekStartDialog" :max="2 ** 31"></el-input>
+          <span
+            class="dialog-week-change"
+            @click="() => changeNum('weekStartDialog', +1)"
+          >
+            &gt;
+          </span>
+        </div>
       </div>
 
-      <div class="dialog-btn" style="width: 140px" @click="today('EndDialog')">
-        {{ $t('$dashboard_shopCategory_3') }}
+      <template #footer>
+        <el-button @click="today('StartDialog')" class="normal">
+          {{ $t('$dashboard_shopCategory_3') }}
+        </el-button>
+        <el-button @click="confirm('StartDialog')" class="active">
+          {{ $t('$dashboard_shopCategory_4') }}
+        </el-button>
+      </template>
+    </el-dialog-v2>
+
+    <el-dialog-v2
+      v-model="changeEndVisible"
+      width="400px"
+      modal-class="nint-dialog"
+    >
+      <div class="b-flex">
+        <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
+
+        <div class="b-flex b-align-center">
+          <span
+            class="dialog-week-change"
+            @click="() => changeNum('yearEndDialog', -1)"
+          >
+            &lt;
+          </span>
+          <el-input v-model.number="yearEndDialog" :max="2 ** 31"></el-input>
+          <span
+            class="dialog-week-change"
+            @click="() => changeNum('yearEndDialog', +1)"
+          >
+            &gt;
+          </span>
+        </div>
       </div>
-      <div
-        class="dialog-btn"
-        style="width: 160px; margin-left: 50px"
-        @click="confirm('EndDialog')"
-      >
-        {{ $t('$dashboard_shopCategory_4') }}
+      <div class="b-flex">
+        <span>{{ $t('$dashboard_shopCategory_1') }}：</span>
+        <div class="b-flex b-align-center">
+          <span
+            class="dialog-week-change"
+            @click="() => changeNum('weekEndDialog', -1)"
+          >
+            &lt;
+          </span>
+          <el-input v-model.number="weekEndDialog" :max="2 ** 31"></el-input>
+          <span
+            class="dialog-week-change"
+            @click="() => changeNum('weekEndDialog', +1)"
+          >
+            &gt;
+          </span>
+        </div>
       </div>
-    </el-dialog>
+      <template #footer>
+        <el-button @click="today('EndDialog')" class="normal">
+          {{ $t('$dashboard_shopCategory_3') }}
+        </el-button>
+        <el-button @click="confirm('EndDialog')">
+          {{ $t('$dashboard_shopCategory_4') }}
+        </el-button>
+      </template>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -307,41 +315,36 @@ export default {
 </script>
 <style lang="scss" scoped>
 .week {
-  width: 200px;
+  align-items: center;
   border-bottom: 1px solid #ccc;
   display: flex;
   justify-content: space-around;
-  align-items: center;
+  width: 200px;
+
   .week-change {
     padding: 5px 10px;
+
     &:hover {
       cursor: pointer;
     }
   }
 }
+
 .split {
   padding: 5px 30px;
 }
+
 .dialog-week-change {
-  padding: 1px 6px;
   border: 1px solid #ccc;
+  padding: 0px 6px;
+  height: 24px;
+  line-height: 20px;
   &:hover {
     cursor: pointer;
   }
-}
-:deep(.el-input) {
-  height: 27px;
 }
 
-.dialog-btn {
-  display: inline-block;
-  background-color: #1da8fc;
-  color: #fff;
-  margin-top: 12px;
-  border-radius: 3px;
-  text-align: center;
-  &:hover {
-    cursor: pointer;
-  }
+:deep(.el-input) {
+  height: 27px;
 }
 </style>

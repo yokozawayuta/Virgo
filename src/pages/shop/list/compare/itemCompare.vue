@@ -82,15 +82,14 @@ import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 
 import NButton from 'src/components/NButton'
-
-import { getCompareShop } from './compare.js'
 export default {
   name: 'Compare',
   components: {
     NButton
   },
   props: {
-    itemNumberMax: { default: 20 }
+    itemNumberMax: { default: 20 },
+    isShop: { default: false }
   },
   emits: ['compare'],
   setup(props, { emit }) {
@@ -209,9 +208,12 @@ export default {
 
     function setToLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
-      const value = encodeURIComponent(JSON.stringify(state.itemData))
-      const key = market + 'NewItemIds'
-      document.cookie = `${key}=${value}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+      const value = JSON.stringify(state.itemData)
+      let key = market + 'CompareItems'
+      if (market === 'amazon' && props.isShop) {
+        key = 'amazonShopCompareItems'
+      }
+      localStorage.setItem(key, value)
       nextTick(() => {
         state.imgRef.scrollLeft =
           document.getElementById('compare-shop-ul').scrollWidth
@@ -220,9 +222,16 @@ export default {
 
     function getFromLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
-
-      const key = market + 'NewItemIds'
-      state.itemData = getCompareShop(key)
+      const key = market + 'CompareItems'
+      if (market === 'amazon' && props.isShop) {
+        state.itemData = localStorage.getItem('amazonShopCompareItems')
+          ? JSON.parse(localStorage.getItem('amazonShopCompareItems'))
+          : []
+      } else {
+        state.itemData = localStorage.getItem(key)
+          ? JSON.parse(localStorage.getItem(key))
+          : []
+      }
     }
     function emitCompare() {
       emit('compare')
@@ -239,12 +248,13 @@ export default {
       open,
       addItem,
       deleteShop,
-      emitCompare
+      emitCompare,
+      getFromLocalstorage
     }
   }
 }
 </script>
 
 <style scoped lang="scss">
-@import url(./shopCompare.css);
+@import url('./shopCompare.css');
 </style>

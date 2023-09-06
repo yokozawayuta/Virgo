@@ -22,26 +22,29 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .title {
-  color: #777777;
-  font-size: 18px;
-  margin: 10px 0 10px 0;
+  align-items:center ;
+  color: #777;
   display: flex;
   flex-flow: row nowrap;
-  align-items:center ;
+  font-size: 18px;
+  margin: 10px 0;
+
   i{
     font-size: 16px;
   }
+
   span {
     margin-left: 8px;
   }
 }
+
 .main {
-  // width: 100%;
-  padding: 15px;
   background-color: #fafafa;
-  box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
   border: solid 1px #eee;
   border-radius: 4px;
+  box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
   margin: 0 10px;
+  // width: 100%;
+  padding: 15px;
 }
 </style>

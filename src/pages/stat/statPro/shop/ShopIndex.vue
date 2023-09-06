@@ -10,8 +10,12 @@
           "
           :value="
             dataShowType === 'sales'
-              ? numFormat(data.summary.category_total / 1000)
-              : numFormat(data.summary.category_total)
+              ? numFormat(
+                  isNaN(data?.summary?.category_total / 1000)
+                    ? '-'
+                    : data?.summary?.category_total / 1000
+                )
+              : numFormat(data?.summary?.category_total)
           "
         ></Total>
       </el-col>
@@ -25,8 +29,12 @@
           "
           :value="
             dataShowType === 'sales'
-              ? numFormat(data.summary.top_total / 1000)
-              : numFormat(data.summary.top_total)
+              ? numFormat(
+                  isNaN(data?.summary?.top_total / 1000)
+                    ? '-'
+                    : data?.summary?.top_total / 1000
+                )
+              : numFormat(data?.summary?.top_total)
           "
         ></Total>
       </el-col>
@@ -34,14 +42,20 @@
       <el-col :span="6" v-if="!isSimple">
         <Total
           :title="$t('$hotShop_index4')"
-          :value="getShare(data.summary.top_share)"
+          :value="
+            getShare(
+              isNaN(data?.summary?.top_share / 1)
+                ? '-'
+                : data?.summary?.top_share / 1
+            )
+          "
         ></Total>
       </el-col>
 
       <el-col :span="6">
         <Total
           :title="isSimple ? $t('$hotShop_index10') : $t('$hotShop_index11')"
-          :value="numFormat(data.summary.avg_price)"
+          :value="numFormat(data?.summary?.avg_price)"
         ></Total>
       </el-col>
     </el-row>
@@ -61,7 +75,7 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getTrendData, STAT_URL } from 'src/api/stat.js'
+import { getScaleData, STAT_URL } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
@@ -98,7 +112,7 @@ export default {
       state.dataShowType = params.show_type
       state.loading = true
       state.finish = false
-      getTrendData(params)
+      getScaleData(params)
         .then((res) => {
           if (res.data.code === 20000) {
             state.data = res.data.data
@@ -106,6 +120,7 @@ export default {
           }
         })
         .finally(() => {
+          state.finish = true
           state.loading = false
         })
     }
@@ -117,7 +132,7 @@ export default {
         segment_type: 'shop',
         dl_type: type
       }
-      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+      NDownLoad(params, STAT_URL.GETSCALEDATA, type)
     }
     return {
       ...toRefs(state),
@@ -131,14 +146,14 @@ export default {
 </script>
 <style scoped lang="scss">
 .dateRange {
+  color: rgb(0 0 0 / 40%);
   display: flex;
-  justify-content: center;
   font-size: 12px;
   font-weight: 700;
-
-  margin-bottom: 0px;
-  color: rgba(0, 0, 0, 0.4);
+  justify-content: center;
+  margin-bottom: 0;
 }
+
 .el-col {
   padding: 0 15px;
 }

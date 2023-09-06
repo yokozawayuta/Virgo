@@ -8,11 +8,8 @@
     >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
           {{ $t('$trend_line3') }}
-          <div>
-            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
-          </div>
         </div>
       </template>
       <template #content>
@@ -22,12 +19,6 @@
           v-if="!showNoData"
         ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
-        <div class="b-flex b-justify-center">
-          <NLegend
-            :legend="legend"
-            :legendToggleSelect="legendToggleSelect"
-          ></NLegend>
-        </div>
         <p>
           {{ $t('$trend_line4') }}
         </p>
@@ -48,14 +39,12 @@ import {
 } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NLegend from 'src/components/NLegend'
-import Tooltip from 'src/components/Tooltip'
+
+import { symbolList } from '../../component/lineSymbol.js'
 export default {
   name: 'Line2',
   components: {
-    ChartFrame,
-    Tooltip,
-    NLegend
+    ChartFrame
   },
   props: {
     data: {},
@@ -70,30 +59,24 @@ export default {
       legend: []
     })
 
-    const {
-      mergeOption,
-      init,
-      legendToggleSelect,
-      resize,
-      getOption,
-      setOption
-    } = useChart({
-      type: 'line',
-      id: state.chartId + 'line2'
-    })
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: state.chartId + 'line2'
+      })
 
     const option = {
       tooltip: {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const title = `<div>${params.name}</div>`
-          let data = `<table class="trend-table">
+          const title = `<div class="toolTip-title">${params.name}</div>`
+          let data = `<table>
                         <tr>
                           <td style="color:${params.color}">${
             params.seriesName
           }</td>
-                          <td style="margin-left:30px">${$t('$trend_line5')}:
+                          <td>${$t('$trend_line5')}:
                           <span class="${params.data.valueSign}">
                             ${params.data.yoy}
                           </span>
@@ -105,7 +88,7 @@ export default {
               data +
               `<tr>
                     <td>${$t('$trend_line6')}</td>
-                    <td style="margin-left:30px">${$t('$trend_line5')}:
+                    <td >${$t('$trend_line5')}:
                        <span class="${params.data.avgSign}">
                              ${params.data.avg}
                     </span>
@@ -118,7 +101,7 @@ export default {
               data +
               ` <tr>
                   <td>${$t('$trend_line7')}</td>
-                   <td style="margin-left:30px">${$t('$trend_line5')}:
+                   <td >${$t('$trend_line5')}:
                     <span class="${params.data.diffSign}">
                     ${params.data.diff}
                     </span>
@@ -128,12 +111,12 @@ export default {
           }
           data = data + ' </table>'
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            title +
-            data +
-            '</div>'
+            '<div class="toolTip-table-div">' + title + data + '</div>'
           return html
         }
+      },
+      grid: {
+        left: 100
       },
       xAxis: { data: [] },
       series: []
@@ -146,7 +129,17 @@ export default {
       let xAxisHasGened = false
       const list = props.data.list
       const avg = props.data.total_data.avg
+
+      const nameMap = {}
+
       list.forEach((item, index) => {
+        if (nameMap[item.title]) {
+          item.title = nameMap[item.title]++
+          item.title = item.title + nameMap[item.title]
+        } else {
+          nameMap[item.title] = 1
+        }
+
         legend.push({
           title: item.title,
           isActive: index < 10,
@@ -187,7 +180,8 @@ export default {
         xAxisHasGened = true
         seriesData.push({
           name: item.title,
-          data: trendArr
+          data: trendArr,
+          ...symbolList[index % 5]
         })
       })
 
@@ -204,7 +198,8 @@ export default {
           value: getXox(trendData[props.showType + '_yoy'], 0),
           yoy: addPercent(
             numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
-          )
+          ),
+          valueSign: getUpOrDown(trendData[props.showType + '_yoy'])
         })
       })
       seriesData.push({
@@ -221,6 +216,23 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
+
+    function getLegendHeight() {
+      const mychart = getMyChart()
+      const legendModel = mychart.getModel().getComponent('legend')
+      const legendView = mychart.getViewOfComponentModel(legendModel)
+      const { height } = legendView.group.getBoundingRect()
+      return height + 40
+    }
+    function resizeLegendPosition() {
+      const mergedOption = getOption()
+      const height = getLegendHeight()
+      mergedOption.grid.bottom = height
+      const div = document.getElementById(state.chartId + 'line2')
+      div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
+      setOption(mergedOption)
+      init()
+    }
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
@@ -232,7 +244,7 @@ export default {
       const mergedOption = getOption()
 
       mergedOption.series[option.series.length - 1].itemStyle = {
-        normal: { color: '#000', lineStyle: { type: 'dotted' } }
+        normal: { color: '#000', lineStyle: { type: 'dotted', width: 4 } }
       }
 
       mergedOption.yAxis.axisLabel.formatter = function (item) {
@@ -242,17 +254,33 @@ export default {
       }
 
       mergedOption.legend.selected = {}
+      mergedOption.legend.show = true
+      mergedOption.legend.bottom = 20
+      mergedOption.legend.itemHeight = 8
+      mergedOption.legend.itemWidth = 14
       state.legend.forEach((item) => {
         mergedOption.legend.selected[item.title] = item.isActive
       })
       mergedOption.animation = false
+      mergedOption.yAxis = {
+        ...mergedOption.yAxis,
+        name: $t('$trend_line15'),
+        nameRotate: 90,
+        nameLocation: 'middle',
+        boundaryGap: false
+      }
+
       setOption(mergedOption)
 
       init()
+      const mychart = getMyChart()
+      mychart.on('finished', () => {
+        resizeLegendPosition()
+      })
     })
     return {
       ...toRefs(state),
-      legendToggleSelect,
+
       resize,
       emitDownload
     }
@@ -261,17 +289,19 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 
   .tooltip {
     height: 45px;
     vertical-align: middle;
+
     :deep(.q-icon) {
       color: white !important;
     }
   }
 }
+
 p {
   font-size: 12px;
   font-weight: 500;

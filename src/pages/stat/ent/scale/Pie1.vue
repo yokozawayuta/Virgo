@@ -8,7 +8,7 @@
     >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-pie"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
           {{ title }}
         </div>
       </template>
@@ -26,25 +26,33 @@
           $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
         "
       >
-        <NormalBtn
+        <NButton
+          colorType="white"
           class="btn"
-          label="XLS DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="CSV DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
           @click.stop="emitDownload('xls_all')"
           v-if="getAllAuthEnt('XLSall')"
-        ></NormalBtn>
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS ALL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('xls')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('csv')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
       </template>
     </ChartFrame>
   </div>
@@ -60,12 +68,12 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NormalBtn from 'src/components/NormalBtn'
+import NButton from 'src/components/NButton'
 export default {
   name: 'Pie1',
   components: {
     ChartFrame,
-    NormalBtn
+    NButton
   },
   props: {
     data: {},
@@ -76,7 +84,7 @@ export default {
     },
     title: {
       default() {
-        return $t('$scale_pie1')
+        return ''
       }
     },
     showDlall: {
@@ -100,27 +108,25 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.name}:</div>
-                        </div>
-                        <div style="display:flex">
-                          <div>${
-                            props.showType === 'sales'
-                              ? $t('$scale_pie2')
-                              : $t('$scale_pie3')
-                          } </div>
-                         <div style="margin-left:30px">${
-                           props.showType === 'sales'
-                             ? numFormat(params.data.value / 1000) +
-                               $t('$trend_bar4')
-                             : numFormat(params.data.value) + $t('$trend_bar5')
-                         }</div>
-                        </div>
+          const data = `
+                        <table>
+                          <tbody>
+                           <tr>
+                           <td style="color: ${params.color}">${
+            params.name
+          }:</td>
+                            <td>${
+                              props.showType === 'sales'
+                                ? numFormat(params.data.value / 1000) +
+                                  $t('$trend_bar4')
+                                : numFormat(params.data.value) +
+                                  $t('$trend_bar5')
+                            }</td>
+                            </tr>
+                            </tbody>
+                        </table>
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -132,7 +138,9 @@ export default {
       const list = cloneDeep(props.data.list)
       const data = []
       if (props.containOther) {
-        list.push(props.data.total_data.other_sum)
+        if (props.data.total_data) {
+          list.push(props.data.total_data.other_sum)
+        }
       }
       list.forEach((item) => {
         data.push({ value: item[props.showType], name: item.title })
@@ -178,14 +186,16 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .total {
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
 }
+
 .btn {
   margin-right: 8px;
 }

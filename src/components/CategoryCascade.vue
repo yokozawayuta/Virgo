@@ -4,7 +4,7 @@
       v-for="(item, index) in categoryList"
       :key="index"
       v-model="item.cidPath"
-      @change="changeCategoey(item.cidPath, item.list, item.level)"
+      @change="changeCategory(item.cidPath, item.list, item.level)"
     >
       <el-option
         v-for="items in item.list"
@@ -124,7 +124,7 @@ export default {
         }
       })
     }
-    async function changeCategoey(cidPath, list, level) {
+    async function changeCategory(cidPath, list, level) {
       emit('callback', cidPath, false)
       state.categoryList.splice(level, state.categoryList.length)
       let isParent = true
@@ -151,8 +151,10 @@ export default {
                 : 'rakuten'
           }
           obj.list = await getData(params)
-          obj.list.unshift({ cid_path: '', title: 'All' })
-          state.categoryList.push(obj)
+          if (obj.list.length > 0) {
+            obj.list.unshift({ cid_path: '', title: 'All' })
+            state.categoryList.push(obj)
+          }
         }
       }
       let cid = ''
@@ -167,23 +169,9 @@ export default {
       }
       emit('callback', cid, true)
     }
-    // function geneTreeLabel(label, status) {
-    //   if (status.type === 0) {
-    //     return label
-    //   } else if (status.type === 1) {
-    //     // state.time  = '2014-09-01'
-    //     const timeArr = status.time.split('-')
-    //     const time = timeArr[0].slice(2, 5) + timeArr[1]
-    //     return label + '(' + time + $t('$condition26') + ')'
-    //   } else if (status.type === 2) {
-    //     const timeArr = status.time.split('-')
-    //     const time = timeArr[0].slice(2, 5) + timeArr[1]
-    //     return label + '(' + time + $t('$condition27') + ')'
-    //   }
-    // }
     return {
       ...toRefs(state),
-      changeCategoey
+      changeCategory
     }
   }
 }

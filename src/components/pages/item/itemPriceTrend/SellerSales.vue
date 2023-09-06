@@ -1,7 +1,7 @@
 <template>
-  <ChartFrame id="seller-sales-table" @download="download">
+  <ChartFrame id="seller-sales-table" class="q-mt-md" @download="download">
     <template #title>
-      <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       {{ $t('$sellerSales') }}
     </template>
     <template #btns>
@@ -73,10 +73,10 @@ export default defineComponent({
 
     state.tableName = [
       { label: $t('$shopName'), prop: 'shop_title' },
-      { label: $t('$price2'), prop: 'last_30_price' },
-      { label: $t('$last_7_sales'), prop: 'last_7_sales' },
-      { label: $t('$last_14_sales'), prop: 'last_14_sales' },
-      { label: $t('$last_30_sales'), prop: 'last_30_sales' }
+      { label: $t('$price2'), prop: 'last_30_price', align: 'right' },
+      { label: $t('$last_7_sales'), prop: 'last_7_sales', align: 'right' },
+      { label: $t('$last_14_sales'), prop: 'last_14_sales', align: 'right' },
+      { label: $t('$last_30_sales'), prop: 'last_30_sales', align: 'right' }
     ]
 
     const download = (type) => emit('downloadSeller', type)
@@ -90,9 +90,3 @@ export default defineComponent({
   }
 })
 </script>
-
-<style scoped lang="scss">
-#seller-sales-table {
-  margin: 10px auto;
-}
-</style>

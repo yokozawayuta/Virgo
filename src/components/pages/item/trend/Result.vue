@@ -1,8 +1,12 @@
 <template>
   <ResultFrame>
-    <ChartFrame chartId="mainTrendChartId" @resize="chartResize">
+    <ChartFrame
+      chartId="mainTrendChartId"
+      @resize="chartResize"
+      :collapse="true"
+    >
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
         {{ $t('$scale_bar4') }}
       </template>
       <template #btns>
@@ -28,7 +32,7 @@
         </div>
       </template>
       <template #content>
-        <div v-loading="isLoading">
+        <div v-loading2="isLoading">
           <SalesChart
             :chartId="mainChartId"
             :resultState="resultState"
@@ -44,9 +48,9 @@
       </template>
     </ChartFrame>
     <div class="q-mt-md">
-      <ChartFrame chartId="mainTrendChartId2" :resize="resize">
+      <ChartFrame chartId="mainTrendChartId2" :resize="resize" :collapse="true">
         <template #title>
-          <q-icon name="fas fa-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$trend_table6') }}
         </template>
         <template #btns>
@@ -72,7 +76,7 @@
           </div>
         </template>
         <template #content>
-          <div v-loading="isLoading">
+          <div v-loading2="isLoading">
             <ItemList :resultState="resultStateRev" :isLoading="isLoading" />
           </div>
         </template>

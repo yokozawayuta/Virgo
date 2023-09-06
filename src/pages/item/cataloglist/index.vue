@@ -2,13 +2,13 @@
   <div class="item">
     <ItemBreadcrumbOld :filterKeyword="filterKeyword" />
     <div class="b-flex">
-      <div class="tab2 active2">
+      <div class="stat-tab stat-tab-active">
         <span>
-          <q-icon name="fas fa-cubes"></q-icon>
+          <q-icon name="fas fa-folder-open"></q-icon>
           {{ $t('$allFolders') }}
         </span>
       </div>
-      <div class="tab2 link" @click="linkTo('searchItem')">
+      <div class="stat-tab link" @click="linkTo('searchItem')">
         <span>
           <q-icon name="fas fa-search"></q-icon>
           {{ $t('$searchItem') }}
@@ -16,15 +16,17 @@
       </div>
     </div>
     <div class="main-box item">
-      <Condition icon="fas fa-sliders-h" />
-      <ResultTable ref="listRef" />
+      <Condition icon="fas fa-sliders-h" @closeRename="closeRename" />
+      <ResultTable />
     </div>
   </div>
 </template>
 
 <script>
-import { defineComponent, ref, provide, reactive } from 'vue'
+import { defineComponent, ref, provide, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+
+import { $t } from 'src/boot/i18n'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/catalogList/Condition.vue'
@@ -44,6 +46,15 @@ export default defineComponent({
     provide('showDialog', showDialogRef)
     const refreshRef = ref(false)
     provide('refresh', refreshRef)
+    const catalogTitlesRef = ref(false)
+    provide('catalogTitles', catalogTitlesRef)
+    const canDeleteItemCountRef = ref([])
+    provide('can_delete_item_count', canDeleteItemCountRef)
+    const canNotDeleteItemCountRef = ref([])
+    provide('cannot_delete_item_count', canNotDeleteItemCountRef)
+    const isAllDeleteRef = ref([])
+    provide('isAllDelete', isAllDeleteRef)
+
     const filterKeyword = ref(history.state?.catalogName)
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -59,9 +70,21 @@ export default defineComponent({
         query: { Cpage: state.market, catalogId: state.catalogId }
       })
     }
+
+    const closeRenameRef = ref(0)
+    provide('closeRename', closeRenameRef)
+    const closeRename = () => {
+      closeRenameRef.value++
+    }
+    onMounted(() => {
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
+      }
+    })
     return {
       filterKeyword,
-      linkTo
+      linkTo,
+      closeRename
     }
   }
 })
@@ -73,7 +96,7 @@ export default defineComponent({
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   margin-bottom: 40px;
-  padding: 0 20px 20px;
+  padding: 20px;
 }
 
 .tab2 {

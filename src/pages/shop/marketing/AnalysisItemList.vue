@@ -4,13 +4,13 @@
       class="shop-form"
       label-position="left"
       label-width="70px"
-      v-loading="conditionLoading"
+      v-loading2="conditionLoading"
     >
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
         <el-input
           v-model="item_title"
           class="shop-input"
-          :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"
+          :placeholder="market === 'amazon' ? $t('$shop_placeholder_asin') : ''"
         ></el-input>
       </el-form-item>
       <el-form-item :label="$t('$shop_ads_type')">
@@ -33,7 +33,7 @@
           v-if="showCategory"
         ></CategoryCascade>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -45,16 +45,13 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             :tableName="tableName"
@@ -62,7 +59,7 @@
             :headerMethod="headerMethod"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -80,6 +77,8 @@
 <script>
 import { computed, nextTick, reactive, toRefs, watch } from 'vue'
 import { useRouter } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import { getAnalysisItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -121,7 +120,10 @@ export default {
       ],
       showCategory: true,
       adsList1: [],
-      date: route.currentRoute.value.query?.date || '',
+      date:
+        route.currentRoute.value.query?.date ||
+        route.currentRoute.value.query?.date_start ||
+        '',
       item_title: route.currentRoute.value.query?.item_title
         ? decodeURIComponent(route.currentRoute.value.query?.item_title)
         : '',
@@ -169,17 +171,14 @@ export default {
       // img 商品名 category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        fixed: true,
-        width: 70,
+        width: 80,
         render(h, scope) {
           return <img src={scope.item_image} width="60" height="60" />
         }
       },
       {
         label: $t('$itemName'),
-        width: 'auto',
-        fixed: true,
-        minWidth: 260,
+        minWidth: 170,
         render(h, scope) {
           return (
             <div class="table-title">
@@ -194,7 +193,7 @@ export default {
       },
       {
         label: $t('$category'),
-        width: 180,
+        minWidth: 120,
         render(h, scope) {
           return h(
             <div class="table-category">
@@ -221,13 +220,14 @@ export default {
       {
         label: $t('$price2'),
         prop: 'price',
-        width: 100,
-        fitColumn: true
+        align: 'right',
+        fitColumn: true,
+        minWidth: 60
       },
       {
         label: $t('$point'),
         prop: 'point',
-        width: 80,
+        minWidth: 30,
         render(h, scope) {
           return h(
             <div>
@@ -239,12 +239,19 @@ export default {
           )
         }
       },
-      { label: $t('$shop_tableName12'), prop: 'category_title', width: 120 },
-      { label: $t('$shop_tableName12'), prop: 'now_rank', width: 100 },
+      { label: $t('$shop_tableName12'), prop: 'category_title', minWidth: 80 },
       {
         label: $t('$shop_tableName12'),
+        prop: 'now_rank',
+        minWidth: 60,
+        align: 'right'
+      },
+      {
+        label: $t('$shop_tableName12'),
+        align: 'right',
         prop: 'change_rank',
-        width: 100,
+        fitColumn: true,
+        minWidth: 60,
         render(h, scope) {
           return h(
             <span class="table-price">
@@ -266,10 +273,18 @@ export default {
         }
       },
       {
-        label: $t('$shop_tableName13'),
-        prop: 'title_change_count',
-        width: 120,
+        align: 'right',
         fitColumn: true,
+        prop: 'title_change_count',
+        width: 70,
+        headerRender(h, scope) {
+          return h(
+            <div class="render-header-right">
+              <span> {$t('$itemName')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, scope) {
           return h(
             <span
@@ -282,10 +297,18 @@ export default {
         }
       },
       {
-        label: $t('$shop_tableName14'),
-        prop: 'price_change_count',
-        width: 120,
+        align: 'right',
         fitColumn: true,
+        prop: 'price_change_count',
+        width: 70,
+        headerRender(h, scope) {
+          return h(
+            <div class="render-header-right">
+              <span> {$t('$price2')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, scope) {
           return h(
             <span
@@ -298,10 +321,18 @@ export default {
         }
       },
       {
-        label: $t('$shop_tableName15'),
-        prop: 'point_change_count',
-        width: 120,
+        align: 'right',
         fitColumn: true,
+        prop: 'point_change_count',
+        width: 70,
+        headerRender(h, scope) {
+          return h(
+            <div class="render-header-right">
+              <span> {$t('$point')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, scope) {
           return h(
             <span
@@ -315,8 +346,7 @@ export default {
       },
       {
         prop: 'shop_count',
-        minWidth: 200,
-        fixed: 'right',
+        minWidth: 140,
         label: $t('$shop_item_ads'),
         render(h, scope) {
           return h(
@@ -343,7 +373,6 @@ export default {
       {
         label: $t('$operate'),
         width: 100,
-        fixed: 'right',
         render(h, scope) {
           return h(
             <div>
@@ -400,26 +429,12 @@ export default {
           info
         )
       } else if (type === 'search') {
-        if (
-          params.date === state.date &&
-          params.cid_path === state.cidPath &&
-          params.item_keyword_like === state.item_title &&
-          params.ad_type ===
-            (state.adType === '' ? '' : state.adType + '-' + state.adType1)
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.date = state.date
-          params.cid_path = state.cidPath
-          params.item_keyword_like = state.item_title
-          params.ad_type =
-            state.adType === '' ? '' : state.adType + '-' + state.adType1
-          queryData(1, true)
-        }
+        params.date = state.date
+        params.cid_path = state.cidPath
+        params.item_keyword_like = state.item_title
+        params.ad_type =
+          state.adType === '' ? '' : state.adType + '-' + state.adType1
+        queryData(1, true)
       }
     }
     function getCategory(category, flag) {
@@ -485,6 +500,9 @@ export default {
         x[7].style.display = 'none'
       })
     }
+    const submitForm = debounce(async () => {
+      getData('search', '')
+    }, 500)
     return {
       ...toRefs(state),
       loading,
@@ -496,7 +514,8 @@ export default {
       resData,
       getCategory,
       headerMethod,
-      getData
+      getData,
+      submitForm
     }
   }
 }

@@ -16,7 +16,7 @@
         class="shop-form"
         label-position="left"
         label-width="180px"
-        v-loading="conditionLoading"
+        v-loading2="conditionLoading"
       >
         <el-form-item prop="Col.prop" :label="$t('$category')">
           <CategoryCascade
@@ -57,7 +57,7 @@
             class="select-Width1"
           ></NSelect>
         </el-form-item>
-        <span @click="getData('search', '')" class="shop-search">
+        <span @click="submitForm" class="shop-search">
           {{ $t('$search') }}
         </span>
       </el-form>
@@ -70,16 +70,13 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             :tableName="tableName"
@@ -89,7 +86,7 @@
             :defaultSort="defaultSort"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -102,13 +99,19 @@
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
+    <ItemCompare
+      :isShop="true"
+      ref="compareRef"
+      @compare="goToCompare"
+    ></ItemCompare>
   </ResultFrame>
 </template>
 <script>
 import { computed, reactive, toRefs, ref, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { getShopDetail } from 'src/api/shop'
 import { getTrendDetail } from 'src/api/shop/shop.js'
@@ -131,7 +134,8 @@ import Tooltip from 'src/components/Tooltip.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
+import ItemCompare from '../list/compare/itemCompare.vue'
 
 export default {
   components: {
@@ -141,7 +145,8 @@ export default {
     NTable,
     NDatePicker,
     CategoryCascade,
-    NSelect
+    NSelect,
+    ItemCompare
   },
   setup() {
     const route = useRouter()
@@ -169,7 +174,8 @@ export default {
       monthList: [],
       conditionLoading: false,
       tableData: [],
-      breadCrumb: []
+      breadCrumb: [],
+      compareRef: null
     })
     function getShopInfo() {
       const params = {
@@ -187,7 +193,7 @@ export default {
     }
     getShopInfo()
     if (state.dateType === 'month') {
-      const monthRange = getCompareShop('shop-dateRange').monthRange
+      const monthRange = getLocal('shop-dateRange').monthRange
       const arr = getMonthsInRange(monthRange.start, monthRange.end)
       arr.forEach((item) => {
         state.monthList.push({ value: item, label: item })
@@ -203,9 +209,9 @@ export default {
       if (
         !state.date ||
         new Date(state.date).getTime() <
-          new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() ||
+          new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
         new Date(state.date).getTime() >
-          new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()
+          new Date(getLocal('shop-dateRange').dayRange.end).getTime()
       ) {
         state.date = dayjs(
           new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
@@ -281,7 +287,15 @@ export default {
               label: $t('$itemName'),
               width: 70,
               render(h, scope) {
-                return <img src={scope.item_image} width="60" height="60" />
+                return (
+                  <img
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    class="b-pointer"
+                    onClick={() => addItem(scope)}
+                  />
+                )
               }
             },
             {
@@ -340,7 +354,15 @@ export default {
               label: $t('$itemName'),
               width: 70,
               render(h, scope) {
-                return <img src={scope.item_image} width="60" height="60" />
+                return (
+                  <img
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    class="b-pointer"
+                    onClick={() => addItem(scope)}
+                  />
+                )
               }
             },
             {
@@ -360,7 +382,7 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 280,
+              minWidth: 150,
               render(h, scope) {
                 return h(
                   <div class="table-category">
@@ -386,14 +408,14 @@ export default {
             },
             {
               label: $t('$price2'),
-              width: 100,
+              width: 80,
               prop: 'price',
               sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$point'),
-              width: 40,
+              width: 50,
               prop: 'point',
               sortable: 'custom',
               fitColumn: true,
@@ -424,7 +446,7 @@ export default {
             },
             {
               prop: 'lv1rank',
-              width: 80,
+              width: 90,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -438,7 +460,7 @@ export default {
             },
             {
               prop: 'lv2rank',
-              width: 80,
+              width: 90,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -452,7 +474,7 @@ export default {
             },
             {
               prop: 'lv3rank',
-              width: 80,
+              width: 90,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -480,7 +502,15 @@ export default {
               label: $t('$itemName'),
               width: 70,
               render(h, scope) {
-                return <img src={scope.item_image} width="60" height="60" />
+                return (
+                  <img
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    class="b-pointer"
+                    onClick={() => addItem(scope)}
+                  />
+                )
               }
             },
             {
@@ -500,7 +530,7 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 280,
+              width: 180,
               render(h, scope) {
                 return h(
                   <div class="table-category">
@@ -533,10 +563,18 @@ export default {
             },
             {
               label: $t('$hotShop_table14'),
-              width: 120,
+              width: 180,
               prop: 'sales_total',
               sortable: 'custom',
-              fitColumn: true
+              fitColumn: true,
+              headerRender(h, scope) {
+                return (
+                  <span>
+                    <span>{$t('$hotShop_table14')}</span>
+                    <Tooltip msg={$t('$shop_detail_40')}></Tooltip>
+                  </span>
+                )
+              }
             },
             {
               label: $t('$hotShop_table25'),
@@ -552,7 +590,15 @@ export default {
               label: $t('$itemName'),
               minWidth: 70,
               render(h, scope) {
-                return <img src={scope.item_image} width="60" height="60" />
+                return (
+                  <img
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    class="b-pointer"
+                    onClick={() => addItem(scope)}
+                  />
+                )
               }
             },
             {
@@ -572,7 +618,7 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 280,
+              minWidth: 150,
               render(h, scope) {
                 return h(
                   <div class="table-category">
@@ -598,17 +644,16 @@ export default {
             },
             {
               label: $t('$price2'),
-              width: 100,
+              width: 60,
               prop: 'price',
               sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$point'),
-              width: 150,
+              width: 30,
               prop: 'point',
               sortable: 'custom',
-              fitColumn: true,
               render(h, scope) {
                 return h(
                   <div>
@@ -622,7 +667,7 @@ export default {
             },
             {
               prop: 'lv0rank',
-              width: 80,
+              width: 50,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -636,7 +681,7 @@ export default {
             },
             {
               prop: 'lv1rank',
-              width: 80,
+              width: 50,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -650,7 +695,7 @@ export default {
             },
             {
               prop: 'lv2rank',
-              width: 80,
+              width: 50,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -664,7 +709,7 @@ export default {
             },
             {
               prop: 'lv3rank',
-              width: 80,
+              width: 50,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -678,7 +723,7 @@ export default {
             },
             {
               label: $t('$hotShop_table14'),
-              width: 120,
+              width: 70,
               prop: 'sales_total',
               sortable: 'custom',
               fitColumn: true,
@@ -686,14 +731,14 @@ export default {
                 return (
                   <span>
                     <span>{$t('$hotShop_table14')}</span>
-                    <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
+                    <Tooltip msg={$t('$stat_sales_tooltip')}></Tooltip>
                   </span>
                 )
               }
             },
             {
               label: $t('$hotShop_table25'),
-              width: 120,
+              width: 70,
               prop: 'num_total',
               sortable: 'custom',
               fitColumn: true
@@ -744,44 +789,14 @@ export default {
         defaultSort.value.order = info.order
         queryData(1, true)
       } else if (type === 'search') {
-        if (
-          params.cid_path === state.cidPath &&
-          params.date === state.date &&
-          params.date_type === state.dateType &&
-          params.item_code === state.itemCode &&
-          params.item_keyword_like === state.itemKeywordLike &&
-          params.item_keyword_cut === state.itemKeywordCut
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.cid_path = state.cidPath
-          params.date = state.date
-          params.date_type = state.dateType
-          params.item_code = state.itemCode
-          params.item_keyword_like = state.itemKeywordLike
-          params.item_keyword_cut = state.itemKeywordCut
-          getTableName()
-          queryData(1, true)
-          // router.push({
-          //   name: 'trendDetail',
-          //   query: filterParams({
-          //     Cpage: state.market,
-          //     date: params.date,
-          //     type: params.date_type,
-          //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-          //     cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-          //     item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-          //     item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
-          //     item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
-          //     sort_type: params.sort_type,
-          //     order_type: params.order_type
-          //   })
-          // })
-        }
+        params.cid_path = state.cidPath
+        params.date = state.date
+        params.date_type = state.dateType
+        params.item_code = state.itemCode
+        params.item_keyword_like = state.itemKeywordLike
+        params.item_keyword_cut = state.itemKeywordCut
+        getTableName()
+        queryData(1, true)
       }
     }
     const tableTitle = computed(() => {
@@ -838,6 +853,24 @@ export default {
         })
       }
     }
+    const submitForm = debounce(function () {
+      getData('search', '')
+    }, 500)
+
+    function addItem(row) {
+      state.compareRef.addItem(row)
+    }
+
+    const route1 = useRoute()
+    function goToCompare() {
+      router.push({
+        name: 'shopItemCompare',
+        query: {
+          platform_shop_code: route1.query.platform_shop_code,
+          Cpage: route1.query.Cpage
+        }
+      })
+    }
     return {
       ...toRefs(state),
       getAllAuthPro,
@@ -852,7 +885,10 @@ export default {
       getData,
       headerMethod,
       goToPath,
-      getCategory
+      getCategory,
+      submitForm,
+      addItem,
+      goToCompare
     }
   }
 }

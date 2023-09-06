@@ -15,15 +15,17 @@
       </span>
     </div>
     <div class="chart-table-content">
-      <div class="table-content table-content1" v-loading="loading">
+      <div class="table-content table-content1" v-loading2="loading">
         <NTable
           border
           :tableName="tableName"
           :tableData="tableData"
           :defaultSort="defaultSort"
+          class="table-main"
           @changeSort="changeSort($event)"
-          class="max-table max-table1"
+          :style="{ height: emptyReport ? '350px' : '100%' }"
           :cancelSticky="true"
+          :cancelStickyScroller="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -43,9 +45,9 @@
     </div>
   </div>
   <!-- 成长要因 -->
-  <el-dialog
+  <el-dialog-v2
     :title="dialogTitle"
-    class="growShop-dialog"
+    modal-class="nint-dialog"
     v-model="showDialog"
     style="width: 800px"
     :append-to-body="true"
@@ -59,33 +61,36 @@
       </template>
     </div>
     <NTable
-      v-loading="dialogLoading"
+      v-loading2="dialogLoading"
       border
       :tableName="dialogTableName"
       :tableData="dialogTableData"
       class="max-table2"
     ></NTable>
-    <div class="grown-btn">
-      <el-button @click="goToItemSearch">
-        {{ $t('$dashboard_grow_title6') }}
-      </el-button>
-      <AddShopDialogVue
-        class="is-add"
-        v-if="isNoticed * 1 < 1"
-        :label="$t('$track')"
-        :checked="[{ platform_shop_code: dialogData.platform_shop_code }]"
-        :key="dialogData.platform_shop_code"
-        :market="market"
-        @addSuccess="showDialog = false"
-      ></AddShopDialogVue>
-      <el-button class="is-add" v-else>
-        {{ $t('$shop_search_37') }}
-      </el-button>
-      <span class="go-back" @click="showDialog = false">
-        {{ $t('$dashboard_grow_title7') }}
-      </span>
-    </div>
-  </el-dialog>
+
+    <template #footer>
+      <div class="grown-btn">
+        <el-button @click="goToItemSearch">
+          {{ $t('$dashboard_grow_title6') }}
+        </el-button>
+        <AddShopDialogVue
+          class="is-add"
+          v-if="isNoticed * 1 < 1"
+          :label="$t('$track')"
+          :checked="[{ platform_shop_code: dialogData.platform_shop_code }]"
+          :key="dialogData.platform_shop_code"
+          :market="market"
+          @addSuccess="showDialog = false"
+        ></AddShopDialogVue>
+        <el-button class="is-add" v-else>
+          {{ $t('$shop_search_37') }}
+        </el-button>
+        <span class="go-back" @click="showDialog = false">
+          {{ $t('$dashboard_grow_title7') }}
+        </span>
+      </div>
+    </template>
+  </el-dialog-v2>
 </template>
 <script>
 import { computed, reactive, toRefs, ref } from 'vue'
@@ -214,12 +219,13 @@ export default {
         label: $t('$trend_index4'),
         prop: 'rk',
         sortable: prop.emptyReport ? '' : 'custom',
-        width: '80'
+        minWidth: '50'
       },
       {
         label: $t('$shop_search_5'),
         prop: 'shop_title',
-        minWidth: '200',
+        align: 'center',
+        minWidth: '100',
         render(h, scope) {
           if (scope.shop_url) {
             return h(
@@ -241,17 +247,26 @@ export default {
       {
         label: $t('$shop_detail_4'),
         prop: 'sales',
-        minWidth: '160',
+        align: 'right',
+        minWidth: '100',
         sortable: 'custom',
-        fitColumn: true
+        headerRender(h, scope) {
+          return h(
+            <span class="render-header-right">
+              <span>{$t('$asinSalesUnit')}</span>
+              <span>{$t('$chanceLossp2')}</span>
+            </span>
+          )
+        }
       },
       {
         prop: 'sales_rise',
         sortable: 'custom',
-        minWidth: '160',
+        align: 'right',
+        minWidth: '150',
         headerRender(h, scope) {
           return h(
-            <span class="render-header">
+            <span class="render-header-right">
               <span>
                 {state.compare_type === 'yoy'
                   ? $t('$dashboard_yoy')
@@ -265,16 +280,18 @@ export default {
       {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
-        minWidth: '100',
+        align: 'right',
+        width: '110',
         sortable: 'custom'
       },
       {
         prop: 'sales_rise_rate',
         sortable: 'custom',
-        minWidth: '140',
+        align: 'right',
+        minWidth: '110',
         headerRender(h, scope) {
           return h(
-            <div class="render-header">
+            <div class="render-header-right">
               <span>
                 {state.compare_type === 'yoy'
                   ? $t('$dashboard_yoy')
@@ -288,11 +305,12 @@ export default {
       {
         label: $t('$dashboard_category_rise'),
         prop: 'sales_share',
+        align: 'right',
         sortable: 'custom',
-        minWidth: '140',
+        minWidth: '110',
         headerRender(h, scope) {
           return h(
-            <div class="render-header">
+            <div class="render-header-right">
               <span>{$t('$dashboard_category_rise')}</span>
               <span>{$t('$trend_table3')}</span>
             </div>
@@ -302,10 +320,11 @@ export default {
       {
         prop: 'sales_share_growth',
         sortable: 'custom',
-        minWidth: '140',
+        align: 'right',
+        minWidth: '110',
         headerRender(h, scope) {
           return h(
-            <div class="render-header">
+            <div class="render-header-right">
               <span>
                 {state.compare_type === 'yoy'
                   ? $t('$dashboard_yoy')
@@ -319,7 +338,7 @@ export default {
       {
         label: $t('$dashboard_look'),
         prop: 'shop_title',
-        width: '80',
+        minWidth: '50',
         render(h, scope) {
           if (prop.emptyReport) {
             return <i class="fas fa-share-square"></i>
@@ -532,3 +551,8 @@ export default {
   }
 }
 </script>
+<style lang="scss" scoped>
+:deep(.el-table .cell) {
+  line-height: 18px;
+}
+</style>

@@ -7,29 +7,29 @@
   </div>
   <div class="b-flex">
     <div
-      :class="[tab === 'setting' ? 'tab-active' : '', 'tab']"
+      :class="[tab === 'setting' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('setting')"
     >
-      <i class="fas fa-envelope"></i>
+      <font-awesome-icon :icon="['fas', 'envelope']" class="b-mr-5" />
       {{ $t('$noticeSetting') }}
     </div>
     <div
-      :class="[tab === 'item' ? 'tab-active' : '', 'tab', 'noborder']"
+      :class="[tab === 'item' ? 'stat-tab-active' : '', 'stat-tab', '']"
       @click="switchTab('item')"
       v-if="itemAuth"
     >
-      <i class="fas fa-table"></i>
+      <font-awesome-icon :icon="['fas', 'table']" class="b-mr-5" />
       {{ $t('$itemNoticeSetting') }}
     </div>
     <div
-      :class="[tab === 'log' ? 'tab-active' : '', 'tab']"
+      :class="[tab === 'log' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('log')"
     >
-      <i class="fas fa-clipboard-list"></i>
+      <font-awesome-icon :icon="['fas', 'clipboard-list']" class="b-mr-5" />
       {{ $t('$noticeLog') }}
     </div>
   </div>
-  <div class="content" v-if="statSimpleController">
+  <div class="tab-contents" v-if="statSimpleController">
     <NoticeSetting v-if="tab === 'setting'"></NoticeSetting>
     <notice-item v-if="tab === 'item' && itemAuth"></notice-item>
     <notice-log v-if="tab === 'log'"></notice-log>
@@ -72,7 +72,7 @@ export default defineComponent({
     })
 
     if (!statSimpleController.value) {
-      store.commit('example/setError', $t('$permissionDenied'))
+      store.commit('example/setErrorNoAuth')
     }
 
     if (route.currentRoute.value.fullPath.indexOf('setting') > -1) {
@@ -97,14 +97,17 @@ export default defineComponent({
         $t('$noticeLog')
       )
     } else {
-      store.commit('example/setError', $t('$permissionDenied'))
+      store.commit('example/setErrorNoAuth')
     }
     function switchTab(newTab) {
       if (newTab === 'setting') {
         router.push({ name: 'setting', query: { Cpage: state.market } })
       }
       if (newTab === 'item' && itemAuth.value) {
-        router.push({ name: 'item', query: { Cpage: state.market } })
+        router.push({
+          name: 'notificationItem',
+          query: { Cpage: state.market }
+        })
       }
       if (newTab === 'log') {
         router.push({ name: 'log', query: { Cpage: state.market } })
@@ -122,9 +125,9 @@ export default defineComponent({
 </script>
 <style scoped lang="scss">
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 </style>

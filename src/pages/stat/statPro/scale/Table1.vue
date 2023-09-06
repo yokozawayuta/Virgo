@@ -1,8 +1,8 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$trend_table6') }}
       </template>
 
@@ -23,25 +23,33 @@
           showDlall
         "
       >
-        <NormalBtn
+        <NButton
+          colorType="white"
           class="btn"
-          label="XLS DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="CSV DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
           @click.stop="emitDownload('xls_all')"
           v-if="getAllAuthEnt('XLSall')"
-        ></NormalBtn>
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS ALL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('xls')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('csv')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
       </template>
     </ChartFrame>
   </div>
@@ -56,15 +64,15 @@ import { $t } from 'src/boot/i18n'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
-import NormalBtn from 'src/components/NormalBtn'
 import Tooltip from 'src/components/Tooltip'
 export default {
   name: 'Table1',
   components: {
     ChartFrame,
     NTable,
-    NormalBtn
+    NButton
   },
   props: {
     data: {},
@@ -111,13 +119,13 @@ export default {
                 ? $t('$scale_table7')
                 : $t('$scale_table2')
               : props.title === 'all'
-              ? $t('$scale_table9')
+              ? $t('$scale_table8')
               : $t('$scale_table3'),
           children: [
             {
               label: $t('$trend_table7'),
               width: 'auto',
-              minWidth: 300,
+              minWidth: '40%',
               prop: 'title',
               render(h, row) {
                 return <div style="font-weight:700">{row.title}</div>
@@ -125,7 +133,8 @@ export default {
             },
             {
               label: '',
-              width: 400,
+              minWidth: '30%',
+              align: 'right',
               headerRender() {
                 if (props.market === 'rakuten') {
                   if (props.showType === 'sales') {
@@ -156,7 +165,8 @@ export default {
             },
             {
               label: '',
-              width: 400,
+              minWidth: '30%',
+              align: 'right',
               headerRender() {
                 if (props.market === 'rakuten') {
                   return (

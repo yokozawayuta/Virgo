@@ -17,7 +17,7 @@
           :date_end="report_id ? monthList[monthList.length - 1].value : ''"
           :date_start="report_id ? monthList[0].value : ''"
           :market="market"
-          v-if="showCategoey"
+          v-if="showCategory"
           :cidPath="cidPath"
           :platform_shop_codes="
             shopList.map((item) => {
@@ -53,7 +53,7 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -65,17 +65,15 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$trend_table6') }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading" ref="tableRef">
           <NTable
+            class="table-main"
             border
             :tableName="tableName"
             :defaultSort="defaultSort"
@@ -84,7 +82,7 @@
             :headerMethod="headerMethod"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -104,8 +102,10 @@
   ></ItemCompareDialog>
 </template>
 <script>
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { debounce } from 'quasar'
 
 import { getReportConfig } from 'src/api/dashboard.js'
 import { getCompareShopItems } from 'src/api/shop/shop.js'
@@ -127,7 +127,7 @@ import CategoryCascadeSales from 'src/components/categorySales.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 
 import ItemCompareDialog from '../compare/ItemCompareDialog.vue'
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
 export default {
   // 接受路由参数 cid_path， shop， date
   name: 'shopItems',
@@ -163,8 +163,9 @@ export default {
         : [],
       date: route.query.date || '',
       date_range: '',
-      showCategoey: false,
-      report_id: ''
+      showCategory: false,
+      report_id: '',
+      tableRef: null
     })
     const params = reactive({
       cid_path: state.cidPath,
@@ -228,12 +229,12 @@ export default {
         state.shops = JSON.parse(decodeURIComponent(route.query.shops))
       } else {
         // shop初始化
-        const monthRange = getCompareShop('shop-dateRange').monthRange
+        const monthRange = getLocal('shop-dateRange').monthRange
         const arr = getMonthsInRange(monthRange.start, monthRange.end)
         arr.forEach((item) => {
           state.monthList.push({ value: item, label: item })
         })
-        state.shopList = getCompareShop(state.market + 'NewShopIds')
+        state.shopList = getLocal(state.market + 'NewShopIds') || []
         if (state.shops.length < 1) {
           state.shopList.forEach((item) => {
             state.shops.push(item.platform_shop_code)
@@ -254,10 +255,13 @@ export default {
         params.date = state.date
       }
       state.checkAll = state.shops.length === state.shopList.length
-      state.showCategoey = true
-      queryData(1, true)
+      state.showCategory = true
+      if (!route.query.cid_path) {
+        queryData(1, true)
+      }
     }
     init()
+
     function changeShops() {
       if (state.shops.length === state.shopList.length) {
         state.checkAll = true
@@ -269,15 +273,14 @@ export default {
       // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        wdth: 70,
+        width: 80,
         render(h, scope) {
           return <img src={scope.item_image} width="60" height="60" />
         }
       },
       {
         label: $t('$itemName'),
-        width: 'auto',
-        minWidth: 300,
+        minWidth: 260,
         render(h, scope) {
           return (
             <div class="table-title">
@@ -292,7 +295,7 @@ export default {
       },
       {
         label: $t('$category'),
-        width: 180,
+        minWidth: 120,
         render(h, scope) {
           return h(
             <div class="table-category">
@@ -317,7 +320,7 @@ export default {
       },
       {
         label: $t('$shopName'),
-        width: 180,
+        width: 130,
         prop: 'shop_title',
         render(h, scope) {
           return (
@@ -334,6 +337,7 @@ export default {
       {
         label: $t('$price2'),
         prop: 'price',
+        align: 'right',
         width: 80,
         sortable: 'custom',
         fitColumn: true
@@ -372,21 +376,27 @@ export default {
       },
       {
         prop: 'lv0rank',
-        width: 80,
+        width: 100,
+        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
           return (
-            <span>
-              <span>{$t('$shop_1v0_rank_best')}</span>
-              <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
-            </span>
+            <div class="render-header-row ">
+              <div class="render-header">
+                <span>{$t('$shop_1v0_rank_best1')}</span>
+                <span class="render-header-row">
+                  {$t('$trend_index4')}
+                  <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
+                </span>
+              </div>
+            </div>
           )
         }
       },
       {
         prop: 'lv1rank',
-        width: 80,
+        width: 40,
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -396,11 +406,14 @@ export default {
               <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
             </span>
           )
+        },
+        render(h, scope) {
+          return <div style="text-align: right">{scope.lv1rank}</div>
         }
       },
       {
         prop: 'lv2rank',
-        width: 80,
+        width: 40,
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -410,11 +423,18 @@ export default {
               <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
             </span>
           )
+        },
+        render(h, scope) {
+          return (
+            <div style="width:100%;padding:0;margin:0;text-align: right">
+              {scope.lv2rank}
+            </div>
+          )
         }
       },
       {
         prop: 'lv3rank',
-        width: 80,
+        width: 40,
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -424,50 +444,65 @@ export default {
               <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
             </span>
           )
+        },
+        render(h, scope) {
+          return <div style="text-align: right">{scope.lv3rank}</div>
         }
       },
       {
         prop: 'sales_total',
-        width: 80,
+        width: 120,
+        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
-          return (
-            <span>
-              <span>{$t('$hotShop_table14')}</span>
-              <Tooltip
-                msg={
-                  state.market === 'rakuten'
-                    ? $t('$scale_table4')
-                    : $t('$shop_month_tooltip_yahoo')
-                }
-              ></Tooltip>
-            </span>
+          return h(
+            <div class="render-header-row ">
+              <div class="render-header">
+                <span>{$t('$asinSalesUnit')}</span>
+                <span class="render-header-row">
+                  {$t('$chanceLossp2')}
+                  <Tooltip
+                    msg={
+                      state.market === 'rakuten'
+                        ? $t('$scale_table4')
+                        : $t('$shop_month_tooltip_yahoo')
+                    }
+                  ></Tooltip>
+                </span>
+              </div>
+            </div>
           )
         }
       },
       {
         prop: 'num_total',
-        width: 80,
+        width: 100,
+        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
           return (
-            <span>
-              <span>{$t('$shop_month_sales_num')}</span>
-              <Tooltip
-                msg={
-                  state.market === 'rakuten'
-                    ? $t('$shop_tableName33')
-                    : $t('$shop_tableName34')
-                }
-              ></Tooltip>
+            <span class="render-header ">
+              <span>{$t('$hotShop_table29')}</span>
+              <span class="render-header-row">
+                {$t('$stat_k_mum_unit')}
+                <Tooltip
+                  msg={
+                    state.market === 'rakuten'
+                      ? $t('$shop_tableName33')
+                      : $t('$shop_tableName34')
+                  }
+                ></Tooltip>
+              </span>
             </span>
           )
         }
       }
     ]
-
+    const submitForm = debounce(function () {
+      getData('search')
+    }, 500)
     function getData(type, info) {
       if (type === 'order') {
         params.sort_type = info.prop
@@ -482,30 +517,19 @@ export default {
           info
         )
       } else if (type === 'search') {
-        changeBreadcrumb()
+        if (!route.query.report_id) {
+          changeBreadcrumb()
+        }
         if (state.shops.length === 0) {
           state.shopList.forEach((item) => {
             state.shops.push(item.platform_shop_code)
           })
           state.checkAll = true
         }
-        if (
-          params.cid_path === state.cidPath &&
-          params.date === state.date &&
-          JSON.stringify(params.platform_shop_codes) ===
-            JSON.stringify(state.shops)
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.cid_path = state.cidPath
-          params.platform_shop_codes = state.shops
-          params.date = state.date
-          queryData(1, true)
-        }
+        params.cid_path = state.cidPath
+        params.platform_shop_codes = state.shops
+        params.date = state.date
+        queryData(1, true)
       }
     }
     function formatter(data) {
@@ -533,21 +557,23 @@ export default {
             }
           })
         } else {
-          router.push({
-            name: 'shopCompetitionItem',
-            query: {
-              Cpage: route.query.Cpage || 'rakuten',
-              cid_path: encodeURIComponent(code),
-              shops: route.query.shops,
-              date: route.query.date,
-              report_id: route.query.report_id
-            }
+          loading.value = true
+          state.cidPath = code
+          state.date = params.date
+          state.shops = params.platform_shop_codes
+          changeShops()
+          nextTick(() => {
+            categoryRef.value.init()
           })
         }
       } else {
-        router.push({
-          name: 'shopItems',
-          query: { Cpage: state.market, cid_path: encodeURIComponent(code) }
+        loading.value = true
+        state.cidPath = code
+        state.date = params.date
+        state.shops = params.platform_shop_codes
+        changeShops()
+        nextTick(() => {
+          categoryRef.value.init()
         })
       }
     }
@@ -596,7 +622,7 @@ export default {
     }
 
     async function resetBreadcrumb(item) {
-      await categoryRef.value.changeCategoeyByLevel(item.cid, item.level)
+      await categoryRef.value.changeCategoryByLevel(item.cid, item.level)
       getData('search', '')
     }
 
@@ -607,6 +633,7 @@ export default {
       ...toRefs(state),
       loading,
       curPage,
+      submitForm,
       pageSize,
       tableData,
       tableTitle,

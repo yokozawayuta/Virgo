@@ -1,29 +1,31 @@
 <template>
-  <div
-    :class="[
-      vertical ? 'dateRangeLayout_vertical' : 'dateRangeLayout_horizontal'
-    ]"
-  >
-    <el-select :modelValue="startMonth" @update:modelValue="updateStartMonth">
-      <el-option
-        v-for="item in monthArr"
-        :key="item"
-        :label="item"
-        :value="item"
-        @click="validate"
-      />
-    </el-select>
-    <span class="margin_10">〜</span>
-    <el-select :modelValue="endMonth" @update:modelValue="updateEndMonth">
-      <el-option
-        v-for="item in monthArr"
-        :key="item"
-        :label="item"
-        :value="item"
-        @click="validate"
-      />
-    </el-select>
-    <div class="errorMsg errorMsg1" v-if="!passValidate">
+  <div>
+    <div
+      :class="[
+        vertical ? 'dateRangeLayout_vertical' : 'dateRangeLayout_horizontal'
+      ]"
+    >
+      <el-select :modelValue="startMonth" @update:modelValue="updateStartMonth">
+        <el-option
+          v-for="item in monthArr"
+          :key="item"
+          :label="item"
+          :value="item"
+          @click="validate"
+        />
+      </el-select>
+      <span class="margin_10">〜</span>
+      <el-select :modelValue="endMonth" @update:modelValue="updateEndMonth">
+        <el-option
+          v-for="item in monthArr"
+          :key="item"
+          :label="item"
+          :value="item"
+          @click="validate"
+        />
+      </el-select>
+    </div>
+    <div class="errorMsg1" v-if="!passValidate && needError">
       {{ $t('$errorMsg') }}
     </div>
   </div>
@@ -39,7 +41,9 @@ export default {
         return ['2021-01', '2021-02', '2021-03']
       }
     },
-
+    needError: {
+      default: true
+    },
     startMonth: {},
     endMonth: {},
     vertical: {
@@ -94,24 +98,29 @@ export default {
 </script>
 <style scoped lang="scss">
 .dateRangeLayout_horizontal {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .dateRangeLayout_vertical {
+  align-items: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
 
 .margin_10 {
   margin: 6px;
 }
+
 .errorMsg {
   color: red;
 }
+
 .errorMsg1 {
-  height: 44px;
-  line-height: 22px;
+  color: red;
+  height: 12px;
+  font-size: 12px;
+  line-height: 12px;
   margin-left: 5px;
 }
 </style>

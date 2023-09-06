@@ -1,26 +1,34 @@
 <template>
-  <NormalBtn
+  <!-- <NormalBtn
     class="btn"
     :label="label"
     :iconLeft="iconLeft"
     @click.stop="addDialog"
-  ></NormalBtn>
-  <el-dialog
+  ></NormalBtn> -->
+  <span
+    :class="disabled || !isAuth ? 'add-btn disabled-btn' : 'add-btn'"
+    @click="!disabled && isAuth ? addDialog() : ''"
+  >
+    <i :class="iconLeft" style="margin-right: 2px"></i>
+    {{ label }}
+  </span>
+  <el-dialog-v2
     v-model="showDialog"
+    modal-class="nint-dialog"
+    @keyup.enter="addShop"
     :title="$t('$caution')"
     width="350px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content"
   >
     <p>{{ $t('$stat_add_shop_title') }}</p>
-    <p>
+    <p class="b-ml-20">
       {{ $t('$stat_add_shop_title1') }}
       <span class="red">{{ noticeNum }}</span>
       {{ $t('$stat_add_shop_title4') }}
     </p>
     <p>{{ $t('$stat_add_shop_title2') }}</p>
-    <p>
+    <p class="b-ml-20">
       {{ $t('$stat_add_shop_title1') }}
       <span class="red">{{ totalNum - noticeNum }}</span>
       {{ $t('$stat_add_shop_title4') }}
@@ -28,73 +36,82 @@
     <p>
       {{ $t('$stat_add_shop_title3') }}
       <span class="red">{{ shopNum }}</span>
-      {{ $t('$stat_add_shop_title4') }}
+      {{ $t('$stat_add_shop_title17') }}
     </p>
     <p>{{ $t('$stat_sure_add') }}</p>
-    <span class="center">
-      <el-button @click="showDialog = false" class="popu-button">
-        {{ $t('$cancel2') }}
+    <template #footer>
+      <el-button @click="showDialog = false">
+        {{ $t('$cancel') }}
       </el-button>
-      <el-button @click="addShop" class="popu-button">
-        {{ $t('$confirm2') }}
+      <el-button @click="addShop" class="active">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
-  </el-dialog>
-  <el-dialog
+    </template>
+  </el-dialog-v2>
+  <el-dialog-v2
     v-model="successDialog"
     width="350px"
     :title="$t('$warning')"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content success-dialog"
+    modal-class="nint-dialog"
+    @keyup.enter="callback"
   >
     <p>{{ errText }}</p>
-    <span class="center">
-      <el-button @click="callback" class="popu-button">
-        {{ $t('$confirm2') }}
+    <template #footer>
+      <el-button @click="callback">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
-  </el-dialog>
-  <el-dialog
+    </template>
+  </el-dialog-v2>
+  <el-dialog-v2
     v-model="errorDialog"
     :title="$t('$warning')"
     width="350px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content"
+    modal-class="nint-dialog"
+    @keyup.enter="errorDialog = false"
   >
     <p>{{ $t('$stat_add_item_title6') }}</p>
-    <span class="center">
-      <el-button @click="errorDialog = false" class="popu-button">
-        {{ $t('$confirm2') }}
+    <template #footer>
+      <el-button @click="errorDialog = false" class="active">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
-  </el-dialog>
+    </template>
+  </el-dialog-v2>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
 import { addNoticeShop, getNoticeInfo } from 'src/api/shop'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 
-import NormalBtn from 'src/components/NormalBtn'
+// import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
-  components: { NormalBtn },
-  props: ['label', 'iconLeft', 'checked', 'market'],
+  // components: { NormalBtn },
+  props: ['label', 'iconLeft', 'market', 'checked', 'disabled'],
   setup(prop, { emit }) {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
       showDialog: false,
+      market: prop.market
+        ? prop.market
+        : route.query.Cpage
+        ? route.query.Cpage
+        : 'rakuten',
       successDialog: false,
       errorDialog: false,
       errText: '',
       noticeNum: 0,
       totalNum: 0,
       shopList: [],
-      shopNum: 0
+      shopNum: 0,
+      isAuth: false
     })
     watch(
       () => prop.checked,
@@ -112,13 +129,19 @@ export default defineComponent({
         immediate: true
       }
     )
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+    state.isAuth =
+      getAllAuthPro('ShopController') &&
+      (state.market === 'rakuten'
+        ? !getAllAuthPro('ShopInvisible')
+        : state.market === 'yahoo'
+        ? !getAllAuthPro('YahooShopInvisible')
+        : !getAllAuthPro('AmazonShopInvisible'))
     function addShop() {
       const params = {
-        market: prop.market
-          ? prop.market
-          : route.currentRoute.value.query?.Cpage
-          ? route.currentRoute.value.query?.Cpage
-          : 'rakuten',
+        market: state.market,
         platform_shop_codes: state.shopList
       }
       if (
@@ -133,8 +156,10 @@ export default defineComponent({
       addNoticeShop(params).then((res) => {
         if (res.data?.code === 20000 && res.data?.data?.success) {
           state.showDialog = false
-          state.successDialog = true
-          state.errText = $t('$stat_add_item_title5')
+
+          ElMessage.success($t('$stat_add_item_title5'))
+          emit('addSuccess', state.shopList)
+
           getNotice()
         } else {
           ElMessage.error(res.data?.data?.msg)
@@ -143,11 +168,7 @@ export default defineComponent({
     }
     function getNotice() {
       getNoticeInfo({
-        market: prop.market
-          ? prop.market
-          : route.currentRoute.value.query?.Cpage
-          ? route.currentRoute.value.query?.Cpage
-          : 'rakuten'
+        market: state.market
       }).then((res) => {
         if (res.data.code === 20000) {
           state.noticeNum = res.data.data.notice_shop_count
@@ -160,14 +181,12 @@ export default defineComponent({
         getNotice()
         state.showDialog = true
       } else {
-        state.errorDialog = true
+        ElMessage.warning($t('$shop_search_39'))
+        // state.errorDialog = true
       }
     }
     function callback() {
       state.successDialog = false
-      if (state.errText === $t('$stat_add_item_title5')) {
-        emit('addSuccess', state.shopList)
-      }
     }
     return {
       ...toRefs(state),
@@ -178,3 +197,10 @@ export default defineComponent({
   }
 })
 </script>
+<style lang="scss" scoped>
+.btn {
+  .q-btn .q-icon {
+    font-size: 14px;
+  }
+}
+</style>

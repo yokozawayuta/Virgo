@@ -1,10 +1,12 @@
 <template>
   <!-- 弹框部分 -->
-  <NDialog
+  <el-dialog-v2
     :modelValue="modelValue"
     @update:modelValue="update($event)"
     width="50%"
-    :show-close="false"
+    :show-close="true"
+    modal-class="nint-dialog"
+    @keyup.enter="showConfirmDialog"
   >
     <template #header>
       <div>
@@ -40,8 +42,8 @@
         @click="search"
       ></NormalBtn>
     </div>
-    <div class="tableWrap" v-loading="loading">
-      <el-table :data="searchResult" height="300" border>
+    <div class="tableWrap" v-loading2="loading">
+      <el-table :data="searchResult" height="300" border ref="tableRef">
         <el-table-column
           prop="name"
           :label="
@@ -55,7 +57,7 @@
               @click="(e) => handlePickedTemp(e, scoped.row)"
               :checked="!canPickItem(scoped.row.id)"
               :disabled="!canPickItem(scoped.row.id)"
-              :key="scoped.row.id"
+              :key="scoped.row"
             />
           </template>
         </el-table-column>
@@ -100,27 +102,31 @@
           {{ tab === 'maker' ? $t('$addMakerNotice') : $t('$addShopNotice') }}
         </div>
         <q-space />
-
-        <NormalBtn
-          :label="$t('$confirm')"
-          class="orangeBtn q-mr-md"
+        <el-button @click="update(false)">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button
           @click="showConfirmDialog"
           :disable="
             (picked.length !== 0 && auth !== 'manager') || auth === 'manager'
               ? false
               : true
           "
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel')"
-          class="orangeBtn"
-          @click="update(false)"
-        ></NormalBtn>
+          class="active"
+        >
+          {{ $t('$confirm') }}
+        </el-button>
       </div>
     </template>
-  </NDialog>
+  </el-dialog-v2>
 
-  <NDialog v-model="dialogVisible" width="30%" :show-close="false" align-center>
+  <el-dialog-v2
+    v-model="dialogVisible"
+    width="30%"
+    :show-close="true"
+    modal-class="nint-dialog"
+    @keyup.enter="auth === 'manager' ? managerAddNotice() : addNotice()"
+  >
     <template #header>
       <div class="dialogTitle">{{ $t('$notice1') }}</div>
     </template>
@@ -153,24 +159,23 @@
       </template>
     </div>
     <template #footer>
-      <div class="dialog-footer b-justify-center">
-        <NormalBtn
-          :label="$t('$confirm2')"
-          class="orangeBtn q-mr-md"
+      <div class="b-justify-center">
+        <el-button class="" @click="() => (dialogVisible = false)">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button
           @click="auth === 'manager' ? managerAddNotice() : addNotice()"
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel2')"
-          class="orangeBtn"
-          @click="() => (dialogVisible = false)"
-        ></NormalBtn>
+          class="active"
+        >
+          {{ $t('$confirm') }}
+        </el-button>
       </div>
     </template>
-  </NDialog>
+  </el-dialog-v2>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs, computed, watch } from 'vue'
 
 import { $t as t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
@@ -179,13 +184,11 @@ import { cloneDeep } from 'lodash'
 import { saveNoticeMaker, getMaker } from 'src/api/makerGrowth.js'
 import { saveNoticeShop, getShop } from 'src/api/shopGrowth.js'
 
-import NDialog from 'src/components/NDialog'
 import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
   name: 'Condition',
   components: {
-    NormalBtn,
-    NDialog
+    NormalBtn
   },
   props: {
     modelValue: {},
@@ -205,6 +208,7 @@ export default defineComponent({
     )
     const state = reactive({
       dialogVisible: false,
+      tableRef: null,
       picked: [],
       keyword: '',
       searchResult: [],
@@ -228,6 +232,14 @@ export default defineComponent({
         }
       ]
     })
+
+    watch(
+      () => props.modelValue,
+      () => {
+        state.oriNotice = cloneDeep(props.noticeList)
+      }
+    )
+
     function showConfirmDialog() {
       state.dialogVisible = true
     }
@@ -360,6 +372,10 @@ export default defineComponent({
     }
 
     function search() {
+      if (state.keyword.trim() === '') {
+        return
+      }
+
       state.loading = true
 
       let market = ''
@@ -369,18 +385,22 @@ export default defineComponent({
         market = state.shopMarket
       }
       state.pickedTemp = []
-      getSearch.value({ name: state.keyword, market }).then((res) => {
-        state.loading = false
-        if (res.data.code === 20000) {
-          state.searchResult = res.data.data
-          if (props.tab !== 'maker') {
-            state.searchResult.forEach((item) => {
-              item.id = item.platform_shop_code
-              item.name = item.shop_title
-            })
+      getSearch
+        .value({ name: state.keyword, market })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.searchResult = res.data.data
+            if (props.tab !== 'maker') {
+              state.searchResult.forEach((item) => {
+                item.id = item.platform_shop_code
+                item.name = item.shop_title
+              })
+            }
           }
-        }
-      })
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     function deleteOriNotice(item) {
@@ -479,55 +499,49 @@ export default defineComponent({
   color: #041200;
 }
 
-.dialogTitle {
-  width: 100%;
-  text-align: center;
-}
-.dialogContent {
-  text-align: center;
-  color: black;
-}
 .wordKeep {
   word-break: keep-all;
 }
-.dialog-footer {
-  width: 100%;
-  display: flex;
-}
+
 .notice {
   color: red;
 }
+
 .blueBtn {
   background: #5bc0dd;
   color: white;
 }
+
 .colorBlack {
   color: black;
 }
+
 .item {
-  display: inline-block;
-  padding: 0px 11px;
-  margin: 2px;
-  border: 1px solid #cccccc;
+  border: 1px solid #ccc;
   border-radius: 16px;
   color: black;
+  display: inline-block;
+  margin: 2px;
+  padding: 0 11px;
+
   :deep(.q-icon) {
     cursor: pointer;
   }
 }
 
 .itemUnClickable {
-  background: #dddddd;
-  color: #777777;
+  background: #ddd;
+  color: #777;
 }
 
 .tableWrap {
+  border: 1px solid #ccc;
   box-shadow: inset 3px 3px #898989;
-  padding-top: 3px;
-  padding-left: 3px;
   margin-top: 10px;
-  border: 1px solid #cccccc;
+  padding-left: 3px;
+  padding-top: 3px;
 }
+
 .searchInput {
   max-width: 43% !important;
 }

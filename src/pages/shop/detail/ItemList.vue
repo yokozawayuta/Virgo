@@ -4,7 +4,7 @@
       class="shop-form"
       label-position="left"
       label-width="70px"
-      v-loading="conditionLoading"
+      v-loading2="conditionLoading"
     >
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascade
@@ -16,7 +16,7 @@
       <el-form-item
         prop="Col.prop"
         :label="$t('$shop_item_codes')"
-        v-if="market === 'rakuten'"
+        v-if="market === 'rakuten' || market === 'yahoo'"
       >
         <el-input v-model="itemCode" class="shop-input"></el-input>
       </el-form-item>
@@ -24,52 +24,54 @@
         <el-input
           v-model="itemTitle"
           class="shop-input"
-          :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"
+          :placeholder="market === 'amazon' ? $t('$shop_placeholder_asin') : ''"
         ></el-input>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submit" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      class="n-margin-bottom20"
-      :collapse="true"
-    >
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20">
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #btns>
         <div
           v-if="!getAllAuthPro('CsvDownloadForbidden')"
-          class="margin-right20"
+          class="margin-right20 b-flex b-align-center"
         >
-          <span @click.stop="showDialog = true" class="compare-item">
+          <span
+            @click.stop="showDialog = true"
+            class="compare-item b-flex b-align-center"
+          >
             {{ $t('$wayOfCompareItems') }}
           </span>
-          <NormalBtn
-            class="btn margin-right20"
-            label="XLS DL"
-            iconLeft="fas fa-download"
-            @click.stop="getData('download', 'xls')"
-          ></NormalBtn>
-          <NormalBtn
+
+          <NButton
+            colorType="white"
             class="btn"
-            label="CSV DL"
-            iconLeft="fas fa-download"
+            @click.stop="getData('download', 'xls')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+
+          <NButton
+            colorType="white"
+            class="btn"
             @click.stop="getData('download', 'csv')"
-          ></NormalBtn>
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
         </div>
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             :tableName="tableName"
@@ -79,7 +81,7 @@
             :headerMethod="headerMethod"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt" v-if="tableData.length > 0">
+        <div class=".shop-pagination-content" v-if="tableData.length > 0">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -98,15 +100,21 @@
     v-model="showDialog"
     @callback="showDialog = false"
   ></ItemCompareDialog>
-  <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+  <ItemCompare
+    :isShop="true"
+    ref="compareRef"
+    @compare="goToCompare"
+  ></ItemCompare>
   <ItemNoticePanel
     v-if="tableData.length > 0"
-    class="notice-track1"
+    :class="market === 'rakuten' ? 'notice-track1' : 'notice-track2'"
   ></ItemNoticePanel>
 </template>
 <script>
-import { computed, reactive, toRefs, ref, nextTick } from 'vue'
+import { computed, reactive, toRefs, ref, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import { getItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -121,8 +129,8 @@ import { numFormat } from 'src/util/numFormat'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
+import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
-import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 import { ItemNoticePanel } from 'src/components/pages/item/'
@@ -138,7 +146,7 @@ export default {
     ChartFrame,
     NTable,
     ItemCompareDialog,
-    NormalBtn,
+    NButton,
     CategoryCascade,
     ItemCompare,
     ItemNoticePanel
@@ -162,7 +170,8 @@ export default {
       itemTitle: route.query.item_title
         ? decodeURIComponent(route.query.item_title)
         : '',
-      showCategory: true
+      showCategory: true,
+      screenWidth: window.innerWidth / 1218
     })
     const params = reactive({
       cid_path: state.cidPath,
@@ -179,405 +188,430 @@ export default {
       prop: params.sort_type,
       order: params.order_type === 'desc' ? 'descending' : 'ascending'
     })
-    state.tableName = [
-      // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
-      {
-        label: $t('$itemName'),
-        width: 80,
-        fixed: true,
-        render(h, scope) {
-          return (
-            <div class="img-div">
-              <img
-                class="img-pointer"
-                src={scope.item_image}
-                width="60"
-                height="60"
-                onClick={() => addItem(scope)}
-              />
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$itemName'),
-        width: 'auto',
-        minWidth: 300,
-        fixed: true,
-        render(h, scope) {
-          return (
-            <div class="table-title">
-              <a
-                target="_blank"
-                href={scope.item_url}
-                v-html={scope.item_title}
-              ></a>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$asin'),
-        prop: 'asin',
-        minWidth: 80,
-        fitColumn: true
-      },
-      {
-        label: $t('$category'),
-        width: 180,
-        render(h, scope) {
-          return h(
-            <div class="table-category">
-              {scope?.category
-                ? Object.keys(scope?.category)?.map((item, index) => (
-                    <span>
-                      {' '}
-                      {index > 0 ? <span class="red">»</span> : ''}{' '}
-                      <span
-                        class="table-title"
-                        onClick={() => {
-                          goToPath('category', item)
-                        }}
-                      >
-                        {scope?.category[item]}
-                      </span>
-                    </span>
-                  ))
-                : ''}
-            </div>
-          )
-        }
-      },
-      {
-        prop: 'price',
-        width: state.market === 'amazon' ? 100 : 80,
-        sortable: 'custom',
-        fitColumn: true,
-        headerRender(h, scope) {
-          if (state.market === 'amazon') {
+    onMounted(() => {
+      window.onresize = () => {
+        return (() => {
+          state.screenWidth =
+            window.innerWidth / 1218 ||
+            document.documentElement.clientWidth / 1218 ||
+            document.body.clientWidth / 1218
+          getTableName()
+        })()
+      }
+    })
+    function getTableName() {
+      state.tableName = [
+        // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
+        {
+          label: $t('$itemName'),
+          width: 80,
+          render(h, scope) {
             return (
-              <span class="table-header">
-                <span>
-                  {state.market === 'amazon' ? $t('$price4') : $t('$price2')}
-                </span>
-                <Tooltip msg={$t('$shop_price_tooltip')}></Tooltip>
-              </span>
-            )
-          } else {
-            return (
-              <span class="table-header">
-                <span>
-                  {state.market === 'amazon' ? $t('$price4') : $t('$price2')}
-                </span>
-              </span>
-            )
-          }
-        }
-      },
-      {
-        label: $t('$advertise'),
-        prop: 'has_ads',
-        width: 40,
-        render(h, scope) {
-          return h(
-            <div>
-              {' '}
-              <span class={scope.has_ads > 0 ? 'postage-orange' : ''}>
-                {scope.has_ads > 0 ? $t('$isInventory') : ''}
-              </span>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$freePostage'),
-        prop: 'free_postage',
-        width: 40,
-        render(h, scope) {
-          return h(
-            <div>
-              {' '}
-              <span
-                class={scope.free_postage > 0 ? 'postage-red' : 'postage-blue'}
-              >
-                {scope.free_postage > 0
-                  ? $t('$isFreePostage')
-                  : $t('$notFreePostage')}
-              </span>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$inventory'),
-        prop: 'has_inventory',
-        width: 40,
-        render(h, scope) {
-          return h(
-            <div>
-              {' '}
-              <span
-                class={
-                  scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
-                }
-              >
-                {scope.has_inventory > 0
-                  ? $t('$isInventory')
-                  : $t('$notInventory')}
-              </span>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$point'),
-        prop: 'point',
-        width: 40,
-        sortable: 'custom',
-        headerRender(h, scope) {
-          if (state.market === 'amazon') {
-            return (
-              <span class="table-header">
-                <span>{$t('$point')}</span>
-                <Tooltip msg={$t('$shop_point_tooltip')}></Tooltip>
-              </span>
-            )
-          } else {
-            return (
-              <span class="table-header">
-                <span>{$t('$point')}</span>
-              </span>
+              <div class="img-div">
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              </div>
             )
           }
         },
-        render(h, scope) {
-          return h(
-            <div>
-              {' '}
-              <span>
-                {scope.point !== '' ? scope.point + $t('$pointUnit') : ''}
-              </span>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$lastSaleAll'),
-        children: [
-          {
-            label: $t('$7days'),
-            width: 100,
-            children: [
-              {
-                label: $t('$sales'),
-                prop: 'last_7_sales',
-                sortable: 'custom',
-                width: 100,
-                fitColumn: true,
-                headerRender(h, scope) {
-                  return (
-                    <span>
-                      <span>{$t('$sales')}</span>
-                      <Tooltip
-                        msg={
-                          state.market === 'amrakutenazon'
-                            ? $t('$salesDescription7daysRakuten')
-                            : state.market === 'yahoo'
-                            ? $t('$salesDescription7daysYahoo')
-                            : $t('$salesDescription7daysAmazon')
-                        }
-                      ></Tooltip>
-                    </span>
-                  )
-                }
-              },
-              {
-                label: $t('$quantity'),
-                prop: 'last_7_num',
-                sortable: 'custom',
-                width: 80,
-                fitColumn: true
-              }
-            ]
-          },
-          {
-            label: $t('$14days'),
-            width: 60,
-            children: [
-              {
-                label: $t('$sales'),
-                prop: 'last_14_sales',
-                width: 100,
-                sortable: 'custom',
-                fitColumn: true,
-                headerRender(h, scope) {
-                  return (
-                    <span>
-                      <span>{$t('$sales')}</span>
-                      <Tooltip
-                        msg={
-                          state.market === 'rakuten'
-                            ? $t('$salesDescription14daysRakuten')
-                            : state.market === 'yahoo'
-                            ? $t('$salesDescription14daysYahoo')
-                            : $t('$salesDescription14daysAmazon')
-                        }
-                      ></Tooltip>
-                    </span>
-                  )
-                }
-              },
-              {
-                label: $t('$quantity'),
-                prop: 'last_14_num',
-                width: 80,
-                sortable: 'custom',
-                fitColumn: true
-              }
-            ]
-          },
-          {
-            label: $t('$30days'),
-            width: 100,
-            children: [
-              {
-                label: $t('$sales'),
-                prop: 'last_30_sales',
-                width: 100,
-                sortable: 'custom',
-                fitColumn: true,
-                headerRender(h, scope) {
-                  return (
-                    <span>
-                      <span>{$t('$sales')}</span>
-                      <Tooltip
-                        msg={
-                          state.market === 'rakuten'
-                            ? $t('$salesDescription30daysRakuten')
-                            : state.market === 'yahoo'
-                            ? $t('$salesDescription30daysYahoo')
-                            : $t('$salesDescription30daysAmazon')
-                        }
-                      ></Tooltip>
-                    </span>
-                  )
-                }
-              },
-              {
-                label: $t('$quantity'),
-                prop: 'last_30_num',
-                width: 80,
-                sortable: 'custom',
-                fitColumn: true
-              }
-            ]
+        {
+          label: $t('$itemName'),
+          width: 'auto',
+          minWidth: 140,
+          render(h, scope) {
+            return (
+              <div class="table-title line-clamp-4">
+                <a
+                  target="_blank"
+                  title={scope.item_title}
+                  href={scope.item_url}
+                  v-html={scope.item_title}
+                ></a>
+              </div>
+            )
           }
-        ],
-        width: 540
-      },
-      {
-        label: $t('$reviewNum2'),
-        prop: 'review_num',
-        width: 120,
-        sortable: 'custom',
-        fitColumn: true
-      },
-      {
-        label: $t('$evaluation'),
-        prop: 'review_rate',
-        width: 100,
-        sortable: 'custom',
-        fitColumn: true
-      },
-      {
-        prop: 'shop_count',
-        width: 55,
-        fitColumn: true,
-        headerRender(h, scope) {
-          return (
-            <div>
-              {$t('$visitors1')}{' '}
-              <p style="margin-bottom: 0px">{$t('$visitors2')}</p>
-            </div>
-          )
-        }
-      },
-      {
-        prop: 'shop_fba_count',
-        fitColumn: true,
-        width: 70,
-        headerRender(h, scope) {
-          return (
-            <div>
-              {$t('$fba')} <p style="margin-bottom: 0px">{$t('$visitors')}</p>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$track'),
-        width: 100,
-        fixed: 'right',
-        render(h, scope) {
-          return (
-            <div>
-              <AddBtnVue
-                value={scope.has_notice_title}
-                unique_item_code={scope.unique_item_code}
-                type="title"
-                market={state.market}
-                platform_shop_code={state.platform_shop_code}
-                key={scope.unique_item_code}
-                onCallback={($event) =>
-                  reload('price', scope.unique_item_code, $event)
+        },
+        {
+          label: $t('$asin'),
+          prop: 'asin',
+          minWidth: 100,
+          fitColumn: true
+        },
+        {
+          label: $t('$category'),
+          width: 80 * (state.screenWidth > 1 ? state.screenWidth + 0.7 : 1),
+          render(h, scope) {
+            return h(
+              <div class="table-category">
+                {scope?.category
+                  ? Object.keys(scope?.category)?.map((item, index) => (
+                      <span>
+                        {' '}
+                        {index > 0 ? <span class="red">»</span> : ''}{' '}
+                        <span
+                          class="table-title"
+                          onClick={() => {
+                            goToPath('category', item)
+                          }}
+                        >
+                          {scope?.category[item]}
+                        </span>
+                      </span>
+                    ))
+                  : ''}
+              </div>
+            )
+          }
+        },
+        {
+          prop: 'price',
+          width: 50,
+          sortable: 'custom',
+          align: 'right',
+          fitColumn: true,
+          headerRender(h, scope) {
+            if (state.market === 'amazon') {
+              return (
+                <span class="table-header">
+                  <span>
+                    {state.market === 'amazon' ? $t('$price4') : $t('$price2')}
+                  </span>
+                  <Tooltip msg={$t('$shop_price_tooltip')}></Tooltip>
+                </span>
+              )
+            } else {
+              return (
+                <span class="table-header">
+                  <span>
+                    {state.market === 'amazon' ? $t('$price4') : $t('$price2')}
+                  </span>
+                </span>
+              )
+            }
+          }
+        },
+        {
+          label: $t('$advertise'),
+          prop: 'has_ads',
+          width: 30,
+          render(h, scope) {
+            return h(
+              <div>
+                {' '}
+                <span class={scope.has_ads > 0 ? 'postage-orange' : ''}>
+                  {scope.has_ads > 0 ? $t('$isInventory') : ''}
+                </span>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$freePostage'),
+          prop: 'free_postage',
+          width: 30,
+          render(h, scope) {
+            return h(
+              <div>
+                {' '}
+                <span
+                  class={
+                    scope.free_postage > 0 ? 'postage-red' : 'postage-blue'
+                  }
+                >
+                  {scope.free_postage > 0
+                    ? $t('$isFreePostage')
+                    : $t('$notFreePostage')}
+                </span>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$inventory'),
+          prop: 'has_inventory',
+          width: 30,
+          render(h, scope) {
+            return h(
+              <div>
+                {' '}
+                <span
+                  class={
+                    scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
+                  }
+                >
+                  {scope.has_inventory > 0
+                    ? $t('$isInventory')
+                    : $t('$notInventory')}
+                </span>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$point'),
+          prop: 'point',
+          width: 30,
+          sortable: 'custom',
+          headerRender(h, scope) {
+            if (state.market === 'rakuten') {
+              return (
+                <span class="table-header">
+                  <span>{$t('$point')}</span>
+                  <Tooltip msg={$t('$shop_point_tooltip')}></Tooltip>
+                </span>
+              )
+            } else {
+              return (
+                <span class="table-header">
+                  <span>{$t('$point')}</span>
+                </span>
+              )
+            }
+          },
+          render(h, scope) {
+            return h(
+              <div>
+                {' '}
+                <span>
+                  {scope.point !== '' ? scope.point + $t('$pointUnit') : ''}
+                </span>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$lastSaleAll'),
+          children: [
+            {
+              label: $t('$7days'),
+              children: [
+                {
+                  label: $t('$sales'),
+                  prop: 'last_7_sales',
+                  align: 'right',
+                  sortable: 'custom',
+                  width:
+                    60 * state.screenWidth > 80 ? 80 : 60 * state.screenWidth,
+                  fitColumn: true,
+                  headerRender(h, scope) {
+                    return (
+                      <span>
+                        <span>{$t('$sales')}</span>
+                        <Tooltip
+                          msg={
+                            state.market === 'rakuten'
+                              ? $t('$salesDescription7daysRakuten')
+                              : state.market === 'yahoo'
+                              ? $t('$salesDescription7daysYahoo')
+                              : $t('$salesDescription7daysAmazon')
+                          }
+                        ></Tooltip>
+                      </span>
+                    )
+                  }
+                },
+                {
+                  label: $t('$quantity'),
+                  prop: 'last_7_num',
+                  align: 'right',
+                  sortable: 'custom',
+                  width: 70,
+                  fitColumn: true
                 }
-              ></AddBtnVue>
-              <AddBtnVue
-                value={scope.has_notice_price}
-                unique_item_code={scope.unique_item_code}
-                type="price"
-                market={state.market}
-                platform_shop_code={state.platform_shop_code}
-                key={scope.unique_item_code}
-                onCallback={($event) =>
-                  reload('price', scope.unique_item_code, $event)
+              ]
+            },
+            {
+              label: $t('$14days'),
+              children: [
+                {
+                  label: $t('$sales'),
+                  align: 'right',
+                  prop: 'last_14_sales',
+                  width:
+                    60 * state.screenWidth > 80 ? 80 : 60 * state.screenWidth,
+                  sortable: 'custom',
+                  fitColumn: true,
+                  headerRender(h, scope) {
+                    return (
+                      <span>
+                        <span>{$t('$sales')}</span>
+                        <Tooltip
+                          msg={
+                            state.market === 'rakuten'
+                              ? $t('$salesDescription14daysRakuten')
+                              : state.market === 'yahoo'
+                              ? $t('$salesDescription14daysYahoo')
+                              : $t('$salesDescription14daysAmazon')
+                          }
+                        ></Tooltip>
+                      </span>
+                    )
+                  }
+                },
+                {
+                  label: $t('$quantity'),
+                  align: 'right',
+                  prop: 'last_14_num',
+                  width: 70,
+                  sortable: 'custom',
+                  fitColumn: true
                 }
-              ></AddBtnVue>
-            </div>
-          )
+              ]
+            },
+            {
+              label: $t('$30days'),
+              width: 100,
+              children: [
+                {
+                  label: $t('$sales'),
+                  align: 'right',
+                  prop: 'last_30_sales',
+                  width:
+                    60 * state.screenWidth > 80 ? 80 : 60 * state.screenWidth,
+                  sortable: 'custom',
+                  fitColumn: true,
+                  headerRender(h, scope) {
+                    return (
+                      <span>
+                        <span>{$t('$sales')}</span>
+                        <Tooltip
+                          msg={
+                            state.market === 'rakuten'
+                              ? $t('$salesDescription30daysRakuten')
+                              : state.market === 'yahoo'
+                              ? $t('$salesDescription30daysYahoo')
+                              : $t('$salesDescription30daysAmazon')
+                          }
+                        ></Tooltip>
+                      </span>
+                    )
+                  }
+                },
+                {
+                  label: $t('$quantity'),
+                  prop: 'last_30_num',
+                  align: 'right',
+                  width: 70,
+                  sortable: 'custom',
+                  fitColumn: true
+                }
+              ]
+            }
+          ],
+          width: 540
+        },
+        {
+          label: $t('$reviewNum2'),
+          align: 'right',
+          prop: 'review_num',
+          width: 60,
+          sortable: 'custom',
+          fitColumn: true
+        },
+        {
+          label: $t('$evaluation'),
+          align: 'right',
+          prop: 'review_rate',
+          width: 50,
+          sortable: 'custom',
+          fitColumn: true
+        },
+        {
+          prop: 'shop_count',
+          align: 'right',
+          width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
+          fitColumn: true,
+          headerRender(h, scope) {
+            return (
+              <div>
+                {$t('$visitors1')}{' '}
+                <p style="margin-bottom: 0px">{$t('$visitors2')}</p>
+              </div>
+            )
+          }
+        },
+        {
+          prop: 'shop_fba_count',
+          align: 'right',
+          fitColumn: true,
+          width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
+          headerRender(h, scope) {
+            return (
+              <div>
+                {$t('$fba')} <p style="margin-bottom: 0px">{$t('$visitors')}</p>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$track'),
+          width: 70,
+          render(h, scope) {
+            return (
+              <div>
+                <AddBtnVue
+                  value={scope.has_notice_title}
+                  unique_item_code={scope.unique_item_code}
+                  type="title"
+                  market={state.market}
+                  platform_shop_code={state.platform_shop_code}
+                  key={scope.unique_item_code}
+                  onCallback={($event) =>
+                    reload('price', scope.unique_item_code, $event)
+                  }
+                ></AddBtnVue>
+                <AddBtnVue
+                  value={scope.has_notice_price}
+                  unique_item_code={scope.unique_item_code}
+                  type="price"
+                  market={state.market}
+                  platform_shop_code={state.platform_shop_code}
+                  key={scope.unique_item_code}
+                  onCallback={($event) =>
+                    reload('price', scope.unique_item_code, $event)
+                  }
+                ></AddBtnVue>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$operate'),
+          width: 60,
+          render(h, scope) {
+            return h(
+              <span
+                class="shop-operate"
+                onClick={() => {
+                  goToPath('itemDetail', scope)
+                }}
+              >
+                {$t('$shop_operate')}
+              </span>
+            )
+          }
         }
-      },
-      {
-        label: $t('$operate'),
-        width: 100,
-        fixed: 'right',
-        render(h, scope) {
-          return h(
-            <span
-              class="shop-operate"
-              onClick={() => {
-                goToPath('itemDetail', scope)
-              }}
-            >
-              {$t('$shop_operate')}
-            </span>
-          )
-        }
+      ]
+      if (state.market === 'rakuten') {
+        state.tableName.splice(2, 1)
+        state.tableName.splice(11, 2)
       }
-    ]
-    if (state.market === 'rakuten') {
-      state.tableName.splice(2, 1)
-      state.tableName.splice(11, 2)
+      if (state.market === 'yahoo') {
+        state.tableName.splice(2, 1)
+        state.tableName.splice(5, 2)
+        state.tableName.splice(9, 2)
+      }
+      if (state.market === 'amazon') {
+        state.tableName.splice(6, 3)
+        state.tableName.splice(11, 1)
+      }
     }
-    if (state.market === 'yahoo') {
-      state.tableName.splice(2, 1)
-      state.tableName.splice(5, 2)
-      state.tableName.splice(9, 2)
-    }
-    if (state.market === 'amazon') {
-      state.tableName.splice(6, 3)
-      state.tableName.splice(11, 1)
-    }
+    getTableName()
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
@@ -599,22 +633,29 @@ export default {
     function formatter(data) {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
-        item.last_30_sales = item.last_30_sales
-          ? numFormat((item.last_30_sales * 1) / 1000)
-          : item.last_30_sales
-        item.last_30_num = numFormat(item.last_30_num)
-        item.last_14_sales = item.last_14_sales
-          ? numFormat((item.last_14_sales * 1) / 1000)
-          : item.last_14_sales
-        item.last_14_num = numFormat(item.last_14_num)
-        item.last_7_sales = item.last_7_sales
-          ? numFormat((item.last_7_sales * 1) / 1000)
-          : item.last_7_sales
-        item.last_7_num = numFormat(item.last_7_num)
+        item.price = numFormat(item.price)
+        item.last_30_sales =
+          item.last_30_sales * 1
+            ? numFormat((item.last_30_sales * 1) / 1000)
+            : '-'
+        item.last_30_num =
+          item.last_30_num * 1 ? numFormat(item.last_30_num) : '-'
+        item.last_14_sales =
+          item.last_14_sales * 1
+            ? numFormat((item.last_14_sales * 1) / 1000)
+            : '-'
+        item.last_14_num =
+          item.last_14_num * 1 ? numFormat(item.last_14_num) : '-'
+        item.last_7_sales =
+          item.last_7_sales * 1
+            ? numFormat((item.last_7_sales * 1) / 1000)
+            : '-'
+        item.last_7_num = item.last_7_num * 1 ? numFormat(item.last_7_num) : '-'
         item.review_num = numFormat(item.review_num)
         item.review_rate = numFormat(item.review_rate, 2)
         item.shop_count = numFormat(item.shop_count)
-        item.shop_fba_count = numFormat(item.shop_fba_count)
+        item.shop_fba_count =
+          item.shop_fba_count * 1 ? numFormat(item.shop_fba_count) : '-'
       })
       return data
     }
@@ -653,6 +694,7 @@ export default {
         queryData(1, true)
       } else if (type === 'itemDetail') {
         setShopSession(code.unique_item_code, code.item_title)
+        setShopSession(state.platform_shop_code, code.shop_title)
         if (state.market === 'amazon') {
           router.push({
             name: 'amazonDetail',
@@ -667,8 +709,8 @@ export default {
             name: 'shopItemDetail',
             query: {
               Cpage: state.market,
-              unique_item_code: encodeURIComponent(code.unique_item_code),
-              platform_shop_code: encodeURIComponent(state.platform_shop_code),
+              unique_item_code: code.unique_item_code,
+              platform_shop_code: state.platform_shop_code,
               item_code: code.item_code,
               form: 'shop'
             }
@@ -732,6 +774,9 @@ export default {
         state.showCategory = true
       })
     }
+    const submit = debounce(function () {
+      getData('search', '')
+    }, 500)
     return {
       ...toRefs(state),
       getAllAuthPro,
@@ -747,14 +792,22 @@ export default {
       getCategory,
       headerMethod,
       goToCompare,
-      handleCurrentChange
+      handleCurrentChange,
+      submit
     }
   }
 }
 </script>
 <style lang="scss" scoped>
 .notice-track1 {
-  top: 663px !important;
   left: 11px !important;
+  top: 600px !important;
+}
+.notice-track2 {
+  left: 11px !important;
+  top: 560px !important;
+}
+.btn {
+  margin-left: 3px;
 }
 </style>

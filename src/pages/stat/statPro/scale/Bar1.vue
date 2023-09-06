@@ -1,9 +1,15 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <!-- <q-icon name="fas fa-chart-bar"></q-icon> -->
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$scale_bar4') }}
         </div>
       </template>
@@ -12,7 +18,7 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$scale_bar6', {
-                value: formatSalesUnit(data.summary.condition_total)
+                value: formatSalesUnit(data.summary.condition_total, 2)
               })
             }}
           </div>
@@ -28,8 +34,8 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$maker1', {
-                value1: formatSalesUnit(data.summary.top_total),
-                value2: formatSalesUnit(data.summary.condition_total)
+                value1: formatSalesUnit(data.summary.top_total, 2),
+                value2: formatSalesUnit(data.summary.condition_total, 2)
               })
             }}
           </div>
@@ -48,25 +54,33 @@
           showDlall
         "
       >
-        <NormalBtn
+        <NButton
+          colorType="white"
           class="btn"
-          label="XLS DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="CSV DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
           @click.stop="emitDownload('xls_all')"
           v-if="getAllAuthEnt('XLSall')"
-        ></NormalBtn>
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS ALL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('xls')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('csv')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
       </template>
     </ChartFrame>
   </div>
@@ -83,13 +97,13 @@ import {
 } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NormalBtn from 'src/components/NormalBtn'
+import NButton from 'src/components/NButton'
 // import { $t } from 'src/boot/i18n'
 export default {
   name: 'Bar1',
   components: {
     ChartFrame,
-    NormalBtn
+    NButton
   },
   props: {
     data: {},
@@ -126,18 +140,23 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div style="display:flex">
-                           <div>${params.name}:</div>
-                           <div style="margin-left:30px">${
-                             props.showType === 'sales'
-                               ? formatSalesUnit(params.data.value, 2)
-                               : formatNumUnit(params.data.value, 2)
-                           }</div>
-                        </div>`
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const data = `<table>
+                          <tbody>
+                           <tr>
+                            <td style="color:${params.color}">${
+            params.name
+          }:</td>
+                            <td>${
+                              props.showType === 'sales'
+                                ? formatSalesUnit(params.data.value, 2)
+                                : formatNumUnit(params.data.value, 2)
+                            }</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        
+                        `
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -149,7 +168,10 @@ export default {
       const seriesData = []
       const yAxisData = []
 
-      const list = props.data.list
+      let list = props.data.list
+      if (props.isTg && !getAllAuthPro('StatSimpleController')) {
+        list = list.slice(0, 20)
+      }
 
       const data = []
       list.forEach((item) => {
@@ -199,6 +221,9 @@ export default {
     const getAllAuthEnt = (auth) => {
       return store.getters['example/getAllAuthEnt'](auth)
     }
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     return {
       ...toRefs(state),
       legendToggleSelect,
@@ -214,22 +239,25 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 
   .tooltip {
     height: 45px;
     vertical-align: middle;
+
     :deep(.q-icon) {
       color: white !important;
     }
   }
 }
+
 .total {
+  font-weight: 600;
   padding-top: 16px;
   text-align: center;
-  font-weight: 600;
 }
+
 .btn {
   margin-right: 8px;
 }

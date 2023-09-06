@@ -1,9 +1,14 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload" :collapse="true">
+    <ChartFrame @download="emitDownload">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$hotShop_table1') }}
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+        {{
+          $t('$hotShop_table1') +
+          (showType === 'sales'
+            ? $t('$hotShop_table26')
+            : $t('$hotShop_table27'))
+        }}
       </template>
       <template #content>
         <NTable :tableName="tableName" :tableData="result">
@@ -19,6 +24,7 @@
 </template>
 <script>
 import { reactive, toRefs, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { cloneDeep } from 'lodash'
 import { QIcon } from 'quasar'
@@ -30,8 +36,9 @@ import { numFormat, getShare } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
+import Tooltip from 'src/components/Tooltip'
 
-import addNoticeShop from '../../component/addShopDialog'
+import AddShopDialogVue from '../../component/addShopDialog.vue'
 export default {
   name: 'Table1',
   components: {
@@ -46,8 +53,10 @@ export default {
   },
   emits: ['download', 'switchTab'],
   setup(props, { emit }) {
+    const route = useRoute()
     const state = reactive({
       result: [],
+      market: route.query?.Cpage || 'rakuten',
       tableName: []
     })
 
@@ -69,14 +78,30 @@ export default {
           if (row.shop_title) {
             let noticeIcon = ''
             let noticeBtn = ''
-            if (row.shop_noticeable && !row.shop_noticed) {
-              noticeBtn = (
-                <addNoticeShop
-                  label={$t('$hotShop_table5')}
-                  checked={[row]}
-                  onAddSuccess={() => emitRefresh()}
-                ></addNoticeShop>
-              )
+            if (!row.shop_noticed) {
+              if (row.shop_noticeable) {
+                noticeBtn = (
+                  <AddShopDialogVue
+                    label={$t('$hotShop_table5')}
+                    iconLeft="fas fa-plus-circle"
+                    checked={[row]}
+                    onAddSuccess={() => emitRefresh()}
+                  ></AddShopDialogVue>
+                )
+              } else {
+                noticeBtn = (
+                  <div class="b-flex b-align-center b-justify-center">
+                    <AddShopDialogVue
+                      iconLeft="fas fa-plus-circle"
+                      label={$t('$hotShop_table5')}
+                      disabled={true}
+                      checked={[{ platform_shop_code: row.platform_shop_code }]}
+                      key={row.platform_shop_code}
+                    ></AddShopDialogVue>
+                    <Tooltip msg="ご契約が必要です。お問い合わせください。"></Tooltip>
+                  </div>
+                )
+              }
             }
 
             if (row.shop_noticed) {
@@ -105,7 +130,7 @@ export default {
                     {row.shop_title}{' '}
                   </a>
                 </div>
-                <div style="display: flex;justify-content: center;">
+                <div style="display: flex;justify-content: center; align-items: center;">
                   <NButton
                     colorType="white"
                     style="margin-right:3px"
@@ -145,16 +170,18 @@ export default {
       }
     ]
     const tableName2 = []
-
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
-      if (dataTmp.length === 0) {
+      if (!dataTmp || dataTmp.length === 0) {
         return
       }
-      dataTmp.push(props.data.total_data.top_sum)
-      dataTmp.push(props.data.total_data.condition_sum)
-      dataTmp.push(props.data.total_data.category_sum)
-      dataTmp.push(props.data.total_data.category_sum_cut)
+      if (props.data.total_data) {
+        dataTmp.push(props.data.total_data.top_sum)
+        dataTmp.push(props.data.total_data.condition_sum)
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
+      }
+
       let xAxisHasGened = false
       dataTmp.forEach((item, index) => {
         const trendObj = {
@@ -220,6 +247,7 @@ export default {
         const header = {
           label: date,
           width: 150,
+          align: 'right',
           fitColumn: true,
           render(h, row) {
             let shareRow = ''
@@ -245,6 +273,7 @@ export default {
       tableName2.push({
         label: $t('$hotShop_table11'),
         width: 150,
+        align: 'right',
         fitColumn: true,
         render(h, row) {
           let shareRow = ''
@@ -297,7 +326,8 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url(./collectIcon.scss);
+@import url('./collectIcon.scss');
+
 :deep(.q-btn) {
   border-radius: 5px;
   margin-right: 5px;

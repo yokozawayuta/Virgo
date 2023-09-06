@@ -5,34 +5,42 @@
       :key="index"
       style="display: inline-block"
     >
-      <el-select
-        v-model="category[index]"
-        value-key="value"
-        class="autoWidth-select"
-      >
-        <template #prefix>
-          {{
-            (option.find((s) => s.value === category[index].value) || {}).label
-          }}
-        </template>
+      <div class="b-flex">
+        <el-select
+          v-model="category[index]"
+          value-key="value"
+          class="autoWidth-select"
+          :disabled="loading"
+        >
+          <template #prefix>
+            {{
+              (option.find((s) => s.value === category[index].value) || {})
+                .label
+            }}
+          </template>
 
-        <el-option
-          v-for="item in option"
-          :key="index + '' + item.value"
-          :label="item.label"
-          :value="item"
-          :disabled="item.disabled"
-          @click="
-            throttleHandleClick(item.disabled, item.value, index, item.isParent)
-          "
-        />
-      </el-select>
-      <div
-        class="b-flex b-align-center"
-        style="display: inline-block"
-        v-if="loading && index === categoryOptions.length - 1"
-      >
-        <img src="~assets/img/loading.gif" style="height: 15px; width: 15px" />
+          <el-option
+            v-for="item in option"
+            :key="index + '' + item.value"
+            :label="item.label"
+            :value="item"
+            :disabled="item.disabled"
+            @click="
+              throttleHandleClick(
+                item.disabled,
+                item.value,
+                index,
+                item.isParent
+              )
+            "
+          />
+        </el-select>
+
+        <div v-if="loading && index === categoryOptions.length - 1">
+          <div class="loaderWrapper-inline">
+            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+          </div>
+        </div>
       </div>
     </el-row>
   </div>
@@ -79,32 +87,35 @@ export default {
       })
     }
 
-    function debounce(fn, delay, immediate) {
-      let timer
-      let result
-      return function (...args) {
-        if (timer) clearTimeout(timer)
+    // function debounce(fn, delay, immediate) {
+    //   let timer
+    //   let result
+    //   return function (...args) {
+    //     if (timer) clearTimeout(timer)
 
-        if (immediate) {
-          // 如果timer存在，说明第二次调用的时候还没到delay时间，因为如果超过delay时间
-          // timer会被赋值为null，所以这个时候我们不应该执行fn，应该重新设置一个定时器
-          // 但如果是一次的时候，因为还没有设过定时器，所以这里timer会是undefined
-          if (timer) {
-            timer = setTimeout(() => (timer = null), delay)
-          } else {
-            result = fn.apply(this, args)
-            return result
-          }
-        } else {
-          timer = setTimeout(() => fn.apply(this, args), delay)
-        }
-      }
+    //     if (immediate) {
+    //       // 如果timer存在，说明第二次调用的时候还没到delay时间，因为如果超过delay时间
+    //       // timer会被赋值为null，所以这个时候我们不应该执行fn，应该重新设置一个定时器
+    //       // 但如果是一次的时候，因为还没有设过定时器，所以这里timer会是undefined
+    //       if (timer) {
+    //         timer = setTimeout(() => (timer = null), delay)
+    //       } else {
+    //         result = fn.apply(this, args)
+    //         return result
+    //       }
+    //     } else {
+    //       timer = setTimeout(() => fn.apply(this, args), delay)
+    //     }
+    //   }
+    // }
+    const throttleHandleClick = function (...args) {
+      state.loading = true
+      handleClick(...args)
     }
 
-    const throttleHandleClick = debounce(handleClick, 500)
-
-    function handleClick(disabled, pid, index) {
+    function handleClick(disabled, pid, index, isParent) {
       if (disabled) {
+        state.loading = false
         return
       }
       const length = state.categoryOptions.length
@@ -112,6 +123,10 @@ export default {
       state.categoryOptions.splice(index + 1, deleteNum)
       state.category.splice(index + 1, deleteNum)
       emit('update:modelValue', formatCategoryResult())
+      if (!isParent) {
+        state.loading = false
+        return
+      }
       if (pid !== all0()) {
         if (
           state.category.length >= 2 &&
@@ -247,25 +262,27 @@ export default {
   }
 }
 </script>
-<style></style>
 <style scoped lang="scss">
 .autoWidth-select {
   min-width: 200px;
 }
+
 :deep(.autoWidth-select .el-input__prefix) {
-  position: relative;
-  left: 0px;
+  border: 1px solid #fff0;
   box-sizing: border-box;
-  border: 1px solid #ffffff00;
   height: 32px;
+  left: 0;
   line-height: 32px;
-  visibility: hidden;
   min-width: 142px;
+  position: relative;
+  visibility: hidden;
 }
+
 :deep(.autoWidth-select input) {
-  position: absolute;
   left: 20px;
+  position: absolute;
 }
+
 :deep(.autoWidth-select .el-input) {
   width: unset !important;
 }

@@ -1,39 +1,56 @@
 <template>
   <div id="dialog">
-    <el-dialog
+    <el-dialog-v2
       v-model="isShow"
       :title="$t('$caution')"
-      width="360px"
+      width="400px"
       :before-close="hideDialog"
+      modal-class="nint-dialog delete-notice-item"
+      @keyup.enter="delCatalog"
     >
-      <span>【</span>
-      <span v-for="(item, index) in checkedName" :key="index">
-        {{ item }}
-        <!---->
-        <span v-if="index != Object.keys(checked).length - 1">・</span>
-      </span>
-      <span>】</span>
-      <span>{{ $t('$deleteCatalog') }}</span>
+      <div v-for="(item, index) in checked" :key="item.catalog_title">
+        <p>
+          {{
+            $t('$deleteNoticeItem', {
+              value: checkedName[index]
+            })
+          }}
+          <span class="add-text">
+            {{
+              itemList[index].can_delete_item_count * 1 +
+              itemList[index].cannot_delete_item_count * 1
+            }}
+          </span>
+          {{ $t('$deleteNoticeItem5') }}
+        </p>
+        <p v-if="itemList[index].cannot_delete_item_count > 0">
+          <span class="add-text">
+            {{ itemList[index].cannot_delete_item_count }}
+          </span>
+          {{ $t('$deleteNoticeItem1') }}
+        </p>
+        <p>
+          <span class="add-text">
+            {{ itemList[index].can_delete_item_count }}
+          </span>
+          {{ $t('$deleteNoticeItem2') }}
+        </p>
+        <p v-if="itemList[index].can_delete_catalog">
+          {{ $t('$deleteNoticeItem3') }}
+        </p>
+        <p v-else>{{ $t('$deleteNoticeItem4') }}</p>
+      </div>
       <template #footer>
-        <span class="dialog-footer orange">
-          <el-button
-            class="q-mr-md"
-            @click="hideDialog"
-            style="color: black; width: 120px"
-          >
-            Cancel
+        <span class="">
+          <el-button class="" @click="hideDialog">
+            {{ $t('$cancel') }}
           </el-button>
-          <el-button
-            class="q-ml-md"
-            type="primary"
-            @click="delCatalog"
-            style="color: black; width: 120px"
-          >
-            OK
+          <el-button class="warning" @click="delCatalog">
+            {{ $t('$confirm') }}
           </el-button>
         </span>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -53,6 +70,9 @@ export default defineComponent({
     },
     checkedName: {
       default: []
+    },
+    itemList: {
+      default: []
     }
   },
   injects: ['showDialog', 'refresh'],
@@ -62,7 +82,11 @@ export default defineComponent({
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       refresh: inject('refresh'),
-      isShow: inject('showDialog')
+      isShow: inject('showDialog'),
+      width: '475px',
+      can_delete_item_count: inject('can_delete_item_count'),
+      cannot_delete_item_count: inject('cannot_delete_item_count'),
+      isAllDelete: inject('isAllDelete')
     })
     const delCatalog = () => {
       const checkedArray = []
@@ -72,30 +96,34 @@ export default defineComponent({
       const delParams = {
         market: state.market,
         catalog_ids: checkedArray,
-        is_force: 0
+        is_force: 1
       }
       deleteCatalog(delParams)
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            state.refresh = true
             ElMessage.success($t('$deleteCatalogComplete'))
+            state.refresh = true
           } else {
             ElMessage.error($t('$deleteCatalogFailed'))
           }
+          hideDialog()
         })
         .catch((res) => {
           errorHandler(res)
         })
-      hideDialog()
     }
+
     const errorHandler = (res) => {
       if (!res) {
         ElMessage.error($t('$catchError'))
       }
     }
     const hideDialog = () => {
+      state.cannot_delete_item_count = []
+      state.can_delete_item_count = []
+      state.isAllDelete = false
+      // emit('reset')
       state.isShow = !state.isShow
-      emit('reset')
     }
     return {
       delCatalog,
@@ -105,43 +133,3 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss">
-#dialog {
-  :deep(.el-dialog) {
-    border: 2px solid #999;
-  }
-
-  :deep(.el-dialog__body) {
-    padding: 20px;
-    z-index: 999;
-  }
-
-  :deep(.el-dialog__header) {
-    background: #1062cb;
-    color: white;
-    display: flex;
-    font-size: 16px;
-    font-weight: 700;
-    height: 40px;
-    margin-right: 0;
-    padding: 8px 8px 8px 16px;
-  }
-
-  :deep(.el-dialog__footer) {
-    display: flex;
-    justify-content: center;
-    padding-top: 0;
-  }
-
-  :deep(.el-dialog__title) {
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  :deep(.el-dialog__headerbtn .el-dialog__close) {
-    color: white;
-    top: -13px;
-  }
-}
-</style>

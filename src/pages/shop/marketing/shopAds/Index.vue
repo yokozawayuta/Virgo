@@ -1,7 +1,14 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" class="shop-form">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        class="shop-form"
+        :model="ruleForm"
+        :rules="rules"
+        ref="formRef"
+      >
         <el-form-item :label="$t('$shop_marketing_11')">
           <el-select v-model="mainType" @change="setSubType">
             <el-option
@@ -28,13 +35,13 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item :label="$t('$shop_marketing_14')">
+        <el-form-item :label="$t('$shop_marketing_14')" prop="date">
           <NDatePicker v-model="dateStart"></NDatePicker>
           &nbsp;〜&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex">
-          <NButton colorType="blue" @click="search">
+          <NButton colorType="blue" @click="submitForm">
             {{ $t('$shop_marketing_13') }}
           </NButton>
         </div>
@@ -44,7 +51,7 @@
       <AdTable
         :data="data"
         :searchType="searchType"
-        v-loading="loading"
+        v-loading2="loading"
         @download="handleDownload"
       ></AdTable>
     </ResultFrame>
@@ -55,8 +62,11 @@ import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { noticeShopAdDetail, MARKETING_URL } from 'src/api/marketing'
+import { $t } from 'src/boot/i18n'
+import { dateIsSameOrBefore, dayRangInMonth } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -274,9 +284,46 @@ export default {
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       market: route.query?.Cpage || 'rakuten',
       searchType: 1,
-      date: route.query?.date
+      date: route.query?.date,
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
-
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 2)
+        if (!flag2) {
+          callback(new Error($t('$compare_info5')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          search()
+        } catch (error) {}
+      }
+    }, 1000)
     function search() {
       state.searchType = state.mainType
       state.loading = true
@@ -386,7 +433,9 @@ export default {
       handleDownload,
       disabledDate,
       setSubType,
-      setCheckedTypeStr
+      setCheckedTypeStr,
+      rules,
+      submitForm
     }
   }
 }

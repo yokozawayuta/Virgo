@@ -7,19 +7,30 @@ const trend = {
   $trend_bar6: '総計売上指数',
   $trend_bar7: '総計販売指数',
 
-  $trend_line1: 'ジャンル別流通額推移',
+  $trend_line1: '流通額推移',
   $trend_line2:
     '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
   $trend_line3: '前年比成長率推移',
+  $trend_line15: '前年比成長率',
   $trend_line4:
     '※このグラフは過去1年分のデータを比較に使用します。過去データを追加すると、長期間の比較が可能です。',
   $trend_line5: '前年成長率',
   $trend_line6: '全体の平均',
   $trend_line7: '平均との差分',
-  $trend_table1: 'ジャンル別売上指数、シェア推移',
+
+  $trend_tablep1: '、シェア推移',
+  $trend_tablep2: '売上指数',
+  $trend_tablep3: '販売指数',
+  $trend_tablep4: 'ジャンル別',
+  $trend_tablep5: 'Top20メーカー別',
+  $trend_tablep6: '性別別',
+  $trend_tablep7: '価格別',
+
   $trend_table2: '総計',
   $trend_table3: 'シェア',
   $trend_table4: '売上指数 (千円)',
+  $trend_table4P1: '売上指数 ',
+  $trend_table4P2: '(千円)',
   $trend_table5: '販売指数 (個)',
 
   $trend_index1: 'セグメント',
@@ -43,7 +54,7 @@ const trend = {
   $trend_line10: '前年同月比',
   $trend_line11: '曲線グラフ',
   $trend_line12: '売上推移図',
-  $trend_line13: 'ランク入り商品数推移図',
+  $trend_line13: '商品ランク入り数推移図',
   $trend_table6: 'リスト',
   $trend_table7: 'ジャンル名',
   $trend_table8: '商品ランク入り数',
@@ -65,7 +76,7 @@ const hotShop = {
   $hotShop_index13: '指定条件累計(個)',
   $hotShop_index14: 'ショップ(Top200)累計(個)',
   $hotShop_index15: 'ショップ(Top200)累計(個)',
-  $hotShop_table1: '売上上位ショップ',
+  $hotShop_table1: 'ショップ',
   $hotShop_table2: '順位',
   $hotShop_table3: 'ショップ名',
   $hotShop_table4: '詳細',
@@ -83,30 +94,51 @@ const hotShop = {
   $hotShop_index9: 'ショップ(Top100)累計(千円)',
   $hotShop_index10: 'Top100平均価格',
   $hotShop_index11: '平均価格',
-  $hotShop_table12: '売上上位ショップランキング',
+  $hotShop_table12: 'ショップランキング',
+  $hotShop_table26: '売上順',
+  $hotShop_table27: '販売量順',
   $hotShop_table13: 'ランキング',
   $hotShop_table14: '売上指数（千円）',
-  $hotShop_table15: '販売量（個）',
+  $hotShop_table14P1: '売上指数',
+  $hotShop_table14P2: '（千円）',
+  hotShop_table15: '販売量（個）',
+  $hotShop_table15P1: '販売量',
+  $hotShop_table15P2: '（個）',
+
   $hotShop_table25: '月販売量(個)',
+  $hotShop_table29: '月販売量',
   $hotShop_table16: '売上シェア率',
+  $hotShop_table16P1: '売上',
+  $hotShop_table16P2: 'シェア率',
   $hotShop_table17: '販売量シェア率',
   $hotShop_table18: '商品ランク入り数',
+  $hotShop_table17P1: '販売量',
+  $hotShop_table17P2: 'シェア率',
+
+  $hotShop_table18P1: '商品',
+  $hotShop_table18P2: 'ランク入り数',
   $hotShop_table19: '選択',
-  $hotShop_table20: '追跡済み【ショップ分析】',
+  $hotShop_table20: '追跡済み',
   $hotShop_table21: 'ショップ分析',
   $hotShop_table22: 'ご契約が必要です。お問い合わせください。',
   $hotShop_index12: 'ショップ(Top100)累計(個)'
 }
 
 const scale = {
-  $scale_bar1: 'ジャンル別流通額',
+  $scale_bar1: '流通額',
   $scale_bar2: '売上指数',
   $scale_bar3: '販売指数',
-  $scale_pie1: 'ジャンル別シェア',
+  $scale_pie1: 'シェア',
+
   $scale_pie2: '売上シェア',
   $scale_pie3: '販売シェア',
-  $scale_index1: 'ジャンル別シェア（その他を除く）',
-  $scale_table1: 'ジャンル別売上指数、シェア',
+  $scale_index1: 'シェア（その他を除く）',
+
+  $scale_tablep1: '、シェア',
+  $scale_tablep2: '売上指数',
+  $scale_tablep3: '販売指数',
+  $scale_tablep4: 'ジャンル別',
+
   $scale_bar4: '棒グラフ',
   $scale_bar5: '商品ランク入り数(合計{value})',
   $scale_pie4: '円グラフ',
@@ -153,7 +185,7 @@ const condition = {
   $condition24: '男',
   $condition25: '推測アルゴリズム',
   $condition26: '削除',
-  $condition27: '移動',
+  $condition27: '削除',
   $condition28: '旧',
 
   $condition29: 'ver2017',
@@ -161,11 +193,13 @@ const condition = {
   $condition31: '正式版',
   $condition32: 'β版',
   $condition33: '※ver2017は2023/11/15 廃止予定',
-  $condition34: '価格フォーマットエラー'
+  $condition34: '価格フォーマットエラー',
+  $condition35: '旧',
+  $condition36: 'ver4.0'
 }
 
 const maker = {
-  $maker1: '売上指数(グラフ内合計{value1},总合計{value2})',
+  $maker1: '売上指数(グラフ内合計{value1},総合計{value2})',
   $maker2: 'ジャンル内階層規模 [売上指数（千円）]',
   $maker3: '曲線グラフ',
   $maker4: 'トレンド推移(TOP20)',
@@ -177,15 +211,15 @@ export default {
   $stat_shopSituation: 'ジャンル情勢',
   $stat_shopScale: 'ジャンル規模',
   $stat_hotItem: '人気商品',
-  $stat_hotItem_tootip:
+  $stat_hotItem_tooltip:
     '同一商品でも、販売者が異なる場合は別項目として一覧に表示されます。',
   $stat_hotShop: '人気ショップ',
   $stat_shopPrice: 'ジャンル価格分布',
   $stat_janHotItem: 'JAN別人気商品',
-  $stat_janHotItem_tootip:
+  $stat_janHotItem_tooltip:
     'JANコード別にまとめた商品一覧になります。JANコードが設定されていない場合は一覧に表示されません。',
   $stat_asinHotItem: 'ASIN別人気商品',
-  $stat_asinHotItem_tootip: 'ASINコード毎にまとめた商品一覧になります。',
+  $stat_asinHotItem_tooltip: 'ASINコード毎にまとめた商品一覧になります。',
   $stat_stat: '業種分析',
   $stat_show_category: '表示条件',
   $stat_min: '最小値',
@@ -254,7 +288,9 @@ export default {
   $stat_average_price: '平均価格',
   $stat_price_category_chart: '価格帯分布(販売数ｘ平均価格)',
   $stat_sale_top_item: '売上上位商品(製品別)',
+  $stat_sale_top_item_num: '販売量上位商品(製品別)',
   $stat_sale_top: '売上上位商品',
+  $stat_sale_top_num: '販売量上位商品',
   $stat_maker: 'メーカー名',
   $stat_JAN: 'JAN',
   $stat_ASIN: 'ASIN',
@@ -267,6 +303,8 @@ export default {
   $stat_avg_price: '平均価格(円)',
   $stat_sales_price: '売上(千円)',
   $stat_sales_num_price: '販売量(個)',
+  $stat_sales_num_priceP1: '販売量',
+  $stat_sales_num_priceP2: '(個)',
 
   $stat_right_maker: '正しいメーカー',
   $stat_new_maker: '新規メーカー',
@@ -280,7 +318,7 @@ export default {
   $stat_sure_add: '追加しますか？',
   $stat_add_shop: '既に登録済みの店舗',
   $stat_shopAnalysis: 'ショップ分析',
-  $stat_shopAnalysis_tootip: 'ご契約が必要です。お問い合わせください。',
+  $stat_shopAnalysis_tooltip: 'ご契約が必要です。お問い合わせください。',
   $stat_shop_analysis: '[ショップ分析：XX 店舗]',
   $stat_add_shop_num: '追加可能な店舗数',
   $stat_add_shop_analysis_num: '[ショップ分析を：XX 店舗]',
@@ -306,18 +344,19 @@ export default {
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
 
-  $stat_brand_tootip:
+  $stat_brand_tooltip:
     'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
   $stat_category_constitute: 'ジャンルー構成',
-  $stat_category_tootip:
+  $stat_category_tooltip:
     '表示されている数値は、期間選択、メーカー、ショップ、価格等の条件組み合わせには一部対応しておりません。',
-  $stat_category_tootip1:
+  $stat_category_tooltip1:
     '入力された検索キーワードの対象商品が、どのカテゴリに多いかを判断するための参考数字としてご利用下さい。',
   $stat_info: '詳細',
-  $stat_sales_tootip:
+  $stat_sales_tooltip:
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $stat_sales_share: '売上シェア率',
   $stat_num_share: '販売量シェア率',
+  $stat_share1: 'シェア率',
   $stat_review_num1: 'レビュ',
   $stat_review_num2: 'ー数',
   $stat_review_rate: '評価',
@@ -337,7 +376,9 @@ export default {
   $stat_network_error: 'リクエストが失敗しました。再試行してください。',
   $stat_params_error: 'パラメータエラー、条件をチェックしてください。',
   $stat_item_table_simple: '商品売上ランキング',
-  $stat_item_table_stat: '追加済みショップ分析 (4/4), 追加済み広告分析 (4/4)',
+  $stat_item_table_stat:
+    '追加済みショップ分析 ({value}/{value1}), 追加済み広告分析 ({value2}/{value3})',
+  $stat_item_table_stat1: '追加済みショップ分析 ({value}/{value1})',
   $stat_add_shop_title: '既に登録済みの店舗',
   $stat_add_shop_title1: '[ショップ分析：',
   $stat_add_shop_title4: '店舗]',

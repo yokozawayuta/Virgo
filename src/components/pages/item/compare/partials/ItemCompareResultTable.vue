@@ -1,9 +1,9 @@
 <template>
-  <div v-loading="loading" class="main q-mt-md">
-    <ChartFrame :chartId="chartId" @resize="resize" :collapse="false">
+  <div v-loading2="loading" class="main q-mt-md">
+    <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$detail') }}
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+        売上詳細
       </template>
       <template #btns>
         <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -28,7 +28,7 @@
         </div>
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             stripe
@@ -40,7 +40,7 @@
       </template>
     </ChartFrame>
   </div>
-  <p class="q-mt-xs caption">
+  <p class="q-mt-xs caption" :class="[market == 'amazon' ? 'hide' : '']">
     {{ $t('$compareCaption') }}
   </p>
 </template>
@@ -48,7 +48,7 @@
 import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { ElTooltip } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -66,16 +66,15 @@ export default defineComponent({
     NButton
   },
   provides: [],
-  props: {},
+  props: ['isShop', 'loading'],
   emits: ['download', 'emitSearch'],
-  injnects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
-  setup(_, { emit }) {
+  injects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
+  setup(props, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       chartId: '',
-      loading: false,
       result: inject('monthlySalesResult'),
       tableData: [],
       tableName: [],
@@ -106,6 +105,7 @@ export default defineComponent({
           const keyName = item2
           sales[keyName] = numFormat(item.trend[index2].sales / 1000)
         })
+
         all.push({
           unique_item_code: item.info.unique_item_code,
           item_title: item.info.item_title,
@@ -120,9 +120,8 @@ export default defineComponent({
     }
     const generateName = () => {
       const all = []
-      all.push(
-        // checkbox
-        {
+      if (state.market !== 'amazon') {
+        all.push({
           label: $t('$choose'),
           width: 50,
           fixed: true,
@@ -140,45 +139,47 @@ export default defineComponent({
               class: 'each-check',
               style: 'transform: scale(1.4);'
             })
-            return vnode
+            return h(() => [h(vnode)])
           }
-        },
-        // operation
+        })
+      }
+      all.push(
         {
           label: $t('$operate'),
           width: 60,
           fixed: true,
           render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$gotoItemDetail'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'span',
-                  {
-                    class: 'shop-operate',
-                    onClick: () => {
-                      const query = {
-                        Cpage: state.market,
-                        catalogId: state.catalogId,
-                        unique_item_code: scope.unique_item_code,
-                        platform_shop_code: ''
-                      }
-                      linkTo('itemRankTrend', query)
+            return h(() => [
+              h(
+                'span',
+                {
+                  class: 'shop-operate',
+                  onClick: () => {
+                    const myState = {
+                      catalogId: state.catalogId,
+                      catalogTitle: state.catalogTitle,
+                      item_title: scope.item_title,
+                      unique_item_code: scope.unique_item_code,
+                      itemTitle: scope.item_title
                     }
-                  },
-                  $t('$shop_operate')
-                )
-              ]
-            )
+                    const query = {
+                      Cpage: state.market,
+                      catalogId: state.catalogId,
+                      unique_item_code: scope.unique_item_code,
+                      platform_shop_code: ''
+                    }
+                    if (state.market !== 'amazon') {
+                      linkTo('itemRankTrend', myState, query)
+                    } else {
+                      linkTo('itemPriceTrend', myState, query)
+                    }
+                  }
+                },
+                $t('$shop_operate')
+              )
+            ])
           }
         },
-        // item No.
         {
           label: $t('$itemNumber'),
           width: 70,
@@ -188,7 +189,6 @@ export default defineComponent({
             return h('div', {}, [h('span', {}, '商品' + count())])
           }
         },
-        // image
         {
           label: $t('$itemImg'),
           width: 80,
@@ -203,7 +203,6 @@ export default defineComponent({
             })
           }
         },
-        // itemTitle
         {
           label: $t('$itemName'),
           width: 'auto',
@@ -215,62 +214,54 @@ export default defineComponent({
               scope?.item_title?.length > 100
                 ? scope?.item_title?.substring(0, 100) + '...'
                 : scope.item_title
-            return h(
-              ElTooltip,
-              {
-                content: scope.item_title + ' (' + $t('$externalLink') + ')',
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'a',
-                  {
-                    href: scope.item_url,
-                    target: '_blank',
-                    title: trimmed
-                  },
-                  [
-                    h(Vhtml, {
-                      msg: trimmed
-                    })
-                  ]
-                )
-              ]
-            )
-          }
-        },
-        // shop name
-        {
-          label: $t('$shopName'),
-          width: 100,
-          fixed: true,
-          prop: 'shop_url',
-          render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$externalLink'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h('div', {}, [
-                  h(
-                    'a',
-                    { target: '_blank', href: scope.shop_url },
-                    h(Vhtml, {
-                      msg: scope.shop_title
-                    })
-                  )
-                ])
-              ]
-            )
+            return h(() => [
+              h(
+                'a',
+                {
+                  href: scope.item_url,
+                  target: '_blank',
+                  title: trimmed
+                },
+                [
+                  h(Vhtml, {
+                    msg: trimmed
+                  })
+                ]
+              )
+            ])
           }
         }
       )
+      if (
+        route.query.platform_shop_code === undefined &&
+        state.market === 'amazon'
+      ) {
+        //
+      } else {
+        all.push({
+          label: $t('$shopName'),
+          width: 80,
+          fixed: true,
+          prop: 'shop_title',
+          render(h, scope) {
+            return h(() => [
+              h(
+                'a',
+                {
+                  href: scope.shop_url,
+                  target: '_blank',
+                  title: scope.shop_title
+                },
+                [
+                  h(Vhtml, {
+                    msg: scope.shop_title
+                  })
+                ]
+              )
+            ])
+          }
+        })
+      }
       const dates = state.result.dates
       const monthsObject = {}
       dates.forEach((month, index) => {
@@ -283,12 +274,23 @@ export default defineComponent({
         const template = {
           label: monthsObject[month],
           width: 100,
+          align: 'right',
           prop: month
         }
         all.push(template)
       })
 
       return all
+    }
+    const countChecked = () => {
+      const el = document.getElementsByClassName('each-check')
+      let count = 0
+      for (const element of el) {
+        if (element.checked === true) {
+          count++
+        }
+      }
+      return count
     }
 
     const selectEachCheckBox = (uniqueItemCode, name, checked) => {
@@ -298,7 +300,13 @@ export default defineComponent({
         const index = state.unique_item_codes.indexOf(uniqueItemCode)
         state.unique_item_codes.splice(index, 1)
       }
-      emitSearch()
+      if (countChecked() <= 5) {
+        emitSearch()
+      } else {
+        ElMessage.warning(
+          countChecked() + '個選択されました。同時に5つ以上選択できません。'
+        )
+      }
     }
     const checkAllCheckbox = () => {
       state.unique_item_codes = []
@@ -311,38 +319,86 @@ export default defineComponent({
         element.checked = true
       }
     }
+    const checkFiveCheckbox = () => {
+      const count = () => {
+        if (state.result?.list?.length < 5) {
+          return state.result.list.length
+        } else {
+          return 5
+        }
+      }
+      if (state.market !== 'amazon') {
+        state.unique_item_codes = []
+        for (let i = 0, length = count(); i < length; i++) {
+          state.unique_item_codes.push(state.tableData[i]?.unique_item_code)
+        }
+        const el = document.getElementsByClassName('each-check')
+        for (let i = 1, length = count() + 1; i < length; i++) {
+          el[i].checked = true
+        }
+      }
+    }
 
     let i = 0
     const count = () => {
       return i++
     }
-    const linkTo = (name, query) => {
-      router.push({ name, query })
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     const emitSearch = () => {
       emit('emitSearch')
     }
 
-    let setted = false
+    const disabledCheckbox = () => {
+      const count = state.result?.list?.length
+      if (state.market !== 'amazon') {
+        const el = document.getElementsByClassName('each-check')
+        for (let i = 1, length = count + 1; i < length; i++) {
+          if (el[i].checked !== true) {
+            el[i].disabled = true
+          }
+        }
+      }
+    }
+
+    const availableCheckbox = () => {
+      const count = state.result?.list?.length
+      if (state.market !== 'amazon') {
+        const el = document.getElementsByClassName('each-check')
+        for (let i = 1, length = count + 1; i < length; i++) {
+          if (el[i].checked !== true) {
+            el[i].disabled = false
+          }
+        }
+      }
+    }
     watch(
       () => state.result,
       () => {
         if (state.result) {
-          i = 0
-          if (!setted) {
-            state.tableData = generateData()
-            state.tableName = generateName()
-            nextTick(() => {
-              checkAllCheckbox()
-            })
-          }
-          setted = true
+          state.tableData = generateData()
+          state.tableName = generateName()
+          nextTick(() => {
+            checkFiveCheckbox()
+          })
+        }
+      }
+    )
+    watch(
+      () => state?.unique_item_codes?.length,
+      (newVal) => {
+        if (newVal >= 5) {
+          disabledCheckbox()
+        } else {
+          availableCheckbox()
         }
       }
     )
 
     return {
+      checkAllCheckbox,
       count,
       resize,
       generateData,
@@ -367,5 +423,9 @@ export default defineComponent({
   color: #666;
   font-size: 12px;
   margin-bottom: 0;
+}
+
+.hide {
+  display: none;
 }
 </style>

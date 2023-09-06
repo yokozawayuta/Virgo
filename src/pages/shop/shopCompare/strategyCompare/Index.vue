@@ -1,12 +1,20 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item :label="$t('$shop_compareShop_13')">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        class="shop-form"
+        :model="ruleForm"
+        :rules="rules"
+        ref="formRef"
+      >
+        <el-form-item :label="$t('$shop_compareShop_13')" prop="date">
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
             :monthArr="monthOption"
+            :needError="false"
           />
         </el-form-item>
         <el-form-item label="ジャンル">
@@ -18,14 +26,14 @@
           ></CategoryCascadeSales>
         </el-form-item>
         <div class="b-flex">
-          <NButton colorType="blue" @click="fakeSearch">
+          <NButton colorType="blue" @click="submitForm">
             {{ $t('$shop_compareShop_15') }}
           </NButton>
         </div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <div v-loading="loading">
+      <div v-loading2="loading">
         <ChartTable
           :data="result"
           :key="chartKey"
@@ -44,8 +52,12 @@
 import { reactive, toRefs, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
 import { getStrategyCompare, SHOP_URL } from 'src/api/shop.js'
+import { $t } from 'src/boot/i18n.js'
 import { getMonthsInRange } from 'src/util/date.js'
+import { dateIsSameOrBefore } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -55,7 +67,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import CategoryCascadeSales from 'src/components/categorySales'
 
 import { getShopMonth } from '../../commonJs/date.js'
-import { getCompareShop } from '../../list/compare/compare'
+import { getLocal } from '../../list/compare/compare'
 import MonthTable from '../shopTrend/MonthTable'
 import ChartTable from './ChartTable'
 export default {
@@ -82,13 +94,45 @@ export default {
       cid_path: '',
       platform_shop_codes: [],
       searchedCid: '',
-      categoryRef: null
+      categoryRef: null,
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          fakeSearch()
+        } catch (error) {}
+      }
+    }, 1000)
     const categoryRef = ref(null)
 
-    const result = getCompareShop(
-      (route.query?.Cpage || 'rakuten') + 'NewShopIds'
-    )
+    const result =
+      getLocal((route.query?.Cpage || 'rakuten') + 'NewShopIds') || []
     result.forEach((item) => {
       state.platform_shop_codes.push(item.platform_shop_code)
     })
@@ -136,7 +180,7 @@ export default {
     }
 
     async function resetBreadcrumb(item) {
-      await categoryRef.value.changeCategoeyByLevel(item.cid, item.level)
+      await categoryRef.value.changeCategoryByLevel(item.cid, item.level)
       fakeSearch()
     }
     function initCondition() {
@@ -171,7 +215,7 @@ export default {
       // const last14Month = new Date()
       // last14Month.setMonth(last14Month.getMonth() - 13)
       // state.monthOption = getMonthsInRange(last14Month, now)
-      const monthRange = getCompareShop('shop-dateRange').monthRange
+      const monthRange = getLocal('shop-dateRange').monthRange
       state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       if (!state.dateStart) {
         state.dateStart = state.monthOption[0]
@@ -193,10 +237,11 @@ export default {
       fakeSearch,
       categoryRef,
       resetBreadcrumb,
-      getCid
+      getCid,
+      rules,
+      submitForm
       // initData
     }
   }
 }
 </script>
-<style lang="scss" scoped></style>

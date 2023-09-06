@@ -1,7 +1,7 @@
 <template>
   <ChartFrame @download="download">
     <template #title>
-      <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       {{ $t('$detail') }}
     </template>
     <template #btns>
@@ -53,7 +53,7 @@ export default defineComponent({
   setup(props, { emit }) {
     const tableName = [
       { label: '月別', prop: 'date' },
-      { label: '売上指数（千円）', prop: 'sales' }
+      { label: '売上指数（千円）', prop: 'sales', align: 'right' }
     ]
 
     const state = reactive({ data: [] })

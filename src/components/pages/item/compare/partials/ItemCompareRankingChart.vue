@@ -7,8 +7,8 @@
     class="q-mb-lg"
   >
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>
-      {{ $t('$splineChart') }}
+      <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
+      {{ $t('$ranking') }}
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -33,7 +33,7 @@
       </div>
     </template>
     <template #content>
-      <div v-loading="loading">
+      <div v-loading2="loading">
         <div class="chart-title">
           {{ title }}
         </div>
@@ -43,11 +43,21 @@
   </ChartFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, watch, inject } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  watch,
+  inject,
+  onMounted
+} from 'vue'
 import { useRoute } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { numFormat } from 'src/util/'
 import { useChart } from 'src/util/chart.js'
 
 import { ChartFrame, NButton } from 'src/components/'
@@ -73,8 +83,11 @@ export default defineComponent({
       title: $t('$daily') + $t('$ranking'),
       showNoData: false,
       chartId: 'rankline',
-      styleHeight: { height: 'auto', minHeight: '550px' },
+      styleHeight: { height: 'auto', minHeight: '500px' },
       result: inject('trendRankResult'),
+      max: 0,
+      legend: {},
+      currentDisplayed: null,
       option: {
         xAxis: { data: [], axisLabel: { rotate: 45 } },
         series: []
@@ -82,6 +95,105 @@ export default defineComponent({
     })
 
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
+    const colors = [
+      '#0f4ca1',
+      '#eaa819',
+      '#dd3757',
+      '#1d9858',
+      '#733cb2',
+      '#8aaf27',
+      '#7aace6',
+      '#3b3b3f',
+      '#9ae57a',
+      '#ea9c5a',
+      '#747de1',
+      '#de5e75',
+      '#decc58',
+      '#3e8283',
+      '#e15d54',
+      '#98e1dc'
+    ]
+
+    const getRankMax = () => {
+      const currentMax = state.max
+      const selected = getMyChart().getOption().legend[0].selected
+      const count = Object.values(selected).filter(
+        (value) => value === true
+      ).length
+
+      if (count > state.currentDisplayed) {
+        state.currentDisplayed = count
+        const list2 = getOption().series
+        const result = Object.entries(selected)
+          .filter(([key, value]) => value === true)
+          .reduce((acc, [key, value]) => {
+            acc[key] = value
+            return acc
+          }, {})
+        const keys = Object.keys(result)
+        const filteredList = Object.keys(list2)
+          .filter((key) => keys.includes(list2[key].name))
+          .reduce((obj, key) => {
+            obj[key] = list2[key]
+            return obj
+          }, {})
+        const valuesArray = Object.values(filteredList)
+        valuesArray?.forEach((item, index) => {
+          item?.data.forEach((i, index2) => {
+            if (i !== 1005 && i > state.max) {
+              state.max = i
+            }
+          })
+        })
+        const mergedOption = getOption()
+        mergedOption.yAxis = [
+          {
+            max: state.max
+          }
+        ]
+        mergedOption.legend.selected = selected
+        if (currentMax !== state.max) {
+          ElMessage.success('グラフのY軸を変更します')
+        }
+        getMyChart().setOption(mergedOption)
+      } else {
+        state.currentDisplayed = count
+        state.max = 0
+        const list2 = getOption().series
+        const result = Object.entries(selected)
+          .filter(([key, value]) => value === true)
+          .reduce((acc, [key, value]) => {
+            acc[key] = value
+            return acc
+          }, {})
+        const keys = Object.keys(result)
+        const filteredList = Object.keys(list2)
+          .filter((key) => keys.includes(list2[key].name))
+          .reduce((obj, key) => {
+            obj[key] = list2[key]
+            return obj
+          }, {})
+        const valuesArray = Object.values(filteredList)
+        valuesArray?.forEach((item, index) => {
+          item?.data.forEach((i, index2) => {
+            if (i !== 1005 && i > state.max) {
+              state.max = i
+            }
+          })
+        })
+        const mergedOption = getOption()
+        mergedOption.yAxis = [
+          {
+            max: state.max
+          }
+        ]
+        mergedOption.legend.selected = selected
+        if (currentMax !== state.max) {
+          ElMessage.success('グラフのY軸を変更します')
+        }
+        getMyChart().setOption(mergedOption)
+      }
+    }
 
     const generateChart = () => {
       const list = state.result.list
@@ -89,7 +201,7 @@ export default defineComponent({
 
       const symbolSizes = []
       dates?.forEach((_) => {
-        symbolSizes.push('7')
+        symbolSizes.push('10')
       })
 
       const xAxisDate = []
@@ -99,24 +211,52 @@ export default defineComponent({
       state.option.xAxis.data = xAxisDate
 
       const all = []
+      const info = []
 
-      list?.forEach((item, index) => {
+      const count = () => {
+        if (list?.length < 5) {
+          return list.length
+        } else {
+          return 5
+        }
+      }
+      for (let index = 0; index < count(); index++) {
+        const item = list[index]
+        let flag = false
+        let name = ''
         item?.category_rank.forEach((i, index2) => {
           const data = []
           i.trend.forEach((item3, index3) => {
+            if (i.cid_path_level === 3) {
+              if (item3.rank > state.max) {
+                state.max = item3.rank
+              }
+            }
             const rank = item3.rank === 0 ? 1005 : item3.rank
             data.push(rank)
           })
 
+          const composedName =
+            list[index].info.compare_title +
+            '...　(Lv' +
+            i.cid_path_level +
+            '：' +
+            i.cid_path_title +
+            ')：商品' +
+            (index + 1)
+          name = composedName
           all.push({
-            name:
-              list[index].info.compare_title + '...(' + i.cid_path_title + ')',
+            name: composedName,
+            level: i.cid_path_level + '_',
             data,
             type: 'line',
             z: 999,
             symbol: symbols[index],
             symbolSize: (_, param) => {
               return symbolSizes[param.dataIndex]
+            },
+            itemStyle: {
+              color: colors[index]
             },
             emphasis: {
               itemStyle: {
@@ -128,9 +268,32 @@ export default defineComponent({
               }
             }
           })
-        })
-      })
+          info.push({
+            shop_title: trim(list[index].info.shop_title, 10),
+            price: list[index].info.price,
+            title: trim(list[index].info.item_title, 20),
+            cid: 'Lv' + i.cid_path_level + '：' + i.cid_path_title,
+            level: i.cid_path_level + '_',
+            ad_count: list[index].ad_count
+          })
 
+          if (i.cid_path_level === 3) {
+            flag = true
+            state.legend[composedName] = true
+          } else {
+            state.legend[composedName] = false
+          }
+        })
+        if (!flag) {
+          state.legend[name] = true
+        }
+      }
+      all.sort(function (a, b) {
+        return a.level.localeCompare(b.level)
+      })
+      info.sort(function (a, b) {
+        return a.level.localeCompare(b.level)
+      })
       state.option.series = all
 
       setOption(lineBaseOption)
@@ -144,15 +307,42 @@ export default defineComponent({
         textStyle: {
           color: 'black'
         },
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
-          params.forEach((item) => {
-            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
-            <td style="width:30px">&nbsp;</td>
-            <td align="right">${
-              item.data <= 1000 ? `${item.data}位` : '圏外'
-            }</td></tr>`
+          params.forEach((item, index) => {
+            const ads =
+              info[item.seriesIndex].ad_count[params[0].dataIndex].value
+            html += `<tr>
+              <td style="color:${item.color}">${
+              item.seriesIndex + 1 + '. '
+            }</td>
+              <td style="color:${item.color}">${
+              info[item.seriesIndex].shop_title
+            }</td>
+              <td style="width:5px">&nbsp;</td>
+              <td style="color:${item.color}">${
+              info[item.seriesIndex].title
+            }</td>
+              <td style="width:5px">&nbsp;</td>
+              <td style="color:${item.color}">${info[item.seriesIndex].cid}</td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right" style="font-size: 14px;">${
+                item.data < 1005 ? `${item.data}位` : '圏外'
+              }</td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right" style="color:${item.color}">${numFormat(
+              info[item.seriesIndex].price
+            )}円</td>`
+            if (ads > 0) {
+              html += `<td align="right" style="color:${item.color}">${$t(
+                '$advertisement'
+              )}: ${$t('$with')} </td></tr>`
+            } else {
+              html += `</tr>`
+            }
           })
           html += '</table></div>'
           return html
@@ -165,33 +355,34 @@ export default defineComponent({
         textStyle: {
           fontSize: 10,
           fontWeight: 'bold'
-        }
-      }
-      const noLegend = {
-        show: false
+        },
+        selected: state.legend
       }
 
-      mergedOption.legend =
-        state.option.series?.length > 29 ? noLegend : normalLegend
+      mergedOption.legend = normalLegend
 
       const bottomMargin = () => {
-        if (state.option.series?.length > 29) {
-          return '10px'
-        } else if (state.option.series?.length > 9) {
-          return '170px'
+        if (state.option.series?.length >= 29) {
+          return '240px'
+        } else if (state.option.series?.length >= 14) {
+          return '200px'
+        } else if (state.option.series?.length >= 9) {
+          return '150px'
         } else {
-          return '90px'
+          return '120px'
         }
       }
       mergedOption.grid.bottom = bottomMargin()
 
       const fitHeight = () => {
         if (state.option.series?.length > 29) {
+          return { height: 'auto', minHeight: '700px' }
+        } else if (state.option.series?.length > 14) {
           return { height: 'auto', minHeight: '550px' }
         } else if (state.option.series?.length > 9) {
-          return { height: 'auto', minHeight: '550px' }
+          return { height: 'auto', minHeight: '500px' }
         } else {
-          return { height: '400px', minHeight: '400px' }
+          return { height: '500px', minHeight: '500px' }
         }
       }
       state.styleHeight = fitHeight()
@@ -213,11 +404,12 @@ export default defineComponent({
           type: 'value',
           inverse: true,
           min: 1,
-          max: 1000,
+          minInterval: 1,
+          max: state.max,
           name: $t('$daily') + $t('$ranking'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 40,
+          nameGap: 70,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -233,13 +425,22 @@ export default defineComponent({
       ]
       setOption(mergedOption)
       init()
+
+      const selected = getMyChart().getOption().legend[0].selected
+      state.currentDisplayed = Object.values(selected).filter(
+        (value) => value === true
+      ).length
     }
 
     watch(
       () => state.result,
       () => {
         if (state.result) {
+          if (getMyChart()) {
+            state.max = 0
+          }
           generateChart()
+          getRankMax()
         }
       }
     )
@@ -274,7 +475,13 @@ export default defineComponent({
         unitType: 'sales'
       })
 
-    // for Reset
+    onMounted(() => {
+      const targetElement = document.querySelector('#rankline')
+      targetElement.addEventListener('click', function (event) {
+        getRankMax()
+      })
+    })
+
     const img = new Image()
     img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
     const lineBaseOption = {
@@ -285,7 +492,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          fontSize: 10,
+          fontSize: 12,
           interval: 0,
           formatter: function (value) {
             if (value.length > 11) {
@@ -301,6 +508,7 @@ export default defineComponent({
         splitLine: {
           show: true
         },
+        minInterval: 1,
         zlevel: 0,
         axisLabel: {
           color: '#000',
@@ -313,11 +521,10 @@ export default defineComponent({
       series: [],
       legend: { show: true },
       grid: {
-        left: '2%',
-        right: '2%',
-        top: '5%',
-        bottom: '1%',
-        containLabel: true
+        left: '120',
+        right: '3%',
+        top: '3%',
+        bottom: '1%'
       },
       graphic: [
         {
@@ -333,11 +540,7 @@ export default defineComponent({
             height: 40
           }
         }
-      ],
-      tooltip: {
-        backgroundColor: 'rgba(235,235,235,0.8)',
-        borderColor: 'rgba(235,235,235,0.8)'
-      }
+      ]
     }
 
     return {

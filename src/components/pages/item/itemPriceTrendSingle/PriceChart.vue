@@ -4,8 +4,10 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
 
+import { $t } from 'src/boot/i18n'
+import { numFormat } from 'src/util'
 import { useChart } from 'src/util/chart.js'
 export default defineComponent({
   props: {
@@ -20,15 +22,17 @@ export default defineComponent({
       type: 'line',
       id: 'price-trend-line-chart'
     })
+    const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const option = {
       title: {
         text: '',
         left: 'center'
       },
       grid: {
-        top: '40px',
-        left: '30px',
-        bottom: '30px'
+        top: '30px',
+        left: '100px',
+        bottom: '100px',
+        containLabel: false
       },
       legend: {
         show: true,
@@ -38,12 +42,35 @@ export default defineComponent({
         trigger: 'axis',
         axisPointer: {
           type: 'shadow'
+        },
+        textStyle: {
+          color: 'black',
+          width: '200px'
+        },
+        borderWidth: 1,
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
+        formatter: (params) => {
+          const date = params[0].axisValue
+          let html = `<div style="color:black; font-weight:700; font-size: 10px;"><div>${date}:</div><table>`
+          params.forEach((item) => {
+            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
+            <td style="width:30px">&nbsp;</td>
+            <td align="right">
+             ${numFormat(item.data)}
+            </td></tr>`
+          })
+          html += '</table></div>'
+          return html
         }
       },
       yAxis: {
         data: [],
+        minInterval: 1,
         position: 'left',
         nameLocation: 'middle',
+        name: $t('$price2'),
+        nameGap: 0,
         splitLine: {
           show: true
         },
@@ -53,7 +80,7 @@ export default defineComponent({
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
           fontSize: 11,
-          width: 100, // ラベルの幅を60ピクセルに指定
+          width: 100,
           overflow: 'truncate'
         }
       },
@@ -64,7 +91,8 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 30
+          rotate: 30,
+          interval: 1
         }
       },
       series: []
@@ -82,11 +110,15 @@ export default defineComponent({
       const series = [
         {
           name: '価格',
-          data: priceState
+          data: priceState,
+          symbol: symbols[0],
+          symbolSize: 6
         },
         {
           name: '最低価格',
-          data: minPriceState
+          data: minPriceState,
+          symbol: symbols[1],
+          symbolSize: 6
         }
       ]
 
@@ -101,7 +133,9 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('price-trend-line-chart')
-      drawChart(dom)
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
 
     watch(state, (_) => {

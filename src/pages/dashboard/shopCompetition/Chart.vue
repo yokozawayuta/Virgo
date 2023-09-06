@@ -3,7 +3,7 @@
     <ChartFrame @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$shop_compareShop_60') }}
         </div>
       </template>
@@ -34,7 +34,7 @@
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
+import { useChart, colorArr } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -61,18 +61,29 @@ export default {
         trigger: 'axis',
         enterable: true,
         // confine: true,
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: function (param) {
-          let str = `<div class="dashboard-bar-tootip">
-          <p class="title">${param[0].name}</p>`
+          let str = ''
           param.forEach((item, index) => {
-            str += `<p>
-            <span class="${'tootip' + index}">${item.seriesName}:</span>
-            <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
-            </p>`
+            str += `<tr>
+            <td style="color:${item.color}">${item.seriesName}:</td>
+            <td>${numFormat(item.value / 1000)}${$t('$kunit')}</td>
+            </tr>`
           })
-          str += `</div>`
+          str = `<div class="toolTip-table-div">
+            <div class="toolTip-title">
+            ${param[0].name}
+            </div>
+            <table>
+            ${str}</table>
+          </div>`
           return str
         }
+      },
+      grid: {
+        bottom: 60,
+        containLabel: true
       },
       yAxis: { data: [] },
       series: []
@@ -168,21 +179,11 @@ export default {
             show: true,
             y: 'bottom'
           }
-          mergedOption.grid.bottom = '50px'
-          mergedOption.grid.right = '10px'
-          mergedOption.grid.left = '5%'
           setOption(mergedOption)
           init()
 
           const myChart = getMyChart()
           const mergedOption1 = getOption()
-          const colorArr = [
-            'rgb(252, 164, 140)',
-            'rgb(84, 212, 220)',
-            'rgb(188, 172, 236)',
-            'rgb(244, 196, 140)',
-            'rgb(108, 236, 243)'
-          ]
           mergedOption1.series.forEach((item, index) => {
             item.itemStyle.normal.color = colorArr[index]
           })
@@ -247,13 +248,13 @@ export default {
 </script>
 <style>
 .question-mark {
-  display: inline-block;
-  width: 19px;
-  height: 22px;
-  margin: 0 2px;
   background: url('../../../assets/img/question-mark.png') no-repeat;
   cursor: pointer;
+  display: inline-block;
+  height: 22px;
+  margin: 0 2px;
   vertical-align: bottom;
+  width: 19px;
 }
 
 #categorybar {
@@ -261,12 +262,12 @@ export default {
 }
 
 .button-container {
+  height: 100%;
+  left: 0;
+  pointer-events: none;
   position: absolute;
   top: 0;
-  left: 0;
   width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 
 .strategy_btn_position {
@@ -274,28 +275,28 @@ export default {
 }
 
 .strategy_btn {
-  pointer-events: all;
-  width: 39px;
-  height: 24px;
-  font-family: 'Noto Sans JP';
-  font-style: normal;
-  font-weight: 700;
-  font-size: 12px;
-  line-height: 21px;
-  color: #7e84a3;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #7e84a3;
   border-radius: 3px;
+  color: #7e84a3;
   cursor: pointer;
-  text-align: center;
   display: inline-block;
+  font-family: 'Noto Sans JP';
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  height: 24px;
+  line-height: 21px;
+  pointer-events: all;
+  text-align: center;
+  width: 39px;
 }
 </style>
 <style scoped lang="scss">
 .tip {
-  margin: 10px 30px;
-  font-weight: 700;
   font-size: 10px;
+  font-weight: 700;
   height: 30px;
+  margin: 10px 30px;
 }
 </style>

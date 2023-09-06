@@ -19,12 +19,12 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.path)"
         >
-          <i :class="item.icon"></i>
+          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
           {{ item.name }}
-          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
         </div>
       </div>
-      <div class="shop-condition-content">
+      <div class="tab-contents">
         <ItemAds v-if="tab === '1'"></ItemAds>
         <AdsAnalysis v-if="tab === '2'"></AdsAnalysis>
         <ItemAdd v-if="tab === '3'"></ItemAdd>
@@ -71,19 +71,19 @@ export default {
         {
           type: '1',
           name: $t('$shop_item_ads'),
-          icon: 'fa fa-fw fa-cubes',
+          icon: ['fas', 'cubes'],
           path: 'itemAds'
         },
         {
           type: '2',
           name: $t('$advertisementAnalysis'),
-          icon: 'fas fa-chart-line',
+          icon: ['fas', 'calendar-days'],
           path: 'adsAnalysis'
         },
         {
           type: '3',
           name: $t('$trackItem'),
-          icon: 'fa fa-fw fa-eye',
+          icon: ['fas', 'eye'],
           path: 'itemAdd'
         }
       ]
@@ -117,13 +117,15 @@ export default {
           })
         }
 
-        if (route.currentRoute.value.path.indexOf('/itemAds') > -1) {
+        if (route.currentRoute.value.path.indexOf('/item/adList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$shop_item_ads') })
-        } else if (route.currentRoute.value.path.indexOf('/adsAnalysis') > -1) {
+        } else if (
+          route.currentRoute.value.path.indexOf('/item/adAnalysis') > -1
+        ) {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
-        } else if (route.currentRoute.value.path.indexOf('/itemAdd') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/item/track') > -1) {
           state.tab = '3'
           state.breadCrumb.push({ title: $t('$trackItem') })
         }
@@ -265,16 +267,16 @@ export default {
 </script>
 <style lang="scss" scoped>
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 
 .mainBox {
-  border: 1px solid transparent;
-  padding: 20px 10px 60px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 20px 10px 60px;
 }
 </style>

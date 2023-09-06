@@ -18,7 +18,13 @@
       </div>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
-          <el-form label-width="300px" label-position="left" :rules="rules">
+          <el-form
+            label-width="300px"
+            label-position="left"
+            :model="ruleForm"
+            :rules="rules"
+            ref="formRef"
+          >
             <el-row>
               <el-col :span="12">
                 <el-form-item :label="$t('$shop_search_5')">
@@ -47,12 +53,7 @@
                 </el-form-item>
               </el-col>
             </el-row>
-            <el-row
-              v-if="
-                getAllAuthPro('Version20150605') ||
-                getAllAuthPro(categorySearchAuth[condition.market])
-              "
-            >
+            <el-row>
               <el-col :span="24">
                 <el-form-item
                   :label="$t('$shop_search_43')"
@@ -85,7 +86,7 @@
             </el-row>
 
             <div class="b-flex b-justify-center">
-              <NButton colorType="green" @click="getData">
+              <NButton colorType="green" @click="submitForm('ruleForm')">
                 <q-icon name="fas fa-search"></q-icon>
                 {{ $t('$shop_search_45') }}
               </NButton>
@@ -99,7 +100,7 @@
           <ChartFrame @download="download" chartId="searchTable">
             <template #title>
               <div class="title">
-                <q-icon name="fas fa-list"></q-icon>
+                <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
                 {{ $t('$shop_search_47') }}({{ resData?.notice_shop_count }}/{{
                   resData?.notice_shop_limit
                 }})
@@ -109,12 +110,8 @@
               <NButton
                 colorType="white"
                 class="btn-margin-left"
-                @click="hanldeDownload('xls')"
-                v-if="
-                  (getAllAuthPro('Version20150605') ||
-                    getAllAuthPro(categorySearchAuth[condition.market])) &&
-                  !getAllAuthPro('CsvDownloadForbidden')
-                "
+                @click="handleDownload('xls')"
+                v-if="!getAllAuthPro('CsvDownloadForbidden')"
               >
                 <q-icon name="fas fa-download"></q-icon>
                 XLS DL
@@ -122,12 +119,8 @@
               <NButton
                 colorType="white"
                 class="btn-margin-left"
-                @click="hanldeDownload('csv')"
-                v-if="
-                  (getAllAuthPro('Version20150605') ||
-                    getAllAuthPro(categorySearchAuth[condition.market])) &&
-                  !getAllAuthPro('CsvDownloadForbidden')
-                "
+                @click="handleDownload('csv')"
+                v-if="!getAllAuthPro('CsvDownloadForbidden')"
               >
                 <q-icon name="fas fa-download"></q-icon>
                 CSV DL
@@ -137,6 +130,7 @@
                 class="btn-margin-left btn-margin-left2"
                 @click="handleNotice"
               >
+                <q-icon name="fas fa-plus-circle"></q-icon>
                 {{ $t('$shop_search_12') }}
               </NButton>
             </template>
@@ -146,7 +140,7 @@
                 :tableData="result"
                 :headerMethod="headerStyle"
                 :arraySpanMethod="spanMethod"
-                v-loading="loading"
+                v-loading2="loading"
                 border
                 ref="tableRef"
               >
@@ -170,10 +164,13 @@
             </template>
           </ChartFrame>
         </ResultFrame>
-        <NDialog
+        <el-dialog-v2
+          @keyup.enter="addNoticeShop"
+          modal-class="nint-dialog"
+          :modal="false"
           v-model="dialogShow"
           style="width: 360px"
-          :show-close="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -192,36 +189,30 @@
               </span>
               {{ $t('$shop_search_17') }}
             </p>
-            <p style="marign-bottom: none">
+            <p style="margin-bottom: none">
               {{ $t('$shop_search_48') }}
               <br />
               ({{ $t('$shop_search_19') }}
               <span class="add-text">30</span>
               {{ $t('$shop_search_20') }})
             </p>
-            <div class="dialog-footer" style="margin-bottom: 1.75em">
-              <NButton
-                colorType="orange"
-                style="width: 120px; color: black"
-                @click="cancelDialog('dialogShow')"
-              >
-                Cancel
-              </NButton>
-              <NButton
-                colorType="orange"
-                style="width: 120px; color: black"
-                @click="addNoticeShop"
-                class="q-ml-md"
-              >
-                OK
-              </NButton>
-            </div>
           </div>
-        </NDialog>
-        <NDialog
+          <template #footer>
+            <el-button @click="cancelDialog('dialogShow')">
+              {{ $t('$cancel') }}
+            </el-button>
+            <el-button @click="addNoticeShop" class="active">
+              {{ $t('$confirm') }}
+            </el-button>
+          </template>
+        </el-dialog-v2>
+        <el-dialog-v2
+          @keyup.enter="apiDialogBtnFunc"
           v-model="apiDialogShow"
           style="width: 360px"
-          :show-close="false"
+          modal-class="nint-dialog"
+          :modal="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -232,27 +223,25 @@
           </div>
           <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
-            <div class="dialog-footer">
-              <NButton
-                colorType="orange"
-                style="width: 120px; color: black"
-                @click="apiDialogBtnFunc"
-              >
-                OK
-              </NButton>
-            </div>
+            <el-button @click="cancelDialog('dialogShow')">
+              {{ $t('$cancel') }}
+            </el-button>
+            <el-button @click="apiDialogBtnFunc" class="active">
+              {{ $t('$confirm') }}
+            </el-button>
           </template>
-        </NDialog>
+        </el-dialog-v2>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { reactive, toRefs, onMounted, watch } from 'vue'
+import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+import { ElMessage } from 'element-plus'
+import { cloneDeep, debounce } from 'lodash'
 
 import {
   searchShop,
@@ -270,7 +259,6 @@ import { numFormat } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import NDialog from 'src/components/NDialog'
 import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip'
@@ -284,17 +272,10 @@ export default {
     NButton,
     ResultFrame,
     ChartFrame,
-    NTable,
-    NDialog
+    NTable
   },
   setup() {
     const route = useRoute()
-
-    const categorySearchAuth = {
-      rakuten: 'CategorySearch',
-      yahoo: 'YahooCategorySearch',
-      amazon: 'AmazonCategorySearch'
-    }
 
     const state = reactive({
       condition: {
@@ -308,6 +289,12 @@ export default {
         price_end: '',
         market: route.query?.Cpage || 'rakuten'
       },
+      ruleForm: {
+        last_30_sales_start: '',
+        last_30_sales_end: '',
+        price_start: '',
+        price_end: ''
+      },
       category: {},
       tableName: [],
       tableRef: null,
@@ -316,6 +303,7 @@ export default {
       pageTotal: 0,
       dialogShow: false,
       categoryRef: null,
+      formRef: null,
       breadCrumb: [
         {
           title:
@@ -330,6 +318,7 @@ export default {
       ],
       mixParams: {}
     })
+
     function setMixParams(params) {
       Object.keys(params).forEach((key) => {
         state.mixParams[key] = params[key]
@@ -399,7 +388,7 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_search_25'),
-        width: 160,
+        width: 140,
         render(h, row) {
           return h(
             <div>
@@ -415,7 +404,7 @@ export default {
       },
       {
         label: $t('$shop_search_27'),
-        width: 60,
+        width: 40,
         prop: 'region'
       },
       {
@@ -438,8 +427,7 @@ export default {
       },
       {
         label: '',
-        minWidth: '320',
-
+        minWidth: 320,
         render(h, row) {
           return h(
             <div>
@@ -456,7 +444,7 @@ export default {
       },
       {
         label: $t('$shop_search_26'),
-        width: 200,
+        minWidth: 120,
         render(h, row) {
           const arr = []
           row.cid_path_title?.forEach((item, index) => {
@@ -470,13 +458,15 @@ export default {
       },
       {
         label: $t('$shop_search_51'),
-        width: 100,
+        width: 60,
+        align: 'right',
         prop: 'price',
         fitColumn: true
       },
       {
-        width: 100,
+        width: 80,
         prop: 'last_30_sales',
+        align: 'right',
         headerRender() {
           return (
             <div>
@@ -488,18 +478,20 @@ export default {
         fitColumn: true
       },
       {
-        width: 100,
+        width: 70,
+        align: 'right',
         prop: 'hot_item_sales',
         fitColumn: true
       },
       {
-        width: 90,
+        width: 50,
         headerRender() {
           return (
             <div class="table-checkbox-header">
-              {$t('$shop_search_54')}
+              <label for="checkAll">{$t('$choose')}</label>
               <input
                 class="table-checkbox "
+                id="checkAll"
                 type="checkbox"
                 checked={state.checkedAll}
                 onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
@@ -532,7 +524,7 @@ export default {
                   disabled={true}
                   class="table-checkbox"
                 ></input>
-                <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
+                <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
               </div>
             )
           }
@@ -542,12 +534,6 @@ export default {
 
     function getTableName() {
       state.tableName = cloneDeep(tableNameList)
-      if (
-        !getAllAuthPro('Version20150605') &&
-        !getAllAuthPro(categorySearchAuth[state.condition.market])
-      ) {
-        state.tableName.splice(7, 1)
-      }
       if (state.condition.market === 'amazon') {
         state.tableName.splice(1, 1)
       }
@@ -565,11 +551,7 @@ export default {
           shop_title: item.shop_title,
           shop_url: item.shop_url,
           region: item.region,
-          hot_item_sales:
-            getAllAuthPro('Version20150605') ||
-            getAllAuthPro(categorySearchAuth[state.condition.market])
-              ? numFormat(item.hot_item_sales / 1000)
-              : '',
+          hot_item_sales: numFormat(item.hot_item_sales / 1000),
           shop_noticeable: item.shop_noticeable,
           shop_noticed: item.shop_noticed,
           is_checked: false
@@ -580,14 +562,8 @@ export default {
             state.condition.market,
             item2.item_image
           )
-          if (
-            !getAllAuthPro('Version20150605') &&
-            !getAllAuthPro(categorySearchAuth[state.condition.market])
-          ) {
-            item2.last_30_sales = '***'
-          } else {
-            item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
-          }
+
+          item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
 
           resultTmp.push({
             ...resultObj,
@@ -621,14 +597,41 @@ export default {
       setMixParams(state.condition)
       queryData(1, true)
     }
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          setMixParams(state.condition)
+          queryData(1, true)
+        } catch (error) {
+          loading.value = false
+        }
+      }
+    }, 500)
+    watch(
+      () => loading,
+      (newVal, oldVal) => {
+        if (newVal === false) {
+          nextTick(() => {
+            state.tableRef.className = ''
+          })
+        }
+      },
+      {
+        immediate: true,
+        deep: true
+      }
+    )
     function handleNotice() {
       if (state.checked.length === 0) {
-        apiDialogState.apiDialogHeader = $t('$shop_search_38')
-        apiDialogState.apiDialogMsg = $t('$shop_search_39')
-        apiDialogState.apiDialogBtnFunc = () => {
-          cancelDialog('apiDialogShow')
-        }
-        apiDialogState.apiDialogShow = true
+        // apiDialogState.apiDialogHeader = $t('$shop_search_38')
+        // apiDialogState.apiDialogMsg = $t('$shop_search_39')
+        // apiDialogState.apiDialogBtnFunc = () => {
+        //   cancelDialog('apiDialogShow')
+        // }
+        // apiDialogState.apiDialogShow = true
+
+        ElMessage.warning('最低一件ショップを選択して下さい。')
         return
       }
       state.dialogShow = true
@@ -685,6 +688,8 @@ export default {
         })
         state.checked = []
       }
+
+      clearAllCheckboxStyle(value)
     }
 
     function headerStyle({ row, rowIndex, columnIndex }) {
@@ -698,28 +703,17 @@ export default {
         if (columnIndex === 3 + diff) {
           return { display: 'none' }
         }
-
-        if (
-          getAllAuthPro('Version20150605') ||
-          getAllAuthPro(categorySearchAuth[state.condition.market])
-        ) {
-          row[6 + diff].colSpan = 2
-          row[7 + diff].colSpan = 0
-          if (columnIndex === 7 + diff) {
-            return { display: 'none' }
-          }
+        row[6 + diff].colSpan = 2
+        row[7 + diff].colSpan = 0
+        if (columnIndex === 7 + diff) {
+          return { display: 'none' }
         }
       }
     }
 
     function spanMethod({ row, column, rowIndex, columnIndex }) {
       let colmap = [0, 1, 7, 8]
-      if (
-        !getAllAuthPro('Version20150605') &&
-        !getAllAuthPro(categorySearchAuth[state.condition.market])
-      ) {
-        colmap.splice(2, 1)
-      }
+
       if (state.condition.market === 'amazon') {
         colmap = [0, 6, 7]
       }
@@ -753,17 +747,19 @@ export default {
       addNoticeShopAPI(queryParams)
         .then((res) => {
           if (res.data.data.success) {
-            apiDialogState.apiDialogMsg = $t('$shop_search_40')
-            apiDialogState.apiDialogHeader = ''
+            ElMessage.success($t('$shop_search_40'))
           } else {
-            apiDialogState.apiDialogMsg = res.data.data.msg
-            apiDialogState.apiDialogHeader = $t('$shop_search_38')
+            let message = res.data.data.msg
+            if (Array.isArray(message)) {
+              message = res.data.data.msg.join('<br/>')
+            }
+            ElMessage({
+              message,
+              dangerouslyUseHTMLString: true,
+              type: 'error'
+            })
           }
-          apiDialogState.apiDialogBtnFunc = () => {
-            queryData(1, true)
-            cancelDialog('apiDialogShow')
-          }
-          apiDialogState.apiDialogShow = true
+          queryData(1, true)
         })
         .finally(() => {
           toggleRowAllSelection(false)
@@ -771,7 +767,7 @@ export default {
       cancelDialog('dialogShow')
     }
 
-    function hanldeDownload(type) {
+    function handleDownload(type) {
       const param = {
         ...state.mixParams,
         dl_type: type
@@ -798,9 +794,7 @@ export default {
       // open()
       state.categoryRef
         .init()
-        .then(() => {
-          queryData(1, true)
-        })
+        .then(() => {})
         .finally(() => {
           // close()
         })
@@ -813,9 +807,16 @@ export default {
     function scrollIntoView() {
       const element = document.getElementById('searchTable' + 'Frame')
       element.scrollIntoView()
+
+      clearAllCheckboxStyle(false)
     }
     function formatterNum(key) {
       state.condition[key] = (state.condition[key] + '').replace(/\D/g, '')
+    }
+
+    function clearAllCheckboxStyle(type) {
+      const el2 = document.getElementById('checkAll')
+      el2.checked = type
     }
     return {
       ...toRefs(state),
@@ -834,26 +835,30 @@ export default {
       cancelDialog,
       addNoticeShop,
       rules,
-      hanldeDownload,
+      handleDownload,
       goToPath,
       getAllAuthPro,
       scrollIntoView,
-      categorySearchAuth,
-      formatterNum
+
+      formatterNum,
+      submitForm
     }
   }
 }
 </script>
 <style scoped lang="scss">
-@import url(./search.scss);
+@import url('./search.scss');
+
 :deep(.el-input) {
   width: 200px;
 }
+
 :deep(.el-form-item) {
   margin-bottom: 15px;
 }
+
 :deep(.el-form-item .el-form-item__label) {
-  font-weight: 900;
   color: #333;
+  font-weight: 900;
 }
 </style>

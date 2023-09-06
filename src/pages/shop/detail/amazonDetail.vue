@@ -91,24 +91,17 @@
     </div>
   </ConditionFrame>
   <div class="margin-collapse"></div>
-  <ResultFrame v-loading="loading">
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      class="n-margin-bottom20"
-      :collapse="true"
-    >
+  <ResultFrame v-loading2="loading">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20">
       <template #btns>
         <spna></spna>
       </template>
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$shop_list_42') }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             :tableName="tableName"
@@ -118,17 +111,17 @@
           ></NTable>
           <div
             id="line1"
-            style="width: 100%; height: 400px"
+            style="height: 400px; width: 100%"
             v-show="searchType === 'chart'"
           ></div>
           <div
             id="line2"
-            style="width: 100%; height: 400px"
+            style="height: 400px; width: 100%"
             v-show="searchType === 'chart'"
           ></div>
         </div>
         <div></div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -155,6 +148,7 @@ import { getShopDetail } from 'src/api/shop'
 import { getAmazonItemTrend } from 'src/api/shop/shop'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import { colorArr } from 'src/util/chart'
 import { filterParams, getShopSession } from 'src/util/diff'
 import { lineOption } from 'src/util/echartsOption'
 import { numFormat } from 'src/util/numFormat'
@@ -166,7 +160,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NRadio from 'src/components/form/NRadio.vue'
 
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
 
 export default {
   components: {
@@ -209,14 +203,14 @@ export default {
       ).format('YYYY-MM-DD')
       if (
         new Date(state.dateStart).getTime() <
-          new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() ||
+          new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
         new Date(state.dateStart).getTime() >
-          new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()
+          new Date(getLocal('shop-dateRange').dayRange.end).getTime()
       ) {
         state.dateStart = dayjs(
           new Date(
-            getCompareShop('shop-dateRange').dayRange.end.getFullYear(),
-            getCompareShop('shop-dateRange').dayRange.end.getMonth() - 1,
+            getLocal('shop-dateRange').dayRange.end.getFullYear(),
+            getLocal('shop-dateRange').dayRange.end.getMonth() - 1,
             1
           )
         ).format('YYYY-MM-DD')
@@ -229,12 +223,12 @@ export default {
       if (
         !state.dateEnd ||
         new Date(state.dateEnd).getTime() >
-          new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() ||
+          new Date(getLocal('shop-dateRange').dayRange.end).getTime() ||
         new Date(state.dateEnd).getTime() <
-          new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()
+          new Date(getLocal('shop-dateRange').dayRange.start).getTime()
       ) {
         state.dateEnd = dayjs(
-          getCompareShop('shop-dateRange').dayRange.end.getTime() -
+          getLocal('shop-dateRange').dayRange.end.getTime() -
             3600 * 24 * 5 * 1000
         ).format('YYYY-MM-DD')
       }
@@ -280,9 +274,9 @@ export default {
         market: state.market,
         unique_item_codes: [state.uniqueItemCode]
       }
-      if (getShopSession(state.platformShopCode)) {
+      if (getShopSession(state.uniqueItemCode)) {
         state.breadCrumb.push(
-          { title: getShopSession(state.platformShopCode) },
+          { title: getShopSession(state.uniqueItemCode) },
           { title: $t('$shop_tableName27') }
         )
       } else {
@@ -371,6 +365,9 @@ export default {
                 ? '--'
                 : state.resData?.info?.shop_fba_count
             state.loading = false
+            state.resData.info.item_image = state.resData.info.item_image
+              ? state.resData.info.item_image.replace('_AC_US60_da.', '')
+              : ''
             getTableName(res.data.data.list[0])
             formatter(res.data.data.list[0])
             const priceArr = [
@@ -386,11 +383,12 @@ export default {
             })
             state.lineCompareOption1 = lineOption(priceArr)
             state.lineCompareOption1.title = {
-              text: 'ショップ価格動向',
+              text: $t('$price5'),
               x: 'center',
               y: 'top'
             }
             state.lineCompareOption1.legend.data = []
+            state.lineCompareOption1.yAxis.name = $t('$price2')
             state.lineCompareOption1.tooltip.formatter = function (params) {
               const data = `<div>
                       <div>${params[0].name}</div>
@@ -407,20 +405,27 @@ export default {
             }
             const categoryList = []
             if (res.data.data.list[0].category_rank.length === 0) {
-              state.lineCompareOption2 = null
-            } else {
-              res.data.data.list[0].category_rank.forEach((item, index) => {
-                categoryList.push({
-                  title: item.cid_path_title,
-                  xData: [],
-                  value: []
+              state.lineCompareOption2 = lineOption([])
+              state.lineCompareOption2.tooltip.formatter = function (params) {
+                let data = ''
+                params.forEach((item, index) => {
+                  data += `<div>
+                        <div>
+                          <span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${
+                            colorArr[index]
+                          }"></span>
+                          <span>${item.seriesName}:</span>
+                          <span>${item.value > 100 ? '圈外' : item.value}</span>
+                        </div>
+                      </div>
+                  `
                 })
-                item.trend.forEach((items) => {
-                  categoryList[index].value.push(items.rank)
-                  categoryList[index].xData.push(items.date)
-                })
-              })
-              state.lineCompareOption2 = lineOption(categoryList)
+                const html =
+                  '<div style="font-size:10px; font-weight: 700; color:#000">' +
+                  data +
+                  '</div>'
+                return html
+              }
               state.lineCompareOption2.tooltip.position = function (
                 point,
                 params,
@@ -462,18 +467,123 @@ export default {
                 return [x, y]
               }
               state.lineCompareOption2.title = {
-                text: 'ランク',
+                text: $t('$shop_rank'),
                 x: 'center',
                 y: 'top'
               }
               state.lineCompareOption2.legend = {
                 bottom: '10'
               }
-              state.lineCompareOption2.grid = {
-                left: '3%',
-                right: '4%',
-                bottom: '20%',
-                containLabel: true
+              state.lineCompareOption2.xAxis.data = priceArr[0].xData
+              state.lineCompareOption2.yAxis.inverse = true
+              state.lineCompareOption2.yAxis.name = $t('$shop_rank')
+            } else {
+              res.data.data.list[0].category_rank.forEach((item, index) => {
+                categoryList.push({
+                  title: item.cid_path_title,
+                  xData: [],
+                  value: []
+                })
+                item.trend.forEach((items) => {
+                  categoryList[index].value.push(
+                    items.rank * 1 > 0 ? items.rank : 150
+                  )
+                  categoryList[index].xData.push(items.date)
+                })
+              })
+              state.lineCompareOption2 = lineOption(categoryList)
+              state.lineCompareOption2.tooltip.formatter = function (params) {
+                let data = ''
+                params.forEach((item, index) => {
+                  data += `<div>
+                        <div>
+                          <span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${
+                            colorArr[index]
+                          }"></span>
+                          <span>${item.seriesName}:</span>
+                          <span>${item.value > 100 ? '圈外' : item.value}</span>
+                        </div>
+                      </div>
+                  `
+                })
+                const html =
+                  '<div style="font-size:10px; font-weight: 700; color:#000">' +
+                  data +
+                  '</div>'
+                return html
+              }
+              state.lineCompareOption2.tooltip.position = function (
+                point,
+                params,
+                dom,
+                rect,
+                size
+              ) {
+                // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
+                // 提示框位置
+                let x = 0 // x坐标位置
+                let y = 0 // y坐标位置
+
+                // 当前鼠标位置
+                const pointX = point[0]
+                const pointY = point[1]
+
+                // 外层div大小
+                const viewWidth = size.viewSize[0]
+                // 提示框大小
+                const boxWidth = size.contentSize[0]
+                const boxHeight = size.contentSize[1]
+
+                // boxWidth > pointX 说明鼠标左边放不下提示框
+                if (viewWidth - pointX > boxWidth) {
+                  x = pointX + 20
+                } else {
+                  // 左边放的下
+                  x = pointX - boxWidth - 10
+                }
+
+                // boxHeight > pointY 说明鼠标上边放不下提示框
+                if (boxHeight > pointY) {
+                  y = 5
+                } else {
+                  // 上边放得下
+                  y = pointY - boxHeight
+                }
+
+                return [x, y]
+              }
+              state.lineCompareOption2.title = {
+                text: $t('$shop_rank'),
+                x: 'center',
+                y: 'top'
+              }
+              state.lineCompareOption2.legend = {
+                bottom: '10'
+              }
+              state.lineCompareOption2.yAxis.inverse = true
+              state.lineCompareOption2.yAxis.name = $t('$shop_rank')
+              state.lineCompareOption2.series[0].markLine = {
+                silent: true,
+                symbol: ['none', 'none'], // none为标线两端的样式为无，可更改
+                lineStyle: {
+                  normal: {
+                    color: 'red', // 这儿设置安全基线颜色
+                    type: 'dashed', // 虚线
+                    width: 2
+                  }
+                },
+                data: [
+                  {
+                    silent: false,
+                    yAxis: 100
+                  }
+                ],
+                label: {
+                  normal: {
+                    padding: [6, 3, 16, -20]
+                  },
+                  name: ''
+                }
               }
             }
             nextTick(() => {
@@ -482,8 +592,44 @@ export default {
               myChart1.group = 'group1'
               myChart2.group = 'group1'
               echarts.connect('group1')
-              myChart1.setOption(state.lineCompareOption1)
+              state.lineCompareOption2.xAxis = {
+                ...state.lineCompareOption2?.xAxis,
+                axisLabel: {
+                  fontSize: 11,
+                  color: '#000',
+                  fontStyle: 'normal',
+                  fontWeight: 'normal',
+                  fontFamily: 'Helvetica',
+                  rotate: 45
+                }
+              }
+              state.lineCompareOption2.yAxis = {
+                ...state.lineCompareOption2.yAxis,
+                axisLabel: {
+                  formatter: function (value) {
+                    const texts = []
+                    if (value > 100) {
+                      texts.push('')
+                    } else {
+                      texts.push(value)
+                    }
+                    return texts
+                  }
+                }
+              }
+              state.lineCompareOption1.xAxis = {
+                ...state.lineCompareOption1.xAxis,
+                axisLabel: {
+                  fontSize: 11,
+                  color: '#000',
+                  fontStyle: 'normal',
+                  fontWeight: 'normal',
+                  fontFamily: 'Helvetica',
+                  rotate: 45
+                }
+              }
               myChart2.setOption(state.lineCompareOption2)
+              myChart1.setOption(state.lineCompareOption1)
             })
           }
         })
@@ -575,6 +721,13 @@ export default {
         })
       }
     }
+
+    window.addEventListener('resize', function () {
+      const myChart1 = echarts.init(document.getElementById('line1'))
+      const myChart2 = echarts.init(document.getElementById('line2'))
+      myChart1.resize()
+      myChart2.resize()
+    })
     return {
       ...toRefs(state),
       ...toRefs(params),
@@ -586,34 +739,39 @@ export default {
 </script>
 <style scoped lang="scss">
 .condition-right {
+  align-items: flex-start;
   display: flex;
   flex-flow: row nowrap;
-  align-items: flex-start;
   justify-content: flex-start;
+
   img {
-    width: 160px;
     height: 160px;
+    width: 160px;
   }
+
   .asin-info {
-    width: 0;
     flex: 1;
+    width: 0;
+
     .el-col {
       height: 30px;
       line-height: 30px;
     }
   }
+
   .item-title {
-    text-overflow: -o-ellipsis-lastline;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: -o-ellipsis-lastline;
+    text-overflow: ellipsis;
   }
 }
+
 .table-content {
-  margin-top: 10px;
   margin-bottom: 20px;
+  margin-top: 10px;
 }
 </style>

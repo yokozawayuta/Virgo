@@ -1,52 +1,47 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld
-      :catalogTitle="catalogTitle"
-      :filterKeyword="filterKeywordRef"
-      v-if="isOld"
-    />
-    <Suspense v-else>
+    <Suspense>
       <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
       <template #fallback>
-        <p style="padding: 0 26px">Loading...</p>
+        <p style="margin: 0; padding: 26px 0">Loading...</p>
       </template>
     </Suspense>
 
     <div class="b-flex">
-      <div class="tab2 active2">
+      <div class="stat-tab stat-tab-active">
         <span>
-          <q-icon name="fas fa-cubes"></q-icon>
+          <font-awesome-icon :icon="['fas', 'rectangle-list']" />
           {{ $t('$itemAll') }}
         </span>
       </div>
       <div
-        v-if="catalogId !== '0' && catalogId !== ''"
-        class="tab2 link"
+        v-if="catalogId * 1 > 0"
+        class="stat-tab link"
         @click="linkTo('itemTrend')"
       >
         <span>
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" />
           {{ $t('$trendItem') }}
         </span>
       </div>
       <div
         v-if="catalogId > 0 && market !== 'amazon'"
-        class="tab2 link"
+        class="stat-tab link"
         @click="linkTo('itemTrack')"
       >
         <span>
-          <q-icon name="fa fa-fw fa-eye"></q-icon>
+          <font-awesome-icon :icon="['fas', 'eye']" />
           {{ $t('$trackItem') }}
         </span>
       </div>
     </div>
     <div class="main-box">
-      <Condition />
+      <Condition @search="search" @asin="asin" />
       <ResultTable
         v-if="market === 'rakuten' || market === 'yahoo'"
-        :filterKeywordRef="filterKeywordRef"
+        ref="child"
       />
-      <ResultTableAmazon v-else :filterKeywordRef="filterKeywordRef" />
+      <ResultTableAmazon v-else ref="child" />
     </div>
   </div>
 </template>
@@ -63,14 +58,15 @@ import {
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
+import { $t } from 'src/boot/i18n'
+
+import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemList/Condition.vue'
 import ResultTable from 'src/components/pages/item/itemList/Table.vue'
 import ResultTableAmazon from 'src/components/pages/item/itemList/TableAmazon.vue'
 
 export default defineComponent({
   components: {
-    ItemBreadcrumbOld,
     ItemBreadCrumb,
     Condition,
     ResultTable,
@@ -86,7 +82,6 @@ export default defineComponent({
   setup() {
     const route = useRoute()
     const router = useRouter()
-    // provides
     const showDialogRef = ref(false)
     provide('showDialog', showDialogRef)
     const showDialog2Ref = ref(false)
@@ -129,7 +124,7 @@ export default defineComponent({
       () => compareItemsRef.value.length,
       (newVal) => {
         localStorage.setItem(
-          state.market + '-item-compareItems',
+          state.market + 'CompareItems',
           JSON.stringify(compareItemsRef.value)
         )
       }
@@ -137,19 +132,43 @@ export default defineComponent({
 
     onMounted(() => {
       const status = JSON.parse(
-        localStorage.getItem(state.market + '-item-compareItems') || '[]'
+        localStorage.getItem(state.market + 'CompareItems') || '[]'
       )
       if (status.length) {
         compareItemsRef.value = status
       }
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
+      }
     })
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
+
+    const child = ref(null)
+    const search = (filterWord) => {
+      child.value.fetchItemData('search', filterWord)
+    }
+    const asin = (filterWord) => {
+      child.value.fetchItemData('asin', filterWord)
+    }
+
     const currentBreadCrumb = ref([])
+    if (state.market !== 'amazon') {
+      currentBreadCrumb.value.push({ linkName: $t('$itemAll') })
+    } else {
+      currentBreadCrumb.value.push({ linkName: $t('$asinList') })
+    }
+
+    if (filterKeywordRef.value) {
+      currentBreadCrumb.value.push({
+        linkName: `「${filterKeywordRef.value}」で検索`
+      })
+    }
+
     return {
+      child,
+      search,
+      asin,
       ngListRef,
-      isOld,
+
       currentBreadCrumb,
       linkTo,
       filterKeywordRef,
@@ -165,7 +184,7 @@ export default defineComponent({
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   margin-bottom: 40px;
-  padding: 0 20px 20px;
+  padding: 20px;
 }
 
 .tab2 {

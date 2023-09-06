@@ -42,49 +42,26 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.type)"
         >
-          <i :class="item.icon"></i>
+          <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
-          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
         </div>
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
           <div class="frame-title">
             <ConditionFrame icon="fas fa-sliders-h">
-              <el-row>
-                <el-col :span="3" style="min-width: 150px">
-                  <div class="search-condition">
-                    <span class="dateRange">{{ $t('$trend_index16') }}</span>
-                    <DateRange
-                      :vertical="true"
-                      v-model:startMonth="dateStart"
-                      v-model:endMonth="dateEnd"
-                      :monthArr="monthOption"
-                    />
-                  </div>
-                </el-col>
-                <el-col
-                  :span="3"
-                  style="min-width: 180px"
-                  v-if="
-                    !(tab === '2' && isSimple) &&
-                    !(tab === '2' && isTagGroup) &&
-                    !(tab === '1' && isTagGroup)
-                  "
-                >
-                  <NStatSelect
-                    class="select-sales"
-                    :title="$t('$trend_index17')"
-                    size="2"
-                    v-model="condition.show_type"
-                    :dataList="showList"
-                    Id="showListId"
-                  ></NStatSelect>
-                </el-col>
-              </el-row>
-              <div class="search-btn">
-                <span @click="searchData('')">{{ $t('$stat_search') }}</span>
-              </div>
+              <ProTopCondition
+                v-if="conditionFinish"
+                :isSimple="isSimple"
+                :isTagGroup="isTagGroup"
+                :tab="tab"
+                :monthOption="monthOption"
+                :condition="condition"
+                ref="TopconditionRef"
+                @changeCondition="changeCondition"
+                @fixShowType="fixShowType"
+              ></ProTopCondition>
             </ConditionFrame>
           </div>
           <div>
@@ -138,8 +115,18 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed, nextTick } from 'vue'
+import {
+  reactive,
+  toRefs,
+  computed,
+  nextTick,
+  ref,
+  onMounted,
+  onUnmounted
+} from 'vue'
 import { useRouter } from 'vue-router'
+
+import { cloneDeep, isEqual } from 'lodash'
 
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
@@ -147,11 +134,10 @@ import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ConditionFrame from 'src/components/ConditionFrame.vue'
-import DateRange from 'src/components/DateRange'
-import NStatSelect from 'src/components/NStatSelect.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 
 import LeftCondition from '../component/LeftCondition.vue'
+import ProTopCondition from '../component/ProTopCondition.vue'
 import SimpleHotItem from '../simpleHotItem.vue'
 import MakerScale from './scale/MakerScaleIndex'
 import Scale from './scale/ScaleIndex'
@@ -169,15 +155,14 @@ export default {
     MakerTrend,
     SimpleHotItem,
     ConditionFrame,
-    DateRange,
-    NStatSelect
+    ProTopCondition
   },
   setup() {
     const route = useRouter()
     const state = reactive({
+      conditionFinish: false,
       conditionRef: null,
-      dateStart: '',
-      dateEnd: '',
+      TopconditionRef: null,
       scaleRef: null,
       hotItemRef: null,
       hotShopRef: null,
@@ -189,34 +174,24 @@ export default {
       condition: {
         show_type: 'sales'
       },
-      monthOption: [],
-      showList: []
+      monthOption: []
     })
-    state.showList = computed(() => {
-      if (state.tab === '5' || state.tab === '4') {
-        return [
-          {
-            value: 'sales',
-            label: $t('$trend_index10')
-          },
-          {
-            value: 'num',
-            label: $t('$trend_index11')
-          }
-        ]
-      } else {
-        return [
-          {
-            value: 'sales',
-            label: $t('$trend_table4')
-          },
-          {
-            value: 'num',
-            label: $t('$trend_table8')
-          }
-        ]
-      }
-    })
+    const list = localStorage.getItem(state.market + 'proSearchCondition')
+      ? JSON.parse(localStorage.getItem(state.market + 'proSearchCondition'))
+      : []
+    if (list.length > 0) {
+      state.condition = list[list.length - 1]
+    }
+    if (route.currentRoute.value.query?.date_start) {
+      state.condition.date_start = cloneDeep(
+        route.currentRoute.value.query?.date_start
+      )
+    }
+    if (route.currentRoute.value.query?.date_end) {
+      state.condition.date_end = cloneDeep(
+        route.currentRoute.value.query?.date_end
+      )
+    }
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
     )
@@ -226,7 +201,12 @@ export default {
         route.currentRoute.value.query.cid_path
       )
     }
-
+    function changeCondition(params) {
+      state.condition.date_start = params.date_start
+      state.condition.date_end = params.date_end
+      state.condition.show_type = params.show_type
+      searchData()
+    }
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
         state.breadCrumb = [
@@ -252,16 +232,41 @@ export default {
         })
       }
     }
+    const keyDownKey = ref(false)
+    const keyDown = (e) => {
+      keyDownKey.value = e.keyCode
+    }
+    const keyDown1 = (e) => {
+      keyDownKey.value = 0
+    }
+    onMounted(() => {
+      window.addEventListener('keydown', keyDown)
+      window.addEventListener('keyup', keyDown1)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('keydown', keyDown, false)
+      window.removeEventListener('keyup', keyDown1, false)
+    })
     function switchTab(type) {
       state.tab = type
-      state.condition.show_type = 'sales'
-      state.dateStart = state.condition.date_start
-      state.dateEnd = state.condition.date_end
-      searchData()
-      route.push({
-        name: 'stat',
-        query: { type: state.tab, Cpage: state.market }
-      })
+      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
+      if (
+        (keyDownKey.value === 17 && !isMac) ||
+        (keyDownKey.value === 43 && isMac)
+      ) {
+        window.open(
+          `${process.env.BASEURL}/v/statPro?Cpage=${
+            route.query?.Cpage || 'rakuten'
+          }&type=${state.tab}`,
+          '_blank'
+        )
+      } else {
+        route.push({
+          name: 'stat',
+          query: { type: state.tab, Cpage: state.market }
+        })
+        state.TopconditionRef.searchData()
+      }
     }
     function handleResearch(params) {
       if (params.segmentType === 'category') {
@@ -282,8 +287,19 @@ export default {
     async function getReload($event) {
       if (isTagGroup.value) {
         state.tab = '1'
+        route.push({
+          name: 'stat',
+          query: {
+            ...route.currentRoute.value.query,
+            ...{ type: state.tab }
+          }
+        })
       } else if (isTag.value) {
         state.tab = '5'
+        route.push({
+          name: 'stat',
+          query: { ...route.currentRoute.value.query, ...{ type: state.tab } }
+        })
       }
       if (a === 0) {
         await getDateRange()
@@ -292,56 +308,148 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
-      state.condition.date_start = state.dateStart
-      state.condition.date_end = state.dateEnd
+      const conditionList = localStorage.getItem(
+        state.market + 'proSearchCondition'
+      )
+        ? JSON.parse(localStorage.getItem(state.market + 'proSearchCondition'))
+        : []
+      if (conditionList.length < 1) {
+        conditionList.push(state.condition)
+      } else {
+        let flag = true
+        conditionList.forEach((item, index) => {
+          if (isEqual(item, state.condition)) {
+            const obj = conditionList[conditionList.length - 1]
+            flag = false
+            conditionList[conditionList.length - 1] = item
+            conditionList[index] = obj
+          }
+        })
+        if (flag) {
+          if (conditionList.length > 4) {
+            conditionList.splice(0, 1)
+            conditionList.push(state.condition)
+          } else {
+            conditionList.push(state.condition)
+          }
+        }
+      }
+      localStorage.setItem(
+        state.market + 'proSearchCondition',
+        JSON.stringify(conditionList)
+      )
       if (isTagGroup.value) {
         state.tabList = [
-          { type: '1', name: $t('$maker6'), icon: 'far fa-dot-circle' },
-          { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },
-          { type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube' },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }
+          {
+            type: '1',
+            name: $t('$maker6'),
+            icon: 'fas fa-chart-bar'
+          },
+          {
+            type: '2',
+            name: $t('$maker7'),
+            icon: 'fas fa-chart-line'
+          },
+          {
+            type: '5',
+            name: $t('$stat_hotItem'),
+            icon: 'fas fa-shopping-cart'
+          },
+          {
+            type: '4',
+            name: $t('$stat_hotShop'),
+            icon: 'fas fa-store'
+          }
         ]
       } else if (isTag.value) {
         state.tabList = [
           {
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube',
-            tootip: true,
-            msg: $t('$stat_hotItem_tootip')
+            icon: 'fas fa-shopping-cart',
+            tooltip: true,
+            msg: $t('$stat_hotItem_tooltip')
           },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }
+          {
+            type: '4',
+            name: $t('$stat_hotShop'),
+            icon: 'fas fa-store'
+          }
         ]
       } else {
         state.tabList = [
-          { type: '1', name: $t('$stat_shopScale'), icon: 'far fa-dot-circle' },
+          {
+            type: '1',
+            name: $t('$stat_shopScale'),
+            icon: 'fas fa-chart-bar'
+          },
           {
             type: '2',
             name: $t('$stat_shopSituation'),
             icon: 'fas fa-chart-line'
           },
-          { type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube' },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }
+          {
+            type: '5',
+            name: $t('$stat_hotItem'),
+            icon: 'fas fa-shopping-cart'
+          },
+          {
+            type: '4',
+            name: $t('$stat_hotShop'),
+            icon: 'fas fa-store'
+          }
         ]
         if (isSimple) {
           state.tabList.splice(0, 1)
           if (state.tab === '1') {
             state.tab = '2'
           }
+          route.push({
+            name: 'stat',
+            query: { ...route.currentRoute.value.query, ...{ type: state.tab } }
+          })
         }
       }
       getCategoryListArr(categoryArr)
+      if (state.condition.tag_group_id) {
+        const breadCrumbParams = [
+          {
+            type: 'tagGroup',
+            value: state.condition?.tagInfo?.tgId,
+            tgId: state.condition?.tagInfo?.tgId,
+            tgLabel: state.condition?.tagInfo?.tgLabel,
+            tLabel: '',
+            tId: ''
+          }
+        ]
+        addTagBreadcrumb(breadCrumbParams)
+      } else if (state.condition.tag_id) {
+        const breadCrumbParams = [
+          {
+            type: 'tagGroup',
+            value: state.condition?.tagInfo?.tgId,
+            tgId: state.condition?.tagInfo?.tgId,
+            tgLabel: state.condition?.tagInfo?.tgLabel,
+            tLabel: '',
+            tId: '',
+            title: state.condition?.tagInfo?.tgLabel
+          },
+          {
+            type: 'tag',
+            tId: state.condition?.tagInfo?.tId,
+            tLabel: state.condition?.tagInfo?.tLabel,
+            title: state.condition?.tagInfo?.tLabel
+          }
+        ]
+        addTagBreadcrumb(breadCrumbParams)
+      }
       if (state.tab === '5') {
         nextTick(() => {
           state.hotItemRef.getDate('')
         })
       } else if (state.tab === '1') {
-        nextTick(async () => {
-          if (state.scaleRef?.conditionFinish) {
-            state.scaleRef.getData()
-          } else {
-            state.scaleRef.getData()
-          }
+        nextTick(() => {
+          state.scaleRef.getData()
         })
       } else if (state.tab === '2') {
         nextTick(async () => {
@@ -371,14 +479,26 @@ export default {
 
     async function changeCid(param) {
       if (!param.unique_key) {
-        state.condition.cid_path = param.cid_path
-        state.conditionRef.setCurrentKey(null)
-        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
-          (key) => {
-            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+        // state.condition.cid_path = param.cid_path
+        // state.conditionRef.setCurrentKey(null)
+        // Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
+        //   (key) => {
+        //     state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+        //   }
+        // )
+        // searchData([param])
+        state.conditionRef.clickAll()
+        state.tab = '1'
+        if (isSimple) {
+          state.tab = '2'
+        }
+        route.push({
+          name: 'stat',
+          query: {
+            ...route.currentRoute.value.query,
+            ...{ type: state.tab }
           }
-        )
-        searchData([param])
+        })
       } else {
         const data = state.conditionRef.getCurrentNode(param.unique_key).data
         const node = state.conditionRef.getCurrentNode(param.unique_key)
@@ -424,33 +544,51 @@ export default {
       state.breadCrumb.splice(index, 0, ...tmpArr)
     }
     async function getDateRange() {
-      await getDateRangeApi({
-        market: state.condition?.market || 'rakuten'
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          const startMonth = new Date(res.data.data.startMonth)
-          const endMonth = new Date(res.data.data.endMonth)
-          state.monthOption = getMonthsInRange(startMonth, endMonth)
-          if (state.monthOption.length >= 14) {
-            state.condition.date_start =
-              state.monthOption[state.monthOption.length - 14]
-            state.condition.date_end =
-              state.monthOption[state.monthOption.length - 1]
-          } else if (state.monthOption.length >= 1) {
-            state.condition.date_start = state.monthOption[0]
-            state.condition.date_end =
-              state.monthOption[state.monthOption.length - 1]
-          }
-          state.dateStart = state.condition.date_start
-          state.dateEnd = state.condition.date_end
-          state.conditionFinish = true
+      if (!localStorage.getItem(state.market + '-stat-DateRange')) {
+        const { data } = await getDateRangeApi({
+          market: state.condition?.market || 'rakuten'
+        })
+        state.monthOption = getMonthsInRange(
+          data.data.startMonth,
+          data.data.endMonth
+        )
+        const obj = {
+          startMonth: data.data.startMonth,
+          endMonth: data.data.endMonth
         }
-      })
+        localStorage.setItem(
+          state.market + 'stat-DateRange',
+          JSON.stringify(obj)
+        )
+      } else {
+        const date = JSON.parse(
+          localStorage.getItem(state.market + 'stat-DateRange')
+        )
+        state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
+      }
+      if (!state.condition.date_start || !state.condition.date_end) {
+        if (state.monthOption.length >= 3) {
+          state.condition.date_start =
+            state.monthOption[state.monthOption.length - 3]
+          state.condition.date_end =
+            state.monthOption[state.monthOption.length - 1]
+        } else {
+          state.condition.date_start = state.monthOption[0]
+          state.condition.date_end =
+            state.monthOption[state.monthOption.length - 1]
+        }
+      }
+      state.conditionFinish = true
     }
 
     function changeBreadcrumb(categoryArr) {
       getCategoryListArr(categoryArr)
     }
+
+    function fixShowType(type) {
+      state.condition.show_type = type
+    }
+
     return {
       ...toRefs(state),
       switchTab,
@@ -463,56 +601,65 @@ export default {
       changeCid,
       addTagBreadcrumb,
       clickBreadcrumb,
-      changeBreadcrumb
+      changeBreadcrumb,
+      changeCondition,
+      keyDownKey,
+      fixShowType
     }
   }
 }
 </script>
 <style scoped lang="scss">
 .content {
+  align-items: stretch;
   display: flex;
   flex-flow: row nowrap;
-  align-items: stretch;
   justify-content: center;
 
   .left-content {
-    width: 285px;
     margin: 0 15px 0 0;
+    width: 285px;
+
     .category-search {
       color: #777;
       font-size: 18px;
-      margin: 26px 0 10px 0;
+      margin: 26px 0 10px;
     }
   }
+
   .right-content {
-    width: 0;
     flex: 1;
     min-height: 766px;
+    width: 0;
   }
 }
+
 .tab-content {
+  background: #fff;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   min-height: 666px;
-  background: #ffffff;
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
   padding: 20px;
 }
+
 .blue {
   color: #337ab7;
   text-decoration: none;
 }
+
 .blue:hover {
-  text-decoration: underline;
   cursor: pointer;
+  text-decoration: underline;
 }
+
 .dateRange {
+  color: rgb(0 0 0 / 40%);
   display: flex;
-  justify-content: center;
   font-size: 12px;
   font-weight: 700;
-
-  margin-bottom: 0px;
-  color: rgba(0, 0, 0, 0.4);
+  justify-content: center;
+  margin-bottom: 0;
 }
+
 .el-col {
   padding: 0 15px;
 }

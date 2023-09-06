@@ -8,8 +8,8 @@
     >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
-          {{ $t('$scale_bar1') }}
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+          {{ segmentTypeMap[segmentType] + $t('$scale_bar1') }}
         </div>
       </template>
       <template #content>
@@ -46,25 +46,33 @@
           $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
         "
       >
-        <NormalBtn
+        <NButton
+          colorType="white"
           class="btn"
-          label="XLS DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="CSV DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
           @click.stop="emitDownload('xls_all')"
           v-if="getAllAuthEnt('XLSall')"
-        ></NormalBtn>
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS ALL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('xls')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('csv')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
       </template>
     </ChartFrame>
   </div>
@@ -78,8 +86,8 @@ import { useChart } from 'src/util/chart.js'
 import { formatNumUnit, formatSalesUnit } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
 import NLegend from 'src/components/NLegend'
-import NormalBtn from 'src/components/NormalBtn'
 
 export default {
   name: 'Bar1',
@@ -87,7 +95,7 @@ export default {
     ChartFrame,
     NLegend,
 
-    NormalBtn
+    NButton
   },
   props: {
     data: {},
@@ -103,7 +111,13 @@ export default {
       showNoData: false,
       chartId: 'scale',
       legend: [],
-      height: 400
+      height: 400,
+      segmentTypeMap: {
+        category: $t('$trend_tablep4'),
+        maker: $t('$trend_tablep5'),
+        gender: $t('$trend_tablep6'),
+        price_segment: $t('$trend_tablep7')
+      }
     })
 
     const { getMyChart, mergeOption, init, legendToggleSelect, resize } =
@@ -118,18 +132,20 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div style="display:flex">
-                           <div>${params.name}:</div>
-                           <div style="margin-left:30px">${
-                             props.showType === 'sales'
-                               ? formatSalesUnit(params.data.value, 2)
-                               : formatNumUnit(params.data.value, 2)
-                           }</div>
-                        </div>`
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const data = `
+                          <table>
+                          <tbody>
+                           <tr>
+                           <td>${params.name}:</td>
+                            <td>${
+                              props.showType === 'sales'
+                                ? formatSalesUnit(params.data.value, 2)
+                                : formatNumUnit(params.data.value, 2)
+                            }</td>
+                            </tr>
+                            </tbody>
+                        </table>`
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -208,23 +224,26 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 
   .tooltip {
     height: 45px;
     vertical-align: middle;
+
     :deep(.q-icon) {
       color: white !important;
     }
   }
 }
+
 .total {
+  font-size: 16px;
+  font-weight: 600;
   padding-top: 12px;
   text-align: center;
-  font-weight: 600;
-  font-size: 16px;
 }
+
 .btn {
   margin-right: 8px;
 }

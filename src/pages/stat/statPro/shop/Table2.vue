@@ -2,8 +2,13 @@
   <div>
     <ChartFrame @download="emitDownload">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$hotShop_table12') }}
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+        {{
+          $t('$hotShop_table12') +
+          (showType === 'sales'
+            ? $t('$hotShop_table26')
+            : $t('$hotShop_table27'))
+        }}
       </template>
       <template #btns>
         <NButton
@@ -29,6 +34,7 @@
           :checked="checked"
           @addSuccess="emitRefresh"
           class="addBtn"
+          iconLeft="fas fa-plus-circle"
         ></AddShopDialog>
       </template>
       <template #content>
@@ -78,7 +84,8 @@ export default {
     data: {},
     isSimple: {},
     isTag: {},
-    market: {}
+    market: {},
+    showType: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -91,7 +98,7 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
-      if (dataTmp.length === 0) {
+      if (!dataTmp || dataTmp.length === 0) {
         return
       }
       dataTmp.forEach((item, index) => {
@@ -102,11 +109,11 @@ export default {
           shop_url: item.info.shop_url,
           region: item.info.region,
           platform_shop_code: item.info.platform_shop_code,
-          price: numFormat(item.total.price),
-          sales: numFormat(item.total.sales / 1000),
-          num: numFormat(item.total.num),
-          sales_share: getShare(item.total.sales_share, '-'),
-          num_share: getShare(item.total.num_share, '-'),
+          price: numFormat(item.price),
+          sales: numFormat(item.sales / 1000),
+          num: numFormat(item.num),
+          sales_share: getShare(item.sales_share, '-'),
+          num_share: getShare(item.num_share, '-'),
           hot_item_num: numFormat(item.hot_item_num),
           shop_noticeable: item.info.shop_noticeable,
           shop_noticed: item.info.shop_noticed,
@@ -123,15 +130,12 @@ export default {
           label: props.isSimple
             ? $t('$hotShop_table2')
             : $t('$hotShop_table13'),
-          width: 60,
-          fixed: true,
+          minWidth: 30,
           prop: 'index'
         },
         {
           label: $t('$hotShop_table3'),
-          width: 'auto',
-          minWidth: 300,
-          fixed: true,
+          minWidth: 200,
           prop: 'shop',
           render(h, row) {
             return (
@@ -147,53 +151,95 @@ export default {
         },
         {
           label: $t('$hotShop_table6'),
-          width: 100,
+          minWidth: 40,
           prop: 'region'
         },
         {
           label: $t('$trend_index9'),
-          width: 90,
+          minWidth: 60,
           fitColumn: true,
+          align: 'right',
           prop: 'price'
         },
         {
           label: $t('$hotShop_table14'),
-          width: 130,
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table14P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table14P2')}</span>
+              </div>
+            )
+          },
+          minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'sales'
         },
         {
           label: $t('$hotShop_table15'),
-          width: 100,
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table15P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table15P2')}</span>
+              </div>
+            )
+          },
+          minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'num'
         },
         {
           label: $t('$hotShop_table16'),
-          width: 100,
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table16P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table16P2')}</span>
+              </div>
+            )
+          },
+          minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'sales_share'
         },
         {
           label: $t('$hotShop_table17'),
-          width: 130,
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table17P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table17P2')}</span>
+              </div>
+            )
+          },
+          minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'num_share'
         },
         {
-          width: 150,
-          fixed: 'right',
+          width: 120,
+          fitColumn: true,
           headerRender() {
             return (
               <div>
                 <input
                   type="checkbox"
+                  id="checkboxAll"
                   checked={state.checkedAll}
                   onChange={(e) =>
                     toggleRowAllSelection(e.currentTarget.checked)
                   }
                 ></input>
-                {$t('$hotShop_table19')}
+                <label for="checkboxAll">{$t('$hotShop_table19')}</label>
               </div>
             )
           },
@@ -214,12 +260,15 @@ export default {
                 <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
                   <input
                     type="checkbox"
+                    id={'checkbox' + row.index}
                     checked={row.is_checked}
                     onChange={(e) =>
                       toggleRowSelection(row, e.currentTarget.checked)
                     }
                   ></input>
-                  {$t('$hotShop_table21')}
+                  <label for={'checkbox' + row.index}>
+                    {$t('$hotShop_table21')}
+                  </label>
                 </div>
               )
             } else {
@@ -237,7 +286,17 @@ export default {
       if (!props.isTag && props.market !== 'amazontree') {
         state.tableName.splice(8, 0, {
           label: $t('$hotShop_table18'),
-          width: 150,
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table18P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table18P2')}</span>
+              </div>
+            )
+          },
+          align: 'right',
+          width: 100,
           fitColumn: true,
           prop: 'hot_item_num'
         })

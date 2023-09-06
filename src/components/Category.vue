@@ -21,7 +21,9 @@
         class="b-flex b-align-center"
         v-if="loading && index === categoryOptions.length - 1"
       >
-        <img src="~assets/img/loading.gif" style="height: 15px; width: 15px" />
+        <div class="loaderWrapper-inline">
+          <div class="loader-inline"></div>
+        </div>
       </div>
     </el-row>
   </div>
@@ -179,18 +181,18 @@ export default {
 </script>
 <style scoped lang="scss">
 .splitLine {
-  margin: 0 auto;
   border-bottom: 1px dashed black;
   height: 2px;
+  margin: 0 auto;
   width: 100%;
 }
 
 .bold {
-  color: #000000;
+  align-items: center;
+  color: #000;
+  display: flex;
   font-size: 12px;
   font-weight: 700;
-  display: flex;
-  align-items: center;
 }
 
 .orange {
@@ -198,6 +200,7 @@ export default {
   font-size: 12px;
   font-weight: 700;
 }
+
 :deep(.el-row) {
   margin-bottom: 8px;
 }

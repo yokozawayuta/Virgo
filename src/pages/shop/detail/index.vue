@@ -19,12 +19,12 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.path)"
         >
-          <i :class="item.icon"></i>
+          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
           {{ item.name }}
-          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
         </div>
       </div>
-      <div class="shop-condition-content">
+      <div class="tab-contents">
         <ItemList v-if="tab === '1'"></ItemList>
         <ShopTrend v-if="tab === '2'"></ShopTrend>
         <ShopTrack
@@ -96,49 +96,49 @@ export default {
         {
           type: '1',
           name: $t('$itemAll'),
-          icon: 'fa fa-fw fa-cubes',
+          icon: ['fas', 'cart-shopping'],
           path: 'itemList'
         },
         {
           type: '2',
           name: $t('$ShopSituation'),
-          icon: 'fas fa-chart-line',
+          icon: ['fas', 'chart-line'],
           path: 'trend'
         },
         {
           type: '3',
           name: $t('$shopAdd'),
-          icon: 'fa fa-fw fa-eye',
+          icon: ['fas', 'eye'],
           path: 'shopTrack'
         },
         {
           type: '4',
           name: $t('$shopDetail'),
-          icon: 'fa fa-fw fa-info-circle',
+          icon: ['fas', 'store'],
           path: 'shopDetail'
         },
         {
           type: '5',
           name: $t('$structuralAnalysis'),
-          icon: 'fa fa-fw fa-sitemap',
+          icon: ['fas', 'bars'],
           path: 'salesTotal'
         },
         {
           type: '6',
           name: $t('$categoryAnalysis'),
-          icon: 'fa fa-fw fa-th',
+          icon: ['fas', 'chart-pie'],
           path: 'category'
         },
         {
           type: '7',
           name: $t('$itemAdvertisement'),
-          icon: 'fa fa-fw',
+          icon: ['fas', 'cubes'],
           path: 'topItemList'
         },
         {
           type: '8',
           name: $t('$advertisementAnalysis'),
-          icon: 'fa fa-fw',
+          icon: ['fas', 'calendar-days'],
           path: 'analysis'
         }
       ]
@@ -167,7 +167,7 @@ export default {
           { title: $t('$shopAnalysis') },
           { title: $t('$shop_all'), path: 'shopList' }
         )
-        if (route.currentRoute.value.path.indexOf('/itemList') > -1) {
+        if (route.currentRoute.value.path.indexOf('/shop/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAll') })
         } else if (route.currentRoute.value.path.indexOf('/trend') > -1) {
@@ -185,7 +185,7 @@ export default {
           } else {
             state.breadCrumb.push({ title: $t('$price2') })
           }
-        } else if (route.currentRoute.value.path.indexOf('/shopDetail') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/detail') > -1) {
           state.tab = '4'
           state.breadCrumb.push({ title: $t('$shopDetail') })
         } else if (route.currentRoute.value.path.indexOf('/salesTotal') > -1) {
@@ -194,15 +194,19 @@ export default {
         } else if (route.currentRoute.value.path.indexOf('/category') > -1) {
           state.tab = '6'
           state.breadCrumb.push({ title: $t('$categoryAnalysis') })
-        } else if (route.currentRoute.value.path.indexOf('/topItemList') > -1) {
+        } else if (
+          route.currentRoute.value.path.indexOf('/marketing/itemList') > -1
+        ) {
           if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
-            router.push({ name: 'noAuth' })
+            store.commit('example/setErrorNoAuth')
           }
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
-        } else if (route.currentRoute.value.path.indexOf('/analysis') > -1) {
+        } else if (
+          route.currentRoute.value.path.indexOf('/marketing/adAnalysis') > -1
+        ) {
           if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
-            router.push({ name: 'noAuth' })
+            store.commit('example/setErrorNoAuth')
           }
           state.tab = '8'
           state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
@@ -294,8 +298,7 @@ export default {
             platform_shop_code: encodeURIComponent(state.platform_shop_code)
           })
         })
-      }
-      if (type === 'list') {
+      } else if (type === 'list') {
         if (state.tab * 1 > 6) {
           router.push({
             name: 'marketingList',
@@ -332,6 +335,7 @@ export default {
     function changeBreadCrumb(type, title) {
       if (type === 3) {
         state.breadCrumb[5].title = title
+        state.breadCrumb.length = 6
       }
     }
     return {
@@ -345,16 +349,16 @@ export default {
 </script>
 <style lang="scss" scoped>
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 
 .mainBox {
-  border: 1px solid transparent;
-  padding: 20px 10px 60px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 20px 10px 60px;
 }
 </style>

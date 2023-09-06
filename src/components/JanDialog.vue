@@ -1,17 +1,23 @@
 <template>
   <div id="dialog">
-    <el-dialog
+    <el-dialog-v2
       v-model="showDialog"
       :title="$t('$stat_item_history')"
       width="700px"
-      :show-close="false"
+      modal-class="nint-dialog"
     >
-      <NTable :tableName="tableName" :tableData="tableData" border stripe>
+      <NTable
+        :tableName="tableName"
+        :tableData="tableData"
+        border
+        stripe
+        v-loading2="loading"
+      >
         <template #empty>
           <span>{{ $t('$stat_add_item_title19') }}</span>
         </template>
       </NTable>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -28,6 +34,7 @@ export default defineComponent({
   setup(prop, { emit }) {
     const state = reactive({
       showDialog: false,
+      loading: true,
       tableName: [
         {
           label: $t('$stat_day'),
@@ -55,11 +62,16 @@ export default defineComponent({
       getData(jan)
     }
     function getData(JAN) {
-      getJanInfo({ jan: JAN }).then((res) => {
-        if (res.data.code === 20000) {
-          state.tableData = res.data.data.list
-        }
-      })
+      state.loading = true
+      getJanInfo({ jan: JAN })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.tableData = res.data.data.list
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
     return {
       ...toRefs(state),
@@ -68,31 +80,4 @@ export default defineComponent({
   }
 })
 </script>
-<style lang="scss" scoped>
-#dialog {
-  :deep(.el-dialog__body) {
-    z-index: 999;
-    padding: 5px;
-  }
-  :deep(.el-dialog__header) {
-    height: 47px;
-    padding: 8px 8px 8px 16px;
-    background: #3346ba;
-    margin-right: 0;
-    color: white;
-    text-align: center;
-  }
-  :deep(.el-dialog__footer) {
-    padding-top: 0px;
-  }
-  :deep(.el-dialog__title) {
-    font-size: 18px;
-    color: white;
-    font-weight: 500;
-  }
-  :deep(.el-dialog__headerbtn .el-dialog__close) {
-    top: -13px;
-    color: white;
-  }
-}
-</style>
+<style lang="scss" scoped></style>

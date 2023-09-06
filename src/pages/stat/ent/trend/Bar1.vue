@@ -8,7 +8,7 @@
     >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$trend_bar1') }}
         </div>
       </template>
@@ -83,19 +83,21 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div style="display:flex">
-                           <div>${params.name}:</div>
-                           <div style="margin-left:30px">${
-                             props.showType === 'sales'
-                               ? numFormat(params.data / 1000) +
-                                 $t('$trend_bar4')
-                               : numFormat(params.data) + $t('$trend_bar5')
-                           }</div>
-                        </div>`
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const data = `
+                         <table>
+                          <tbody>
+                           <tr>
+                            <td >${params.name}:</td>
+                            <td>${
+                              props.showType === 'sales'
+                                ? numFormat(params.data / 1000) +
+                                  $t('$trend_bar4')
+                                : numFormat(params.data) + $t('$trend_bar5')
+                            }</td>
+                            </tr>
+                            </tbody>
+                        </table>`
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -107,8 +109,7 @@ export default {
       const legend = []
       const seriesData = []
       const yAxisData = []
-
-      const trend = props.data.total_data.condition_sum.trend
+      const trend = props.data.total_data?.condition_sum?.trend || []
       const label =
         props.showType === 'sales' ? $t('$trend_bar6') : $t('$trend_bar7')
       legend.push({
@@ -157,13 +158,14 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .total {
+  font-size: 16px;
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
-  font-size: 16px;
 }
 </style>

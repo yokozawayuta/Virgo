@@ -14,27 +14,30 @@ export default {
 </script>
 <style lang="scss" scoped>
 .toolTip {
+  cursor: pointer;
   display: inline-block;
-  width: 19px;
   height: 22px;
   margin: 0 2px;
-  cursor: pointer;
   vertical-align: bottom;
+  width: 19px;
 }
+
 .tolltipIcon {
-  font-size: 20px;
   color: #0690de;
+  font-size: 20px;
 }
+
 :deep(.mbg-pink) {
   background-color: #fee5d5;
 }
+
  .question-mark{
+    background: url("src/assets/img/question-mark.png") no-repeat;
+    cursor: pointer;
     display: inline-block;
-    width: 19px;
     height: 22px;
     margin: 0 2px;
-    background: url(src/assets/img/question-mark.png) no-repeat;
-    cursor: pointer;
     vertical-align: middle;
+    width: 19px;
   }
 </style>

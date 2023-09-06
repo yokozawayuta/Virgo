@@ -1,10 +1,15 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="mResize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$splineChart') }}
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
+          {{ $t('$price2') + '/' + $t('$point') }}
         </div>
       </template>
       <template #btns>
@@ -70,6 +75,7 @@ export default defineComponent({
       showNoData: false,
       chartId: 'day',
       styleHeight: { height: '400px', minHeight: '400px' },
+      max: 0,
       option: {
         xAxis: { data: [] },
         yAxis: {},
@@ -92,29 +98,57 @@ export default defineComponent({
       prop.data.title_change?.forEach((item) => {
         hasRename.push(item.value)
       })
-
-      const hasInventory = []
-      prop.data.inventory?.forEach((item) => {
-        hasInventory.push(item.value)
+      const superDeal = []
+      prop.data.super_deal?.forEach((item) => {
+        superDeal.push(item.value)
       })
-
-      const hasInventoryColor =
+      const hasInventory = []
+      prop.data.inventory?.forEach((item, index) => {
+        if (item.value < 1) {
+          if (
+            prop.data.category_rank[prop.data.category_rank.length - 1]?.trend[
+              index
+            ].rank < 1
+          ) {
+            hasInventory.push(0)
+          } else {
+            hasInventory.push(1)
+          }
+        } else {
+          hasInventory.push(item.value)
+        }
+      })
+      const colorArr =
         prop.data.inventory?.map((item, index) => {
-          const color = item.value === 0 ? '#EEEEEE' : 'transparent'
-          return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+          const color =
+            item.value < 1 &&
+            prop.data.category_rank[prop.data.category_rank.length - 1]?.trend[
+              index
+            ].rank < 1
+              ? '#EEEEEE'
+              : 'transparent'
+          return color
         }) || []
+      // const hasInventoryColor =
+      //   prop.data.inventory?.map((item, index) => {
+      //     const color = item.value < 1 ? '#EEEEEE' : 'transparent'
+      //     return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+      //   }) || []
+
+      // const yahooInventoryColor =
+      //   prop.data.inventory?.map((item, index) => {
+      //     const color = item.value < 1 ? '#EEEEEE' : 'transparent'
+      //     return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+      //   }) || []
 
       const symbolSizes = []
       prop.data.ad_count?.forEach((item, index) => {
-        if (prop.data.title_change[index].value === 1 && item.value === 1) {
-          symbolSizes.push('20')
-        } else if (
-          prop.data.title_change[index].value === 1 ||
-          item.value === 1
-        ) {
+        if (prop.data.title_change[index].value > 0 && item.value > 0) {
+          symbolSizes.push('16')
+        } else if (prop.data.title_change[index].value > 0 || item.value > 0) {
           symbolSizes.push('12')
         } else {
-          symbolSizes.push('7')
+          symbolSizes.push('8')
         }
       })
 
@@ -122,12 +156,21 @@ export default defineComponent({
       prop.data.price.forEach((item) => {
         priceData.push(item.value)
       })
-
+      state.option.xAxis.splitArea = {
+        show: true,
+        interval: 0,
+        areaStyle: {
+          color: colorArr
+          // 这里重点，用于设置颜色的数组，
+          // （有了这个属性，那我们完全可以自己在根据某些条件来生成这样一个数组）
+        }
+      }
       state.option.series.push({
         name: $t('$price2'),
         data: priceData,
         z: 999,
         yAxisIndex: 0,
+        interval: 0,
         symbol: 'circle',
         symbolSize: (_, param) => {
           return symbolSizes[param.dataIndex]
@@ -141,16 +184,18 @@ export default defineComponent({
             shadowOffsetY: 5
           }
         },
-        markArea: {
-          data: hasInventoryColor,
-          emphasis: {
-            itemStyle: {
-              color: 'inherit'
-            }
-          }
-        },
+        // markArea: {
+        //   data:
+        //     state.market === 'rakuten'
+        //       ? hasInventoryColor
+        //       : yahooInventoryColor,
+        //   emphasis: {
+        //     itemStyle: {
+        //       color: 'inherit'
+        //     }
+        //   }
+        // },
         grid: {
-          containLabel: true,
           backgroundColor: '#f5f5f5'
         }
       })
@@ -162,6 +207,9 @@ export default defineComponent({
       const pointData = []
       prop.data.point.forEach((item) => {
         pointData.push(item.value)
+        if (item.value > state.max) {
+          state.max = item.value
+        }
       })
       state.option.series.push({
         name: $t('$point'),
@@ -192,8 +240,9 @@ export default defineComponent({
           type: 'value',
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 55,
+          nameGap: 70,
           nameRotate: 90,
+          minInterval: 1,
           axisLabel: {
             color: '#000',
             fontStyle: 'normal',
@@ -206,7 +255,7 @@ export default defineComponent({
           name: $t('$point') + '(' + $t('$multiple') + ')',
           type: 'value',
           min: 0,
-          max: 20,
+          max: state.max + 5,
           position: 'right',
           nameLocation: 'middle',
           nameGap: 30,
@@ -232,39 +281,52 @@ export default defineComponent({
         textStyle: {
           color: 'black'
         },
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
           const ads =
-            hasAds[params[0].dataIndex] === 1 ? $t('$with') : $t('$without')
+            hasAds[params[0].dataIndex] > 0 ? $t('$with') : $t('$without')
           const rename =
-            hasRename[params[0].dataIndex] === 1 ? $t('$with') : $t('$without')
+            hasRename[params[0].dataIndex] > 0 ? $t('$with') : $t('$without')
           const inventory =
-            hasInventory[params[0].dataIndex] === 1
-              ? $t('$with')
-              : $t('$without')
+            hasInventory[params[0].dataIndex] > 0 ? $t('$with') : $t('$without')
 
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
-            html += `<tr><td style="color:${item.color}">${
-              item.seriesName
-            }</td><td align="right">${numFormat(item.data)}${
+            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
+            <td style="width:5px">&nbsp;</td>
+            <td align="right" style="font-size: 14px;">${numFormat(item.data)}${
               item.seriesName === $t('$price2') ? $t('$yen') : $t('$multiple')
             }</td></tr>`
           })
-          if (hasAds[params[0].dataIndex] === 1) {
+          if (hasAds[params[0].dataIndex] > 0) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$advertisement')}
-              </td><td align="right">${ads}</td></tr>`
+              </td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right">${ads}</td></tr>`
           }
-          if (hasRename[params[0].dataIndex] === 1) {
+          if (hasRename[params[0].dataIndex] > 0) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$trackTypeTitle')}
-              </td><td align="right">${rename}</td></tr>`
+              </td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right">${rename}</td></tr>`
           }
-          if (hasInventory[params[0].dataIndex] === 0) {
+          if (hasInventory[params[0].dataIndex] < 1) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$inventory')}
-              </td><td align="right">${inventory}</td></tr>`
+              </td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right">${inventory}</td></tr>`
+          }
+          if (superDeal[params[0].dataIndex] > 0) {
+            html += `<tr><td style="font-weight: bold;">
+              ${$t('$shop_detail_17')}
+              </td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right"></td></tr>`
           }
           html += '</table></div>'
           return html
@@ -277,9 +339,6 @@ export default defineComponent({
           fontWeight: 'bold'
         }
       }
-      mergedOption.grid.left = '40px'
-      mergedOption.grid.right = '40px'
-      mergedOption.grid.bottom = '40px'
       mergedOption.xAxis.labels = {
         step: 1,
         rotation: -45
@@ -325,7 +384,6 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    // for Reset
     const img = new Image()
     img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
     const lineBaseOption = {
@@ -349,6 +407,7 @@ export default defineComponent({
       },
       yAxis: {
         type: 'value',
+        minInterval: 1,
         splitLine: {
           show: true
         },
@@ -369,11 +428,10 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '2%',
-        right: '2%',
+        left: '110',
+        right: '60',
         top: '5%',
-        bottom: '1%',
-        containLabel: true
+        bottom: '90'
       },
       graphic: [
         {

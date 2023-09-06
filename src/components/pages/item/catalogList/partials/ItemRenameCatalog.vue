@@ -1,18 +1,11 @@
 <template>
   <span ref="props">
-    <ElTooltip
-      :content="$t('$renameCatalog')"
-      effect="light"
-      :offset="Number(1)"
+    <q-icon
       v-if="isToggle"
-      popper-class="tooltip"
-    >
-      <q-icon
-        name="fas fa-edit"
-        style="color: #007de4; vertical-align: 0.03em"
-        @click="openForm"
-      ></q-icon>
-    </ElTooltip>
+      name="fas fa-edit"
+      style="color: #007de4; vertical-align: 0.03em"
+      @click="openForm"
+    ></q-icon>
     <div class="n-input-wrapper" v-else>
       <el-input
         v-model="modelValue"
@@ -28,17 +21,16 @@
   </span>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, inject } from 'vue'
+import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
-import { ElTooltip, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import { renameCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 
 export default defineComponent({
   name: 'RenameForm',
-  components: { ElTooltip },
   setup() {
     const route = useRoute()
     const state = reactive({
@@ -46,21 +38,30 @@ export default defineComponent({
       isToggle: true,
       market: route.query?.Cpage || 'rakuten',
       modelValue: '',
-      refresh: inject('refresh')
+      beforeTitle: '',
+      beforeKey: null,
+      refresh: inject('refresh'),
+      closeRename: inject('closeRename')
     })
     const openForm = () => {
       const id = state.props.getAttribute('name').split(' ')[0]
-      const title = state.props.getAttribute('name').split(' ')[1]
+      const titleSplit = state.props.getAttribute('name').split(' ')
+      titleSplit.shift()
+      const title = titleSplit.join(' ')
       const element = document.getElementById(id)
       element.style.display = 'none'
       state.isToggle = false
       state.modelValue = title
+      state.beforeTitle = title
     }
     function handleClick() {
       const id = state.props.getAttribute('name').split(' ')[0]
       const element = document.getElementById(id)
       element.style.display = 'inline'
       state.isToggle = true
+      if (state.modelValue === state.beforeTitle || state.modelValue === '') {
+        return
+      }
       const params = {
         market: state.market,
         catalog_id: id,
@@ -84,23 +85,34 @@ export default defineComponent({
     }
 
     const onKeyup = (e) => {
-      if (e.key === 'Escape') {
+      if (
+        e.key === 'Escape' ||
+        (state.beforeKey === 'Backspace' &&
+          e.key === 'Backspace' &&
+          state.modelValue === '')
+      ) {
         state.isToggle = true
         const id = state.props.getAttribute('name').split(' ')[0]
         const element = document.getElementById(id)
         element.style.display = 'inline'
-      } else if (e.key === 'Backspace') {
-        if (state.modelValue === '') {
-          state.isToggle = true
-          const id = state.props.getAttribute('name').split(' ')[0]
-          const element = document.getElementById(id)
-          element.style.display = 'inline'
-        }
-      } else if (e.key === 'Enter') {
+      } else if (state.beforeKey === 'Enter' && e.key === 'Enter') {
         handleClick()
       }
+      state.beforeKey = e.key
     }
-
+    watch(
+      () => state.closeRename,
+      (newVal) => {
+        if (newVal) {
+          state.isToggle = true
+          document
+            .querySelectorAll('.cell div span')
+            .forEach(function (element) {
+              element.style.display = 'inline'
+            })
+        }
+      }
+    )
     return {
       onKeyup,
       openForm,

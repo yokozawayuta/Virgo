@@ -2,8 +2,12 @@
   <div>
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$scale_table1') }}
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+        {{
+          segmentTypeMap[segmentType] +
+          (showType === 'sales' ? $t('$scale_tablep2') : $t('$scale_tablep3')) +
+          $t('$scale_tablep1')
+        }}
       </template>
 
       <template #content>
@@ -26,25 +30,33 @@
           $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
         "
       >
-        <NormalBtn
+        <NButton
+          colorType="white"
           class="btn"
-          label="XLS DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="CSV DL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
           @click.stop="emitDownload('xls_all')"
           v-if="getAllAuthEnt('XLSall')"
-        ></NormalBtn>
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS ALL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('xls')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('csv')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
       </template>
     </ChartFrame>
   </div>
@@ -59,14 +71,14 @@ import { $t } from 'src/boot/i18n'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
-import NormalBtn from 'src/components/NormalBtn'
 export default {
   name: 'Table1',
   components: {
     ChartFrame,
     NTable,
-    NormalBtn
+    NButton
   },
   props: {
     data: {},
@@ -82,7 +94,13 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       result: [],
-      tableName: []
+      tableName: [],
+      segmentTypeMap: {
+        category: $t('$trend_tablep4'),
+        maker: $t('$trend_tablep5'),
+        gender: $t('$trend_tablep6'),
+        price_segment: $t('$trend_tablep7')
+      }
     })
 
     function geneData() {
@@ -90,16 +108,17 @@ export default {
       if (dataTmp.length === 0) {
         return
       }
-      if (props.segmentType === 'maker') {
-        dataTmp.push(props.data.total_data.top_sum)
-        dataTmp.push(props.data.total_data.other_sum)
-      }
-      if (props.segmentType !== 'maker') {
+      if (props.data.total_data) {
+        if (props.segmentType === 'maker') {
+          dataTmp.push(props.data.total_data.top_sum)
+          dataTmp.push(props.data.total_data.other_sum)
+        }
+
         dataTmp.push(props.data.total_data.condition_sum)
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
       }
 
-      dataTmp.push(props.data.total_data.category_sum)
-      dataTmp.push(props.data.total_data.category_sum_cut)
       dataTmp.forEach((item, index) => {
         const dataObj = {
           title: item.title,
@@ -121,9 +140,8 @@ export default {
       state.tableName = [
         {
           label: '',
-          width: 'auto',
           prop: 'title',
-          minWidth: 400,
+          minWidth: '40%',
           render(h, row) {
             return <div style="font-weight:700">{row.title}</div>
           }
@@ -133,13 +151,15 @@ export default {
             props.showType === 'sales'
               ? $t('$trend_table4')
               : $t('$trend_table5'),
-          width: 400,
+          minWidth: '30%',
+          align: 'right',
           fitColumn: true,
           prop: props.showType
         },
         {
           label: $t('$trend_table3'),
-          width: 400,
+          minWidth: '30%',
+          align: 'right',
           fitColumn: true,
           prop: props.showType + '_share'
         }

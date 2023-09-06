@@ -42,10 +42,7 @@ import { getShare, numFormat, addPercent } from 'src/util/index.js'
 import { calChartAxis } from './calChartAxis.js'
 export default {
   name: 'ShopCategoryChart',
-  props: {
-    data: {},
-    reportId: {}
-  },
+  props: ['data', 'reportId', 'emptyReport'],
   setup(props, { emit }) {
     const state = reactive({
       market: props?.data?.info?.market || 'rakuten'
@@ -67,6 +64,8 @@ export default {
           }
         },
         confine: true,
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: function (params) {
           let key1, key2
           if (props.data.info.date_type === 'month') {
@@ -76,65 +75,69 @@ export default {
             key1 = $t('$dashboard_shopCategory_19')
             key2 = $t('$dashboard_shopCategory_20')
           }
-          let categoryObj, categoryRow
+          let categoryObj,
+            categoryRow = ''
           if (params.length === 2) {
             categoryObj = params[1]
             categoryRow = ` <tr>
-            <td style="color:${categoryObj.color}">${
+              <td style="color:${categoryObj.color}">${
               categoryObj.seriesName
             }:</td>
-            <td class="bold-font">${numFormat(
-              categoryObj?.data?.value / 1000
-            )}${$t('$dashboard_shopCategory_21')}<td>
-          </tr>`
+              <td class="bold-font">${numFormat(
+                categoryObj?.data?.value / 1000
+              )}${$t('$dashboard_shopCategory_21')}<td>
+            </tr>`
           }
 
           const mainObj = params[0]
 
           const html = `
-          <table class="tooltip-table">
-          <tr><td>${mainObj.data.date}<td></tr>
-          <tr>
-            <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
-            <td class="bold-font">${numFormat(mainObj.data.value / 1000)}${$t(
+          <div class="toolTip-table-div">
+           <div class="toolTip-title">${mainObj.data.date}</div>
+            <table>
+
+            <tr>
+              <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
+              <td >${numFormat(mainObj.data.value / 1000)}${$t(
             '$dashboard_shopCategory_21'
           )}<td>
-          </tr>
+            </tr>
          ${categoryRow}
-          <tr>
-            <td>${key1}: </td>
-            <td class="bold-font">${getShare(mainObj.data.share)}<td>
-          </tr>
-          <tr>
-            <td>${key2}: </td>
-            <td class="bold-font" style="color:${
-              mainObj.data.dod < 0
-                ? '#F47459'
-                : mainObj.data.dod > 0
-                ? '#5cb85c'
-                : 'black'
-            }">${
+            <tr>
+              <td>${key1}: </td>
+              <td >${getShare(mainObj.data.share)}<td>
+            </tr>
+            <tr>
+              <td>${key2}: </td>
+              <td  style="color:${
+                mainObj.data.dod < 0
+                  ? '#F47459'
+                  : mainObj.data.dod > 0
+                  ? '#5cb85c'
+                  : 'black'
+              }">${
             mainObj.data.dod * 1 === 0
               ? '0%'
               : addPercent(numFormat(mainObj.data.dod * 100, 2))
           }<td>
-          </tr>
-          <tr>
-            <td>${$t('$dashboard_shopCategory_22')}: </td>
-            <td class="bold-font" style="color:${
-              mainObj.data.yoy < 0
-                ? '#F47459'
-                : mainObj.data.yoy > 0
-                ? '#5cb85c'
-                : 'black'
-            }">${
+            </tr>
+            <tr>
+              <td>${$t('$dashboard_shopCategory_22')}: </td>
+              <td  style="color:${
+                mainObj.data.yoy < 0
+                  ? '#F47459'
+                  : mainObj.data.yoy > 0
+                  ? '#5cb85c'
+                  : 'black'
+              }">${
             mainObj.data.yoy * 1 === 0
               ? '0%'
               : addPercent(numFormat(mainObj.data.yoy * 100, 2))
           }<td>
-          </tr>
-          </table>
-          `
+            </tr>
+            </table>
+            </div>
+            `
           return html
         }
       },
@@ -151,26 +154,14 @@ export default {
       const list = props.data.list
 
       const shopObj = {
-        name:
-          props.data.info.shop_title +
-          $t('$dashboard_shopCategory_23') +
-          '（' +
-          $t('$dashboard_shopCategory_21') +
-          '）',
-
+        name: props.data.info.shop_title + $t('$dashboard_shopCategory_23'),
         type: 'bar',
         yAxisIndex: '0',
         data: [],
         itemColor: 'red'
       }
       const categoryObj = {
-        name:
-          props.data.info.category_title +
-          $t('$dashboard_shopCategory_23') +
-          '（' +
-          $t('$dashboard_shopCategory_21') +
-          '）',
-
+        name: props.data.info.category_title + $t('$dashboard_shopCategory_23'),
         type: 'line',
         yAxisIndex: '1',
         data: []
@@ -223,12 +214,12 @@ export default {
       mergedOption.yAxis = [cloneDeep(yAxis), cloneDeep(yAxis)]
       mergedOption.xAxis.axisLabel.formatter = (val) => val
 
-      mergedOption.series[0].itemStyle = {
-        normal: { color: '#84c4fc' }
-      }
-      mergedOption.series[1].itemStyle = {
-        normal: { color: '#fca48c' }
-      }
+      // mergedOption.series[0].itemStyle = {
+      //   normal: { color: '#84c4fc' }
+      // }
+      // mergedOption.series[1].itemStyle = {
+      //   normal: { color: '#fca48c' }
+      // }
       mergedOption.legend = {
         show: true,
         // y: 'bottom',
@@ -237,7 +228,20 @@ export default {
         },
         bottom: '16px'
       }
-      mergedOption.grid.bottom = '50px'
+      mergedOption.grid = {
+        ...mergedOption.grid,
+        left: 120,
+        right: 80,
+        bottom: 100,
+        containLabel: false
+      }
+      mergedOption.yAxis[0] = {
+        ...mergedOption.yAxis[0],
+        name: $t('$asinSalesUnit'),
+        nameRotate: 90,
+        nameLocation: 'middle',
+        boundaryGap: true
+      }
       setOption(mergedOption)
 
       init()
@@ -249,6 +253,7 @@ export default {
         shopMax.value,
         categoryMax.value
       )
+
       mergedOption.yAxis[0].min = 0
       mergedOption.yAxis[0].max = yAxisIntervalConfigArr[0].max
       mergedOption.yAxis[0].interval = yAxisIntervalConfigArr[0].interval

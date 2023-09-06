@@ -36,7 +36,7 @@
           ></el-input>
         </el-form-item>
         <div class="b-flex">
-          <NButton colorType="blue" @click="search">
+          <NButton colorType="blue" @click="submit">
             {{ $t('$shop_marketing_13') }}
           </NButton>
         </div>
@@ -46,7 +46,7 @@
       <AdTable
         :data="data"
         :searchType="searchType"
-        v-loading="loading"
+        v-loading2="loading"
         @download="handleDownload"
       ></AdTable>
     </ResultFrame>
@@ -55,6 +55,8 @@
 <script>
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import { noticeShopItemAdDetail, MARKETING_URL } from 'src/api/marketing'
 import { NDownLoad } from 'src/util/download'
@@ -283,7 +285,7 @@ export default {
           }
         }
       },
-      date: route.query?.date,
+      date: route.query?.date || route.query?.date_start || '',
       market: route.query?.Cpage || 'rakuten',
       searchType: 1,
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code)
@@ -369,13 +371,16 @@ export default {
       }
       NDownLoad(params, MARKETING_URL.SHOPITEMADDETAIL, type)
     }
-
+    const submit = debounce(function () {
+      search()
+    }, 500)
     return {
       ...toRefs(state),
       search,
       handleDownload,
       setSubType,
-      setCheckedTypeStr
+      setCheckedTypeStr,
+      submit
     }
   }
 }

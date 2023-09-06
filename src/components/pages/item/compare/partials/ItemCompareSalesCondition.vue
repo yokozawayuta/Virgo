@@ -25,13 +25,15 @@ import {
   defineComponent,
   reactive,
   toRefs,
-  watch,
-  onMounted,
   inject,
-  nextTick
+  nextTick,
+  computed
 } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'quasar'
+
+import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import { ConditionFrame, NButton, DateRange } from 'src/components/'
@@ -57,23 +59,34 @@ export default defineComponent({
       passValidate: true
     })
 
+    const OtherPeriod = computed(() =>
+      store.getters['example/getAllAuthPro']('OtherPeriod')
+    )
+    const lastMax = () => {
+      if (OtherPeriod.value) {
+        return 13
+      } else {
+        return 5
+      }
+    }
+
     const generateMonthOption = () => {
       const now = new Date()
       const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 13)
+      last14Month.setMonth(last14Month.getMonth() - lastMax())
       state.monthOption = getMonthsInRange(last14Month, now)
       state.dateStart = state.monthOption[0]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
     generateMonthOption()
 
-    const emitSearch = () => {
+    const emitSearch = debounce(() => {
       if (!state.passValidate) {
         return
       }
       emit('emitSearch')
-    }
-
+    }, 500)
+    emitSearch()
     const validate = () => {
       nextTick(() => {
         state.passValidate = true
@@ -87,15 +100,6 @@ export default defineComponent({
       })
       emit('validate')
     }
-
-    watch(
-      () => state.dateStart,
-      () => {}
-    )
-
-    onMounted(() => {
-      //
-    })
 
     return {
       validate,

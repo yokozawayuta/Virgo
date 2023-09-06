@@ -3,7 +3,7 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         </div>
       </template>
       <template #content>
@@ -77,10 +77,12 @@ export default {
       },
       {
         label: $t('$shop_marketing_15'),
+        align: 'right',
         prop: 'hot_item_num'
       },
       {
         label: $t('$shop_marketing_16'),
+        align: 'right',
         prop: 'sales'
       },
       {

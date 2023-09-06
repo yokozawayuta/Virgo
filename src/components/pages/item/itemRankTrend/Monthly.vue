@@ -16,7 +16,7 @@
     </el-form>
   </ConditionFrame>
   <ResultFrame>
-    <div v-loading="loading">
+    <div v-loading2="loading">
       <div class="q-mb-md">
         <ItemChartMonthlySales
           type="month"
@@ -29,16 +29,22 @@
   </ResultFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, onMounted, nextTick } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  onMounted,
+  nextTick,
+  computed
+} from 'vue'
 import { useRoute } from 'vue-router'
 
-import {
-  getItemsTrendSales,
-  ITEM_URL,
-  RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
+import { debounce } from 'lodash'
+
+import { getItemsTrendSales, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
+import store from 'src/store/index.js'
+import { downloadCsv, downloadExcel } from 'src/util/'
 import { getMonthsInRange } from 'src/util/date.js'
-import { NDownLoad } from 'src/util/download'
 
 import {
   ConditionFrame,
@@ -47,7 +53,6 @@ import {
   ResultFrame
 } from 'src/components/'
 import ItemChartMonthlySales from 'src/components/pages/item/itemRankTrend/partials/ItemChartMonthlySales.vue'
-
 export default defineComponent({
   name: 'ItemRankTrendMonthlyTrend',
   components: {
@@ -83,16 +88,27 @@ export default defineComponent({
       passValidate: true
     })
 
+    const OtherPeriod = computed(() =>
+      store.getters['example/getAllAuthPro']('OtherPeriod')
+    )
+    const lastMax = () => {
+      if (OtherPeriod.value) {
+        return 13
+      } else {
+        return 5
+      }
+    }
+
     const generateMonthOption = () => {
       const now = new Date()
       const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 13)
+      last14Month.setMonth(last14Month.getMonth() - lastMax())
       state.monthOption = getMonthsInRange(last14Month, now)
       state.dateStart = state.monthOption[0]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
 
-    const fetchMonthlyData = () => {
+    const fetchMonthlyData = debounce(() => {
       if (!state.passValidate) {
         return
       }
@@ -122,18 +138,58 @@ export default defineComponent({
         .finally(() => {
           state.loading = false
         })
+    }, 500)
+
+    const downloadData = () => {
+      const monthlySalesTitles = state.result.total_data.top_sum.trend.map(
+        (element) => {
+          const replacedDate = element.date.replace('-', '')
+          return `${replacedDate}売上指数`
+        }
+      )
+      const monthlyNumTitles = state.result.total_data.top_sum.trend.map(
+        (element) => {
+          const replacedDate = element.date.replace('-', '')
+          return `${replacedDate}販売個数（個）`
+        }
+      )
+
+      const header = [
+        '商品名',
+        'ショップ名',
+        'url',
+        '画像URL',
+        ...monthlySalesTitles,
+        ...monthlyNumTitles
+      ]
+
+      const contentData = state.result.list.map((element) => {
+        const sales = element.trend.map((trendElement) => {
+          return trendElement.sales
+        })
+        const itemNumbers = element.trend.map((trendElement) => {
+          return trendElement.num
+        })
+        return [
+          element.info.item_title,
+          element.info.shop_title,
+          element.info.item_url,
+          element.info.item_image,
+          ...sales,
+          ...itemNumbers
+        ]
+      })
+
+      return [header, ...contentData]
     }
 
     const handleDownload = (type) => {
-      const params = {
-        market: route.query?.Cpage || 'rakuten',
-        unique_item_codes: state.unique_item_codes,
-        date_type: 'month',
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        dl_type: type
+      const outputData = downloadData()
+      if (type === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
     const validate = () => {
       nextTick(() => {

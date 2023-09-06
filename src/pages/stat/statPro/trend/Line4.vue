@@ -1,9 +1,14 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
           {{ $t('$trend_line11') }}
         </div>
       </template>
@@ -20,12 +25,6 @@
           v-if="!showNoData"
         ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
-        <div class="b-flex b-justify-center">
-          <NLegend
-            :legend="legend"
-            :legendToggleSelect="legendToggleSelect"
-          ></NLegend>
-        </div>
       </template>
     </ChartFrame>
   </div>
@@ -38,12 +37,12 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NLegend from 'src/components/NLegend'
+
+import { symbolList } from '../../component/lineSymbol.js'
 export default {
   name: 'Line4',
   components: {
-    ChartFrame,
-    NLegend
+    ChartFrame
   },
   props: {
     data: {},
@@ -57,52 +56,47 @@ export default {
       legend: []
     })
 
-    const {
-      mergeOption,
-      init,
-      legendToggleSelect,
-      resize,
-      getOption,
-      setOption
-    } = useChart({
-      type: 'line',
-      id: state.chartId + 'line4',
-      unitType: props.showType === 'sales' ? 'sales' : 'num'
-    })
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: state.chartId + 'line4',
+        unitType: props.showType === 'sales' ? 'sales' : 'num'
+      })
 
     const option = {
       tooltip: {
         trigger: 'axis',
         formatter: function (params) {
-          const title = `<div>${params[0].name}</div>`
-          let data = '<table class="trend-table">'
+          const title = `<div class="toolTip-title">${params[0].name}</div>`
+          let data = '<table>'
           params.forEach((item, index) => {
             if (state.legend[index].isActive) {
               data =
                 data +
                 `<tr><td style="color:${item.color}">${
                   item.seriesName
-                }</td><td><span style="margin-right:20px">:</span>${
+                }:</td><td class="right">${
                   props.showType === 'sales'
                     ? numFormat(item.data.value / 1000) + $t('$trend_bar4')
                     : numFormat(item.data.value) + $t('$trend_bar5')
-                }</td><td style="padding-left:20px">${$t('$trend_line9')}${
+                }</td><td>${$t('$trend_line9')}${
                   item.data.sales_dod
-                }</td><td style="padding-left:20px">${$t('$trend_line10')}${
+                }</td><td>${$t('$trend_line10')}${
                   item.data.sales_yoy
                 }</td></tr>`
             }
           })
           data = data + '</table>'
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            title +
-            data +
-            '</div>'
+            '<div class="toolTip-table-div">' + title + data + '</div>'
           return html
         }
       },
+      grid: {
+        bottom: '15%'
+      },
       xAxis: { data: [] },
+      yAxis: {},
       series: []
     }
 
@@ -112,7 +106,14 @@ export default {
       const xAxisData = []
       let xAxisHasGened = false
       const list = props.data.list
+      const nameMap = {}
       list.forEach((item, index) => {
+        if (nameMap[item.title]) {
+          item.title = nameMap[item.title]++
+          item.title = item.title + nameMap[item.title]
+        } else {
+          nameMap[item.title] = 1
+        }
         const legendTmp = {
           title: item.title,
           isActive: index < 10,
@@ -135,7 +136,8 @@ export default {
         xAxisHasGened = true
         seriesData.push({
           name: item.title,
-          data: trendArr
+          data: trendArr,
+          ...symbolList[index % 5]
         })
       })
 
@@ -150,15 +152,42 @@ export default {
       emit('download', type)
     }
 
+    function getLegendHeight() {
+      const mychart = getMyChart()
+      const legendModel = mychart.getModel().getComponent('legend')
+      const legendView = mychart.getViewOfComponentModel(legendModel)
+      const { height } = legendView.group.getBoundingRect()
+      return height + 40
+    }
+    function resizeLegendPosition() {
+      const mergedOption = getOption()
+      const height = getLegendHeight()
+      mergedOption.grid.bottom = height
+      const div = document.getElementById(state.chartId + 'line4')
+      div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
+      setOption(mergedOption)
+      init()
+    }
+
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
       option.xAxis.data = xAxisData
+      option.yAxis.name =
+        props.showType === 'sales' ? $t('$asinSalesUnit') : $t('$trend_table8')
+      option.yAxis.nameRotate = 90
+      option.yAxis.nameLocation = 'middle'
+      option.yAxis.boundaryGap = false
+      option.grid.left = 60
       state.legend = legend
 
       mergeOption(option)
 
       const mergedOption = getOption()
+      mergedOption.legend.show = true
+      mergedOption.legend.bottom = 20
+      mergedOption.legend.itemHeight = 8
+      mergedOption.legend.itemWidth = 14
 
       mergedOption.legend.selected = {}
       state.legend.forEach((item) => {
@@ -167,10 +196,13 @@ export default {
       mergedOption.animation = false
       setOption(mergedOption)
       init()
+      const mychart = getMyChart()
+      mychart.on('finished', () => {
+        resizeLegendPosition()
+      })
     })
     return {
       ...toRefs(state),
-      legendToggleSelect,
       resize,
       emitDownload
     }
@@ -179,13 +211,14 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .total {
+  font-size: 16px;
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
-  font-size: 16px;
 }
 </style>

@@ -14,7 +14,7 @@
       {{ $t('$personalInformation') }}
     </div>
   </div>
-  <div class="content" v-if="personalVisiable">
+  <div class="content" v-if="personalVisible">
     <PersonalInformation v-if="tab === 'information'"></PersonalInformation>
   </div>
 </template>
@@ -31,8 +31,8 @@ export default defineComponent({
   components: { PersonalInformation },
   setup() {
     const route = useRouter()
-    const personalVisiable = computed(() =>
-      store.getters['example/getAllAuthPro']('personalVisiable')
+    const personalVisible = computed(() =>
+      store.getters['example/getAllAuthPro']('personalVisible')
     )
     const state = reactive({
       breadCrumb: [],
@@ -43,8 +43,8 @@ export default defineComponent({
           : 'password'
     })
 
-    if (!personalVisiable.value) {
-      store.commit('example/setError', $t('$permissionDenied'))
+    if (!personalVisible.value) {
+      store.commit('example/setErrorNoAuth')
     }
 
     if (route.currentRoute.value.fullPath.indexOf('information') > -1) {
@@ -62,7 +62,7 @@ export default defineComponent({
         $t('$personalPassword')
       )
     } else {
-      store.commit('example/setError', $t('$permissionDenied'))
+      store.commit('example/setErrorNoAuth')
     }
 
     function switchTab(newTab) {
@@ -77,16 +77,16 @@ export default defineComponent({
     return {
       ...toRefs(state),
       switchTab,
-      personalVisiable
+      personalVisible
     }
   }
 })
 </script>
 <style scoped lang="scss">
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 </style>
