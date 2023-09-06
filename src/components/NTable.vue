@@ -60,6 +60,9 @@ export default defineComponent({
     selectFunc: {
       type: Function
     },
+    toggleRow: {
+      default: false
+    },
     arraySpanMethod: {
       type: Function
     },
@@ -203,37 +206,37 @@ export default defineComponent({
       if (prop.defaultSort) {
         TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
       }
-      toggleRow()
+      // toggleRow()
     }
     // 默认勾选
-    function toggleRow() {
-      if (!prop.multipleSelect) {
-        codeList.value = []
-      } else {
-        prop.tableData.forEach((item) => {
-          if (item.checked) {
-            let flag = true
-            codeList.value.forEach((items) => {
-              if (prop.selectFunc(item, items)) {
-                flag = false
-              }
-            })
-            if (flag) {
-              codeList.value.push(item)
-            }
-          }
-        })
-        codeList.value.forEach((item) => {
-          prop.tableData.forEach((items) => {
-            if (prop.selectFunc(item, items)) {
-              nextTick(() => {
-                TableRef.value.toggleRowSelection(items, true)
-              })
-            }
-          })
-        })
-      }
-    }
+    // function toggleRow() {
+    //   if (!prop.multipleSelect) {
+    //     codeList.value = []
+    //   } else {
+    //     prop.tableData.forEach((item) => {
+    //       if (item.checked) {
+    //         let flag = true
+    //         codeList.value.forEach((items) => {
+    //           if (prop.selectFunc(item, items)) {
+    //             flag = false
+    //           }
+    //         })
+    //         if (flag) {
+    //           codeList.value.push(item)
+    //         }
+    //       }
+    //     })
+    //     codeList.value.forEach((item) => {
+    //       prop.tableData.forEach((items) => {
+    //         if (prop.selectFunc(item, items)) {
+    //           nextTick(() => {
+    //             TableRef.value.toggleRowSelection(items, true)
+    //           })
+    //         }
+    //       })
+    //     })
+    //   }
+    // }
     watch(
       () => prop.tableName,
       (newVal, oldVal) => {
