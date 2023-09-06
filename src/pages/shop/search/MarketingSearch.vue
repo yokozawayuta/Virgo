@@ -366,8 +366,6 @@ export default {
       tableName: [],
       tableRef: null,
       checked: [],
-
-      checkedAll: false,
       pageTotal: 0,
       dialogShow: false,
       breadCrumb: [
@@ -878,7 +876,6 @@ export default {
                 <input
                   type="checkbox"
                   id="checkAll"
-                  checked={state.checkedAll}
                   onChange={(e) =>
                     toggleRowAllSelection(e.currentTarget.checked)
                   }
@@ -1025,9 +1022,9 @@ export default {
       }
 
       if (state.checked.length === state.pageTotal) {
-        state.checkedAll = true
+        clearAllCheckboxStyle(true)
       } else {
-        state.checkedAll = false
+        clearAllCheckboxStyle(false)
       }
     }
 

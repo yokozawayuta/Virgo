@@ -566,7 +566,10 @@ export default {
             ? numFormat(item.info.review_rate / 100, 2)
             : 0
         }
-        if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
+        if (
+          item.info.shop_noticeable * 1 > 0 &&
+          item.info.shop_noticed * 1 < 1
+        ) {
           state.canSelect++
         }
         state.tableData.push(obj)
@@ -600,9 +603,7 @@ export default {
               items.shop_is_noticed = false
             }
           })
-          if (state.checked.length < 1) {
-            tableRef.value.clearSelection()
-          }
+          tableRef.value.clearSelection()
         }
       })
       if (flag) {

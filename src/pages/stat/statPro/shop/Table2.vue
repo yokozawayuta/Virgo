@@ -93,7 +93,8 @@ export default {
     const state = reactive({
       result: [],
       tableName: [],
-      checked: []
+      checked: [],
+      pageTotal: 0
     })
 
     function geneData() {
@@ -101,6 +102,7 @@ export default {
       if (!dataTmp || dataTmp.length === 0) {
         return
       }
+      state.pageTotal = 0
       dataTmp.forEach((item, index) => {
         const trendObj = {
           title: item.title,
@@ -119,7 +121,9 @@ export default {
           shop_noticed: item.info.shop_noticed,
           is_checked: false
         }
-
+        if (item.info.shop_noticeable > 0 && item.info.shop_noticed < 1) {
+          state.pageTotal++
+        }
         state.result.push(trendObj)
       })
     }
@@ -234,7 +238,7 @@ export default {
                 <input
                   type="checkbox"
                   id="checkboxAll"
-                  checked={state.checkedAll}
+                  class="all-check"
                   onChange={(e) =>
                     toggleRowAllSelection(e.currentTarget.checked)
                   }
@@ -327,11 +331,16 @@ export default {
           state.checked.splice(index, 1)
         }
       }
-
       if (state.checked.length === state.pageTotal) {
-        state.checkedAll = true
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = true
+        }
       } else {
-        state.checkedAll = false
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = false
+        }
       }
     }
 

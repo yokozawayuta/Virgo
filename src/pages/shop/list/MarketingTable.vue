@@ -542,8 +542,24 @@ export default {
     }
     const checkCheckbox = (id) => {
       state.checked.push(id)
+      let count = 0
+      result.value.forEach((item) => {
+        if (item.marketing_deletable * 1 > 0) {
+          count++
+        }
+      })
+      if (state.checked.length === count) {
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = true
+        }
+      }
     }
     const clearCheckbox = (id) => {
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
+      }
       const index = state.checked.indexOf(id)
       state.checked.splice(index, 1)
     }

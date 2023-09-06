@@ -299,7 +299,6 @@ export default {
       tableName: [],
       tableRef: null,
       checked: [],
-      checkedAll: false,
       pageTotal: 0,
       dialogShow: false,
       categoryRef: null,
@@ -493,7 +492,6 @@ export default {
                 class="table-checkbox "
                 id="checkAll"
                 type="checkbox"
-                checked={state.checkedAll}
                 onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
               ></input>
             </div>
@@ -662,9 +660,9 @@ export default {
       }
 
       if (state.checked.length === state.pageTotal) {
-        state.checkedAll = true
+        clearAllCheckboxStyle(true)
       } else {
-        state.checkedAll = false
+        clearAllCheckboxStyle(false)
       }
     }
 
