@@ -522,7 +522,9 @@ export default {
       state.checked = []
 
       for (const element of result.value) {
-        state.checked.push(element?.platform_shop_code)
+        if (element.marketing_deletable * 1 > 0) {
+          state.checked.push(element?.platform_shop_code)
+        }
       }
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
