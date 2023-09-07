@@ -64,6 +64,7 @@ import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -93,7 +94,8 @@ export default {
     const state = reactive({
       result: [],
       tableName: [],
-      checked: []
+      checked: [],
+      pageTotal: 0
     })
 
     function geneData() {
@@ -101,6 +103,7 @@ export default {
       if (!dataTmp || dataTmp.length === 0) {
         return
       }
+      state.pageTotal = 0
       dataTmp.forEach((item, index) => {
         const trendObj = {
           title: item.title,
@@ -119,7 +122,9 @@ export default {
           shop_noticed: item.info.shop_noticed,
           is_checked: false
         }
-
+        if (item.info.shop_noticeable > 0 && item.info.shop_noticed < 1) {
+          state.pageTotal++
+        }
         state.result.push(trendObj)
       })
     }
@@ -234,7 +239,7 @@ export default {
                 <input
                   type="checkbox"
                   id="checkboxAll"
-                  checked={state.checkedAll}
+                  class="all-check"
                   onChange={(e) =>
                     toggleRowAllSelection(e.currentTarget.checked)
                   }
@@ -272,12 +277,16 @@ export default {
                 </div>
               )
             } else {
-              return (
-                <div style="display:flex;align-items: center;justify-content: center;">
-                  <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
-                  <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
-                </div>
-              )
+              if (isAmazonSelfShop(row.platform_shop_code)) {
+                return <div></div>
+              } else {
+                return (
+                  <div style="display:flex;align-items: center;justify-content: center;">
+                    <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
+                    <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
+                  </div>
+                )
+              }
             }
           }
         }
@@ -327,11 +336,16 @@ export default {
           state.checked.splice(index, 1)
         }
       }
-
       if (state.checked.length === state.pageTotal) {
-        state.checkedAll = true
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = true
+        }
       } else {
-        state.checkedAll = false
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = false
+        }
       }
     }
 

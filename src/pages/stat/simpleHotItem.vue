@@ -68,6 +68,7 @@ import { getNoticeInfo, getMarketingNoticeInfo } from 'src/api/shop'
 import { getScaleData } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { NDownLoad } from 'src/util/download'
 import { numFormat } from 'src/util/numFormat'
 
@@ -352,13 +353,17 @@ export default {
               }
             } else {
               // 不可追击
-              return (
-                <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
-                  <input type="checkbox" disabled={true}></input>
-                  <span>{$t('$stat_shopAnalysis')}</span>
-                  <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
-                </div>
-              )
+              if (isAmazonSelfShop(scope.platform_shop_code)) {
+                return <div></div>
+              } else {
+                return (
+                  <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                    <input type="checkbox" disabled={true}></input>
+                    <span>{$t('$stat_shopAnalysis')}</span>
+                    <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
+                  </div>
+                )
+              }
             }
           }
         }
@@ -566,7 +571,10 @@ export default {
             ? numFormat(item.info.review_rate / 100, 2)
             : 0
         }
-        if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
+        if (
+          item.info.shop_noticeable * 1 > 0 &&
+          item.info.shop_noticed * 1 < 1
+        ) {
           state.canSelect++
         }
         state.tableData.push(obj)
@@ -600,9 +608,7 @@ export default {
               items.shop_is_noticed = false
             }
           })
-          if (state.checked.length < 1) {
-            tableRef.value.clearSelection()
-          }
+          tableRef.value.clearSelection()
         }
       })
       if (flag) {

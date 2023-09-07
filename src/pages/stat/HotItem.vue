@@ -70,6 +70,7 @@ import { cloneDeep } from 'lodash'
 import { getTrendData } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { NDownLoad } from 'src/util/download'
 import { statScatterOption } from 'src/util/echartsOption'
 import { numFormat } from 'src/util/numFormat'
@@ -361,41 +362,66 @@ export default {
                 }
               } else {
                 // 店铺不可追击
-                return (
-                  <div class="maker-table">
-                    <a
-                      target="_blank"
-                      href={scope.shop_url}
-                      class="shop-hover-underline"
-                    >
-                      {scope.shop_title}
-                    </a>
-                    {state.isShow ? (
-                      <span class="add-btn" onClick={() => goToInfo(scope)}>
-                        <i
-                          class="far fa-chart-bar"
-                          style="margin-right: 10px"
-                        ></i>
-                        {$t('$stat_info')}
-                      </span>
-                    ) : (
-                      ''
-                    )}
-                    <p>
-                      <AddShopDialogVue
-                        iconLeft="fas fa-plus-circle"
-                        label={$t('$hotShop_table5')}
-                        disabled={true}
-                        checked={[
-                          { platform_shop_code: scope.platform_shop_code }
-                        ]}
-                        key={scope.platform_shop_code}
-                        onAddSuccess={($event) => shopSuccess($event)}
-                      ></AddShopDialogVue>
-                      <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
-                    </p>
-                  </div>
-                )
+                if (isAmazonSelfShop(scope.platform_shop_code)) {
+                  return (
+                    <div class="maker-table">
+                      <a
+                        target="_blank"
+                        href={scope.shop_url}
+                        class="shop-hover-underline"
+                      >
+                        {scope.shop_title}
+                      </a>
+                      {state.isShow ? (
+                        <span class="add-btn" onClick={() => goToInfo(scope)}>
+                          <i
+                            class="far fa-chart-bar"
+                            style="margin-right: 10px"
+                          ></i>
+                          {$t('$stat_info')}
+                        </span>
+                      ) : (
+                        ''
+                      )}
+                    </div>
+                  )
+                } else {
+                  return (
+                    <div class="maker-table">
+                      <a
+                        target="_blank"
+                        href={scope.shop_url}
+                        class="shop-hover-underline"
+                      >
+                        {scope.shop_title}
+                      </a>
+                      {state.isShow ? (
+                        <span class="add-btn" onClick={() => goToInfo(scope)}>
+                          <i
+                            class="far fa-chart-bar"
+                            style="margin-right: 10px"
+                          ></i>
+                          {$t('$stat_info')}
+                        </span>
+                      ) : (
+                        ''
+                      )}
+                      <p>
+                        <AddShopDialogVue
+                          iconLeft="fas fa-plus-circle"
+                          label={$t('$hotShop_table5')}
+                          disabled={true}
+                          checked={[
+                            { platform_shop_code: scope.platform_shop_code }
+                          ]}
+                          key={scope.platform_shop_code}
+                          onAddSuccess={($event) => shopSuccess($event)}
+                        ></AddShopDialogVue>
+                        <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
+                      </p>
+                    </div>
+                  )
+                }
               }
             }
           }

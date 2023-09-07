@@ -611,6 +611,10 @@ export default {
       if (checked) {
         checkCheckbox(id)
       } else {
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = false
+        }
         clearCheckbox(id)
       }
     }
@@ -618,7 +622,9 @@ export default {
       state.checked = []
 
       for (const element of result.value) {
-        state.checked.push(element?.platform_shop_code)
+        if (element.shop_deletable * 1 > 0) {
+          state.checked.push(element?.platform_shop_code)
+        }
       }
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
@@ -638,6 +644,18 @@ export default {
     }
     const checkCheckbox = (id) => {
       state.checked.push(id)
+      let count = 0
+      result.value.forEach((item) => {
+        if (item.shop_deletable * 1 > 0) {
+          count++
+        }
+      })
+      if (state.checked.length === count) {
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = true
+        }
+      }
     }
     const clearCheckbox = (id) => {
       const index = state.checked.indexOf(id)

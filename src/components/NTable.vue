@@ -282,7 +282,7 @@ export default defineComponent({
   display: inline-block;
   overflow: auto;
   white-space: nowrap;
-  width: auto;
+  width: 100%;
 }
 
 :deep(.el-table.r-table .el-table__body-wrapper) {
