@@ -29,7 +29,13 @@ export function getTrendData(params) {
   open()
   if (
     ['shop', 'item', 'jan'].includes(params.segment_type) &&
-    !params.cid_path
+    !params.cid_path &&
+    !(
+      params.maker_title ||
+      params.unique_shop_code ||
+      params.item_keyword ||
+      params.shop_title
+    )
   ) {
     ElMessage.warning('ジャンルを選択してください。')
     close()
@@ -45,7 +51,16 @@ export function getDateRange(params) {
 
 export function getScaleData(params) {
   open()
-  if (['shop', 'item'].includes(params.segment_type) && !params.cid_path) {
+  if (
+    ['shop', 'item'].includes(params.segment_type) &&
+    !params.cid_path &&
+    !(
+      params.maker_title ||
+      params.unique_shop_code ||
+      params.item_keyword ||
+      params.shop_title
+    )
+  ) {
     ElMessage.warning('ジャンルを選択してください。')
     close()
     return Promise.reject('')
