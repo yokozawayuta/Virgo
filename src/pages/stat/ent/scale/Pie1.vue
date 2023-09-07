@@ -15,7 +15,7 @@
       <template #content>
         <div
           :id="chartId + 'pie' + (containOther ? '1' : '0')"
-          style="height: 400px; padding: 20px"
+          style="height: 510px; padding: 20px"
           v-if="!showNoData"
         ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
