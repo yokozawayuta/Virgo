@@ -162,7 +162,15 @@ export default defineComponent({
 
           getNotice()
         } else {
-          ElMessage.error(res.data?.data?.msg)
+          let message = res.data.data.msg
+          if (Array.isArray(message)) {
+            message = res.data.data.msg.join('<br/>')
+          }
+          ElMessage({
+            message,
+            dangerouslyUseHTMLString: true,
+            type: 'error'
+          })
         }
       })
     }
