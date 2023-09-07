@@ -30,7 +30,12 @@ export function getTrendData(params) {
   if (
     ['shop', 'item', 'jan'].includes(params.segment_type) &&
     !params.cid_path &&
-    !(params.maker_title || params.unique_shop_code || params.item_keyword)
+    !(
+      params.maker_title ||
+      params.unique_shop_code ||
+      params.item_keyword ||
+      params.shop_title
+    )
   ) {
     ElMessage.warning('ジャンルを選択してください。')
     close()
@@ -49,7 +54,12 @@ export function getScaleData(params) {
   if (
     ['shop', 'item'].includes(params.segment_type) &&
     !params.cid_path &&
-    !(params.maker_title || params.unique_shop_code || params.item_keyword)
+    !(
+      params.maker_title ||
+      params.unique_shop_code ||
+      params.item_keyword ||
+      params.shop_title
+    )
   ) {
     ElMessage.warning('ジャンルを選択してください。')
     close()
