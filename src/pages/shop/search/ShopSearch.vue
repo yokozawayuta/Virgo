@@ -251,6 +251,7 @@ import {
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -515,16 +516,20 @@ export default {
               </div>
             )
           } else {
-            return (
-              <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
-                <input
-                  type="checkbox"
-                  disabled={true}
-                  class="table-checkbox"
-                ></input>
-                <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
-              </div>
-            )
+            if (isAmazonSelfShop(row.platform_shop_code)) {
+              return <div></div>
+            } else {
+              return (
+                <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                  <input
+                    type="checkbox"
+                    disabled={true}
+                    class="table-checkbox"
+                  ></input>
+                  <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
+                </div>
+              )
+            }
           }
         }
       }

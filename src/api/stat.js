@@ -1,6 +1,7 @@
 import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
 
+import { maxNumber } from 'src/util'
 import { close, open } from 'src/util/loading'
 
 export const STAT_URL = {
@@ -52,6 +53,14 @@ export function getScaleData(params) {
     !(params.maker_title || params.unique_shop_code || params.item_keyword)
   ) {
     ElMessage.warning('ジャンルを選択してください。')
+    close()
+    return Promise.reject('')
+  }
+  if (
+    (params.price_start && !maxNumber(params.price_start)) ||
+    (params.price_end && !maxNumber(params.price_end))
+  ) {
+    ElMessage.warning('価格が最大値を超えています')
     close()
     return Promise.reject('')
   }

@@ -31,6 +31,7 @@ import { QIcon } from 'quasar'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -89,18 +90,24 @@ export default {
                   ></AddShopDialogVue>
                 )
               } else {
-                noticeBtn = (
-                  <div class="b-flex b-align-center b-justify-center">
-                    <AddShopDialogVue
-                      iconLeft="fas fa-plus-circle"
-                      label={$t('$hotShop_table5')}
-                      disabled={true}
-                      checked={[{ platform_shop_code: row.platform_shop_code }]}
-                      key={row.platform_shop_code}
-                    ></AddShopDialogVue>
-                    <Tooltip msg="ご契約が必要です。お問い合わせください。"></Tooltip>
-                  </div>
-                )
+                if (isAmazonSelfShop(row.platform_shop_code)) {
+                  noticeBtn = <div></div>
+                } else {
+                  noticeBtn = (
+                    <div class="b-flex b-align-center b-justify-center">
+                      <AddShopDialogVue
+                        iconLeft="fas fa-plus-circle"
+                        label={$t('$hotShop_table5')}
+                        disabled={true}
+                        checked={[
+                          { platform_shop_code: row.platform_shop_code }
+                        ]}
+                        key={row.platform_shop_code}
+                      ></AddShopDialogVue>
+                      <Tooltip msg="ご契約が必要です。お問い合わせください。"></Tooltip>
+                    </div>
+                  )
+                }
               }
             }
 

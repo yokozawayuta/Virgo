@@ -64,6 +64,7 @@ import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -276,12 +277,16 @@ export default {
                 </div>
               )
             } else {
-              return (
-                <div style="display:flex;align-items: center;justify-content: center;">
-                  <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
-                  <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
-                </div>
-              )
+              if (isAmazonSelfShop(row.platform_shop_code)) {
+                return <div></div>
+              } else {
+                return (
+                  <div style="display:flex;align-items: center;justify-content: center;">
+                    <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
+                    <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
+                  </div>
+                )
+              }
             }
           }
         }
