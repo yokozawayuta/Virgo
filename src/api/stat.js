@@ -1,7 +1,6 @@
 import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
 
-import item from 'src/i18n/ja/item'
 import { close, open } from 'src/util/loading'
 
 export const STAT_URL = {
