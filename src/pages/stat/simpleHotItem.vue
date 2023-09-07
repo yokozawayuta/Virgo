@@ -321,8 +321,10 @@ export default {
           type: 'selection',
           width: 120,
           render(h, scope) {
-            if (scope.shop_noticeable > 0) {
-              // 可追击
+            if (isAmazonSelfShop(scope.platform_shop_code)) {
+              // 是否是amazon自营
+              return <div></div>
+            } else {
               if (scope.shop_noticed > 0) {
                 // 已追击
                 return (
@@ -336,33 +338,31 @@ export default {
                   </div>
                 )
               } else {
-                // 还未追击
-                return (
-                  <div>
-                    <input
-                      type="checkbox"
-                      id={'input' + scope.index}
-                      checked={scope.shop_is_noticed}
-                      onChange={() => goToInfo(scope)}
-                    ></input>
-                    <label for={'input' + scope.index}>
-                      {$t('$stat_shopAnalysis')}
-                    </label>
-                  </div>
-                )
-              }
-            } else {
-              // 不可追击
-              if (isAmazonSelfShop(scope.platform_shop_code)) {
-                return <div></div>
-              } else {
-                return (
-                  <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
-                    <input type="checkbox" disabled={true}></input>
-                    <span>{$t('$stat_shopAnalysis')}</span>
-                    <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
-                  </div>
-                )
+                if (scope.shop_noticeable > 0) {
+                  // 可追击
+                  return (
+                    <div>
+                      <input
+                        type="checkbox"
+                        id={'input' + scope.index}
+                        checked={scope.shop_is_noticed}
+                        onChange={() => goToInfo(scope)}
+                      ></input>
+                      <label for={'input' + scope.index}>
+                        {$t('$stat_shopAnalysis')}
+                      </label>
+                    </div>
+                  )
+                } else {
+                  // 不可追击
+                  return (
+                    <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                      <input type="checkbox" disabled={true}></input>
+                      <span>{$t('$stat_shopAnalysis')}</span>
+                      <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
+                    </div>
+                  )
+                }
               }
             }
           }

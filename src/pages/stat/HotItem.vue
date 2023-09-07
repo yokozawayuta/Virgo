@@ -295,9 +295,33 @@ export default {
                 </div>
               )
             } else {
-              if (scope.shop_noticeable > 0) {
-                // 可追击
+              if (isAmazonSelfShop(scope.platform_shop_code)) {
+                // 是否是amazon自营
+                return (
+                  <div class="maker-table">
+                    <a
+                      target="_blank"
+                      href={scope.shop_url}
+                      class="shop-hover-underline"
+                    >
+                      {scope.shop_title}
+                    </a>
+                    {state.isShow ? (
+                      <span class="add-btn" onClick={() => goToInfo(scope)}>
+                        <i
+                          class="far fa-chart-bar"
+                          style="margin-right: 10px"
+                        ></i>
+                        {$t('$stat_info')}
+                      </span>
+                    ) : (
+                      ''
+                    )}
+                  </div>
+                )
+              } else {
                 if (scope.shop_noticed > 0) {
+                  // 已追击
                   return (
                     <div class="maker-table">
                       <i class="fas fa-star super-star"></i>
@@ -322,105 +346,81 @@ export default {
                     </div>
                   )
                 } else {
-                  return (
-                    <div class="maker-table">
-                      <a
-                        target="_blank"
-                        href={scope.shop_url}
-                        class="shop-hover-underline"
-                      >
-                        {scope.shop_title}
-                      </a>
-                      {state.isShow ? (
-                        <span
-                          class="add-btn"
-                          onClick={() => goToInfo(scope)}
-                          style="margin-bottom: 5px;"
+                  if (scope.shop_noticeable > 0) {
+                    return (
+                      <div class="maker-table">
+                        <a
+                          target="_blank"
+                          href={scope.shop_url}
+                          class="shop-hover-underline"
                         >
-                          <i
-                            class="far fa-chart-bar"
-                            style="margin-right: 10px"
-                          ></i>
-                          {$t('$stat_info')}
-                        </span>
-                      ) : (
-                        ''
-                      )}
-                      <div>
-                        <AddShopDialogVue
-                          iconLeft="fas fa-plus-circle"
-                          label={$t('$hotShop_table5')}
-                          checked={[
-                            { platform_shop_code: scope.platform_shop_code }
-                          ]}
-                          key={scope.platform_shop_code}
-                          onAddSuccess={($event) => shopSuccess($event)}
-                        ></AddShopDialogVue>
+                          {scope.shop_title}
+                        </a>
+                        {state.isShow ? (
+                          <span
+                            class="add-btn"
+                            onClick={() => goToInfo(scope)}
+                            style="margin-bottom: 5px;"
+                          >
+                            <i
+                              class="far fa-chart-bar"
+                              style="margin-right: 10px"
+                            ></i>
+                            {$t('$stat_info')}
+                          </span>
+                        ) : (
+                          ''
+                        )}
+                        <div>
+                          <AddShopDialogVue
+                            iconLeft="fas fa-plus-circle"
+                            label={$t('$hotShop_table5')}
+                            checked={[
+                              { platform_shop_code: scope.platform_shop_code }
+                            ]}
+                            key={scope.platform_shop_code}
+                            onAddSuccess={($event) => shopSuccess($event)}
+                          ></AddShopDialogVue>
+                        </div>
                       </div>
-                    </div>
-                  )
-                }
-              } else {
-                // 店铺不可追击
-                if (isAmazonSelfShop(scope.platform_shop_code)) {
-                  return (
-                    <div class="maker-table">
-                      <a
-                        target="_blank"
-                        href={scope.shop_url}
-                        class="shop-hover-underline"
-                      >
-                        {scope.shop_title}
-                      </a>
-                      {state.isShow ? (
-                        <span class="add-btn" onClick={() => goToInfo(scope)}>
-                          <i
-                            class="far fa-chart-bar"
-                            style="margin-right: 10px"
-                          ></i>
-                          {$t('$stat_info')}
-                        </span>
-                      ) : (
-                        ''
-                      )}
-                    </div>
-                  )
-                } else {
-                  return (
-                    <div class="maker-table">
-                      <a
-                        target="_blank"
-                        href={scope.shop_url}
-                        class="shop-hover-underline"
-                      >
-                        {scope.shop_title}
-                      </a>
-                      {state.isShow ? (
-                        <span class="add-btn" onClick={() => goToInfo(scope)}>
-                          <i
-                            class="far fa-chart-bar"
-                            style="margin-right: 10px"
-                          ></i>
-                          {$t('$stat_info')}
-                        </span>
-                      ) : (
-                        ''
-                      )}
-                      <p>
-                        <AddShopDialogVue
-                          iconLeft="fas fa-plus-circle"
-                          label={$t('$hotShop_table5')}
-                          disabled={true}
-                          checked={[
-                            { platform_shop_code: scope.platform_shop_code }
-                          ]}
-                          key={scope.platform_shop_code}
-                          onAddSuccess={($event) => shopSuccess($event)}
-                        ></AddShopDialogVue>
-                        <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
-                      </p>
-                    </div>
-                  )
+                    )
+                  } else {
+                    return (
+                      <div class="maker-table">
+                        <a
+                          target="_blank"
+                          href={scope.shop_url}
+                          class="shop-hover-underline"
+                        >
+                          {scope.shop_title}
+                        </a>
+                        {state.isShow ? (
+                          <span class="add-btn" onClick={() => goToInfo(scope)}>
+                            <i
+                              class="far fa-chart-bar"
+                              style="margin-right: 10px"
+                            ></i>
+                            {$t('$stat_info')}
+                          </span>
+                        ) : (
+                          ''
+                        )}
+                        <p>
+                          <AddShopDialogVue
+                            iconLeft="fas fa-plus-circle"
+                            label={$t('$hotShop_table5')}
+                            disabled={true}
+                            checked={[
+                              { platform_shop_code: scope.platform_shop_code }
+                            ]}
+                            key={scope.platform_shop_code}
+                            onAddSuccess={($event) => shopSuccess($event)}
+                          ></AddShopDialogVue>
+                          <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
+                        </p>
+                      </div>
+                    )
+                  }
                 }
               }
             }

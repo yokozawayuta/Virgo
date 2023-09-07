@@ -885,31 +885,32 @@ export default {
             )
           },
           render(h, row) {
-            if (row.shop_noticeable > 0) {
+            if (isAmazonSelfShop(row.platform_shop_code)) {
+              return <div></div>
+            } else {
               if (row.shop_noticed) {
                 return <span> {$t('$shop_search_37')}</span>
-              }
-              return (
-                <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
-                  <input
-                    type="checkbox"
-                    checked={row.is_checked}
-                    onChange={(e) =>
-                      toggleRowSelection(row, e.currentTarget.checked)
-                    }
-                  ></input>
-                </div>
-              )
-            } else {
-              if (isAmazonSelfShop(row.platform_shop_code)) {
-                return <div></div>
               } else {
-                return (
-                  <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
-                    <input type="checkbox" disabled={true}></input>
-                    <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
-                  </div>
-                )
+                if (row.shop_noticeable > 0) {
+                  return (
+                    <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
+                      <input
+                        type="checkbox"
+                        checked={row.is_checked}
+                        onChange={(e) =>
+                          toggleRowSelection(row, e.currentTarget.checked)
+                        }
+                      ></input>
+                    </div>
+                  )
+                } else {
+                  return (
+                    <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                      <input type="checkbox" disabled={true}></input>
+                      <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
+                    </div>
+                  )
+                }
               }
             }
           }
