@@ -79,19 +79,30 @@ export default {
           if (row.shop_title) {
             let noticeIcon = ''
             let noticeBtn = ''
-            if (!row.shop_noticed) {
-              if (row.shop_noticeable) {
-                noticeBtn = (
-                  <AddShopDialogVue
-                    label={$t('$hotShop_table5')}
-                    iconLeft="fas fa-plus-circle"
-                    checked={[row]}
-                    onAddSuccess={() => emitRefresh()}
-                  ></AddShopDialogVue>
+            if (isAmazonSelfShop(row.platform_shop_code)) {
+              noticeBtn = <div></div>
+            } else {
+              if (row.shop_noticed) {
+                noticeIcon = (
+                  <div style="text-align: right;">
+                    <div
+                      class="icon-collect outline-icon  star-icon animation collected td-right-icon"
+                      style="display: inline-block; height: 23px;width: 23px;"
+                    >
+                      <span class="icon-tip-span">ショップ分析登録済</span>
+                    </div>
+                  </div>
                 )
               } else {
-                if (isAmazonSelfShop(row.platform_shop_code)) {
-                  noticeBtn = <div></div>
+                if (row.shop_noticeable) {
+                  noticeBtn = (
+                    <AddShopDialogVue
+                      label={$t('$hotShop_table5')}
+                      iconLeft="fas fa-plus-circle"
+                      checked={[row]}
+                      onAddSuccess={() => emitRefresh()}
+                    ></AddShopDialogVue>
+                  )
                 } else {
                   noticeBtn = (
                     <div class="b-flex b-align-center b-justify-center">
@@ -109,19 +120,6 @@ export default {
                   )
                 }
               }
-            }
-
-            if (row.shop_noticed) {
-              noticeIcon = (
-                <div style="text-align: right;">
-                  <div
-                    class="icon-collect outline-icon  star-icon animation collected td-right-icon"
-                    style="display: inline-block; height: 23px;width: 23px;"
-                  >
-                    <span class="icon-tip-span">ショップ分析登録済</span>
-                  </div>
-                </div>
-              )
             }
 
             return (

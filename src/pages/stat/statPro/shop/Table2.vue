@@ -249,43 +249,49 @@ export default {
             )
           },
           render(h, row) {
-            if (row.shop_noticed) {
-              return (
-                <div>
-                  <span
-                    class="shop-hover-underline"
-                    onClick={() => jumpToShopList(row.platform_shop_code)}
-                  >
-                    {$t('$hotShop_table20')}
-                  </span>
-                </div>
-              )
-            } else if (row.shop_noticeable) {
-              return (
-                <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
-                  <input
-                    type="checkbox"
-                    id={'checkbox' + row.index}
-                    checked={row.is_checked}
-                    onChange={(e) =>
-                      toggleRowSelection(row, e.currentTarget.checked)
-                    }
-                  ></input>
-                  <label for={'checkbox' + row.index}>
-                    {$t('$hotShop_table21')}
-                  </label>
-                </div>
-              )
+            if (isAmazonSelfShop(row.platform_shop_code)) {
+              // 是否是amazon自营
+              return <div></div>
             } else {
-              if (isAmazonSelfShop(row.platform_shop_code)) {
-                return <div></div>
-              } else {
+              if (row.shop_noticed) {
+                // 已追击
                 return (
-                  <div style="display:flex;align-items: center;justify-content: center;">
-                    <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
-                    <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
+                  <div>
+                    <span
+                      class="shop-hover-underline"
+                      onClick={() => jumpToShopList(row.platform_shop_code)}
+                    >
+                      {$t('$hotShop_table20')}
+                    </span>
                   </div>
                 )
+              } else {
+                // 未追击
+                if (row.shop_noticeable) {
+                  // 可追击
+                  return (
+                    <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
+                      <input
+                        type="checkbox"
+                        id={'checkbox' + row.index}
+                        checked={row.is_checked}
+                        onChange={(e) =>
+                          toggleRowSelection(row, e.currentTarget.checked)
+                        }
+                      ></input>
+                      <label for={'checkbox' + row.index}>
+                        {$t('$hotShop_table21')}
+                      </label>
+                    </div>
+                  )
+                } else {
+                  return (
+                    <div style="display:flex;align-items: center;justify-content: center;">
+                      <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
+                      <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
+                    </div>
+                  )
+                }
               }
             }
           }
