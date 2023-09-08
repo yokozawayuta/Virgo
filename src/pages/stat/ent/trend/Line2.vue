@@ -203,7 +203,7 @@ export default {
           new Date(trendData.date).getTime() >= new Date(dateStart).getTime()
         ) {
           trendArr.push({
-            value: getXox(trendData[props.showType + '_yoy'], 0),
+            value: getXox(trendData[props.showType + '_yoy'], ''),
             yoy: addPercent(
               numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
             ),
