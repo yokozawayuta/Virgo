@@ -316,6 +316,7 @@ import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
+import { isAmazonSelfShop } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
@@ -366,8 +367,6 @@ export default {
       tableName: [],
       tableRef: null,
       checked: [],
-
-      checkedAll: false,
       pageTotal: 0,
       dialogShow: false,
       breadCrumb: [
@@ -878,7 +877,6 @@ export default {
                 <input
                   type="checkbox"
                   id="checkAll"
-                  checked={state.checkedAll}
                   onChange={(e) =>
                     toggleRowAllSelection(e.currentTarget.checked)
                   }
@@ -887,28 +885,33 @@ export default {
             )
           },
           render(h, row) {
-            if (row.shop_noticeable > 0) {
+            if (isAmazonSelfShop(row.platform_shop_code)) {
+              return <div></div>
+            } else {
               if (row.shop_noticed) {
                 return <span> {$t('$shop_search_37')}</span>
+              } else {
+                if (row.shop_noticeable > 0) {
+                  return (
+                    <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
+                      <input
+                        type="checkbox"
+                        checked={row.is_checked}
+                        onChange={(e) =>
+                          toggleRowSelection(row, e.currentTarget.checked)
+                        }
+                      ></input>
+                    </div>
+                  )
+                } else {
+                  return (
+                    <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                      <input type="checkbox" disabled={true}></input>
+                      <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
+                    </div>
+                  )
+                }
               }
-              return (
-                <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
-                  <input
-                    type="checkbox"
-                    checked={row.is_checked}
-                    onChange={(e) =>
-                      toggleRowSelection(row, e.currentTarget.checked)
-                    }
-                  ></input>
-                </div>
-              )
-            } else {
-              return (
-                <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
-                  <input type="checkbox" disabled={true}></input>
-                  <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
-                </div>
-              )
             }
           }
         }
@@ -1025,9 +1028,9 @@ export default {
       }
 
       if (state.checked.length === state.pageTotal) {
-        state.checkedAll = true
+        clearAllCheckboxStyle(true)
       } else {
-        state.checkedAll = false
+        clearAllCheckboxStyle(false)
       }
     }
 

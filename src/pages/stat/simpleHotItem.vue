@@ -68,6 +68,7 @@ import { getNoticeInfo, getMarketingNoticeInfo } from 'src/api/shop'
 import { getScaleData } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { NDownLoad } from 'src/util/download'
 import { numFormat } from 'src/util/numFormat'
 
@@ -320,8 +321,10 @@ export default {
           type: 'selection',
           width: 120,
           render(h, scope) {
-            if (scope.shop_noticeable > 0) {
-              // 可追击
+            if (isAmazonSelfShop(scope.platform_shop_code)) {
+              // 是否是amazon自营
+              return <div></div>
+            } else {
               if (scope.shop_noticed > 0) {
                 // 已追击
                 return (
@@ -335,30 +338,32 @@ export default {
                   </div>
                 )
               } else {
-                // 还未追击
-                return (
-                  <div>
-                    <input
-                      type="checkbox"
-                      id={'input' + scope.index}
-                      checked={scope.shop_is_noticed}
-                      onChange={() => goToInfo(scope)}
-                    ></input>
-                    <label for={'input' + scope.index}>
-                      {$t('$stat_shopAnalysis')}
-                    </label>
-                  </div>
-                )
+                if (scope.shop_noticeable > 0) {
+                  // 可追击
+                  return (
+                    <div>
+                      <input
+                        type="checkbox"
+                        id={'input' + scope.index}
+                        checked={scope.shop_is_noticed}
+                        onChange={() => goToInfo(scope)}
+                      ></input>
+                      <label for={'input' + scope.index}>
+                        {$t('$stat_shopAnalysis')}
+                      </label>
+                    </div>
+                  )
+                } else {
+                  // 不可追击
+                  return (
+                    <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                      <input type="checkbox" disabled={true}></input>
+                      <span>{$t('$stat_shopAnalysis')}</span>
+                      <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
+                    </div>
+                  )
+                }
               }
-            } else {
-              // 不可追击
-              return (
-                <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
-                  <input type="checkbox" disabled={true}></input>
-                  <span>{$t('$stat_shopAnalysis')}</span>
-                  <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
-                </div>
-              )
             }
           }
         }
@@ -566,7 +571,10 @@ export default {
             ? numFormat(item.info.review_rate / 100, 2)
             : 0
         }
-        if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
+        if (
+          item.info.shop_noticeable * 1 > 0 &&
+          item.info.shop_noticed * 1 < 1
+        ) {
           state.canSelect++
         }
         state.tableData.push(obj)
@@ -600,9 +608,7 @@ export default {
               items.shop_is_noticed = false
             }
           })
-          if (state.checked.length < 1) {
-            tableRef.value.clearSelection()
-          }
+          tableRef.value.clearSelection()
         }
       })
       if (flag) {

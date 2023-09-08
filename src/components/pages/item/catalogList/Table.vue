@@ -482,12 +482,28 @@ export default defineComponent({
     const checkCheckbox = (id, name) => {
       state.checked.push(id)
       state.checkedName.push(name)
+      let count = 0
+      tableData.value.forEach((item) => {
+        if (item.can_delete > 0) {
+          count++
+        }
+      })
+      if (state.checked.length === count) {
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = true
+        }
+      }
     }
     const clearCheckbox = (id, name) => {
       const index = state.checked.indexOf(id)
       state.checked.splice(index, 1)
       const index2 = state.checkedName.indexOf(name)
       state.checkedName.splice(index2, 1)
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
+      }
     }
     const openDialog = () => {
       if (state.checked.length === totalNum.value) {

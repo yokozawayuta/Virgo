@@ -705,32 +705,30 @@ export default defineComponent({
         }
       },
       {
-        // headerRender(h) {
-        //   const vnode = h('div', [
-        //     h(
-        //       'label',
-        //       {
-        //         style:
-        //           'display: inline-block; margin-bottom: 4px;margin-right: 5px;',
-        //         for: 'checkAll'
-        //       },
-        //       $t('$choose')
-        //     ),
-        //     h('input', {
-        //       type: 'checkbox',
-        //       id: 'checkAll',
-        //       onChange(event) {
-        //         selectAllCheckBox(event.srcElement.checked)
-        //       },
-        //       checked: isAllChecked.value,
-        //       class: 'all-check',
-        //       style: 'margin-right: 0px; transform: scale(1.4);',
-        //       name: 'checkbox'
-        //     })
-        //   ])
-        //   return vnode
-        // },
-        type: 'selection',
+        headerRender(h) {
+          const vnode = h('div', [
+            h(
+              'label',
+              {
+                style:
+                  'display: inline-block; margin-bottom: 4px;margin-right: 5px;',
+                for: 'checkAll'
+              },
+              $t('$choose')
+            ),
+            h('input', {
+              type: 'checkbox',
+              id: 'checkAll',
+              onChange(event) {
+                selectAllCheckBox(event.srcElement.checked)
+              },
+              class: 'all-check',
+              style: 'margin-right: 0px; transform: scale(1.4);',
+              name: 'checkbox'
+            })
+          ])
+          return vnode
+        },
         label: $t('$choose'),
         width: 60,
         render(h, scope) {
@@ -746,7 +744,6 @@ export default defineComponent({
               },
               value: scope.item_code,
               disabled: !scope.can_delete,
-              checked: scope.isChecked,
               class: 'each-check',
               style: 'transform: scale(1.4);',
               name: 'checkbox'
@@ -764,7 +761,6 @@ export default defineComponent({
                   type: 'checkbox',
                   value: scope.item_code,
                   disabled: !scope.can_delete,
-                  checked: scope.isChecked,
                   class: 'each-check',
                   style: 'transform: scale(1.4);',
                   name: 'checkbox'
@@ -779,18 +775,6 @@ export default defineComponent({
         }
       }
     )
-
-    // const checkInclude = (code) => {
-    //   const arr = pickupItems.value || []
-    //   return (
-    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
-    //   )
-    // }
-    // const pushItems = (params) => {
-    //   if (pickupItems.value?.length < 20) {
-    //     state.compareRef.addItem(params)
-    //   }
-    // }
     const clearItems = () => {
       pickupItems.value = []
     }
@@ -892,12 +876,11 @@ export default defineComponent({
       // 全选
       state.unique_item_codes = []
       state.checkedName = []
-      if (checked.length > 0) {
+      if (checked) {
         tableData.value.forEach((item) => {
           if (item.can_delete * 1 > 0) {
             state.unique_item_codes.push(item.unique_item_code)
             state.checkedName.push(item.item_title)
-            item.isChecked = true
           }
         })
         const el = document.getElementsByClassName('each-check')
@@ -905,11 +888,6 @@ export default defineComponent({
           element.checked = true
         }
       } else {
-        tableData.value.forEach((item) => {
-          if (item.can_delete * 1 > 0) {
-            item.isChecked = false
-          }
-        })
         const el = document.getElementsByClassName('each-check')
         for (const element of el) {
           element.checked = false
@@ -927,10 +905,16 @@ export default defineComponent({
           }
         })
         if (count === state.unique_item_codes.length) {
-          state.tableRef.toggleAllSelection()
+          const el2 = document.getElementsByClassName('all-check')
+          for (const element2 of el2) {
+            element2.checked = true
+          }
         }
       } else {
-        state.tableRef.clearSelection()
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = false
+        }
         state.unique_item_codes.splice(
           state.unique_item_codes.indexOf(uniqueItemCode),
           1
@@ -953,9 +937,14 @@ export default defineComponent({
     function clearAllCheckboxStyle() {
       state.checkedName = []
       state.unique_item_codes = []
-      tableData.value.forEach((item) => {
-        item.isChecked = false
-      })
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = false
+      }
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
+      }
     }
     // const clearAllCheckbox = () => {
     //   state.checkedName = []
@@ -1031,7 +1020,6 @@ export default defineComponent({
         ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
     }
-
     const delItem = () => {
       const delParams = {
         market: state.market,
@@ -1060,7 +1048,6 @@ export default defineComponent({
           errorHandler(res)
         })
       state.showDialog = false
-      state.tableRef.clearSelection()
       clearAllCheckboxStyle()
     }
 

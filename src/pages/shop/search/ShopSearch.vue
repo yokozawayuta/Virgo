@@ -251,6 +251,7 @@ import {
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -299,7 +300,6 @@ export default {
       tableName: [],
       tableRef: null,
       checked: [],
-      checkedAll: false,
       pageTotal: 0,
       dialogShow: false,
       categoryRef: null,
@@ -493,40 +493,48 @@ export default {
                 class="table-checkbox "
                 id="checkAll"
                 type="checkbox"
-                checked={state.checkedAll}
                 onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
               ></input>
             </div>
           )
         },
         render(h, row) {
-          if (row.shop_noticeable > 0) {
-            if (row.shop_noticed) {
-              return <span>{$t('$shop_search_37')}</span>
-            }
-            return (
-              <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
-                <input
-                  type="checkbox"
-                  class="table-checkbox"
-                  checked={row.is_checked}
-                  onChange={(e) =>
-                    toggleRowSelection(row, e.currentTarget.checked)
-                  }
-                ></input>
-              </div>
-            )
+          if (isAmazonSelfShop(row.platform_shop_code)) {
+            // 亚马逊自营
+            return <div></div>
           } else {
-            return (
-              <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
-                <input
-                  type="checkbox"
-                  disabled={true}
-                  class="table-checkbox"
-                ></input>
-                <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
-              </div>
-            )
+            if (row.shop_noticed) {
+              // 已追击
+              return <span>{$t('$shop_search_37')}</span>
+            } else {
+              // 未追击
+              if (row.shop_noticeable > 0) {
+                // 可追击
+                return (
+                  <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
+                    <input
+                      type="checkbox"
+                      class="table-checkbox"
+                      checked={row.is_checked}
+                      onChange={(e) =>
+                        toggleRowSelection(row, e.currentTarget.checked)
+                      }
+                    ></input>
+                  </div>
+                )
+              } else {
+                return (
+                  <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                    <input
+                      type="checkbox"
+                      disabled={true}
+                      class="table-checkbox"
+                    ></input>
+                    <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
+                  </div>
+                )
+              }
+            }
           }
         }
       }
@@ -662,9 +670,9 @@ export default {
       }
 
       if (state.checked.length === state.pageTotal) {
-        state.checkedAll = true
+        clearAllCheckboxStyle(true)
       } else {
-        state.checkedAll = false
+        clearAllCheckboxStyle(false)
       }
     }
 
