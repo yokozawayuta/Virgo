@@ -199,7 +199,9 @@ export default {
 
       const trendArr = []
       avg.trend.forEach((trendData) => {
-        if (trendData[props.showType + '_yoy'] !== null) {
+        if (
+          new Date(trendData.date).getTime() >= new Date(dateStart).getTime()
+        ) {
           trendArr.push({
             value: getXox(trendData[props.showType + '_yoy'], 0),
             yoy: addPercent(
