@@ -150,7 +150,7 @@ export default {
 
         const trendArr = []
         trend.forEach((trendData, date) => {
-          if (trendData[props.showType + '_yoy'] === null) {
+          if (trendData[props.showType + '_yoy'] !== null) {
             const avgTrend = avg.trend
             trendArr.push({
               value: getXox(trendData[props.showType + '_yoy'], 0),
@@ -196,13 +196,15 @@ export default {
 
       const trendArr = []
       avg.trend.forEach((trendData) => {
-        trendArr.push({
-          value: getXox(trendData[props.showType + '_yoy'], 0),
-          yoy: addPercent(
-            numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
-          ),
-          valueSign: getUpOrDown(trendData[props.showType + '_yoy'])
-        })
+        if (trendData[props.showType + '_yoy'] !== null) {
+          trendArr.push({
+            value: getXox(trendData[props.showType + '_yoy'], 0),
+            yoy: addPercent(
+              numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
+            ),
+            valueSign: getUpOrDown(trendData[props.showType + '_yoy'])
+          })
+        }
       })
       seriesData.push({
         name: $t('$trend_line6'),
