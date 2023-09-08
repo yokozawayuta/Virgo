@@ -29,7 +29,7 @@ export function getTags(params) {
 export function getTrendData(params) {
   open()
   if (
-    ['shop', 'item', 'jan'].includes(params.segment_type) &&
+    ['shop', 'item', 'jan', 'asin'].includes(params.segment_type) &&
     !params.cid_path &&
     !(
       params.maker_title ||
