@@ -129,7 +129,7 @@ export default {
       let xAxisHasGened = false
       const list = props.data.list
       const avg = props.data.total_data.avg
-
+      const dateStart = props.data.growth_date_start
       const nameMap = {}
 
       list.forEach((item, index) => {
@@ -149,11 +149,14 @@ export default {
         const trend = item.trend
 
         const trendArr = []
+
         trend.forEach((trendData, date) => {
-          if (trendData[props.showType + '_yoy'] !== null) {
+          if (
+            new Date(trendData.date).getTime() >= new Date(dateStart).getTime()
+          ) {
             const avgTrend = avg.trend
             trendArr.push({
-              value: getXox(trendData[props.showType + '_yoy'], 0),
+              value: getXox(trendData[props.showType + '_yoy'], ''),
               yoy: addPercent(
                 numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
               ),
