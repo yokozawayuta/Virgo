@@ -150,31 +150,33 @@ export default {
 
         const trendArr = []
         trend.forEach((trendData, date) => {
-          const avgTrend = avg.trend
-          trendArr.push({
-            value: getXox(trendData[props.showType + '_yoy'], 0),
-            yoy: addPercent(
-              numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
-            ),
-            valueSign: getUpOrDown(trendData[props.showType + '_yoy']),
-            avg: addPercent(
-              numFormat(getXox(avgTrend[date][props.showType + '_yoy'], 0), 2)
-            ),
-            avgSign: getUpOrDown(avgTrend[date][props.showType + '_yoy']),
-            diff: addPercent(
-              numFormat(
-                getXox(trendData[props.showType + '_yoy'], 0) -
-                  getXox(avgTrend[date][props.showType + '_yoy'], 0),
-                2
+          if (trendData[props.showType + '_yoy'] === null) {
+            const avgTrend = avg.trend
+            trendArr.push({
+              value: getXox(trendData[props.showType + '_yoy'], 0),
+              yoy: addPercent(
+                numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
+              ),
+              valueSign: getUpOrDown(trendData[props.showType + '_yoy']),
+              avg: addPercent(
+                numFormat(getXox(avgTrend[date][props.showType + '_yoy'], 0), 2)
+              ),
+              avgSign: getUpOrDown(avgTrend[date][props.showType + '_yoy']),
+              diff: addPercent(
+                numFormat(
+                  getXox(trendData[props.showType + '_yoy'], 0) -
+                    getXox(avgTrend[date][props.showType + '_yoy'], 0),
+                  2
+                )
+              ),
+              diffSign: getUpOrDown(
+                getXox(trendData[props.showType + '_yoy']) -
+                  getXox(avgTrend[date][props.showType + '_yoy'])
               )
-            ),
-            diffSign: getUpOrDown(
-              getXox(trendData[props.showType + '_yoy']) -
-                getXox(avgTrend[date][props.showType + '_yoy'])
-            )
-          })
-          if (!xAxisHasGened) {
-            xAxisData.push(trendData.date)
+            })
+            if (!xAxisHasGened) {
+              xAxisData.push(trendData.date)
+            }
           }
         })
         xAxisHasGened = true
