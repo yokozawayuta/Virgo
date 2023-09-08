@@ -616,7 +616,7 @@ export default {
     }
 
     function linkTo(name) {
-      router.push({ name })
+      router.push({ name, query: { Cpage: state.condition.market } })
     }
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
