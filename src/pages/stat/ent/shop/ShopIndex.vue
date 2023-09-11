@@ -80,12 +80,6 @@
         ></Total>
       </el-col>
 
-      <el-col :span="3">
-        <Total
-          :title="$t('$hotShop_index6')"
-          :value="numFormat(data?.summary?.item_num)"
-        ></Total>
-      </el-col>
       <el-col :span="4">
         <Total
           :title="$t('$hotShop_index7')"

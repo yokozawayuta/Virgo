@@ -29,7 +29,7 @@ export function getTags(params) {
 export function getTrendData(params) {
   open()
   if (
-    ['shop', 'item', 'jan', 'asin'].includes(params.segment_type) &&
+    ['item', 'jan', 'asin'].includes(params.segment_type) &&
     !params.cid_path &&
     !(
       params.maker_title ||
@@ -53,7 +53,7 @@ export function getDateRange(params) {
 export function getScaleData(params) {
   open()
   if (
-    ['shop', 'item'].includes(params.segment_type) &&
+    ['item'].includes(params.segment_type) &&
     !params.cid_path &&
     !(
       params.maker_title ||
