@@ -107,7 +107,7 @@
   ></ItemCompare>
   <ItemNoticePanel
     v-if="tableData.length > 0"
-    :class="market === 'rakuten' ? 'notice-track1' : 'notice-track2'"
+    :class="market === 'amazon' ? 'notice-track2' : 'notice-track1'"
   ></ItemNoticePanel>
 </template>
 <script>

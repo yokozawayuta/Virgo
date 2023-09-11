@@ -148,9 +148,8 @@ export default {
                 href={row.shop_url}
                 class="shop-hover-underline"
                 target="_blank"
-              >
-                {row.shop_title}
-              </a>
+                v-html={row.shop_title}
+              ></a>
             )
           }
         },

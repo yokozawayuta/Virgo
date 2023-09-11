@@ -494,7 +494,7 @@ export default {
                   : numFormat(res.data.data.summary.top_total)
               state.resultList[1].value = res.data.data.summary.avg_price
                 ? numFormat(res.data.data.summary.avg_price)
-                : 0
+                : '-'
             } else {
               state.resultList[0].value =
                 prop.condition.show_type === 'sales'
@@ -509,7 +509,7 @@ export default {
                 : '0%'
               state.resultList[3].value = res.data.data.summary.avg_price
                 ? numFormat(res.data.data.summary.avg_price)
-                : 0
+                : '-'
             }
           } else {
             state.tableData = []
