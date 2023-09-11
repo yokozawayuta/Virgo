@@ -188,7 +188,7 @@ export default {
               : 0
             state.resultList[5].value = res.data.data.summary.avg_price
               ? numFormat(res.data.data.summary.avg_price)
-              : 0
+              : '-'
             if (res.data.data.list?.length > 0) {
               getCharts(res.data.data.list)
               formatterData(res.data.data)

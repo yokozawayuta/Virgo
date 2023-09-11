@@ -171,7 +171,7 @@ export default {
               : 0
             state.resultList[5].value = res.data.data.summary.avg_price
               ? numFormat(res.data.data.summary.avg_price)
-              : 0
+              : '-'
           } else {
             ElMessage.error(res.data.message)
           }
