@@ -162,6 +162,7 @@
         :key="reportType + key"
         v-if="reportType === 9"
         :isMain="isMain"
+        :data="data"
         :fakeDateType="fakeDateType"
       />
       <AIAnalyzeShop

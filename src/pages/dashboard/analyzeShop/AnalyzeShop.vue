@@ -117,12 +117,11 @@ import shop from 'src/i18n/ja/shop'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
-const props = defineProps(['isMain'])
+const props = defineProps(['isMain', 'data'])
 
 const state = reactive({
   ...props
 })
-console.log(state)
 const route = useRoute()
 const market = ref(route.query.Cpage || 'rakuten')
 if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
@@ -195,9 +194,6 @@ const dialogType = ref('shop')
 // dialogShopName
 const dialogShopName = ref('')
 
-// const isOpenAll = ref(false)
-// const openButtonText = ref('全て開く')
-
 const result = reactive({
   info: {
     market: '',
@@ -242,117 +238,6 @@ const result = reactive({
   ]
 })
 
-const allListData = [
-  {
-    category_path_title: {
-      '1#0@1#100227@': 'lv1name',
-      '1#0@1#100227@1#100228@': 'lv2name',
-      '1#0@1#100227@1#100228@1#100229@': 'lv3name'
-    },
-    cur_rank: 101,
-    pre_rank: 121,
-    rank_diff: 20,
-    competition_shop: [
-      {
-        platform_shop_code: '1#:@rakuten25',
-        shop_title: '競合ショップA',
-        cur_rank: 98
-      },
-      {
-        platform_shop_code: '1#:@rakuten26',
-        shop_title: '競合ショップB',
-        cur_rank: 99
-      },
-      {
-        platform_shop_code: '1#:@rakuten27',
-        shop_title: '競合ショップC',
-        cur_rank: 100
-      }
-    ],
-    competition_item: {
-      unique_item_code: '1#:@rakuten2aaaaa',
-      item_title: '競合アイテム',
-      item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
-    }
-  },
-  {
-    category_path_title: {
-      '1#0@1#100227@': 'lv1name',
-      '1#0@1#100227@1#100228@': 'lv2name',
-      '1#0@1#100227@1#100228@1#100229@': 'lv3name'
-    },
-    cur_rank: 101,
-    pre_rank: 121,
-    rank_diff: 20,
-    competition_shop: [
-      {
-        platform_shop_code: '1#:@rakuten25',
-        shop_title: '競合ショップA',
-        cur_rank: 98
-      },
-      {
-        platform_shop_code: '1#:@rakuten26',
-        shop_title: '競合ショップB',
-        cur_rank: 99
-      },
-      {
-        platform_shop_code: '1#:@rakuten27',
-        shop_title: '競合ショップC',
-        cur_rank: 100
-      }
-    ],
-    competition_item: {
-      unique_item_code: '1#:@rakuten25aaa',
-      item_title: '競合アイテム',
-      item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
-    }
-  },
-  {
-    category_path_title: {
-      '1#0@1#100227@': 'lv1name',
-      '1#0@1#100227@1#100228@': 'lv2name',
-      '1#0@1#100227@1#100228@1#100229@': 'lv3name'
-    },
-    cur_rank: 101,
-    pre_rank: 121,
-    rank_diff: 20,
-    competition_shop: [
-      {
-        platform_shop_code: '1#:@rakuten25',
-        shop_title: '競合ショップA',
-        cur_rank: 98
-      },
-      {
-        platform_shop_code: '1#:@rakuten26',
-        shop_title: '競合ショップB',
-        cur_rank: 99
-      },
-      {
-        platform_shop_code: '1#:@rakuten27',
-        shop_title: '競合ショップC',
-        cur_rank: 100
-      }
-    ],
-    competition_item: {
-      unique_item_code: '1#:@rakuten25#:@aaaa',
-      item_title: '競合アイテム',
-      item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
-    }
-  }
-]
-
-// const openData = () => {
-//   // result.list.concat(allListData)
-//   if (isOpenAll.value === true) {
-//     result.list = singleListData
-//     openButtonText.value = '全て開く'
-//   } else {
-//     result.list = allListData
-//     openButtonText.value = '閉じる'
-//   }
-//   isOpenAll.value = !isOpenAll.value
-// }
-
 const changeRankingText = (curRank, preRank, diff) => {
   let rankText = ''
   if (
@@ -378,7 +263,8 @@ const changeRankingText = (curRank, preRank, diff) => {
 
 onMounted(() => {
   if (state.isMain) {
-    result.list = allListData
+    result.info = state.data.info
+    result.list = state.data.list
   }
 })
 </script>
