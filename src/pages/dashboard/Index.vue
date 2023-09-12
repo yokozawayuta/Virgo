@@ -162,26 +162,6 @@ export default {
             }
             reports.value.push(obj)
           })
-          // TODO: 消すこと必須 mockように入れているだけ
-          const mockObj = {
-            reportType: 9,
-            reportId: 3242,
-            reportTitle: 'ショップ分析'
-          }
-          reports.value.push(mockObj)
-          const mockShopObj = {
-            reportType: 10,
-            reportId: 32434,
-            reportTitle: 'AIショップレポート'
-          }
-          reports.value.push(mockShopObj)
-          const mockOtemObj = {
-            reportType: 11,
-            reportId: 324222,
-            reportTitle: 'AI商品レポート'
-          }
-          reports.value.push(mockOtemObj)
-          // ここまでを削除必須
         } else if (data?.reports?.length === 0) {
           noReports.value = true
         }

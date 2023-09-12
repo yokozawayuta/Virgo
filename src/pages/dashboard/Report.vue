@@ -169,6 +169,7 @@
         :key="reportType + key"
         v-if="reportType === 10"
         :isMain="isMain"
+        :data="data"
         :fakeDateType="fakeDateType"
       />
       <AIAnalyzeItem
@@ -616,12 +617,15 @@ export default {
           }
           state.loading = true
 
+          console.log(params)
+
           getReportData(params)
             .then((res) => {
               if (res.data.code === 20000) {
                 state.authError = false
                 state.data = res.data.data
                 state.key++
+                console.log(state.data)
               }
             })
             .catch((res) => {

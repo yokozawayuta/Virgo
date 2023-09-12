@@ -263,8 +263,10 @@ const changeRankingText = (curRank, preRank, diff) => {
 
 onMounted(() => {
   if (state.isMain) {
-    result.info = state.data.info
-    result.list = state.data.list
+    if (state.data?.info) {
+      result.info = state.data.info
+      result.list = state.data.list
+    }
   }
 })
 </script>
