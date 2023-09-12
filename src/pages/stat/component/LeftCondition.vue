@@ -1296,22 +1296,24 @@ export default {
         nodeData = getCurrentNodeData()
       }
       if (nodeData) {
-        node = getCurrentNode(nodeData.unique_key)
-        loadChildTree(nodeData, node)
-
-        const children = getCurrentNodeData().children
-        children.forEach((item) => {
-          if (item.cid_path === cidPath) {
-            uniqueKey = item.unique_key
-          }
-        })
-        if (uniqueKey) {
-          node = getCurrentNode(uniqueKey)
-          setCurrentKey(uniqueKey)
-          nodeData = getCurrentNodeData()
+        if (nodeData?.children.length > 0) {
+          node = getCurrentNode(nodeData.unique_key)
           loadChildTree(nodeData, node)
-          state.treeRef.store.nodesMap[uniqueKey].expanded = true
-          handleNodeClick(node.data, node)
+
+          const children = getCurrentNodeData().children
+          children.forEach((item) => {
+            if (item.cid_path === cidPath) {
+              uniqueKey = item.unique_key
+            }
+          })
+          if (uniqueKey) {
+            node = getCurrentNode(uniqueKey)
+            setCurrentKey(uniqueKey)
+            nodeData = getCurrentNodeData()
+            loadChildTree(nodeData, node)
+            state.treeRef.store.nodesMap[uniqueKey].expanded = true
+            handleNodeClick(node.data, node)
+          }
         }
       } else {
         const children = state.treeRef.data

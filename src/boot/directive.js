@@ -12,15 +12,30 @@ export default boot(({ app }) => {
   const oriUpdate = ElLoadingDirective.updated
 
   ElLoadingDirective.updated = function (el, binding) {
-    let loadingNumber = Number.parseInt(el.getAttribute('loading-number'))
-
-    if (loadingNumber > 1) {
-      loadingNumber = loadingNumber - 1
-      el.setAttribute('loading-number', loadingNumber.toString())
-    } else {
-      oriUpdate(el, binding)
+    if (binding.value !== binding.oldValue) {
+      let loadingNumber = Number.parseInt(el.getAttribute('loading-number'))
+      if (binding.value) {
+        if (loadingNumber >= 1) {
+          loadingNumber = loadingNumber + 1
+          el.setAttribute('loading-number', loadingNumber.toString())
+        } else {
+          binding.value = true
+          binding.oldValue = false
+          oriUpdate(el, binding)
+        }
+      } else {
+        if (loadingNumber > 1) {
+          loadingNumber = loadingNumber - 1
+          el.setAttribute('loading-number', loadingNumber.toString())
+        } else {
+          binding.value = false
+          binding.oldValue = true
+          oriUpdate(el, binding)
+        }
+      }
     }
   }
+
   // something to do
   app.directive('stickyHeader', stickyHeader)
   app.directive('fit-column', autoFitColumn)
