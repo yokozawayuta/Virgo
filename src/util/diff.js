@@ -216,7 +216,6 @@ export function dayRangInDay(dateStart, dateEnd, day) {
 }
 export function isAmazonSelfShop(shopCode) {
   const code = shopCode ? shopCode.toLowerCase() : ''
-  console.log(code)
   if (
     ['3#:@00000000000000000000', '3#:@amazon', '3#:@an1vrqenfrjn5'].indexOf(
       code

@@ -188,7 +188,7 @@ export default {
               : 0
             state.resultList[5].value = res.data.data.summary.avg_price
               ? numFormat(res.data.data.summary.avg_price)
-              : 0
+              : '-'
             if (res.data.data.list?.length > 0) {
               getCharts(res.data.data.list)
               formatterData(res.data.data)
@@ -303,9 +303,8 @@ export default {
                       target="_blank"
                       href={scope.shop_url}
                       class="shop-hover-underline"
-                    >
-                      {scope.shop_title}
-                    </a>
+                      v-html={scope.shop_title}
+                    ></a>
                     {state.isShow ? (
                       <span class="add-btn" onClick={() => goToInfo(scope)}>
                         <i
@@ -329,9 +328,8 @@ export default {
                         target="_blank"
                         href={scope.shop_url}
                         class="shop-hover-underline"
-                      >
-                        {scope.shop_title}
-                      </a>
+                        v-html={scope.shop_title}
+                      ></a>
                       {state.isShow ? (
                         <span class="add-btn" onClick={() => goToInfo(scope)}>
                           <i
@@ -353,9 +351,8 @@ export default {
                           target="_blank"
                           href={scope.shop_url}
                           class="shop-hover-underline"
-                        >
-                          {scope.shop_title}
-                        </a>
+                          v-html={scope.shop_title}
+                        ></a>
                         {state.isShow ? (
                           <span
                             class="add-btn"
@@ -391,9 +388,8 @@ export default {
                           target="_blank"
                           href={scope.shop_url}
                           class="shop-hover-underline"
-                        >
-                          {scope.shop_title}
-                        </a>
+                          v-html={scope.shop_title}
+                        ></a>
                         {state.isShow ? (
                           <span class="add-btn" onClick={() => goToInfo(scope)}>
                             <i

@@ -160,6 +160,12 @@ export default {
             ? total?.[props?.showType + '_' + 'share']
             : 0
         )
+        trendObj['total' + '_' + props?.showType + '_o'] =
+          total?.[props.showType]
+
+        trendObj['total' + '_' + props?.showType + '_share' + '_o'] =
+          total?.[props?.showType + '_' + 'share']
+
         state.result.push(trendObj)
       })
     }
