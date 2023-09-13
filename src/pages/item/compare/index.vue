@@ -169,24 +169,26 @@ export default defineComponent({
         date_start: dayStartRef.value, // do not enter "dateStartRef"
         date_end: dayEndRef.value // do not enter "dateEndRef"
       }
-      getItemsTrendRank(params)
-        .then((res) => {
-          if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            state.chartKey++
-            const arr = res.data.data
-            getItemsTrendAdCount(params).then((resp) => {
-              if (resp.data.code === RESPONSE_CODE_SUCCESS) {
-                arr.list.forEach((item, index) => {
-                  item.ad_count = resp.data.data.list[index].ad_count
-                })
-                trendRankResultRef.value = arr
-              }
-            })
-          }
-        })
-        .finally(() => {
-          state.loading2 = false
-        })
+      if (state.market !== 'amazon') {
+        getItemsTrendRank(params)
+          .then((res) => {
+            if (res.data.code === RESPONSE_CODE_SUCCESS) {
+              state.chartKey++
+              const arr = res.data.data
+              getItemsTrendAdCount(params).then((resp) => {
+                if (resp.data.code === RESPONSE_CODE_SUCCESS) {
+                  arr.list.forEach((item, index) => {
+                    item.ad_count = resp.data.data.list[index].ad_count
+                  })
+                  trendRankResultRef.value = arr
+                }
+              })
+            }
+          })
+          .finally(() => {
+            state.loading2 = false
+          })
+      }
     }
 
     const monthlySalesResultRef = ref('')

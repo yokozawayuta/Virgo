@@ -53,7 +53,8 @@ export default {
     showType: {
       default: 'sales'
     },
-    isSimple: {}
+    isSimple: {},
+    isTg: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -65,7 +66,9 @@ export default {
       defaultSort: { prop: '', order: '' }
     })
 
-    if (!props.isSimple) {
+    if (props.isTg) {
+      state.dataTmp.push(props.data.total_data.top_sum)
+    } else if (!props.isSimple) {
       state.dataTmp.push(props.data.total_data.condition_sum)
     }
 

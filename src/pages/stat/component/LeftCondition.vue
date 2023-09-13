@@ -1147,8 +1147,8 @@ export default {
               const nodeData = state.treeRef.getNode(
                 state.expandKeysArr[state.expandKeysArr.length - 1]
               )
-              const startDate = new Date(nodeData.data.date_start)
-              const endDate = new Date(nodeData.data.date_end)
+              const startDate = new Date(nodeData?.data?.date_start)
+              const endDate = new Date(nodeData?.data?.date_end)
               state.monthOption = getMonthsInRange(startDate, endDate)
               correctDate()
 
