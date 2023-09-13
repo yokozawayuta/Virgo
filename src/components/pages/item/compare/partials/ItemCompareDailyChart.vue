@@ -352,7 +352,7 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '50px',
+        left: '100',
         right: '0.5%',
         top: '3%',
         bottom: '80px',

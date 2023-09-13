@@ -96,21 +96,29 @@ export default defineComponent({
               (html, { color, seriesName, data }) =>
                 `${html}
                     <tr>
-                      <td style="color:${excludePaleBlue(color)}">
+                      <td style="color:${excludePaleBlue(
+                        color
+                      )};font-size:14px;" >
                         ${seriesName}
                       </td>
-                      <td style="width:30px;">
-                        &nbsp;
+                      <td style="color:#7E84A3;padding: 0 20px;">
+                        ${data.shop_title || ''}
+
                       </td>
                       <td align="right">
                         <span style="font-size:14px;">
-                        ${numFormat(data / 1000)}千円</span>
+                        ${numFormat(
+                          ((data.value || data) > 0 ? data.value || data : 0) /
+                            1000
+                        )}千円</span>
                       </td>
                       <td align="right">
                         <span style="font-weight:normal; font-size:8px; color:#666">
                           (${
                             data > 0 ? $t('$about') : ''
-                          }${formatSalesUnitModify(data)})
+                          }${formatSalesUnitModify(
+                  (data.value || data) > 0 ? data.value || data : 0
+                )})
                         </span>
                       </td>
                     </tr>`,
@@ -151,15 +159,18 @@ export default defineComponent({
       const isManyLine = () => {
         return list.length > 2
       }
-
+      console.log(list)
       list?.forEach((item, index) => {
         const data = []
         dates?.forEach((_, index) => {
-          data.push(item.trend[index].sales)
+          data.push({
+            value: item.trend[index].sales,
+            shop_title: trim(item.info.shop_title, 10)
+          })
         })
 
         all.push({
-          name: trim(item.info.item_title, 20) + '商品' + (index + 1),
+          name: '商品' + (index + 1) + ':   ' + trim(item.info.item_title, 15),
           type: 'line',
           data,
           symbol: symbols[index],

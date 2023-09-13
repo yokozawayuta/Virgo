@@ -24,7 +24,6 @@ export function getAllAuthOther(state) {
   }
 }
 export function getAllAuthInfo(state) {
-  console.log(state.allAuth.info)
   return (auth) => {
     return state.allAuth.info[auth]
   }
