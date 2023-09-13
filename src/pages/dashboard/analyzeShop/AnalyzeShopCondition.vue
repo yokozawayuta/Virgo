@@ -22,26 +22,29 @@
     </p>
     <p class="condition">
       <span class="condition-title">自社ショップ</span>
-      <span v-if="condition.market === 'rakuten'">
-        <el-select v-model="condition.shop_id">
+
+      <el-select v-model="condition.platform_shop_code">
+        <span v-if="condition.market === 'rakuten'">
           <el-option
             v-for="shop of rakutenShops"
-            :key="shop.shop_id"
+            :key="shop.platform_shop_code"
             :label="shop.shop_title"
-            :value="shop.shop_id"
-          ></el-option>
-        </el-select>
-      </span>
-      <span v-else>
-        <el-select v-model="condition.shop_id">
+            :value="shop.platform_shop_code"
+          >
+            {{ shop.shop_title }}
+          </el-option>
+        </span>
+        <span v-else>
           <el-option
             v-for="shop of yahooShops"
-            :key="shop.shop_id"
+            :key="shop.platform_shop_code"
             :label="shop.shop_title"
-            :value="shop.shop_id"
-          ></el-option>
-        </el-select>
-      </span>
+            :value="shop.platform_shop_code"
+          >
+            {{ shop.shop_title }}
+          </el-option>
+        </span>
+      </el-select>
     </p>
   </div>
 </template>
@@ -73,6 +76,7 @@ const getMyShops = async () => {
   try {
     const { data } = await getMyShop()
     rakutenShops.value = data.data.rakuten
+    console.log(rakutenShops)
     yahooShops.value = data.data.yahoo
   } catch (e) {
     ElMessage('通信に失敗しました。')
@@ -84,6 +88,7 @@ onMounted(() => {
 })
 
 defineExpose({
-  condition
+  condition,
+  ...condition
 })
 </script>
