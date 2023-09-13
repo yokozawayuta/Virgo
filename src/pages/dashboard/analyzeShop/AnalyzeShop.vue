@@ -54,7 +54,15 @@
               ・当該ジャンルで{{
                 item.competition_item.shop_title
               }}を除く上位売上商品は
-              <el-link type="primary" @click="pushItemPage">
+              <el-link
+                type="primary"
+                @click="
+                  pushItemPage(
+                    item.competition_item.item_title,
+                    item.category_path_title
+                  )
+                "
+              >
                 {{ item.competition_item.item_title }}
               </el-link>
               となりました
@@ -149,17 +157,37 @@ const isYahooItemValid =
 
 console.log('Yahoo商品分析: ', isYahooItemValid)
 
-const pushItemPage = () => {
+const pushItemPage = (itemTitle, categoryPathTitle) => {
+  const encodeItemTitle = encodeURIComponent(itemTitle)
+  const encodeCategory = encodeURIComponent(Object.keys(categoryPathTitle)[0])
   if (market.value === 'rakuten') {
-    if (!isRakutenItemValid) {
-      console.log('商品ページに移動')
+    if (isRakutenItemValid) {
+      const params = {
+        Cpage: 'rakuten',
+        item_keyword_like: encodeItemTitle,
+        cid_path: encodeCategory
+      }
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'searchItem'
+      })
+      window.open(routeData.href, '_blank')
     } else {
       dialogType.value = 'item'
       isShowDialog.value = true
     }
   } else if (market.value === 'yahoo') {
     if (isYahooItemValid) {
-      console.log('商品ページに移動')
+      const params = {
+        Cpage: 'yahoo',
+        item_keyword_like: encodeItemTitle,
+        cid_path: encodeCategory
+      }
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'searchItem'
+      })
+      window.open(routeData.href, '_blank')
     } else {
       dialogType.value = 'item'
       isShowDialog.value = true
