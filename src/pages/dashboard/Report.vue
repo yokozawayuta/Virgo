@@ -176,6 +176,7 @@
         :key="reportType + key"
         v-if="reportType === 11"
         :isMain="isMain"
+        :data="data"
         :fakeDateType="fakeDateType"
       />
     </div>

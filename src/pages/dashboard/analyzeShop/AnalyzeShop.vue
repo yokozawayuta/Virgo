@@ -19,7 +19,7 @@
             v-for="item in result.list"
             :key="item.competition_item.unique_item_code"
           >
-            <p>{{ market }}</p>
+            <p>{{ result.info.market }}</p>
             <p>
               <span
                 v-for="(value, key, index) in item.category_path_title"

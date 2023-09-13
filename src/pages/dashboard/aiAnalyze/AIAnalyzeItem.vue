@@ -23,18 +23,13 @@
             >
               <el-scrollbar :height="chartScrollHeight" :always="true">
                 <el-card class="box-card">
-                  <NewRankOrHotItemChart
-                    :data="hotItemData()"
-                    :emptyReport="hotItemData()"
-                    :reportType="5"
-                  />
-                  <!-- {{ hotItemData() }} -->
+                  <NewRankOrHotItemChart :data="hotItems" :reportType="5" />
                 </el-card>
                 <el-card class="box-card">
                   <NewRankOrHotItemChart
-                    :data="hotItemData()"
-                    :emptyReport="emptyReport"
-                    reportType="6"
+                    v-if="newItems.list.length > 0"
+                    :data="newItems"
+                    :reportType="6"
                   />
                 </el-card>
               </el-scrollbar>
@@ -53,28 +48,13 @@ import dayjs from 'dayjs'
 
 import NewRankOrHotItemChart from '../newRankOrHotItem/NewRankOrHotItemChart.vue'
 import AIAnalyzeEmpty from './AIAnalyzeEmpty.vue'
-const props = defineProps(['isMain'])
+const props = defineProps(['isMain', 'data'])
 
 const state = reactive({
   ...props
 })
 
 const isCreating = ref(true)
-// const isOpenAll = ref(false)
-// const openButtonText = ref('全て開く')
-
-// const openData = () => {
-//   // result.list.concat(allListData)
-//   if (isOpenAll.value === true) {
-//     showingText.value = initText.value
-//     openButtonText.value = '全て開く'
-//   } else {
-//     showingText.value = resultText.value
-//     openButtonText.value = '閉じる'
-//   }
-//   isOpenAll.value = !isOpenAll.value
-//   showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
-// }
 
 // 初期表示用のテキスト
 const initText = ref(`
@@ -93,45 +73,6 @@ ECコンサルタントとして、該当のショップの売上向上のため
 ヒット商品の分析から、特定のジャンルや商品名が人気であることが分かりました。このトレンドを踏まえて、新商品の開発や既存商品の取り扱い拡大を検討してください。消費者の需要に合わせた商品を提供することで、売上を伸ばすことができます。
 
 以上のアドバイスを参考に、該当のショップの売上向上に向けた施策を展開してください。
-`)
-// APIで取得したテキスト
-const resultText = ref(`
-ECコンサルタントとして、該当のショップの売上向上のための商品に関する施策について、以下の4点のアドバイスを提案します。
-
-1. 商品名の魅力的な表現と特徴の強調：
-ヒット商品の中には、商品名に特徴や効果が具体的に表現されているものがあります。他の商品にも同様のアプローチを取り入れ、商品名を魅力的なものに変更しましょう。また、商品の特徴や効果を強調するために、キャッチコピーを活用して商品ページや広告に掲載しましょう。
-
-2. カスタマーレビューの活用：
-ヒット商品の多くは、多数のカスタマーレビューを集めています。これは消費者の信頼を高めるために重要です。積極的にカスタマーレビューを集めるために、購入後のフォローアップメールやSNSでレビューの投稿を促すなどの施策を実施しましょう。また、商品ページにおすすめのレビューを掲載することで、消費者の購買意欲を高めることができます。
-
-3. プロモーション・セールの活用：
-ヒット商品の売上を伸ばすためには、プロモーションやセールの活用が有効です。特に価格帯の高い商品に対して、期間限定の割引や特典を提供することで、消費者の購買意欲を刺激しましょう。また、特定の商品をセット販売することで、購買額を増やすことも考えてみてください。
-
-4. 新商品の開発・取り扱い拡大：
-ヒット商品の分析から、特定のジャンルや商品名が人気であることが分かりました。このトレンドを踏まえて、新商品の開発や既存商品の取り扱い拡大を検討してください。消費者の需要に合わせた商品を提供することで、売上を伸ばすことができます。
-
-以上のアドバイスを参考に、該当のショップの売上向上に向けた施策を展開してください。
-
-1. 新ランク入り商品のジャンルの特徴：
-- 生活家電が最も多く、洗濯機や洗濯乾燥機が主要な商品としてランク入りしています。
-- 住宅設備家電も一定の割合でランク入りしており、特に給湯器が注目されています。
-
-2. 新ランク入り商品の商品名の特徴：
-- ブランド名やメーカー名が商品名に含まれることが多く、信頼性や品質に重きが置かれています。
-- 商品名には商品の特徴や機能が記載されており、消費者に直感的に商品の魅力を伝えています。
-
-3. 新ランク入り商品の価格帯の特徴：
-- 価格帯は非常に幅広く、10,000円台から数十万円まで様々です。
-- 一部の高価格帯の商品がランク入りしており、高品質や高機能を求める消費者が存在していることが分かります。
-
-1. ヒット商品のジャンルの特徴：
-最近のヒット商品は、主にシェーバー・バリカン、脱毛器、マッサージ機器、ドライヤー・ヘアアイロン、キッチン家電用アクセサリー・部品、扇風機・サーキュレーター、掃除機・クリーナー、美容・健康家電用アクセサリー・部品、エアコン、洗濯機のジャンルが多いです。
-
-2. ヒット商品の商品名の特徴：
-最近のヒット商品の商品名は、ブランド名や特徴を強調したものが多く、キャッチーで覚えやすいものが多いです。また、商品の特徴や効果を具体的に表現しているものもあります。
-
-3. ヒット商品の価格帯の特徴：
-最近のヒット商品の価格帯は、高価なものから手頃なものまで幅広いです。特に脱毛器やドライヤー・ヘアアイロンなどの美容家電は、高価な商品が多い傾向があります。一方、扇風機や洗濯機などの生活家電は、比較的手頃な価格帯の商品が多いです。
 `)
 
 const hotItemData = () => {
@@ -177,17 +118,35 @@ const hotItemData = () => {
       rank_date: rkDate
     })
   }
-  console.log(data)
-
   return data
 }
 
-// const emptyReport = {
-//   type: 'copy',
-//   reportId: 5,
-//   reportTitle: state.copyReportTitle,
-//   reportType: props.reportType
+// const recentItems = () => {
+//   if (state.isMain) {
+//     return state.data.recent_rank_item_data
+//   } else {
+//     return hotItemData()
+//   }
 // }
+
+const hotItems = reactive({
+  total_num: 300,
+  info: {
+    market: 'rakuten',
+    date_range: '2023/6/18~2023/6/24',
+    date_type: '最近7日間'
+  },
+  list: []
+})
+const newItems = reactive({
+  total_num: 300,
+  info: {
+    market: 'rakuten',
+    date_range: '2023/6/18~2023/6/24',
+    date_type: '最近7日間'
+  },
+  list: []
+})
 
 // 表示に使用するテキスト
 const showingText = ref('')
@@ -201,8 +160,35 @@ onMounted(() => {
   if (!state.isMain) {
     isCreating.value = false
     showingText.value = initText.value
+    hotItems.total_num = hotItemData().total_num
+    hotItems.info = hotItemData().info
+    hotItems.list = hotItemData().list
+    newItems.total_num = hotItemData().total_num
+    newItems.info = hotItemData().info
+    newItems.list = hotItemData().list
   } else {
-    showingText.value = resultText.value
+    if (state.data) {
+      showingText.value =
+        state.data.suggest +
+        '<br><br>' +
+        state.data.analysis_recent_hot_item +
+        '<br><br>' +
+        state.data.analysis_recent_rank_item
+
+      if (state.data.recent_hot_item_data) {
+        hotItems.total_num = state.data.recent_hot_item_data.total_num
+        hotItems.info = state.data.recent_hot_item_data.info
+        hotItems.list = state.data.recent_hot_item_data.list
+      }
+      if (state.data.recent_rank_item_data) {
+        const items = state.data.recent_rank_item_data
+        newItems.total_num = items.total_num
+        newItems.info = items.info
+        newItems.list = items.list
+      }
+      // newItems.value = state.data.recent_rank_item_data
+    }
+    // showingText.value = resultText.value
   }
   showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
 

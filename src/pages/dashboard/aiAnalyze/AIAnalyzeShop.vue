@@ -8,6 +8,18 @@
         <div>
           <el-row>
             <el-col :span="12">
+              <el-card
+                class="box-card box-narrative"
+                :style="{ height: cardHeight + 'px' }"
+              >
+                <el-scrollbar :height="scrollHeight" :always="true">
+                  <div>
+                    <p v-html="showingText"></p>
+                  </div>
+                </el-scrollbar>
+              </el-card>
+            </el-col>
+            <el-col :span="12">
               <div
                 :style="{
                   height: chartHeight + 'px;'
@@ -22,18 +34,6 @@
                   </el-card>
                 </el-scrollbar>
               </div>
-            </el-col>
-            <el-col :span="12">
-              <el-card
-                class="box-card box-narrative"
-                :style="{ height: cardHeight + 'px' }"
-              >
-                <el-scrollbar :height="scrollHeight" :always="true">
-                  <div>
-                    <p v-html="showingText"></p>
-                  </div>
-                </el-scrollbar>
-              </el-card>
             </el-col>
           </el-row>
         </div>
@@ -226,7 +226,9 @@ onMounted(() => {
   } else {
     showingText.value =
       state.data.suggest +
+      '<br><br>' +
       state.analysis_market_shop_compare +
+      '<br><br>' +
       state.data.analysis_rise_shop
 
     shopChartData.value = state.data.market_shop_compare_data
