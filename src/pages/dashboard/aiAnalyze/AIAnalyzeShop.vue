@@ -35,12 +35,16 @@
                     v-if="state.data.market_shop_compare_data"
                   >
                     <ShopCategoryChart
+                      v-if="state.data.market_shop_compare_data.list"
                       :data="state.data.market_shop_compare_data"
                       :reportId="1"
                     />
                   </el-card>
                   <el-card class="box-card" v-if="state.data.rise_shop_data">
-                    <grownShop :data="state.data.rise_shop_data" />
+                    <grownShop
+                      v-if="state.data.rise_shop_data.list"
+                      :data="state.data.rise_shop_data"
+                    />
                   </el-card>
                 </el-scrollbar>
               </div>
@@ -224,8 +228,6 @@ const replaceText = (text) => {
 }
 
 onMounted(async () => {
-  console.log(state.data)
-  console.log('onMOunted')
   if (!state.isMain) {
     isCreating.value = false
     showingText.value = initText.value
