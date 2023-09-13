@@ -75,9 +75,10 @@ import { onMounted, ref } from 'vue'
 
 import { ElMessage, ElRow, ElCol } from 'element-plus'
 
+import { getMyShop } from 'src/api/company'
 import { NButton } from 'src/components'
 
-const Mock = require('mockjs')
+// const Mock = require('mockjs')
 const rakutenShops = ref([])
 const amazonShops = ref([])
 const yahooShops = ref([])
@@ -85,35 +86,13 @@ const isLoading = ref(true)
 
 const getMyShops = async () => {
   try {
-    const response = Mock.mock({
-      code: 20000,
-      message: 'ok',
-      success: true,
-      data: {
-        rakuten_shops: [
-          {
-            shop_id: 'fdi3d',
-            shop_title: 'AAA楽天'
-          },
-          {
-            shop_id: 'dggrcf',
-            shop_title: 'コーヒーショップ楽天'
-          }
-        ],
-        amazon_shops: [],
-        yahoo_shops: [
-          {
-            shop_id: 'fdi3d',
-            shop_title: 'コーヒーショップYahoo店'
-          }
-        ]
-      }
-    })
-    rakutenShops.value = response.data.rakuten_shops
-    amazonShops.value = response.data.amazon_shops
-    yahooShops.value = response.data.yahoo_shops
+    const { data } = await getMyShop()
+
+    rakutenShops.value = data.data.rakuten
+    amazonShops.value = data.data.amazon
+    yahooShops.value = data.data.yahoo
   } catch (e) {
-    ElMessage('通信に失敗しました。')
+    ElMessage.error('通信に失敗しました。')
   }
   isLoading.value = false
 }
