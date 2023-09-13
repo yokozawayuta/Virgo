@@ -165,7 +165,7 @@ export default defineComponent({
         dates?.forEach((_, index) => {
           data.push({
             value: item.trend[index].sales,
-            shop_title: item.info.shop_title
+            shop_title: trim(item.info.shop_title, 10)
           })
         })
 
