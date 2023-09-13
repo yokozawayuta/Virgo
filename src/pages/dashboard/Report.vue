@@ -54,7 +54,9 @@
               v-if="
                 !authError &&
                 !getAllAuthPro('CsvDownloadForbidden') &&
-                reportType != 9
+                reportType != 9 &&
+                reportType != 10 &&
+                reportType != 11
               "
               @click="() => fetchReportData('download', 'xls')"
             >
@@ -70,7 +72,9 @@
               v-if="
                 !authError &&
                 !getAllAuthPro('CsvDownloadForbidden') &&
-                reportType != 9
+                reportType != 9 &&
+                reportType != 10 &&
+                reportType != 11
               "
               @click="() => fetchReportData('download', 'csv')"
             >
@@ -430,7 +434,9 @@ export default {
       6: '【 ' + $t('$dashboard_report_6') + '】',
       7: '【 ' + $t('$dashboard_report_7') + '】',
       8: '【 ' + $t('$dashboard_report_8') + '】',
-      9: '【 ' + $t('$dashboard_report_11') + '】'
+      9: '【 ' + $t('$dashboard_report_11') + '】',
+      10: 'AIショップ分析レポート',
+      11: 'AI商品分析レポート'
     }
 
     // 如果传入reportId 就是有条件已生成的report 否则就是一个空report

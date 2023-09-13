@@ -2,7 +2,7 @@
   <div class="report-condition">
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
-      <span class="condition-title">AI商品レポート</span>
+      <span class="condition-title">AI商品分析レポート</span>
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_report_title') }}</span>
@@ -12,11 +12,11 @@
         maxlength="50"
       ></el-input>
     </p>
-    <!-- <Category
+    <Category
       :cidPath="cid_path"
       :market="market"
       @callback="getCategory"
-    ></Category> -->
+    ></Category>
     <p class="condition">
       <span class="condition-title">
         {{ $t('$dashboard_shopCategory_10') }}
@@ -80,7 +80,7 @@
 </template>
 
 <script setup>
-import { defineProps, reactive, ref } from 'vue'
+import { defineProps, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { Tooltip } from 'src/components/index.js'
@@ -104,7 +104,16 @@ const condition = reactive({
 const formatterNum = (key) => {
   condition[key] = (condition[key] + '').replace(/\D/g, '')
 }
-console.log(market, condition)
+
+onMounted(() => {
+  // getShops()
+  console.log(condition)
+  console.log('ddpppppp')
+})
+
+defineExpose({
+  condition
+})
 </script>
 
 <!-- <style lang="scss" scoped>
