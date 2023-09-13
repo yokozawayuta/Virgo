@@ -1,122 +1,143 @@
 <template>
   <div class="report-condition">
-    <p class="condition">
-      <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
-      <span class="condition-title">AI商品分析レポート</span>
-    </p>
-    <p class="condition">
-      <span class="condition-title">{{ $t('$dashboard_report_title') }}</span>
-      <el-input
-        v-model="condition.report_title"
-        class="condition-input"
-        maxlength="50"
-      ></el-input>
-    </p>
-    <Category
-      :cidPath="cid_path"
-      :market="market"
-      @callback="getCategory"
-    ></Category>
-    <p class="condition">
-      <span class="condition-title">
-        {{ $t('$dashboard_shopCategory_10') }}
-      </span>
-    </p>
-    <Category :cidPath="cid_path" :market="market"></Category>
-    <p class="condition">
-      <span class="condition-title">
-        {{ $t('$dashboard_newItem_10') }}
-        <Tooltip :msg="$t('$dashboard_newItem_11')"></Tooltip>
-      </span>
-      <el-input
-        v-model.number="rate"
-        :max="2 ** 31"
-        @input="formatterNum('rate')"
-        class="condition-input condition-input2"
-      ></el-input>
-      %
-    </p>
-    <p class="condition">
-      <span class="condition-title">
-        {{ $t('$dashboard_newItem_12') }}
-        <br />
-        {{ $t('$dashboard_newItem_13') }}
-        <Tooltip :msg="$t('$dashboard_newItem_14')"></Tooltip>
-      </span>
-      <el-input
-        v-model.number="last_7_sales_start"
-        :max="2 ** 31"
-        @input="formatterNum('last_7_sales_start')"
-        class="condition-input condition-input2"
-      ></el-input>
-      〜
-      <el-input
-        v-model.number="last_7_sales_end"
-        :max="2 ** 31"
-        @input="formatterNum('last_7_sales_end')"
-        class="condition-input condition-input2"
-      ></el-input>
-    </p>
-    <p class="condition">
-      <span class="condition-title">
-        {{ $t('$dashboard_newItem_15') }}
-        <Tooltip :msg="$t('$dashboard_newItem_16')"></Tooltip>
-      </span>
-      <el-input
-        v-model.number="price_start"
-        :max="2 ** 31"
-        @input="formatterNum('price_start')"
-        class="condition-input condition-input2"
-      ></el-input>
-      〜
-      <el-input
-        v-model.number="price_end"
-        :max="2 ** 31"
-        @input="formatterNum('price_end')"
-        class="condition-input condition-input2"
-      ></el-input>
-    </p>
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="120px"
+      ref="formRef"
+    >
+      <el-form-item :label="$t('$dashboard_report_type')">
+        <span class="condition-title1">AI商品分析レポート</span>
+      </el-form-item>
+
+      <el-form-item :label="$t('$dashboard_report_title')" prop="name">
+        <el-input
+          v-model="condition.report_title"
+          @input="formatter(e)"
+          class="condition-input"
+          maxlength="50"
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="" label-width="0" class="b-left-120" prop="cid_path">
+        <Category
+          :cidPath="condition.cid_path"
+          :market="market()"
+          @callback="getCategory"
+        ></Category>
+      </el-form-item>
+      <el-form-item prop="sales">
+        <template #label>
+          <span class="condition-title">
+            <span class="height-label">
+              {{ $t('$dashboard_newItem_12') + $t('$dashboard_newItem_13') }}
+              <span class="question-mark"></span>
+              <q-tooltip class="bg-pink text-black" max-width="300px">
+                {{ $t('$dashboard_newItem_14') }}
+              </q-tooltip>
+            </span>
+          </span>
+        </template>
+        <el-input
+          v-model.number="condition.last_7_sales_start"
+          :max="2 ** 31"
+          @input="formatterNum('last_7_sales_start')"
+          class="condition-input condition-input2"
+        ></el-input>
+        〜
+        <el-input
+          v-model.number="condition.last_7_sales_end"
+          :max="2 ** 31"
+          @input="formatterNum('last_7_sales_end')"
+          class="condition-input condition-input2"
+        ></el-input>
+      </el-form-item>
+      <el-form-item :label="$t('$dashboard_report_type')" prop="salesNum">
+        <template #label>
+          <span class="condition-title">
+            <span class="b-flex-start">
+              {{ $t('$dashboard_newItem_15') }}
+              <Tooltip
+                :msg="$t('$dashboard_newItem_16')"
+                class="condition-tooltip"
+              ></Tooltip>
+            </span>
+          </span>
+        </template>
+        <el-input
+          v-model.number="condition.price_start"
+          :max="2 ** 31"
+          @input="formatterNum('price_start')"
+          class="condition-input condition-input2"
+        ></el-input>
+        〜
+        <el-input
+          v-model.number="condition.price_end"
+          :max="2 ** 31"
+          @input="formatterNum('price_end')"
+          class="condition-input condition-input2"
+        ></el-input>
+      </el-form-item>
+      <el-form-item prop="rate">
+        <template #label>
+          <span class="condition-title b-flex-start">
+            <span>{{ $t('$dashboard_newItem_10') }}</span>
+            <Tooltip
+              :msg="$t('$dashboard_newItem_11')"
+              class="condition-tooltip"
+            ></Tooltip>
+          </span>
+        </template>
+        <el-input
+          v-model.number="condition.rate"
+          :max="2 ** 31"
+          @input="formatterNum('rate')"
+          class="condition-input condition-input2"
+        ></el-input>
+        %
+      </el-form-item>
+    </el-form>
   </div>
 </template>
 
 <script setup>
-import { defineProps, onMounted, reactive, ref } from 'vue'
+import { defineProps, defineExpose, reactive, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { Tooltip } from 'src/components/index.js'
 
 import Category from '../compentent/category.vue'
-// const Mock = require('mockjs')
-
-const route = useRoute()
-const market = ref(route.query.Cpage || 'rakuten')
 
 const props = defineProps({
   defaultCondition: {}
 })
 
 const condition = reactive({
-  ...props.defaultCondition,
-  report_title: '【 AIレポート】',
-  shop_id: ''
+  report_title: 'AI商品分析レポート',
+  ...props.defaultCondition
 })
 
-const formatterNum = (key) => {
+const route = useRoute()
+const market = () => {
+  const marketParam = ref(route.query.Cpage || 'rakuten')
+  return condition.market ? condition.market : marketParam.value
+}
+
+function getCategory(cid) {
+  condition.cid_path = cid
+}
+
+function formatterNum(key) {
   condition[key] = (condition[key] + '').replace(/\D/g, '')
 }
 
 onMounted(() => {
-  // getShops()
-  console.log(condition)
-  console.log('ddpppppp')
+  if (condition.report_title === '') {
+    condition.report_title = 'AI商品分析レポート'
+  }
+  console.log(condition.report_title)
 })
 
 defineExpose({
   condition
 })
 </script>
-
-<!-- <style lang="scss" scoped>
-:deep(.condition-input2) {
-  width: 170px !important;
-} -->
