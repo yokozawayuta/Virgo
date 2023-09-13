@@ -25,12 +25,22 @@
                   height: chartHeight + 'px;'
                 }"
               >
-                <el-scrollbar :height="chartScrollHeight" :always="true">
-                  <el-card class="box-card">
-                    <ShopCategoryChart :data="shopChartData" reportId="1432" />
+                <el-scrollbar
+                  v-if="state.data"
+                  :height="chartScrollHeight"
+                  :always="true"
+                >
+                  <el-card
+                    class="box-card"
+                    v-if="state.data.market_shop_compare_data"
+                  >
+                    <ShopCategoryChart
+                      :data="state.data.market_shop_compare_data"
+                      :reportId="1"
+                    />
                   </el-card>
-                  <el-card class="box-card">
-                    <grownShop :data="growthShopData" reportId="1234" />
+                  <el-card class="box-card" v-if="state.data.rise_shop_data">
+                    <grownShop :data="state.data.rise_shop_data" />
                   </el-card>
                 </el-scrollbar>
               </div>
@@ -72,9 +82,6 @@ const initText = ref(`
 `)
 
 const shopChartData = reactive({
-  report_id: 10001,
-  report_title: 'report1',
-  report_type: 1,
   info: {
     shop_title: 'ショップ売上指数',
     category_title: 'モール売上指数',
@@ -191,9 +198,6 @@ const shopChartData = reactive({
 })
 
 const growthShopData = reactive({
-  report_id: 10001,
-  report_title: 'report1',
-  report_type: 1,
   info: {
     category_name: '类目1',
     market: 'rakuten',
@@ -219,7 +223,9 @@ const replaceText = (text) => {
   return replacedText
 }
 
-onMounted(() => {
+onMounted(async () => {
+  console.log(state.data)
+  console.log('onMOunted')
   if (!state.isMain) {
     isCreating.value = false
     showingText.value = initText.value
@@ -231,9 +237,17 @@ onMounted(() => {
       '<br><br>' +
       state.data.analysis_rise_shop
 
-    shopChartData.value = state.data.market_shop_compare_data
-    growthShopData.value = state.data.rise_shop_data
-    // isCreating.value = true
+    if (state.data) {
+      if (state.data.market_shop_compare_data) {
+        console.log(state.data.market_shop_compare_data.list)
+        shopChartData.info = await state.data.market_shop_compare_data.info
+        shopChartData.list = state.data.market_shop_compare_data.list
+      }
+      if (state.data.rise_shop_data) {
+        growthShopData.info = state.data.rise_shop_data.info
+        growthShopData.list = state.data.rise_shop_data.list
+      }
+    }
     isCreating.value = state.data.isProgress
   }
   showingText.value = replaceText(showingText.value)
