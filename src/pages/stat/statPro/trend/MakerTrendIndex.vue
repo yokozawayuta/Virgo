@@ -19,6 +19,7 @@
     <Table2
       v-if="!isSimple && finish && !loading"
       :data="data"
+      :isTg="true"
       :showType="dataShowType"
       @download="handleDownload"
       class="q-mt-md"
