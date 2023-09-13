@@ -572,7 +572,7 @@ export default {
         'amazontree',
         computed(
           () =>
-            ['amazon'].includes(props.market) && ['ent'].includes(props.type)
+            ['amazon'].includes(props.market) && ['ent'].includes(props.type) &&  getAllAuthEnt('AmazonCategoryTree')
         )
       ],
       [
