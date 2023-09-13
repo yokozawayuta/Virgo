@@ -34,7 +34,7 @@
                 changeRankingText(item.cur_rank, item.pre_rank, item.rank_diff)
               }}
             </p>
-            <p>
+            <p v-if="item.competition_shop.length > 0">
               ・最も近い上位ショップは
               <span
                 v-for="shop in item.competition_shop"
