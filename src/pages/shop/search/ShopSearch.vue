@@ -799,8 +799,12 @@ export default {
     }
 
     onMounted(() => {
-      // open()
-      submitForm()
+      // 今はURLのparameterにshop_keyword_likeが設定されている時だけ検索をかける
+      // 後々は全てのparamsに対応した方がいい
+      if (state.condition.shop_keyword_like !== '') {
+        submitForm()
+      }
+
       state.categoryRef
         .init()
         .then(() => {})
