@@ -101,8 +101,10 @@ export default {
       state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
       if (
         getLocal('shop-dateRange')?.dayRange?.end &&
-        new Date(state.dateEnd).getTime() >
-          new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime()
+        (new Date(state.dateEnd).getTime() >
+          new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime() ||
+          new Date(state.dateEnd).getTime() <
+            new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime())
       ) {
         state.dateEnd = getLocal('shop-dateRange')?.dayRange?.end
       }
@@ -116,8 +118,10 @@ export default {
       state.dateStart = year + '-' + month + '-01'
       if (
         getLocal('shop-dateRange')?.dayRange?.start &&
-        new Date(state.dateStart).getTime() <
-          new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime()
+        (new Date(state.dateStart).getTime() <
+          new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime() ||
+          new Date(state.dateStart).getTime() >
+            new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime())
       ) {
         state.dateStart = dayjs(
           getLocal('shop-dateRange')?.dayRange?.start

@@ -33,8 +33,10 @@ function getLastMonth() {
   console.log(new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime())
   if (
     getLocal('shop-dateRange')?.dayRange?.start &&
-    new Date(lastMonth).getTime() <
-      new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime()
+    (new Date(lastMonth).getTime() <
+      new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime() ||
+      new Date(lastMonth).getTime() >
+        new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime())
   ) {
     return getLocal('shop-dateRange')?.dayRange?.start
   } else {
@@ -47,8 +49,10 @@ function getTwoDayBefore() {
   date.setDate(date.getDate() - 2)
   if (
     getLocal('shop-dateRange')?.dayRange?.start &&
-    date.getTime() >
-      new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime()
+    (date.getTime() >
+      new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime() ||
+      date.getTime() <
+        new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime())
   ) {
     return dayjs(getLocal('shop-dateRange')?.dayRange?.end).format('YYYY-MM-DD')
   } else {
