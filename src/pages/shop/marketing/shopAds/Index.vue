@@ -61,7 +61,6 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 
 import { noticeShopAdDetail, MARKETING_URL } from 'src/api/marketing'
@@ -350,23 +349,7 @@ export default {
       if (route.query.date_start && route.query.date_end) {
         state.dateEnd = route.query.date_end
         state.dateStart = route.query.date_start
-      } else {
-        const now = new Date(state.date)
-        let year = now.getFullYear()
-        let month = now.getMonth()
-        const dateEnd = new Date(year, month + 1, 0)
-        state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
-
-        if (month === 0) {
-          // 如果是0，则说明是1月份，上一个月就是去年的12月
-          year -= 1
-          month = 12
-        }
-        month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
-
-        state.dateStart = year + '-' + month + '-01'
       }
-
       if (route.query.type) {
         if (!route.query.type.includes('-')) {
           const subAdTypeOptions =

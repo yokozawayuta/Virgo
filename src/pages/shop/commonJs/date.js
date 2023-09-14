@@ -1,5 +1,6 @@
-
 import dayjs from 'dayjs'
+
+import { getLocal } from '../list/compare/compare'
 export function initDate(market) {
   const result = {
     dateStart: '',
@@ -18,21 +19,41 @@ function getLastMonth() {
   let year = date.getFullYear() // 当前年：四位数字
   let month = date.getMonth() // 当前月：0-11
 
-  if (month === 0) { // 如果是0，则说明是1月份，上一个月就是去年的12月
+  if (month === 0) {
+    // 如果是0，则说明是1月份，上一个月就是去年的12月
     year -= 1
     month = 12
   }
 
-  month = month < 10 ? ('0' + month) : month // 月份格式化：月份小于10则追加个0
+  month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
 
   const lastMonth = year + '-' + month + '-01'
-  return lastMonth
+  console.log(getLocal('shop-dateRange')?.dayRange?.start)
+  console.log(new Date(lastMonth).getTime())
+  console.log(new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime())
+  if (
+    getLocal('shop-dateRange')?.dayRange?.start &&
+    new Date(lastMonth).getTime() <
+      new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime()
+  ) {
+    return getLocal('shop-dateRange')?.dayRange?.start
+  } else {
+    return lastMonth
+  }
 }
 
 function getTwoDayBefore() {
   const date = new Date()
   date.setDate(date.getDate() - 2)
-  return dayjs(date).format('YYYY-MM-DD')
+  if (
+    getLocal('shop-dateRange')?.dayRange?.start &&
+    date.getTime() >
+      new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime()
+  ) {
+    return dayjs(getLocal('shop-dateRange')?.dayRange?.end).format('YYYY-MM-DD')
+  } else {
+    return dayjs(date).format('YYYY-MM-DD')
+  }
 }
 
 function getFiveDayBefore() {
