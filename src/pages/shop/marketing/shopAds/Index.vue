@@ -75,6 +75,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 
 import { disabledDate, initDate } from '../../commonJs/date.js'
+import { getLocal } from '../../list/compare/compare.js'
 import AdTable from './AdTable'
 
 export default {
@@ -356,7 +357,13 @@ export default {
         let month = now.getMonth()
         const dateEnd = new Date(year, month + 1, 0)
         state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
-
+        if (
+          getLocal('shop-dateRange')?.dayRange?.end &&
+          new Date(state.dateEnd).getTime() >
+            new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime()
+        ) {
+          state.dateEnd = getLocal('shop-dateRange')?.dayRange?.end
+        }
         if (month === 0) {
           // 如果是0，则说明是1月份，上一个月就是去年的12月
           year -= 1
@@ -365,6 +372,15 @@ export default {
         month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
 
         state.dateStart = year + '-' + month + '-01'
+        if (
+          getLocal('shop-dateRange')?.dayRange?.start &&
+          new Date(state.dateStart).getTime() <
+            new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime()
+        ) {
+          state.dateStart = dayjs(
+            getLocal('shop-dateRange')?.dayRange?.start
+          ).format('YYYY-MM-DD')
+        }
       }
 
       if (route.query.type) {

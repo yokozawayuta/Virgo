@@ -53,6 +53,8 @@ import {
   ResultFrame
 } from 'src/components/'
 import ItemChartMonthlySales from 'src/components/pages/item/itemRankTrend/partials/ItemChartMonthlySales.vue'
+
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 export default defineComponent({
   name: 'ItemRankTrendMonthlyTrend',
   components: {
@@ -100,11 +102,14 @@ export default defineComponent({
     }
 
     const generateMonthOption = () => {
-      const now = new Date()
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - lastMax())
-      state.monthOption = getMonthsInRange(last14Month, now)
-      state.dateStart = state.monthOption[0]
+      const monthRange = getLocal('shop-dateRange').monthRange
+      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
+      state.dateStart =
+        state.monthOption[
+          state.monthOption.length - 1 > lastMax()
+            ? state.monthOption.length - lastMax()
+            : 0
+        ]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
 

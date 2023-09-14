@@ -138,6 +138,8 @@ export default {
     '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
   $confirmMove: '移動しますか?',
   $moved: '移動しました',
+  $movedFailed: 'この商品は既にフォルダに入っています。',
+  $movedFailed1: '{value}件成功しましたが,{value1}件失敗しました',
   $filteredByCategory: '第{n}階層ジャンルでフィルタしました。',
   $filteredByCategoryLv5: '第5階層ジャンルでフィルタしました。',
   $filteredByCategoryLv4: '第4階層ジャンルでフィルタしました。',

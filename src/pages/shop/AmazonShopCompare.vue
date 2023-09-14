@@ -16,10 +16,10 @@
 import { reactive, provide, ref, toRefs, nextTick } from 'vue'
 
 import { RESPONSE_CODE_SUCCESS, getItemsTrendSales } from 'src/api/item.js'
+import { downloadCsv, downloadExcel } from 'src/util'
 
 import Sales from 'src/components/pages/item/compare/Sales.vue'
 import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
-
 export default {
   components: { Sales, ItemCompareResultTable },
   setup() {
@@ -85,10 +85,58 @@ export default {
         }
       })
     }
+
+    const getDownloadData = () => {
+      const dateSalesArray = monthlySalesResultRef.value.dates.map(
+        (element) => {
+          return `${element.replace('-', '')}売上指数`
+        }
+      )
+      const dateNumberArray = monthlySalesResultRef.value.dates.map(
+        (element) => {
+          return `${element.replace('-', '')}販売個数（個）`
+        }
+      )
+      const header = [
+        '商品名',
+        'ショップ名',
+        'url',
+        '画像url',
+        ...dateSalesArray,
+        ...dateNumberArray
+      ]
+      const contentData = monthlySalesResultRef.value.list.map((element) => {
+        const salesArray = element.trend.map((salesElement) => {
+          return Math.round(salesElement.sales / 1000)
+        })
+        const numArray = element.trend.map((numElement) => {
+          return numElement.num
+        })
+        return [
+          element.info.item_title,
+          element.info.shop_title,
+          element.info.item_url,
+          element.info.item_image,
+          ...salesArray,
+          ...numArray
+        ]
+      })
+      return [header, ...contentData]
+    }
+
+    const handleDownload = (type) => {
+      const downloadData = getDownloadData()
+      if (type === 'csv') {
+        downloadCsv(downloadData)
+      } else {
+        downloadExcel(downloadData)
+      }
+    }
     return {
       validate,
       fetchMonthlyData,
-      ...toRefs(state)
+      ...toRefs(state),
+      handleDownload
     }
   }
 }

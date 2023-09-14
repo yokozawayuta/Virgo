@@ -69,6 +69,7 @@
 import { computed, reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
+import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 
 import { getTrack } from 'src/api/shop/shop.js'
@@ -89,6 +90,7 @@ import NSelect from 'src/components/form/NSelect.vue'
 
 import { initDate } from '../commonJs/date.js'
 import HtmlText from '../component/htmlText.vue'
+import { getLocal } from '../list/compare/compare.js'
 export default {
   //   路由接收参数 platform_shop_code, type, date_start, date_end,unique_item_code
   components: {
@@ -104,6 +106,7 @@ export default {
     const state = reactive({
       ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      date: route.currentRoute.value.query?.date || 'rakuten',
       typeList: [
         { label: $t('$price2'), value: 'price' },
         { label: $t('$shop_change_name'), value: 'title' },
@@ -124,6 +127,16 @@ export default {
       },
       formRef: null
     })
+    if (
+      state.date &&
+      new Date(state.date).getTime() >
+        new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime() &&
+      new Date(state.date).getTime() <
+        new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime()
+    ) {
+      state.dateEnd = dayjs(state.date).format('YYYY-MM-DD')
+      state.dateStart = dayjs(state.date).format('YYYY-MM-DD')
+    }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
