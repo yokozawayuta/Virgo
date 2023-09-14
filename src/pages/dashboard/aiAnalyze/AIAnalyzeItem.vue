@@ -1,10 +1,10 @@
 <template>
   <div class="chart-table">
     <div class="chart-table-content">
-      <div v-if="isCreating" class="table-content empty-div">
+      <div v-if="isCreating" class="table-content empty-box">
         <AIAnalyzeEmpty />
       </div>
-      <div v-else class="table-content" ref="cartTable">
+      <div v-else class="table-content" ref="aiAnalyzeTable">
         <el-row>
           <el-col :span="12">
             <el-card class="box-card" :style="{ height: cardHeight + 'px' }">
@@ -42,7 +42,7 @@
 </template>
 
 <script setup>
-import { defineProps, onMounted, reactive, ref } from 'vue'
+import { defineProps, onMounted, reactive, ref, watch } from 'vue'
 
 import dayjs from 'dayjs'
 
@@ -54,7 +54,9 @@ const state = reactive({
   ...props
 })
 
-const isCreating = ref(true)
+const aiAnalyzeTable = ref(null)
+
+const isCreating = ref(false)
 
 // 初期表示用のテキスト
 const initText = ref(`
@@ -146,7 +148,6 @@ const cardHeight = ref(550)
 const chartHeight = ref(550)
 const scrollHeight = ref(550)
 const chartScrollHeight = ref(550)
-const cartTable = ref()
 
 onMounted(() => {
   if (!state.isMain) {
@@ -186,12 +187,18 @@ onMounted(() => {
     }
   }
   showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
-  if (cartTable.value) {
-    cardHeight.value = cartTable.value.clientHeight * 0.92
-    chartHeight.value = cartTable.value.clientHeight * 1
-    scrollHeight.value = cartTable.value.clientHeight * 0.9
-    chartScrollHeight.value = cartTable.value.clientHeight * 0.94
+
+  if (aiAnalyzeTable.value) {
+    cardHeight.value = aiAnalyzeTable.value.clientHeight * 0.92
+    chartHeight.value = aiAnalyzeTable.value.clientHeight * 1
+    scrollHeight.value = aiAnalyzeTable.value.clientHeight * 0.9
+    chartScrollHeight.value = aiAnalyzeTable.value.clientHeight * 0.94
   }
+})
+
+watch(aiAnalyzeTable.value, (_) => {
+  console.log(aiAnalyzeTable)
+  console.log('変更')
 })
 </script>
 
@@ -206,5 +213,10 @@ onMounted(() => {
 .box-card {
   height: 100%;
   width: 98%;
+}
+
+.empty-box {
+  width: 100%;
+  height: 100%;
 }
 </style>

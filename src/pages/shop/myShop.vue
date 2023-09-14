@@ -25,16 +25,17 @@
             </div>
           </el-card>
         </el-col>
+
         <el-col :span="8">
           <el-card>
             <template #header>
               <div class="card-header">
-                <span size="large">Amazon</span>
+                <span size="large">Yahoo</span>
               </div>
             </template>
             <div>
-              <ul v-if="amazonShops.length !== 0">
-                <li v-for="shop of amazonShops" :key="shop.shop_id">
+              <ul v-if="yahooShops.length !== 0">
+                <li v-for="shop of yahooShops" :key="shop.shop_id">
                   {{ shop.shop_title }}
                 </li>
               </ul>
@@ -46,12 +47,12 @@
           <el-card>
             <template #header>
               <div class="card-header">
-                <span size="large">Yahoo</span>
+                <span size="large">Amazon</span>
               </div>
             </template>
             <div>
-              <ul v-if="yahooShops.length !== 0">
-                <li v-for="shop of yahooShops" :key="shop.shop_id">
+              <ul v-if="amazonShops.length !== 0">
+                <li v-for="shop of amazonShops" :key="shop.shop_id">
                   {{ shop.shop_title }}
                 </li>
               </ul>

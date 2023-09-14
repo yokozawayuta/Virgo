@@ -81,20 +81,18 @@
     >
       <div>
         <p v-if="(dialogType = item)">
-          {{ state.myShopTitle }}様は商品分析を契約していません
+          {{ result.info.company_title }}様は商品分析を契約していません
         </p>
         <p v-else-if="(dialogType = shop)">
-          {{ state.myShopTitle }}様はショップ分析を契約していません
+          {{ result.info.company_title }}様はショップ分析を契約していません
         </p>
         <br />
         <p v-if="(dialogType = item)">
-          {{
-            state.itemTitle
-          }}の詳細を確認するには、商品分析のご契約が必要です。
+          詳細を確認するには、商品分析のご契約が必要です。
         </p>
         <p v-else-if="(dialogType = shop)">
           {{
-            dialogShopName
+            result.info.shop_title
           }}の詳細を確認するにはショップ分析のご契約が必要です。
         </p>
         <br />
@@ -115,7 +113,6 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { useRoute } from 'vue-router'
 
 import { NDialog } from 'src/components'
 import shop from 'src/i18n/ja/shop'
@@ -127,11 +124,6 @@ const props = defineProps(['isMain', 'data'])
 const state = reactive({
   ...props
 })
-const route = useRoute()
-const market = ref(route.query.Cpage || 'rakuten')
-if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
-  router.push({ name: '404' })
-}
 
 const getAllAuthPro = (auth) => {
   return store.getters['example/getAllAuthPro'](auth)
@@ -148,14 +140,16 @@ const isRakutenItemValid =
 const isYahooShopValid =
   getAllAuthPro('YahooShopController') && !getAllAuthPro('YahooShopInvisible')
 
-console.log('Yahooショップ分析: ', isYahooShopValid)
 const isYahooItemValid =
   getAllAuthPro('YahooItemController') && !getAllAuthPro('YahooItemInvisible')
 
 const pushItemPage = (itemTitle, categoryPathTitle) => {
   const encodeItemTitle = encodeURIComponent(itemTitle)
-  const encodeCategory = encodeURIComponent(Object.keys(categoryPathTitle)[0])
-  if (market.value === 'rakuten') {
+  const categoryLength = Object.keys(categoryPathTitle).length
+  const encodeCategory = encodeURIComponent(
+    Object.keys(categoryPathTitle)[categoryLength - 1]
+  )
+  if (result.info.market === 'rakuten') {
     if (isRakutenItemValid && isStatTrendValid) {
       const params = {
         Cpage: 'rakuten',
@@ -171,7 +165,7 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
       dialogType.value = 'item'
       isShowDialog.value = true
     }
-  } else if (market.value === 'yahoo') {
+  } else if (result.info.market === 'yahoo') {
     if (isYahooItemValid && isStatTrendValid) {
       const params = {
         Cpage: 'yahoo',
@@ -192,10 +186,10 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
 
 const pushShopPage = (shopName) => {
   const encodeShopTitle = encodeURIComponent(shopName)
-  if (market.value === 'rakuten') {
+  if (result.info.market === 'rakuten') {
     if (isRakutenShopValid && isStatTrendValid) {
       const params = {
-        Cpage: 'yahoo',
+        Cpage: 'rakuten',
         shop_keyword_like: encodeShopTitle
       }
       const routeData = router.resolve({
@@ -208,7 +202,7 @@ const pushShopPage = (shopName) => {
       dialogShopName.value = shopName
       isShowDialog.value = true
     }
-  } else if (market.value === 'yahoo') {
+  } else if (result.info.market === 'yahoo') {
     if (isYahooShopValid && isStatTrendValid) {
       const params = {
         Cpage: 'yahoo',

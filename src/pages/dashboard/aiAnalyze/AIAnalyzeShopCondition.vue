@@ -113,7 +113,7 @@
 </template>
 
 <script setup>
-import { defineProps, onMounted, reactive, ref } from 'vue'
+import { defineProps, defineExpose, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { getNoticeShopList } from 'src/api/dashboard.js'
@@ -135,6 +135,10 @@ const props = defineProps({
 })
 
 const condition = reactive({
+  market: 'rakuten',
+  date_range: 'last3m',
+  compare_type: 'mom',
+  report_title: 'AIショップレポート',
   ...props.defaultCondition
 })
 

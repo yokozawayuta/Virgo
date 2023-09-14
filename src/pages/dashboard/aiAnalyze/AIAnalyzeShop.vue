@@ -85,7 +85,7 @@ const initText = ref(`
 以上の施策を実施することで、商品に関する改善点を把握し、売上向上につなげることができるでしょう。ただし、施策の効果を評価するためには、データの収集と分析が重要です。定期的な売上データのモニタリングと顧客のフィードバックの収集を行い、施策の効果を評価し続けましょう。
 `)
 
-const shopChartData = reactive({
+const shopChartData = {
   info: {
     shop_title: 'ショップ売上指数',
     category_title: 'モール売上指数',
@@ -199,9 +199,9 @@ const shopChartData = reactive({
       share_yoy: 0.03
     }
   ]
-})
+}
 
-const growthShopData = reactive({
+const growthShopData = {
   info: {
     category_name: '类目1',
     market: 'rakuten',
@@ -212,7 +212,7 @@ const growthShopData = reactive({
     target_date: '2022-01'
   },
   list: []
-})
+}
 
 // 表示に使用するテキスト
 const showingText = ref('')
@@ -231,6 +231,8 @@ onMounted(async () => {
   if (!state.isMain) {
     isCreating.value = false
     showingText.value = initText.value
+    state.data.market_shop_compare_data = shopChartData
+    state.data.rise_shop_data = growthShopData
   } else {
     showingText.value =
       state.data.suggest +
@@ -239,17 +241,6 @@ onMounted(async () => {
       '<br><br>' +
       state.data.analysis_rise_shop
 
-    if (state.data) {
-      if (state.data.market_shop_compare_data) {
-        console.log(state.data.market_shop_compare_data.list)
-        shopChartData.info = await state.data.market_shop_compare_data.info
-        shopChartData.list = state.data.market_shop_compare_data.list
-      }
-      if (state.data.rise_shop_data) {
-        growthShopData.info = state.data.rise_shop_data.info
-        growthShopData.list = state.data.rise_shop_data.list
-      }
-    }
     if (state.data.isProgress === true) {
       isCreating.value = true
     } else {
@@ -258,7 +249,7 @@ onMounted(async () => {
   }
   showingText.value = replaceText(showingText.value)
 
-  if (cartTable.value) {
+  if (isCreating.value === false) {
     cardHeight.value = cartTable.value.clientHeight * 0.92
     chartHeight.value = cartTable.value.clientHeight * 1
     scrollHeight.value = cartTable.value.clientHeight * 0.9

@@ -466,6 +466,8 @@ export default {
       ref7: null,
       ref8: null,
       ref9: null,
+      ref10: null,
+      ref11: null,
       key: 1,
       authError: false
     })
@@ -512,11 +514,17 @@ export default {
           break
 
         case 'set':
-          if (state['ref' + props.reportType].formRef) {
-            try {
-              await state['ref' + props.reportType].formRef.validate()
-            } catch (error) {
-              return
+          if (
+            props.reportType !== 9 &&
+            props.reportType !== 10 &&
+            props.reportType !== 11
+          ) {
+            if (state['ref' + props.reportType].formRef) {
+              try {
+                await state['ref' + props.reportType].formRef.validate()
+              } catch (error) {
+                return
+              }
             }
           }
           params = {
@@ -524,6 +532,8 @@ export default {
             report_id: emptyReport.value ? null : props.reportId,
             report_type: props.reportType
           }
+          console.log(params)
+          console.log('ssssss')
           break
       }
       let finalSetReportApi
