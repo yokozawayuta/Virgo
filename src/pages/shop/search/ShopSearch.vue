@@ -277,9 +277,17 @@ export default {
   setup() {
     const route = useRoute()
 
+    const shopKeywordLike = () => {
+      if (route.query.shop_keyword_like !== undefined) {
+        return decodeURIComponent(route.query?.shop_keyword_like)
+      } else {
+        return ''
+      }
+    }
+
     const state = reactive({
       condition: {
-        shop_keyword_like: '',
+        shop_keyword_like: shopKeywordLike(),
         cid_path: '',
         item_keyword_like: '',
         item_keyword_cut: '',
@@ -792,6 +800,7 @@ export default {
 
     onMounted(() => {
       // open()
+      submitForm()
       state.categoryRef
         .init()
         .then(() => {})

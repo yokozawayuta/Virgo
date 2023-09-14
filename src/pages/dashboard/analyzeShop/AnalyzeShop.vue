@@ -41,10 +41,7 @@
                 :key="shop.platform_shop_code"
               >
                 {{ shop.cur_rank }}位の
-                <el-link
-                  type="primary"
-                  @click="pushShopPage(state.topShop.shopTitle)"
-                >
+                <el-link type="primary" @click="pushShopPage(shop.shop_title)">
                   {{ shop.shop_title }}
                 </el-link>
               </span>
@@ -141,7 +138,7 @@ const getAllAuthPro = (auth) => {
 }
 const isStatTrendValid =
   getAllAuthPro('StatSimpleController') && !getAllAuthPro('StatSimpleInvisible')
-console.log('業種分析: ', isStatTrendValid)
+
 const isRakutenShopValid =
   getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible')
 
@@ -155,13 +152,11 @@ console.log('Yahooショップ分析: ', isYahooShopValid)
 const isYahooItemValid =
   getAllAuthPro('YahooItemController') && !getAllAuthPro('YahooItemInvisible')
 
-console.log('Yahoo商品分析: ', isYahooItemValid)
-
 const pushItemPage = (itemTitle, categoryPathTitle) => {
   const encodeItemTitle = encodeURIComponent(itemTitle)
   const encodeCategory = encodeURIComponent(Object.keys(categoryPathTitle)[0])
   if (market.value === 'rakuten') {
-    if (isRakutenItemValid) {
+    if (isRakutenItemValid && isStatTrendValid) {
       const params = {
         Cpage: 'rakuten',
         item_keyword_like: encodeItemTitle,
@@ -177,7 +172,7 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
       isShowDialog.value = true
     }
   } else if (market.value === 'yahoo') {
-    if (isYahooItemValid) {
+    if (isYahooItemValid && isStatTrendValid) {
       const params = {
         Cpage: 'yahoo',
         item_keyword_like: encodeItemTitle,
@@ -196,17 +191,34 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
 }
 
 const pushShopPage = (shopName) => {
+  const encodeShopTitle = encodeURIComponent(shopName)
   if (market.value === 'rakuten') {
-    if (!isRakutenShopValid) {
-      console.log('ショップページに移動')
+    if (isRakutenShopValid && isStatTrendValid) {
+      const params = {
+        Cpage: 'yahoo',
+        shop_keyword_like: encodeShopTitle
+      }
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'shopSearch'
+      })
+      window.open(routeData.href, '_blank')
     } else {
       dialogType.value = 'shop'
       dialogShopName.value = shopName
       isShowDialog.value = true
     }
   } else if (market.value === 'yahoo') {
-    if (isYahooShopValid) {
-      console.log('ショップページに移動')
+    if (isYahooShopValid && isStatTrendValid) {
+      const params = {
+        Cpage: 'yahoo',
+        shop_keyword_like: encodeShopTitle
+      }
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'shopSearch'
+      })
+      window.open(routeData.href, '_blank')
     } else {
       dialogType.value = 'shop'
       dialogShopName.value = shopName
