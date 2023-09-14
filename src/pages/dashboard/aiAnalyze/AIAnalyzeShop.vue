@@ -25,28 +25,40 @@
                   height: chartHeight + 'px;'
                 }"
               >
-                <el-scrollbar
-                  v-if="state.data"
-                  :height="chartScrollHeight"
-                  :always="true"
-                >
-                  <el-card
-                    class="box-card"
-                    v-if="state.data.market_shop_compare_data"
+                <div v-if="isMain">
+                  <el-scrollbar
+                    v-if="state.data"
+                    :height="chartScrollHeight"
+                    :always="true"
                   >
-                    <ShopCategoryChart
-                      v-if="state.data.market_shop_compare_data.list"
-                      :data="state.data.market_shop_compare_data"
-                      :reportId="1"
-                    />
-                  </el-card>
-                  <el-card class="box-card" v-if="state.data.rise_shop_data">
-                    <grownShop
-                      v-if="state.data.rise_shop_data.list"
-                      :data="state.data.rise_shop_data"
-                    />
-                  </el-card>
-                </el-scrollbar>
+                    <el-card
+                      class="box-card"
+                      v-if="state.data.market_shop_compare_data"
+                    >
+                      <ShopCategoryChart
+                        v-if="state.data.market_shop_compare_data.list"
+                        :data="state.data.market_shop_compare_data"
+                        :reportId="1"
+                      />
+                    </el-card>
+                    <el-card class="box-card" v-if="state.data.rise_shop_data">
+                      <grownShop
+                        v-if="state.data.rise_shop_data.list"
+                        :data="state.data.rise_shop_data"
+                      />
+                    </el-card>
+                  </el-scrollbar>
+                </div>
+                <div v-else>
+                  <el-scrollbar :height="chartScrollHeight" :always="true">
+                    <el-card class="box-card">
+                      <ShopCategoryChart :data="shopChartData" :reportId="1" />
+                    </el-card>
+                    <el-card class="box-card">
+                      <grownShop :data="growthShopData" />
+                    </el-card>
+                  </el-scrollbar>
+                </div>
               </div>
             </el-col>
           </el-row>
@@ -69,6 +81,7 @@ const state = reactive({
 })
 
 const isCreating = ref(false)
+const isMain = ref(false)
 
 // 初期表示用のテキスト
 const initText = ref(`
@@ -211,7 +224,32 @@ const growthShopData = {
     compare_date: '2022-02',
     target_date: '2022-01'
   },
-  list: []
+  list: [
+    {
+      rk: 1,
+      shop_title: 'shop1',
+      platform_shop_code: 'aaaaaa',
+      shop_url: '',
+      sales: 139000,
+      sales_rise: 136000,
+      num: 130,
+      sales_rise_rate: 45.3333,
+      sales_share: 0.12,
+      sales_share_growth: 5.65
+    },
+    {
+      rk: 2,
+      shop_title: 'shop2',
+      platform_shop_code: 'aaaaaa',
+      shop_url: '',
+      sales: 139000,
+      sales_rise: 136000,
+      num: 130,
+      sales_rise_rate: 45.3333,
+      sales_share: 0.12,
+      sales_share_growth: 5.65
+    }
+  ]
 }
 
 // 表示に使用するテキスト
@@ -228,6 +266,7 @@ const replaceText = (text) => {
 }
 
 onMounted(async () => {
+  isMain.value = state.isMain
   if (!state.isMain) {
     isCreating.value = false
     showingText.value = initText.value
