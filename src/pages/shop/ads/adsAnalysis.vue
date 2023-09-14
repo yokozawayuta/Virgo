@@ -68,6 +68,7 @@ import NDatePicker from 'src/components/form/NDatePicker.vue'
 import { initDate } from '../commonJs/date.js'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
 import HtmlText from '../component/htmlText.vue'
+import { getLocal } from '../list/compare/compare.js'
 export default {
   //   路由接收参数 platform_shop_code,  date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker },
@@ -76,6 +77,7 @@ export default {
     const state = reactive({
       ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      date: route.currentRoute.value.query?.date || '',
       tableName: [],
       tableData: [],
       loading: true,
@@ -91,6 +93,37 @@ export default {
       },
       formRef: null
     })
+    if (state.date) {
+      const now = new Date(state.date)
+      let year = now.getFullYear()
+      let month = now.getMonth()
+      const dateEnd = new Date(year, month + 1, 0)
+      state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
+      if (
+        getLocal('shop-dateRange')?.dayRange?.end &&
+        new Date(state.dateEnd).getTime() >
+          new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime()
+      ) {
+        state.dateEnd = getLocal('shop-dateRange')?.dayRange?.end
+      }
+      if (month === 0) {
+        // 如果是0，则说明是1月份，上一个月就是去年的12月
+        year -= 1
+        month = 12
+      }
+      month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
+
+      state.dateStart = year + '-' + month + '-01'
+      if (
+        getLocal('shop-dateRange')?.dayRange?.start &&
+        new Date(state.dateStart).getTime() <
+          new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime()
+      ) {
+        state.dateStart = dayjs(
+          getLocal('shop-dateRange')?.dayRange?.start
+        ).format('YYYY-MM-DD')
+      }
+    }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
