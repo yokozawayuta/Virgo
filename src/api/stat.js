@@ -1,6 +1,7 @@
 import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
 
+import { maxNumber } from 'src/util'
 import { close, open } from 'src/util/loading'
 
 export const STAT_URL = {
@@ -28,8 +29,14 @@ export function getTags(params) {
 export function getTrendData(params) {
   open()
   if (
-    ['shop', 'item', 'jan'].includes(params.segment_type) &&
-    !params.cid_path
+    ['item', 'jan', 'asin'].includes(params.segment_type) &&
+    !params.cid_path &&
+    !(
+      params.maker_title ||
+      params.unique_shop_code ||
+      params.item_keyword ||
+      params.shop_title
+    )
   ) {
     ElMessage.warning('ジャンルを選択してください。')
     close()
@@ -45,8 +52,25 @@ export function getDateRange(params) {
 
 export function getScaleData(params) {
   open()
-  if (['shop', 'item'].includes(params.segment_type) && !params.cid_path) {
+  if (
+    ['item'].includes(params.segment_type) &&
+    !params.cid_path &&
+    !(
+      params.maker_title ||
+      params.unique_shop_code ||
+      params.item_keyword ||
+      params.shop_title
+    )
+  ) {
     ElMessage.warning('ジャンルを選択してください。')
+    close()
+    return Promise.reject('')
+  }
+  if (
+    (params.price_start && !maxNumber(params.price_start)) ||
+    (params.price_end && !maxNumber(params.price_end))
+  ) {
+    ElMessage.warning('価格が最大値を超えています')
     close()
     return Promise.reject('')
   }

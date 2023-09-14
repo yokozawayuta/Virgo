@@ -777,12 +777,22 @@ export default defineComponent({
     const checkCheckbox = (uniqueItemCode, name) => {
       state.unique_item_codes.push(uniqueItemCode)
       state.checkedName.push(name)
+      if (state.unique_item_codes.length === tableData.value.length) {
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = true
+        }
+      }
     }
     const clearCheckbox = (uniqueItemCode, name) => {
       const index = state.unique_item_codes.indexOf(uniqueItemCode)
       state.unique_item_codes.splice(index, 1)
       const index2 = state.checkedName.indexOf(name)
       state.checkedName.splice(index2, 1)
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
+      }
     }
     /**
      * end of checkbox

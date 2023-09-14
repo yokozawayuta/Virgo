@@ -373,6 +373,7 @@ function useChart(options) {
               borderColor: 'grey'
             },
             radius: '75%',
+            // startAngle: 120,
             selectedMode: 'single',
             itemStyle: {
               normal: {
@@ -390,8 +391,8 @@ function useChart(options) {
               focus: 'item'
             },
             labelLine: {
-              length: 40,
-              length2: 42
+              length: 30,
+              length2: 32
             },
             labelLayout: {
               hideOverlap: false

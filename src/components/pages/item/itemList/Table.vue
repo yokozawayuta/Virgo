@@ -58,10 +58,12 @@
             border
             stripe
             scrollbar-always-on
+            ref="tableRef"
             :tableName="tableName"
             :tableData="tableData"
             :multipleSelect="true"
             :defaultSort="defaultSort"
+            @checkSelect="selectAllCheckBox"
             @changeSort="fetchItemData('order', $event)"
           ></NTable>
         </div>
@@ -197,7 +199,7 @@ export default defineComponent({
     const state = reactive({
       chartId: 'itemList',
       catalog: '',
-      isAllChecked: false,
+      tableRef: null,
       catalogList: [],
       catalogId: route.query?.catalogId ? route.query.catalogId : 0,
       catalogTitle: history.state.catalogTitle,
@@ -720,7 +722,6 @@ export default defineComponent({
               onChange(event) {
                 selectAllCheckBox(event.srcElement.checked)
               },
-              checked: state.isAllChecked,
               class: 'all-check',
               style: 'margin-right: 0px; transform: scale(1.4);',
               name: 'checkbox'
@@ -743,7 +744,6 @@ export default defineComponent({
               },
               value: scope.item_code,
               disabled: !scope.can_delete,
-              checked: scope.isChecked,
               class: 'each-check',
               style: 'transform: scale(1.4);',
               name: 'checkbox'
@@ -759,16 +759,8 @@ export default defineComponent({
               [
                 h('input', {
                   type: 'checkbox',
-                  onChange(event) {
-                    selectEachCheckBox(
-                      scope.item_title,
-                      scope.unique_item_code,
-                      event.srcElement.checked
-                    )
-                  },
                   value: scope.item_code,
                   disabled: !scope.can_delete,
-                  checked: scope.isChecked,
                   class: 'each-check',
                   style: 'transform: scale(1.4);',
                   name: 'checkbox'
@@ -783,18 +775,6 @@ export default defineComponent({
         }
       }
     )
-
-    // const checkInclude = (code) => {
-    //   const arr = pickupItems.value || []
-    //   return (
-    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
-    //   )
-    // }
-    // const pushItems = (params) => {
-    //   if (pickupItems.value?.length < 20) {
-    //     state.compareRef.addItem(params)
-    //   }
-    // }
     const clearItems = () => {
       pickupItems.value = []
     }
@@ -901,22 +881,40 @@ export default defineComponent({
           if (item.can_delete * 1 > 0) {
             state.unique_item_codes.push(item.unique_item_code)
             state.checkedName.push(item.item_title)
-            item.isChecked = true
           }
         })
+        const el = document.getElementsByClassName('each-check')
+        for (const element of el) {
+          element.checked = true
+        }
       } else {
-        tableData.value.forEach((item) => {
-          if (item.can_delete * 1 > 0) {
-            item.isChecked = false
-          }
-        })
+        const el = document.getElementsByClassName('each-check')
+        for (const element of el) {
+          element.checked = false
+        }
       }
     }
     const selectEachCheckBox = (name, uniqueItemCode, checked) => {
       if (checked) {
         state.unique_item_codes.push(uniqueItemCode)
         state.checkedName.push(name)
+        let count = 0
+        tableData.value.forEach((item) => {
+          if (item.can_delete * 1 > 0) {
+            count++
+          }
+        })
+        if (count === state.unique_item_codes.length) {
+          const el2 = document.getElementsByClassName('all-check')
+          for (const element2 of el2) {
+            element2.checked = true
+          }
+        }
       } else {
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = false
+        }
         state.unique_item_codes.splice(
           state.unique_item_codes.indexOf(uniqueItemCode),
           1
@@ -939,9 +937,14 @@ export default defineComponent({
     function clearAllCheckboxStyle() {
       state.checkedName = []
       state.unique_item_codes = []
-      tableData.value.forEach((item) => {
-        item.isChecked = false
-      })
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = false
+      }
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
+      }
     }
     // const clearAllCheckbox = () => {
     //   state.checkedName = []
@@ -1017,7 +1020,6 @@ export default defineComponent({
         ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
     }
-
     const delItem = () => {
       const delParams = {
         market: state.market,
@@ -1046,7 +1048,6 @@ export default defineComponent({
           errorHandler(res)
         })
       state.showDialog = false
-      state.isAllChecked = false
       clearAllCheckboxStyle()
     }
 
@@ -1228,6 +1229,15 @@ export default defineComponent({
       params,
       resultFunc: resultFunction
     })
+    watch(
+      () => curPage,
+      (newVal) => {
+        tableData.value.forEach((item) => {
+          item.isChecked = false
+        })
+        state.tableRef.clearSelection()
+      }
+    )
 
     return {
       unescapeHtml,
@@ -1238,6 +1248,7 @@ export default defineComponent({
       curPage,
       pageSize,
       tableData,
+      selectAllCheckBox,
       totalNum,
       resData,
       queryData,

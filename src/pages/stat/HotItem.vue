@@ -70,6 +70,7 @@ import { cloneDeep } from 'lodash'
 import { getTrendData } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { NDownLoad } from 'src/util/download'
 import { statScatterOption } from 'src/util/echartsOption'
 import { numFormat } from 'src/util/numFormat'
@@ -187,7 +188,7 @@ export default {
               : 0
             state.resultList[5].value = res.data.data.summary.avg_price
               ? numFormat(res.data.data.summary.avg_price)
-              : 0
+              : '-'
             if (res.data.data.list?.length > 0) {
               getCharts(res.data.data.list)
               formatterData(res.data.data)
@@ -294,9 +295,32 @@ export default {
                 </div>
               )
             } else {
-              if (scope.shop_noticeable > 0) {
-                // 可追击
+              if (isAmazonSelfShop(scope.platform_shop_code)) {
+                // 是否是amazon自营
+                return (
+                  <div class="maker-table">
+                    <a
+                      target="_blank"
+                      href={scope.shop_url}
+                      class="shop-hover-underline"
+                      v-html={scope.shop_title}
+                    ></a>
+                    {state.isShow ? (
+                      <span class="add-btn" onClick={() => goToInfo(scope)}>
+                        <i
+                          class="far fa-chart-bar"
+                          style="margin-right: 10px"
+                        ></i>
+                        {$t('$stat_info')}
+                      </span>
+                    ) : (
+                      ''
+                    )}
+                  </div>
+                )
+              } else {
                 if (scope.shop_noticed > 0) {
+                  // 已追击
                   return (
                     <div class="maker-table">
                       <i class="fas fa-star super-star"></i>
@@ -304,9 +328,8 @@ export default {
                         target="_blank"
                         href={scope.shop_url}
                         class="shop-hover-underline"
-                      >
-                        {scope.shop_title}
-                      </a>
+                        v-html={scope.shop_title}
+                      ></a>
                       {state.isShow ? (
                         <span class="add-btn" onClick={() => goToInfo(scope)}>
                           <i
@@ -321,81 +344,80 @@ export default {
                     </div>
                   )
                 } else {
-                  return (
-                    <div class="maker-table">
-                      <a
-                        target="_blank"
-                        href={scope.shop_url}
-                        class="shop-hover-underline"
-                      >
-                        {scope.shop_title}
-                      </a>
-                      {state.isShow ? (
-                        <span
-                          class="add-btn"
-                          onClick={() => goToInfo(scope)}
-                          style="margin-bottom: 5px;"
-                        >
-                          <i
-                            class="far fa-chart-bar"
-                            style="margin-right: 10px"
-                          ></i>
-                          {$t('$stat_info')}
-                        </span>
-                      ) : (
-                        ''
-                      )}
-                      <div>
-                        <AddShopDialogVue
-                          iconLeft="fas fa-plus-circle"
-                          label={$t('$hotShop_table5')}
-                          checked={[
-                            { platform_shop_code: scope.platform_shop_code }
-                          ]}
-                          key={scope.platform_shop_code}
-                          onAddSuccess={($event) => shopSuccess($event)}
-                        ></AddShopDialogVue>
+                  if (scope.shop_noticeable > 0) {
+                    return (
+                      <div class="maker-table">
+                        <a
+                          target="_blank"
+                          href={scope.shop_url}
+                          class="shop-hover-underline"
+                          v-html={scope.shop_title}
+                        ></a>
+                        {state.isShow ? (
+                          <span
+                            class="add-btn"
+                            onClick={() => goToInfo(scope)}
+                            style="margin-bottom: 5px;"
+                          >
+                            <i
+                              class="far fa-chart-bar"
+                              style="margin-right: 10px"
+                            ></i>
+                            {$t('$stat_info')}
+                          </span>
+                        ) : (
+                          ''
+                        )}
+                        <div>
+                          <AddShopDialogVue
+                            iconLeft="fas fa-plus-circle"
+                            label={$t('$hotShop_table5')}
+                            checked={[
+                              { platform_shop_code: scope.platform_shop_code }
+                            ]}
+                            key={scope.platform_shop_code}
+                            onAddSuccess={($event) => shopSuccess($event)}
+                          ></AddShopDialogVue>
+                        </div>
                       </div>
-                    </div>
-                  )
+                    )
+                  } else {
+                    return (
+                      <div class="maker-table">
+                        <a
+                          target="_blank"
+                          href={scope.shop_url}
+                          class="shop-hover-underline"
+                          v-html={scope.shop_title}
+                        ></a>
+                        {state.isShow ? (
+                          <span class="add-btn" onClick={() => goToInfo(scope)}>
+                            <i
+                              class="far fa-chart-bar"
+                              style="margin-right: 10px"
+                            ></i>
+                            {$t('$stat_info')}
+                          </span>
+                        ) : (
+                          ''
+                        )}
+                        <p>
+                          <AddShopDialogVue
+                            iconLeft="fas fa-plus-circle"
+                            label={$t('$hotShop_table5')}
+                            disabled={true}
+                            checked={[
+                              { platform_shop_code: scope.platform_shop_code }
+                            ]}
+                            key={scope.platform_shop_code}
+                            onAddSuccess={($event) => shopSuccess($event)}
+                          ></AddShopDialogVue>
+                          <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
+                        </p>
+                      </div>
+                    )
+                  }
                 }
-              } else {
-                // 店铺不可追击
-                return (
-                  <div class="maker-table">
-                    <a
-                      target="_blank"
-                      href={scope.shop_url}
-                      class="shop-hover-underline"
-                    >
-                      {scope.shop_title}
-                    </a>
-                    {state.isShow ? (
-                      <span class="add-btn" onClick={() => goToInfo(scope)}>
-                        <i
-                          class="far fa-chart-bar"
-                          style="margin-right: 10px"
-                        ></i>
-                        {$t('$stat_info')}
-                      </span>
-                    ) : (
-                      ''
-                    )}
-                    <p>
-                      <AddShopDialogVue
-                        iconLeft="fas fa-plus-circle"
-                        label={$t('$hotShop_table5')}
-                        disabled={true}
-                        checked={[
-                          { platform_shop_code: scope.platform_shop_code }
-                        ]}
-                        key={scope.platform_shop_code}
-                        onAddSuccess={($event) => shopSuccess($event)}
-                      ></AddShopDialogVue>
-                      <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
-                    </p>
-                  </div>
-                )
               }
             }
           }
@@ -406,29 +428,11 @@ export default {
           prop: 'jan',
           fitColumn: true,
           render(h, scope) {
-            if (scope?.maker_title === $t('$stat_all')) {
-              return (
-                <div class="table-column">
-                  <span>
-                    {prop.condition.show_type === 'sales'
-                      ? $t('$stat_sales_price')
-                      : $t('$stat_sales_num_price')}
-                  </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
-                    {$t('$stat_avg_price')}
-                  </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
-                    {$t('$stat_sale_share')}
-                  </span>
-                </div>
-              )
-            } else {
-              return (
-                <div>
-                  <span>{scope.jan}</span>
-                </div>
-              )
-            }
+            return (
+              <div>
+                <span>{scope.jan}</span>
+              </div>
+            )
           }
         },
         {
@@ -455,25 +459,7 @@ export default {
             )
           },
           render(h, scope) {
-            if (scope?.maker_title === $t('$stat_all')) {
-              return (
-                <div class="table-column">
-                  <span>
-                    {prop.condition.show_type === 'sales'
-                      ? $t('$stat_sales_price')
-                      : $t('$stat_sales_num_price')}
-                  </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
-                    {$t('$stat_avg_price')}
-                  </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
-                    {$t('$stat_sale_share')}
-                  </span>
-                </div>
-              )
-            } else {
-              return <div>{scope.brand_name}</div>
-            }
+            return <div>{scope.brand_name}</div>
           }
         },
         {
@@ -481,25 +467,7 @@ export default {
           width: 120,
           prop: 'first_date',
           render(h, scope) {
-            if (scope?.maker_title === $t('$stat_all')) {
-              return (
-                <div class="table-column">
-                  <span>
-                    {prop.condition.show_type === 'sales'
-                      ? $t('$stat_sales_price')
-                      : $t('$stat_sales_num_price')}
-                  </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
-                    {$t('$stat_avg_price')}
-                  </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
-                    {$t('$stat_sale_share')}
-                  </span>
-                </div>
-              )
-            } else {
-              return <div>{scope.first_date}</div>
-            }
+            return <div>{scope.first_date}</div>
           }
         },
         {
@@ -567,6 +535,7 @@ export default {
       const TotalArr = []
       if (data.total_data) {
         state.isNeedTotal = true
+
         TotalArr.push(
           data.total_data.top_sum,
           data.total_data.condition_sum,
@@ -584,15 +553,40 @@ export default {
           title: item.title,
           brand_name: '',
           maker_title: $t('$stat_all'),
-          jan: '--',
+          jan:
+            prop.condition.show_type === 'sales'
+              ? $t('$stat_sales_price')
+              : $t('$stat_sales_num_price'),
+          asin: '',
+          first_date: ''
+        }
+        const obj1 = {
+          index: item.index,
+          item_img: '',
+          title: item.title,
+          brand_name: '',
+          maker_title: $t('$stat_all'),
+          jan: $t('$stat_avg_price'),
+          asin: '',
+          first_date: ''
+        }
+        const obj2 = {
+          index: item.index,
+          item_img: '',
+          title: item.title,
+          brand_name: '',
+          maker_title: $t('$stat_all'),
+          jan: $t('$stat_sale_share'),
           asin: '',
           first_date: ''
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
           obj['date' + index] = item
+          obj1['date' + index] = item
+          obj2['date' + index] = item
         })
-        state.tableData.push(obj)
+        state.tableData.push(obj, obj1, obj2)
       })
     }
     function getChildren(dates) {
@@ -685,50 +679,99 @@ export default {
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
       if (state.market === 'amazon') {
         // ent版亚马逊
+        if (
+          columnIndex === 0 ||
+          columnIndex === 3 ||
+          (getAllAuthEnt('HotItemJanMaker') ? columnIndex > 7 : columnIndex > 5)
+        ) {
+          if (
+            state.isNeedTotal &&
+            rowIndex >= state.tableData.length - 12 &&
+            (rowIndex - (state.tableData.length - 12)) % 3 === 0
+          ) {
+            return [3, 1]
+          } else if (
+            state.isNeedTotal &&
+            rowIndex >= state.tableData.length - 12 &&
+            (rowIndex - (state.tableData.length - 12)) % 3 !== 0
+          ) {
+            return [0, 0]
+          }
+        }
         if (columnIndex === 1) {
-          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
-            return [1, 2]
+          if (
+            rowIndex >= state.tableData.length - 12 &&
+            state.isNeedTotal &&
+            (rowIndex - (state.tableData.length - 12)) % 3 === 0
+          ) {
+            return [3, 2]
+          } else if (
+            state.isNeedTotal &&
+            rowIndex >= state.tableData.length - 12 &&
+            (rowIndex - (state.tableData.length - 12)) % 3 !== 0
+          ) {
+            return [0, 0]
           }
         }
         if (columnIndex === 2) {
-          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+          if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
             return [0, 0]
           }
         }
         if (getAllAuthEnt('HotItemJanMaker')) {
           // 有jan，maker 权限
           if (columnIndex === 4) {
-            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [1, 4]
             }
           }
           if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
-            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
           }
         } else {
           if (columnIndex === 4) {
-            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [1, 2]
             }
           }
           if (columnIndex === 5) {
-            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
           }
         }
-      } else if (state.market === 'rakuten') {
+      } else {
+        if (
+          columnIndex === 0 ||
+          columnIndex === 1 ||
+          columnIndex === 2 ||
+          (getAllAuthEnt('HotItemJanMaker') ? columnIndex > 5 : columnIndex > 3)
+        ) {
+          if (
+            state.isNeedTotal &&
+            rowIndex >= state.tableData.length - 12 &&
+            (rowIndex - (state.tableData.length - 12)) % 3 === 0
+          ) {
+            return [3, 1]
+          } else if (
+            state.isNeedTotal &&
+            rowIndex >= state.tableData.length - 12 &&
+            (rowIndex - (state.tableData.length - 12)) % 3 !== 0
+          ) {
+            return [0, 0]
+          }
+        }
         if (getAllAuthEnt('HotItemJanMaker')) {
           // 有jan，maker 权限
           if (columnIndex === 3) {
-            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [1, 3]
             }
           }
           if (columnIndex === 4 || columnIndex === 5) {
-            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
           }

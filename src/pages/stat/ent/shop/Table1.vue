@@ -31,6 +31,7 @@ import { QIcon } from 'quasar'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { isAmazonSelfShop } from 'src/util'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -78,43 +79,47 @@ export default {
           if (row.shop_title) {
             let noticeIcon = ''
             let noticeBtn = ''
-            if (!row.shop_noticed) {
-              if (row.shop_noticeable) {
-                noticeBtn = (
-                  <AddShopDialogVue
-                    label={$t('$hotShop_table5')}
-                    iconLeft="fas fa-plus-circle"
-                    checked={[row]}
-                    onAddSuccess={() => emitRefresh()}
-                  ></AddShopDialogVue>
+            if (isAmazonSelfShop(row.platform_shop_code)) {
+              noticeBtn = <div></div>
+            } else {
+              if (row.shop_noticed) {
+                noticeIcon = (
+                  <div style="text-align: right;">
+                    <div
+                      class="icon-collect outline-icon  star-icon animation collected td-right-icon"
+                      style="display: inline-block; height: 23px;width: 23px;"
+                    >
+                      <span class="icon-tip-span">ショップ分析登録済</span>
+                    </div>
+                  </div>
                 )
               } else {
-                noticeBtn = (
-                  <div class="b-flex b-align-center b-justify-center">
+                if (row.shop_noticeable) {
+                  noticeBtn = (
                     <AddShopDialogVue
-                      iconLeft="fas fa-plus-circle"
                       label={$t('$hotShop_table5')}
-                      disabled={true}
-                      checked={[{ platform_shop_code: row.platform_shop_code }]}
-                      key={row.platform_shop_code}
+                      iconLeft="fas fa-plus-circle"
+                      checked={[row]}
+                      onAddSuccess={() => emitRefresh()}
                     ></AddShopDialogVue>
-                    <Tooltip msg="ご契約が必要です。お問い合わせください。"></Tooltip>
-                  </div>
-                )
+                  )
+                } else {
+                  noticeBtn = (
+                    <div class="b-flex b-align-center b-justify-center">
+                      <AddShopDialogVue
+                        iconLeft="fas fa-plus-circle"
+                        label={$t('$hotShop_table5')}
+                        disabled={true}
+                        checked={[
+                          { platform_shop_code: row.platform_shop_code }
+                        ]}
+                        key={row.platform_shop_code}
+                      ></AddShopDialogVue>
+                      <Tooltip msg="ご契約が必要です。お問い合わせください。"></Tooltip>
+                    </div>
+                  )
+                }
               }
-            }
-
-            if (row.shop_noticed) {
-              noticeIcon = (
-                <div style="text-align: right;">
-                  <div
-                    class="icon-collect outline-icon  star-icon animation collected td-right-icon"
-                    style="display: inline-block; height: 23px;width: 23px;"
-                  >
-                    <span class="icon-tip-span">ショップ分析登録済</span>
-                  </div>
-                </div>
-              )
             }
 
             return (
@@ -125,10 +130,8 @@ export default {
                     href={row.shop_url}
                     class="shop-hover-underline"
                     target="_blank"
-                  >
-                    {' '}
-                    {row.shop_title}{' '}
-                  </a>
+                    v-html={row.shop_title}
+                  ></a>
                 </div>
                 <div style="display: flex;justify-content: center; align-items: center;">
                   <NButton

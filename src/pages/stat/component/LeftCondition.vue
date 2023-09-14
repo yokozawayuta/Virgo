@@ -152,11 +152,13 @@
       <p>{{ $t('$condition12') }}</p>
       <el-input
         v-model="condition.price_start"
+        type="number"
         @change="clearPrice('price_start')"
       ></el-input>
       <p>〜</p>
       <el-input
         v-model="condition.price_end"
+        type="number"
         @change="clearPrice('price_end')"
       ></el-input>
       <div class="errorMsg" v-if="!passValidate">{{ $t('$condition34') }}</div>
@@ -256,6 +258,7 @@ import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { maxNumber } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import DateRange from 'src/components/DateRange'
@@ -569,7 +572,7 @@ export default {
         'amazontree',
         computed(
           () =>
-            ['amazon'].includes(props.market) && ['ent'].includes(props.type)
+            ['amazon'].includes(props.market) && ['ent'].includes(props.type) &&  getAllAuthEnt('AmazonCategoryTree')
         )
       ],
       [
@@ -731,8 +734,10 @@ export default {
     }
 
     function clearPrice(key) {
-      if (key.trim() === '') {
-        delete condition.value[key]
+      if (condition.value[key].trim() === '') {
+        condition.value[key] = ''
+      } else {
+        condition.value[key] = condition.value[key].replace(/^(0+)|[^\d]+/g, '')
       }
     }
 
@@ -1142,8 +1147,8 @@ export default {
               const nodeData = state.treeRef.getNode(
                 state.expandKeysArr[state.expandKeysArr.length - 1]
               )
-              const startDate = new Date(nodeData.data.date_start)
-              const endDate = new Date(nodeData.data.date_end)
+              const startDate = new Date(nodeData?.data?.date_start)
+              const endDate = new Date(nodeData?.data?.date_end)
               state.monthOption = getMonthsInRange(startDate, endDate)
               correctDate()
 
@@ -1291,22 +1296,24 @@ export default {
         nodeData = getCurrentNodeData()
       }
       if (nodeData) {
-        node = getCurrentNode(nodeData.unique_key)
-        loadChildTree(nodeData, node)
-
-        const children = getCurrentNodeData().children
-        children.forEach((item) => {
-          if (item.cid_path === cidPath) {
-            uniqueKey = item.unique_key
-          }
-        })
-        if (uniqueKey) {
-          node = getCurrentNode(uniqueKey)
-          setCurrentKey(uniqueKey)
-          nodeData = getCurrentNodeData()
+        if (nodeData?.children.length > 0) {
+          node = getCurrentNode(nodeData.unique_key)
           loadChildTree(nodeData, node)
-          state.treeRef.store.nodesMap[uniqueKey].expanded = true
-          handleNodeClick(node.data, node)
+
+          const children = getCurrentNodeData().children
+          children.forEach((item) => {
+            if (item.cid_path === cidPath) {
+              uniqueKey = item.unique_key
+            }
+          })
+          if (uniqueKey) {
+            node = getCurrentNode(uniqueKey)
+            setCurrentKey(uniqueKey)
+            nodeData = getCurrentNodeData()
+            loadChildTree(nodeData, node)
+            state.treeRef.store.nodesMap[uniqueKey].expanded = true
+            handleNodeClick(node.data, node)
+          }
         }
       } else {
         const children = state.treeRef.data
@@ -1369,14 +1376,16 @@ export default {
 
     const passValidate = computed(() => {
       if (
-        ![undefined, ''].includes(condition.value.price_start) &&
-        !(condition.value.price_start + '').match(/^(-)?\d+(\.\d+)?$/g)
+        (![undefined, ''].includes(condition.value.price_start) &&
+          !(condition.value.price_start + '').match(/^(-)?\d+(\.\d+)?$/g)) ||
+        !maxNumber([condition.value.price_start])
       ) {
         return false
       }
       if (
-        ![undefined, ''].includes(condition.value.price_end) &&
-        !(condition.value.price_end + '').match(/^(-)?\d+(\.\d+)?$/g)
+        (![undefined, ''].includes(condition.value.price_end) &&
+          !(condition.value.price_end + '').match(/^(-)?\d+(\.\d+)?$/g)) ||
+        !maxNumber([condition.value.price_end])
       ) {
         return false
       }

@@ -214,6 +214,18 @@ export function dayRangInDay(dateStart, dateEnd, day) {
     return false
   }
 }
+export function isAmazonSelfShop(shopCode) {
+  const code = shopCode ? shopCode.toLowerCase() : ''
+  if (
+    ['3#:@00000000000000000000', '3#:@amazon', '3#:@an1vrqenfrjn5'].indexOf(
+      code
+    ) > -1
+  ) {
+    return true
+  } else {
+    return false
+  }
+}
 export function getHtmlString(str) {
   if (typeof str !== 'string') return str
 

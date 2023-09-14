@@ -792,12 +792,28 @@ export default defineComponent({
     const checkCheckbox = (name, uniqueItemCode) => {
       state.checkedName.push(name)
       state.unique_item_codes.push(uniqueItemCode)
+      let count = 0
+      tableData.value.forEach((item) => {
+        if (item.can_delete * 1 > 0) {
+          count++
+        }
+      })
+      if (state.unique_item_codes.length === count) {
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = true
+        }
+      }
     }
     const clearCheckbox = (name, uniqueItemCode) => {
       const index2 = state.checkedName.indexOf(name)
       state.checkedName.splice(index2, 1)
       const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
       state.unique_item_codes.splice(index3, 1)
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
+      }
     }
 
     const NormalMember = computed(() =>
@@ -1003,7 +1019,6 @@ export default defineComponent({
           return filtered
         }
       }
-
       return data
     }
 
