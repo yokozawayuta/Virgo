@@ -28,9 +28,6 @@ function getLastMonth() {
   month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
 
   const lastMonth = year + '-' + month + '-01'
-  console.log(getLocal('shop-dateRange')?.dayRange?.start)
-  console.log(new Date(lastMonth).getTime())
-  console.log(new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime())
   if (
     getLocal('shop-dateRange')?.dayRange?.start &&
     (new Date(lastMonth).getTime() <
@@ -48,7 +45,7 @@ function getTwoDayBefore() {
   const date = new Date()
   date.setDate(date.getDate() - 2)
   if (
-    getLocal('shop-dateRange')?.dayRange?.start &&
+    getLocal('shop-dateRange')?.dayRange &&
     (date.getTime() >
       new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime() ||
       date.getTime() <

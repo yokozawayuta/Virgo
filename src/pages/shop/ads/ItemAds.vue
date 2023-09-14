@@ -95,7 +95,7 @@ export default {
     const state = reactive({
       ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      date: route.currentRoute.value.query?.date || 'rakuten',
+      date: route.currentRoute.value.query?.date || '',
       tableName: [],
       tableData: [],
       adsList: [
@@ -120,6 +120,7 @@ export default {
       formRef: null
     })
     if (state.date) {
+      console.log(123)
       const now = new Date(state.date)
       let year = now.getFullYear()
       let month = now.getMonth()
