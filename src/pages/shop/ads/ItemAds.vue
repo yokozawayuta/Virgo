@@ -120,7 +120,6 @@ export default {
       formRef: null
     })
     if (state.date) {
-      console.log(123)
       const now = new Date(state.date)
       let year = now.getFullYear()
       let month = now.getMonth()
