@@ -844,7 +844,14 @@ export default defineComponent({
 
     const itemMoveToFolder = () => {
       if (state.checkedName.length > 0) {
-        state.showMoveDialog = true
+        if (
+          (route.query?.catalogId ? route.query?.catalogId * 1 : 0) ===
+          state.catalog * 1
+        ) {
+          ElMessage.warning($t('$movedFailed'))
+        } else {
+          state.showMoveDialog = true
+        }
       } else {
         ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
@@ -867,7 +874,16 @@ export default defineComponent({
       moveItem(params)
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            ElMessage.success($t('$moved'))
+            if (res.data.data.failure === 0) {
+              ElMessage.success($t('$moved'))
+            } else {
+              ElMessage.error(
+                $t('$movedFailed1', {
+                  value: res.data.data.success,
+                  value1: res.data.data.failure
+                })
+              )
+            }
           }
           queryData(curPage.value, true)
         })
