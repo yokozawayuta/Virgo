@@ -1,10 +1,10 @@
 <template>
   <div class="chart-table">
-    <div v-if="isCreating">
-      <AIAnalyzeEmpty />
-    </div>
-    <div v-else class="chart-table-content">
-      <div class="table-content" ref="cartTable">
+    <div class="chart-table-content">
+      <div v-if="isCreating" class="table-content empty-box">
+        <AIAnalyzeEmpty />
+      </div>
+      <div v-else class="table-content" ref="cartTable">
         <div>
           <el-row>
             <el-col :span="12">
@@ -250,20 +250,20 @@ onMounted(async () => {
         growthShopData.list = state.data.rise_shop_data.list
       }
     }
-    isCreating.value = state.data.isProgress
+    if (state.data.isProgress === true) {
+      isCreating.value = true
+    } else {
+      isCreating.value = false
+    }
   }
   showingText.value = replaceText(showingText.value)
 
-  cardHeight.value = cartTable.value.clientHeight * 0.92
-  chartHeight.value = cartTable.value.clientHeight * 1
-  scrollHeight.value = cartTable.value.clientHeight * 0.9
-  chartScrollHeight.value = cartTable.value.clientHeight * 0.94
-
-  console.log(
-    cartTable.value.clientHeight,
-    cardHeight.value,
-    scrollHeight.value
-  )
+  if (cartTable.value) {
+    cardHeight.value = cartTable.value.clientHeight * 0.92
+    chartHeight.value = cartTable.value.clientHeight * 1
+    scrollHeight.value = cartTable.value.clientHeight * 0.9
+    chartScrollHeight.value = cartTable.value.clientHeight * 0.94
+  }
 })
 
 watch(cartTable.value, (_) => {
@@ -285,5 +285,10 @@ watch(cartTable.value, (_) => {
 
 .box-narrative {
   height: 98%;
+}
+
+.empty-box {
+  width: 100%;
+  height: 100%;
 }
 </style>

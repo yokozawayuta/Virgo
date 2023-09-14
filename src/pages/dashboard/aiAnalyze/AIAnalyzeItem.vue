@@ -1,10 +1,10 @@
 <template>
   <div class="chart-table">
-    <div v-if="state.isCreating">
-      <AIAnalyzeEmpty />
-    </div>
-    <div v-else class="chart-table-content">
-      <div class="table-content" ref="cartTable">
+    <div class="chart-table-content">
+      <div v-if="isCreating" class="table-content empty-div">
+        <AIAnalyzeEmpty />
+      </div>
+      <div v-else class="table-content" ref="cartTable">
         <el-row>
           <el-col :span="12">
             <el-card class="box-card" :style="{ height: cardHeight + 'px' }">
@@ -121,14 +121,6 @@ const hotItemData = () => {
   return data
 }
 
-// const recentItems = () => {
-//   if (state.isMain) {
-//     return state.data.recent_rank_item_data
-//   } else {
-//     return hotItemData()
-//   }
-// }
-
 const hotItems = reactive({
   total_num: 300,
   info: {
@@ -186,16 +178,20 @@ onMounted(() => {
         newItems.info = items.info
         newItems.list = items.list
       }
-      // newItems.value = state.data.recent_rank_item_data
+      if (state.data.isProgress === true) {
+        isCreating.value = true
+      } else {
+        isCreating.value = false
+      }
     }
-    // showingText.value = resultText.value
   }
   showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
-
-  cardHeight.value = cartTable.value.clientHeight * 0.92
-  chartHeight.value = cartTable.value.clientHeight * 1
-  scrollHeight.value = cartTable.value.clientHeight * 0.9
-  chartScrollHeight.value = cartTable.value.clientHeight * 0.94
+  if (cartTable.value) {
+    cardHeight.value = cartTable.value.clientHeight * 0.92
+    chartHeight.value = cartTable.value.clientHeight * 1
+    scrollHeight.value = cartTable.value.clientHeight * 0.9
+    chartScrollHeight.value = cartTable.value.clientHeight * 0.94
+  }
 })
 </script>
 
