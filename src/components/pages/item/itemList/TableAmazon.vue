@@ -823,7 +823,7 @@ export default defineComponent({
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
-        const thirtyDaysAgo = today.subtract(30, 'day')
+        const thirtyDaysAgo = today.subtract(31, 'day')
         const raw = toRaw(tableData)
         let count = 0
         state.unique_item_codes.forEach((item, index) => {
@@ -888,6 +888,7 @@ export default defineComponent({
     })
 
     const fetchItemData = async (type, info) => {
+      clearAllCheckbox()
       if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'

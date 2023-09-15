@@ -193,7 +193,9 @@ export default {
                                 ${
                                   params.data.price > 0
                                     ? numFormat(params.data.price) +
-                                      $t('$price2')
+                                      '(' +
+                                      $t('$price2') +
+                                      ')'
                                     : ''
                                 }
                                 </td>

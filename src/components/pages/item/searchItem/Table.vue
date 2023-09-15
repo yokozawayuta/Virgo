@@ -815,6 +815,7 @@ export default defineComponent({
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)
+        clearAllCheckbox()
       } else if (type === 'download') {
         if (state.market === 'amazon') {
           NDownLoad(
@@ -833,6 +834,7 @@ export default defineComponent({
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)
+        clearAllCheckbox()
       }
     }
 

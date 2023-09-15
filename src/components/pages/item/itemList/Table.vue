@@ -970,15 +970,12 @@ export default defineComponent({
 
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
-        const today = dayjs()
-        const thirtyDaysAgo = today.subtract(30, 'day')
         const raw = toRaw(tableData)
         let count = 0
         state.unique_item_codes.forEach((item, index) => {
           raw.value.forEach((item2, index2) => {
             if (item2?.unique_item_code === item) {
-              const noticeDate = new Date(item2.notice_date)
-              if (thirtyDaysAgo < noticeDate) {
+              if (item2.can_delete * 1 < 1) {
                 count++
               }
             }
@@ -1067,6 +1064,7 @@ export default defineComponent({
         params.title = info
       }
       queryData(1, true)
+      clearAllCheckboxStyle()
     }
 
     const getItemListData = async () => {

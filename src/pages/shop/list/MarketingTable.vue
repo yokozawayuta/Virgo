@@ -646,6 +646,7 @@ export default {
         action_type: actionType,
         curPage: curPage.value
       })
+      clearAllCheckbox()
     }
 
     function emitDelete() {
