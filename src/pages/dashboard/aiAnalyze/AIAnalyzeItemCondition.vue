@@ -4,13 +4,15 @@
       class="shop-form"
       label-position="left"
       label-width="120px"
+      :model="ruleForm"
+      :rules="rules"
       ref="formRef"
     >
       <el-form-item :label="$t('$dashboard_report_type')">
         <span class="condition-title1">AI商品分析レポート</span>
       </el-form-item>
 
-      <el-form-item :label="$t('$dashboard_report_title')" prop="name">
+      <el-form-item :label="$t('$dashboard_report_title')" prop="report_title">
         <el-input
           v-model="condition.report_title"
           class="condition-input"
@@ -108,6 +110,8 @@
 import { defineProps, defineExpose, reactive, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { $t } from 'src/boot/i18n'
+
 import { Tooltip } from 'src/components/index.js'
 
 import Category from '../compentent/category.vue'
@@ -141,6 +145,55 @@ function initCondition() {
   }
 }
 
+const formRef = ref(null)
+
+const ruleForm = reactive({
+  report_title: '',
+  market: '',
+  rate: ''
+})
+
+const validatePass = (type) => {
+  const validate = (rule, value, callback) => {
+    if (type === 'report_title' && !condition.report_title) {
+      callback(new Error($t('$dashboard_warning')))
+    }
+    if (type === 'market' && !condition.market) {
+      callback(new Error($t('$warning_market')))
+    }
+    if (type === 'rate') {
+      if (!condition.rate) {
+        callback(new Error('販売量倍率(%)を入力してください'))
+      } else if (condition.rate <= 100) {
+        callback(new Error('101以上の値を入力してください'))
+      }
+    }
+    callback()
+  }
+  return validate
+}
+
+const rules = reactive({
+  report_title: [
+    {
+      validator: validatePass('report_title'),
+      trigger: 'blur'
+    }
+  ],
+  market: [
+    {
+      validator: validatePass('market'),
+      trigger: 'blur'
+    }
+  ],
+  rate: [
+    {
+      validator: validatePass('rate'),
+      trigger: 'blur'
+    }
+  ]
+})
+
 function getCategory(cid) {
   condition.cid_path = cid
 }
@@ -157,6 +210,7 @@ onMounted(() => {
 })
 
 defineExpose({
-  condition
+  condition,
+  formRef
 })
 </script>

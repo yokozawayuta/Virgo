@@ -515,7 +515,7 @@ export default {
 
         case 'set':
           console.log(state['ref' + props.reportType].formRef)
-          if (props.reportType !== 10 && props.reportType !== 11) {
+          if (props.reportType !== 10) {
             if (state['ref' + props.reportType].formRef) {
               try {
                 await state['ref' + props.reportType].formRef.validate()

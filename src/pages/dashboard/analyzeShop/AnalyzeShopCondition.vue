@@ -82,9 +82,6 @@ const ruleForm = reactive({
 })
 
 const validatePass = (type) => {
-  console.log('ddddddd')
-  console.log(type)
-  console.log('ddddddd')
   const validate = (rule, value, callback) => {
     if (type === 'report_title' && !condition.report_title) {
       callback(new Error($t('$dashboard_warning')))
