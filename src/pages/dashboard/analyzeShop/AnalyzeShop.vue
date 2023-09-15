@@ -136,10 +136,10 @@ const isRakutenItemValid =
   getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible')
 
 const isYahooShopValid =
-  getAllAuthPro('YahooShopController') && !getAllAuthPro('YahooShopInvisible')
+  getAllAuthPro('ShopController') && !getAllAuthPro('YahooShopInvisible')
 
 const isYahooItemValid =
-  getAllAuthPro('YahooItemController') && !getAllAuthPro('YahooItemInvisible')
+  getAllAuthPro('ItemController') && !getAllAuthPro('YahooItemInvisible')
 
 const pushItemPage = (itemTitle, categoryPathTitle) => {
   const encodeItemTitle = encodeURIComponent(itemTitle)
