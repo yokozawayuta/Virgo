@@ -969,7 +969,6 @@ export default defineComponent({
     })
 
     const openDialog = () => {
-      console.log(state.unique_item_codes)
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
         const thirtyDaysAgo = today.subtract(30, 'day')
