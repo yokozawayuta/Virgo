@@ -120,6 +120,9 @@ const condition = reactive({
   report_title: 'AI商品分析レポート',
   market: 'rakuten',
   cid_path: '',
+  last_7_sales_start: 0,
+  price_start: 0,
+  rate: 101,
   ...props.defaultCondition
 })
 
