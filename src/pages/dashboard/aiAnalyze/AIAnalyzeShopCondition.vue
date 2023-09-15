@@ -139,6 +139,7 @@ const condition = reactive({
   date_range: 'last3m',
   compare_type: 'mom',
   report_title: 'AIショップレポート',
+  cid_path: '',
   ...props.defaultCondition
 })
 
@@ -156,6 +157,15 @@ const dateRangeOptionsList = [
     value: 'last13m'
   }
 ]
+
+function initCondition() {
+  if (
+    props.defaultCondition.cid_path &&
+    condition.cid_path !== props.defaultCondition.cid_path
+  ) {
+    condition.cid_path = ''
+  }
+}
 
 const rakutenShops = ref([])
 const yahooShops = ref([])
@@ -188,6 +198,7 @@ const getDateRange = async () => {
 }
 
 onMounted(() => {
+  initCondition()
   getShops()
   getDateRange()
 })

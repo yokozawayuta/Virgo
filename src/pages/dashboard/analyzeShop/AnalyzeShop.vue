@@ -80,17 +80,17 @@
       :close-on-press-escape="true"
     >
       <div>
-        <p v-if="(dialogType = item)">
+        <p v-if="dialogType === 'item'">
           {{ result.info.company_title }}様は商品分析を契約していません
         </p>
-        <p v-else-if="(dialogType = shop)">
+        <p v-else-if="dialogType === 'shop'">
           {{ result.info.company_title }}様はショップ分析を契約していません
         </p>
         <br />
-        <p v-if="(dialogType = item)">
+        <p v-if="dialogType === 'item'">
           商品の詳細を確認するには、商品分析のご契約が必要です。
         </p>
-        <p v-else-if="(dialogType = shop)">
+        <p v-else-if="dialogType === 'shop'">
           ショップの詳細を確認するにはショップ分析のご契約が必要です。
         </p>
         <br />
@@ -98,6 +98,7 @@
           契約内容のご確認・ご相談は
           <el-link
             type="primary"
+            target="_blank"
             href="https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/"
           >
             こちら
@@ -113,7 +114,6 @@
 import { onMounted, reactive, ref } from 'vue'
 
 import { NDialog } from 'src/components'
-import shop from 'src/i18n/ja/shop'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
