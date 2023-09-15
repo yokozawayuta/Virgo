@@ -176,7 +176,10 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('noticeVisiable')"
+                v-if="
+                  authVisibleMap.rakuten.dashboard ||
+                  authVisibleMap.yahoo.dashboard
+                "
               >
                 <a :href="url.url38" target="_blank" class="noDecoration">
                   自社ショップ確認／変更
