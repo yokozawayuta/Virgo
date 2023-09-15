@@ -13,10 +13,15 @@
       <el-form-item :label="$t('$dashboard_report_title')" prop="name">
         <el-input
           v-model="condition.report_title"
-          @input="formatter(e)"
           class="condition-input"
           maxlength="50"
         ></el-input>
+      </el-form-item>
+      <el-form-item :label="$t('$market')" prop="market">
+        <el-select v-model="condition.market" class="condition-select">
+          <el-option label="Rakuten" value="rakuten"></el-option>
+          <el-option label="Yahoo" value="yahoo"></el-option>
+        </el-select>
       </el-form-item>
       <el-form-item label="" label-width="0" class="b-left-120" prop="cid_path">
         <Category
@@ -113,6 +118,8 @@ const props = defineProps({
 
 const condition = reactive({
   report_title: 'AI商品分析レポート',
+  market: 'rakuten',
+  cid_path: '',
   ...props.defaultCondition
 })
 
@@ -120,6 +127,15 @@ const route = useRoute()
 const market = () => {
   const marketParam = ref(route.query.Cpage || 'rakuten')
   return condition.market ? condition.market : marketParam.value
+}
+
+function initCondition() {
+  if (
+    props.defaultCondition.cid_path &&
+    condition.cid_path !== props.defaultCondition.cid_path
+  ) {
+    condition.cid_path = ''
+  }
 }
 
 function getCategory(cid) {
@@ -131,10 +147,10 @@ function formatterNum(key) {
 }
 
 onMounted(() => {
+  initCondition()
   if (condition.report_title === '') {
     condition.report_title = 'AI商品分析レポート'
   }
-  console.log(condition.report_title)
 })
 
 defineExpose({
