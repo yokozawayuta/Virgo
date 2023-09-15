@@ -352,12 +352,6 @@ const routes = [
             name: 'shopItemDetail',
             component: () => import('src/pages/shop/shopItemDetail.vue')
           },
-
-          {
-            path: 'my-shop',
-            name: 'myShop',
-            component: () => import('pages/shop/myShop.vue')
-          },
           {
             path: 'shopItemDetailTrack',
             name: 'shopItemDetailTrack',
@@ -591,6 +585,11 @@ const routes = [
         },
         component: () =>
           import('pages/dashboard/shopCompetition/shopStrategy.vue')
+      },
+      {
+        path: '/dashboard/my-shop',
+        name: 'myShop',
+        component: () => import('pages/dashboard/myShop.vue')
       },
       {
         path: 'test',

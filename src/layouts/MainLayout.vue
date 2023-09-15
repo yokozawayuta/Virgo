@@ -172,7 +172,6 @@
                   お知らせ
                 </a>
               </q-item>
-              <!-- TODO: (権限確認) -->
               <q-item
                 clickable
                 v-close-popup
@@ -635,7 +634,7 @@ export default {
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
         url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
-        url38: `${process.env.BASEURL}/v/shop/my-shop?Cpage=${market.value}`,
+        url38: `${process.env.BASEURL}/v/dashboard/my-shop`,
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
         url36: `${process.env.BASEURL}/amazon/item`
       }
