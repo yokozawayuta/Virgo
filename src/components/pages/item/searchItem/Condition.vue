@@ -140,25 +140,23 @@
 
         <el-row :gutter="10" class="q-mb-sm items-center">
           <el-col :span="8"></el-col>
-          <el-col :span="4" style="min-width: 140px">
+          <el-col :span="6">
             <div class="reset-btn">
               <span @click="reset(true)">
                 <font-awesome-icon :icon="['fas', 'rotate-left']" />
                 リセット
               </span>
+              <NButton
+                id="rakuten_yahoo"
+                type="default"
+                class="row justify-center"
+                colorType="green"
+                @click.stop="submitForm('ruleForm')"
+              >
+                <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
+                {{ $t('$searchItem') }}
+              </NButton>
             </div>
-          </el-col>
-          <el-col :span="2">
-            <NButton
-              id="rakuten_yahoo"
-              type="default"
-              class="row justify-center"
-              colorType="green"
-              @click.stop="submitForm('ruleForm')"
-            >
-              <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
-              {{ $t('$searchItem') }}
-            </NButton>
           </el-col>
           <el-col :span="10"></el-col>
         </el-row>
@@ -422,6 +420,7 @@ export default defineComponent({
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
+  justify-content: center;
   span {
     background: white;
     border: 1px solid #46b8da;
@@ -434,6 +433,7 @@ export default defineComponent({
     text-align: center;
     height: 36px;
     padding: 5px 8px;
+    margin-right: 20px;
   }
 }
 </style>
