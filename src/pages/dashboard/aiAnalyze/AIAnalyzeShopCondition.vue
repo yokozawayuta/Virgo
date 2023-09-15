@@ -19,7 +19,11 @@
     </p>
     <p class="condition">
       <span class="condition-title">モール</span>
-      <el-select v-model="condition.market" class="condition-select">
+      <el-select
+        v-model="condition.market"
+        class="condition-select"
+        @change="mallUpdated"
+      >
         <el-option label="Rakuten" value="rakuten"></el-option>
         <el-option label="Yahoo" value="yahoo"></el-option>
       </el-select>
@@ -134,6 +138,23 @@ const props = defineProps({
   defaultCondition: {}
 })
 
+const mallUpdated = () => {
+  console.log(condition.market)
+  if (condition.market === 'rakuten') {
+    if (rakutenShops.value.length > 0) {
+      condition.platform_shop_code = rakutenShops.value[0].platform_shop_code
+    } else {
+      condition.platform_shop_code = ''
+    }
+  } else if (condition.market === 'yahoo') {
+    if (yahooShops.value.length > 0) {
+      condition.platform_shop_code = yahooShops.value[0].platform_shop_code
+    } else {
+      condition.platform_shop_code = ''
+    }
+  }
+}
+
 const condition = reactive({
   market: 'rakuten',
   date_range: 'last3m',
@@ -178,6 +199,11 @@ const getShops = async () => {
   const { data } = await getNoticeShopList()
   rakutenShops.value = data.data.rakuten
   yahooShops.value = data.data.yahoo
+  if (condition.market === 'rakuten' && rakutenShops.value.length > 0) {
+    condition.platform_shop_code = rakutenShops.value[0].platform_shop_code
+  } else if (condition.market === 'yahoo' && yahooShops.value.length > 0) {
+    condition.platform_shop_code = yahooShops.value[0].platform_shop_code
+  }
 }
 
 const monthOptions = ref([])
