@@ -46,6 +46,8 @@ import { defineProps, onMounted, reactive, ref, watch } from 'vue'
 
 import dayjs from 'dayjs'
 
+import imgURL from 'src/assets/img/sample_img_4@1x.png'
+
 import NewRankOrHotItemChart from '../newRankOrHotItem/NewRankOrHotItemChart.vue'
 import AIAnalyzeEmpty from './AIAnalyzeEmpty.vue'
 const props = defineProps(['isMain', 'data'])
@@ -100,7 +102,7 @@ const hotItemData = () => {
     data.list.push({
       market: 'Rakuten',
       unique_item_code: 'xx',
-      item_image: '~assets/img/sample_img_4@1x.png',
+      item_image: imgURL,
       item_title:
         'ノートパソコン 新品 Microsoft TFZ-00011 Surface Go 2 LTE m3 8GB 128GB プラチナ ノートpc ノート パソコン',
       item_url: 'xx',
