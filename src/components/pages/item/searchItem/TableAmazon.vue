@@ -758,12 +758,14 @@ export default defineComponent({
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)
+        clearAllCheckbox()
       } else if (type === 'download') {
         NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
       } else if (type === 'search') {
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)
+        clearAllCheckbox()
       }
     }
 

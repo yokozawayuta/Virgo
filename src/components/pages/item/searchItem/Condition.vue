@@ -12,6 +12,7 @@
           <el-col :span="14">
             <el-form-item :label="$t('$category')">
               <CategoryCascade
+                v-if="showCategory"
                 :cidPath="cidPath"
                 type="all"
                 @callback="getCategory"
@@ -138,7 +139,15 @@
         </el-row>
 
         <el-row :gutter="10" class="q-mb-sm items-center">
-          <el-col :span="11"></el-col>
+          <el-col :span="8"></el-col>
+          <el-col :span="4" style="min-width: 140px">
+            <div class="reset-btn">
+              <span @click="reset(true)">
+                <font-awesome-icon :icon="['fas', 'rotate-left']" />
+                リセット
+              </span>
+            </div>
+          </el-col>
           <el-col :span="2">
             <NButton
               id="rakuten_yahoo"
@@ -151,7 +160,7 @@
               {{ $t('$searchItem') }}
             </NButton>
           </el-col>
-          <el-col :span="11"></el-col>
+          <el-col :span="10"></el-col>
         </el-row>
       </el-form>
     </div>
@@ -165,7 +174,8 @@ import {
   reactive,
   toRefs,
   computed,
-  onMounted
+  onMounted,
+  nextTick
 } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -177,6 +187,8 @@ import store from 'src/store/index.js'
 import { ConditionFrame, NButton, NInput, Tooltip } from 'src/components/'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import { NSelect } from 'src/components/form/'
+
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 export default defineComponent({
   name: 'FolderCondition',
   components: {
@@ -192,6 +204,7 @@ export default defineComponent({
   setup(_, { emit }) {
     const route = useRoute()
     const state = reactive({
+      showCategory: false,
       jancode: '',
       shopName: route?.query?.shop_title || '',
       shopNameExcludeKeyword: '',
@@ -235,6 +248,29 @@ export default defineComponent({
         ? decodeURIComponent(route.query.cid_path)
         : ''
     })
+    if (getLocal(state.market + 'itemSearchCondition')) {
+      const obj = getLocal(state.market + 'itemSearchCondition')
+      state.cidPath = obj.cid_path
+      state.shopName = obj.shop_keyword_like
+      state.shopNameExcludeKeyword = obj.shop_keyword_cut
+      state.itemIncludeKeyword = obj.item_keyword_like
+      state.itemExcludeKeyword = obj.item_keyword_cut
+      state.price1 = obj.price_start
+      state.price2 = obj.price_end
+      state.sale1 = obj.last_30_sales_start
+        ? parseInt(obj.last_30_sales_start / 1000)
+        : ''
+      state.sale2 = obj.last_30_sales_end
+        ? parseInt(obj.last_30_sales_end / 1000)
+        : ''
+      state.review1 = obj.review_num_start
+      state.review2 = obj.review_num_end
+      state.inventory = obj.has_inventory
+      state.advertise = obj.has_ads
+      state.jancode = obj.jan
+      state.tag = obj.tag_keyword_like
+    }
+    state.showCategory = true
     const geneValidatePass = (type) => {
       const validatePass = (rule, value, callback) => {
         if (
@@ -272,6 +308,27 @@ export default defineComponent({
       price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
       review: [{ validator: geneValidatePass('review'), trigger: 'blur' }]
     })
+    function reset() {
+      state.showCategory = false
+      state.cidPath = ''
+      state.shopName = ''
+      state.shopNameExcludeKeyword = ''
+      state.itemIncludeKeyword = ''
+      state.itemExcludeKeyword = ''
+      state.price1 = ''
+      state.price2 = ''
+      state.sale1 = ''
+      state.sale2 = ''
+      state.review1 = ''
+      state.review2 = ''
+      state.tag = ''
+      state.inventory = ''
+      state.advertise = ''
+      state.jancode = ''
+      nextTick(() => {
+        state.showCategory = true
+      })
+    }
     const params = computed(() => {
       return {
         market: state.market,
@@ -302,6 +359,10 @@ export default defineComponent({
       if (state.formRef) {
         try {
           await state.formRef.validate()
+          localStorage.setItem(
+            state.market + 'itemSearchCondition',
+            JSON.stringify(params.value)
+          )
           state.injectSearchParams = params.value
           emit('search')
         } catch (error) {}
@@ -339,7 +400,8 @@ export default defineComponent({
       getCategory,
       ...toRefs(state),
       rules,
-      submitForm
+      submitForm,
+      reset
     }
   }
 })
@@ -355,5 +417,23 @@ export default defineComponent({
 :deep(.el-form-item .el-form-item__label) {
   color: #333;
   font-weight: 900;
+}
+.reset-btn {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  span {
+    background: white;
+    border: 1px solid #46b8da;
+    border-radius: 4px;
+    color: #46b8da;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 14px;
+    width: 100px;
+    text-align: center;
+    height: 36px;
+    padding: 5px 8px;
+  }
 }
 </style>
