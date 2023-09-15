@@ -276,7 +276,7 @@ onMounted(async () => {
     showingText.value =
       state.data.suggest +
       '<br><br>' +
-      state.analysis_market_shop_compare +
+      state.data.analysis_market_shop_compare +
       '<br><br>' +
       state.data.analysis_rise_shop
 
