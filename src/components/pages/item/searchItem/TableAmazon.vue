@@ -530,24 +530,17 @@ export default defineComponent({
           render(h, scope) {
             return h(() => [
               h(
-                'span',
+                'a',
                 {
                   class: 'shop-operate',
-                  onClick: () => {
-                    const myState = {
-                      catalogId: state.catalogId,
-                      catalogTitle: state.catalogTitle,
-                      item_title: scope.item_title,
-                      unique_item_code: scope.unique_item_code,
-                      itemTitle: scope.item_title
-                    }
-                    const query = {
-                      Cpage: state.market,
-                      catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code
-                    }
-                    linkTo('itemPriceTrend', myState, query)
-                  }
+                  href: `${process.env.BASEURL}/v/item/groupDetail?Cpage=${
+                    state.market
+                  }&catalogId=${
+                    state.catalogId
+                  }&unique_item_code=${encodeURIComponent(
+                    scope.unique_item_code
+                  )}`,
+                  target: '_blank'
                 },
                 $t('$shop_operate')
               )
@@ -679,10 +672,6 @@ export default defineComponent({
     }
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
-    }
-
-    const linkTo = (name, state, query) => {
-      router.push({ name, state, query })
     }
 
     /**
