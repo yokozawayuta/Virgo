@@ -1,118 +1,111 @@
 <template>
   <div class="report-condition">
-    <p class="condition">
-      <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
-      <span class="condition">AIショップ分析レポート</span>
-    </p>
-    <p class="condition">
-      <span class="condition-title">{{ $t('$dashboard_report_title') }}</span>
-      <el-input
-        v-model="condition.report_title"
-        class="condition-input"
-        maxlength="50"
-      ></el-input>
-    </p>
-    <p class="condition">
-      <span class="condition-title">
-        {{ $t('$dashboard_shopCategory_10') }}
-      </span>
-    </p>
-    <p class="condition">
-      <span class="condition-title">モール</span>
-      <el-select
-        v-model="condition.market"
-        class="condition-select"
-        @change="mallUpdated"
-      >
-        <el-option label="Rakuten" value="rakuten"></el-option>
-        <el-option label="Yahoo" value="yahoo"></el-option>
-      </el-select>
-    </p>
-    <Category
-      :cidPath="condition.cid_path"
-      :market="market()"
-      @callback="getCategory"
-    ></Category>
-    <p class="condition">
-      <span class="condition-title">ショップ</span>
-
-      <el-select v-model="condition.platform_shop_code">
-        <span v-if="condition.market === 'rakuten'">
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="120px"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
+      <el-form-item :label="$t('$dashboard_report_type')">
+        <span class="condition-title2">AIショップ分析レポート</span>
+      </el-form-item>
+      <el-form-item :label="$t('$dashboard_report_title')" prop="report_title">
+        <el-input
+          v-model="condition.report_title"
+          class="condition-input"
+          maxlength="50"
+        ></el-input>
+      </el-form-item>
+      <el-form-item :label="$t('$market')" prop="market">
+        <el-select
+          v-model="condition.market"
+          class="condition-select"
+          @change="mallUpdated"
+        >
+          <el-option label="Rakuten" value="rakuten"></el-option>
+          <el-option label="Yahoo" value="yahoo"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item :label="$t('$dashboard_shopCategory_10')"></el-form-item>
+      <el-form-item label="" label-width="0" class="b-left-120" prop="cid_path">
+        <Category
+          :cidPath="condition.cid_path"
+          :market="market()"
+          @callback="getCategory"
+        ></Category>
+      </el-form-item>
+      <el-form-item label="ショップ" prop="platform_shop_code">
+        <el-select v-model="condition.platform_shop_code">
+          <span v-if="condition.market === 'rakuten'">
+            <el-option
+              v-for="shop of rakutenShops"
+              :key="shop.platform_shop_code"
+              :label="shop.shop_title"
+              :value="shop.platform_shop_code"
+            >
+              {{ shop.shop_title }}
+            </el-option>
+          </span>
+          <span v-else>
+            <el-option
+              v-for="shop of yahooShops"
+              :key="shop.platform_shop_code"
+              :label="shop.shop_title"
+              :value="shop.platform_shop_code"
+            >
+              {{ shop.shop_title }}
+            </el-option>
+          </span>
+        </el-select>
+      </el-form-item>
+      <el-form-item :label="$t('$dashboard_shopCategory_6')">
+        <el-select v-model="condition.date_range" class="condition-select">
           <el-option
-            v-for="shop of rakutenShops"
-            :key="shop.platform_shop_code"
-            :label="shop.shop_title"
-            :value="shop.platform_shop_code"
-          >
-            {{ shop.shop_title }}
-          </el-option>
-        </span>
-        <span v-else>
+            v-for="dateRange in dateRangeOptionsList"
+            :label="dateRange.dateRangeTitle"
+            :value="dateRange.value"
+            :key="dateRange.value"
+          ></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item :label="$t('$dashboard_month')">
+        <el-select v-model="condition.target_date" class="condition-select">
           <el-option
-            v-for="shop of yahooShops"
-            :key="shop.platform_shop_code"
-            :label="shop.shop_title"
-            :value="shop.platform_shop_code"
-          >
-            {{ shop.shop_title }}
-          </el-option>
-        </span>
-      </el-select>
-    </p>
-
-    <p class="condition">
-      <span class="condition-title">
-        {{ $t('$dashboard_shopCategory_6') }}
-      </span>
-      <el-select v-model="condition.date_range" class="condition-select">
-        <el-option
-          v-for="dateRange in dateRangeOptionsList"
-          :label="dateRange.dateRangeTitle"
-          :value="dateRange.value"
-          :key="dateRange.value"
-        ></el-option>
-      </el-select>
-    </p>
-    <p class="condition">
-      <span class="condition-title">{{ $t('$dashboard_month') }}</span>
-      <el-select v-model="condition.target_date" class="condition-select">
-        <el-option
-          v-for="item in monthOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        ></el-option>
-      </el-select>
-    </p>
-    <p class="condition">
-      <span class="condition-title">
-        {{ $t('$dashboard_month_compure') }}
-      </span>
-      <el-radio-group v-model="condition.compare_type" class="ml-4">
-        <el-radio label="yoy" size="large" class="condition-title">
-          {{ $t('$dashboard_yoy') }}
-        </el-radio>
-        <el-radio label="mom" size="large" class="condition-title">
-          {{ $t('$dashboard_mom') }}
-        </el-radio>
-      </el-radio-group>
-    </p>
-    <p class="condition">
-      <span class="condition-title">{{ $t('$dashboard_last_sales') }}</span>
-      <el-input
-        v-model="condition.sales_rise_start"
-        onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
-        class="condition-input condition-input1"
-        maxlength="50"
-      ></el-input>
-      <span class="b-m-30">〜</span>
-      <el-input
-        v-model="condition.sales_rise_end"
-        onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
-        class="condition-input condition-input1"
-        maxlength="50"
-      ></el-input>
-    </p>
+            v-for="item in monthOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          ></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item :label="$t('$dashboard_month_compure')">
+        <el-radio-group v-model="condition.compare_type" class="ml-4">
+          <el-radio label="yoy" size="large" class="condition-title">
+            {{ $t('$dashboard_yoy') }}
+          </el-radio>
+          <el-radio label="mom" size="large" class="condition-title">
+            {{ $t('$dashboard_mom') }}
+          </el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item :label="$t('$dashboard_last_sales')">
+        <el-input
+          v-model="condition.sales_rise_start"
+          onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
+          class="condition-input condition-input1"
+          maxlength="50"
+        ></el-input>
+        <span class="b-m-30">〜</span>
+        <el-input
+          v-model="condition.sales_rise_end"
+          onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
+          class="condition-input condition-input1"
+          maxlength="50"
+        ></el-input>
+      </el-form-item>
+    </el-form>
   </div>
 </template>
 
@@ -195,6 +188,51 @@ const yahooShops = ref([])
 function getCategory(cid) {
   condition.cid_path = cid
 }
+
+const formRef = ref(null)
+
+const ruleForm = reactive({
+  report_title: '',
+  market: '',
+  platform_shop_code: ''
+})
+
+const validatePass = (type) => {
+  const validate = (rule, value, callback) => {
+    if (type === 'report_title' && !condition.report_title) {
+      callback(new Error($t('$dashboard_warning')))
+    }
+    if (type === 'market' && !condition.market) {
+      callback(new Error($t('$warning_market')))
+    }
+    if (type === 'platform_shop_code' && !condition.platform_shop_code) {
+      callback(new Error($t('$warning_market')))
+    }
+    callback()
+  }
+  return validate
+}
+
+const rules = reactive({
+  report_title: [
+    {
+      validator: validatePass('report_title'),
+      trigger: 'blur'
+    }
+  ],
+  market: [
+    {
+      validator: validatePass('market'),
+      trigger: 'blur'
+    }
+  ],
+  platform_shop_code: [
+    {
+      validator: validatePass('platform_shop_code'),
+      trigger: 'blur'
+    }
+  ]
+})
 
 const getShops = async () => {
   const { data } = await getNoticeShopList()

@@ -514,23 +514,19 @@ export default {
           break
 
         case 'set':
-          console.log(state['ref' + props.reportType].formRef)
-          if (props.reportType !== 10) {
-            if (state['ref' + props.reportType].formRef) {
-              try {
-                await state['ref' + props.reportType].formRef.validate()
-              } catch (error) {
-                return
-              }
+          if (state['ref' + props.reportType].formRef) {
+            try {
+              await state['ref' + props.reportType].formRef.validate()
+            } catch (error) {
+              return
             }
           }
+
           params = {
             ...state['ref' + props.reportType].condition,
             report_id: emptyReport.value ? null : props.reportId,
             report_type: props.reportType
           }
-          console.log(params)
-          console.log('ssssss')
           break
       }
       let finalSetReportApi
@@ -631,15 +627,12 @@ export default {
           }
           state.loading = true
 
-          console.log(params)
-
           getReportData(params)
             .then((res) => {
               if (res.data.code === 20000) {
                 state.authError = false
                 state.data = res.data.data
                 state.key++
-                console.log(state.data)
               }
             })
             .catch((res) => {
@@ -822,12 +815,9 @@ export default {
     }
 
     function resize() {
-      // console.log(state['ref' + props.reportType].resize())
       if (state['ref' + props.reportType + 'Chart']) {
         state['ref' + props.reportType + 'Chart'].resize()
       }
-
-      // #######
     }
 
     onMounted(() => {
