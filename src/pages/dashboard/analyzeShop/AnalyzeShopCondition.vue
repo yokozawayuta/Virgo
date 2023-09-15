@@ -66,6 +66,7 @@ const props = defineProps({
 })
 
 const formRef = ref(null)
+import store from 'src/store/index.js'
 
 const condition = reactive({
   report_title: '【 ショップ簡易分析】',
@@ -74,6 +75,12 @@ const condition = reactive({
 })
 const rakutenShops = ref([])
 const yahooShops = ref([])
+
+const getAllAuthPro = (auth) => {
+  return store.getters['example/getAllAuthPro'](auth)
+}
+const isStatTrendValid =
+  getAllAuthPro('StatSimpleController') && !getAllAuthPro('StatSimpleInvisible')
 
 const ruleForm = reactive({
   report_title: '',
@@ -91,6 +98,10 @@ const validatePass = (type) => {
     }
     if (type === 'platform_shop_code' && !condition.platform_shop_code) {
       callback(new Error($t('$warning_market')))
+    }
+    if (!isStatTrendValid && type === 'report_title') {
+      ElMessage.error('権限がありません')
+      callback(new Error(''))
     }
     callback()
   }
