@@ -1,51 +1,55 @@
 <template>
   <div class="report-condition">
-    <p class="condition">
-      <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
-      <span class="condition-title">レポート簡易分析</span>
-    </p>
-    <p class="condition">
-      <span class="condition-title">{{ $t('$dashboard_report_title') }}</span>
-      <el-input
-        v-model="condition.report_title"
-        @input="textFormatter()"
-        class="condition-input"
-        maxlength="50"
-      ></el-input>
-    </p>
-    <p class="condition">
-      <span class="condition-title">モール</span>
-      <el-select v-model="condition.market" class="condition-select">
-        <el-option label="Rakuten" value="rakuten"></el-option>
-        <el-option label="Yahoo" value="yahoo"></el-option>
-      </el-select>
-    </p>
-    <p class="condition">
-      <span class="condition-title">自社ショップ</span>
-
-      <el-select v-model="condition.platform_shop_code">
-        <span v-if="condition.market === 'rakuten'">
-          <el-option
-            v-for="shop of rakutenShops"
-            :key="shop.platform_shop_code"
-            :label="shop.shop_title"
-            :value="shop.platform_shop_code"
-          >
-            {{ shop.shop_title }}
-          </el-option>
-        </span>
-        <span v-else>
-          <el-option
-            v-for="shop of yahooShops"
-            :key="shop.platform_shop_code"
-            :label="shop.shop_title"
-            :value="shop.platform_shop_code"
-          >
-            {{ shop.shop_title }}
-          </el-option>
-        </span>
-      </el-select>
-    </p>
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="120px"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
+      <el-form-item :label="$t('$dashboard_report_type')">
+        <span class="condition-title">レポート簡易分析</span>
+      </el-form-item>
+      <el-form-item :label="$t('$dashboard_report_title')" prop="report_title">
+        <el-input
+          v-model="condition.report_title"
+          @input="textFormatter()"
+          class="condition-input"
+          maxlength="50"
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="モール" prop="market">
+        <el-select v-model="condition.market" class="condition-select">
+          <el-option label="Rakuten" value="rakuten"></el-option>
+          <el-option label="Yahoo" value="yahoo"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="自社ショップ" prop="platform_shop_code">
+        <el-select v-model="condition.platform_shop_code">
+          <span v-if="condition.market === 'rakuten'">
+            <el-option
+              v-for="shop of rakutenShops"
+              :key="shop.platform_shop_code"
+              :label="shop.shop_title"
+              :value="shop.platform_shop_code"
+            >
+              {{ shop.shop_title }}
+            </el-option>
+          </span>
+          <span v-else>
+            <el-option
+              v-for="shop of yahooShops"
+              :key="shop.platform_shop_code"
+              :label="shop.shop_title"
+              :value="shop.platform_shop_code"
+            >
+              {{ shop.shop_title }}
+            </el-option>
+          </span>
+        </el-select>
+      </el-form-item>
+    </el-form>
   </div>
 </template>
 
@@ -55,10 +59,13 @@ import { defineProps, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 
 import { getMyShop } from 'src/api/company'
+import { $t } from 'src/boot/i18n'
 
 const props = defineProps({
   defaultCondition: {}
 })
+
+const formRef = ref(null)
 
 const condition = reactive({
   report_title: '【 ショップ簡易分析】',
@@ -67,6 +74,52 @@ const condition = reactive({
 })
 const rakutenShops = ref([])
 const yahooShops = ref([])
+
+const ruleForm = reactive({
+  report_title: '',
+  market: '',
+  platform_shop_code: ''
+})
+
+const validatePass = (type) => {
+  console.log('ddddddd')
+  console.log(type)
+  console.log('ddddddd')
+  const validate = (rule, value, callback) => {
+    if (type === 'report_title' && !condition.report_title) {
+      callback(new Error($t('$dashboard_warning')))
+    }
+    if (type === 'market' && !condition.market) {
+      callback(new Error($t('$warning_market')))
+    }
+    if (type === 'platform_shop_code' && !condition.platform_shop_code) {
+      callback(new Error($t('$warning_market')))
+    }
+    callback()
+  }
+  return validate
+}
+
+const rules = reactive({
+  report_title: [
+    {
+      validator: validatePass('report_title'),
+      trigger: 'blur'
+    }
+  ],
+  market: [
+    {
+      validator: validatePass('market'),
+      trigger: 'blur'
+    }
+  ],
+  platform_shop_code: [
+    {
+      validator: validatePass('platform_shop_code'),
+      trigger: 'blur'
+    }
+  ]
+})
 
 const textFormatter = () => {
   condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
@@ -93,6 +146,6 @@ onMounted(() => {
 
 defineExpose({
   condition,
-  ...condition
+  formRef
 })
 </script>
