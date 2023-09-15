@@ -572,7 +572,9 @@ export default {
         'amazontree',
         computed(
           () =>
-            ['amazon'].includes(props.market) && ['ent'].includes(props.type) &&  getAllAuthEnt('AmazonCategoryTree')
+            ['amazon'].includes(props.market) &&
+            ['ent'].includes(props.type) &&
+            getAllAuthEnt('AmazonCategoryTree')
         )
       ],
       [
@@ -881,7 +883,7 @@ export default {
     function loadChildTree(data1, node) {
       setTreeHeightAuto()
       setCurrentKey(data1.unique_key)
-      if (node.data.children.length > 0 && !state.isTreeByName) {
+      if (node?.data?.children?.length > 0 && !state.isTreeByName) {
         node.childNodes = []
 
         const data = node.data.children
