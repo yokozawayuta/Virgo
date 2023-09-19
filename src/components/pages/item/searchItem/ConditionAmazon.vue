@@ -368,7 +368,7 @@ export default defineComponent({
         shop_count_end: state.shopCount2,
         shop_fba_count_start: state.shopFbaCount1,
         shop_fba_count_end: state.shopFbaCount2,
-        curPage: 1,
+        curPage: state.curPage,
         amazon_self: state.excludeAmazonRetail ? state.excludeAmazonRetail : '',
         dl_type: '' // ["xls", "csv"]
       }
@@ -461,6 +461,7 @@ export default defineComponent({
 
     onMounted(() => {
       if (state.cidPath) {
+        console.log(state.curPage)
         submitForm(state.curPage)
       }
     })

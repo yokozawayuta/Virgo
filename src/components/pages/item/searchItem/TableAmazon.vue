@@ -592,7 +592,9 @@ export default defineComponent({
         }
       ]
     })
-
+    if (getLocal(state.market + 'itemSearchCondition')) {
+      state.myCurPage = getLocal(state.market + 'itemSearchCondition').curPage
+    }
     // const checkInclude = (code) => {
     //   const arr = pickupItems.value || []
     //   return (
