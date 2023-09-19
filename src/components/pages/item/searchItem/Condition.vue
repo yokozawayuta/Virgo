@@ -253,16 +253,16 @@ export default defineComponent({
       state.shopNameExcludeKeyword = obj.shop_keyword_cut
       state.itemIncludeKeyword = obj.item_keyword_like
       state.itemExcludeKeyword = obj.item_keyword_cut
-      state.price1 = obj.price_start ? obj.price_start * 1 : ''
-      state.price2 = obj.price_end ? obj.price_end * 1 : ''
+      state.price1 = obj.price_start || ''
+      state.price2 = obj.price_end || ''
       state.sale1 = obj.last_30_sales_start
         ? parseInt(obj.last_30_sales_start / 1000) + ''
         : ''
       state.sale2 = obj.last_30_sales_end
         ? parseInt(obj.last_30_sales_end / 1000) + ''
         : ''
-      state.review1 = obj.review_num_start ? obj.review_num_start * 1 : ''
-      state.review2 = obj.review_num_end ? obj.review_num_end * 1 : ''
+      state.review1 = obj.review_num_start || ''
+      state.review2 = obj.review_num_end || ''
       state.inventory = obj.has_inventory || ''
       state.advertise = obj.has_ads || ''
       state.jancode = obj.jan

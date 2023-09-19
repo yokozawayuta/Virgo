@@ -320,26 +320,26 @@ export default defineComponent({
       state.brand = obj.tag_keyword_like
       state.itemIncludeKeyword = obj.item_keyword_like
       state.itemExcludeKeyword = obj.item_keyword_cut
-      state.price1 = obj.price_start
-      state.price2 = obj.price_end
+      state.price1 = obj.price_start ? obj.price_start * 1 : ''
+      state.price2 = obj.price_end ? obj.price_end * 1 : ''
       state.sale1 = obj.last_30_sales_start
-        ? parseInt(obj.last_30_sales_start / 1000)
+        ? parseInt(obj.last_30_sales_start / 1000) + ''
         : ''
       state.sale2 = obj.last_30_sales_end
-        ? parseInt(obj.last_30_sales_end / 1000)
+        ? parseInt(obj.last_30_sales_end / 1000) + ''
         : ''
-      state.review1 = obj.review_num_start
-      state.review2 = obj.review_num_end
-      state.inventory = obj.has_inventory
-      state.advertise = obj.has_ads
-      state.jancode = obj.jan
-      state.asin = obj.asin
-      state.reviewRate1 = obj.review_rate_start
-      state.reviewRate2 = obj.review_rate_end
-      state.shopCount1 = obj.shop_count_start
-      state.shopCount2 = obj.shop_count_end
-      state.shopFbaCount1 = obj.shop_fba_count_start
-      state.shopFbaCount2 = obj.shop_fba_count_end
+      state.review1 = obj.review_num_start || ''
+      state.review2 = obj.review_num_end || ''
+      state.inventory = obj.has_inventory || ''
+      state.advertise = obj.has_ads || ''
+      state.jancode = obj.jan || ''
+      state.asin = obj.asin || ''
+      state.reviewRate1 = obj.review_rate_start || ''
+      state.reviewRate2 = obj.review_rate_end || ''
+      state.shopCount1 = obj.shop_count_start || ''
+      state.shopCount2 = obj.shop_count_end || ''
+      state.shopFbaCount1 = obj.shop_fba_count_start || ''
+      state.shopFbaCount2 = obj.shop_fba_count_end || ''
       state.excludeAmazonRetail =
         obj.amazon_self === '' ? null : obj.amazon_self
     }
