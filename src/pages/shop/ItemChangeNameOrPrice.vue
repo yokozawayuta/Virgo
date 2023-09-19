@@ -555,16 +555,39 @@ export default {
           label: $t('$operate'),
           width: 50 * state.screenWidth > 60 ? 60 : 50 * state.screenWidth,
           render(h, scope) {
-            return h(
-              <span
-                class="shop-operate"
-                onClick={() => {
-                  goToPath('detail', scope)
-                }}
-              >
-                {$t('$shop_operate')}
-              </span>
-            )
+            let ref = ''
+            if (state.market === 'amazon') {
+              ref = `${process.env.BASEURL}/v/shop/amazonDetail?Cpage=${
+                state.market
+              }&platform_shop_code=${encodeURIComponent(
+                scope.platform_shop_code
+              )}&unique_item_code=${encodeURIComponent(scope.unique_item_code)}`
+            } else {
+              ref = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
+                state.market
+              }&platform_shop_code=${encodeURIComponent(
+                scope.platform_shop_code
+              )}&unique_item_code=${encodeURIComponent(
+                scope.unique_item_code
+              )}&type_local=${state.type}&item_code=${
+                scope.item_code
+              }&form=shop`
+            }
+            return h(() => [
+              h(
+                'a',
+                {
+                  class: 'shop-operate',
+                  href: ref,
+                  onClick: ($event) => {
+                    $event.preventDefault()
+                    goToPath('detail', scope)
+                  },
+                  target: '_blank'
+                },
+                $t('$shop_operate')
+              )
+            ])
           }
         }
       ]

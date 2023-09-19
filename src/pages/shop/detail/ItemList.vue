@@ -584,16 +584,37 @@ export default {
           label: $t('$operate'),
           width: 60,
           render(h, scope) {
-            return h(
-              <span
-                class="shop-operate"
-                onClick={() => {
-                  goToPath('itemDetail', scope)
-                }}
-              >
-                {$t('$shop_operate')}
-              </span>
-            )
+            let ref = ''
+            if (state.market === 'amazon') {
+              ref = `${process.env.BASEURL}/v/shop/amazonDetail?Cpage=${
+                state.market
+              }&platform_shop_code=${encodeURIComponent(
+                state.platform_shop_code
+              )}&unique_item_code=${encodeURIComponent(scope.unique_item_code)}`
+            } else {
+              ref = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
+                state.market
+              }&platform_shop_code=${encodeURIComponent(
+                state.platform_shop_code
+              )}&unique_item_code=${encodeURIComponent(
+                scope.unique_item_code
+              )}&item_code=${scope.item_code}&form=shop`
+            }
+            return h(() => [
+              h(
+                'a',
+                {
+                  class: 'shop-operate',
+                  href: ref,
+                  onClick: ($event) => {
+                    $event.preventDefault()
+                    goToPath('itemDetail', scope)
+                  },
+                  target: '_blank'
+                },
+                $t('$shop_operate')
+              )
+            ])
           }
         }
       ]

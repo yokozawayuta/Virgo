@@ -337,10 +337,13 @@ export default {
           query: { ...params },
           name: 'searchItem'
         })
-        localStorage.setItem(state.market + 'itemSearchCondition', {
-          item_keyword_like: row.item_title,
-          cid_path: row.platform_cid_path
-        })
+        localStorage.setItem(
+          props.data.info.market + 'itemSearchCondition',
+          JSON.stringify({
+            item_keyword_like: row.item_title,
+            cid_path: row.platform_cid_path
+          })
+        )
         window.open(routeData.href, '_blank')
       }
     }

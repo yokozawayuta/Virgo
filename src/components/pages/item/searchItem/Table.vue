@@ -589,7 +589,23 @@ export default defineComponent({
                   state.catalogId
                 }&unique_item_code=${encodeURIComponent(
                   scope.unique_item_code
-                )}`,
+                )}&catalogTitle=${state.catalogTitle}&itemTitle=${
+                  scope.item_title
+                }`,
+                onClick: ($event) => {
+                  $event.preventDefault()
+                  const myState = {
+                    Cpage: state.market,
+                    catalogId: state.catalogId,
+                    unique_item_code: scope.unique_item_code
+                  }
+                  const query = {
+                    Cpage: state.market,
+                    catalogId: state.catalogId,
+                    unique_item_code: scope.unique_item_code
+                  }
+                  linkTo('itemRankTrend', myState, query)
+                },
                 target: '_blank'
               },
               $t('$shop_operate')
@@ -721,7 +737,9 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
+    }
     /**
      * checkbox
      * */
