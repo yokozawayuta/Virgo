@@ -254,6 +254,7 @@ export default {
           },
           { title: $t('$shop_tableName35'), path: 'itemList' }
         )
+        getItemDetail()
       } else {
         getShopDetail(params).then((res) => {
           if (res.data.code === 20000) {
@@ -264,10 +265,10 @@ export default {
               },
               { title: $t('$shop_tableName35'), path: 'itemList' }
             )
+            getItemDetail()
           }
         })
       }
-      getItemDetail()
     }
     function getItemDetail() {
       const params = {
