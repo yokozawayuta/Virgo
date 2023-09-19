@@ -206,9 +206,7 @@ export default defineComponent({
       jancode: '',
       shopName: route?.query?.shop_title || '',
       shopNameExcludeKeyword: '',
-      itemIncludeKeyword: route.query.item_keyword_like
-        ? decodeURIComponent(route.query.item_keyword_like)
-        : '',
+      itemIncludeKeyword: '',
       itemExcludeKeyword: '',
       price1: '',
       price2: '',
@@ -242,9 +240,7 @@ export default defineComponent({
       injectSearchParams: inject('searchParams'),
       formSize: inject('formSize'),
       formRef: null,
-      cidPath: route.query.cid_path
-        ? decodeURIComponent(route.query.cid_path)
-        : ''
+      cidPath: ''
     })
     if (getLocal(state.market + 'itemSearchCondition')) {
       const obj = getLocal(state.market + 'itemSearchCondition')

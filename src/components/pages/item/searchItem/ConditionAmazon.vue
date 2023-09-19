@@ -340,8 +340,9 @@ export default defineComponent({
       state.shopCount2 = obj.shop_count_end || ''
       state.shopFbaCount1 = obj.shop_fba_count_start || ''
       state.shopFbaCount2 = obj.shop_fba_count_end || ''
-      state.excludeAmazonRetail =
-        obj.amazon_self === '' ? null : obj.amazon_self
+      state.excludeAmazonRetail = obj.excludeAmazonRetail
+        ? obj.excludeAmazonRetail
+        : ''
     }
     state.showCategory = true
     const params = computed(() => {
@@ -365,8 +366,7 @@ export default defineComponent({
         shop_count_end: state.shopCount2,
         shop_fba_count_start: state.shopFbaCount1,
         shop_fba_count_end: state.shopFbaCount2,
-        amazon_self:
-          state.excludeAmazonRetail === '' ? null : state.excludeAmazonRetail,
+        amazon_self: state.excludeAmazonRetail ? state.excludeAmazonRetail : '',
         dl_type: '' // ["xls", "csv"]
       }
     })
@@ -437,7 +437,6 @@ export default defineComponent({
       state.shopFbaCount1 = ''
       state.jancode = ''
       state.asin = ''
-      state.excludeAmazonRetail = ''
       state.excludeAmazonRetail = ''
       nextTick(() => {
         state.showCategory = true
