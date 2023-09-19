@@ -115,6 +115,7 @@ import {
   Vhtml
 } from 'src/components/pages/item/'
 
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   inheritAttrs: false,
@@ -540,7 +541,7 @@ export default defineComponent({
                   }&unique_item_code=${encodeURIComponent(
                     scope.unique_item_code
                   )}`,
-                  target: '_blank'
+                  target: ''
                 },
                 $t('$shop_operate')
               )
@@ -753,7 +754,7 @@ export default defineComponent({
       } else if (type === 'search') {
         const data = cloneDeep(state.params)
         mixParams.params = data
-        queryData(1, true)
+        queryData(state.myCurPage, true)
         clearAllCheckbox()
       }
     }
@@ -774,6 +775,12 @@ export default defineComponent({
     watch(
       () => state.myCurPage,
       () => {
+        const obj = getLocal(state.market + 'itemSearchCondition')
+        obj.curPage = state.myCurPage
+        localStorage.setItem(
+          state.market + 'itemSearchCondition',
+          JSON.stringify(obj)
+        )
         clearAllCheckbox()
       }
     )

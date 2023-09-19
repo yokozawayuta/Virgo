@@ -578,25 +578,18 @@ export default defineComponent({
           render(h, scope) {
             return h(() => [
               h(
-                'span',
+                'a',
                 {
                   class: 'shop-operate',
-                  onClick: () => {
-                    const myState = {
-                      catalogId,
-                      catalogTitle: state.catalogTitle,
-                      item_title: scope.item_title,
-                      unique_item_code: scope.unique_item_code,
-                      itemTitle: scope.item_title
-                    }
-
-                    const query = {
-                      Cpage: state.market,
-                      catalogId,
-                      unique_item_code: scope.unique_item_code
-                    }
-                    linkTo('itemPriceTrend', myState, query)
-                  }
+                  href: `${process.env.BASEURL}/v/item/detail?Cpage=${
+                    state.market
+                  }&catalogId=${
+                    state.catalogId
+                  }&unique_item_code=${encodeURIComponent(
+                    scope.unique_item_code
+                  )}&catalogTitle=${state.catalogTitle}&itemTitle=${
+                    scope.item_title
+                  }`
                 },
                 $t('$shop_operate')
               )

@@ -692,23 +692,7 @@ export default defineComponent({
                 )}&catalogTitle=${state.catalogTitle}&itemTitle=${
                   scope.item_title
                 }`,
-                onClick: ($event) => {
-                  $event.preventDefault()
-                  const myState = {
-                    Cpage: state.market,
-                    catalogId: state.catalogId,
-                    catalogTitle: state.catalogTitle,
-                    unique_item_code: scope.unique_item_code,
-                    itemTitle: scope.item_title
-                  }
-                  const query = {
-                    Cpage: state.market,
-                    catalogId: state.catalogId,
-                    unique_item_code: scope.unique_item_code
-                  }
-                  linkTo('itemRankTrend', myState, query)
-                },
-                target: '_blank'
+                target: ''
               },
               $t('$shop_operate')
             )

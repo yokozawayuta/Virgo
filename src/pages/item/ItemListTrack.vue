@@ -583,21 +583,7 @@ export default {
                   }&unique_item_code=${encodeURIComponent(
                     scope.unique_item_code
                   )}`,
-                  onClick: ($event) => {
-                    $event.preventDefault()
-                    linkTo(
-                      'itemRankTrend',
-                      {
-                        Cpage: state.market,
-                        unique_item_code: scope.unique_item_code
-                      },
-                      {
-                        Cpage: state.market,
-                        unique_item_code: scope.unique_item_code
-                      }
-                    )
-                  },
-                  target: '_blank'
+                  target: ''
                 },
                 $t('$shop_operate')
               )
