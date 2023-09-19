@@ -75,7 +75,11 @@ export default {
       }
       getShopDetail(params).then((res) => {
         if (res.data.code === 20000) {
-          state.breadCrumb[4].title = res.data.data.shop_title
+          if (route.query.type_local) {
+            state.breadCrumb[4].title = res.data.data.shop_title
+          } else {
+            state.breadCrumb[3].title = res.data.data.shop_title
+          }
         }
       })
     }

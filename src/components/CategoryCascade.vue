@@ -36,8 +36,10 @@ export default {
       categoryList: []
     })
     // const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []
-    async function init() {
-      if (prop.cidPath === '') {
+    async function init(flag) {
+      console.log(flag)
+      if (prop.cidPath === '' || flag) {
+        state.categoryList = []
         // 取一级类目
         const obj = {
           cidPath: '',
@@ -171,7 +173,8 @@ export default {
     }
     return {
       ...toRefs(state),
-      changeCategory
+      changeCategory,
+      init
     }
   }
 }

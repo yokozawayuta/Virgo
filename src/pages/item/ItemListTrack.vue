@@ -575,10 +575,16 @@ export default {
           render(h, scope) {
             return h(() => [
               h(
-                'span',
+                'a',
                 {
                   class: 'shop-operate',
-                  onClick: () => {
+                  href: `${process.env.BASEURL}/v/item/detail?Cpage=${
+                    state.market
+                  }&unique_item_code=${encodeURIComponent(
+                    scope.unique_item_code
+                  )}`,
+                  onClick: ($event) => {
+                    $event.preventDefault()
                     linkTo(
                       'itemRankTrend',
                       {
@@ -590,7 +596,8 @@ export default {
                         unique_item_code: scope.unique_item_code
                       }
                     )
-                  }
+                  },
+                  target: '_blank'
                 },
                 $t('$shop_operate')
               )
