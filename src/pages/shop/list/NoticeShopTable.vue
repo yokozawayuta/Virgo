@@ -548,6 +548,7 @@ export default {
         action_type: actionType,
         curPage: curPage.value
       })
+      clearAllCheckbox()
     }
 
     function emitDelete() {
@@ -567,6 +568,7 @@ export default {
       conditionState.order_type =
         state.defaultSort.order === 'descending' ? 'desc' : 'asc'
       queryData(1, true)
+      clearAllCheckbox()
     }
 
     function jumpToDetail(e, row) {

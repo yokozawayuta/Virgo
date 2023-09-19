@@ -71,11 +71,11 @@
               </el-row>
               <el-row>
                 <el-col :span="12">
-                  <span>{{ $t('$visitors') }}</span>
+                  <span>{{ $t('$visitors') }}:</span>
                   <span>{{ resData?.info?.shop_count }}</span>
                 </el-col>
                 <el-col :span="12">
-                  <span>{{ $t('$fba') + $t('$visitors') }}</span>
+                  <span>{{ $t('$fba') + $t('$visitors') }}:</span>
                   <span>{{ resData?.info?.shop_fba_count }}</span>
                 </el-col>
               </el-row>

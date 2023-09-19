@@ -580,23 +580,17 @@ export default defineComponent({
         render(h, scope) {
           return h(() => [
             h(
-              'span',
+              'a',
               {
                 class: 'shop-operate',
-                onClick: () => {
-                  const myState = {
-                    Cpage: state.market,
-                    catalogId: state.catalogId,
-                    unique_item_code: scope.unique_item_code,
-                    itemTitle: scope.item_title
-                  }
-                  const query = {
-                    Cpage: state.market,
-                    catalogId: state.catalogId,
-                    unique_item_code: scope.unique_item_code
-                  }
-                  linkTo('itemRankTrend', myState, query)
-                }
+                href: `${process.env.BASEURL}/v/item/detail?Cpage=${
+                  state.market
+                }&catalogId=${
+                  state.catalogId
+                }&unique_item_code=${encodeURIComponent(
+                  scope.unique_item_code
+                )}`,
+                target: '_blank'
               },
               $t('$shop_operate')
             )
@@ -728,10 +722,6 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    const linkTo = (name, state, query) => {
-      router.push({ name, state, query })
-    }
-
     /**
      * checkbox
      * */
@@ -815,6 +805,7 @@ export default defineComponent({
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)
+        clearAllCheckbox()
       } else if (type === 'download') {
         if (state.market === 'amazon') {
           NDownLoad(
@@ -833,6 +824,7 @@ export default defineComponent({
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)
+        clearAllCheckbox()
       }
     }
 
