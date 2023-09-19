@@ -826,6 +826,7 @@ export default defineComponent({
           defaultSort.value.order === 'descending' ? 'desc' : 'asc'
         const data = cloneDeep(state.params)
         mixParams.params = data
+        state.myCurPage = getLocal(state.market + 'itemSearchCondition').curPage
         queryData(state.myCurPage, true)
         clearAllCheckbox()
       }

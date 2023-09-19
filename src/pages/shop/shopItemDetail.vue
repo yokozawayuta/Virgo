@@ -80,20 +80,30 @@ export default {
           } else {
             state.breadCrumb[3].title = res.data.data.shop_title
           }
+          getItem()
         }
       })
+    } else {
+      getItem()
     }
-    if (!getShopSession(state.unique_item_code)) {
-      const params = {
-        market: state.market,
-        unique_item_codes: [state.unique_item_code]
+    function getItem() {
+      if (!getShopSession(state.unique_item_code)) {
+        const params = {
+          market: state.market,
+          unique_item_codes: [state.unique_item_code]
+        }
+        getItemInfo(params).then((res) => {
+          if (res.data.code === 20000) {
+            if (route.query.type_local) {
+              state.breadCrumb[6].title = res.data.data.list[0].item_title
+            } else {
+              state.breadCrumb[5].title = res.data.data.list[0].item_title
+            }
+          }
+        })
       }
-      getItemInfo(params).then((res) => {
-        if (res.data.code === 20000) {
-          state.breadCrumb[5].title = res.data.data.list[0].item_title
-        }
-      })
     }
+
     function goToPath(path) {
       if (path === 'list') {
         router.push({ name: 'shopList' })
