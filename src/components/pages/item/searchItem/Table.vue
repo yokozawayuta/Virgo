@@ -183,7 +183,7 @@ export default defineComponent({
       showDialog: inject('showDialog'),
       formSize: inject('formSize'),
       tableName: [],
-      myCurPage: null,
+      myCurPage: 1,
       compareRef: null
     })
     if (getLocal(state.market + 'itemSearchCondition')) {

@@ -217,7 +217,7 @@
                 type="default"
                 class="row justify-center"
                 colorType="green"
-                @click.stop="submitForm('ruleForm')"
+                @click.stop="submitForm(1)"
               >
                 <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
                 {{ $t('$searchItem') }}
@@ -312,7 +312,8 @@ export default defineComponent({
       cidPath: route.query.cid_path
         ? decodeURIComponent(route.query.cid_path)
         : '',
-      conditionLoading: false
+      conditionLoading: false,
+      curPage: 1
     })
     if (getLocal(state.market + 'itemSearchCondition')) {
       const obj = getLocal(state.market + 'itemSearchCondition')
@@ -334,6 +335,7 @@ export default defineComponent({
       state.advertise = obj.has_ads || ''
       state.jancode = obj.jan || ''
       state.asin = obj.asin || ''
+      state.curPage = obj.curPage || 1
       state.reviewRate1 = obj.review_rate_start || ''
       state.reviewRate2 = obj.review_rate_end || ''
       state.shopCount1 = obj.shop_count_start || ''
@@ -366,6 +368,7 @@ export default defineComponent({
         shop_count_end: state.shopCount2,
         shop_fba_count_start: state.shopFbaCount1,
         shop_fba_count_end: state.shopFbaCount2,
+        curPage: 1,
         amazon_self: state.excludeAmazonRetail ? state.excludeAmazonRetail : '',
         dl_type: '' // ["xls", "csv"]
       }
@@ -401,7 +404,8 @@ export default defineComponent({
         { validator: geneValidatePass('shopFbaCount'), trigger: 'blur' }
       ]
     })
-    const submitForm = debounce(async () => {
+    const submitForm = debounce(async (Page) => {
+      params.value.curPage = Page
       if (state.formRef) {
         try {
           await state.formRef.validate()
@@ -457,7 +461,7 @@ export default defineComponent({
 
     onMounted(() => {
       if (state.cidPath) {
-        submitForm()
+        submitForm(state.curPage)
       }
     })
     function formatterNum(key) {

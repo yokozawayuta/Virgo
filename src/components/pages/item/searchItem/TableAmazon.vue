@@ -168,7 +168,7 @@ export default defineComponent({
       checkedName: inject('checkedName'),
       showDialog: inject('showDialog'),
       formSize: inject('formSize'),
-      myCurPage: null,
+      myCurPage: 1,
       compareRef: null,
       tableName: [
         {

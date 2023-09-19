@@ -151,7 +151,7 @@
                 type="default"
                 class="row justify-center"
                 colorType="green"
-                @click.stop="submitForm('ruleForm')"
+                @click.stop="submitForm(1)"
               >
                 <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
                 {{ $t('$searchItem') }}
@@ -240,7 +240,8 @@ export default defineComponent({
       injectSearchParams: inject('searchParams'),
       formSize: inject('formSize'),
       formRef: null,
-      cidPath: ''
+      cidPath: '',
+      curPage: 1
     })
     if (getLocal(state.market + 'itemSearchCondition')) {
       const obj = getLocal(state.market + 'itemSearchCondition')
@@ -263,6 +264,7 @@ export default defineComponent({
       state.advertise = obj.has_ads || ''
       state.jancode = obj.jan
       state.tag = obj.tag_keyword_like
+      state.curPage = obj.curPage
     }
     state.showCategory = true
     const geneValidatePass = (type) => {
@@ -342,6 +344,7 @@ export default defineComponent({
         has_ads: state.advertise !== '' ? Number(state.advertise) : '', // [0,1] or null
         jan: state.jancode,
         sort_type: 'last_30_sales',
+        curPage: state.curPage,
         order_type: 'desc', // asc
         dl_type: '' // ["xls", "csv"]
       }
@@ -349,7 +352,8 @@ export default defineComponent({
     function getCategory(category, flag) {
       state.cidPath = category
     }
-    const submitForm = debounce(async () => {
+    const submitForm = debounce(async (Page) => {
+      params.value.curPage = Page
       if (state.formRef) {
         try {
           await state.formRef.validate()
@@ -369,7 +373,7 @@ export default defineComponent({
     )
     onMounted(() => {
       if (state.cidPath) {
-        submitForm()
+        submitForm(state.curPage)
       }
     })
     // JANCODE
