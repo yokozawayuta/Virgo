@@ -756,6 +756,7 @@ export default defineComponent({
       } else if (type === 'search') {
         const data = cloneDeep(state.params)
         mixParams.params = data
+        state.myCurPage = getLocal(state.market + 'itemSearchCondition').curPage
         queryData(state.myCurPage, true)
         clearAllCheckbox()
       }

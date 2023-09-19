@@ -557,11 +557,7 @@ export default {
           render(h, scope) {
             let ref = ''
             if (state.market === 'amazon') {
-              ref = `${process.env.BASEURL}/v/shop/amazonDetail?Cpage=${
-                state.market
-              }&platform_shop_code=${encodeURIComponent(
-                scope.platform_shop_code
-              )}&unique_item_code=${encodeURIComponent(scope.unique_item_code)}`
+              ref = `${process.env.BASEURL}/v/shop/amazonDetail?Cpage=${state.market}&platform_shop_code=${scope.platform_shop_code}&unique_item_code=${scope.unique_item_code}`
             } else {
               ref = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
                 state.market
