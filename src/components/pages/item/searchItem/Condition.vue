@@ -253,18 +253,18 @@ export default defineComponent({
       state.shopNameExcludeKeyword = obj.shop_keyword_cut
       state.itemIncludeKeyword = obj.item_keyword_like
       state.itemExcludeKeyword = obj.item_keyword_cut
-      state.price1 = obj.price_start
-      state.price2 = obj.price_end
+      state.price1 = obj.price_start ? obj.price_start * 1 : ''
+      state.price2 = obj.price_end ? obj.price_end * 1 : ''
       state.sale1 = obj.last_30_sales_start
-        ? parseInt(obj.last_30_sales_start / 1000)
+        ? parseInt(obj.last_30_sales_start / 1000) + ''
         : ''
       state.sale2 = obj.last_30_sales_end
-        ? parseInt(obj.last_30_sales_end / 1000)
+        ? parseInt(obj.last_30_sales_end / 1000) + ''
         : ''
-      state.review1 = obj.review_num_start
-      state.review2 = obj.review_num_end
-      state.inventory = obj.has_inventory
-      state.advertise = obj.has_ads
+      state.review1 = obj.review_num_start ? obj.review_num_start * 1 : ''
+      state.review2 = obj.review_num_end ? obj.review_num_end * 1 : ''
+      state.inventory = obj.has_inventory || ''
+      state.advertise = obj.has_ads || ''
       state.jancode = obj.jan
       state.tag = obj.tag_keyword_like
     }
@@ -342,8 +342,8 @@ export default defineComponent({
         review_num_start: state.review1,
         review_num_end: state.review2,
         tag_keyword_like: state.tag,
-        has_inventory: state.inventory !== '' ? Number(state.inventory) : null, // [0,1] or null
-        has_ads: state.advertise !== '' ? Number(state.advertise) : null, // [0,1] or null
+        has_inventory: state.inventory !== '' ? Number(state.inventory) : '', // [0,1] or null
+        has_ads: state.advertise !== '' ? Number(state.advertise) : '', // [0,1] or null
         jan: state.jancode,
         sort_type: 'last_30_sales',
         order_type: 'desc', // asc
