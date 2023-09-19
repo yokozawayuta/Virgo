@@ -80,7 +80,10 @@ const getAllAuthPro = (auth) => {
   return store.getters['example/getAllAuthPro'](auth)
 }
 const isStatTrendValid =
-  getAllAuthPro('StatSimpleController') && !getAllAuthPro('StatSimpleInvisible')
+  (getAllAuthPro('StatSimpleController') &&
+    !getAllAuthPro('StatSimpleInvisible')) ||
+  (getAllAuthPro('StatSimpleController') &&
+    !getAllAuthPro('YahooStatSimpleInvisible'))
 
 const ruleForm = reactive({
   report_title: '',

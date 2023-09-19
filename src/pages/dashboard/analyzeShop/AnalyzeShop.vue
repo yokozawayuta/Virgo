@@ -8,10 +8,12 @@
               result.info.shop_title
             }}は、{{ result.info.target_month }}において以下の結果となりました。
           </p>
-          <p>各モールともに推定売上トップ3の第3階層を表示します。</p>
+          <p>
+            {{ result.info.market }}モール推定売上トップ3の第3階層を表示します。
+          </p>
           <br />
           <p>
-            なお、ショップ名、商品名、金額をクリックいただけると、ショップ分析、商品分析、成長機会分析へ遷移します。
+            なお、ショップ名、商品名をクリックいただけると、ショップ分析、商品分析へ遷移します。
           </p>
           <br />
           <div
@@ -40,7 +42,7 @@
                 v-for="shop in item.competition_shop"
                 :key="shop.platform_shop_code"
               >
-                {{ shop.cur_rank }}位の
+                、{{ shop.cur_rank }}位の
                 <el-link type="primary" @click="pushShopPage(shop.shop_title)">
                   {{ shop.shop_title }}
                 </el-link>
@@ -127,7 +129,10 @@ const getAllAuthPro = (auth) => {
   return store.getters['example/getAllAuthPro'](auth)
 }
 const isStatTrendValid =
-  getAllAuthPro('StatSimpleController') && !getAllAuthPro('StatSimpleInvisible')
+  (getAllAuthPro('StatSimpleController') &&
+    !getAllAuthPro('StatSimpleInvisible')) ||
+  (getAllAuthPro('StatSimpleController') &&
+    !getAllAuthPro('YahooStatSimpleInvisible'))
 
 const isRakutenShopValid =
   getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible')

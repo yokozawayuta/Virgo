@@ -150,7 +150,7 @@ const mallUpdated = () => {
 
 const condition = reactive({
   market: 'rakuten',
-  date_range: 'last3m',
+  date_range: 'last13m',
   compare_type: 'yoy',
   report_title: 'AIショップレポート',
   cid_path: '',

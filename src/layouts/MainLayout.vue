@@ -177,8 +177,10 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  authVisibleMap.rakuten.dashboard ||
-                  authVisibleMap.yahoo.dashboard
+                  (getAllAuthPro('StatSimpleController') &&
+                    !getAllAuthPro('StatSimpleInvisible')) ||
+                  (getAllAuthPro('StatSimpleController') &&
+                    !getAllAuthPro('YahooStatSimpleInvisible'))
                 "
               >
                 <a :href="url.url38" target="_blank" class="noDecoration">
@@ -1430,6 +1432,7 @@ export default {
 .mbgWhite {
   background: #f6f5f6;
 }
+
 .page-padding {
   padding-bottom: 40px;
 }
