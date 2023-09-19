@@ -589,9 +589,7 @@ export default defineComponent({
                   state.catalogId
                 }&unique_item_code=${encodeURIComponent(
                   scope.unique_item_code
-                )}&catalogTitle=${state.catalogTitle}&itemTitle=${
-                  scope.item_title
-                }`,
+                )}`,
                 onClick: ($event) => {
                   $event.preventDefault()
                   const myState = {
