@@ -264,10 +264,10 @@ export default {
               },
               { title: $t('$shop_tableName35'), path: 'itemList' }
             )
+            getItemDetail()
           }
         })
       }
-      getItemDetail()
     }
     function getItemDetail() {
       const params = {
