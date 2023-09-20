@@ -575,11 +575,7 @@ export default {
                 {
                   class: 'shop-operate',
                   href: ref,
-                  onClick: ($event) => {
-                    $event.preventDefault()
-                    goToPath('detail', scope)
-                  },
-                  target: '_blank'
+                  target: ''
                 },
                 $t('$shop_operate')
               )

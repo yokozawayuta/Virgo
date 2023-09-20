@@ -648,7 +648,7 @@ export default {
         '最近30日販売数量（個数）',
         'レビュー数',
         '商品評価',
-        '商品URL'
+        '画像URL'
       ]
 
       const contentData = data.data.list.map((element) => {

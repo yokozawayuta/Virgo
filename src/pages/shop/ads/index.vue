@@ -13,7 +13,7 @@
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div
+        <!-- <div
           v-for="item in tabList"
           :key="item.type"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
@@ -22,7 +22,19 @@
           <font-awesome-icon :icon="item.icon" class="b-mr-5" />
           {{ item.name }}
           <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
-        </div>
+        </div> -->
+        <a
+          v-for="item in tabList"
+          :key="item.type"
+          @click.prevent="switchTab(item)"
+          :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+          :href="item.href"
+        >
+          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
+          <a>{{ item.name }}</a>
+
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+        </a>
       </div>
       <div class="tab-contents">
         <ItemAds v-if="tab === '1'"></ItemAds>
@@ -33,8 +45,8 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, onUnmounted, reactive, ref, toRefs, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
 
@@ -49,47 +61,69 @@ import ItemAdd from './itemAdd.vue'
 export default {
   components: { ItemAds, AdsAnalysis, ItemAdd },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       shopName: '',
-      tab: route.currentRoute.value.name || 'itemList',
-      unique_item_code: route.currentRoute.value.query.unique_item_code
-        ? decodeURIComponent(route.currentRoute.value.query.unique_item_code)
+      tab: route.query?.name || 'itemList',
+      unique_item_code: route.query?.unique_item_code
+        ? decodeURIComponent(route.query?.unique_item_code)
         : '',
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code
-        ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
+      platform_shop_code: route.query?.platform_shop_code
+        ? decodeURIComponent(route.query?.platform_shop_code)
         : '',
-      from: route.currentRoute.value.query.from || '',
-      date: route.currentRoute.value.query.date || '',
-      dateStart: route.currentRoute.value.query.date_start || '',
-      dateEnd: route.currentRoute.value.query.date_end || '',
+      from: route.query?.from || '',
+      date: route.query?.date || '',
+      dateStart: route.query?.date_start || '',
+      dateEnd: route.query?.date_end || '',
       shopId: '',
       breadCrumb: [],
       type: '1',
-      tabList: [
-        {
-          type: '1',
-          name: $t('$shop_item_ads'),
-          icon: ['fas', 'cubes'],
-          path: 'itemAds'
-        },
-        {
-          type: '2',
-          name: $t('$advertisementAnalysis'),
-          icon: ['fas', 'calendar-days'],
-          path: 'adsAnalysis'
-        },
-        {
-          type: '3',
-          name: $t('$trackItem'),
-          icon: ['fas', 'eye'],
-          path: 'itemAdd'
-        }
-      ]
+      tabList: []
     })
+    state.tabList = [
+      {
+        type: '1',
+        name: $t('$shop_item_ads'),
+        icon: ['fas', 'cubes'],
+        path: 'itemAds',
+        href: `${process.env.BASEURL}/v/marketing/item/adList?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(
+          state.platform_shop_code
+        )}&unique_item_code=${encodeURIComponent(
+          state.unique_item_code
+        )}&from=${state.from}&date=${state.date}`
+      },
+      {
+        type: '2',
+        name: $t('$advertisementAnalysis'),
+        icon: ['fas', 'calendar-days'],
+        path: 'adsAnalysis',
+        href: `${process.env.BASEURL}/v/marketing/item/adAnalysis?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(
+          state.platform_shop_code
+        )}&unique_item_code=${encodeURIComponent(
+          state.unique_item_code
+        )}&from=${state.from}&date=${state.date}`
+      },
+      {
+        type: '3',
+        name: $t('$trackItem'),
+        icon: ['fas', 'eye'],
+        path: 'itemAdd',
+        href: `${process.env.BASEURL}/v/marketing/item/track?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(
+          state.platform_shop_code
+        )}&unique_item_code=${encodeURIComponent(
+          state.unique_item_code
+        )}&from=${state.from}&date=${state.date}`
+      }
+    ]
     watch(
-      () => route.currentRoute.value.path,
+      () => route.path,
       (newVal, oldval) => {
         state.breadCrumb = []
         state.breadCrumb.push(
@@ -117,15 +151,13 @@ export default {
           })
         }
 
-        if (route.currentRoute.value.path.indexOf('/item/adList') > -1) {
+        if (route.path.indexOf('/item/adList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$shop_item_ads') })
-        } else if (
-          route.currentRoute.value.path.indexOf('/item/adAnalysis') > -1
-        ) {
+        } else if (route.path.indexOf('/item/adAnalysis') > -1) {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
-        } else if (route.currentRoute.value.path.indexOf('/item/track') > -1) {
+        } else if (route.path.indexOf('/item/track') > -1) {
           state.tab = '3'
           state.breadCrumb.push({ title: $t('$trackItem') })
         }
@@ -243,19 +275,42 @@ export default {
         })
       }
     }
-    function switchTab(path) {
-      router.push({
-        name: path,
-        query: filterParams({
-          Cpage: state.market,
-          unique_item_code: encodeURIComponent(state.unique_item_code),
-          platform_shop_code: encodeURIComponent(state.platform_shop_code),
-          date: state.date,
-          from: state.from,
-          date_start: state.dateStart,
-          date_end: state.dateEnd
+    const keyDownKey = ref(false)
+    const keyDown = (e) => {
+      keyDownKey.value = e.keyCode
+    }
+    const keyDown1 = (e) => {
+      keyDownKey.value = 0
+    }
+    onMounted(() => {
+      window.addEventListener('keydown', keyDown)
+      window.addEventListener('keyup', keyDown1)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('keydown', keyDown, false)
+      window.removeEventListener('keyup', keyDown1, false)
+    })
+    function switchTab(item) {
+      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
+      if (
+        (keyDownKey.value === 17 && !isMac) ||
+        (keyDownKey.value === 43 && isMac)
+      ) {
+        window.open(item.href)
+      } else {
+        router.push({
+          name: item.path,
+          query: filterParams({
+            Cpage: state.market,
+            unique_item_code: encodeURIComponent(state.unique_item_code),
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            date: state.date,
+            from: state.from,
+            date_start: state.dateStart,
+            date_end: state.dateEnd
+          })
         })
-      })
+      }
     }
     return {
       ...toRefs(state),
