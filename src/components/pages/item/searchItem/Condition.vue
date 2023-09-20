@@ -386,7 +386,8 @@ export default defineComponent({
         const params = {
           item_keyword_like: state.itemIncludeKeyword,
           cid_path: state.cidPath,
-          shop_keyword_like: state.shopName
+          shop_keyword_like: state.shopName,
+          curPage: 1
         }
         localStorage.setItem(
           state.market + 'itemSearchCondition',
