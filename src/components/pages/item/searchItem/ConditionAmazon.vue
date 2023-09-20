@@ -241,7 +241,7 @@ import {
   onMounted,
   nextTick
 } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
 import { debounce } from 'lodash'
@@ -268,6 +268,7 @@ export default defineComponent({
   injects: ['showDialog', 'checkedName', 'formSize', 'searchParams'],
   setup(_, { emit }) {
     const route = useRoute()
+    const router = useRouter()
     const state = reactive({
       showCategory: false,
       jancode: '',
@@ -315,36 +316,44 @@ export default defineComponent({
       conditionLoading: false,
       curPage: 1
     })
-    if (getLocal(state.market + 'itemSearchCondition')) {
-      const obj = getLocal(state.market + 'itemSearchCondition')
-      state.cidPath = obj.cid_path
-      state.brand = obj.tag_keyword_like
-      state.itemIncludeKeyword = obj.item_keyword_like
-      state.itemExcludeKeyword = obj.item_keyword_cut
-      state.price1 = obj.price_start ? obj.price_start * 1 : ''
-      state.price2 = obj.price_end ? obj.price_end * 1 : ''
-      state.sale1 = obj.last_30_sales_start
-        ? parseInt(obj.last_30_sales_start / 1000) + ''
-        : ''
-      state.sale2 = obj.last_30_sales_end
-        ? parseInt(obj.last_30_sales_end / 1000) + ''
-        : ''
-      state.review1 = obj.review_num_start || ''
-      state.review2 = obj.review_num_end || ''
-      state.inventory = obj.has_inventory || ''
-      state.advertise = obj.has_ads || ''
-      state.jancode = obj.jan || ''
-      state.asin = obj.asin || ''
-      state.curPage = obj.curPage || 1
-      state.reviewRate1 = obj.review_rate_start || ''
-      state.reviewRate2 = obj.review_rate_end || ''
-      state.shopCount1 = obj.shop_count_start || ''
-      state.shopCount2 = obj.shop_count_end || ''
-      state.shopFbaCount1 = obj.shop_fba_count_start || ''
-      state.shopFbaCount2 = obj.shop_fba_count_end || ''
-      state.excludeAmazonRetail = obj.excludeAmazonRetail
-        ? obj.excludeAmazonRetail
-        : ''
+    if (route?.query?.cid_path) {
+      state.cidPath = decodeURIComponent(route.query.cid_path)
+      state.itemIncludeKeyword = decodeURIComponent(
+        route?.query?.item_keyword_like || ''
+      )
+      state.shopName = decodeURIComponent(route?.query?.shop_title || '')
+    } else {
+      if (getLocal(state.market + 'itemSearchCondition')) {
+        const obj = getLocal(state.market + 'itemSearchCondition')
+        state.cidPath = obj.cid_path
+        state.brand = obj.tag_keyword_like
+        state.itemIncludeKeyword = obj.item_keyword_like
+        state.itemExcludeKeyword = obj.item_keyword_cut
+        state.price1 = obj.price_start ? obj.price_start * 1 : ''
+        state.price2 = obj.price_end ? obj.price_end * 1 : ''
+        state.sale1 = obj.last_30_sales_start
+          ? parseInt(obj.last_30_sales_start / 1000) + ''
+          : ''
+        state.sale2 = obj.last_30_sales_end
+          ? parseInt(obj.last_30_sales_end / 1000) + ''
+          : ''
+        state.review1 = obj.review_num_start || ''
+        state.review2 = obj.review_num_end || ''
+        state.inventory = obj.has_inventory || ''
+        state.advertise = obj.has_ads || ''
+        state.jancode = obj.jan || ''
+        state.asin = obj.asin || ''
+        state.curPage = obj.curPage || 1
+        state.reviewRate1 = obj.review_rate_start || ''
+        state.reviewRate2 = obj.review_rate_end || ''
+        state.shopCount1 = obj.shop_count_start || ''
+        state.shopCount2 = obj.shop_count_end || ''
+        state.shopFbaCount1 = obj.shop_fba_count_start || ''
+        state.shopFbaCount2 = obj.shop_fba_count_end || ''
+        state.excludeAmazonRetail = obj.excludeAmazonRetail
+          ? obj.excludeAmazonRetail
+          : ''
+      }
     }
     state.showCategory = true
     const params = computed(() => {
@@ -460,9 +469,22 @@ export default defineComponent({
     })
 
     onMounted(() => {
-      if (state.cidPath) {
-        console.log(state.curPage)
-        submitForm(state.curPage)
+      if (route.query.cid_path) {
+        const params = {
+          item_keyword_like: state.itemIncludeKeyword,
+          cid_path: state.cidPath,
+          shop_keyword_like: state.shopName,
+          curPage: 1
+        }
+        localStorage.setItem(
+          state.market + 'itemSearchCondition',
+          JSON.stringify(params)
+        )
+        router.push({ name: 'searchItem', query: { Cpage: state.market } })
+      } else {
+        if (state.cidPath) {
+          submitForm(state.curPage)
+        }
       }
     })
     function formatterNum(key) {

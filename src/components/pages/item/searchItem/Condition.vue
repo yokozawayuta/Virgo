@@ -175,7 +175,7 @@ import {
   onMounted,
   nextTick
 } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { debounce } from 'lodash'
 
@@ -200,6 +200,7 @@ export default defineComponent({
   emits: ['search'],
   injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {
+    const router = useRouter()
     const route = useRoute()
     const state = reactive({
       showCategory: false,
@@ -243,29 +244,38 @@ export default defineComponent({
       cidPath: '',
       curPage: 1
     })
-    if (getLocal(state.market + 'itemSearchCondition')) {
-      const obj = getLocal(state.market + 'itemSearchCondition')
-      state.cidPath = obj.cid_path
-      state.shopName = obj.shop_keyword_like
-      state.shopNameExcludeKeyword = obj.shop_keyword_cut
-      state.itemIncludeKeyword = obj.item_keyword_like
-      state.itemExcludeKeyword = obj.item_keyword_cut
-      state.price1 = obj.price_start || ''
-      state.price2 = obj.price_end || ''
-      state.sale1 = obj.last_30_sales_start
-        ? parseInt(obj.last_30_sales_start / 1000) + ''
-        : ''
-      state.sale2 = obj.last_30_sales_end
-        ? parseInt(obj.last_30_sales_end / 1000) + ''
-        : ''
-      state.review1 = obj.review_num_start || ''
-      state.review2 = obj.review_num_end || ''
-      state.inventory = obj.has_inventory || ''
-      state.advertise = obj.has_ads || ''
-      state.jancode = obj.jan
-      state.tag = obj.tag_keyword_like
-      state.curPage = obj.curPage
+    if (route?.query?.cid_path) {
+      state.cidPath = decodeURIComponent(route.query.cid_path)
+      state.itemIncludeKeyword = decodeURIComponent(
+        route?.query?.item_keyword_like || ''
+      )
+      state.shopName = decodeURIComponent(route?.query?.shop_title || '')
+    } else {
+      if (getLocal(state.market + 'itemSearchCondition')) {
+        const obj = getLocal(state.market + 'itemSearchCondition')
+        state.cidPath = obj.cid_path
+        state.shopName = obj.shop_keyword_like
+        state.shopNameExcludeKeyword = obj.shop_keyword_cut
+        state.itemIncludeKeyword = obj.item_keyword_like
+        state.itemExcludeKeyword = obj.item_keyword_cut
+        state.price1 = obj.price_start || ''
+        state.price2 = obj.price_end || ''
+        state.sale1 = obj.last_30_sales_start
+          ? parseInt(obj.last_30_sales_start / 1000) + ''
+          : ''
+        state.sale2 = obj.last_30_sales_end
+          ? parseInt(obj.last_30_sales_end / 1000) + ''
+          : ''
+        state.review1 = obj.review_num_start || ''
+        state.review2 = obj.review_num_end || ''
+        state.inventory = obj.has_inventory || ''
+        state.advertise = obj.has_ads || ''
+        state.jancode = obj.jan
+        state.tag = obj.tag_keyword_like
+        state.curPage = obj.curPage
+      }
     }
+
     state.showCategory = true
     const geneValidatePass = (type) => {
       const validatePass = (rule, value, callback) => {
@@ -372,8 +382,22 @@ export default defineComponent({
       store.getters['example/getAllAuthPro']('StatSimpleController')
     )
     onMounted(() => {
-      if (state.cidPath) {
-        submitForm(state.curPage)
+      if (route.query.cid_path) {
+        const params = {
+          item_keyword_like: state.itemIncludeKeyword,
+          cid_path: state.cidPath,
+          shop_keyword_like: state.shopName,
+          curPage: 1
+        }
+        localStorage.setItem(
+          state.market + 'itemSearchCondition',
+          JSON.stringify(params)
+        )
+        router.push({ name: 'searchItem', query: { Cpage: state.market } })
+      } else {
+        if (state.cidPath) {
+          submitForm(state.curPage)
+        }
       }
     })
     // JANCODE

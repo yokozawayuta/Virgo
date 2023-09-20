@@ -601,16 +601,25 @@ export default {
               )}&item_code=${scope.item_code}&form=shop`
             }
             return h(() => [
+              // h(
+              //   'a',
+              //   {
+              //     class: 'shop-operate',
+              //     href: ref,
+              //     onClick: ($event) => {
+              //       $event.preventDefault()
+              //       goToPath('itemDetail', scope)
+              //     },
+              //     target: ''
+              //   },
+              //   $t('$shop_operate')
+              // )
               h(
                 'a',
                 {
                   class: 'shop-operate',
                   href: ref,
-                  onClick: ($event) => {
-                    $event.preventDefault()
-                    goToPath('itemDetail', scope)
-                  },
-                  target: '_blank'
+                  target: ''
                 },
                 $t('$shop_operate')
               )
