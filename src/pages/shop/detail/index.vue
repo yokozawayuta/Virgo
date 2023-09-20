@@ -13,16 +13,29 @@
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div
+        <!-- <div
           v-for="item in tabList"
           :key="item.type"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.path)"
         >
           <font-awesome-icon :icon="item.icon" class="b-mr-5" />
-          {{ item.name }}
+          <a>{{ item.name }}</a>
+
           <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
-        </div>
+        </div> -->
+        <a
+          v-for="item in tabList"
+          :key="item.type"
+          @click="switchTab(item)"
+          :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+          :href="item.href"
+        >
+          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
+          <a>{{ item.name }}</a>
+
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+        </a>
       </div>
       <div class="tab-contents">
         <ItemList v-if="tab === '1'"></ItemList>
@@ -41,8 +54,8 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, onUnmounted, reactive, ref, toRefs, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
 
@@ -78,71 +91,96 @@ export default {
       yahoo: 'YahooMarketingInvisible',
       amazon: 'AmazonMarketingInvisible'
     }
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       shopName: '',
-      tab: route.currentRoute.value.name || 'itemList',
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code
-        ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
+      tab: route.query.name || 'itemList',
+      platform_shop_code: route.query.platform_shop_code
+        ? decodeURIComponent(route.query.platform_shop_code)
         : '',
-      unique_item_code: route.currentRoute.value.query.unique_item_code
-        ? decodeURIComponent(route.currentRoute.value.query.unique_item_code)
+      unique_item_code: route.query.unique_item_code
+        ? decodeURIComponent(route.query.unique_item_code)
         : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
-      tabList: [
-        {
-          type: '1',
-          name: $t('$itemAll'),
-          icon: ['fas', 'cart-shopping'],
-          path: 'itemList'
-        },
-        {
-          type: '2',
-          name: $t('$ShopSituation'),
-          icon: ['fas', 'chart-line'],
-          path: 'trend'
-        },
-        {
-          type: '3',
-          name: $t('$shopAdd'),
-          icon: ['fas', 'eye'],
-          path: 'shopTrack'
-        },
-        {
-          type: '4',
-          name: $t('$shopDetail'),
-          icon: ['fas', 'store'],
-          path: 'shopDetail'
-        },
-        {
-          type: '5',
-          name: $t('$structuralAnalysis'),
-          icon: ['fas', 'bars'],
-          path: 'salesTotal'
-        },
-        {
-          type: '6',
-          name: $t('$categoryAnalysis'),
-          icon: ['fas', 'chart-pie'],
-          path: 'category'
-        },
-        {
-          type: '7',
-          name: $t('$itemAdvertisement'),
-          icon: ['fas', 'cubes'],
-          path: 'topItemList'
-        },
-        {
-          type: '8',
-          name: $t('$advertisementAnalysis'),
-          icon: ['fas', 'calendar-days'],
-          path: 'analysis'
-        }
-      ]
+      tabList: []
     })
+    state.tabList = [
+      {
+        type: '1',
+        name: $t('$itemAll'),
+        icon: ['fas', 'cart-shopping'],
+        path: 'itemList',
+        href: `${process.env.BASEURL}/v/shop/itemList?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
+      },
+      {
+        type: '2',
+        name: $t('$ShopSituation'),
+        icon: ['fas', 'chart-line'],
+        path: 'trend',
+        href: `${process.env.BASEURL}/v/shop/trend?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
+      },
+      {
+        type: '3',
+        name: $t('$shopAdd'),
+        icon: ['fas', 'eye'],
+        path: 'shopTrack',
+        href: `${process.env.BASEURL}/v/shop/shopTrack?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
+      },
+      {
+        type: '4',
+        name: $t('$shopDetail'),
+        icon: ['fas', 'store'],
+        path: 'shopDetail',
+        href: `${process.env.BASEURL}/v/shop/detail?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
+      },
+      {
+        type: '5',
+        name: $t('$structuralAnalysis'),
+        icon: ['fas', 'bars'],
+        path: 'salesTotal',
+        href: `${process.env.BASEURL}/v/shop/salesTotal?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
+      },
+      {
+        type: '6',
+        name: $t('$categoryAnalysis'),
+        icon: ['fas', 'chart-pie'],
+        path: 'category',
+        href: `${process.env.BASEURL}/v/shop/category?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
+      },
+      {
+        type: '7',
+        name: $t('$itemAdvertisement'),
+        icon: ['fas', 'cubes'],
+        path: 'topItemList',
+        href: `${process.env.BASEURL}/v/shop/topItemList?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
+      },
+      {
+        type: '8',
+        name: $t('$advertisementAnalysis'),
+        icon: ['fas', 'calendar-days'],
+        path: 'analysis',
+        href: `${process.env.BASEURL}/v/shop/analysis?Cpage=${
+          state.market
+        }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
+      }
+    ]
     if (
       getAllAuthPro(marketingInvisibleAuth[state.market]) ||
       state.market === 'amazon'
@@ -154,7 +192,7 @@ export default {
       state.tabList.splice(5, 2)
     }
     watch(
-      () => route.currentRoute.value.path,
+      () => route.path,
       (newVal, oldval) => {
         state.breadCrumb = []
         state.breadCrumb.push(
@@ -167,44 +205,40 @@ export default {
           { title: $t('$shopAnalysis') },
           { title: $t('$shop_all'), path: 'shopList' }
         )
-        if (route.currentRoute.value.path.indexOf('/shop/itemList') > -1) {
+        if (route.path.indexOf('/shop/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAll') })
-        } else if (route.currentRoute.value.path.indexOf('/trend') > -1) {
+        } else if (route.path.indexOf('/trend') > -1) {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$ShopSituation') })
-        } else if (route.currentRoute.value.path.indexOf('/shopTrack') > -1) {
+        } else if (route.path.indexOf('/shopTrack') > -1) {
           state.breadCrumb.push({ title: $t('$shopAdd') })
           state.tab = '3'
-          if (route.currentRoute.value.query?.type === 'title') {
+          if (route.query?.type === 'title') {
             state.breadCrumb.push({ title: $t('$shop_change_name') })
-          } else if (route.currentRoute.value.query?.type === 'rank') {
+          } else if (route.query?.type === 'rank') {
             state.breadCrumb.push({ title: $t('$shop_rank') })
-          } else if (route.currentRoute.value.query?.type === 'new_item') {
+          } else if (route.query?.type === 'new_item') {
             state.breadCrumb.push({ title: $t('$shop_new_item') })
           } else {
             state.breadCrumb.push({ title: $t('$price2') })
           }
-        } else if (route.currentRoute.value.path.indexOf('/detail') > -1) {
+        } else if (route.path.indexOf('/detail') > -1) {
           state.tab = '4'
           state.breadCrumb.push({ title: $t('$shopDetail') })
-        } else if (route.currentRoute.value.path.indexOf('/salesTotal') > -1) {
+        } else if (route.path.indexOf('/salesTotal') > -1) {
           state.tab = '5'
           state.breadCrumb.push({ title: $t('$structuralAnalysis') })
-        } else if (route.currentRoute.value.path.indexOf('/category') > -1) {
+        } else if (route.path.indexOf('/category') > -1) {
           state.tab = '6'
           state.breadCrumb.push({ title: $t('$categoryAnalysis') })
-        } else if (
-          route.currentRoute.value.path.indexOf('/marketing/itemList') > -1
-        ) {
+        } else if (route.path.indexOf('/marketing/itemList') > -1) {
           if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
             store.commit('example/setErrorNoAuth')
           }
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
-        } else if (
-          route.currentRoute.value.path.indexOf('/marketing/adAnalysis') > -1
-        ) {
+        } else if (route.path.indexOf('/marketing/adAnalysis') > -1) {
           if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
             store.commit('example/setErrorNoAuth')
           }
@@ -320,14 +354,37 @@ export default {
         router.push({ name: 'shopList', query: { Cpage: state.market } })
       }
     }
-    function switchTab(path) {
-      router.push({
-        name: path,
-        query: filterParams({
-          Cpage: state.market,
-          platform_shop_code: encodeURIComponent(state.platform_shop_code)
+    const keyDownKey = ref(false)
+    const keyDown = (e) => {
+      keyDownKey.value = e.keyCode
+    }
+    const keyDown1 = (e) => {
+      keyDownKey.value = 0
+    }
+    onMounted(() => {
+      window.addEventListener('keydown', keyDown)
+      window.addEventListener('keyup', keyDown1)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('keydown', keyDown, false)
+      window.removeEventListener('keyup', keyDown1, false)
+    })
+    function switchTab(item) {
+      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
+      if (
+        (keyDownKey.value === 17 && !isMac) ||
+        (keyDownKey.value === 43 && isMac)
+      ) {
+        window.open(item.href)
+      } else {
+        router.push({
+          name: item.path,
+          query: filterParams({
+            Cpage: state.market,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code)
+          })
         })
-      })
+      }
     }
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
