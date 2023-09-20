@@ -167,7 +167,7 @@ export default {
         name: $t('$itemAdvertisement'),
         icon: ['fas', 'cubes'],
         path: 'topItemList',
-        href: `${process.env.BASEURL}/v/shop/topItemList?Cpage=${
+        href: `${process.env.BASEURL}/v/marketing/itemList?Cpage=${
           state.market
         }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
       },
@@ -176,7 +176,7 @@ export default {
         name: $t('$advertisementAnalysis'),
         icon: ['fas', 'calendar-days'],
         path: 'analysis',
-        href: `${process.env.BASEURL}/v/shop/analysis?Cpage=${
+        href: `${process.env.BASEURL}/v/marketing/adAnalysis?Cpage=${
           state.market
         }&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}`
       }
