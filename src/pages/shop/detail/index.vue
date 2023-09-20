@@ -27,7 +27,7 @@
         <a
           v-for="item in tabList"
           :key="item.type"
-          @click="switchTab(item)"
+          @click.prevent="switchTab(item)"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           :href="item.href"
         >
