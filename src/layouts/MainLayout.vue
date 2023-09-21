@@ -1226,7 +1226,7 @@ export default {
     dataLayer.push({
       uid: username.value.replace('_y', '')
     })
-
+    console.log(dataLayer)
     setTimeout(function () {
       getGtm(window, document, 'script', 'dataLayer', 'GTM-TJNB8LZ')
     }, 300)
