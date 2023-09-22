@@ -14,7 +14,7 @@
               >
                 <el-scrollbar :height="scrollHeight" :always="true">
                   <div>
-                    <p v-html="showingText"></p>
+                    <p class="text-padding" v-html="showingText"></p>
                   </div>
                 </el-scrollbar>
               </el-card>
@@ -51,6 +51,7 @@
                 </div>
                 <div v-else>
                   <el-scrollbar :height="chartScrollHeight" :always="true">
+                    ショップ・市場比較
                     <el-card class="box-card">
                       <ShopCategoryChart :data="shopChartData" :reportId="1" />
                     </el-card>
@@ -318,7 +319,11 @@ watch(cartTable.value, (_) => {
 }
 
 .empty-box {
-  width: 100%;
   height: 100%;
+  width: 100%;
+}
+
+.text-padding {
+  padding-right: 20px;
 }
 </style>

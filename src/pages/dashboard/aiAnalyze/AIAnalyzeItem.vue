@@ -10,7 +10,7 @@
             <el-card class="box-card" :style="{ height: cardHeight + 'px' }">
               <el-scrollbar :height="scrollHeight" :always="true">
                 <div>
-                  <p v-html="showingText"></p>
+                  <p class="text-padding" v-html="showingText"></p>
                 </div>
               </el-scrollbar>
             </el-card>
@@ -23,7 +23,11 @@
             >
               <el-scrollbar :height="chartScrollHeight" :always="true">
                 <el-card class="box-card">
-                  <NewRankOrHotItemChart :data="hotItems" :reportType="5" />
+                  <NewRankOrHotItemChart
+                    v-if="newItems.list.length > 0"
+                    :data="hotItems"
+                    :reportType="5"
+                  />
                 </el-card>
                 <el-card class="box-card">
                   <NewRankOrHotItemChart
@@ -165,9 +169,9 @@ onMounted(() => {
     if (state.data) {
       showingText.value =
         state.data.suggest +
-        '<br><br>' +
+        '<br>------------------------------<br>' +
         state.data.analysis_recent_hot_item +
-        '<br><br>' +
+        '<br>------------------------------<br>' +
         state.data.analysis_recent_rank_item
 
       if (state.data.recent_hot_item_data) {
@@ -218,7 +222,11 @@ watch(aiAnalyzeTable.value, (_) => {
 }
 
 .empty-box {
-  width: 100%;
   height: 100%;
+  width: 100%;
+}
+
+.text-padding {
+  padding-right: 20px;
 }
 </style>
