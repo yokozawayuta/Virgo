@@ -1212,6 +1212,24 @@ export default {
     function scrollToTop() {
       window.scrollTo(0, 0)
     }
+    function getGtm(w, d, s, l, i) {
+      w[l] = w[l] || []
+      w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' })
+      const f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s),
+        dl = l !== 'dataLayer' ? '&l=' + l : ''
+      j.async = true
+      j.src = '//www.googletagmanager.com/gtm.js?id=' + i + dl
+      f.parentNode.insertBefore(j, f)
+    }
+    const dataLayer = []
+    dataLayer.push({
+      uid: username.value.replace('_y', '')
+    })
+    console.log(dataLayer)
+    setTimeout(function () {
+      getGtm(window, document, 'script', 'dataLayer', 'GTM-TJNB8LZ')
+    }, 300)
     return {
       url,
       onItemClick,
@@ -1241,7 +1259,6 @@ export default {
   }
 }
 </script>
-
 <style lang="scss" scoped>
 .footer {
   background: #0d54ac;

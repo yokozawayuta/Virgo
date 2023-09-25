@@ -7,6 +7,7 @@
     <template #content>
       <div :id="chartId" v-if="!showNoData" class="table">
         <el-table
+          :key="Math.random()"
           :data="result"
           style="width: 100%"
           stripe

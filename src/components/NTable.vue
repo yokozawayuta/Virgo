@@ -1,6 +1,7 @@
 <template>
   <div>
     <el-table
+      :key="Math.random()"
       v-bind="$attrs"
       class="r-table"
       ref="TableRef"
