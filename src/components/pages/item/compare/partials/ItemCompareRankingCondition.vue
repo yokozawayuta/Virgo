@@ -26,16 +26,17 @@
   </ConditionFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { debounce } from 'quasar'
 
-import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import { ConditionFrame, NButton } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
+
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 export default defineComponent({
   name: 'RankingCondition',
   components: {
@@ -56,23 +57,31 @@ export default defineComponent({
       monthOption: []
     })
 
-    const OtherPeriod = computed(() =>
-      store.getters['example/getAllAuthPro']('OtherPeriod')
-    )
-    const lastMax = () => {
-      if (OtherPeriod.value) {
-        return 13
-      } else {
-        return 5
-      }
-    }
+    // const OtherPeriod = computed(() =>
+    //   store.getters['example/getAllAuthPro']('OtherPeriod')
+    // )
+    // const lastMax = () => {
+    //   if (OtherPeriod.value) {
+    //     return 13
+    //   } else {
+    //     return 5
+    //   }
+    // }
 
     const generateMonthOption = () => {
-      const now = new Date()
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - lastMax())
-      const range = getMonthsInRange(last14Month, now)
-      state.monthOption = range.map((item) => {
+      // const now = new Date()
+      // const last14Month = new Date()
+      // last14Month.setMonth(last14Month.getMonth() - lastMax())
+      // const range = getMonthsInRange(last14Month, now)
+      // state.monthOption = range.map((item) => {
+      //   return {
+      //     label: item,
+      //     value: item
+      //   }
+      // })
+      const monthRange = getLocal('shop-dateRange').monthRange
+      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
+      state.monthOption = state.monthOption.map((item) => {
         return {
           label: item,
           value: item

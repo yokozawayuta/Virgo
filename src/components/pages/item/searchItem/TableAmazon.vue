@@ -115,6 +115,7 @@ import {
   Vhtml
 } from 'src/components/pages/item/'
 
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   inheritAttrs: false,
@@ -167,7 +168,7 @@ export default defineComponent({
       checkedName: inject('checkedName'),
       showDialog: inject('showDialog'),
       formSize: inject('formSize'),
-      myCurPage: null,
+      myCurPage: 1,
       compareRef: null,
       tableName: [
         {
@@ -530,24 +531,17 @@ export default defineComponent({
           render(h, scope) {
             return h(() => [
               h(
-                'span',
+                'a',
                 {
                   class: 'shop-operate',
-                  onClick: () => {
-                    const myState = {
-                      catalogId: state.catalogId,
-                      catalogTitle: state.catalogTitle,
-                      item_title: scope.item_title,
-                      unique_item_code: scope.unique_item_code,
-                      itemTitle: scope.item_title
-                    }
-                    const query = {
-                      Cpage: state.market,
-                      catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code
-                    }
-                    linkTo('itemPriceTrend', myState, query)
-                  }
+                  href: `${process.env.BASEURL}/v/item/groupDetail?Cpage=${
+                    state.market
+                  }&catalogId=${
+                    state.catalogId
+                  }&unique_item_code=${encodeURIComponent(
+                    scope.unique_item_code
+                  )}`,
+                  target: ''
                 },
                 $t('$shop_operate')
               )
@@ -598,7 +592,9 @@ export default defineComponent({
         }
       ]
     })
-
+    if (getLocal(state.market + 'itemSearchCondition')) {
+      state.myCurPage = getLocal(state.market + 'itemSearchCondition').curPage
+    }
     // const checkInclude = (code) => {
     //   const arr = pickupItems.value || []
     //   return (
@@ -681,10 +677,6 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    const linkTo = (name, state, query) => {
-      router.push({ name, state, query })
-    }
-
     /**
      * checkbox
      * */
@@ -758,12 +750,15 @@ export default defineComponent({
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)
+        clearAllCheckbox()
       } else if (type === 'download') {
         NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
       } else if (type === 'search') {
         const data = cloneDeep(state.params)
         mixParams.params = data
-        queryData(1, true)
+        state.myCurPage = getLocal(state.market + 'itemSearchCondition').curPage
+        queryData(state.myCurPage, true)
+        clearAllCheckbox()
       }
     }
 
@@ -783,6 +778,12 @@ export default defineComponent({
     watch(
       () => state.myCurPage,
       () => {
+        const obj = getLocal(state.market + 'itemSearchCondition')
+        obj.curPage = state.myCurPage
+        localStorage.setItem(
+          state.market + 'itemSearchCondition',
+          JSON.stringify(obj)
+        )
         clearAllCheckbox()
       }
     )

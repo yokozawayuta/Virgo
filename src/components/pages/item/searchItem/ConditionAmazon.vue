@@ -13,6 +13,7 @@
           <el-col :span="24">
             <el-form-item :label="$t('$category')">
               <CategoryCascade
+                v-if="showCategory"
                 :cidPath="cidPath"
                 type="all"
                 @callback="getCategory"
@@ -204,18 +205,24 @@
         </el-row>
 
         <el-row :gutter="10" class="q-mb-sm items-center">
-          <el-col :span="11"></el-col>
-          <el-col :span="2">
-            <NButton
-              id="amazon"
-              type="default"
-              class="row justify-center"
-              colorType="green"
-              @click.stop="submitForm('ruleForm')"
-            >
-              <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
-              {{ $t('$searchItem') }}
-            </NButton>
+          <el-col :span="8"></el-col>
+          <el-col :span="6">
+            <div class="reset-btn">
+              <span @click="reset(true)">
+                <font-awesome-icon :icon="['fas', 'rotate-left']" />
+                リセット
+              </span>
+              <NButton
+                id="amazon"
+                type="default"
+                class="row justify-center"
+                colorType="green"
+                @click.stop="submitForm(1)"
+              >
+                <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
+                {{ $t('$searchItem') }}
+              </NButton>
+            </div>
           </el-col>
           <el-col :span="11"></el-col>
         </el-row>
@@ -231,9 +238,10 @@ import {
   reactive,
   toRefs,
   computed,
-  onMounted
+  onMounted,
+  nextTick
 } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
 import { debounce } from 'lodash'
@@ -245,6 +253,8 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInput from 'src/components/NInput'
 import NSelect from 'src/components/form/NSelect.vue'
+
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 export default defineComponent({
   name: 'FolderCondition',
   components: {
@@ -258,7 +268,9 @@ export default defineComponent({
   injects: ['showDialog', 'checkedName', 'formSize', 'searchParams'],
   setup(_, { emit }) {
     const route = useRoute()
+    const router = useRouter()
     const state = reactive({
+      showCategory: false,
       jancode: '',
       asin: route?.query?.asin || '',
       brand: '',
@@ -301,9 +313,49 @@ export default defineComponent({
       cidPath: route.query.cid_path
         ? decodeURIComponent(route.query.cid_path)
         : '',
-      conditionLoading: false
+      conditionLoading: false,
+      curPage: 1
     })
-
+    if (route?.query?.cid_path) {
+      state.cidPath = decodeURIComponent(route.query.cid_path)
+      state.itemIncludeKeyword = decodeURIComponent(
+        route?.query?.item_keyword_like || ''
+      )
+      state.shopName = decodeURIComponent(route?.query?.shop_title || '')
+    } else {
+      if (getLocal(state.market + 'itemSearchCondition')) {
+        const obj = getLocal(state.market + 'itemSearchCondition')
+        state.cidPath = obj.cid_path
+        state.brand = obj.tag_keyword_like
+        state.itemIncludeKeyword = obj.item_keyword_like
+        state.itemExcludeKeyword = obj.item_keyword_cut
+        state.price1 = obj.price_start ? obj.price_start * 1 : ''
+        state.price2 = obj.price_end ? obj.price_end * 1 : ''
+        state.sale1 = obj.last_30_sales_start
+          ? parseInt(obj.last_30_sales_start / 1000) + ''
+          : ''
+        state.sale2 = obj.last_30_sales_end
+          ? parseInt(obj.last_30_sales_end / 1000) + ''
+          : ''
+        state.review1 = obj.review_num_start || ''
+        state.review2 = obj.review_num_end || ''
+        state.inventory = obj.has_inventory || ''
+        state.advertise = obj.has_ads || ''
+        state.jancode = obj.jan || ''
+        state.asin = obj.asin || ''
+        state.curPage = obj.curPage || 1
+        state.reviewRate1 = obj.review_rate_start || ''
+        state.reviewRate2 = obj.review_rate_end || ''
+        state.shopCount1 = obj.shop_count_start || ''
+        state.shopCount2 = obj.shop_count_end || ''
+        state.shopFbaCount1 = obj.shop_fba_count_start || ''
+        state.shopFbaCount2 = obj.shop_fba_count_end || ''
+        state.excludeAmazonRetail = obj.excludeAmazonRetail
+          ? obj.excludeAmazonRetail
+          : ''
+      }
+    }
+    state.showCategory = true
     const params = computed(() => {
       return {
         market: state.market,
@@ -325,8 +377,8 @@ export default defineComponent({
         shop_count_end: state.shopCount2,
         shop_fba_count_start: state.shopFbaCount1,
         shop_fba_count_end: state.shopFbaCount2,
-        amazon_self:
-          state.excludeAmazonRetail === '' ? null : state.excludeAmazonRetail,
+        curPage: state.curPage,
+        amazon_self: state.excludeAmazonRetail ? state.excludeAmazonRetail : '',
         dl_type: '' // ["xls", "csv"]
       }
     })
@@ -361,17 +413,47 @@ export default defineComponent({
         { validator: geneValidatePass('shopFbaCount'), trigger: 'blur' }
       ]
     })
-    const submitForm = debounce(async () => {
+    const submitForm = debounce(async (Page) => {
+      params.value.curPage = Page
       if (state.formRef) {
         try {
           await state.formRef.validate()
           state.injectSearchParams = params.value
+          localStorage.setItem(
+            state.market + 'itemSearchCondition',
+            JSON.stringify(params.value)
+          )
           emit('searchAmazon')
         } catch (error) {}
       }
     }, 500)
     function getCategory(category, flag) {
       state.cidPath = category
+    }
+    function reset() {
+      state.showCategory = false
+      state.cidPath = ''
+      state.brand = ''
+      state.itemIncludeKeyword = ''
+      state.itemExcludeKeyword = ''
+      state.price1 = ''
+      state.price2 = ''
+      state.sale1 = ''
+      state.sale2 = ''
+      state.review1 = ''
+      state.review2 = ''
+      state.reviewRate1 = ''
+      state.reviewRate2 = ''
+      state.shopCount1 = ''
+      state.shopCount2 = ''
+      state.shopFbaCount2 = ''
+      state.shopFbaCount1 = ''
+      state.jancode = ''
+      state.asin = ''
+      state.excludeAmazonRetail = ''
+      nextTick(() => {
+        state.showCategory = true
+      })
     }
     // JANCODE
     const hasJANController = computed(() => {
@@ -387,8 +469,22 @@ export default defineComponent({
     })
 
     onMounted(() => {
-      if (state.cidPath) {
-        submitForm()
+      if (route.query.cid_path) {
+        const params = {
+          item_keyword_like: state.itemIncludeKeyword,
+          cid_path: state.cidPath,
+          shop_keyword_like: state.shopName,
+          curPage: 1
+        }
+        localStorage.setItem(
+          state.market + 'itemSearchCondition',
+          JSON.stringify(params)
+        )
+        router.push({ name: 'searchItem', query: { Cpage: state.market } })
+      } else {
+        if (state.cidPath) {
+          submitForm(state.curPage)
+        }
       }
     })
     function formatterNum(key) {
@@ -401,7 +497,8 @@ export default defineComponent({
       params,
       hasJANController,
       formatterNum,
-      ...toRefs(state)
+      ...toRefs(state),
+      reset
     }
   }
 })
@@ -417,5 +514,26 @@ export default defineComponent({
 :deep(.el-form-item .el-form-item__label) {
   color: #333;
   font-weight: 900;
+}
+
+.reset-btn {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  span {
+    background: white;
+    border: 1px solid #46b8da;
+    border-radius: 4px;
+    color: #46b8da;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 14px;
+    width: 100px;
+    text-align: center;
+    height: 36px;
+    padding: 5px 8px;
+    margin-right: 20px;
+  }
 }
 </style>

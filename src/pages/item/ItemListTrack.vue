@@ -575,22 +575,15 @@ export default {
           render(h, scope) {
             return h(() => [
               h(
-                'span',
+                'a',
                 {
                   class: 'shop-operate',
-                  onClick: () => {
-                    linkTo(
-                      'itemRankTrend',
-                      {
-                        Cpage: state.market,
-                        unique_item_code: scope.unique_item_code
-                      },
-                      {
-                        Cpage: state.market,
-                        unique_item_code: scope.unique_item_code
-                      }
-                    )
-                  }
+                  href: `${process.env.BASEURL}/v/item/detail?Cpage=${
+                    state.market
+                  }&unique_item_code=${encodeURIComponent(
+                    scope.unique_item_code
+                  )}`,
+                  target: ''
                 },
                 $t('$shop_operate')
               )
@@ -655,7 +648,7 @@ export default {
         '最近30日販売数量（個数）',
         'レビュー数',
         '商品評価',
-        '商品URL'
+        '画像URL'
       ]
 
       const contentData = data.data.list.map((element) => {

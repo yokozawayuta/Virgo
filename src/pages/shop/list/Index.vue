@@ -92,15 +92,18 @@
       </ConditionFrame>
       <ResultFrame>
         <div class="b-flex">
-          <div
+          <a
+            :href="url.url6"
             :class="['stat-tab', activeTab === 'shop' ? 'stat-tab-active' : '']"
+            @click.prevent="switchTab('shop')"
           >
-            <span @click="switchTab('shop')">
+            <span>
               <font-awesome-icon :icon="['fas', 'shop']" class="b-mr-5" />
               {{ $t('$shop_list_12') }}
             </span>
-          </div>
-          <div
+          </a>
+          <a
+            :href="url.url7"
             :class="[
               'stat-tab',
               activeTab === 'marketing' ? 'stat-tab-active' : ''
@@ -109,12 +112,13 @@
               condition.market !== 'amazon' &&
               !getAllAuthPro(marketingInvisibleAuth[condition.market])
             "
+            @click.prevent="switchTab('marketing')"
           >
-            <span @click="switchTab('marketing')">
+            <span>
               <font-awesome-icon :icon="['fas', 'cubes']" class="b-mr-5" />
               {{ $t('$shop_list_13') }}
             </span>
-          </div>
+          </a>
         </div>
         <NoticeShopTable
           v-if="activeTab === 'shop'"
@@ -237,7 +241,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed } from 'vue'
+import { reactive, toRefs, computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -313,7 +317,6 @@ export default {
       shopName: '',
       breadCrumb: []
     })
-
     const dialogState = reactive({
       dialogShow: false,
       apiDialogShow: false,
@@ -460,7 +463,21 @@ export default {
       url2: `${process.env.BASEURL}/marketing?type=2`,
       url3: `${process.env.BASEURL}/shop/search`,
       url4: `${process.env.BASEURL}/shop/itemListTrack?type=price`,
-      url5: `${process.env.BASEURL}/shop/itemListTrack?type=title`
+      url5: `${process.env.BASEURL}/shop/itemListTrack?type=title`,
+      url6: state.condition.platform_shop_code
+        ? `${process.env.BASEURL}/v/shop/list?Cpage=${
+            state.condition.market
+          }&platform_shop_code=${encodeURIComponent(
+            state.condition.platform_shop_code
+          )}`
+        : `${process.env.BASEURL}/v/shop/list?Cpage=${state.condition.market}`,
+      url7: state.condition.platform_shop_code
+        ? `${process.env.BASEURL}/v/marketing/list?Cpage=${
+            state.condition.market
+          }&platform_shop_code=${encodeURIComponent(
+            state.condition.platform_shop_code
+          )}`
+        : `${process.env.BASEURL}/v/marketing/list?Cpage=${state.condition.market}`
     }
 
     function handleOrder(params) {
@@ -583,18 +600,44 @@ export default {
         return state.marketingTableRef?.resData?.notice_shop_count || 0
       }
     })
-
+    const keyDownKey = ref(false)
+    const keyDown = (e) => {
+      keyDownKey.value = e.keyCode
+    }
+    const keyDown1 = (e) => {
+      keyDownKey.value = 0
+    }
+    onMounted(() => {
+      window.addEventListener('keydown', keyDown)
+      window.addEventListener('keyup', keyDown1)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('keydown', keyDown, false)
+      window.removeEventListener('keyup', keyDown1, false)
+    })
     function switchTab(target) {
-      if (target !== 'shop') {
-        router.push({
-          name: 'marketingList',
-          query: { Cpage: state.condition.market }
-        })
+      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
+      if (
+        (keyDownKey.value === 17 && !isMac) ||
+        (keyDownKey.value === 43 && isMac)
+      ) {
+        if (target !== 'shop') {
+          window.open(url.url6)
+        } else {
+          window.open(url.url7)
+        }
       } else {
-        router.push({
-          name: 'shopList',
-          query: { Cpage: state.condition.market }
-        })
+        if (target !== 'shop') {
+          router.push({
+            name: 'marketingList',
+            query: { Cpage: state.condition.market }
+          })
+        } else {
+          router.push({
+            name: 'shopList',
+            query: { Cpage: state.condition.market }
+          })
+        }
       }
     }
     function goToTrack(type) {

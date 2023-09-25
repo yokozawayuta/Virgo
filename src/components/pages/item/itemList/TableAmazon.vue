@@ -195,6 +195,7 @@ export default defineComponent({
       catalog: '',
       catalogList: [],
       catalogId: route.query?.catalogId ? route.query.catalogId : 0,
+      cid_path: route.query?.cid_path || '',
       catalogTitle: history.state.catalogTitle,
       market: route.query?.Cpage || 'rakuten',
       checkedName: [],
@@ -288,49 +289,49 @@ export default defineComponent({
                             if (index === 0) {
                               return {
                                 Cpage: state.market,
-                                lv1cid: item.replace('@', '').split('#')[2],
+                                cid_path: item,
                                 page: 1,
                                 catalogId: state.catalogId
                               }
                             } else if (index === 1) {
                               return {
                                 Cpage: state.market,
-                                lv2cid: item.replace('@', '').split('#')[3],
+                                cid_path: item,
                                 page: 1,
                                 catalogId: state.catalogId
                               }
                             } else if (index === 2) {
                               return {
                                 Cpage: state.market,
-                                lv3cid: item.replace('@', '').split('#')[4],
+                                cid_path: item,
                                 page: 1,
                                 catalogId: state.catalogId
                               }
                             } else if (index === 3) {
                               return {
                                 Cpage: state.market,
-                                lv4cid: item.replace('@', '').split('#')[5],
+                                cid_path: item,
                                 page: 1,
                                 catalogId: state.catalogId
                               }
                             } else if (index === 4) {
                               return {
                                 Cpage: state.market,
-                                lv5cid: item.replace('@', '').split('#')[6],
+                                cid_path: item,
                                 page: 1,
                                 catalogId: state.catalogId
                               }
                             } else if (index === 5) {
                               return {
                                 Cpage: state.market,
-                                lv6cid: item.replace('@', '').split('#')[7],
+                                cid_path: item,
                                 page: 1,
                                 catalogId: state.catalogId
                               }
                             } else if (index === 6) {
                               return {
                                 Cpage: state.market,
-                                lv7cid: item.replace('@', '').split('#')[8],
+                                cid_path: item,
                                 page: 1,
                                 catalogId: state.catalogId
                               }
@@ -577,25 +578,18 @@ export default defineComponent({
           render(h, scope) {
             return h(() => [
               h(
-                'span',
+                'a',
                 {
                   class: 'shop-operate',
-                  onClick: () => {
-                    const myState = {
-                      catalogId,
-                      catalogTitle: state.catalogTitle,
-                      item_title: scope.item_title,
-                      unique_item_code: scope.unique_item_code,
-                      itemTitle: scope.item_title
-                    }
-
-                    const query = {
-                      Cpage: state.market,
-                      catalogId,
-                      unique_item_code: scope.unique_item_code
-                    }
-                    linkTo('itemPriceTrend', myState, query)
-                  }
+                  href: `${process.env.BASEURL}/v/item/detail?Cpage=${
+                    state.market
+                  }&catalogId=${
+                    state.catalogId
+                  }&unique_item_code=${encodeURIComponent(
+                    scope.unique_item_code
+                  )}&catalogTitle=${state.catalogTitle}&itemTitle=${
+                    scope.item_title
+                  }`
                 },
                 $t('$shop_operate')
               )
@@ -822,7 +816,7 @@ export default defineComponent({
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
-        const thirtyDaysAgo = today.subtract(30, 'day')
+        const thirtyDaysAgo = today.subtract(31, 'day')
         const raw = toRaw(tableData)
         let count = 0
         state.unique_item_codes.forEach((item, index) => {
@@ -880,12 +874,14 @@ export default defineComponent({
       market: route.query?.Cpage,
       catalog_id: route.query?.catalogId,
       track_type: route.query?.type ? route.query?.type : '',
+      cid_path: state.cid_path,
       sort_type: 'last_30_sales',
       order_type: 'desc',
       initPage: route.query?.catalogName ? 100 : 20
     })
 
     const fetchItemData = async (type, info) => {
+      clearAllCheckbox()
       if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'

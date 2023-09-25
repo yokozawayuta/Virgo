@@ -17,16 +17,18 @@
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div
+        <a
           v-for="item in tabList"
           :key="item.type"
+          @click.prevent="switchTab(item)"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab(item.path)"
+          :href="item.href"
         >
           <font-awesome-icon :icon="item.icon" class="b-mr-5" />
-          {{ item.name }}
+          <a>{{ item.name }}</a>
+
           <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
-        </div>
+        </a>
       </div>
       <div class="tab-contents">
         <ShopItems
@@ -50,8 +52,8 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, watch, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { reactive, toRefs, watch, ref, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
 import { debounce } from 'lodash'
@@ -67,53 +69,57 @@ export default {
   components: { ShopItems, ShopTrend, StrategyCompare, CategoryCompare },
   name: 'shopCompare',
   setup() {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      cid_path: route.currentRoute.value.query.cid_path
-        ? decodeURIComponent(route.currentRoute.value.query.cid_path)
+      market: route.query?.Cpage || 'rakuten',
+      cid_path: route.query.cid_path
+        ? decodeURIComponent(route.query.cid_path)
         : '',
       shopName: '',
-      tab: route.currentRoute.value.name || 'shopItems',
-      date_start: route.currentRoute.value.query?.date_start || '',
-      date_end: route.currentRoute.value.query?.date_end || '',
+      tab: route.path || 'shopItems',
+      date_start: route.query?.date_start || '',
+      date_end: route.query?.date_end || '',
       shopId: '',
       breadCrumb: [],
       type: '1',
-      tabList: [
-        {
-          type: '1',
-          name: $t('$shop_shop_compare'),
-          icon: ['fas', 'chart-line'],
-          path: 'shopTrend'
-        },
-        {
-          type: '2',
-          name: $t('$shop_category_compare'),
-          icon: ['fas', 'bars-progress'],
-          path: 'categoryCompare'
-        },
-        {
-          type: '3',
-          name: $t('$shop_strategy_compare'),
-          icon: ['fas', 'cubes'],
-          path: 'strategyCompare'
-        },
-        {
-          type: '4',
-          name: $t('$itemAll'),
-          icon: ['fas', 'rectangle-list'],
-          path: 'shopItems'
-        }
-      ]
+      tabList: []
     })
-
+    state.tabList = [
+      {
+        type: '1',
+        name: $t('$shop_shop_compare'),
+        icon: ['fas', 'chart-line'],
+        path: 'shopTrend',
+        href: `${process.env.BASEURL}/v/shop/compare/shopTrend?Cpage=${state.market}`
+      },
+      {
+        type: '2',
+        name: $t('$shop_category_compare'),
+        icon: ['fas', 'bars-progress'],
+        path: 'categoryCompare',
+        href: `${process.env.BASEURL}/v/shop/compare/categoryCompare?Cpage=${state.market}`
+      },
+      {
+        type: '3',
+        name: $t('$shop_strategy_compare'),
+        icon: ['fas', 'cubes'],
+        path: 'strategyCompare',
+        href: `${process.env.BASEURL}/v/shop/compare/strategyCompare?Cpage=${state.market}`
+      },
+      {
+        type: '4',
+        name: $t('$itemAll'),
+        icon: ['fas', 'rectangle-list'],
+        path: 'shopItems',
+        href: `${process.env.BASEURL}/v/shop/compare/shopItems?Cpage=${state.market}`
+      }
+    ]
     if (state.market === 'amazon') {
       state.tabList.splice(1, 3)
     }
 
     watch(
-      () => route.currentRoute.value.path,
+      () => route.path,
       (newVal, oldval) => {
         state.breadCrumb = []
         state.breadCrumb.push(
@@ -127,23 +133,19 @@ export default {
           { title: $t('$shop_all'), path: 'shopList', type: 'path' }
         )
 
-        if (route.currentRoute.value.path.indexOf('/shopItems') > -1) {
+        if (route.path.indexOf('/shopItems') > -1) {
           state.tab = '4'
 
           state.breadCrumb.push({ title: $t('$itemAll') })
-        } else if (route.currentRoute.value.path.indexOf('/shopTrend') > -1) {
+        } else if (route.path.indexOf('/shopTrend') > -1) {
           state.tab = '1'
 
           state.breadCrumb.push({ title: $t('$shop_shop_compare') })
-        } else if (
-          route.currentRoute.value.path.indexOf('/categoryCompare') > -1
-        ) {
+        } else if (route.path.indexOf('/categoryCompare') > -1) {
           state.tab = '2'
 
           state.breadCrumb.push({ title: $t('$shop_category_compare') })
-        } else if (
-          route.currentRoute.value.path.indexOf('/strategyCompare') > -1
-        ) {
+        } else if (route.path.indexOf('/strategyCompare') > -1) {
           state.tab = '3'
 
           state.breadCrumb.push({ title: $t('$shop_strategy_compare') })
@@ -167,37 +169,66 @@ export default {
       3: strategyCompareRef,
       4: shopItemsRef
     }
-    function switchTab(path) {
-      if (path === 'shopTrend') {
-        router.push({ name: path, query: { Cpage: state.market } })
-      } else if (path === 'categoryCompare') {
-        router.push({
-          name: path,
-          query: filterParams({
-            Cpage: state.market,
-            date_start: state.date_start,
-            date_end: state.date_end,
-            cid_path: encodeURIComponent(map[state.tab]?.value?.getCid() || '')
-          })
-        })
-      } else if (path === 'strategyCompare') {
-        router.push({
-          name: path,
-          query: filterParams({
-            Cpage: state.market,
-            date_start: state.date_start,
-            date_end: state.date_end,
-            cid_path: encodeURIComponent(map[state.tab]?.value?.getCid() || '')
-          })
-        })
+    const keyDownKey = ref(false)
+    const keyDown = (e) => {
+      keyDownKey.value = e.keyCode
+    }
+    const keyDown1 = (e) => {
+      keyDownKey.value = 0
+    }
+    onMounted(() => {
+      window.addEventListener('keydown', keyDown)
+      window.addEventListener('keyup', keyDown1)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('keydown', keyDown, false)
+      window.removeEventListener('keyup', keyDown1, false)
+    })
+    function switchTab(breadCrumb) {
+      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
+      if (
+        (keyDownKey.value === 17 && !isMac) ||
+        (keyDownKey.value === 43 && isMac)
+      ) {
+        window.open(breadCrumb.href)
       } else {
-        router.push({
-          name: path,
-          query: filterParams({
-            Cpage: state.market,
-            cid_path: encodeURIComponent(map[state.tab]?.value?.getCid() || '')
+        if (breadCrumb.path === 'shopTrend') {
+          router.push({ name: breadCrumb.path, query: { Cpage: state.market } })
+        } else if (breadCrumb.path === 'categoryCompare') {
+          router.push({
+            name: breadCrumb.path,
+            query: filterParams({
+              Cpage: state.market,
+              date_start: state.date_start,
+              date_end: state.date_end,
+              cid_path: encodeURIComponent(
+                map[state.tab]?.value?.getCid() || ''
+              )
+            })
           })
-        })
+        } else if (breadCrumb.path === 'strategyCompare') {
+          router.push({
+            name: breadCrumb.path,
+            query: filterParams({
+              Cpage: state.market,
+              date_start: state.date_start,
+              date_end: state.date_end,
+              cid_path: encodeURIComponent(
+                map[state.tab]?.value?.getCid() || ''
+              )
+            })
+          })
+        } else {
+          router.push({
+            name: breadCrumb.path,
+            query: filterParams({
+              Cpage: state.market,
+              cid_path: encodeURIComponent(
+                map[state.tab]?.value?.getCid() || ''
+              )
+            })
+          })
+        }
       }
     }
 

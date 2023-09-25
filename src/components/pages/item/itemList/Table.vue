@@ -680,24 +680,19 @@ export default defineComponent({
         render(h, scope) {
           return h(() => [
             h(
-              'span',
+              'a',
               {
                 class: 'shop-operate',
-                onClick: () => {
-                  const myState = {
-                    Cpage: state.market,
-                    catalogId: state.catalogId,
-                    catalogTitle: state.catalogTitle,
-                    unique_item_code: scope.unique_item_code,
-                    itemTitle: scope.item_title
-                  }
-                  const query = {
-                    Cpage: state.market,
-                    catalogId: state.catalogId,
-                    unique_item_code: scope.unique_item_code
-                  }
-                  linkTo('itemRankTrend', myState, query)
-                }
+                href: `${process.env.BASEURL}/v/item/detail?Cpage=${
+                  state.market
+                }&catalogId=${
+                  state.catalogId
+                }&unique_item_code=${encodeURIComponent(
+                  scope.unique_item_code
+                )}&catalogTitle=${state.catalogTitle}&itemTitle=${
+                  scope.item_title
+                }`,
+                target: ''
               },
               $t('$shop_operate')
             )
@@ -743,7 +738,6 @@ export default defineComponent({
                 )
               },
               value: scope.item_code,
-              disabled: !scope.can_delete,
               class: 'each-check',
               style: 'transform: scale(1.4);',
               name: 'checkbox'
@@ -759,8 +753,14 @@ export default defineComponent({
               [
                 h('input', {
                   type: 'checkbox',
+                  onChange(event) {
+                    selectEachCheckBox(
+                      scope.item_title,
+                      scope.unique_item_code,
+                      event.srcElement.checked
+                    )
+                  },
                   value: scope.item_code,
-                  disabled: !scope.can_delete,
                   class: 'each-check',
                   style: 'transform: scale(1.4);',
                   name: 'checkbox'
@@ -839,14 +839,21 @@ export default defineComponent({
 
     const itemMoveToFolder = () => {
       if (state.checkedName.length > 0) {
-        state.showMoveDialog = true
+        if (
+          (route.query?.catalogId ? route.query?.catalogId * 1 : 0) ===
+          state.catalog * 1
+        ) {
+          ElMessage.warning($t('$movedFailed'))
+        } else {
+          state.showMoveDialog = true
+        }
       } else {
         ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
     }
     function messageFor30days(date) {
       return dayjs(new Date(date).getTime() + 31 * 3600 * 24 * 1000).format(
-        'YYYY-MM-DD' + 'より変更可'
+        'YYYY-MM-DD' + 'より削除可'
       )
     }
     const setMoveItem = () => {
@@ -862,7 +869,16 @@ export default defineComponent({
       moveItem(params)
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            ElMessage.success($t('$moved'))
+            if (res.data.data.failure === 0) {
+              ElMessage.success($t('$moved'))
+            } else {
+              ElMessage.error(
+                $t('$movedFailed1', {
+                  value: res.data.data.success,
+                  value1: res.data.data.failure
+                })
+              )
+            }
           }
           queryData(curPage.value, true)
         })
@@ -878,10 +894,8 @@ export default defineComponent({
       state.checkedName = []
       if (checked) {
         tableData.value.forEach((item) => {
-          if (item.can_delete * 1 > 0) {
-            state.unique_item_codes.push(item.unique_item_code)
-            state.checkedName.push(item.item_title)
-          }
+          state.unique_item_codes.push(item.unique_item_code)
+          state.checkedName.push(item.item_title)
         })
         const el = document.getElementsByClassName('each-check')
         for (const element of el) {
@@ -898,13 +912,7 @@ export default defineComponent({
       if (checked) {
         state.unique_item_codes.push(uniqueItemCode)
         state.checkedName.push(name)
-        let count = 0
-        tableData.value.forEach((item) => {
-          if (item.can_delete * 1 > 0) {
-            count++
-          }
-        })
-        if (count === state.unique_item_codes.length) {
+        if (state.unique_item_codes.length === tableData.value.length) {
           const el2 = document.getElementsByClassName('all-check')
           for (const element2 of el2) {
             element2.checked = true
@@ -922,18 +930,7 @@ export default defineComponent({
         state.checkedName.splice(state.checkedName.indexOf(name), 1)
       }
     }
-    // const checkAllCheckbox = () => {
-    //   state.checkedName = []
-    //   state.unique_item_codes = []
-    //   for (const element of tableData.value) {
-    //     state.checkedName.push(element?.item_title)
-    //     state.unique_item_codes.push(element?.unique_item_code)
-    //   }
-    //   const el = document.getElementsByClassName('each-check')
-    //   for (const element of el) {
-    //     element.checked = true
-    //   }
-    // }
+    // 清空全选
     function clearAllCheckboxStyle() {
       state.checkedName = []
       state.unique_item_codes = []
@@ -946,28 +943,6 @@ export default defineComponent({
         element2.checked = false
       }
     }
-    // const clearAllCheckbox = () => {
-    //   state.checkedName = []
-    //   state.unique_item_codes = []
-    //   const el = document.getElementsByClassName('each-check')
-    //   for (const element of el) {
-    //     element.checked = false
-    //   }
-    //   const el2 = document.getElementsByClassName('all-check')
-    //   for (const element2 of el2) {
-    //     element2.checked = false
-    //   }
-    // }
-    // const checkCheckbox = (name, uniqueItemCode) => {
-    //   state.checkedName.push(name)
-    //   state.unique_item_codes.push(uniqueItemCode)
-    // }
-    // const clearCheckbox = (name, uniqueItemCode) => {
-    //   const index2 = state.checkedName.indexOf(name)
-    //   state.checkedName.splice(index2, 1)
-    //   const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
-    //   state.unique_item_codes.splice(index3, 1)
-    // }
 
     const NormalMember = computed(() => {
       if (store.getters['example/getAllAuthPro']('NormalMember')) {
@@ -990,15 +965,12 @@ export default defineComponent({
 
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
-        const today = dayjs()
-        const thirtyDaysAgo = today.subtract(30, 'day')
         const raw = toRaw(tableData)
         let count = 0
         state.unique_item_codes.forEach((item, index) => {
           raw.value.forEach((item2, index2) => {
             if (item2?.unique_item_code === item) {
-              const noticeDate = new Date(item2.notice_date)
-              if (thirtyDaysAgo < noticeDate) {
+              if (item2.can_delete * 1 < 1) {
                 count++
               }
             }
@@ -1021,9 +993,20 @@ export default defineComponent({
       }
     }
     const delItem = () => {
+      const arr = []
+      const raw = toRaw(tableData)
+      state.unique_item_codes.forEach((item, index) => {
+        raw.value.forEach((item2, index2) => {
+          if (item2?.unique_item_code === item) {
+            if (item2.can_delete * 1 > 0) {
+              arr.push(item)
+            }
+          }
+        })
+      })
       const delParams = {
         market: state.market,
-        unique_item_codes: cloneDeep(state.unique_item_codes),
+        unique_item_codes: arr,
         catalog_id: 0
       }
       deleteItems(delParams)
@@ -1076,6 +1059,7 @@ export default defineComponent({
         params.title = info
       }
       queryData(1, true)
+      clearAllCheckboxStyle()
     }
 
     const getItemListData = async () => {

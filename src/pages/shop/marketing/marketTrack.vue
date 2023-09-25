@@ -210,6 +210,15 @@ export default {
     })
     const now = new Date()
     if (
+      new Date(state.dateStart).getTime() >
+        new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime() ||
+      new Date(state.dateStart).getTime() <
+        new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime()
+    ) {
+      state.dateStart = getLocal('shop-dateRange')?.dayRange?.start
+      state.dateEnd = getLocal('shop-dateRange')?.dayRange?.end
+    }
+    if (
       !state.dateStart ||
       new Date(state.dateStart).getTime() <
         new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
