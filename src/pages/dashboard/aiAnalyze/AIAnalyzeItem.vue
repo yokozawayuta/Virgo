@@ -7,7 +7,10 @@
       <div v-else class="table-content" ref="aiAnalyzeTable">
         <el-row>
           <el-col :span="12">
-            <el-card class="box-card" :style="{ height: cardHeight + 'px' }">
+            <el-card
+              class="box-card box-narrative"
+              :style="{ height: cardHeight + 'px' }"
+            >
               <el-scrollbar :height="scrollHeight" :always="true">
                 <div>
                   <p class="text-padding" v-html="showingText"></p>
@@ -23,17 +26,19 @@
             >
               <el-scrollbar :height="chartScrollHeight" :always="true">
                 <el-card class="box-card">
-                  <NewRankOrHotItemChart
+                  <AINewRankOrHotItemChart
                     v-if="newItems.list.length > 0"
+                    :emptyReport="emptyReport"
                     :data="hotItems"
                     :reportType="5"
                   />
                 </el-card>
                 <el-card class="box-card">
-                  <NewRankOrHotItemChart
+                  <AINewRankOrHotItemChart
                     v-if="newItems.list.length > 0"
                     :data="newItems"
                     :reportType="6"
+                    :emptyReport="emptyReport"
                   />
                 </el-card>
               </el-scrollbar>
@@ -46,14 +51,14 @@
 </template>
 
 <script setup>
-import { defineProps, onMounted, reactive, ref, watch } from 'vue'
+import { computed, defineProps, onMounted, reactive, ref, watch } from 'vue'
 
 import dayjs from 'dayjs'
 
 import imgURL from 'src/assets/img/sample_img_4@1x.png'
 
-import NewRankOrHotItemChart from '../newRankOrHotItem/NewRankOrHotItemChart.vue'
 import AIAnalyzeEmpty from './AIAnalyzeEmpty.vue'
+import AINewRankOrHotItemChart from './AINewRankOrHotItemChart.vue'
 const props = defineProps(['isMain', 'data'])
 
 const state = reactive({
@@ -155,6 +160,14 @@ const chartHeight = ref(550)
 const scrollHeight = ref(550)
 const chartScrollHeight = ref(550)
 
+const emptyReport = computed(() => {
+  if (!props.reportId) {
+    return true
+  } else {
+    return false
+  }
+})
+
 onMounted(() => {
   if (!state.isMain) {
     isCreating.value = false
@@ -212,13 +225,15 @@ watch(aiAnalyzeTable.value, (_) => {
 .el-card {
   background-color: #f2f3f5;
   margin: 10px;
-  max-height: 500px;
   width: 98%;
 }
 
 .box-card {
-  height: 100%;
   width: 98%;
+}
+
+.box-narrative {
+  height: 98%;
 }
 
 .empty-box {
