@@ -1,6 +1,12 @@
 <template>
   <div class="chart-table">
     <div class="chart-table-title">
+      <span v-if="data.report_type === 5">
+        <b>{{ $t('$dashboard_report_5') }}</b>
+      </span>
+      <span v-if="data.report_type === 6">
+        <b>{{ $t('$dashboard_report_6') }}</b>
+      </span>
       <span>
         {{ $t('$dashboard_date_type') }}:
         <span>{{ data.info.date_type }}</span>

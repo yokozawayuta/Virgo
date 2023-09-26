@@ -35,14 +35,14 @@
                       class="box-card"
                       v-if="state.data.market_shop_compare_data"
                     >
-                      <ShopCategoryChart
+                      <AIShopCategoryChart
                         v-if="state.data.market_shop_compare_data.list"
                         :data="state.data.market_shop_compare_data"
                         :reportId="1"
                       />
                     </el-card>
                     <el-card class="box-card" v-if="state.data.rise_shop_data">
-                      <grownShop
+                      <AIGrownShop
                         v-if="state.data.rise_shop_data.list"
                         :data="state.data.rise_shop_data"
                       />
@@ -51,12 +51,14 @@
                 </div>
                 <div v-else>
                   <el-scrollbar :height="chartScrollHeight" :always="true">
-                    ショップ・市場比較
                     <el-card class="box-card">
-                      <ShopCategoryChart :data="shopChartData" :reportId="1" />
+                      <AIShopCategoryChart
+                        :data="shopChartData"
+                        :reportId="1"
+                      />
                     </el-card>
                     <el-card class="box-card">
-                      <grownShop :data="growthShopData" />
+                      <AIGrownShop :data="growthShopData" />
                     </el-card>
                   </el-scrollbar>
                 </div>
@@ -72,9 +74,9 @@
 <script setup>
 import { defineProps, onMounted, reactive, ref, watch } from 'vue'
 
-import grownShop from '../grownShop/grownShop.vue'
-import ShopCategoryChart from '../shopCategory/ShopCategoryChart.vue'
 import AIAnalyzeEmpty from './AIAnalyzeEmpty.vue'
+import AIGrownShop from './AIGrownShop.vue'
+import AIShopCategoryChart from './AIShopCategoryChart.vue'
 const props = defineProps(['isMain', 'data'])
 
 const state = reactive({
@@ -276,9 +278,9 @@ onMounted(async () => {
   } else {
     showingText.value =
       state.data.suggest +
-      '<br><br>' +
+      '<br>------------------------------<br>' +
       state.data.analysis_market_shop_compare +
-      '<br><br>' +
+      '<br>------------------------------<br>' +
       state.data.analysis_rise_shop
 
     if (state.data.isProgress === true) {

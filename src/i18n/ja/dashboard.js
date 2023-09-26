@@ -103,7 +103,7 @@ const dashboard5 = {
   $dashboard_newItem_12: '最近7日間売上指',
   $dashboard_newItem_13: ' 数（千円）',
   $dashboard_newItem_14: '抽出したい商品の売上指数の範囲を設定できます',
-  $dashboard_newItem_15: '価格带',
+  $dashboard_newItem_15: '価格帯',
   $dashboard_newItem_16: '抽出したい商品の価格帯の範囲を設定できます',
   $dashboard_newItem_17: '商品分析の権限がありません。'
 }
@@ -204,5 +204,7 @@ export default {
   $dashboard_warning6: '選択日に誤りがあります。',
   $dashboard_warning7: '未来日の選択はできません',
   $dashboard_warning8:
-    '販売量倍率(%) は100％より大きい値で設定する必要があります。'
+    '販売量倍率(%) は100％より大きい値で設定する必要があります。',
+  $dashboard_ai_explain:
+    'AIレポートの内容は1ヶ月1回更新となります。またレポートの設定は1ヶ月2回まで変更ができます。'
 }

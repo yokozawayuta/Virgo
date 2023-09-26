@@ -141,7 +141,8 @@ const hotItems = reactive({
     date_range: '2023/6/18~2023/6/24',
     date_type: '最近7日間'
   },
-  list: []
+  list: [],
+  report_type: 5
 })
 const newItems = reactive({
   total_num: 300,
@@ -150,7 +151,8 @@ const newItems = reactive({
     date_range: '2023/6/18~2023/6/24',
     date_type: '最近7日間'
   },
-  list: []
+  list: [],
+  report_type: 6
 })
 
 // 表示に使用するテキスト
@@ -175,9 +177,11 @@ onMounted(() => {
     hotItems.total_num = hotItemData().total_num
     hotItems.info = hotItemData().info
     hotItems.list = hotItemData().list
+    hotItems.report_type = hotItemData().report_type
     newItems.total_num = hotItemData().total_num
     newItems.info = hotItemData().info
     newItems.list = hotItemData().list
+    newItems.report_type = hotItemData().report_type
   } else {
     if (state.data) {
       showingText.value =
@@ -191,12 +195,14 @@ onMounted(() => {
         hotItems.total_num = state.data.recent_hot_item_data.total_num
         hotItems.info = state.data.recent_hot_item_data.info
         hotItems.list = state.data.recent_hot_item_data.list
+        hotItems.report_type = state.data.recent_hot_item_data.report_type
       }
       if (state.data.recent_rank_item_data) {
         const items = state.data.recent_rank_item_data
         newItems.total_num = items.total_num
         newItems.info = items.info
         newItems.list = items.list
+        newItems.report_type = items.report_type
       }
       if (state.data.isProgress === true) {
         isCreating.value = true

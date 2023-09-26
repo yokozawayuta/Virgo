@@ -105,6 +105,14 @@
           maxlength="50"
         ></el-input>
       </el-form-item>
+      <el-alert
+        type="info"
+        show-icon
+        :closable="false"
+        style="margin-top: 40px"
+      >
+        <p>{{ $t('$dashboard_ai_explain') }}</p>
+      </el-alert>
     </el-form>
   </div>
 </template>

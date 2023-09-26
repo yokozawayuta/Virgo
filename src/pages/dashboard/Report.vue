@@ -29,6 +29,7 @@
               clickable
               v-close-popup
               class="mqitem"
+              v-if="reportType != 10 && reportType != 11"
               @click="() => setVisible('copyVisible', true)"
             >
               <div class="b-flex b-align-center">
@@ -900,6 +901,7 @@ export default {
   height: calc(100% - 50px);
   position: relative;
 }
+
 .blod-text {
   color: #333;
   font-weight: 900;
