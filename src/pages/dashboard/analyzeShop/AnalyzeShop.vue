@@ -175,7 +175,7 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
       isShowDialog.value = true
     }
   } else if (result.info.market === 'yahoo') {
-    if (!isYahooItemValid && isStatTrendValid) {
+    if (isYahooItemValid && isStatTrendValid) {
       const params = {
         Cpage: 'yahoo',
         item_keyword_like: encodeItemTitle,
