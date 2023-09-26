@@ -95,7 +95,7 @@
           <a
             :href="url.url6"
             :class="['stat-tab', activeTab === 'shop' ? 'stat-tab-active' : '']"
-            @click.prevent="switchTab('shop')"
+            @click.prevent="switchTab('shop', $event)"
           >
             <span>
               <font-awesome-icon :icon="['fas', 'shop']" class="b-mr-5" />
@@ -112,7 +112,7 @@
               condition.market !== 'amazon' &&
               !getAllAuthPro(marketingInvisibleAuth[condition.market])
             "
-            @click.prevent="switchTab('marketing')"
+            @click.prevent="switchTab('marketing', $event)"
           >
             <span>
               <font-awesome-icon :icon="['fas', 'cubes']" class="b-mr-5" />
@@ -241,7 +241,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed, onMounted, onUnmounted, ref } from 'vue'
+import { reactive, toRefs, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -600,27 +600,8 @@ export default {
         return state.marketingTableRef?.resData?.notice_shop_count || 0
       }
     })
-    const keyDownKey = ref(false)
-    const keyDown = (e) => {
-      keyDownKey.value = e.keyCode
-    }
-    const keyDown1 = (e) => {
-      keyDownKey.value = 0
-    }
-    onMounted(() => {
-      window.addEventListener('keydown', keyDown)
-      window.addEventListener('keyup', keyDown1)
-    })
-    onUnmounted(() => {
-      window.removeEventListener('keydown', keyDown, false)
-      window.removeEventListener('keyup', keyDown1, false)
-    })
-    function switchTab(target) {
-      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
-      if (
-        (keyDownKey.value === 17 && !isMac) ||
-        (keyDownKey.value === 43 && isMac)
-      ) {
+    function switchTab(target, $event) {
+      if ($event.ctrlKey || $event.metaKey) {
         if (target !== 'shop') {
           window.open(url.url6)
         } else {

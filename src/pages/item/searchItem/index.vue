@@ -1,18 +1,26 @@
 <template>
   <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
   <div class="b-flex">
-    <div class="stat-tab link" @click="linkTo('catalogList')">
+    <a
+      class="stat-tab link"
+      @click.prevent="linkTo('catalogList', $event)"
+      :href="url1"
+    >
       <span>
         <q-icon name="fas fa-folder"></q-icon>
         {{ $t('$allFolders') }}
       </span>
-    </div>
-    <div class="stat-tab stat-tab-active">
+    </a>
+    <a
+      class="stat-tab stat-tab-active"
+      @click.prevent="linkTo('searchItem', $event)"
+      :href="url2"
+    >
       <span>
         <q-icon name="fas fa-search"></q-icon>
         {{ $t('$searchItem') }}
       </span>
-    </div>
+    </a>
   </div>
   <div class="main-box item">
     <Condition
@@ -109,15 +117,27 @@ export default defineComponent({
       catalogTitle: history.state.catalogName
         ? history.state.catalogName
         : 'ALL',
-      params: {}
+      params: {},
+      url1: '',
+      url2: ''
     })
-
-    const linkTo = (name) => {
-      router.push({
-        name,
-        state: { catalogTitle: state.catalogTitle, catalogId: state.catalogId },
-        query: { Cpage: state.market, catalogId: state.catalogId }
-      })
+    state.url1 = `${process.env.BASEURL}/v/item/catalogList?Cpage=${
+      state.market
+    }&catalogName=${state.catalogTitle === 'ALL' ? '' : state.catalogTitle}`
+    state.url2 = `${process.env.BASEURL}/v/item/catalogList?Cpage=${state.market}&catalogId=0`
+    const linkTo = (name, $event) => {
+      if ($event.ctrlKey || $event.metaKey) {
+        window.open(name === 'searchItem' ? state.url2 : state.url1)
+      } else {
+        router.push({
+          name,
+          state: {
+            catalogTitle: state.catalogTitle,
+            catalogId: state.catalogId
+          },
+          query: { Cpage: state.market, catalogId: state.catalogId }
+        })
+      }
     }
 
     watch(

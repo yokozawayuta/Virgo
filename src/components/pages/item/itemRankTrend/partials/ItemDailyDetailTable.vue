@@ -103,12 +103,10 @@ export default defineComponent({
           }
           cat[`cid_path_level${rank}_title`] = ranks.cid_path_title
         }
-
         const each = {
           date: days,
           ...cat,
-          price: numFormat(data.price[data.dates.indexOf(days)].value),
-          point: data.point[data.dates.indexOf(days)].value
+          price: numFormat(data.price[data.dates.indexOf(days)].value)
         }
 
         all.push(each)

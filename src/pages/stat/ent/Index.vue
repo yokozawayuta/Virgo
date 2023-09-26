@@ -52,7 +52,7 @@
           v-for="item in tabList"
           :key="item.type"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab(item.type)"
+          @click="switchTab1(item.type, $event)"
         >
           <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
@@ -146,16 +146,7 @@
   </div>
 </template>
 <script>
-import {
-  nextTick,
-  reactive,
-  toRefs,
-  watch,
-  ref,
-  onMounted,
-  onUnmounted,
-  computed
-} from 'vue'
+import { nextTick, reactive, toRefs, watch, ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { isEqual } from 'lodash'
@@ -413,21 +404,6 @@ export default {
       a++
       searchData($event)
     }
-    const keyDownKey = ref(false)
-    const keyDown = (e) => {
-      keyDownKey.value = e.keyCode
-    }
-    const keyDown1 = (e) => {
-      keyDownKey.value = 0
-    }
-    onMounted(() => {
-      window.addEventListener('keydown', keyDown)
-      window.addEventListener('keyup', keyDown1)
-    })
-    onUnmounted(() => {
-      window.removeEventListener('keydown', keyDown, false)
-      window.removeEventListener('keyup', keyDown1, false)
-    })
     function refresh(param) {
       state.condition.cid_path = param.cid_path
       state.conditionRef.nextCid(state.condition.cid_path)
@@ -440,11 +416,18 @@ export default {
           ...param
         }
       }
-      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
-      if (
-        (keyDownKey.value === 17 && !isMac) ||
-        (keyDownKey.value === 43 && isMac)
-      ) {
+      router.push({
+        name: 'ent',
+        query: { type: state.tab, Cpage: state.market }
+      })
+      if (state.tab === '7') {
+        state.topConditionRef.searchData(true)
+      } else {
+        state.topConditionRef.searchData()
+      }
+    }
+    function switchTab1(type, $event) {
+      if ($event.ctrlKey || $event.metaKey) {
         window.open(
           `${process.env.BASEURL}/v/statEnt?Cpage=${
             route.query?.Cpage || 'rakuten'
@@ -452,18 +435,9 @@ export default {
           '_blank'
         )
       } else {
-        router.push({
-          name: 'ent',
-          query: { type: state.tab, Cpage: state.market }
-        })
-        if (state.tab === '7') {
-          state.topConditionRef.searchData(true)
-        } else {
-          state.topConditionRef.searchData()
-        }
+        switchTab(type)
       }
     }
-
     async function handleResearch(params) {
       if (params.segmentType === 'category') {
         await state.conditionRef.nextCid(params.info.cid_path)
@@ -732,6 +706,7 @@ export default {
     return {
       ...toRefs(state),
       switchTab,
+      switchTab1,
       handleResearch,
       searchData,
       getAllAuthEnt,

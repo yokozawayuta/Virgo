@@ -581,7 +581,7 @@ export default defineComponent({
                 'a',
                 {
                   class: 'shop-operate',
-                  href: `${process.env.BASEURL}/v/item/detail?Cpage=${
+                  href: `${process.env.BASEURL}/v/item/groupDetail?Cpage=${
                     state.market
                   }&catalogId=${
                     state.catalogId

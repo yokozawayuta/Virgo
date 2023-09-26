@@ -7,28 +7,37 @@
       </template>
     </Suspense>
     <div class="b-flex">
-      <div class="stat-tab link" @click="linkTo('itemList')">
+      <a
+        class="stat-tab link"
+        @click.prevent="linkTo('itemList', $event)"
+        :href="url1"
+      >
         <span>
           <font-awesome-icon :icon="['fas', 'rectangle-list']" />
           {{ $t('$itemAll') }}
         </span>
-      </div>
-      <div class="stat-tab stat-tab-active">
+      </a>
+      <a
+        class="stat-tab stat-tab-active"
+        @click.prevent="linkTo('trend', $event)"
+        :href="url2"
+      >
         <span>
           <font-awesome-icon :icon="['fas', 'chart-bar']" />
           {{ $t('$trendItem') }}
         </span>
-      </div>
-      <div
+      </a>
+      <a
         v-if="market !== 'amazon'"
         class="stat-tab link"
-        @click="linkTo('track')"
+        @click.prevent="linkTo('track', $event)"
+        :href="url3"
       >
         <span>
           <font-awesome-icon :icon="['fas', 'eye']" />
           {{ $t('$trackItem') }}
         </span>
-      </div>
+      </a>
     </div>
     <div class="main-box">
       <AmazonCondition
@@ -169,7 +178,10 @@ export default defineComponent({
       startDate: '',
       startMonth: '',
       monthOption: [],
-      passValidate: true
+      passValidate: true,
+      url1: '',
+      url2: '',
+      url3: ''
     })
 
     const showingType = ref(initialMarket === 'amazon' ? 1 : 2)
@@ -204,18 +216,30 @@ export default defineComponent({
     if (!catalogId.value) {
       router.push('catalogList')
     }
-
-    const linkTo = (name) => {
-      router.push({
-        path: `/item/${name}`,
-        state: {
-          catalogTitle: catalogTitle.value
-        },
-        query: {
-          Cpage: initialMarket,
-          catalogId: catalogId.value
-        }
-      })
+    conditionState.url1 = `${process.env.BASEURL}/v/item/itemList?Cpage=${initialMarket}&catalogId=${catalogId.value}`
+    conditionState.url2 = `${process.env.BASEURL}/v/item/trend?Cpage=${initialMarket}&catalogId=${catalogId.value}`
+    conditionState.url3 = `${process.env.BASEURL}/v/item/track?Cpage=${initialMarket}&catalogId=${catalogId.value}`
+    const linkTo = (name, $event) => {
+      if ($event.ctrlKey || $event.metaKey) {
+        window.open(
+          name === 'itemTrend'
+            ? conditionState.url2
+            : name === 'itemTrack'
+            ? conditionState.url3
+            : conditionState.url1
+        )
+      } else {
+        router.push({
+          path: `/item/${name}`,
+          state: {
+            catalogTitle: catalogTitle.value
+          },
+          query: {
+            Cpage: initialMarket,
+            catalogId: catalogId.value
+          }
+        })
+      }
     }
 
     const updateStartMonth = (month) => {

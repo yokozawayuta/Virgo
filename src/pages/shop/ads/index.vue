@@ -13,20 +13,10 @@
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <!-- <div
-          v-for="item in tabList"
-          :key="item.type"
-          :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab(item.path)"
-        >
-          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
-          {{ item.name }}
-          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
-        </div> -->
         <a
           v-for="item in tabList"
           :key="item.type"
-          @click.prevent="switchTab(item)"
+          @click.prevent="switchTab(item, $event)"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           :href="item.href"
         >
@@ -45,7 +35,7 @@
   </div>
 </template>
 <script>
-import { onMounted, onUnmounted, reactive, ref, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
@@ -275,27 +265,8 @@ export default {
         })
       }
     }
-    const keyDownKey = ref(false)
-    const keyDown = (e) => {
-      keyDownKey.value = e.keyCode
-    }
-    const keyDown1 = (e) => {
-      keyDownKey.value = 0
-    }
-    onMounted(() => {
-      window.addEventListener('keydown', keyDown)
-      window.addEventListener('keyup', keyDown1)
-    })
-    onUnmounted(() => {
-      window.removeEventListener('keydown', keyDown, false)
-      window.removeEventListener('keyup', keyDown1, false)
-    })
-    function switchTab(item) {
-      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
-      if (
-        (keyDownKey.value === 17 && !isMac) ||
-        (keyDownKey.value === 43 && isMac)
-      ) {
+    function switchTab(item, $event) {
+      if ($event.ctrlKey || $event.metaKey) {
         window.open(item.href)
       } else {
         router.push({
