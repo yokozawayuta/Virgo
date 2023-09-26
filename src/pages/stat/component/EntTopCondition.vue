@@ -775,7 +775,7 @@ export default {
         obj.value.all = trim(dialogObj.keywordAll)
       }
       if (dialogObj.keywordOr !== '') {
-        dialogObj.keywordNot = dialogObj.keywordOr.replace(/\s/gi, ' ')
+        dialogObj.keywordOr = dialogObj.keywordOr.replace(/\s/gi, ' ')
         const arr = dialogObj.keywordOr.split(' ')
         obj.value.or = trim(dialogObj.keywordOr)
         arr.forEach((item, index) => {

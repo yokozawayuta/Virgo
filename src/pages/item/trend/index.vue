@@ -222,9 +222,9 @@ export default defineComponent({
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(
-          name === 'itemTrend'
+          name === 'trend'
             ? conditionState.url2
-            : name === 'itemTrack'
+            : name === 'track'
             ? conditionState.url3
             : conditionState.url1
         )

@@ -431,7 +431,7 @@ export default {
         window.open(
           `${process.env.BASEURL}/v/statEnt?Cpage=${
             route.query?.Cpage || 'rakuten'
-          }&type=${state.tab}`,
+          }&type=${type}`,
           '_blank'
         )
       } else {

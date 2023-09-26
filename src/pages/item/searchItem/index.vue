@@ -124,7 +124,7 @@ export default defineComponent({
     state.url1 = `${process.env.BASEURL}/v/item/catalogList?Cpage=${
       state.market
     }&catalogName=${state.catalogTitle === 'ALL' ? '' : state.catalogTitle}`
-    state.url2 = `${process.env.BASEURL}/v/item/catalogList?Cpage=${state.market}&catalogId=0`
+    state.url2 = `${process.env.BASEURL}/v/item/search?Cpage=${state.market}&catalogId=0`
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(name === 'searchItem' ? state.url2 : state.url1)

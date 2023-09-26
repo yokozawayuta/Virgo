@@ -602,7 +602,7 @@ export default {
     })
     function switchTab(target, $event) {
       if ($event.ctrlKey || $event.metaKey) {
-        if (target !== 'shop') {
+        if (target === 'shop') {
           window.open(url.url6)
         } else {
           window.open(url.url7)

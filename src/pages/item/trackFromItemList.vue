@@ -91,17 +91,29 @@ const checkParams = async () => {
   }
 }
 checkParams()
-state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${state.market}&catalogId=${state.catalogId}&unique_item_code=${route.query.unique_item_code}`
+state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${
+  state.market
+}&catalogId=${state.catalogId}&unique_item_code=${encodeURIComponent(
+  route.query.unique_item_codes
+)}`
 state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
   state.market
 }&platform_shop_code=${encodeURIComponent(
   route.query.platform_shop_code
 )}&unique_item_code=${encodeURIComponent(
-  route.query.unique_item_code
+  route.query.unique_item_codes
 )}&item_code=${route.query.item_code}&from=shop`
-state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${state.market}&catalogId=${state.catalogId}&catalogId=${state.catalogId}&unique_item_code=${state.unique_item_code}`
-state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${state.market}&unique_item_code=${route.query.unique_item_code}&
-    from=true&platform_shop_code=${route.query.platform_shop_code}&item_code=${route.query.item_code}`
+state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
+  state.market
+}&catalogId=${state.catalogId}&unique_item_codes=${encodeURIComponent(
+  route.query.unique_item_codes
+)}`
+state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
+  state.market
+}&unique_item_codes=${encodeURIComponent(route.query.unique_item_codes)}&
+    from=true&platform_shop_code=${route.query.platform_shop_codes}&item_code=${
+  route.query.item_code
+}`
 const linkTo = (name, $event) => {
   if ($event.ctrlKey || $event.metaKey) {
     let URL = ''
