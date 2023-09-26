@@ -782,7 +782,7 @@ export default {
           if (item !== '') {
             if (obj.key) {
               if (index === 0) {
-                obj.key += '&& || ' + item
+                obj.key += '&&' + item
               } else {
                 obj.key += '||' + item
               }
