@@ -256,7 +256,7 @@ export default {
             let shareRow = ''
             if (getAllAuthEnt('RateVisible')) {
               shareRow = (
-                <div style="border-top:1px solid #eee; min-width: 150px">
+                <div style="border-top:1px solid #eee; width: 138px">
                   {' '}
                   {row[date + '_' + props.showType + '_share']}
                 </div>
