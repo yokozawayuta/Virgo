@@ -775,7 +775,7 @@ export default {
         obj.value.all = trim(dialogObj.keywordAll)
       }
       if (dialogObj.keywordOr !== '') {
-        dialogObj.keywordOr.replace(/\s/gi, ' ')
+        dialogObj.keywordNot = dialogObj.keywordOr.replace(/\s/gi, ' ')
         const arr = dialogObj.keywordOr.split(' ')
         obj.value.or = trim(dialogObj.keywordOr)
         arr.forEach((item, index) => {
@@ -794,10 +794,8 @@ export default {
       }
       if (dialogObj.keywordNot !== '') {
         dialogObj.keywordNot = dialogObj.keywordNot.replace(/\s/gi, ' ')
-        console.log(dialogObj.keywordNot)
         obj.value.not = trim(dialogObj.keywordNot)
         const arr = dialogObj.keywordNot.split(' ')
-        console.log(arr)
         arr.forEach((item, index) => {
           if (item !== '') {
             if (index === 0 && obj.key) {
