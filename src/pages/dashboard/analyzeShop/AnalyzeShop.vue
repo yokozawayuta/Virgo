@@ -115,6 +115,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 
+import { collect } from 'src/api/collect'
 import { NDialog } from 'src/components'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
@@ -165,11 +166,16 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
       })
       window.open(routeData.href, '_blank')
     } else {
+      const params = {
+        source: 'dashboard_item',
+        destination: 'google'
+      }
+      collect(params)
       dialogType.value = 'item'
       isShowDialog.value = true
     }
   } else if (result.info.market === 'yahoo') {
-    if (isYahooItemValid && isStatTrendValid) {
+    if (!isYahooItemValid && isStatTrendValid) {
       const params = {
         Cpage: 'yahoo',
         item_keyword_like: encodeItemTitle,
@@ -181,6 +187,11 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
       })
       window.open(routeData.href, '_blank')
     } else {
+      const params = {
+        source: 'dashboard_item',
+        destination: 'google'
+      }
+      collect(params)
       dialogType.value = 'item'
       isShowDialog.value = true
     }
@@ -201,6 +212,11 @@ const pushShopPage = (shopName) => {
       })
       window.open(routeData.href, '_blank')
     } else {
+      const params = {
+        source: 'dashboard_shop',
+        destination: 'google'
+      }
+      collect(params)
       dialogType.value = 'shop'
       dialogShopName.value = shopName
       isShowDialog.value = true
@@ -217,6 +233,11 @@ const pushShopPage = (shopName) => {
       })
       window.open(routeData.href, '_blank')
     } else {
+      const params = {
+        source: 'dashboard_shop',
+        destination: 'google'
+      }
+      collect(params)
       dialogType.value = 'shop'
       dialogShopName.value = shopName
       isShowDialog.value = true
