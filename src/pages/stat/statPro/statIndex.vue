@@ -11,7 +11,6 @@
         v-model="condition"
         ref="conditionRef"
         @search="getReload"
-        @search1="getReload1"
         @addTagBreadcrumb="addTagBreadcrumb"
         @changeBreadcrumb="changeBreadcrumb"
       ></LeftCondition>
@@ -258,15 +257,10 @@ export default {
     }
     let a = 0
     async function getReload($event) {
-      if (a === 0) {
-        await getDateRange()
-      }
-      a++
-      searchData($event)
-    }
-    async function getReload1($event) {
       if (isTagGroup.value) {
-        state.tab = '1'
+        if ($event?.needChangeType) {
+          state.tab = '1'
+        }
         route.push({
           name: 'stat',
           query: {
@@ -275,7 +269,9 @@ export default {
           }
         })
       } else if (isTag.value) {
-        state.tab = '5'
+        if ($event?.needChangeType) {
+          state.tab = '5'
+        }
         route.push({
           name: 'stat',
           query: { ...route.currentRoute.value.query, ...{ type: state.tab } }
@@ -575,7 +571,6 @@ export default {
       handleResearch,
       searchData,
       getReload,
-      getReload1,
       isTag,
       isTagGroup,
       isSimple,

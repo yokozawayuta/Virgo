@@ -24,7 +24,6 @@
         :market="market"
         v-model="condition"
         @search="getReload"
-        @search1="getReload"
         @changeBreadcrumb="changeBreadcrumb"
       ></LeftCondition>
     </div>

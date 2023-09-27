@@ -1,12 +1,11 @@
 <template>
   <div>
     <el-table
-      :key="Math.random()"
       v-bind="$attrs"
       class="r-table"
       ref="TableRef"
       :empty-text="$t('$stat_no_data')"
-      :data="tableData"
+      :data="data"
       v-stickyHeader="{ cancel: cancelSticky }"
       v-stickyScroller="{ cancel: cancelStickyScroller }"
       @sort-change="changeSort"
@@ -80,6 +79,20 @@ export default defineComponent({
   setup(prop, context) {
     const columnList = ref([])
     columnList.value = cloneDeep(prop.tableName)
+    const data = ref([])
+    data.value = cloneDeep(prop.tableData)
+    watch(
+      () => prop.tableData,
+      (newVal, oldVal) => {
+        data.value = []
+        nextTick(() => {
+          data.value = cloneDeep(prop.tableData)
+        })
+      },
+      {
+        deep: true
+      }
+    )
     const TableRef = ref(null)
     // 保存选择的数据
     const codeList = ref([])
@@ -254,6 +267,7 @@ export default defineComponent({
 
     return {
       TableRef,
+      data,
       columnList,
       selectHandle,
       selectAllHandle,

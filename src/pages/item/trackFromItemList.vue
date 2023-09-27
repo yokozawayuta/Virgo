@@ -93,7 +93,7 @@ const checkParams = async () => {
 checkParams()
 state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${
   state.market
-}&catalogId=${state.catalogId}&unique_item_code=${encodeURIComponent(
+}&catalogId=${route.query.catalogId}&unique_item_code=${encodeURIComponent(
   route.query.unique_item_codes
 )}`
 state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
@@ -105,7 +105,7 @@ state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
 )}&item_code=${route.query.item_code}&from=shop`
 state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
   state.market
-}&catalogId=${state.catalogId}&unique_item_codes=${encodeURIComponent(
+}&catalogId=${route.query.catalogId}&unique_item_codes=${encodeURIComponent(
   route.query.unique_item_codes
 )}`
 state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
