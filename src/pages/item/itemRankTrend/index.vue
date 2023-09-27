@@ -161,9 +161,9 @@ export default defineComponent({
     )}&item_code=${route.query.item_code}&from=shop`
     state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
       state.market
-    }&catalogId=${state.catalogId}&catalogId=${encodeURIComponent(
-      route.query?.catalogId
-    )}&unique_item_codes=${encodeURIComponent(route.query.unique_item_code)}`
+    }&catalogId=${state.catalogId}&unique_item_codes=${encodeURIComponent(
+      route.query.unique_item_code
+    )}`
     state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
       state.market
     }&unique_item_codes=${encodeURIComponent(route.query.unique_item_code)}&
