@@ -98,13 +98,7 @@
         <br />
         <p>
           契約内容のご確認・ご相談は
-          <el-link
-            type="primary"
-            target="_blank"
-            href="https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform"
-          >
-            こちら
-          </el-link>
+          <el-button type="text" @click="openGoogleForm">こちら</el-button>
           までお気軽にお問い合わせください。
         </p>
       </div>
@@ -166,13 +160,6 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
       })
       window.open(routeData.href, '_blank')
     } else {
-      const params = {
-        source: 'dashboard',
-        destination: 'google',
-        report_id: result.report_id,
-        opt: 'item'
-      }
-      collect(params)
       dialogType.value = 'item'
       isShowDialog.value = true
     }
@@ -189,13 +176,6 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
       })
       window.open(routeData.href, '_blank')
     } else {
-      const params = {
-        source: 'dashboard',
-        destination: 'google',
-        report_id: result.report_id,
-        opt: 'item'
-      }
-      collect(params)
       dialogType.value = 'item'
       isShowDialog.value = true
     }
@@ -216,13 +196,6 @@ const pushShopPage = (shopName) => {
       })
       window.open(routeData.href, '_blank')
     } else {
-      const params = {
-        source: 'dashboard',
-        destination: 'google',
-        report_id: result.report_id,
-        opt: 'shop'
-      }
-      collect(params)
       dialogType.value = 'shop'
       dialogShopName.value = shopName
       isShowDialog.value = true
@@ -239,18 +212,28 @@ const pushShopPage = (shopName) => {
       })
       window.open(routeData.href, '_blank')
     } else {
-      const params = {
-        source: 'dashboard',
-        destination: 'google',
-        report_id: result.report_id,
-        opt: 'shop'
-      }
-      collect(params)
       dialogType.value = 'shop'
       dialogShopName.value = shopName
       isShowDialog.value = true
     }
   }
+}
+
+const openGoogleForm = () => {
+  const params = {
+    source: 'dashboard',
+    destination: 'google',
+    report_id: result.report_id,
+    opt: 'shop'
+  }
+
+  if (dialogType.value === 'item') {
+    params.opt = 'item'
+  }
+  collect(params)
+  const url =
+    'https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform'
+  window.open(url, '_blank')
 }
 
 // ダイアログを表示するためのもの
