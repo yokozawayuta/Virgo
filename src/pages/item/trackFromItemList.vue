@@ -111,9 +111,9 @@ state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
 state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
   state.market
 }&unique_item_codes=${encodeURIComponent(route.query.unique_item_codes)}&
-    from=true&platform_shop_code=${route.query.platform_shop_code}&item_code=${
-  route.query.item_code
-}`
+    from=true&platform_shop_code=${encodeURIComponent(
+      route.query.platform_shop_code
+    )}&item_code=${route.query.item_code}`
 const linkTo = (name, $event) => {
   if ($event.ctrlKey || $event.metaKey) {
     let URL = ''
