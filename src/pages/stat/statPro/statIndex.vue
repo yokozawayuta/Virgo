@@ -227,10 +227,7 @@ export default {
     function switchTab(type, $event) {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(
-          `${process.env.BASEURL}/v/statPro?Cpage=${
-            route.query?.Cpage || 'rakuten'
-          }&type=${type}`,
-          '_blank'
+          `${process.env.BASEURL}/v/statPro?Cpage=${route.currentRoute.value.query?.Cpage}&type=${type}`
         )
       } else {
         state.tab = type

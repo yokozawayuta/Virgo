@@ -56,7 +56,6 @@ import { debounce } from 'lodash'
 
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
 import { $t } from 'src/boot/i18n.js'
-import router from 'src/router/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import { dateIsSameOrBefore } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
@@ -189,7 +188,14 @@ export default {
         type: 'month',
         Cpage: route.query?.Cpage || 'rakuten'
       }
-      router.push({ name: 'trendDetail', query: { ...params } })
+      // router.push({ name: 'trendDetail', query: { ...params } })
+      window.open(
+        `${
+          process.env.BASEURL
+        }/v/shop/trendDetail?date=${date}&platform_shop_code=${encodeURIComponent(
+          params.platform_shop_code
+        )}&type=month&Cpage=${params.Cpage}`
+      )
     }
 
     function geneMonthOption() {

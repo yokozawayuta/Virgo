@@ -62,7 +62,6 @@ import { debounce } from 'lodash'
 
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
 import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
 import { dateIsSameOrBefore, dayRangInMonth } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 
@@ -190,7 +189,14 @@ export default {
         type: 'day',
         Cpage: route.query?.Cpage || 'rakuten'
       }
-      router.push({ name: 'trendDetail', query: { ...params } })
+      // router.push({ name: 'trendDetail', query: { ...params } })
+      window.open(
+        `${
+          process.env.BASEURL
+        }/v/shop/trendDetail?date=${date}&platform_shop_code=${encodeURIComponent(
+          params.platform_shop_code
+        )}&type=day&Cpage=${params.Cpage}`
+      )
     }
 
     return {

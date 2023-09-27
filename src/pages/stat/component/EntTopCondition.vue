@@ -797,14 +797,12 @@ export default {
         obj.value.not = trim(dialogObj.keywordNot)
         const arr = dialogObj.keywordNot.split(' ')
         arr.forEach((item, index) => {
-          if (obj.key) {
-            if (index === 0) {
+          if (item !== '') {
+            if (index === 0 && obj.key) {
               obj.key += '&& -' + item
             } else {
               obj.key += '-' + item
             }
-          } else {
-            obj.key += '-' + item
           }
         })
       }
