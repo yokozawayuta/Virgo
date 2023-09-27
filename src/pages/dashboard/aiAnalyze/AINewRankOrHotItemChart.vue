@@ -227,7 +227,7 @@ export default {
         prop: 'shop_title',
         width: 50,
         render(h, row) {
-          if (props.emptyReport) {
+          if (!props.emptyReport) {
             return <i class="fas fa-share-square"></i>
           } else {
             return (
@@ -294,10 +294,6 @@ export default {
     }
 
     function linkTo(row) {
-      if (props.emptyReport) {
-        return
-      }
-
       if (
         props.data.info.market === 'rakuten' &&
         (!getAllAuthPro('ItemController') || getAllAuthPro('ItemInvisible'))
