@@ -1,7 +1,7 @@
 import { _post } from 'boot/axios'
 
 export const COLLECTURL = {
-  COLLECT: '/collect'
+  COLLECT: '/collect/narrative'
 }
 
 export function collect(params) {

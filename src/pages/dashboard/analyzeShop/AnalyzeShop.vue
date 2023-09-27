@@ -167,8 +167,10 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
       window.open(routeData.href, '_blank')
     } else {
       const params = {
-        source: 'dashboard_item',
-        destination: 'google'
+        source: 'dashboard',
+        destination: 'google',
+        report_id: result.report_id,
+        opt: 'item'
       }
       collect(params)
       dialogType.value = 'item'
@@ -188,8 +190,10 @@ const pushItemPage = (itemTitle, categoryPathTitle) => {
       window.open(routeData.href, '_blank')
     } else {
       const params = {
-        source: 'dashboard_item',
-        destination: 'google'
+        source: 'dashboard',
+        destination: 'google',
+        report_id: result.report_id,
+        opt: 'item'
       }
       collect(params)
       dialogType.value = 'item'
@@ -213,8 +217,10 @@ const pushShopPage = (shopName) => {
       window.open(routeData.href, '_blank')
     } else {
       const params = {
-        source: 'dashboard_shop',
-        destination: 'google'
+        source: 'dashboard',
+        destination: 'google',
+        report_id: result.report_id,
+        opt: 'shop'
       }
       collect(params)
       dialogType.value = 'shop'
@@ -234,8 +240,10 @@ const pushShopPage = (shopName) => {
       window.open(routeData.href, '_blank')
     } else {
       const params = {
-        source: 'dashboard_shop',
-        destination: 'google'
+        source: 'dashboard',
+        destination: 'google',
+        report_id: result.report_id,
+        opt: 'shop'
       }
       collect(params)
       dialogType.value = 'shop'
@@ -293,7 +301,8 @@ const result = reactive({
         item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
       }
     }
-  ]
+  ],
+  report_id: 0
 })
 
 const changeRankingText = (curRank, preRank, diff) => {
@@ -324,6 +333,7 @@ onMounted(() => {
     if (state.data?.info) {
       result.info = state.data.info
       result.list = state.data.list
+      result.report_id = state.data.report_id
     }
   }
 })
