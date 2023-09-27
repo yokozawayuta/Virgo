@@ -8,32 +8,38 @@
     </Suspense>
 
     <div class="b-flex">
-      <div class="stat-tab stat-tab-active">
+      <a
+        class="stat-tab stat-tab-active"
+        @click.prevent="linkTo('itemList', $event)"
+        :href="url1"
+      >
         <span>
           <font-awesome-icon :icon="['fas', 'rectangle-list']" />
           {{ $t('$itemAll') }}
         </span>
-      </div>
-      <div
+      </a>
+      <a
         v-if="catalogId * 1 > 0"
         class="stat-tab link"
-        @click="linkTo('itemTrend')"
+        @click.prevent="linkTo('itemTrend', $event)"
+        :href="url2"
       >
         <span>
           <font-awesome-icon :icon="['fas', 'chart-bar']" />
           {{ $t('$trendItem') }}
         </span>
-      </div>
-      <div
+      </a>
+      <a
         v-if="catalogId > 0 && market !== 'amazon'"
         class="stat-tab link"
-        @click="linkTo('itemTrack')"
+        @click.prevent="linkTo('itemTrack', $event)"
+        :href="url3"
       >
         <span>
           <font-awesome-icon :icon="['fas', 'eye']" />
           {{ $t('$trackItem') }}
         </span>
-      </div>
+      </a>
     </div>
     <div class="main-box">
       <Condition @search="search" @asin="asin" />
@@ -100,7 +106,10 @@ export default defineComponent({
       catalogTitle: history.state.catalogTitle
         ? history.state.catalogTitle
         : 'ALL',
-      isTop: route.path.indexOf('itemList') > -1
+      isTop: route.path.indexOf('itemList') > -1,
+      url1: '',
+      url2: '',
+      url3: ''
     })
     const filterKeywordRef = ref(history.state?.catalogName)
 
@@ -111,13 +120,28 @@ export default defineComponent({
     } else {
       state.catalogId = 0
     }
-
-    const linkTo = (name) => {
-      router.push({
-        name,
-        state: { catalogTitle: state.catalogTitle, catalogId: state.catalogId },
-        query: { Cpage: state.market, catalogId: state.catalogId }
-      })
+    state.url1 = `${process.env.BASEURL}/v/item/itemList?Cpage=${state.market}&catalogId=${state.catalogId}`
+    state.url2 = `${process.env.BASEURL}/v/item/trend?Cpage=${state.market}&catalogId=${state.catalogId}`
+    state.url3 = `${process.env.BASEURL}/v/item/track?Cpage=${state.market}&catalogId=${state.catalogId}`
+    const linkTo = (name, $event) => {
+      if ($event.ctrlKey || $event.metaKey) {
+        window.open(
+          name === 'itemTrend'
+            ? state.url2
+            : name === 'itemTrack'
+            ? state.url3
+            : state.url1
+        )
+      } else {
+        router.push({
+          name,
+          state: {
+            catalogTitle: state.catalogTitle,
+            catalogId: state.catalogId
+          },
+          query: { Cpage: state.market, catalogId: state.catalogId }
+        })
+      }
     }
 
     watch(

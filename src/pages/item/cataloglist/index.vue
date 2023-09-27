@@ -2,18 +2,26 @@
   <div class="item">
     <ItemBreadcrumbOld :filterKeyword="filterKeyword" />
     <div class="b-flex">
-      <div class="stat-tab stat-tab-active">
+      <a
+        class="stat-tab stat-tab-active"
+        @click.prevent="linkTo('catalogList', $event)"
+        :href="url1"
+      >
         <span>
           <q-icon name="fas fa-folder-open"></q-icon>
           {{ $t('$allFolders') }}
         </span>
-      </div>
-      <div class="stat-tab link" @click="linkTo('searchItem')">
+      </a>
+      <a
+        class="stat-tab link"
+        @click.prevent="linkTo('searchItem', $event)"
+        :href="url2"
+      >
         <span>
           <q-icon name="fas fa-search"></q-icon>
           {{ $t('$searchItem') }}
         </span>
-      </div>
+      </a>
     </div>
     <div class="main-box item">
       <Condition icon="fas fa-sliders-h" @closeRename="closeRename" />
@@ -59,16 +67,29 @@ export default defineComponent({
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       catalogId: null,
+      url1: '',
+      url2: '',
       catalogTitle: history.state.catalogTitle
         ? history.state.catalogTitle
         : 'ALL'
     })
-    const linkTo = (name) => {
-      router.push({
-        name,
-        state: { catalogTitle: state.catalogTitle, catalogId: state.catalogId },
-        query: { Cpage: state.market, catalogId: state.catalogId }
-      })
+    state.url1 = `${process.env.BASEURL}/v/item/catalogList?Cpage=${
+      state.market
+    }&catalogName=${state.catalogTitle === 'ALL' ? '' : state.catalogTitle}`
+    state.url2 = `${process.env.BASEURL}/v/item/search?Cpage=${state.market}&catalogId=0`
+    const linkTo = (name, $event) => {
+      if ($event.ctrlKey || $event.metaKey) {
+        window.open(name === 'searchItem' ? state.url2 : state.url1)
+      } else {
+        router.push({
+          name,
+          state: {
+            catalogTitle: state.catalogTitle,
+            catalogId: state.catalogId
+          },
+          query: { Cpage: state.market, catalogId: state.catalogId }
+        })
+      }
     }
 
     const closeRenameRef = ref(0)

@@ -6,17 +6,24 @@
       v-if="!form"
     />
     <div class="b-flex">
-      <div class="stat-tab stat-tab-active">
+      <a
+        class="stat-tab stat-tab-active"
+        :href="from ? url2 : url1"
+        @click.prevent="linkTo('', $event)"
+      >
         <span>
           <font-awesome-icon :icon="['fas', 'info-circle']" />
           {{ $t('$gotoItemDetail') }}
         </span>
-      </div>
+      </a>
       <div
         class="stat-tab link"
-        @click="
-          form ? linkTo('shopItemDetailTrack') : linkTo('itemTrackFromItemList')
+        @click.prevent="
+          form
+            ? linkTo('shopItemDetailTrack', $event)
+            : linkTo('itemTrackFromItemList', $event)
         "
+        :href="from ? url4 : url3"
       >
         <span>
           <font-awesome-icon :icon="['fas', 'eye']" />
@@ -61,7 +68,11 @@ export default defineComponent({
       platform_shop_code: '',
       access_type: '',
       catalogId: '',
-      itemTitle: 'Loading...'
+      itemTitle: 'Loading...',
+      url1: '',
+      url2: '',
+      url3: '',
+      url4: ''
     })
 
     const checkEncoded = (code) => {
@@ -136,24 +147,58 @@ export default defineComponent({
     }
     checkParams()
     const stateRef = toRefs(state)
-
-    const linkTo = (name) => {
-      const uic = checkEncoded(route.query?.unique_item_code)
-      router.push({
-        name,
-        state: {},
-        query: filterParams({
-          Cpage: state.market,
-          catalogId: route.query.catalogId,
-          unique_item_codes: uic,
-          type: 'price',
-          cid_path: '',
-          from: state.form,
-          platform_shop_code: state.platform_shop_code,
-          item_code: route.query?.item_code,
-          type_local: route.query?.type_local
+    state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${
+      state.market
+    }&catalogId=${encodeURIComponent(
+      route.query?.catalogId
+    )}&unique_item_code=${encodeURIComponent(route.query.unique_item_code)}`
+    state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
+      state.market
+    }&platform_shop_code=${encodeURIComponent(
+      route.query.platform_shop_code
+    )}&unique_item_code=${encodeURIComponent(
+      route.query.unique_item_code
+    )}&item_code=${route.query.item_code}&from=shop`
+    state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
+      state.market
+    }&catalogId=${state.catalogId}&catalogId=${encodeURIComponent(
+      route.query?.catalogId
+    )}&unique_item_codes=${encodeURIComponent(route.query.unique_item_code)}`
+    state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
+      state.market
+    }&unique_item_codes=${encodeURIComponent(route.query.unique_item_code)}&
+    from=true&platform_shop_code=${encodeURIComponent(
+      route.query.platform_shop_code
+    )}&item_code=${route.query.item_code}`
+    const linkTo = (name, $event) => {
+      if ($event.ctrlKey || $event.metaKey) {
+        window.open(
+          name === 'shopItemDetailTrack'
+            ? state.url4
+            : name === 'itemTrackFromItemList'
+            ? state.url3
+            : state.form
+            ? state.url2
+            : state.url1
+        )
+      } else {
+        const uic = checkEncoded(route.query?.unique_item_code)
+        router.push({
+          name,
+          state: {},
+          query: filterParams({
+            Cpage: state.market,
+            catalogId: route.query.catalogId,
+            unique_item_codes: uic,
+            type: 'price',
+            cid_path: '',
+            from: state.form,
+            platform_shop_code: state.platform_shop_code,
+            item_code: route.query?.item_code,
+            type_local: route.query?.type_local
+          })
         })
-      })
+      }
     }
     return {
       stateRef,

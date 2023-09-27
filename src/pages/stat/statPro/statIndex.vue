@@ -40,7 +40,7 @@
           v-for="item in tabList"
           :key="item.type"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab(item.type)"
+          @click="switchTab(item.type, $event)"
         >
           <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
@@ -115,15 +115,7 @@
   </div>
 </template>
 <script>
-import {
-  reactive,
-  toRefs,
-  computed,
-  nextTick,
-  ref,
-  onMounted,
-  onUnmounted
-} from 'vue'
+import { reactive, toRefs, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { cloneDeep, isEqual } from 'lodash'
@@ -232,35 +224,16 @@ export default {
         })
       }
     }
-    const keyDownKey = ref(false)
-    const keyDown = (e) => {
-      keyDownKey.value = e.keyCode
-    }
-    const keyDown1 = (e) => {
-      keyDownKey.value = 0
-    }
-    onMounted(() => {
-      window.addEventListener('keydown', keyDown)
-      window.addEventListener('keyup', keyDown1)
-    })
-    onUnmounted(() => {
-      window.removeEventListener('keydown', keyDown, false)
-      window.removeEventListener('keyup', keyDown1, false)
-    })
-    function switchTab(type) {
-      state.tab = type
-      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
-      if (
-        (keyDownKey.value === 17 && !isMac) ||
-        (keyDownKey.value === 43 && isMac)
-      ) {
+    function switchTab(type, $event) {
+      if ($event.ctrlKey || $event.metaKey) {
         window.open(
           `${process.env.BASEURL}/v/statPro?Cpage=${
             route.query?.Cpage || 'rakuten'
-          }&type=${state.tab}`,
+          }&type=${type}`,
           '_blank'
         )
       } else {
+        state.tab = type
         route.push({
           name: 'stat',
           query: { type: state.tab, Cpage: state.market }
@@ -603,7 +576,6 @@ export default {
       clickBreadcrumb,
       changeBreadcrumb,
       changeCondition,
-      keyDownKey,
       fixShowType
     }
   }
