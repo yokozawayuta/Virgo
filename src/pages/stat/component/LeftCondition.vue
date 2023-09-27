@@ -1064,7 +1064,7 @@ export default {
         }
       }
       condition.value[params.type] = params.value
-      emit('search')
+      emit('search1')
       emit('addTagBreadcrumb', breadCrumbParams)
     }
 

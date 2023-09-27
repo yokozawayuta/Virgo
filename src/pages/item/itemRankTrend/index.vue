@@ -8,7 +8,7 @@
     <div class="b-flex">
       <a
         class="stat-tab stat-tab-active"
-        :href="from ? url2 : url1"
+        :href="form ? url2 : url1"
         @click.prevent="linkTo('', $event)"
       >
         <span>
@@ -23,7 +23,7 @@
             ? linkTo('shopItemDetailTrack', $event)
             : linkTo('itemTrackFromItemList', $event)
         "
-        :href="from ? url4 : url3"
+        :href="form ? url4 : url3"
       >
         <span>
           <font-awesome-icon :icon="['fas', 'eye']" />
@@ -158,7 +158,9 @@ export default defineComponent({
       route.query.platform_shop_code
     )}&unique_item_code=${encodeURIComponent(
       route.query.unique_item_code
-    )}&item_code=${route.query.item_code}&from=shop`
+    )}&item_code=${route.query.item_code}&from=shop&type_local=${
+      route.query?.type_local
+    }`
     state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
       state.market
     }&catalogId=${state.catalogId}&unique_item_codes=${encodeURIComponent(
@@ -169,7 +171,7 @@ export default defineComponent({
     }&unique_item_codes=${encodeURIComponent(route.query.unique_item_code)}&
     from=true&platform_shop_code=${encodeURIComponent(
       route.query.platform_shop_code
-    )}&item_code=${route.query.item_code}`
+    )}&item_code=${route.query.item_code}&type_local=${route.query?.type_local}`
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(

@@ -10,7 +10,7 @@
     <a
       class="stat-tab link"
       @click="linkTo('itemRankTrend', $event)"
-      :href="from ? state.url2 : state.url1"
+      :href="state.from ? state.url2 : state.url1"
     >
       <span>
         <font-awesome-icon :icon="['fas', 'info-circle']" />
@@ -20,7 +20,7 @@
     <a
       class="stat-tab stat-tab-active"
       @click="linkTo('', $event)"
-      :href="from ? state.url4 : state.url3"
+      :href="state.from ? state.url4 : state.url3"
     >
       <span>
         <font-awesome-icon :icon="['fas', 'eye']" />
@@ -77,6 +77,7 @@ const state = reactive({
   url3: '',
   url4: ''
 })
+console.log(state.from)
 const checkParams = async () => {
   const query = route.query
   if (query?.unique_item_code !== '') {

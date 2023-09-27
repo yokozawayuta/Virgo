@@ -11,6 +11,7 @@
         v-model="condition"
         ref="conditionRef"
         @search="getReload"
+        @search1="getReload1"
         @addTagBreadcrumb="addTagBreadcrumb"
         @changeBreadcrumb="changeBreadcrumb"
       ></LeftCondition>
@@ -226,8 +227,15 @@ export default {
     }
     function switchTab(type, $event) {
       if ($event.ctrlKey || $event.metaKey) {
+        alert(
+          `${process.env.BASEURL}/v/statPro?Cpage=${
+            route.currentRoute.value.query?.Cpage || 'rakuten'
+          }&type=${type}`
+        )
         window.open(
-          `${process.env.BASEURL}/v/statPro?Cpage=${route.currentRoute.value.query?.Cpage}&type=${type}`
+          `${process.env.BASEURL}/v/statPro?Cpage=${
+            route.currentRoute.value.query?.Cpage || 'rakuten'
+          }&type=${type}`
         )
       } else {
         state.tab = type
@@ -255,6 +263,13 @@ export default {
     }
     let a = 0
     async function getReload($event) {
+      if (a === 0) {
+        await getDateRange()
+      }
+      a++
+      searchData($event)
+    }
+    async function getReload1($event) {
       if (isTagGroup.value) {
         state.tab = '1'
         route.push({
@@ -565,6 +580,7 @@ export default {
       handleResearch,
       searchData,
       getReload,
+      getReload1,
       isTag,
       isTagGroup,
       isSimple,
