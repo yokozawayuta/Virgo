@@ -227,11 +227,6 @@ export default {
     }
     function switchTab(type, $event) {
       if ($event.ctrlKey || $event.metaKey) {
-        alert(
-          `${process.env.BASEURL}/v/statPro?Cpage=${
-            route.currentRoute.value.query?.Cpage || 'rakuten'
-          }&type=${type}`
-        )
         window.open(
           `${process.env.BASEURL}/v/statPro?Cpage=${
             route.currentRoute.value.query?.Cpage || 'rakuten'
