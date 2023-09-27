@@ -16,7 +16,7 @@
           {{ $t('$gotoItemDetail') }}
         </span>
       </a>
-      <div
+      <a
         class="stat-tab link"
         @click.prevent="
           form
@@ -29,7 +29,7 @@
           <font-awesome-icon :icon="['fas', 'eye']" />
           {{ $t('$trackItem') }}
         </span>
-      </div>
+      </a>
     </div>
     <div class="main-box item">
       <Monthly :parentState="stateRef" />

@@ -31,7 +31,7 @@
 </template>
 
 <script>
-import { defineComponent, ref, provide, reactive, onMounted } from 'vue'
+import { defineComponent, ref, provide, reactive, onMounted, toRefs } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -103,6 +103,7 @@ export default defineComponent({
       }
     })
     return {
+      ...toRefs(state),
       filterKeyword,
       linkTo,
       closeRename

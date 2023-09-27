@@ -10,7 +10,7 @@
     <a
       class="stat-tab link"
       @click="linkTo('itemRankTrend', $event)"
-      :href="from ? url2 : url1"
+      :href="from ? state.url2 : state.url1"
     >
       <span>
         <font-awesome-icon :icon="['fas', 'info-circle']" />
@@ -20,7 +20,7 @@
     <a
       class="stat-tab stat-tab-active"
       @click="linkTo('', $event)"
-      :href="from ? url4 : url3"
+      :href="from ? state.url4 : state.url3"
     >
       <span>
         <font-awesome-icon :icon="['fas', 'eye']" />
