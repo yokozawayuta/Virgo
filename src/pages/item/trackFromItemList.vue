@@ -77,7 +77,6 @@ const state = reactive({
   url3: '',
   url4: ''
 })
-console.log(state.from)
 const checkParams = async () => {
   const query = route.query
   if (query?.unique_item_code !== '') {

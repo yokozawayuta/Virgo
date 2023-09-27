@@ -159,7 +159,7 @@ export default defineComponent({
     )}&unique_item_code=${encodeURIComponent(
       route.query.unique_item_code
     )}&item_code=${route.query.item_code}&from=shop&type_local=${
-      route.query?.type_local
+      route.query?.type_local || ''
     }`
     state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
       state.market
@@ -171,7 +171,9 @@ export default defineComponent({
     }&unique_item_codes=${encodeURIComponent(route.query.unique_item_code)}&
     from=true&platform_shop_code=${encodeURIComponent(
       route.query.platform_shop_code
-    )}&item_code=${route.query.item_code}&type_local=${route.query?.type_local}`
+    )}&item_code=${route.query.item_code}&type_local=${
+      route.query?.type_local || ''
+    }`
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(

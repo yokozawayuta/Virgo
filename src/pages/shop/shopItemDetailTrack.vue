@@ -53,7 +53,10 @@ export default {
         { title: $t('$trackItem') }
       ]
     })
-    if (route.query.type_local) {
+    if (
+      route.query.type_local === 'title' ||
+      route.query.type_local === 'price'
+    ) {
       state.breadCrumb.splice(3, 0, {
         title:
           route.query.type_local === 'title'
