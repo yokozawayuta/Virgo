@@ -9,7 +9,7 @@
   <div class="b-flex">
     <a
       class="stat-tab link"
-      @click="linkTo('itemRankTrend', $event)"
+      @click.prevent="linkTo('itemRankTrend', $event)"
       :href="state.from ? state.url2 : state.url1"
     >
       <span>
@@ -19,7 +19,7 @@
     </a>
     <a
       class="stat-tab stat-tab-active"
-      @click="linkTo('', $event)"
+      @click.prevent="linkTo('', $event)"
       :href="state.from ? state.url4 : state.url3"
     >
       <span>
@@ -93,9 +93,9 @@ const checkParams = async () => {
 checkParams()
 state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${
   state.market
-}&catalogId=${route.query.catalogId}&unique_item_code=${encodeURIComponent(
-  route.query.unique_item_codes
-)}`
+}&catalogId=${
+  route.query.catalogId || ''
+}&unique_item_code=${encodeURIComponent(route.query.unique_item_codes)}`
 state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
   state.market
 }&platform_shop_code=${encodeURIComponent(
@@ -105,9 +105,9 @@ state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
 )}&item_code=${route.query.item_code}&from=shop`
 state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
   state.market
-}&catalogId=${route.query.catalogId}&unique_item_codes=${encodeURIComponent(
-  route.query.unique_item_codes
-)}`
+}&catalogId=${
+  route.query.catalogId || ''
+}&unique_item_codes=${encodeURIComponent(route.query.unique_item_codes)}`
 state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
   state.market
 }&unique_item_codes=${encodeURIComponent(route.query.unique_item_codes)}&
@@ -128,36 +128,38 @@ const linkTo = (name, $event) => {
     }
     window.open(URL)
   } else {
-    if (route.path.indexOf('/shop') > -1) {
+    if (name !== '') {
+      if (route.path.indexOf('/shop') > -1) {
+        router.push({
+          name: 'shopItemDetail',
+          query: {
+            Cpage: state.market,
+            unique_item_code: route.query?.unique_item_codes,
+            platform_shop_code: route.query?.platform_shop_code,
+            type_local: route.query?.type_local,
+            item_code: route.query.item_code
+          }
+        })
+        return
+      }
+      // first aid
+      if (state.unique_item_codes[0] === undefined) {
+        state.unique_item_codes[0] = route.query.unique_item_codes[0]
+      }
+      if (state.unique_item_codes[0]?.length < 3) {
+        state.unique_item_codes[0] = route.query.unique_item_codes
+      }
       router.push({
-        name: 'shopItemDetail',
+        name,
+        state: {},
         query: {
           Cpage: state.market,
-          unique_item_code: route.query?.unique_item_codes,
-          platform_shop_code: route.query?.platform_shop_code,
-          type_local: route.query?.type_local,
-          item_code: route.query.item_code
+          catalogId: route.query.catalogId,
+          unique_item_code: state.unique_item_codes[0],
+          platform_shop_code: route.query?.platform_shop_code
         }
       })
-      return
     }
-    // first aid
-    if (state.unique_item_codes[0] === undefined) {
-      state.unique_item_codes[0] = route.query.unique_item_codes[0]
-    }
-    if (state.unique_item_codes[0]?.length < 3) {
-      state.unique_item_codes[0] = route.query.unique_item_codes
-    }
-    router.push({
-      name,
-      state: {},
-      query: {
-        Cpage: state.market,
-        catalogId: route.query.catalogId,
-        unique_item_code: state.unique_item_codes[0],
-        platform_shop_code: route.query?.platform_shop_code
-      }
-    })
   }
 }
 

@@ -149,9 +149,9 @@ export default defineComponent({
     const stateRef = toRefs(state)
     state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${
       state.market
-    }&catalogId=${encodeURIComponent(
-      route.query?.catalogId
-    )}&unique_item_code=${encodeURIComponent(route.query.unique_item_code)}`
+    }&catalogId=${
+      route.query?.catalogId || ''
+    }&unique_item_code=${encodeURIComponent(route.query.unique_item_code)}`
     state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
       state.market
     }&platform_shop_code=${encodeURIComponent(
@@ -164,12 +164,13 @@ export default defineComponent({
     state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
       state.market
     }&catalogId=${
-      route.query?.catalogId
+      route.query?.catalogId || ''
     }&unique_item_codes=${encodeURIComponent(route.query.unique_item_code)}`
     state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
       state.market
-    }&unique_item_codes=${encodeURIComponent(route.query.unique_item_code)}&
-    from=true&platform_shop_code=${encodeURIComponent(
+    }&unique_item_codes=${encodeURIComponent(
+      route.query.unique_item_code
+    )}&from=true&platform_shop_code=${encodeURIComponent(
       route.query.platform_shop_code
     )}&item_code=${route.query.item_code}&type_local=${
       route.query?.type_local || ''
@@ -186,22 +187,24 @@ export default defineComponent({
             : state.url1
         )
       } else {
-        const uic = checkEncoded(route.query?.unique_item_code)
-        router.push({
-          name,
-          state: {},
-          query: filterParams({
-            Cpage: state.market,
-            catalogId: route.query.catalogId,
-            unique_item_codes: uic,
-            type: 'price',
-            cid_path: '',
-            from: state.form,
-            platform_shop_code: state.platform_shop_code,
-            item_code: route.query?.item_code,
-            type_local: route.query?.type_local
+        if (name !== '') {
+          const uic = checkEncoded(route.query?.unique_item_code)
+          router.push({
+            name,
+            state: {},
+            query: filterParams({
+              Cpage: state.market,
+              catalogId: route.query.catalogId,
+              unique_item_codes: uic,
+              type: 'price',
+              cid_path: '',
+              from: state.form,
+              platform_shop_code: state.platform_shop_code,
+              item_code: route.query?.item_code,
+              type_local: route.query?.type_local
+            })
           })
-        })
+        }
       }
     }
     return {
