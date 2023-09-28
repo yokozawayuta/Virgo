@@ -1,6 +1,7 @@
 <template>
   <div>
     <el-table
+      :key="Math.random()"
       v-bind="$attrs"
       class="r-table"
       ref="TableRef"
@@ -178,34 +179,38 @@ export default defineComponent({
     }
     // 表格列宽度自适应
     function adjustColumnWidth() {
-      const colgroup = TableRef.value.$el.querySelector('colgroup')
-      const colDefs = [...colgroup.querySelectorAll('col')]
-      const nameList = flatArr(cloneDeep(prop.tableName))
-      const columnFlatArr = flatArr(cloneDeep(columnList.value))
-      colDefs.forEach((col, index) => {
-        const clsName = col.getAttribute('name')
-        const cells = [...TableRef.value.$el.querySelectorAll(`td.${clsName}`)]
-        if (cells[0]?.classList?.contains?.('leave-alone')) {
-          return
-        }
-        const widthList = cells.map((el) => {
-          return el.querySelector('.cell')?.getBoundingClientRect().width || 0
+      nextTick(() => {
+        const colgroup = TableRef.value.$el.querySelector('colgroup')
+        const colDefs = [...colgroup.querySelectorAll('col')]
+        const nameList = flatArr(cloneDeep(prop.tableName))
+        const columnFlatArr = flatArr(cloneDeep(columnList.value))
+        colDefs.forEach((col, index) => {
+          const clsName = col.getAttribute('name')
+          const cells = [
+            ...TableRef.value.$el.querySelectorAll(`td.${clsName}`)
+          ]
+          if (cells[0]?.classList?.contains?.('leave-alone')) {
+            return
+          }
+          const widthList = cells.map((el) => {
+            return el.querySelector('.cell')?.getBoundingClientRect().width || 0
+          })
+          const max = Math.max(
+            ...widthList,
+            nameList[index]?.minWidth
+              ? nameList[index]?.minWidth
+              : nameList[index]?.width
+              ? nameList[index]?.width
+              : 0
+          )
+          columnFlatArr[index].width = max
         })
-        const max = Math.max(
-          ...widthList,
-          nameList[index]?.minWidth
-            ? nameList[index]?.minWidth
-            : nameList[index]?.width
-            ? nameList[index]?.width
-            : 0
-        )
-        columnFlatArr[index].width = max
+        recursion(columnList.value, columnFlatArr)
+        TableRef.value.doLayout()
+        if (prop.defaultSort) {
+          TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+        }
       })
-      recursion(columnList.value, columnFlatArr)
-      TableRef.value.doLayout()
-      if (prop.defaultSort) {
-        TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
-      }
       // toggleRow()
     }
     // 默认勾选
