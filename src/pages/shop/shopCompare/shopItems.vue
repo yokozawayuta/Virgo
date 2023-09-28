@@ -345,7 +345,7 @@ export default {
       {
         label: $t('$point'),
         prop: 'point',
-        width: 40,
+        width: 50,
         sortable: 'custom',
         headerRender(h, scope) {
           if (state.market === 'amazon') {
