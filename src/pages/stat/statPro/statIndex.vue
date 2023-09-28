@@ -258,10 +258,6 @@ export default {
     let a = 0
     async function getReload($event) {
       if (isTagGroup.value) {
-        if (state.tab !== '1' && state.tab !== '2') {
-          state.tab = '1'
-        }
-
         route.push({
           name: 'stat',
           query: {
