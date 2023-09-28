@@ -189,9 +189,16 @@ export default {
     )
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
-      state.condition.cid_path = decodeURIComponent(
-        route.currentRoute.value.query.cid_path
-      )
+      if (
+        state.condition.cid_path !== route.currentRoute.value.query.cid_path
+      ) {
+        state.condition.cid_path = decodeURIComponent(
+          route.currentRoute.value.query.cid_path
+        )
+        state.condition.tagInfo = {}
+        state.condition.tag_id = ''
+        state.condition.tag_group_id = ''
+      }
     }
     function changeCondition(params) {
       state.condition.date_start = params.date_start
