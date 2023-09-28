@@ -258,9 +258,10 @@ export default {
     let a = 0
     async function getReload($event) {
       if (isTagGroup.value) {
-        if ($event?.needChangeType) {
+        if (state.tab !== '1' || state.tab !== '2') {
           state.tab = '1'
         }
+
         route.push({
           name: 'stat',
           query: {
@@ -269,12 +270,15 @@ export default {
           }
         })
       } else if (isTag.value) {
-        if ($event?.needChangeType) {
+        if (state.tab !== '4' || state.tab !== '5') {
           state.tab = '5'
         }
         route.push({
           name: 'stat',
-          query: { ...route.currentRoute.value.query, ...{ type: state.tab } }
+          query: {
+            ...route.currentRoute.value.query,
+            ...{ type: state.tab }
+          }
         })
       }
       if (a === 0) {
@@ -424,6 +428,9 @@ export default {
           state.hotItemRef.getDate('')
         })
       } else if (state.tab === '1') {
+        console.log(state.tab)
+        console.log(isTag.value)
+        console.log(state.tabList)
         nextTick(() => {
           state.scaleRef.getData()
         })
