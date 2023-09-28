@@ -258,7 +258,7 @@ export default {
     let a = 0
     async function getReload($event) {
       if (isTagGroup.value) {
-        if (state.tab !== '1' || state.tab !== '2') {
+        if (state.tab !== '1' && state.tab !== '2') {
           state.tab = '1'
         }
 
@@ -270,7 +270,7 @@ export default {
           }
         })
       } else if (isTag.value) {
-        if (state.tab !== '4' || state.tab !== '5') {
+        if (state.tab !== '4' && state.tab !== '5') {
           state.tab = '5'
         }
         route.push({
