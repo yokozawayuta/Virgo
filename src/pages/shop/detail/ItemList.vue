@@ -355,7 +355,7 @@ export default {
         {
           label: $t('$point'),
           prop: 'point',
-          width: 30,
+          width: 50,
           sortable: 'custom',
           headerRender(h, scope) {
             if (state.market === 'rakuten') {

@@ -775,13 +775,14 @@ export default {
         obj.value.all = trim(dialogObj.keywordAll)
       }
       if (dialogObj.keywordOr !== '') {
+        dialogObj.keywordOr = dialogObj.keywordOr.replace(/\s/gi, ' ')
         const arr = dialogObj.keywordOr.split(' ')
         obj.value.or = trim(dialogObj.keywordOr)
         arr.forEach((item, index) => {
           if (item !== '') {
             if (obj.key) {
               if (index === 0) {
-                obj.key += '&& || ' + item
+                obj.key += '&&' + item
               } else {
                 obj.key += '||' + item
               }
@@ -792,6 +793,7 @@ export default {
         })
       }
       if (dialogObj.keywordNot !== '') {
+        dialogObj.keywordNot = dialogObj.keywordNot.replace(/\s/gi, ' ')
         obj.value.not = trim(dialogObj.keywordNot)
         const arr = dialogObj.keywordNot.split(' ')
         arr.forEach((item, index) => {

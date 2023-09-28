@@ -2,14 +2,11 @@
   <div class="item">
     <ItemBreadcrumbOld />
     <div class="b-flex">
-      <div
+      <a
         class="stat-tab"
-        @click="
-          linkTo(
-            'itemListTracks',
-            { catalogId: 0, type: 'price', Cpage: market },
-            { catalogId: 0, type: 'price', Cpage: market }
-          )
+        :href="url1"
+        @click.prevent="
+          linkTo({ catalogId: 0, type: 'price', Cpage: market }, $event, url1)
         "
         :class="[track_type === 'price' ? 'stat-tab-active' : 'link']"
       >
@@ -17,15 +14,12 @@
           <q-icon name="fas fa-cubes"></q-icon>
           {{ $t('$itemListTrackPrice') }}
         </span>
-      </div>
-      <div
+      </a>
+      <a
         class="stat-tab"
-        @click="
-          linkTo(
-            'itemListTracks',
-            { catalogId: 0, type: 'title', Cpage: market },
-            { catalogId: 0, type: 'title', Cpage: market }
-          )
+        :href="url2"
+        @click.prevent="
+          linkTo({ catalogId: 0, type: 'title', Cpage: market }, $event, url2)
         "
         :class="[track_type === 'title' ? 'stat-tab-active' : 'link']"
       >
@@ -33,7 +27,7 @@
           <q-icon name="fas fa-chart-line"></q-icon>
           {{ $t('$itemListTrackTitle') }}
         </span>
-      </div>
+      </a>
     </div>
     <div class="main-box">
       <ResultFrame>
@@ -161,7 +155,9 @@ export default {
       catalog: route.query?.catalog || 'price', // price, title
       track_type: route.query?.type || 'price',
       showDialog2: false,
-      compareRef: null
+      compareRef: null,
+      url1: '',
+      url2: ''
     })
     const params = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -732,9 +728,14 @@ export default {
       })
       return data
     }
-
-    const linkTo = (name, state, query) => {
-      router.push({ name, state, query })
+    state.url1 = `${process.env.BASEURL}/v/item/itemListTrack?Cpage=${state.market}&catalogId=0&type=price`
+    state.url2 = `${process.env.BASEURL}/v/item/itemListTrack?Cpage=${state.market}&catalogId=0&type=title`
+    const linkTo = (query, $event, url) => {
+      if ($event.ctrlKey || $event.metaKey) {
+        window.open(url)
+      } else {
+        router.push({ name: 'itemListTracks', state: query, query })
+      }
     }
 
     function getAllAuthPro(auth) {

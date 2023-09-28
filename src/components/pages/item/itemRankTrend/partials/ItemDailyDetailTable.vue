@@ -103,7 +103,6 @@ export default defineComponent({
           }
           cat[`cid_path_level${rank}_title`] = ranks.cid_path_title
         }
-
         const each = {
           date: days,
           ...cat,

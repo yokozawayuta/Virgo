@@ -20,7 +20,7 @@
         <a
           v-for="item in tabList"
           :key="item.type"
-          @click.prevent="switchTab(item)"
+          @click.prevent="switchTab(item, $event)"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           :href="item.href"
         >
@@ -52,7 +52,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, watch, ref, onMounted, onUnmounted } from 'vue'
+import { reactive, toRefs, watch, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
@@ -169,27 +169,8 @@ export default {
       3: strategyCompareRef,
       4: shopItemsRef
     }
-    const keyDownKey = ref(false)
-    const keyDown = (e) => {
-      keyDownKey.value = e.keyCode
-    }
-    const keyDown1 = (e) => {
-      keyDownKey.value = 0
-    }
-    onMounted(() => {
-      window.addEventListener('keydown', keyDown)
-      window.addEventListener('keyup', keyDown1)
-    })
-    onUnmounted(() => {
-      window.removeEventListener('keydown', keyDown, false)
-      window.removeEventListener('keyup', keyDown1, false)
-    })
-    function switchTab(breadCrumb) {
-      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
-      if (
-        (keyDownKey.value === 17 && !isMac) ||
-        (keyDownKey.value === 43 && isMac)
-      ) {
+    function switchTab(breadCrumb, $event) {
+      if ($event.ctrlKey || $event.metaKey) {
         window.open(breadCrumb.href)
       } else {
         if (breadCrumb.path === 'shopTrend') {

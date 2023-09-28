@@ -159,7 +159,6 @@ export default defineComponent({
       const isManyLine = () => {
         return list.length > 2
       }
-      console.log(list)
       list?.forEach((item, index) => {
         const data = []
         dates?.forEach((_, index) => {

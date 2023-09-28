@@ -40,7 +40,7 @@
           v-for="item in tabList"
           :key="item.type"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab(item.type)"
+          @click="switchTab(item.type, $event)"
         >
           <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
@@ -115,15 +115,7 @@
   </div>
 </template>
 <script>
-import {
-  reactive,
-  toRefs,
-  computed,
-  nextTick,
-  ref,
-  onMounted,
-  onUnmounted
-} from 'vue'
+import { reactive, toRefs, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { cloneDeep, isEqual } from 'lodash'
@@ -197,9 +189,16 @@ export default {
     )
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
-      state.condition.cid_path = decodeURIComponent(
-        route.currentRoute.value.query.cid_path
-      )
+      if (
+        state.condition.cid_path !== route.currentRoute.value.query.cid_path
+      ) {
+        state.condition.cid_path = decodeURIComponent(
+          route.currentRoute.value.query.cid_path
+        )
+        state.condition.tagInfo = {}
+        state.condition.tag_id = ''
+        state.condition.tag_group_id = ''
+      }
     }
     function changeCondition(params) {
       state.condition.date_start = params.date_start
@@ -232,35 +231,15 @@ export default {
         })
       }
     }
-    const keyDownKey = ref(false)
-    const keyDown = (e) => {
-      keyDownKey.value = e.keyCode
-    }
-    const keyDown1 = (e) => {
-      keyDownKey.value = 0
-    }
-    onMounted(() => {
-      window.addEventListener('keydown', keyDown)
-      window.addEventListener('keyup', keyDown1)
-    })
-    onUnmounted(() => {
-      window.removeEventListener('keydown', keyDown, false)
-      window.removeEventListener('keyup', keyDown1, false)
-    })
-    function switchTab(type) {
-      state.tab = type
-      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
-      if (
-        (keyDownKey.value === 17 && !isMac) ||
-        (keyDownKey.value === 43 && isMac)
-      ) {
+    function switchTab(type, $event) {
+      if ($event.ctrlKey || $event.metaKey) {
         window.open(
           `${process.env.BASEURL}/v/statPro?Cpage=${
-            route.query?.Cpage || 'rakuten'
-          }&type=${state.tab}`,
-          '_blank'
+            route.currentRoute.value.query?.Cpage || 'rakuten'
+          }&type=${type}`
         )
       } else {
+        state.tab = type
         route.push({
           name: 'stat',
           query: { type: state.tab, Cpage: state.market }
@@ -286,7 +265,6 @@ export default {
     let a = 0
     async function getReload($event) {
       if (isTagGroup.value) {
-        state.tab = '1'
         route.push({
           name: 'stat',
           query: {
@@ -295,10 +273,15 @@ export default {
           }
         })
       } else if (isTag.value) {
-        state.tab = '5'
+        if (state.tab !== '4' && state.tab !== '5') {
+          state.tab = '5'
+        }
         route.push({
           name: 'stat',
-          query: { ...route.currentRoute.value.query, ...{ type: state.tab } }
+          query: {
+            ...route.currentRoute.value.query,
+            ...{ type: state.tab }
+          }
         })
       }
       if (a === 0) {
@@ -448,6 +431,9 @@ export default {
           state.hotItemRef.getDate('')
         })
       } else if (state.tab === '1') {
+        console.log(state.tab)
+        console.log(isTag.value)
+        console.log(state.tabList)
         nextTick(() => {
           state.scaleRef.getData()
         })
@@ -603,7 +589,6 @@ export default {
       clickBreadcrumb,
       changeBreadcrumb,
       changeCondition,
-      keyDownKey,
       fixShowType
     }
   }

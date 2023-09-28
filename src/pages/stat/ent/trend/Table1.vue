@@ -174,7 +174,7 @@ export default {
             },
             {
               label: $t('$trend_table3'),
-              width: 100,
+              minWidth: 140,
               align: 'right',
               fitColumn: true,
               render(h, row) {

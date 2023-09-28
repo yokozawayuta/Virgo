@@ -356,7 +356,7 @@ export default {
         {
           label: $t('$point'),
           prop: 'point',
-          width: 30,
+          width: 50,
           sortable: 'custom',
           render(h, scope) {
             return h(

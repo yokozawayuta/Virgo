@@ -7,18 +7,26 @@
     </template>
   </Suspense>
   <div class="b-flex">
-    <div class="stat-tab link" @click="linkTo('itemRankTrend')">
+    <a
+      class="stat-tab link"
+      @click.prevent="linkTo('itemRankTrend', $event)"
+      :href="state.from ? state.url2 : state.url1"
+    >
       <span>
         <font-awesome-icon :icon="['fas', 'info-circle']" />
         {{ $t('$gotoItemDetail') }}
       </span>
-    </div>
-    <div class="stat-tab stat-tab-active">
+    </a>
+    <a
+      class="stat-tab stat-tab-active"
+      @click.prevent="linkTo('', $event)"
+      :href="state.from ? state.url4 : state.url3"
+    >
       <span>
         <font-awesome-icon :icon="['fas', 'eye']" />
         {{ $t('$trackItem') }}
       </span>
-    </div>
+    </a>
   </div>
   <item-list-tab :selected-tab="selectedTab">
     <item-track-search @change-bread-crumb="changeBreadCrumb" />
@@ -63,7 +71,11 @@ const state = reactive({
   unique_item_codes: [],
   platform_shop_code: '',
   access_type: '',
-  catalogId: ''
+  catalogId: '',
+  url1: '',
+  url2: '',
+  url3: '',
+  url4: ''
 })
 const checkParams = async () => {
   const query = route.query
@@ -79,38 +91,76 @@ const checkParams = async () => {
   }
 }
 checkParams()
-
-const linkTo = (name) => {
-  if (route.path.indexOf('/shop') > -1) {
-    router.push({
-      name: 'shopItemDetail',
-      query: {
-        Cpage: state.market,
-        unique_item_code: route.query?.unique_item_codes,
-        platform_shop_code: route.query?.platform_shop_code,
-        type_local: route.query?.type_local,
-        item_code: route.query.item_code
-      }
-    })
-    return
-  }
-  // first aid
-  if (state.unique_item_codes[0] === undefined) {
-    state.unique_item_codes[0] = route.query.unique_item_codes[0]
-  }
-  if (state.unique_item_codes[0]?.length < 3) {
-    state.unique_item_codes[0] = route.query.unique_item_codes
-  }
-  router.push({
-    name,
-    state: {},
-    query: {
-      Cpage: state.market,
-      catalogId: route.query.catalogId,
-      unique_item_code: state.unique_item_codes[0],
-      platform_shop_code: route.query?.platform_shop_code
+state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${
+  state.market
+}&catalogId=${
+  route.query.catalogId || ''
+}&unique_item_code=${encodeURIComponent(route.query.unique_item_codes)}`
+state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
+  state.market
+}&platform_shop_code=${encodeURIComponent(
+  route.query.platform_shop_code
+)}&unique_item_code=${encodeURIComponent(
+  route.query.unique_item_codes
+)}&item_code=${route.query.item_code}&from=shop`
+state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
+  state.market
+}&catalogId=${
+  route.query.catalogId || ''
+}&unique_item_codes=${encodeURIComponent(route.query.unique_item_codes)}`
+state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
+  state.market
+}&unique_item_codes=${encodeURIComponent(route.query.unique_item_codes)}&
+    from=true&platform_shop_code=${encodeURIComponent(
+      route.query.platform_shop_code
+    )}&item_code=${route.query.item_code}`
+const linkTo = (name, $event) => {
+  if ($event.ctrlKey || $event.metaKey) {
+    let URL = ''
+    if (name && state.from) {
+      URL = state.url2
+    } else if (name && !state.from) {
+      URL = state.url1
+    } else if (!name && state.from) {
+      URL = state.url4
+    } else {
+      URL = state.url3
     }
-  })
+    window.open(URL)
+  } else {
+    if (name !== '') {
+      if (route.path.indexOf('/shop') > -1) {
+        router.push({
+          name: 'shopItemDetail',
+          query: {
+            Cpage: state.market,
+            unique_item_code: route.query?.unique_item_codes,
+            platform_shop_code: route.query?.platform_shop_code,
+            type_local: route.query?.type_local,
+            item_code: route.query.item_code
+          }
+        })
+        return
+      }
+      // first aid
+      if (state.unique_item_codes[0] === undefined) {
+        state.unique_item_codes[0] = route.query.unique_item_codes[0]
+      }
+      if (state.unique_item_codes[0]?.length < 3) {
+        state.unique_item_codes[0] = route.query.unique_item_codes
+      }
+      router.push({
+        name,
+        state: {},
+        query: {
+          Cpage: state.market,
+          catalogId: route.query.catalogId,
+          unique_item_code: state.unique_item_codes[0],
+          platform_shop_code: route.query?.platform_shop_code
+        }
+      })
+    }
+  }
 }
 
 defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams'])

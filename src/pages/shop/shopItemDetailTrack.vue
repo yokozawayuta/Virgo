@@ -53,7 +53,10 @@ export default {
         { title: $t('$trackItem') }
       ]
     })
-    if (route.query.type_local) {
+    if (
+      route.query.type_local === 'title' ||
+      route.query.type_local === 'price'
+    ) {
       state.breadCrumb.splice(3, 0, {
         title:
           route.query.type_local === 'title'
@@ -78,7 +81,11 @@ export default {
       }
       getShopDetail(params).then((res) => {
         if (res.data.code === 20000) {
-          state.breadCrumb[4].title = res.data.data.shop_title
+          if (route.query.type_local) {
+            state.breadCrumb[4].title = res.data.data.shop_title
+          } else {
+            state.breadCrumb[3].title = res.data.data.shop_title
+          }
         }
       })
     }
@@ -89,7 +96,11 @@ export default {
       }
       getItemInfo(params).then((res) => {
         if (res.data.code === 20000) {
-          state.breadCrumb[5].title = res.data.data.list[0].item_title
+          if (route.query.type_local) {
+            state.breadCrumb[6].title = res.data.data.list[0].item_title
+          } else {
+            state.breadCrumb[5].title = res.data.data.list[0].item_title
+          }
         }
       })
     }

@@ -227,7 +227,7 @@ export default {
       {
         label: $t('$point'),
         prop: 'point',
-        minWidth: 30,
+        width: 50,
         render(h, scope) {
           return h(
             <div>
