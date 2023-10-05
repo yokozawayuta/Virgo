@@ -45,14 +45,14 @@
           </span>
         </template>
         <el-input
-          v-model.number="condition.last_7_sales_start"
+          v-model.number="last7SalesStart"
           :max="2 ** 31"
           @input="formatterNum('last_7_sales_start')"
           class="condition-input condition-input2"
         ></el-input>
         〜
         <el-input
-          v-model.number="condition.last_7_sales_end"
+          v-model.number="last7SalesEnd"
           :max="2 ** 31"
           @input="formatterNum('last_7_sales_end')"
           class="condition-input condition-input2"
@@ -138,6 +138,9 @@ const condition = reactive({
   ...props.defaultCondition
 })
 
+const last7SalesStart = ref(0)
+const last7SalesEnd = ref(null)
+
 const route = useRoute()
 const market = () => {
   const marketParam = ref(route.query.Cpage || 'rakuten')
@@ -150,6 +153,13 @@ function initCondition() {
     condition.cid_path !== props.defaultCondition.cid_path
   ) {
     condition.cid_path = ''
+  }
+  if (props.defaultCondition.last_7_sales_start) {
+    last7SalesStart.value = Math.round(condition.last_7_sales_start / 1000)
+  }
+
+  if (props.defaultCondition.last_7_sales_end) {
+    last7SalesEnd.value = Math.round(condition.last_7_sales_end / 1000)
   }
 }
 
@@ -208,6 +218,11 @@ function getCategory(cid) {
 
 function formatterNum(key) {
   condition[key] = (condition[key] + '').replace(/\D/g, '')
+  if (key === 'last_7_sales_end') {
+    condition.last_7_sales_end = last7SalesEnd.value * 1000
+  } else if (key === 'last_7_sales_start') {
+    condition.last_7_sales_start = last7SalesStart.value * 1000
+  }
 }
 
 onMounted(() => {
