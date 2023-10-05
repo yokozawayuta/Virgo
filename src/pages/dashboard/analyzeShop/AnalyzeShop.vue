@@ -69,7 +69,7 @@
                   )
                 "
               >
-                {{ item.competition_item.item_title }}
+                <span v-html="item.competition_item.item_title"></span>
               </el-link>
               となりました
             </p>
