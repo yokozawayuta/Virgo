@@ -4,9 +4,12 @@
       <el-scrollbar height="450px">
         <div>
           <p>
-            {{ result.info.company_title }}様の運営する{{
-              result.info.shop_title
-            }}は、{{ result.info.target_month }}において以下の結果となりました。
+            <span v-if="result.info.company_title">
+              {{ result.info.company_title }}様の運営する
+            </span>
+            {{ result.info.shop_title }}は、{{
+              result.info.target_month
+            }}において以下の結果となりました。
           </p>
           <p>
             {{ result.info.market }}モール推定売上トップ3の第3階層を表示します。
