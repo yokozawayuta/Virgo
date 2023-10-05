@@ -1,6 +1,10 @@
 <template>
   <div class="chart-table">
-    <el-card class="box-card">
+    <el-card v-if="result.list.length == 0" class="box-card">
+      <p>表示できる結果がありません。</p>
+      <p>ショップを変更してください。</p>
+    </el-card>
+    <el-card v-else class="box-card">
       <el-scrollbar height="450px">
         <div>
           <p>
