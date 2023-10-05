@@ -20,7 +20,11 @@
         ></el-input>
       </el-form-item>
       <el-form-item label="モール" prop="market">
-        <el-select v-model="condition.market" class="condition-select">
+        <el-select
+          v-model="condition.market"
+          @change="updateMall"
+          class="condition-select"
+        >
           <el-option label="Rakuten" value="rakuten"></el-option>
           <el-option label="Yahoo" value="yahoo"></el-option>
         </el-select>
@@ -90,6 +94,10 @@ const ruleForm = reactive({
   market: '',
   platform_shop_code: ''
 })
+
+const updateMall = () => {
+  getMyShops()
+}
 
 const validatePass = (type) => {
   const validate = (rule, value, callback) => {
