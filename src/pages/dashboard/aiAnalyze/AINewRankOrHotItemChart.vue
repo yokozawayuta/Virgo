@@ -143,7 +143,7 @@ export default {
         width: 'auto',
         minWidth: 300,
         render(h, row) {
-          if (props.emptyReport) {
+          if (!props.emptyReport) {
             return <span class="table-title">{row.item_title}</span>
           } else {
             return (
