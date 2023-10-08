@@ -119,6 +119,7 @@ import { defineProps, defineExpose, reactive, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
+import { endIsBiggerThanStart, maxNumber } from 'src/util'
 
 import { Tooltip } from 'src/components/index.js'
 
@@ -168,7 +169,11 @@ const formRef = ref(null)
 const ruleForm = reactive({
   report_title: '',
   market: '',
-  rate: ''
+  rate: '',
+  last_7_sales_start: '',
+  last_7_sales_end: '',
+  price_start: '',
+  price_end: ''
 })
 
 const validatePass = (type) => {
@@ -184,6 +189,33 @@ const validatePass = (type) => {
         callback(new Error('販売量倍率(%)を入力してください'))
       } else if (condition.rate <= 100) {
         callback(new Error('101以上の値を入力してください'))
+      }
+    }
+    if (type === 'sales') {
+      if (
+        !maxNumber(condition.last_7_sales_start) ||
+        !maxNumber(condition.last_7_sales_end)
+      ) {
+        callback(new Error($t('$warning_max')))
+      }
+      if (
+        !endIsBiggerThanStart(
+          condition.last_7_sales_start,
+          condition.last_7_sales_end
+        )
+      ) {
+        callback(new Error($t('$dashboard_warning1')))
+      }
+    }
+    if (type === 'salesNum') {
+      if (
+        !maxNumber(condition.price_start) ||
+        !maxNumber(condition.price_end)
+      ) {
+        callback(new Error($t('$warning_max')))
+      }
+      if (!endIsBiggerThanStart(condition.price_start, condition.price_end)) {
+        callback(new Error($t('$dashboard_warning1')))
       }
     }
     callback()
@@ -207,6 +239,18 @@ const rules = reactive({
   rate: [
     {
       validator: validatePass('rate'),
+      trigger: 'blur'
+    }
+  ],
+  sales: [
+    {
+      validator: validatePass('sales'),
+      trigger: 'blur'
+    }
+  ],
+  salesNum: [
+    {
+      validator: validatePass('salesNum'),
       trigger: 'blur'
     }
   ]
