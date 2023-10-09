@@ -145,6 +145,8 @@ export default {
         render(h, row) {
           if (!props.emptyReport) {
             return <span class="table-title">{row.item_title}</span>
+          } else if (!props.data.report_type) {
+            return <span class="table-title">{row.item_title}</span>
           } else {
             return (
               <div class="table-title">
@@ -228,6 +230,8 @@ export default {
         width: 50,
         render(h, row) {
           if (!props.emptyReport) {
+            return <i class="fas fa-share-square"></i>
+          } else if (!props.data.report_type) {
             return <i class="fas fa-share-square"></i>
           } else {
             return (
