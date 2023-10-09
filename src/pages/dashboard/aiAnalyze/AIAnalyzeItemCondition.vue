@@ -38,9 +38,10 @@
             <span class="height-label">
               {{ $t('$dashboard_newItem_12') + $t('$dashboard_newItem_13') }}
               <span class="question-mark"></span>
-              <q-tooltip class="bg-pink text-black" max-width="300px">
-                {{ $t('$dashboard_newItem_14') }}
-              </q-tooltip>
+              <Tooltip
+                :msg="$t('$dashboard_newItem_14')"
+                class="condition-tooltip"
+              ></Tooltip>
             </span>
           </span>
         </template>
