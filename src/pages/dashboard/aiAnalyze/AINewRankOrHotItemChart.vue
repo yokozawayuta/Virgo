@@ -1,10 +1,10 @@
 <template>
   <div class="chart-table">
     <div class="chart-table-title">
-      <span v-if="data.report_type === 5">
+      <span v-if="data.report_type === 5 || reportType === 5">
         <b>{{ $t('$dashboard_report_5') }}</b>
       </span>
-      <span v-if="data.report_type === 6">
+      <span v-if="data.report_type === 6 || reportType === 6">
         <b>{{ $t('$dashboard_report_6') }}</b>
       </span>
       <span>
