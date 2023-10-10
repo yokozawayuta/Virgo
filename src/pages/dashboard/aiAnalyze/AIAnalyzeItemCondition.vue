@@ -265,9 +265,9 @@ function formatterNum(key) {
   condition[key] = (condition[key] + '').replace(/\D/g, '')
   if (key === 'last_7_sales_end') {
     if (last7SalesEnd.value === 0) {
-      condition.last_7_sales_end = 499
+      condition.last_7_sales_end = 0
     } else if (last7SalesEnd.value * 1 > 0) {
-      condition.last_7_sales_end = last7SalesEnd.value * 1000 + 499
+      condition.last_7_sales_end = last7SalesEnd.value * 1000
     } else {
       condition.last_7_sales_end = ''
     }
@@ -275,7 +275,7 @@ function formatterNum(key) {
     if (last7SalesEnd.value === 0) {
       condition.last_7_sales_start = 0
     } else if (last7SalesEnd.value * 1 > 0) {
-      condition.last_7_sales_start = last7SalesStart.value * 1000 - 500
+      condition.last_7_sales_start = last7SalesStart.value * 1000
     } else {
       condition.last_7_sales_start = ''
     }

@@ -92,15 +92,17 @@
       </el-form-item>
       <el-form-item :label="$t('$dashboard_last_sales')">
         <el-input
-          v-model="condition.sales_rise_start"
+          v-model="salesRiseStart"
           onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
+          @change="changeCondition('start')"
           class="condition-input condition-input1"
           maxlength="50"
         ></el-input>
         <span class="b-m-30">〜</span>
         <el-input
-          v-model="condition.sales_rise_end"
+          v-model="salesRiseEnd"
           onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
+          @change="changeCondition('end')"
           class="condition-input condition-input1"
           maxlength="50"
         ></el-input>
@@ -188,6 +190,14 @@ function initCondition() {
   ) {
     condition.cid_path = ''
   }
+
+  if (props.defaultCondition.last_7_sales_start) {
+    salesRiseStart.value = Math.round(condition.sales_rise_start / 1000)
+  }
+
+  if (props.defaultCondition.last_7_sales_end) {
+    salesRiseEnd.value = Math.round(condition.sales_rise_end / 1000)
+  }
 }
 
 const rakutenShops = ref([])
@@ -267,6 +277,28 @@ const getDateRange = async () => {
 
   if (!props.defaultCondition?.target_date) {
     condition.target_date = '0000-00'
+  }
+}
+
+const salesRiseStart = ref(0)
+const salesRiseEnd = ref(null)
+const changeCondition = (type) => {
+  if (type === 'start') {
+    if (salesRiseStart.value === 0) {
+      condition.sales_rise_start = 0
+    } else if (salesRiseStart.value * 1 > 0) {
+      condition.sales_rise_start = salesRiseStart.value * 1000 - 500
+    } else {
+      condition.sales_rise_start = ''
+    }
+  } else {
+    if (salesRiseEnd.value === 0) {
+      condition.sales_rise_end = 499
+    } else if (salesRiseEnd.value * 1 > 0) {
+      condition.sales_rise_end = salesRiseEnd.value * 1000 + 499
+    } else {
+      condition.sales_rise_end = ''
+    }
   }
 }
 
