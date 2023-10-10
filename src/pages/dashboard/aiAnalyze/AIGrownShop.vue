@@ -345,6 +345,8 @@ export default {
         render(h, scope) {
           if (prop.emptyReport) {
             return <i class="fas fa-share-square"></i>
+          } else if (!prop.data.report_type) {
+            return <i class="fas fa-share-square"></i>
           } else {
             return (
               <i
