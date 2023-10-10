@@ -27,7 +27,13 @@
               <el-scrollbar :height="chartScrollHeight" :always="true">
                 <el-card class="box-card">
                   <AINewRankOrHotItemChart
-                    v-if="newItems.list.length > 0"
+                    v-if="hotItems.list.length > 0"
+                    :emptyReport="emptyReport"
+                    :data="hotItems"
+                    :reportType="5"
+                  />
+                  <AINewRankOrHotItemChart
+                    v-else
                     :emptyReport="emptyReport"
                     :data="hotItems"
                     :reportType="5"
@@ -38,6 +44,12 @@
                     v-if="newItems.list.length > 0"
                     :data="newItems"
                     :reportType="6"
+                    :emptyReport="emptyReport"
+                  />
+                  <AINewRankOrHotItemChart
+                    v-else
+                    :reportType="6"
+                    :data="newItems"
                     :emptyReport="emptyReport"
                   />
                 </el-card>
