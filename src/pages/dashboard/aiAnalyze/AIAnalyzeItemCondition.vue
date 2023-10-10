@@ -264,9 +264,9 @@ function getCategory(cid) {
 function formatterNum(key) {
   condition[key] = (condition[key] + '').replace(/\D/g, '')
   if (key === 'last_7_sales_end') {
-    condition.last_7_sales_end = last7SalesEnd.value * 1000
+    condition.last_7_sales_end = last7SalesEnd.value * 1000 + 499
   } else if (key === 'last_7_sales_start') {
-    condition.last_7_sales_start = last7SalesStart.value * 1000
+    condition.last_7_sales_start = last7SalesStart.value * 1000 - 500
   }
 }
 
