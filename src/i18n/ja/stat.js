@@ -190,8 +190,8 @@ const condition = {
 
   $condition29: 'ver2017',
   $condition30: '正式版',
-  $condition31: '正式版',
-  $condition32: 'β版',
+  $condition31: 'ver2018',
+  $condition32: '正式版',
   $condition33: '※ver2017は2023/11/15 廃止予定',
   $condition34: '価格フォーマットエラー',
   $condition35: '旧',

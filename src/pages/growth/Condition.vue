@@ -71,7 +71,7 @@
               v-model="category"
               ref="categoryRef"
             />
-            <template v-if="market === 'amazon' || market === 'rakuten'">
+            <template v-if="market === 'rakuten'">
               <div class="label">{{ $t('$amazonType') }}</div>
               <el-select v-model="calculation">
                 <el-option
@@ -395,11 +395,11 @@ export default defineComponent({
       const resultArr = []
       let result = 'v1'
       if (condition.market === 'rakuten') {
-        if (getAllAuthEnt('RakutenCalculationV2')) {
-          resultArr.push({ label: $t('$condition32'), value: 'v2' })
-        }
         if (getAllAuthEnt('RakutenCalculationV1')) {
           resultArr.push({ label: $t('$condition31'), value: 'v1' })
+        }
+        if (getAllAuthEnt('RakutenCalculationV2')) {
+          resultArr.push({ label: $t('$condition32'), value: 'v2' })
         }
         if (getAllAuthEnt('RakutenCalculationV1Default')) {
           result = 'v1'
@@ -409,40 +409,13 @@ export default defineComponent({
         }
         options.calculationOption = resultArr
       } else {
-        if (auth.AmazonCalculationBeta) {
-          resultArr.push({
-            label: $t('$amazonCalculation3'),
-            value: 'v3'
-          })
-        }
-        if (auth.AmazonCalculationFormal) {
-          resultArr.push({
-            label: $t('$amazonCalculation2'),
-            value: 'v2'
-          })
-        }
-        if (auth.AmazonCalculationOrigin) {
-          resultArr.push({
-            label: $t('$amazonCalculation1'),
-            value: 'v1'
-          })
-        }
-        options.calculationOption = resultArr
+        resultArr.push({
+          label: $t('$amazonCalculation3'),
+          value: 'v3'
+        })
 
-        if (
-          condition.market === 'amazon' ||
-          condition.market === 'amazontree'
-        ) {
-          if (auth.AmazonCalculationBetaDefault) {
-            result = 'v3'
-          }
-          if (auth.AmazonCalculationFormalDefault) {
-            result = 'v2'
-          }
-          if (auth.AmazonCalculationOriginDefault) {
-            result = 'v1'
-          }
-        }
+        options.calculationOption = resultArr
+        result = 'v3'
       }
 
       // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
