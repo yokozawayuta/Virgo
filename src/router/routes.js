@@ -587,6 +587,11 @@ const routes = [
           import('pages/dashboard/shopCompetition/shopStrategy.vue')
       },
       {
+        path: '/dashboard/my-shop',
+        name: 'myShop',
+        component: () => import('pages/dashboard/myShop.vue')
+      },
+      {
         path: 'test',
         component: () => import('pages/dashboard/Index.vue')
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
