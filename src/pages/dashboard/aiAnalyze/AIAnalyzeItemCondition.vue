@@ -272,9 +272,9 @@ function formatterNum(key) {
       condition.last_7_sales_end = ''
     }
   } else if (key === 'last_7_sales_start') {
-    if (last7SalesEnd.value === 0) {
+    if (last7SalesStart.value === 0) {
       condition.last_7_sales_start = 0
-    } else if (last7SalesEnd.value * 1 > 0) {
+    } else if (last7SalesStart.value * 1 > 0) {
       condition.last_7_sales_start = last7SalesStart.value * 1000
     } else {
       condition.last_7_sales_start = ''
