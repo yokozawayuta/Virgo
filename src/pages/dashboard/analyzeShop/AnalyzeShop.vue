@@ -90,10 +90,16 @@
     >
       <div>
         <p v-if="dialogType === 'item'">
-          {{ result.info.company_title }}様は商品分析を契約していません
+          <span v-if="result.info.company_title">
+            {{ result.info.company_title }}様は
+          </span>
+          商品分析を契約していません
         </p>
         <p v-else-if="dialogType === 'shop'">
-          {{ result.info.company_title }}様はショップ分析を契約していません
+          <span v-if="result.info.company_title">
+            {{ result.info.company_title }}様は
+          </span>
+          ショップ分析を契約していません
         </p>
         <br />
         <p v-if="dialogType === 'item'">

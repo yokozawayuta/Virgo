@@ -38,7 +38,7 @@
                       <AIShopCategoryChart
                         v-if="state.data.market_shop_compare_data.list"
                         :data="state.data.market_shop_compare_data"
-                        :reportId="1"
+                        :reportId="state.data.report_id"
                       />
                     </el-card>
                     <el-card class="box-card" v-if="state.data.rise_shop_data">
@@ -54,7 +54,7 @@
                     <el-card class="box-card">
                       <AIShopCategoryChart
                         :data="shopChartData"
-                        :reportId="1"
+                        :reportId="state.data.report_id"
                       />
                     </el-card>
                     <el-card class="box-card">

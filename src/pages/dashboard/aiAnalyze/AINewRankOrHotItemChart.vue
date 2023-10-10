@@ -1,10 +1,10 @@
 <template>
   <div class="chart-table">
     <div class="chart-table-title">
-      <span v-if="data.report_type === 5">
+      <span v-if="data.report_type === 5 || reportType === 5">
         <b>{{ $t('$dashboard_report_5') }}</b>
       </span>
-      <span v-if="data.report_type === 6">
+      <span v-if="data.report_type === 6 || reportType === 6">
         <b>{{ $t('$dashboard_report_6') }}</b>
       </span>
       <span>
@@ -143,7 +143,9 @@ export default {
         width: 'auto',
         minWidth: 300,
         render(h, row) {
-          if (props.emptyReport) {
+          if (!props.emptyReport) {
+            return <span class="table-title">{row.item_title}</span>
+          } else if (!props.data.report_type) {
             return <span class="table-title">{row.item_title}</span>
           } else {
             return (
@@ -228,6 +230,8 @@ export default {
         width: 50,
         render(h, row) {
           if (!props.emptyReport) {
+            return <i class="fas fa-share-square"></i>
+          } else if (!props.data.report_type) {
             return <i class="fas fa-share-square"></i>
           } else {
             return (
