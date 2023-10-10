@@ -264,9 +264,21 @@ function getCategory(cid) {
 function formatterNum(key) {
   condition[key] = (condition[key] + '').replace(/\D/g, '')
   if (key === 'last_7_sales_end') {
-    condition.last_7_sales_end = last7SalesEnd.value * 1000 + 499
+    if (last7SalesEnd.value === 0) {
+      condition.last_7_sales_end = 499
+    } else if (last7SalesEnd.value * 1 > 0) {
+      condition.last_7_sales_end = last7SalesEnd.value * 1000 + 499
+    } else {
+      condition.last_7_sales_end = ''
+    }
   } else if (key === 'last_7_sales_start') {
-    condition.last_7_sales_start = last7SalesStart.value * 1000 - 500
+    if (last7SalesEnd.value === 0) {
+      condition.last_7_sales_start = 0
+    } else if (last7SalesEnd.value * 1 > 0) {
+      condition.last_7_sales_start = last7SalesStart.value * 1000 - 500
+    } else {
+      condition.last_7_sales_start = ''
+    }
   }
 }
 
