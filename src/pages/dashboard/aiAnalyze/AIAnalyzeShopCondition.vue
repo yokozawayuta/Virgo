@@ -191,11 +191,11 @@ function initCondition() {
     condition.cid_path = ''
   }
 
-  if (props.defaultCondition.last_7_sales_start) {
+  if (props.defaultCondition.sales_rise_start) {
     salesRiseStart.value = Math.round(condition.sales_rise_start / 1000)
   }
 
-  if (props.defaultCondition.last_7_sales_end) {
+  if (props.defaultCondition.sales_rise_end) {
     salesRiseEnd.value = Math.round(condition.sales_rise_end / 1000)
   }
 }
@@ -300,6 +300,7 @@ const changeCondition = (type) => {
       condition.sales_rise_end = ''
     }
   }
+  console.log(condition)
 }
 
 onMounted(() => {
