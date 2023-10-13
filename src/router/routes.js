@@ -586,11 +586,7 @@ const routes = [
         component: () =>
           import('pages/dashboard/shopCompetition/shopStrategy.vue')
       },
-      {
-        path: 'test',
-        component: () => import('pages/dashboard/Index.vue')
-        // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
-      },
+
       {
         path: 'error',
         beforeEnter: (to, from, next) => {
@@ -601,6 +597,11 @@ const routes = [
         component: () => import('pages/BlankPage.vue')
       }
     ]
+  },
+  {
+    path: '/test',
+    component: () => import('pages/rank/Index.vue')
+    // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
   },
   // Always leave this as last one,
   // but you can also remove it

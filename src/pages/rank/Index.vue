@@ -1,0 +1,173 @@
+<template>
+  {{ condition }}
+
+  <div class="b-flex">
+    <div class="left">
+      <Category
+        ref="conditionRef"
+        market="rakuten"
+        type="rank"
+        v-model="condition"
+        @search="changeBreadcrumb"
+        @changeBreadcrumb="changeBreadcrumb"
+      ></Category>
+    </div>
+
+    <div class="right">
+      <el-row class="index-search">
+        <el-col :span="3">
+          <div class="index-search-item" style="padding: 0 11px">
+            <font-awesome-icon :icon="['fas', 'fa-trophy']" class="b-mr-10" />
+            <span>デイリー</span>
+          </div>
+        </el-col>
+        <el-col :span="6" style="margin-left: 40px">
+          <el-date-picker
+            :disabled-date="disabledDate"
+            v-model="condition.date_day"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            type="date"
+            :modelValue="modelValue"
+            @update:modelValue="changeSelect"
+            :clearable="false"
+            style="width: 100%"
+          ></el-date-picker>
+        </el-col>
+        <div class="b-flex b-align-center" style="margin-left: 40px">
+          <el-button>
+            <font-awesome-icon :icon="['fas', 'fa-search']" />
+          </el-button>
+        </div>
+      </el-row>
+      <el-row class="breadCrumbs-container">
+        <font-awesome-icon :icon="['fas', 'fa-location-dot']" />
+
+        <div class="stat-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="index < breadCrumb.length - 1 ? 'active' : ''"
+              @click="index < breadCrumb.length - 1 ? changeCid(item) : ''"
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </el-row>
+
+      <List></List>
+    </div>
+  </div>
+</template>
+<script>
+import { ref, reactive, toRefs } from 'vue'
+
+import Category from './Category.vue'
+import List from './List'
+export default {
+  name: 'Index',
+  components: { Category, List },
+  props: {},
+  setup() {
+    const state = reactive({
+      conditionRef: null
+    })
+    const condition = ref({})
+    const breadCrumb = ref([])
+    function changeBreadcrumb(value) {
+      breadCrumb.value = value
+    }
+
+    function changeCid(param, flag = true) {
+      if (!param.unique_key) {
+        condition.value.cid_path = param.cid_path
+        state.conditionRef.setCurrentKey(null)
+        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
+          (key) => {
+            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+          }
+        )
+      } else {
+        state.conditionRef.expandAndNodeClick(
+          state.conditionRef.getCurrentNode(param.unique_key).data,
+          state.conditionRef.getCurrentNode(param.unique_key)
+        )
+      }
+    }
+    return {
+      ...toRefs(state),
+      condition,
+      breadCrumb,
+      changeBreadcrumb,
+      changeCid
+    }
+  }
+}
+</script>
+<style lang="scss" scoped>
+.index-search {
+  background: #eeeeee;
+  padding: 20px 5px;
+  font-size: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  margin-bottom: 10px;
+  .index-search-item {
+    background: white;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    height: 100%;
+    border-radius: 16px;
+    // padding: 0px 12px;
+    svg {
+      font-size: 14px !important;
+      color: rgb(119, 119, 119);
+    }
+  }
+  :deep(.el-input) {
+    height: 100%;
+  }
+  :deep(.el-input__wrapper) {
+    border: unset;
+    border-radius: 16px;
+    .el-icon {
+      font-size: 14px !important;
+      color: rgb(119, 119, 119);
+    }
+  }
+}
+.el-button {
+  background-color: #08a0e3bd;
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  svg {
+    color: white;
+  }
+  &:hover {
+    cursor: pointer;
+    background-color: #0993d0;
+  }
+}
+
+.breadCrumbs-container {
+  margin: 10px 0px;
+  padding: 7px 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  svg {
+    font-size: 16px !important;
+    color: rgb(119, 119, 119);
+  }
+}
+.left {
+  width: 300px;
+}
+.right {
+  flex: 1;
+  margin: 0 30px;
+}
+</style>
