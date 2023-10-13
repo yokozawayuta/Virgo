@@ -657,7 +657,7 @@ export default {
           'amazon',
           {
             list: alist,
-            tooltip: $t('$condition33'),
+            tooltip: $t('$'),
             default: aDefault
           }
         ],
@@ -665,7 +665,7 @@ export default {
           'rakuten',
           {
             list: rlist,
-            tooltip: '',
+            tooltip: $t('$condition37'),
             default: rDefault
           }
         ],
