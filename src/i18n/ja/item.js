@@ -223,5 +223,8 @@ export default {
   $deleteNoticeItem2: '商品は削除可能です。続行しますか？',
   $deleteNoticeItem3: '(フォルダも削除されます)',
   $deleteNoticeItem4: '(フォルダは削除されません)',
-  $textIsInvalid: '形式が正しくありません。'
+  $textIsInvalid: '形式が正しくありません。',
+  $group_asin: '親ASIN',
+  $group_asin_sales: '直近30日売上',
+  $group_asin_last_30_num: '販売量'
 }

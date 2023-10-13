@@ -509,7 +509,7 @@ export default defineComponent({
         },
         {
           label: $t('$fba') + $t('$visitors'),
-          minWidth: 36,
+          minWidth: 30,
           align: 'right',
           fitColumn: true,
           prop: 'shop_fba_count',
@@ -519,6 +519,55 @@ export default defineComponent({
               scope.shop_fba_count <= 0 ? '--' : scope.shop_fba_count
             return count
           }
+        },
+        {
+          label: $t('$group_asin'),
+          minWidth: 40,
+          align: 'right',
+          fitColumn: true,
+          prop: 'group_asin',
+          render(_, scope) {
+            const count = scope.group_asin ? numFormat(scope.group_asin) : '--'
+            return count
+          }
+        },
+        {
+          label: $t('$group_asin_sales'),
+          minWidth: 60,
+          align: 'right',
+          fitColumn: true,
+          children: [
+            {
+              label: $t('$group_asin_last_30_sales'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              headerRender(h, _) {
+                return h('div', {}, [
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_index10')),
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_table4P2'))
+                ])
+              },
+              render(_, scope) {
+                const count = scope.group_last_30_sales
+                  ? numFormat(scope.group_last_30_sales)
+                  : '--'
+                return count
+              }
+            },
+            {
+              label: $t('$group_asin_last_30_num'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              render(_, scope) {
+                const count = scope.group_last_30_num
+                  ? numFormat(scope.group_last_30_num)
+                  : '--'
+                return count
+              }
+            }
+          ]
         },
         {
           label: $t('$trackCount'),
@@ -534,13 +583,13 @@ export default defineComponent({
                 'a',
                 {
                   class: 'shop-operate',
-                  href: `${process.env.BASEURL}/v/item/groupDetail?Cpage=${
+                  href: `${process.env.BASEURL}/v/item/asinTrend?Cpage=${
                     state.market
                   }&catalogId=${
                     state.catalogId
                   }&unique_item_code=${encodeURIComponent(
                     scope.unique_item_code
-                  )}`,
+                  )}&asin=${scope.asin}`,
                   target: ''
                 },
                 $t('$shop_operate')

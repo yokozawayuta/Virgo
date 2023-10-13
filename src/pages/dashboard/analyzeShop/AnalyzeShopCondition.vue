@@ -64,13 +64,12 @@ import { ElMessage } from 'element-plus'
 
 import { getMyShop } from 'src/api/company'
 import { $t } from 'src/boot/i18n'
-
+import store from 'src/store/index.js'
 const props = defineProps({
   defaultCondition: {}
 })
 
 const formRef = ref(null)
-import store from 'src/store/index.js'
 
 const condition = reactive({
   report_title: '【 ショップ簡易分析】',

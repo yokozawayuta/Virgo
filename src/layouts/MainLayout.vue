@@ -493,7 +493,12 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="page-padding">
-        <router-view v-if="$route.fullPath.includes('stat')" />
+        <router-view
+          v-if="
+            $route.fullPath.includes('stat') ||
+            $route.fullPath.includes('asinTrend')
+          "
+        />
         <router-view v-else :key="$route.fullPath" />
       </q-page>
     </q-page-container>

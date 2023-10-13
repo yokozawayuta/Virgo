@@ -581,7 +581,7 @@ export default defineComponent({
                 'a',
                 {
                   class: 'shop-operate',
-                  href: `${process.env.BASEURL}/v/item/groupDetail?Cpage=${
+                  href: `${process.env.BASEURL}/v/item/asinTrend?Cpage=${
                     state.market
                   }&catalogId=${
                     state.catalogId
@@ -589,7 +589,7 @@ export default defineComponent({
                     scope.unique_item_code
                   )}&catalogTitle=${state.catalogTitle}&itemTitle=${
                     scope.item_title
-                  }`
+                  }&asin=${scope.asin}`
                 },
                 $t('$shop_operate')
               )

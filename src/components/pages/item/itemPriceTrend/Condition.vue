@@ -36,7 +36,7 @@
             </el-row>
           </el-form>
         </el-col>
-        <el-col :span="6">
+        <el-col :span="8" v-if="isAll">
           <el-row align="middle">
             <el-col :span="18">
               <div class="title">
@@ -67,7 +67,51 @@
             </el-col>
           </el-row>
         </el-col>
-        <el-col :span="10">
+        <el-col :span="14" v-else>
+          <el-row align="middle">
+            <el-col :span="18">
+              <el-row>
+                <el-col>
+                  <p>
+                    {{ $t('$itemName') }}:
+                    <el-link :href="condition.itemUrl" target="_blank">
+                      {{ condition.itemTitle }}
+                    </el-link>
+                  </p>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col>
+                  <p>{{ $t('$asin') }}: {{ condition.asin }}</p>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col :span="12">
+                  <p>{{ $t('$trend_index9') }}: {{ condition.price }}</p>
+                </el-col>
+                <el-col :span="12">
+                  <p>{{ $t('$updateTime') }}: {{ condition.updatedAt }}</p>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col :span="12">
+                  <p>{{ $t('$reviewNum2') }}: {{ condition.reviewNum }}</p>
+                </el-col>
+                <el-col :span="12">
+                  <p>{{ $t('$evaluation') }}: {{ condition.reviewRate }}</p>
+                </el-col>
+              </el-row>
+            </el-col>
+            <el-col :span="6">
+              <el-image
+                class="item-image"
+                :src="condition.itemImage"
+                :lazy="true"
+              />
+            </el-col>
+          </el-row>
+        </el-col>
+        <el-col :span="8">
           <Top10PieChart :asinList="top10Asin" />
         </el-col>
       </el-row>
@@ -112,6 +156,10 @@ export default defineComponent({
   },
   emits: ['get-result'],
   props: {
+    isAll: {
+      type: Boolean,
+      require: true
+    },
     top10Asin: { require: true },
     listOfAsin: { require: true },
     conditionState: { require: true },
@@ -123,7 +171,6 @@ export default defineComponent({
   setup(props, { emit }) {
     const dialogMoreAsinVisible = ref(false)
     const condition = reactive(props.conditionState)
-
     const updateStartDate = (date) => {
       condition.startDate = date
       validate()

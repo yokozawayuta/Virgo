@@ -113,12 +113,12 @@ const routes = [
             component: () => import('pages/item/compare/index.vue')
           },
           {
-            path: 'groupDetail',
+            path: 'asinTrend',
             name: 'itemPriceTrend',
             meta: {
               title: $t('$asinAnalysis')
             },
-            component: () => import('pages/item/itemPriceTrend.vue')
+            component: () => import('pages/item/itemAsin.vue')
           },
           {
             path: 'asinDetail',
@@ -126,7 +126,7 @@ const routes = [
             meta: {
               title: $t('$asinAnalysis')
             },
-            component: () => import('pages/item/itemPriceTrendSingle.vue')
+            component: () => import('pages/item/itemAsin.vue')
           },
           {
             path: 'trackFromDetail/:id',
