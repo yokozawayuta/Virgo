@@ -408,7 +408,10 @@ export default defineComponent({
           result = 'v2'
         }
         options.calculationOption = resultArr
-      } else {
+      } else if (
+        condition.market === 'amazon' ||
+        condition.market === 'amazontree'
+      ) {
         resultArr.push({
           label: $t('$amazonCalculation3'),
           value: 'v3'
