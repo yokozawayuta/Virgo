@@ -39,11 +39,90 @@
             <img :src="item['img']" />
           </a>
         </div>
+
+        <div class="item-info-container">
+          <div class="item-info item-info-shop item-info-platform">
+            <span>
+              <i class="fa fa-shopping-bag"></i>
+              {{ item['shop_title'] }} |
+              <i :class="platFormIcons[item['market']]">
+                {{ platFormNames[item['market']] }}
+              </i>
+              | {{ item['cid_name'] }}
+            </span>
+          </div>
+          <div class="item-info item-info-name">
+            <span>
+              <i class="fa fa-quote-left"></i>
+              <a target="_blank" class="ec-link" :href="item['item_url']">
+                &nbsp;{{ item['item_title'] }}
+              </a>
+            </span>
+          </div>
+          <div class="item-info item-info-price">
+            <span class="text-danger">
+              <span class="text-lg">
+                {{ item['price'] == 0 ? '--' : numFormat(item['price']) }}
+              </span>
+              円
+            </span>
+            <!-- 查看商品价格详情 没有单价不提供销售额查看-->
+
+            <template
+              v-if="item['price'] > 0 && getAllAuthPro('ShareSalesVisible')"
+            >
+              <button
+                v-if="item.sales_show_type * 1 === 0"
+                class="btn btn-primary btn-ec btn-sm overflow-hidden hover-lighting"
+              >
+                <i class="fas fa-yen-sign"></i>
+                売上を見る
+              </button>
+
+              <div
+                v-else
+                class="btn-ec-div btn-sm overflow-hidden hover-lighting"
+              >
+                <span class="">
+                  <i class="fas fa-yen-sign"></i>
+                  売上：
+                  {{ numFormat(item['sales_total']) }}
+                  千円
+                </span>
+              </div>
+            </template>
+          </div>
+          <div class="item-info item-info-judge-level">
+            <span style="color: #dcb400">
+              <i
+                class="fas fa-star"
+                v-for="item2 in item.rateAll"
+                :key="item2"
+              ></i>
+
+              <i class="fas fa-star-half-alt" v-if="item.rateHalf"></i>
+
+              <template v-if="item.rateEmpty">
+                <i
+                  class="far fa-star"
+                  v-for="item2 in item.rateEmpty"
+                  :key="item2"
+                ></i>
+              </template>
+            </span>
+            <span class="text-danger">
+              <span class="text-lg">{{ item['review_rate'] }}</span>
+              点
+            </span>
+          </div>
+        </div>
       </li>
     </ul>
   </div>
 </template>
 <script>
+// import store from 'src/store/index.js'
+import { numFormat } from 'src/util/numFormat.js'
 export default {
   name: 'Index',
   props: {},
@@ -57,12 +136,14 @@ export default {
         shop_title: '店铺bbb',
         price: 1231,
         review_num: 13123,
-        review_rate: 4.3,
+        review_rate: 0,
         cid_path: '1#0@1#10000@',
         cid_name: '类目',
         rank: 2,
         last_rank: 'stay', // new down up stay,
-        market: 'rakuten'
+        market: 'rakuten',
+        sales_show_type: 1,
+        sales_total: 122315
       },
       {
         unique_item_code: '1#:bbb#:aaa',
@@ -72,12 +153,13 @@ export default {
         shop_title: '店铺bbb',
         price: 1231,
         review_num: 13123,
-        review_rate: 4.3,
+        review_rate: 1.3,
         cid_path: '1#0@1#10000@',
         cid_name: '类目',
         rank: 2,
         last_rank: 'new', // new down up stay,
-        market: 'rakuten'
+        market: 'yahoo',
+        sales_show_type: 0
       },
       {
         unique_item_code: '1#:bbb#:aaa',
@@ -87,12 +169,29 @@ export default {
         shop_title: '店铺bbb',
         price: 1231,
         review_num: 13123,
-        review_rate: 4.3,
+        review_rate: 2.3,
         cid_path: '1#0@1#10000@',
         cid_name: '类目',
         rank: 2,
         last_rank: 'down', // new down up stay,
-        market: 'rakuten'
+        market: 'amazon',
+        sales_show_type: 0
+      },
+      {
+        unique_item_code: '1#:bbb#:aaa',
+        item_title: 'asdasdsasd',
+        item_image: 'img.url',
+        item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+        shop_title: '店铺bbb',
+        price: 1231,
+        review_num: 13123,
+        review_rate: 3.3,
+        cid_path: '1#0@1#10000@',
+        cid_name: '类目',
+        rank: 2,
+        last_rank: 'up', // new down up stay,
+        market: 'rakuten',
+        sales_show_type: 0
       },
       {
         unique_item_code: '1#:bbb#:aaa',
@@ -107,7 +206,8 @@ export default {
         cid_name: '类目',
         rank: 2,
         last_rank: 'up', // new down up stay,
-        market: 'rakuten'
+        market: 'rakuten',
+        sales_show_type: 0
       },
       {
         unique_item_code: '1#:bbb#:aaa',
@@ -117,12 +217,13 @@ export default {
         shop_title: '店铺bbb',
         price: 1231,
         review_num: 13123,
-        review_rate: 4.3,
+        review_rate: 5,
         cid_path: '1#0@1#10000@',
         cid_name: '类目',
         rank: 2,
         last_rank: 'up', // new down up stay,
-        market: 'rakuten'
+        market: 'rakuten',
+        sales_show_type: 0
       }
     ]
 
@@ -134,11 +235,45 @@ export default {
       up: 'fa-trend-up text-green',
       down: 'fa-trend-down text-red'
     }
+
+    const platFormIcons = {
+      rakuten: 'fa text-rakuten text-bold',
+      yahoo: 'fa text-yahoo text-bold',
+      amazon: 'fa text-amazon text-bold'
+    } // rakuten,yahoo,amazon图标代码
+    const platFormNames = {
+      rakuten: 'Rakuten',
+      yahoo: 'Yahoo',
+      amazon: 'Amazon'
+    }
+
+    function getAllAuthPro(auth) {
+      return true
+    }
+    function calcRate(num) {
+      return Math.floor(num)
+    }
+
+    function formatData() {
+      data.forEach((item) => {
+        item.rateAll = calcRate(item.review_rate)
+        item.rateHalf = item.review_rate % 1 !== 0
+        item.rateEmpty = calcRate(5 - item.review_rate)
+      })
+
+      console.log(data)
+    }
+    formatData()
     return {
       data,
       iconColors,
       defaultColor,
-      rankClass
+      rankClass,
+      platFormIcons,
+      platFormNames,
+      numFormat,
+      getAllAuthPro,
+      calcRate
     }
   }
 }
@@ -386,6 +521,56 @@ i.fa.fa-rakuten::before {
   border-radius: 100%;
 }
 
+.hover-lighting {
+  position: relative;
+  overflow: hidden;
+}
+.hover-lighting::after {
+  content: '';
+  height: calc(100% + 4px);
+  width: 1em;
+  transform: skew(45deg);
+  background-color: rgba(255, 255, 255, 0.5);
+  display: block;
+  position: absolute;
+  top: -2px;
+  left: -3em;
+}
+.hover-lighting:hover::after {
+  transition: left 0.6s;
+  left: calc(100% + 3em);
+}
+.btn-ec {
+  background-color: #08a0e3;
+}
+.btn-ec-div {
+  cursor: text !important;
+  opacity: 1;
+
+  border-color: #08a0e3 !important;
+  color: #08a0e3 !important;
+  background-color: transparent;
+  user-select: all;
+  margin-top: 5px;
+}
+
+.btn-ec:hover {
+  background-color: #2fafe6;
+}
+.btn-ec:active {
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.5) !important;
+}
+.btn-sm {
+  padding: 3px 5px;
+  color: #fff;
+  font-size: 12px !important;
+  border-top-left-radius: 1.5em !important;
+  border-bottom-left-radius: 1.5em !important;
+  border-top-right-radius: 1.5em !important;
+  border-bottom-right-radius: 1.5em !important;
+  border: 1px solid #ccc;
+}
+
 /* 商品列表 */
 
 .text-red {
@@ -393,5 +578,28 @@ i.fa.fa-rakuten::before {
 }
 .text-green {
   color: #00ac03;
+}
+.text-danger {
+  color: #a94442;
+}
+.text-lg {
+  font-size: 16px;
+}
+.ec-link {
+  cursor: pointer;
+  color: #0d54ac;
+  word-break: break-all;
+}
+.ec-link:hover {
+  text-decoration: underline;
+}
+.text-yahoo {
+  color: #431997;
+}
+.text-rakuten {
+  color: #bf1300;
+}
+.text-amazon {
+  color: #fc9d25;
 }
 </style>
