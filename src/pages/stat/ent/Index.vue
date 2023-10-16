@@ -277,6 +277,9 @@ export default {
         icon: 'fas fa-store'
       })
     }
+    if (route.query?.reset) {
+      state.condition = {}
+    }
     if (route.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.query.cid_path)
     }
