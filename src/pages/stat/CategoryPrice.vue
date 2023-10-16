@@ -487,16 +487,28 @@ export default {
       price2 = price2 * 1
       state.maxPrice = isNaN(price2) ? '' : price2
       state.showDialog = true
-      state.url3 = `${process.env.BASEURL}/v/statEnt?type=3&Cpage=${state.market}&maker_title=${state.makerName}&price_start=${state.minPrice}&price_end=${state.maxPrice}`
-      state.url5 = `${process.env.BASEURL}/v/statEnt?type=5&Cpage=${state.market}&maker_title=${state.makerName}&price_start=${state.minPrice}&price_end=${state.maxPrice}`
-      state.url4 = `${process.env.BASEURL}/v/statEnt?type=4&Cpage=${state.market}&maker_title=${state.makerName}&price_start=${state.minPrice}&price_end=${state.maxPrice}`
+      state.url3 = `${process.env.BASEURL}/v/statEnt?type=3&Cpage=${
+        state.market
+      }&maker_title=${encodeURIComponent(state.makerName)}&price_start=${
+        state.minPrice
+      }&price_end=${state.maxPrice}`
+      state.url5 = `${process.env.BASEURL}/v/statEnt?type=5&Cpage=${
+        state.market
+      }&maker_title=${encodeURIComponent(state.makerName)}&price_start=${
+        state.minPrice
+      }&price_end=${state.maxPrice}`
+      state.url4 = `${process.env.BASEURL}/v/statEnt?type=4&Cpage=${
+        state.market
+      }&maker_title=${encodeURIComponent(state.makerName)}&price_start=${
+        state.minPrice
+      }&price_end=${state.maxPrice}`
     }
     function goTo(type) {
       state.showDialog = false
       nextTick(() => {
         emit('changeTab', {
           tab: type,
-          maker_title: state.makerName,
+          maker_title: decodeURIComponent(state.makerName),
           minPrice: state.minPrice,
           maxPrice: state.maxPrice
         })
