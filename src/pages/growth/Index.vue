@@ -309,6 +309,7 @@ export default defineComponent({
           date_end: state.condition.after_end_month,
           type: typeMap[type],
           calculation: state.condition.calculation,
+          reset: 1,
           Cpage:
             state.condition.market === 'amazontree'
               ? 'amazon'
