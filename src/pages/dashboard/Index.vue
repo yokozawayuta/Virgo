@@ -54,6 +54,7 @@
               :reportId="item.reportId"
               :reportType="item.reportType"
               :reportTitle="item.reportTitle"
+              :isMain="true"
               @refresh="(info) => handleRefresh(info)"
               :ref="
                 (el) => {
