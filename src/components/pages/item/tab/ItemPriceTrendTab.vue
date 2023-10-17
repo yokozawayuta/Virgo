@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="b-flex stat-tab-content" v-if="selectedTab">
+    <div class="b-flex stat-tab-content">
       <a
         v-for="list in listOfAsin"
         v-bind:key="list.asin"
@@ -11,24 +11,22 @@
         @click.prevent="linkToAsin(list.unique_item_code, list.asin, $event)"
         :href="getUrl(list.asin)"
       >
-        {{ list.asin }}
+        {{ list.asin ? list.asin : 'ASIN全体' }}
       </a>
     </div>
     <div class="tab-contents">
-      <slot />
+      <slot name="content"></slot>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 defineProps(['listOfAsin'])
-const emit = defineEmits(['changeAsin'])
-const selectedTab = ref('ASIN全体')
-selectedTab.value = route.query.asin ? route.query.asin : 'ASIN全体'
+const selectedTab = ref('')
 const linkToAsin = (itemCode, asin, $event) => {
   if ($event.ctrlKey || $event.mataKey) {
     window.open(getUrl(asin))
@@ -43,7 +41,6 @@ const linkToAsin = (itemCode, asin, $event) => {
         asin
       }
     })
-    emit('changeAsin', itemCode, asin)
   }
 }
 function getUrl(itemCode, asin) {
@@ -53,4 +50,14 @@ function getUrl(itemCode, asin) {
     itemCode
   )}&asin=${asin}`
 }
+watch(
+  () => route.query.asin,
+  () => {
+    selectedTab.value = route.query.asin
+  },
+  {
+    immediate: true,
+    deep: true
+  }
+)
 </script>

@@ -142,9 +142,15 @@ export default defineComponent({
       updateOption()
     })
 
-    watch(state, (_) => {
-      updateOption()
-    })
+    watch(
+      () => props.resultState.categoryRanks,
+      (newVal) => {
+        updateOption()
+      },
+      {
+        deep: true
+      }
+    )
     return {
       chartId,
       option,

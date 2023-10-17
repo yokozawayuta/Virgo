@@ -1,5 +1,21 @@
 <template>
   <ItemBreadcrumbOld v-if="!isShop" />
+  <div class="b-flex stat-tab-content">
+    <a
+      :class="is_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
+      @click.prevent="changeType(1, $event)"
+      :href="url1"
+    >
+      グループASIN比較
+    </a>
+    <a
+      :class="!is_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
+      @click.prevent="changeType(0, $event)"
+      :href="url2"
+    >
+      子ASIN比較
+    </a>
+  </div>
   <div class="main-box item">
     <AmazonChart v-if="market == 'amazon'" :uniqueItemCodes="uniqueItemCodes" />
     <Sales
@@ -30,7 +46,9 @@ import {
   nextTick,
   onMounted
 } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import {
   getItemsTrendAdCount,
@@ -59,6 +77,7 @@ export default defineComponent({
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
   setup(_, { emit }) {
     const route = useRoute()
+    const router = useRouter()
 
     const getUniqueItemCodes = () => {
       let uic = []
@@ -73,12 +92,15 @@ export default defineComponent({
     }
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
+      is_group: route.query?.is_group * 1 > 0,
       uniqueItemCodes: getUniqueItemCodes(),
       loading: false,
       loading2: false,
       isShop: route.path.indexOf('/shop/') > -1,
       passValidate: true,
-      modified: []
+      modified: [],
+      url1: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_group=1`,
+      url2: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_group=0`
     })
 
     const dateStartRef = ref('')
@@ -167,7 +189,8 @@ export default defineComponent({
         unique_item_codes: uic,
         date_type: 'day',
         date_start: dayStartRef.value, // do not enter "dateStartRef"
-        date_end: dayEndRef.value // do not enter "dateEndRef"
+        date_end: dayEndRef.value, // do not enter "dateEndRef"
+        is_group: state.is_group
       }
       if (state.market !== 'amazon') {
         getItemsTrendRank(params)
@@ -264,12 +287,25 @@ export default defineComponent({
         document.title = $t('$asinAnalysis') + '- Nint'
       }
     })
-
+    const changeType = debounce((flag, $event) => {
+      if ($event.ctrlKey || $event.mataKey) {
+        window.open(flag ? state.url1 : state.url2)
+      } else {
+        router.push({
+          name: 'itemCompareItem',
+          query: {
+            Cpage: state.market,
+            is_group: flag
+          }
+        })
+      }
+    }, 1000)
     return {
       validate,
       handleDownload,
       fetchDailyData,
       fetchMonthlyData,
+      changeType,
       ...toRefs(state)
     }
   }

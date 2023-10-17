@@ -28,14 +28,7 @@
 </template>
 
 <script>
-import {
-  defineComponent,
-  reactive,
-  watch,
-  inject,
-  onMounted,
-  nextTick
-} from 'vue'
+import { defineComponent, reactive, watch, onMounted, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -56,7 +49,6 @@ export default defineComponent({
     resultState: { require: true },
     chartResize: { require: true }
   },
-  injects: ['trendSalesApiGetDone'],
   setup(props, { emit }) {
     const salesChartId = 'sales-trend-line-chart'
 
@@ -228,10 +220,15 @@ export default defineComponent({
       })
     }
 
-    const done = inject('trendSalesApiGetDone')
-    watch(done, (_) => {
-      updateOption()
-    })
+    watch(
+      () => props.resultState.sales,
+      (newVal) => {
+        updateOption()
+      },
+      {
+        deep: true
+      }
+    )
 
     onMounted(() => {
       mergeOption(option)

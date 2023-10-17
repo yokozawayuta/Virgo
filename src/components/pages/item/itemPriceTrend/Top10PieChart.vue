@@ -4,23 +4,24 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, watch } from 'vue'
+import { defineComponent, ref, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
 import { useChart, PieBaseOption } from 'src/util/chart.js'
-
 export default defineComponent({
   props: {
     asinList: { require: true }
   },
   setup(props, { emit }) {
+    const route = useRoute()
+    const router = useRouter()
     const asinTop10ChartId = 'asin-top-10-pie-chart'
     const { resize, setOption, drawChart, getMyChart } = useChart({
       type: 'pie',
       id: asinTop10ChartId
     })
-
     const tooltipHtml = ({ name, value, color, percent }) => {
       return `
         <div class="tooltip" style="border-color: ${color};">
@@ -38,19 +39,25 @@ export default defineComponent({
           </div>
         </div>`
     }
-
+    const selectIndex = ref(0)
     const updateOption = () => {
+      props.asinList.forEach((item, index) => {
+        if (item.asin === route.query.asin) {
+          selectIndex.value = index
+        }
+      })
       const list = props.asinList
       const option = {
         ...PieBaseOption,
         type: 'pie',
         height: 260,
-        radius: '50%',
         tooltip: { formatter: tooltipHtml },
         series: [
           {
             type: 'pie',
             name: '',
+            center: ['50%', '50%'],
+            radius: ['0%', '60%'],
             data: list.slice(0, 10).map((item, index) => {
               return {
                 name: item.asin,
@@ -66,19 +73,63 @@ export default defineComponent({
       }
       if (!list.length) return
       setOption(option)
-
       const dom = document.getElementById(asinTop10ChartId)
       drawChart(dom)
-    }
+      const myChart = getMyChart()
+      if (route.query.asin) {
+        myChart.dispatchAction({
+          type: 'highlight',
+          seriesIndex: 0,
+          dataIndex: selectIndex.value
+        })
+      }
 
-    onMounted(() => {
-      updateOption()
-    })
+      myChart.on('mouseover', (v) => {
+        myChart.dispatchAction({
+          type: 'highlight',
+          seriesIndex: 0,
+          dataIndex: v.dataIndex
+        })
+      })
+      myChart.on('mouseout', (v) => {
+        myChart.dispatchAction({
+          type: 'highlight',
+          seriesIndex: 0,
+          dataIndex: selectIndex.value
+        })
+      })
+      myChart.on('click', function (params) {
+        let code = ''
+        props.asinList.forEach((item) => {
+          if (item.asin === params.name) {
+            code = item.unique_item_code
+          }
+        })
+        router.push({
+          name: 'itemPriceTrend',
+          query: {
+            catalogId: route.query.catalogId,
+            Cpage: route.query.Cpage,
+            unique_item_code: code,
+            asin: params.name
+          }
+        })
+      })
+    }
 
     watch(
       () => props.asinList,
       () => {
         updateOption()
+      }
+    )
+    watch(
+      () => route.query,
+      () => {
+        updateOption()
+      },
+      {
+        deep: true
       }
     )
 
@@ -95,7 +146,7 @@ export default defineComponent({
 #asin-top-10-pie-chart {
   height: 260px;
   margin: 0 auto;
-  width: 500px;
+  width: 100%;
 }
 
 .asin-top-10-chart-title {

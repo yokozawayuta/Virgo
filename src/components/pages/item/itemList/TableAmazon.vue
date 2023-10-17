@@ -545,6 +545,55 @@ export default defineComponent({
           }
         },
         {
+          label: $t('$group_asin'),
+          minWidth: 40,
+          align: 'right',
+          fitColumn: true,
+          prop: 'parent_asin',
+          render(_, scope) {
+            const count = scope.group_asin ? numFormat(scope.group_asin) : '--'
+            return count
+          }
+        },
+        {
+          label: $t('$group_asin_sales'),
+          minWidth: 60,
+          align: 'right',
+          fitColumn: true,
+          children: [
+            {
+              label: $t('$group_asin_last_30_sales'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              headerRender(h, _) {
+                return h('div', {}, [
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_index10')),
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_table4P2'))
+                ])
+              },
+              render(_, scope) {
+                const count = scope.group_last_30_sales
+                  ? numFormat(scope.group_last_30_sales)
+                  : '--'
+                return count
+              }
+            },
+            {
+              label: $t('$group_asin_last_30_num'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              render(_, scope) {
+                const count = scope.group_last_30_num
+                  ? numFormat(scope.group_last_30_num)
+                  : '--'
+                return count
+              }
+            }
+          ]
+        },
+        {
           label: $t('$updateTime'),
           minWidth: 50,
           prop: 'updated_at',
@@ -587,9 +636,7 @@ export default defineComponent({
                     state.catalogId
                   }&unique_item_code=${encodeURIComponent(
                     scope.unique_item_code
-                  )}&catalogTitle=${state.catalogTitle}&itemTitle=${
-                    scope.item_title
-                  }&asin=${scope.asin}`
+                  )}&asin=${scope.asin}`
                 },
                 $t('$shop_operate')
               )
@@ -935,6 +982,9 @@ export default defineComponent({
         '商品評価',
         '出品者数',
         'FBA数',
+        '親ASIN',
+        'ASINグループ最近30日売上指数（千円）',
+        'ASINグループ最近30日販売量（個数）',
         'データ更新日時',
         '追加日時',
         '画像URL'
@@ -968,6 +1018,9 @@ export default defineComponent({
           element.review_rate,
           Number(element.shop_count),
           element.shop_fba_count,
+          element.parent_asin,
+          element.group_last_30_sales,
+          element.group_last_30_num,
           element.updated_at,
           element.notice_date,
           element.item_image

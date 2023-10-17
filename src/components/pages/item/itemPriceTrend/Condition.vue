@@ -2,7 +2,7 @@
   <ConditionFrame>
     <div v-loading2="isLoadingAsinContent">
       <el-row>
-        <el-col :span="8">
+        <el-col :span="8" style="margin-top: 10px">
           <el-form label-position="left">
             <el-form-item :label="$t('$logDate')">
               <NDatePicker
@@ -38,7 +38,7 @@
         </el-col>
         <el-col :span="8" v-if="isAll">
           <el-row align="middle">
-            <el-col :span="18">
+            <el-col :span="24">
               <div class="title">
                 <span>{{ $t('$asinList') }}:</span>
               </div>
@@ -67,45 +67,33 @@
             </el-col>
           </el-row>
         </el-col>
-        <el-col :span="14" v-else>
-          <el-row align="middle">
-            <el-col :span="18">
-              <el-row>
-                <el-col>
-                  <p>
-                    {{ $t('$itemName') }}:
-                    <el-link :href="condition.itemUrl" target="_blank">
-                      {{ condition.itemTitle }}
-                    </el-link>
-                  </p>
-                </el-col>
-              </el-row>
-              <el-row>
-                <el-col>
-                  <p>{{ $t('$asin') }}: {{ condition.asin }}</p>
-                </el-col>
-              </el-row>
-              <el-row>
-                <el-col :span="12">
-                  <p>{{ $t('$trend_index9') }}: {{ condition.price }}</p>
-                </el-col>
-                <el-col :span="12">
-                  <p>{{ $t('$updateTime') }}: {{ condition.updatedAt }}</p>
-                </el-col>
-              </el-row>
-              <el-row>
-                <el-col :span="12">
-                  <p>{{ $t('$reviewNum2') }}: {{ condition.reviewNum }}</p>
-                </el-col>
-                <el-col :span="12">
-                  <p>{{ $t('$evaluation') }}: {{ condition.reviewRate }}</p>
-                </el-col>
-              </el-row>
+        <el-col :span="8" v-else>
+          <el-row>
+            <el-col style="margin-top: 10px">
+              {{ $t('$itemName') }}:
+              <el-link
+                :href="condition.itemInfo.itemUrl"
+                target="_blank"
+                style="color: #409eff"
+              >
+                {{ condition.itemInfo.itemTitle }}
+              </el-link>
             </el-col>
-            <el-col :span="6">
+          </el-row>
+          <el-row align="middle">
+            <el-col :span="16">
+              <p>{{ $t('$asin') }}: {{ condition.itemInfo.asin }}</p>
+              <p>{{ $t('$trend_index9') }}: {{ condition.itemInfo.price }}</p>
+              <p>{{ $t('$updateTime') }}: {{ condition.itemInfo.updatedAt }}</p>
+              <p>{{ $t('$reviewNum2') }}: {{ condition.itemInfo.reviewNum }}</p>
+              <p>
+                {{ $t('$evaluation') }}: {{ condition.itemInfo.reviewRate }}
+              </p>
+            </el-col>
+            <el-col :span="8">
               <el-image
                 class="item-image"
-                :src="condition.itemImage"
+                :src="condition.itemInfo.itemImage"
                 :lazy="true"
               />
             </el-col>
@@ -158,7 +146,7 @@ export default defineComponent({
   props: {
     isAll: {
       type: Boolean,
-      require: true
+      default: false
     },
     top10Asin: { require: true },
     listOfAsin: { require: true },
@@ -274,5 +262,8 @@ export default defineComponent({
   font-weight: bold;
   height: 44px;
   line-height: 44px;
+}
+p {
+  margin-bottom: 5px;
 }
 </style>

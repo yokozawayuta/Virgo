@@ -100,7 +100,6 @@ export default defineComponent({
 
     const updateOption = () => {
       const updatedOption = getOption()
-
       const priceState = state.prices.map((value) => {
         return value.value
       })
@@ -137,15 +136,21 @@ export default defineComponent({
         drawChart(dom)
       })
     }
-
-    watch(state, (_) => {
-      updateOption()
-    })
-
     onMounted(() => {
       mergeOption(option)
       updateOption()
     })
+    watch(
+      () => props.resultState.prices,
+      (newVal) => {
+        console.log(props.resultState.price)
+        console.log(state.price)
+        updateOption()
+      },
+      {
+        deep: true
+      }
+    )
 
     return {
       resize

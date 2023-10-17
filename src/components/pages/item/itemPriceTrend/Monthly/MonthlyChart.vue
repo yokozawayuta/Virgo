@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, nextTick } from 'vue'
+import { defineComponent, onMounted, nextTick, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -190,6 +190,16 @@ export default defineComponent({
         updateOption()
       }
     })
+    watch(
+      () => props.resultState.monthly,
+      (newVal) => {
+        mergeOption(option)
+        updateOption()
+      },
+      {
+        deep: true
+      }
+    )
 
     const download = (type) => emit('downloadMonth', type)
 

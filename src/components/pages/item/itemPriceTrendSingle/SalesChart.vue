@@ -174,10 +174,15 @@ export default defineComponent({
       mergeOption(option)
       updateOption()
     })
-
-    watch(state, (_) => {
-      updateOption()
-    })
+    watch(
+      () => props.resultState.sales,
+      (newVal) => {
+        updateOption()
+      },
+      {
+        deep: true
+      }
+    )
     const trim = (str, length) => {
       if (str.length > length) {
         const trimmedString = str.substr(0, length)

@@ -163,7 +163,7 @@ export default defineComponent({
         minWidth: 70,
         prop: 'item_count'
       })
-    } else
+    } else {
       state.tableName.push(
         {
           label: $t('$amountItem'),
@@ -178,6 +178,7 @@ export default defineComponent({
           prop: 'shop_count'
         }
       )
+    }
     state.tableName.push(
       {
         label: $t('$price3'),
@@ -248,7 +249,62 @@ export default defineComponent({
             width: 'auto'
           }
         ]
-      },
+      }
+    )
+    if (state.market === 'amazon') {
+      state.tableName.push(
+        {
+          label: $t('$group_asin'),
+          minWidth: 40,
+          align: 'right',
+          fitColumn: true,
+          prop: 'parent_asin',
+          render(_, scope) {
+            const count = scope.group_asin ? numFormat(scope.group_asin) : '--'
+            return count
+          }
+        },
+        {
+          label: $t('$group_asin_sales'),
+          minWidth: 60,
+          align: 'right',
+          fitColumn: true,
+          children: [
+            {
+              label: $t('$group_asin_last_30_sales'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              headerRender(h, _) {
+                return h('div', {}, [
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_index10')),
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_table4P2'))
+                ])
+              },
+              render(_, scope) {
+                const count = scope.group_last_30_sales
+                  ? numFormat(scope.group_last_30_sales)
+                  : '--'
+                return count
+              }
+            },
+            {
+              label: $t('$group_asin_last_30_num'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              render(_, scope) {
+                const count = scope.group_last_30_num
+                  ? numFormat(scope.group_last_30_num)
+                  : '--'
+                return count
+              }
+            }
+          ]
+        }
+      )
+    }
+    state.tableName.push(
       {
         label: $t('$operation'),
         width: 180,

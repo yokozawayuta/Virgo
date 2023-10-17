@@ -1,34 +1,52 @@
 <template>
-  <div>
+  <div v-loading="isLoadingDaily">
     <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
-    <ItemPriceTrendTab :listOfAsin="asinTab" @changeAsin="changeAsin">
-      <div class="main-box item">
-        <Condition
-          :isAll="isAll"
-          :top10Asin="top10Asin"
-          :listOfAsin="listOfAsin"
-          :conditionState="conditionState"
-          @get-result="getDailyResult"
-        />
-      </div>
+    <ItemPriceTrendTab :listOfAsin="asinTab">
+      <template #content>
+        <div class="main-box item">
+          <Condition
+            :isAll="isAll"
+            :top10Asin="top10Asin"
+            :listOfAsin="listOfAsin"
+            :conditionState="conditionState"
+            @get-result="isAll ? getDailyResult() : getItemsAsin()"
+          />
+          <Result
+            :isAll="isAll"
+            :showingType="showingType"
+            :isLoadingDaily="isLoadingDaily"
+            :isLoadingMonthlySales="isLoadingMonthlySales"
+            :resultState="resultState"
+            :monthlyConditionState="monthlyConditionState"
+            :isLoadingSeller="isLoadingSeller"
+            @get-result-month="getMonthlyTrendSales"
+            @download="download"
+            @downloadMonth="downloadMonth"
+          />
+        </div>
+      </template>
     </ItemPriceTrendTab>
   </div>
 </template>
 <script>
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import {
+  getItemsTrendSales,
   getItemTrendDetail,
+  getAsinGroupTrendSales,
   getRelationAsins,
+  getAmazonShopSales,
   getItemsTrendPrice
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { getMonthsInRange } from 'src/util/date.js'
+import { getMonthsInRange } from 'src/util'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemPriceTrend/Condition.vue'
+import Result from 'src/components/pages/item/itemPriceTrend/Result.vue'
 import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
 
 import { initDate } from 'src/pages/shop/commonJs/date'
@@ -38,7 +56,8 @@ export default {
   components: {
     ItemPriceTrendBreadCrumb,
     ItemPriceTrendTab,
-    Condition
+    Condition,
+    Result
   },
 
   provides: ['trendSalesApiGetDone'],
@@ -46,15 +65,15 @@ export default {
     const currentBreadCrumb = ref([])
     const route = useRoute()
     const isAll = ref(false) // 判断是全体 还是子asin
-    if (route.query.asin) {
-      isAll.value = false
+    if (!route.query.asin) {
+      isAll.value = true
     }
     const { dateStart, dateEnd } = initDate('amazon')
     const conditionState = reactive({
       market: 'amazon',
       date_type: 'day',
       reportType: 1,
-      unique_item_code: [route.query?.unique_item_code],
+      unique_item_code: decodeURIComponent(route.query?.unique_item_code),
       startDate: dateStart,
       endDate: dateEnd,
       itemInfo: {
@@ -69,7 +88,16 @@ export default {
         itemImage: ''
       }
     })
-    // 获取面包屑
+    const resultState = reactive({
+      sales: [],
+      prices: [],
+      monthly: [],
+      seller: {},
+      minPrices: [],
+      categoryRanks: [],
+      item_title: ''
+    })
+    // 获取子asin面包屑 以及日次数据
     const getItemDetail = async () => {
       if (history.state?.item_title) {
         currentBreadCrumb.value = [
@@ -101,6 +129,12 @@ export default {
           conditionState.itemInfo.reviewNum = info.review_num
           conditionState.itemInfo.reviewRate = info.review_rate
           conditionState.itemInfo.updatedAt = info.updated_at
+          resultState.item_title = info.item_title
+          resultState.prices = data.data.price
+          console.log(resultState.prices, 456)
+          resultState.minPrices = data.data.min_price
+          resultState.categoryRanks = data.data.category_rank
+          resultState.sales = data.data.sales_data
         }
       }
     }
@@ -110,27 +144,7 @@ export default {
     const asinTab = ref([])
     const top10Asin = ref([])
     const listOfAsin = ref([])
-
-    const monthlyConditionState = reactive({
-      market: 'amazon',
-      date_type: 'month',
-      unique_item_code: [route.query?.unique_item_code],
-      startDate: getLocal('shop-dateRange').monthRange.start,
-      endDate: getLocal('shop-dateRange').monthRange.end,
-      options: getMonthsInRange(
-        getLocal('shop-dateRange').monthRange.start,
-        getLocal('shop-dateRange').monthRange.end
-      )
-    })
-    const resultState = reactive({
-      sales: [], // 日次销售额数据
-      prices: [], // 日次价格数据
-      minPrices: [], // 日次最低价格
-      monthly: [], // 月销售额数据
-      categoryRanks: [], // 日次类目排行数据
-      item_title: '', // echarts 显示的商品名
-      seller: [] // 出品者売上
-    })
+    const uicList = ref([])
 
     // 获取子asin
     const getItemsAsin = async () => {
@@ -145,9 +159,14 @@ export default {
       } = await getRelationAsins(params)
 
       if (data?.top10?.length === 0) {
+        asinTab.value.unshift({
+          unique_item_code: decodeURIComponent(route.query.unique_item_code),
+          asin: '',
+          item_url: '',
+          sales: 0
+        })
         return
       }
-
       const normalizeAsinList = (list) => {
         return {
           unique_item_code: list.unique_item_code,
@@ -162,6 +181,10 @@ export default {
       )
       top10Asin.value = data.top10.map(normalizeAsinList)
       asinTab.value = data.top10.map(normalizeAsinList)
+      const asinTab20 = [...data.top10, ...data.top11_20]
+      uicList.value = [...data.top10, ...data.top11_20].map(
+        (item) => item.unique_item_code
+      )
       let flag = true
       asinTab.value.forEach((item, index) => {
         if (item.asin === route.query.asin) {
@@ -169,6 +192,15 @@ export default {
           flag = false
         }
       })
+      let flag1 = true
+      asinTab20.forEach((item, index) => {
+        if (item.asin === route.query.asin) {
+          flag1 = false
+        }
+      })
+      if (flag1) {
+        uicList.value.push(decodeURIComponent(route.query.unique_item_code))
+      }
       if (flag) {
         listOfAsin.value.forEach((item) => {
           if (item.asin === route.query.asin) {
@@ -178,38 +210,144 @@ export default {
       }
       asinTab.value.unshift({
         unique_item_code: decodeURIComponent(route.query.unique_item_code),
-        asin: 'ASIN全体',
+        asin: '',
         item_url: '',
         sales: 0
       })
-      const uicList = [...data.top10, ...data.top11_20].map(
-        (item) => item.unique_item_code
-      )
-      const trendPriceParams = {
+      if (isAll.value) {
+        getDailyResult()
+      }
+    }
+    getItemsAsin()
+    // 改变tab
+    watch(
+      () => route.query.asin,
+      () => {
+        if (route.path.indexOf('/item/asinTrend') > -1) {
+          // 防止页面跳转到新页面时还监听
+          if (!route.query.asin) {
+            isAll.value = true
+            getDailyResult()
+          } else {
+            isAll.value = false
+          }
+          conditionState.unique_item_code = decodeURIComponent(
+            route.query?.unique_item_code
+          )
+          getItemDetail()
+          getMonthlyTrendSales()
+          getAmazonSales()
+        }
+      }
+    )
+    /** 获取数据 */
+    const showingType = ref(1)
+    const isLoadingDailySales = ref(true)
+    const isLoadingPriceTransition = ref(true)
+    const isLoadingSales = ref(true)
+    /** 获取组的日次数据 */
+    const getDailyResult = async () => {
+      showingType.value = conditionState.reportType
+      isLoadingDailySales.value = true
+      isLoadingPriceTransition.value = true
+      const params = {
         market: 'amazon',
-        unique_item_codes: uicList,
+        unique_item_codes: uicList.value,
         date_start: conditionState.startDate,
         date_end: conditionState.endDate
       }
 
-      const { data: res } = await getItemsTrendPrice(trendPriceParams)
+      const { data: res } = await getItemsTrendPrice(params)
       resultState.prices = res.data
-    }
-    getItemsAsin()
-    // 改变tab
-    function changeAsin(itemCode, asin) {
-      console.log(itemCode, asin)
-    }
+      const params1 = {
+        market: 'amazon',
+        unique_item_code: conditionState.unique_item_code,
+        date_type: 'day',
+        date_start: conditionState.startDate,
+        date_end: conditionState.endDate,
+        with_sales: 1 // In case of amazon -> always 1
+      }
+      const { data: data1 } = await getAsinGroupTrendSales(params1)
 
+      resultState.sales = data1.data.trend
+      isLoadingDailySales.value = false
+      isLoadingPriceTransition.value = false
+    }
+    const monthRange = getLocal('shop-dateRange').monthRange
+    const monthlyConditionState = reactive({
+      market: 'amazon',
+      date_type: 'month',
+      unique_item_code: conditionState.unique_item_code,
+      startDate: monthRange.start,
+      endDate: monthRange.end,
+      options: getMonthsInRange(monthRange.start, monthRange.end)
+    })
+    const isLoadingMonthlySales = ref(true)
+    const getMonthlyTrendSales = async () => {
+      isLoadingMonthlySales.value = true
+      if (isAll.value) {
+        // asin组月销售额
+        const params = {
+          unique_item_code: conditionState.unique_item_code,
+          date_type: 'month',
+          date_start: monthlyConditionState.startDate,
+          date_end: monthlyConditionState.endDate
+        }
+        const { data } = await getAsinGroupTrendSales(params)
+        const salesData = data.data.trend.map((value) => {
+          return {
+            date: value.date,
+            sales: Math.round(value.sales / 1000),
+            num: value.num
+          }
+        })
+        resultState.monthly = salesData
+      } else {
+        const params = {
+          market: 'amazon',
+          unique_item_codes: [conditionState.unique_item_code],
+          date_type: 'month',
+          date_start: monthlyConditionState.startDate,
+          date_end: monthlyConditionState.endDate
+        }
+        const response = await getItemsTrendSales(params)
+        const salesData = response.data.data.list[0].trend.map((value) => {
+          return {
+            date: value.date,
+            sales: Math.round(value.sales / 1000),
+            num: value.num
+          }
+        })
+        resultState.monthly = salesData
+      }
+      isLoadingMonthlySales.value = false
+    }
+    const getAmazonSales = async () => {
+      isLoadingSales.value = true
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        is_asin_group: isAll.value ? 1 : 0
+      }
+      const { data } = await getAmazonShopSales(params)
+      resultState.seller = data.data
+      isLoadingSales.value = false
+    }
+    getMonthlyTrendSales()
+    getAmazonSales()
     return {
       isAll,
-      changeAsin,
       conditionState,
       currentBreadCrumb,
       listOfAsin,
       top10Asin,
+      getDailyResult,
       asinTab,
-      monthlyConditionState
+      showingType,
+      isLoadingDailySales,
+      isLoadingPriceTransition,
+      resultState,
+      monthlyConditionState,
+      isLoadingMonthlySales
     }
   }
 }

@@ -67,6 +67,7 @@
         :isLoading="isLoading"
         :reportType="showingType"
         :resultState="resultState"
+        @get-result="getResult"
         @download="handleDownload"
       />
       <Result
@@ -262,7 +263,7 @@ export default defineComponent({
       conditionState.reportType = type
     }
 
-    const getResult = async () => {
+    const getResult = async (flag) => {
       if (!conditionState.passValidate) {
         return
       }
@@ -273,7 +274,8 @@ export default defineComponent({
         catalog_id: catalogId.value,
         date_type: conditionState.reportType === 1 ? 'month' : 'day',
         date_start: conditionState.startDate,
-        date_end: conditionState.endDate
+        date_end: conditionState.endDate,
+        is_group: flag && flag * 1 > 0 ? 1 : 0
       }
       if (conditionState.reportType === 1) {
         params.date_start = conditionState.startMonth
