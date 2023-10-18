@@ -193,7 +193,6 @@ export default defineComponent({
     watch(
       () => props.resultState.monthly,
       (newVal) => {
-        alert(123)
         updateOption()
       },
       {
