@@ -71,17 +71,17 @@
               v-model="category"
               ref="categoryRef"
             />
-            <template v-if="market === 'amazon' || market === 'rakuten'">
-              <div class="label">{{ $t('$amazonType') }}</div>
-              <el-select v-model="calculation">
-                <el-option
-                  v-for="item in calculationOption"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </template>
+
+            <div class="label">{{ $t('$amazonType') }}</div>
+            <el-select v-model="calculation">
+              <el-option
+                v-for="item in calculationOption"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+
             <template v-if="market === 'amazon'">
               <div class="label" v-if="amazontreeShow">
                 {{ $t('$amazontree') }}
@@ -408,11 +408,14 @@ export default defineComponent({
           result = 'v2'
         }
         options.calculationOption = resultArr
-      } else {
-        if (auth.AmazonCalculationBeta) {
+      } else if (
+        condition.market === 'amazon' ||
+        condition.market === 'amazontree'
+      ) {
+        if (auth.AmazonCalculationOrigin) {
           resultArr.push({
-            label: $t('$amazonCalculation3'),
-            value: 'v3'
+            label: $t('$amazonCalculation1'),
+            value: 'v1'
           })
         }
         if (auth.AmazonCalculationFormal) {
@@ -421,27 +424,34 @@ export default defineComponent({
             value: 'v2'
           })
         }
-        if (auth.AmazonCalculationOrigin) {
+        if (auth.AmazonCalculationBeta) {
           resultArr.push({
-            label: $t('$amazonCalculation1'),
-            value: 'v1'
+            label: $t('$amazonCalculation3'),
+            value: 'v3'
           })
         }
         options.calculationOption = resultArr
-
-        if (
-          condition.market === 'amazon' ||
-          condition.market === 'amazontree'
-        ) {
-          if (auth.AmazonCalculationBetaDefault) {
-            result = 'v3'
-          }
-          if (auth.AmazonCalculationFormalDefault) {
-            result = 'v2'
-          }
-          if (auth.AmazonCalculationOriginDefault) {
-            result = 'v1'
-          }
+        if (auth.AmazonCalculationOriginDefault) {
+          result = 'v1'
+        }
+        if (auth.AmazonCalculationFormalDefault) {
+          result = 'v2'
+        }
+        if (auth.AmazonCalculationBetaDefault) {
+          result = 'v3'
+        }
+      } else {
+        if (getAllAuthEnt('YahooCalculationV1')) {
+          resultArr.push({ label: $t('$condition35'), value: 'v1' })
+        }
+        if (getAllAuthEnt('YahooCalculationV2')) {
+          resultArr.push({ label: $t('$condition36'), value: 'v2' })
+        }
+        if (getAllAuthEnt('YahooCalculationV1Default')) {
+          result = 'v1'
+        }
+        if (getAllAuthEnt('YahooCalculationV2Default')) {
+          result = 'v2'
         }
       }
 
