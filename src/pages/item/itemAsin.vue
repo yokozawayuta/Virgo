@@ -14,6 +14,7 @@
           />
           <Result
             :isAll="isAll"
+            :isFinished="isFinished"
             :showingType="showingType"
             :isLoadingDaily="isLoadingDaily"
             :isLoadingMonthlySales="isLoadingMonthlySales"
@@ -97,8 +98,10 @@ export default {
       categoryRanks: [],
       item_title: ''
     })
+    const isFinished = ref(false)
     // 获取子asin面包屑 以及日次数据
     const getItemDetail = async () => {
+      isFinished.value = false
       if (history.state?.item_title) {
         currentBreadCrumb.value = [
           { linkName: history.state.item_title },
@@ -131,11 +134,11 @@ export default {
           conditionState.itemInfo.updatedAt = info.updated_at
           resultState.item_title = info.item_title
           resultState.prices = data.data.price
-          console.log(resultState.prices, 456)
           resultState.minPrices = data.data.min_price
           resultState.categoryRanks = data.data.category_rank
           resultState.sales = data.data.sales_data
         }
+        isFinished.value = true
       }
     }
     getItemDetail()
@@ -347,7 +350,8 @@ export default {
       isLoadingPriceTransition,
       resultState,
       monthlyConditionState,
-      isLoadingMonthlySales
+      isLoadingMonthlySales,
+      isFinished
     }
   }
 }

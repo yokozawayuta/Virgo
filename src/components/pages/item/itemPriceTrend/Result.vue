@@ -1,5 +1,5 @@
 <template>
-  <ResultFrame v-if="isAll">
+  <ResultFrame v-if="isAll && isFinished">
     <DailyChart
       v-if="showingType === 1"
       :isLoadingDailySales="isLoadingDailySales"
@@ -10,7 +10,7 @@
     />
     <DailyTable v-else :resultState="resultState" @download="download" />
   </ResultFrame>
-  <ResultFrame v-if="!isAll">
+  <ResultFrame v-if="!isAll && isFinished">
     <div v-loading2="isLoadingDailySales">
       <AsinDailyChart
         v-if="showingType === 1"
@@ -84,6 +84,10 @@ export default defineComponent({
     isLoadingDailySales: {
       type: Boolean,
       require: true
+    },
+    isFinished: {
+      type: Boolean,
+      require: false
     },
     isAll: {
       type: Boolean,

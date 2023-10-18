@@ -525,11 +525,7 @@ export default defineComponent({
           minWidth: 40,
           align: 'right',
           fitColumn: true,
-          prop: 'group_asin',
-          render(_, scope) {
-            const count = scope.group_asin ? numFormat(scope.group_asin) : '--'
-            return count
-          }
+          prop: 'parent_asin'
         },
         {
           label: $t('$group_asin_sales'),
