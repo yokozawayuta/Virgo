@@ -447,6 +447,7 @@ export default defineComponent({
         if (getAllAuthEnt('YahooCalculationV2')) {
           resultArr.push({ label: $t('$condition36'), value: 'v2' })
         }
+        options.calculationOption = resultArr
         if (getAllAuthEnt('YahooCalculationV1Default')) {
           result = 'v1'
         }
