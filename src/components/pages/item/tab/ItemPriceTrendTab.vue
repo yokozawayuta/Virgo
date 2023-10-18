@@ -2,10 +2,11 @@
   <div>
     <div class="b-flex stat-tab-content">
       <a
-        v-for="list in listOfAsin"
+        v-for="(list, index) in listOfAsin"
         v-bind:key="list.asin"
         :class="{
           'stat-tab': true,
+          'is-blue': index === 1,
           'stat-tab-active': selectedTab === list.asin
         }"
         @click.prevent="linkToAsin(list.unique_item_code, list.asin, $event)"
@@ -61,3 +62,9 @@ watch(
   }
 )
 </script>
+<style scoped lang="scss">
+.is-blue {
+  background-color: #f0f2f9;
+  color: #0f55ad;
+}
+</style>
