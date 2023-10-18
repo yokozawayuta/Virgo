@@ -100,7 +100,7 @@ const getMyShops = async () => {
 
 const openTicket = () => {
   const url =
-    'https://docs.google.com/forms/d/1Srp9vMRvb9ZFk3_qZt8aQn0KUkWb6lPMTJE8sBQf4kQ/'
+    'https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform'
   window.open(url, '_blank')
 }
 
