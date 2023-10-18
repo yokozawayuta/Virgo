@@ -148,9 +148,11 @@ export default {
     const top10Asin = ref([])
     const listOfAsin = ref([])
     const uicList = ref([])
-
+    const showingType = ref(1)
     // 获取子asin
     const getItemsAsin = async () => {
+      showingType.value = conditionState.reportType
+      console.log(showingType.value)
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'day',
@@ -244,7 +246,6 @@ export default {
       }
     )
     /** 获取数据 */
-    const showingType = ref(1)
     const isLoadingDailySales = ref(true)
     const isLoadingPriceTransition = ref(true)
     const isLoadingSales = ref(true)
@@ -351,7 +352,9 @@ export default {
       resultState,
       monthlyConditionState,
       isLoadingMonthlySales,
-      isFinished
+      isFinished,
+      getItemsAsin,
+      getMonthlyTrendSales
     }
   }
 }

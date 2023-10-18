@@ -275,7 +275,7 @@ export default defineComponent({
         date_type: conditionState.reportType === 1 ? 'month' : 'day',
         date_start: conditionState.startDate,
         date_end: conditionState.endDate,
-        is_group: flag && flag * 1 > 0 ? 1 : 0
+        is_asin_group: flag && flag * 1 > 0 ? 1 : 0
       }
       if (conditionState.reportType === 1) {
         params.date_start = conditionState.startMonth

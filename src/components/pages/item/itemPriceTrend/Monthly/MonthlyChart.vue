@@ -193,7 +193,7 @@ export default defineComponent({
     watch(
       () => props.resultState.monthly,
       (newVal) => {
-        mergeOption(option)
+        alert(123)
         updateOption()
       },
       {

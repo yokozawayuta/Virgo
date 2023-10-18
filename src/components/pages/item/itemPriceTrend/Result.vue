@@ -11,6 +11,7 @@
     <DailyTable v-else :resultState="resultState" @download="download" />
   </ResultFrame>
   <ResultFrame v-if="!isAll && isFinished">
+    {{ showingType }}
     <div v-loading2="isLoadingDailySales">
       <AsinDailyChart
         v-if="showingType === 1"
@@ -40,12 +41,12 @@
         @downloadMonth="downloadMonth"
       />
     </div>
-    <SellerSales
-      :resultState="resultState"
-      :isLoading="isLoadingSeller"
-      @downloadSeller="downloadSeller"
-    />
   </div>
+  <SellerSales
+    :resultState="resultState"
+    :isLoading="isLoadingSeller"
+    @downloadSeller="downloadSeller"
+  />
 </template>
 
 <script>
