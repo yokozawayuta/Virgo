@@ -72,15 +72,17 @@
               ref="categoryRef"
             />
 
-            <div class="label">{{ $t('$amazonType') }}</div>
-            <el-select v-model="calculation">
-              <el-option
-                v-for="item in calculationOption"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
+            <template v-if="calculationOption.length > 1">
+              <div class="label">{{ $t('$amazonType') }}</div>
+              <el-select v-model="calculation">
+                <el-option
+                  v-for="item in calculationOption"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </template>
 
             <template v-if="market === 'amazon'">
               <div class="label" v-if="amazontreeShow">
