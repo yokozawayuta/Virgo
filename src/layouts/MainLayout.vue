@@ -646,7 +646,7 @@ export default {
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
         url38: `${process.env.BASEURL}/v/dashboard/my-shop`,
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
-        url36: `${process.env.BASEURL}/amazon/item`
+        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
       }
     })
 
