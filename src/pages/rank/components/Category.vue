@@ -445,6 +445,7 @@ export default {
       }
 
       emit('search', state.parentArr)
+      emit('loadFinish', true)
     })
 
     watch([() => props.type, () => props.market], async () => {

@@ -600,7 +600,7 @@ const routes = [
   },
   {
     path: '/test',
-    component: () => import('pages/rank/Index.vue')
+    component: () => import('pages/rank/index/Index.vue')
     // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
   },
   // Always leave this as last one,

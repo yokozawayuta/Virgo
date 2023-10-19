@@ -1,47 +1,140 @@
 <template>
-  <el-row class="index-search">
-    <el-col :span="3">
-      <div class="index-search-item" style="padding: 0 11px">
-        <font-awesome-icon :icon="['fas', 'fa-trophy']" class="b-mr-10" />
-        <span>デイリー</span>
+  <div class="b-flex">
+    <div class="left">
+      <Category
+        ref="conditionRef"
+        market="rakuten"
+        type="rank"
+        v-model="condition"
+        @search="changeBreadcrumb"
+        @changeBreadcrumb="changeBreadcrumb"
+      ></Category>
+    </div>
+
+    <div class="right">
+      <div class="index-search">
+        <el-row>
+          <el-col :span="12">
+            <div>
+              <span>検索範囲</span>
+              <el-radio-group v-model="key_word_type" class="ml-4">
+                <el-radio label="item" size="large">商品名</el-radio>
+                <el-radio label="shop" size="large">ショップ名</el-radio>
+              </el-radio-group>
+            </div>
+          </el-col>
+
+          <el-col :span="12">
+            <div>
+              <span class="title">{{ $t('$stat_search_key') }}</span>
+              <div class="keyWord">
+                <el-input
+                  v-model="keyword.key"
+                  :placeholder="placeholderValue"
+                ></el-input>
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <div>
+              <span>集計期間</span>
+              <span>デイリー</span>
+            </div>
+          </el-col>
+        </el-row>
+        <el-row>
+          <div class="b-flex b-align-center" style="margin-left: 40px">
+            <el-button>
+              <font-awesome-icon :icon="['fas', 'fa-search']" />
+              ランキング検索
+            </el-button>
+          </div>
+        </el-row>
       </div>
-    </el-col>
-    <el-col :span="6" style="margin-left: 40px">
-      <el-date-picker
-        :disabled-date="disabledDate"
-        v-model="condition.date_day"
-        format="YYYY-MM-DD"
-        value-format="YYYY-MM-DD"
-        type="date"
-        :modelValue="modelValue"
-        @update:modelValue="changeSelect"
-        :clearable="false"
-        style="width: 100%"
-      ></el-date-picker>
-    </el-col>
-    <div class="b-flex b-align-center" style="margin-left: 40px">
-      <el-button>
-        <font-awesome-icon :icon="['fas', 'fa-search']" />
-      </el-button>
-    </div>
-  </el-row>
-  <el-row class="breadCrumbs-container">
-    <font-awesome-icon :icon="['fas', 'fa-location-dot']" />
 
-    <div class="stat-breadCrumb">
-      <template v-for="(item, index) in breadCrumb" :key="index">
-        <span class="split" v-if="index !== 0">></span>
-        <span
-          :class="index < breadCrumb.length - 1 ? 'active' : ''"
-          @click="index < breadCrumb.length - 1 ? changeCid(item) : ''"
-        >
-          {{ item.title }}
+      <el-row class="breadCrumbs-container">
+        <font-awesome-icon :icon="['fas', 'fa-location-dot']" />
+
+        <div class="stat-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="index < breadCrumb.length - 1 ? 'active' : ''"
+              @click="index < breadCrumb.length - 1 ? changeCid(item) : ''"
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </el-row>
+
+      <List :condition="condition"></List>
+    </div>
+  </div>
+  <el-dialog-v2
+    v-model="showKey"
+    width="600px"
+    :show-close="true"
+    align-center
+    id="notice"
+  >
+    <template #header>
+      <div>{{ $t('$stat_search_btn') }}</div>
+    </template>
+    <div>
+      <div class="key-dialog">
+        <div class="key-input">
+          <span>{{ $t('$stat_key_like') }}</span>
+          <el-input
+            v-model="keywordLike"
+            :placeholder="$t('$stat_key_like_placholder')"
+            class="search-select"
+          ></el-input>
+        </div>
+        <div class="key-input">
+          <span>{{ $t('$stat_key_all') }}</span>
+          <el-input
+            v-model="keywordAll"
+            :placeholder="$t('$stat_key_all_placholder')"
+            class="search-select"
+          ></el-input>
+        </div>
+        <div class="key-input">
+          <span>{{ $t('$stat_key_or') }}</span>
+          <el-input
+            v-model="keywordOr"
+            :placeholder="$t('$stat_key_or_placholder')"
+            class="search-select"
+          ></el-input>
+        </div>
+        <div class="key-input">
+          <span>{{ $t('$stat_key_not') }}</span>
+          <el-input
+            v-model="keywordNot"
+            :placeholder="$t('$stat_key_not_placholder')"
+            class="search-select"
+          ></el-input>
+        </div>
+        <span class="keyword-btn b-pointer" @click="getKeyWord">
+          {{ $t('$stat_sure') }}
         </span>
-      </template>
+        <div class="key-content">
+          <span
+            v-for="(item, index) in keywordList"
+            :key="index"
+            class="keyList"
+          >
+            <span @click="setKeyWord(item)">
+              {{ item.key }}
+            </span>
+            <i class="fas fa-times" @click="deleteKey(index)"></i>
+          </span>
+        </div>
+      </div>
     </div>
-  </el-row>
-
-  <List :condition="condition"></List>
+  </el-dialog-v2>
 </template>
 <script>
 import { ref, reactive, toRefs } from 'vue'

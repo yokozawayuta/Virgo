@@ -3,7 +3,7 @@
     <ul
       id="item-list-ul"
       class="no-left item-list-ul"
-      v-for="item in tableData"
+      v-for="item in result"
       :key="item.unique_item_code"
     >
       <li class="item-list-li">
@@ -15,7 +15,8 @@
               item['rank'] <= 3 ? 'fa-trophy' : 'fa-circle'
             ]"
             :style="{
-              color: item['rank'] <= 3 ? iconColors[item['rank']] : defaultColor
+              color:
+                item['rank'] <= 3 ? iconColors[item['rank'] - 1] : defaultColor
             }"
           ></i>
           <span
@@ -36,7 +37,7 @@
 
         <div class="item-img-container">
           <a class="info-link" href="javascript:void(0);" target="_blank">
-            <img :src="item['img']" />
+            <img :src="item['item_image']" />
           </a>
         </div>
 
@@ -115,6 +116,22 @@
               点
             </span>
           </div>
+          <template v-if="type === 'search'">
+            <div class="tit">
+              <i class="fa fa-calendar"></i>
+              最新ランクイン情報({{ item.early_date }})
+            </div>
+            <div class="rank" v-for="item in rank" :key="item.cid_path">
+              <p class="flex-inline flex-center">
+                <i class="fa fa-trophy"></i>
+                <font>
+                  &nbsp;
+                  <a class="ec-link">{{ item.cid_name }}:</a>
+                  {{ item.rank }}位
+                </font>
+              </p>
+            </div>
+          </template>
         </div>
       </li>
     </ul>
@@ -139,108 +156,11 @@ import { numFormat } from 'src/util/numFormat.js'
 export default {
   name: 'Index',
   props: {
-    condition: {}
+    condition: {},
+    type: {}
   },
   setup(props) {
-    const data = [
-      {
-        unique_item_code: '1#:bbb#:aaa',
-        item_title: 'asdasdsasd',
-        item_image: 'img.url',
-        item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-        shop_title: '店铺bbb',
-        price: 1231,
-        review_num: 13123,
-        review_rate: 0,
-        cid_path: '1#0@1#10000@',
-        cid_name: '类目',
-        rank: 2,
-        last_rank: 'stay', // new down up stay,
-        market: 'rakuten',
-        sales_show_type: 1,
-        sales_total: 122315
-      },
-      {
-        unique_item_code: '1#:bbb#:aaa',
-        item_title: 'asdasdsasd',
-        item_image: 'img.url',
-        item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-        shop_title: '店铺bbb',
-        price: 1231,
-        review_num: 13123,
-        review_rate: 1.3,
-        cid_path: '1#0@1#10000@',
-        cid_name: '类目',
-        rank: 2,
-        last_rank: 'new', // new down up stay,
-        market: 'yahoo',
-        sales_show_type: 0
-      },
-      {
-        unique_item_code: '1#:bbb#:aaa',
-        item_title: 'asdasdsasd',
-        item_image: 'img.url',
-        item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-        shop_title: '店铺bbb',
-        price: 1231,
-        review_num: 13123,
-        review_rate: 2.3,
-        cid_path: '1#0@1#10000@',
-        cid_name: '类目',
-        rank: 2,
-        last_rank: 'down', // new down up stay,
-        market: 'amazon',
-        sales_show_type: 0
-      },
-      {
-        unique_item_code: '1#:bbb#:aaa',
-        item_title: 'asdasdsasd',
-        item_image: 'img.url',
-        item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-        shop_title: '店铺bbb',
-        price: 1231,
-        review_num: 13123,
-        review_rate: 3.3,
-        cid_path: '1#0@1#10000@',
-        cid_name: '类目',
-        rank: 2,
-        last_rank: 'up', // new down up stay,
-        market: 'rakuten',
-        sales_show_type: 0
-      },
-      {
-        unique_item_code: '1#:bbb#:aaa',
-        item_title: 'asdasdsasd',
-        item_image: 'img.url',
-        item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-        shop_title: '店铺bbb',
-        price: 1231,
-        review_num: 13123,
-        review_rate: 4.3,
-        cid_path: '1#0@1#10000@',
-        cid_name: '类目',
-        rank: 2,
-        last_rank: 'up', // new down up stay,
-        market: 'rakuten',
-        sales_show_type: 0
-      },
-      {
-        unique_item_code: '1#:bbb#:aaa',
-        item_title: 'asdasdsasd',
-        item_image: 'img.url',
-        item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-        shop_title: '店铺bbb',
-        price: 1231,
-        review_num: 13123,
-        review_rate: 5,
-        cid_path: '1#0@1#10000@',
-        cid_name: '类目',
-        rank: 2,
-        last_rank: 'up', // new down up stay,
-        market: 'rakuten',
-        sales_show_type: 0
-      }
-    ]
+    const data = []
 
     const iconColors = ['#DCB400', '#8b8b8b', '#D26400']
     const defaultColor = '#ccc'
@@ -275,21 +195,16 @@ export default {
         item.rateHalf = item.review_rate % 1 !== 0
         item.rateEmpty = calcRate(5 - item.review_rate)
       })
+      return data
     }
-    formatData()
 
-    const {
-      loading,
-      curPage,
-      pageSize,
-      result: tableData,
-      totalNum
-    } = useMixPagination({
-      step: 10,
-      apiFunc: getIndexData,
-      params: props.condition,
-      resultFunc: formatData
-    })
+    const { loading, curPage, pageSize, result, totalNum, queryData } =
+      useMixPagination({
+        step: 50,
+        apiFunc: getIndexData,
+        params: props.condition,
+        resultFunc: formatData
+      })
     return {
       data,
       iconColors,
@@ -303,8 +218,9 @@ export default {
       curPage,
       pageSize,
       totalNum,
-      tableData,
-      loading
+      result,
+      loading,
+      queryData
     }
   }
 }

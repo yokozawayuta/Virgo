@@ -1,6 +1,4 @@
 <template>
-  {{ condition }}
-
   <div class="b-flex">
     <div class="left">
       <Category
@@ -8,8 +6,9 @@
         market="rakuten"
         type="rank"
         v-model="condition"
-        @search="changeBreadcrumb"
+        @search="changeBreadcrumbAndSearch"
         @changeBreadcrumb="changeBreadcrumb"
+        @loadFinish="handleLoadFinish"
       ></Category>
     </div>
 
@@ -24,18 +23,16 @@
         <el-col :span="6" style="margin-left: 40px">
           <el-date-picker
             :disabled-date="disabledDate"
-            v-model="condition.date_day"
+            v-model="condition.date"
             format="YYYY-MM-DD"
             value-format="YYYY-MM-DD"
             type="date"
-            :modelValue="modelValue"
-            @update:modelValue="changeSelect"
             :clearable="false"
             style="width: 100%"
           ></el-date-picker>
         </el-col>
         <div class="b-flex b-align-center" style="margin-left: 40px">
-          <el-button>
+          <el-button @click="search">
             <font-awesome-icon :icon="['fas', 'fa-search']" />
           </el-button>
         </div>
@@ -56,24 +53,30 @@
         </div>
       </el-row>
 
-      <List :condition="condition"></List>
+      <List :condition="condition" ref="listRef"></List>
     </div>
   </div>
 </template>
 <script>
 import { ref, reactive, toRefs } from 'vue'
 
+import dayjs from 'dayjs'
+
+import Category from '../components/Category.vue'
 import List from '../components/List'
-import Category from './Category.vue'
 export default {
   name: 'Index',
   components: { Category, List },
   props: {},
   setup() {
     const state = reactive({
-      conditionRef: null
+      conditionRef: null,
+      listRef: null,
+      conditionFinish: false
     })
-    const condition = ref({})
+    const condition = ref({
+      date: dayjs(new Date().getTime() - 3600 * 48 * 1000).format('YYYY-MM-DD')
+    })
     const breadCrumb = ref([])
     function changeBreadcrumb(value) {
       breadCrumb.value = value
@@ -95,12 +98,39 @@ export default {
         )
       }
     }
+
+    function handleLoadFinish() {
+      state.conditionFinish = true
+    }
+
+    function search() {
+      state.listRef.queryData(1, true)
+    }
+    function changeBreadcrumbAndSearch() {
+      changeBreadcrumb()
+      debugger
+      search()
+    }
+
+    const disabledDate = (time) => {
+      if (
+        time.getTime() > new Date().getTime() ||
+        time.getTime() < new Date().getTime() - 3600 * 48 * 1000
+      ) {
+        return true
+      }
+      return false
+    }
     return {
       ...toRefs(state),
       condition,
       breadCrumb,
       changeBreadcrumb,
-      changeCid
+      changeCid,
+      handleLoadFinish,
+      search,
+      disabledDate,
+      changeBreadcrumbAndSearch
     }
   }
 }
