@@ -545,9 +545,11 @@ export default defineComponent({
                 ])
               },
               render(_, scope) {
-                const count = scope.group_last_30_sales
-                  ? numFormat(scope.group_last_30_sales)
-                  : '--'
+                const count = numFormat(
+                  scope.group_last_30_sales
+                    ? scope.group_last_30_sales / 1000
+                    : scope.group_last_30_sales
+                )
                 return count
               }
             },
@@ -557,9 +559,7 @@ export default defineComponent({
               align: 'right',
               fitColumn: true,
               render(_, scope) {
-                const count = scope.group_last_30_num
-                  ? numFormat(scope.group_last_30_num)
-                  : '--'
+                const count = numFormat(scope.group_last_30_num)
                 return count
               }
             }

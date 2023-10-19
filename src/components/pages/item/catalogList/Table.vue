@@ -265,31 +265,35 @@ export default defineComponent({
         //   }
         // },
         {
-          label: $t('$group_asin_sales'),
+          label: 'ASINグループ' + $t('$group_asin_sales'),
           minWidth: 60,
           align: 'right',
           fitColumn: true,
           children: [
             {
-              label: $t('$group_asin_last_30_sales'),
-              width: 70,
+              label: $t('$trend_index10') + $t('$trend_table4P2'),
+              width: 100,
               align: 'right',
               fitColumn: true,
-              headerRender(h, _) {
-                return h('div', {}, [
-                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_index10')),
-                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_table4P2'))
-                ])
-              },
+              // headerRender(h, _) {
+              //   return h('div', {}, [
+              //     h('p', { style: 'margin-bottom:0px;' }, $t('$trend_index10')),
+              //     h('p', { style: 'margin-bottom:0px;' }, $t('$trend_table4P2'))
+              //   ])
+              // },
               render(_, scope) {
-                const count = numFormat(scope.group_last_30_sales)
+                const count = numFormat(
+                  scope.group_last_30_sales
+                    ? scope.group_last_30_sales / 1000
+                    : scope.group_last_30_sales
+                )
 
                 return count
               }
             },
             {
               label: $t('$group_asin_last_30_num'),
-              width: 70,
+              width: 100,
               align: 'right',
               fitColumn: true,
               render(_, scope) {

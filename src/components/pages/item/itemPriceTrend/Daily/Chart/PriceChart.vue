@@ -194,6 +194,7 @@ export default defineComponent({
     watch(
       () => props.resultState.prices,
       (newVal) => {
+        mergeOption(option)
         updateOption()
       },
       {

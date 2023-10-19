@@ -569,7 +569,11 @@ export default defineComponent({
                 ])
               },
               render(_, scope) {
-                const count = numFormat(scope.group_last_30_sales)
+                const count = numFormat(
+                  scope.group_last_30_sales
+                    ? scope.group_last_30_sales / 1000
+                    : scope.group_last_30_sales
+                )
                 return count
               }
             },
