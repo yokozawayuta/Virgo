@@ -2,14 +2,14 @@
   <ItemBreadcrumbOld v-if="!isShop" />
   <div class="b-flex stat-tab-content">
     <a
-      :class="is_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
+      :class="is_asin_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
       @click.prevent="changeType(1, $event)"
       :href="url1"
     >
       グループASIN比較
     </a>
     <a
-      :class="!is_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
+      :class="!is_asin_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
       @click.prevent="changeType(0, $event)"
       :href="url2"
     >
@@ -95,15 +95,15 @@ export default defineComponent({
     }
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      is_group: route.query?.is_group * 1 > 0,
+      is_asin_group: route.query?.is_asin_group * 1 > 0,
       uniqueItemCodes: getUniqueItemCodes(),
       loading: false,
       loading2: false,
       isShop: route.path.indexOf('/shop/') > -1,
       passValidate: true,
       modified: [],
-      url1: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_group=1`,
-      url2: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_group=0`
+      url1: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_asin_group=1`,
+      url2: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_asin_group=0`
     })
 
     const dateStartRef = ref('')
@@ -193,7 +193,7 @@ export default defineComponent({
         date_type: 'day',
         date_start: dayStartRef.value, // do not enter "dateStartRef"
         date_end: dayEndRef.value, // do not enter "dateEndRef"
-        is_group: state.is_group
+        is_asin_group: route.query.is_asin_group
       }
       if (state.market !== 'amazon') {
         getItemsTrendRank(params)
@@ -239,7 +239,8 @@ export default defineComponent({
         unique_item_codes: uic,
         date_type: 'month',
         date_start: dateStartRef.value,
-        date_end: dateEndRef.value
+        date_end: dateEndRef.value,
+        is_asin_group: route.query.is_asin_group
       }
       state.loading = true
       if (monthlySalesResultRef.value) {
@@ -298,7 +299,7 @@ export default defineComponent({
           name: 'itemCompareItem',
           query: {
             Cpage: state.market,
-            is_group: flag
+            is_asin_group: flag
           }
         })
       }
