@@ -10,7 +10,7 @@
           'stat-tab-active': selectedTab === list.asin
         }"
         @click.prevent="linkToAsin(list.unique_item_code, list.asin, $event)"
-        :href="getUrl(list.asin)"
+        :href="getUrl(list.unique_item_code, list.asin)"
       >
         {{ list.asin ? list.asin : 'ASIN全体' }}
       </a>
@@ -30,7 +30,7 @@ defineProps(['listOfAsin'])
 const selectedTab = ref('')
 const linkToAsin = (itemCode, asin, $event) => {
   if ($event.ctrlKey || $event.mataKey) {
-    window.open(getUrl(asin))
+    window.open(getUrl(itemCode, asin))
   } else {
     selectedTab.value = asin
     router.push({

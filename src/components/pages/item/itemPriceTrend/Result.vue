@@ -118,6 +118,9 @@ export default defineComponent({
     const getResultMonth = () => emit('get-result-month')
     const download = (type) => emit('download', type)
     const downloadMonth = (option) => emit('downloadMonth', option)
+    const downloadSeller = (type) => {
+      emit('downloadSeller', type)
+    }
     const chartKey = ref(0)
     watch(
       () => props.isLoadingMonthlySales,
@@ -132,6 +135,7 @@ export default defineComponent({
       getResultMonth,
       download,
       downloadMonth,
+      downloadSeller,
       chartKey
     }
   }

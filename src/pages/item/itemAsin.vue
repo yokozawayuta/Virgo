@@ -22,8 +22,9 @@
             :monthlyConditionState="monthlyConditionState"
             :isLoadingSeller="isLoadingSeller"
             @get-result-month="getMonthlyTrendSales"
-            @download="download"
+            @download="isAll ? download($event) : download1($event)"
             @downloadMonth="downloadMonth"
+            @downloadSeller="downloadSeller"
           />
         </div>
       </template>
@@ -43,7 +44,7 @@ import {
   getItemsTrendPrice
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { getMonthsInRange } from 'src/util'
+import { downloadCsv, downloadExcel, getMonthsInRange } from 'src/util'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemPriceTrend/Condition.vue'
@@ -338,6 +339,127 @@ export default {
     }
     getMonthlyTrendSales()
     getAmazonSales()
+    const dailyPriceData = () => {
+      const asins = resultState.prices.list.map((element) => {
+        return element.asin
+      })
+      const header = ['日時', ...asins]
+      const content = resultState.prices.dates.map((element) => {
+        return [element]
+      })
+      resultState.prices.list.forEach((element, index) => {
+        element.price.forEach((priceElement, priceIndex) => {
+          content[priceIndex].push(priceElement.value)
+        })
+      })
+      return [header, ...content]
+    }
+    const dailySalesData = () => {
+      const header = ['日時', '売上指数']
+      const content = resultState.sales.map((element) => {
+        return [element.date, Number(element.sales)]
+      })
+      return [header, ...content]
+    }
+    const download = (option) => {
+      let outputData
+      if (option.isPrice) {
+        outputData = dailyPriceData()
+      } else {
+        outputData = dailySalesData()
+      }
+      if (option.type === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
+    }
+    const download1 = async (option) => {
+      const outputData = dailyData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
+    }
+
+    const dailyData = () => {
+      const categories = resultState.categoryRanks.map((element) => {
+        return element.cid_path_title
+      })
+
+      categories.shift()
+      const header = ['日時', '売上指数', '価格', '最低価格', ...categories]
+      const content = resultState.sales.map((element) => {
+        return [element.date, element.sales]
+      })
+
+      resultState.prices.forEach((element, index) => {
+        content[index].push(element.value)
+      })
+
+      resultState.minPrices.forEach((element, index) => {
+        content[index].push(element.value)
+      })
+
+      resultState.categoryRanks.forEach((element, index) => {
+        if (index > 0) {
+          element.trend.forEach((rankElement, rankIndex) => {
+            const ranking = rankElement.rank > 0 ? rankElement.rank : '圏外'
+            content[rankIndex].push(ranking)
+          })
+        }
+      })
+      return [header, ...content]
+    }
+    const downloadSeller = async (option) => {
+      const outputData = await sellerData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
+    }
+    const sellerData = async () => {
+      const header = [
+        '店舗asin',
+        '店舗URL',
+        '価格',
+        'ショップ名',
+        '最近7日売上指数（千円）',
+        '最近14日売上指数（千円）',
+        '最近30日売上指数（千円）'
+      ]
+      const content = resultState.seller.list.map((element) => {
+        return [
+          element.shop_asin,
+          element.shop_url,
+          element.last_30_price,
+          element.shop_title,
+          element.last_7_sales,
+          element.last_14_sales,
+          element.last_30_sales
+        ]
+      })
+
+      return [header, ...content]
+    }
+    const monthlyData = () => {
+      const header = ['日時', '売上指数（千円）']
+      const content = resultState.monthly.map((element) => {
+        return [element.date, element.sales]
+      })
+
+      return [header, ...content]
+    }
+    const downloadMonth = async (option) => {
+      const outputData = monthlyData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
+    }
     return {
       isAll,
       conditionState,
@@ -354,7 +476,11 @@ export default {
       isLoadingMonthlySales,
       isFinished,
       getItemsAsin,
-      getMonthlyTrendSales
+      getMonthlyTrendSales,
+      download,
+      download1,
+      downloadSeller,
+      downloadMonth
     }
   }
 }

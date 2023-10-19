@@ -5,13 +5,13 @@
         :class="isGroup ? 'stat-tab stat-tab-active' : 'stat-tab'"
         @click="changeTab(true)"
       >
-        グループASIN比較
+        グループASIN
       </span>
       <a
         :class="!isGroup ? 'stat-tab stat-tab-active' : 'stat-tab'"
         @click="changeTab(false)"
       >
-        子ASIN比較
+        子ASIN
       </a>
     </div>
     <ChartFrame chartId="mainTrendChartId" @resize="chartResize">

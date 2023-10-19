@@ -110,7 +110,7 @@ export default defineComponent({
           query: {
             catalogId: route.query.catalogId,
             Cpage: route.query.Cpage,
-            unique_item_code: code,
+            unique_item_code: encodeURIComponent(code),
             asin: params.name
           }
         })
