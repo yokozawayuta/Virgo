@@ -47,7 +47,6 @@ const setCatalogId = () => {
   }
 }
 const catalogId = setCatalogId()
-
 onMounted(async () => {
   try {
     if (catalogId * 1 !== 0) {

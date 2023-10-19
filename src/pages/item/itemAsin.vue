@@ -105,6 +105,16 @@ export default {
       isFinished.value = false
       if (history.state?.item_title) {
         currentBreadCrumb.value = [
+          {
+            linkName: $t('$asinList'),
+            routerParam: {
+              name: 'itemListItem',
+              query: {
+                catalogId: route.query.catalogId,
+                Cpage: 'amazon'
+              }
+            }
+          },
           { linkName: history.state.item_title },
           { linkName: $t('$gotoItemDetail') }
         ]
@@ -119,6 +129,16 @@ export default {
         const { data } = await getItemTrendDetail(params)
         const info = data.data.info
         currentBreadCrumb.value = [
+          {
+            linkName: $t('$asinList'),
+            routerParam: {
+              name: 'itemListItem',
+              query: {
+                catalogId: route.query.catalogId,
+                Cpage: 'amazon'
+              }
+            }
+          },
           { linkName: info.item_title },
           { linkName: $t('$gotoItemDetail') }
         ]
