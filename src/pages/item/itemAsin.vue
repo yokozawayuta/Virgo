@@ -6,11 +6,12 @@
       <template #content>
         <div class="main-box item">
           <Condition
+            :isLoadingAsinContent="!isFinished"
             :isAll="isAll"
             :top10Asin="top10Asin"
             :listOfAsin="listOfAsin"
             :conditionState="conditionState"
-            @get-result="isAll ? getDailyResult() : getItemsAsin()"
+            @get-result="isAll ? getDailyResult() : getItemDetail()"
           />
           <Result
             :isAll="isAll"
@@ -99,22 +100,14 @@ export default {
       categoryRanks: [],
       item_title: ''
     })
+    const showingType = ref(1)
     const isFinished = ref(false)
     // 获取子asin面包屑 以及日次数据
     const getItemDetail = async () => {
+      showingType.value = conditionState.reportType
       isFinished.value = false
       if (history.state?.item_title) {
         currentBreadCrumb.value = [
-          {
-            linkName: $t('$asinList'),
-            routerParam: {
-              name: 'itemListItem',
-              query: {
-                catalogId: route.query.catalogId,
-                Cpage: 'amazon'
-              }
-            }
-          },
           { linkName: history.state.item_title },
           { linkName: $t('$gotoItemDetail') }
         ]
@@ -129,16 +122,6 @@ export default {
         const { data } = await getItemTrendDetail(params)
         const info = data.data.info
         currentBreadCrumb.value = [
-          {
-            linkName: $t('$asinList'),
-            routerParam: {
-              name: 'itemListItem',
-              query: {
-                catalogId: route.query.catalogId,
-                Cpage: 'amazon'
-              }
-            }
-          },
           { linkName: info.item_title },
           { linkName: $t('$gotoItemDetail') }
         ]
@@ -169,11 +152,9 @@ export default {
     const top10Asin = ref([])
     const listOfAsin = ref([])
     const uicList = ref([])
-    const showingType = ref(1)
     // 获取子asin
     const getItemsAsin = async () => {
       showingType.value = conditionState.reportType
-      console.log(showingType.value)
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'day',
@@ -500,7 +481,8 @@ export default {
       download,
       download1,
       downloadSeller,
-      downloadMonth
+      downloadMonth,
+      getItemDetail
     }
   }
 }

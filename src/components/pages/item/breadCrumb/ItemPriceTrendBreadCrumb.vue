@@ -84,6 +84,16 @@ watchEffect(() => {
           }
         }
       },
+      {
+        linkName: $t('$asinList'),
+        routerParam: {
+          name: 'itemListItem',
+          query: {
+            catalogId: route.query.catalogId,
+            Cpage: 'amazon'
+          }
+        }
+      },
       ...props.currentBreadCrumb
     ]
   } else {

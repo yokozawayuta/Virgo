@@ -130,7 +130,7 @@ export default defineComponent({
           return `${element.replace('-', '')}販売個数（個）`
         }
       )
-      const header = [
+      let header = [
         '商品名',
         'ショップ名',
         'url',
@@ -138,6 +138,15 @@ export default defineComponent({
         ...dateSalesArray,
         ...dateNumberArray
       ]
+      if (state.market === 'amazon') {
+        header = [
+          '商品名',
+          'url',
+          '画像url',
+          ...dateSalesArray,
+          ...dateNumberArray
+        ]
+      }
       const contentData = monthlySalesResultRef.value.list.map((element) => {
         const salesArray = element.trend.map((salesElement) => {
           return Math.round(salesElement.sales / 1000)
@@ -145,14 +154,24 @@ export default defineComponent({
         const numArray = element.trend.map((numElement) => {
           return numElement.num
         })
-        return [
-          element.info.item_title,
-          element.info.shop_title,
-          element.info.item_url,
-          element.info.item_image,
-          ...salesArray,
-          ...numArray
-        ]
+        if (state.market === 'amazon') {
+          return [
+            element.info.item_title,
+            element.info.item_url,
+            element.info.item_image,
+            ...salesArray,
+            ...numArray
+          ]
+        } else {
+          return [
+            element.info.item_title,
+            element.info.shop_title,
+            element.info.item_url,
+            element.info.item_image,
+            ...salesArray,
+            ...numArray
+          ]
+        }
       })
       return [header, ...contentData]
     }

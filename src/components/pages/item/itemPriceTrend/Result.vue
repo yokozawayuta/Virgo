@@ -1,4 +1,5 @@
 <template>
+  {{ showingType }}
   <ResultFrame v-if="isAll && isFinished">
     <DailyChart
       v-if="showingType === 1"
@@ -11,8 +12,7 @@
     <DailyTable v-else :resultState="resultState" @download="download" />
   </ResultFrame>
   <ResultFrame v-if="!isAll && isFinished">
-    {{ showingType }}
-    <div v-loading2="isLoadingDailySales">
+    <div v-loading2="!isFinished">
       <AsinDailyChart
         v-if="showingType === 1"
         :resultState="resultState"

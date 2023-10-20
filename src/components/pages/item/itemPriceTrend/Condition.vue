@@ -37,7 +37,7 @@
           </el-form>
         </el-col>
         <el-col :span="8" v-if="isAll">
-          <el-row align="middle">
+          <el-row>
             <el-col :span="24">
               <div class="title">
                 <span>{{ $t('$asinList') }}:</span>
@@ -68,20 +68,22 @@
           </el-row>
         </el-col>
         <el-col :span="8" v-else>
-          <el-row>
+          <el-row style="display: flex; flex-flow: row wrap">
             <el-col style="margin-top: 10px">
-              {{ $t('$itemName') }}:
-              <el-link
-                :href="condition.itemInfo.itemUrl"
-                target="_blank"
-                style="color: #409eff"
-              >
-                {{ condition.itemInfo.itemTitle }}
-              </el-link>
+              <p>
+                {{ $t('$itemName') }}:
+                <a
+                  :href="condition.itemInfo.itemUrl"
+                  target="_blank"
+                  style="color: #409eff"
+                >
+                  {{ condition.itemInfo.itemTitle }}
+                </a>
+              </p>
             </el-col>
           </el-row>
           <el-row align="middle">
-            <el-col :span="16">
+            <el-col :span="16" align="top">
               <p>{{ $t('$asin') }}: {{ condition.itemInfo.asin }}</p>
               <p>{{ $t('$trend_index9') }}: {{ condition.itemInfo.price }}</p>
               <p>{{ $t('$updateTime') }}: {{ condition.itemInfo.updatedAt }}</p>
