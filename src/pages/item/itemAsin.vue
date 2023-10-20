@@ -17,7 +17,7 @@
             :isAll="isAll"
             :isFinished="isFinished"
             :showingType="showingType"
-            :isLoadingDaily="isLoadingDaily"
+            :isLoadingDailySales="isLoadingDailySales"
             :isLoadingMonthlySales="isLoadingMonthlySales"
             :resultState="resultState"
             :monthlyConditionState="monthlyConditionState"

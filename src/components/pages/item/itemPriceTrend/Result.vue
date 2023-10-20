@@ -1,5 +1,4 @@
 <template>
-  {{ showingType }}
   <ResultFrame v-if="isAll && isFinished">
     <DailyChart
       v-if="showingType === 1"
