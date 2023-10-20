@@ -32,6 +32,7 @@
 
 <script>
 import { defineComponent, onMounted, reactive, nextTick, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -54,7 +55,7 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const state = reactive(props.resultState)
-
+    const route = useRoute()
     const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
       type: 'line',
       id: 'price-trend-line-chart'
@@ -194,8 +195,10 @@ export default defineComponent({
     watch(
       () => props.resultState.prices,
       (newVal) => {
-        mergeOption(option)
-        updateOption()
+        if (!route.query.asin) {
+          mergeOption(option)
+          updateOption()
+        }
       },
       {
         deep: true

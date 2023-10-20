@@ -26,6 +26,7 @@
             @download="isAll ? download($event) : download1($event)"
             @downloadMonth="downloadMonth"
             @downloadSeller="downloadSeller"
+            @orderType="getAmazonSales($event)"
           />
         </div>
       </template>
@@ -250,7 +251,7 @@ export default {
     /** 获取数据 */
     const isLoadingDailySales = ref(true)
     const isLoadingPriceTransition = ref(true)
-    const isLoadingSales = ref(true)
+    const isLoadingSeller = ref(true)
     /** 获取组的日次数据 */
     const getDailyResult = async () => {
       showingType.value = conditionState.reportType
@@ -328,15 +329,17 @@ export default {
       }
       isLoadingMonthlySales.value = false
     }
-    const getAmazonSales = async () => {
-      isLoadingSales.value = true
+    const getAmazonSales = async (param) => {
+      isLoadingSeller.value = true
       const params = {
         unique_item_code: conditionState.unique_item_code,
-        is_asin_group: isAll.value ? 1 : 0
+        is_asin_group: isAll.value ? 1 : 0,
+        sort_type: param?.prop || 'last_30_sales',
+        order_type: param?.order === 'ascending' ? 'asc' : 'desc'
       }
       const { data } = await getAmazonShopSales(params)
       resultState.seller = data.data
-      isLoadingSales.value = false
+      isLoadingSeller.value = false
     }
     getMonthlyTrendSales()
     getAmazonSales()
@@ -482,7 +485,9 @@ export default {
       download1,
       downloadSeller,
       downloadMonth,
-      getItemDetail
+      getItemDetail,
+      getAmazonSales,
+      isLoadingSeller
     }
   }
 }

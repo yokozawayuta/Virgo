@@ -25,15 +25,17 @@
         :multipleSelect="false"
         border
         stripe
+        :defaultSort="defaultSort"
+        @changeSort="orderType($event)"
       />
     </template>
   </ChartFrame>
 </template>
 <script>
-import { reactive, defineComponent, watch, onMounted } from 'vue'
+import { reactive, defineComponent, watch, onMounted, ref } from 'vue'
 
 import { $t } from 'src/boot/i18n'
-import { ChartFrame } from 'src/components'
+import { ChartFrame, Tooltip } from 'src/components'
 import store from 'src/store/index.js'
 import { numFormat } from 'src/util'
 
@@ -55,12 +57,16 @@ export default defineComponent({
       tableName: [],
       data: []
     })
-
+    const defaultSort = ref({
+      prop: 'last_30_sales',
+      order: 'descending'
+    })
     const createTableData = () => {
       if (!props.resultState.seller?.list) return
 
       state.data = props.resultState.seller.list.map((list) => ({
         shop_title: list.shop_title,
+        shop_url: list.shop_url,
         last_30_price: numFormat(list.last_30_price),
         last_7_sales: numFormat(list.last_7_sales),
         last_14_sales: numFormat(list.last_14_sales),
@@ -68,24 +74,102 @@ export default defineComponent({
       }))
     }
 
-    watch(() => props.resultState.seller, createTableData)
+    watch(
+      () => props.resultState.seller,
+      () => {
+        createTableData()
+      },
+      {
+        deep: true
+      }
+    )
     onMounted(createTableData)
 
     state.tableName = [
-      { label: $t('$shopName'), prop: 'shop_title' },
-      { label: $t('$price2'), prop: 'last_30_price', align: 'right' },
-      { label: $t('$last_7_sales'), prop: 'last_7_sales', align: 'right' },
-      { label: $t('$last_14_sales'), prop: 'last_14_sales', align: 'right' },
-      { label: $t('$last_30_sales'), prop: 'last_30_sales', align: 'right' }
+      {
+        label: $t('$shopName'),
+        prop: 'shop_title',
+        render(h, scope) {
+          return (
+            <div class="table-title">
+              <a target="_blank" href={scope.shop_url}>
+                {scope.shop_title}
+              </a>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$price2'),
+        prop: 'last_30_price',
+        align: 'right',
+        sortable: 'custom',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$price2')}</span>
+              <Tooltip msg="最近30日平均価格"></Tooltip>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$last_7_sales'),
+        prop: 'last_7_sales',
+        align: 'right',
+        sortable: 'custom',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$last_7_sales')}</span>
+              <Tooltip msg="Amazonのランキング順位、レビュー数、価格から算出した過去7日間の売上推定値です"></Tooltip>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$last_14_sales'),
+        prop: 'last_14_sales',
+        align: 'right',
+        sortable: 'custom',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$last_14_sales')}</span>
+              <Tooltip msg="Amazonのランキング順位、レビュー数、価格から算出した過去14日間の売上推定値です"></Tooltip>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$last_30_sales'),
+        prop: 'last_30_sales',
+        align: 'right',
+        sortable: 'custom',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$last_30_sales')}</span>
+              <Tooltip msg="Amazonのランキング順位、レビュー数、価格から算出した過去30日間の売上推定値です"></Tooltip>
+            </div>
+          )
+        }
+      }
     ]
 
     const download = (type) => emit('downloadSeller', type)
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
-
+    const orderType = (type) => {
+      defaultSort.value.prop = type.prop
+      defaultSort.value.order = type.order
+      emit('orderType', type)
+    }
     return {
       state,
       download,
-      getAllAuthPro
+      getAllAuthPro,
+      orderType,
+      defaultSort
     }
   }
 })

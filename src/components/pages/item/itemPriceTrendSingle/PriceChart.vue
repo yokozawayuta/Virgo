@@ -5,6 +5,7 @@
 
 <script>
 import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
@@ -136,9 +137,12 @@ export default defineComponent({
         drawChart(dom)
       })
     }
+    const route = useRoute()
     onMounted(() => {
-      mergeOption(option)
-      updateOption()
+      if (route.query.asin) {
+        mergeOption(option)
+        updateOption()
+      }
     })
     watch(
       () => props.resultState.prices,

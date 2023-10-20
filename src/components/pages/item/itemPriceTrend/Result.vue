@@ -46,6 +46,7 @@
     :resultState="resultState"
     :isLoading="isLoadingSeller"
     @downloadSeller="downloadSeller"
+    @orderType="orderType"
   />
 </template>
 
@@ -118,6 +119,7 @@ export default defineComponent({
     const getResultMonth = () => emit('get-result-month')
     const download = (type) => emit('download', type)
     const downloadMonth = (option) => emit('downloadMonth', option)
+    const orderType = (option) => emit('orderType', option)
     const downloadSeller = (type) => {
       emit('downloadSeller', type)
     }
@@ -136,7 +138,8 @@ export default defineComponent({
       download,
       downloadMonth,
       downloadSeller,
-      chartKey
+      chartKey,
+      orderType
     }
   }
 })
