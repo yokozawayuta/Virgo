@@ -7,7 +7,7 @@
       :key="item.unique_item_code"
     >
       <li class="item-list-li">
-        <div class="item-rank-container">
+        <div class="item-rank-container" v-if="type !== 'search'">
           <i
             :class="[
               'fa',
@@ -20,7 +20,10 @@
             }"
           ></i>
           <span
-            class="item-info-rank-number <?=item['rank']<1000?'':'item-info-rank-number-lg'?>"
+            :class="[
+              'item-info-rank-number',
+              item['rank'] < 1000 ? '' : 'item-info-rank-number-lg'
+            ]"
           >
             {{ item.rank }}
           </span>
@@ -45,7 +48,10 @@
           <div class="item-info item-info-shop item-info-platform">
             <span>
               <i class="fa fa-shopping-bag"></i>
-              {{ item['shop_title'] }} |
+              <a target="_blank" class="ec-link" :href="item['shop_url']">
+                {{ item['shop_title'] }}
+              </a>
+              |
               <i :class="platFormIcons[item['market']]">
                 {{ platFormNames[item['market']] }}
               </i>
@@ -74,7 +80,8 @@
             >
               <button
                 v-if="item.sales_show_type * 1 === 0"
-                class="btn btn-primary btn-ec btn-sm overflow-hidden hover-lighting"
+                class="btn btn-primary btn-ec btn-sm overflow-hidden hover-lighting b-pointer"
+                @click="showDialog(item)"
               >
                 <i class="fas fa-yen-sign"></i>
                 売上を見る
@@ -93,7 +100,7 @@
               </div>
             </template>
           </div>
-          <div class="item-info item-info-judge-level">
+          <div class="item-info item-info-judge-level star">
             <span style="color: #dcb400">
               <i
                 class="fas fa-star"
@@ -121,13 +128,19 @@
               <i class="fa fa-calendar"></i>
               最新ランクイン情報({{ item.early_date }})
             </div>
-            <div class="rank" v-for="item in rank" :key="item.cid_path">
+            <div
+              class="rank b-flex"
+              v-for="item2 in item.rank"
+              :key="item2.cid_path"
+            >
               <p class="flex-inline flex-center">
-                <i class="fa fa-trophy"></i>
+                <i class="fa fa-trophy" style="color: #dcb400"></i>
                 <font>
                   &nbsp;
-                  <a class="ec-link">{{ item.cid_name }}:</a>
-                  {{ item.rank }}位
+                  <a class="ec-link" @click="jumpToIndex(item2.cid_path)">
+                    {{ item2.cid_name }}:
+                  </a>
+                  {{ item2.rank }}位
                 </font>
               </p>
             </div>
@@ -144,22 +157,88 @@
         v-model:current-page="curPage"
         :pageSize="pageSize"
         class="b-justify-end q-mt-md"
+        @click="scrollIntoView"
       />
     </div>
   </div>
+  <el-dialog-v2
+    v-model="isShow"
+    title="売上をご覧になりますか？"
+    width="600px"
+    modal-class="nint-dialog"
+    @keyup.enter="setNoticeItems"
+  >
+    <div style="font-weight: 500 !imporant">
+      <span v-if="count === 0">
+        <p
+          class="flex-inline flex-center b-flex"
+          style="width: 100%; margin-bottom: 0"
+        >
+          あと
+          <span class="text-ec" style="font-size: 20px; color: #bf1300">0</span>
+          商品ご覧いただけます
+        </p>
+        <p style="width: 100%; text-align: right; margin-bottom: 0">
+          1か月に
+          <span class="text-ec" style="font-size: 20px">5</span>
+          商品のみご覧いただけます。
+        </p>
+        <p style="color: #08a0e3; font-size: 14px; margin-bottom: 0">
+          有料版をご利用いただくと商品単位の売上はもちろん、出店ショップの月商やモール全体の流通額などがご覧いただけます。
+        </p>
+      </span>
+      <span v-else>
+        <p
+          class="flex-inline flex-center b-flex"
+          style="width: 100%; margin-bottom: 0"
+        >
+          あと
+          <span class="text-ec" style="font-size: 20px; color: #08a0e3">
+            {{ count }}
+          </span>
+          商品ご覧いただけます
+        </p>
+        <p style="width: 100%; text-align: right; margin-bottom: 0">
+          1か月に
+          <span class="text-ec" style="font-size: 20px">5</span>
+          商品のみご覧いただけます。
+        </p>
+        <p style="color: #08a0e3; font-size: 14px; margin-bottom: 0">
+          有料版をご利用いただくと商品単位の売上はもちろん、出店ショップの月商やモール全体の流通額などがご覧いただけます。
+        </p>
+      </span>
+    </div>
+
+    <template #footer>
+      <span class="">
+        <el-button @click="hideDialog">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button class="active" @click="viewSales()">決定する</el-button>
+      </span>
+    </template>
+  </el-dialog-v2>
 </template>
 <script>
 // import store from 'src/store/index.js'
-import { getIndexData } from 'src/api/rank.js'
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import { getSearchCount, getItemSales } from 'src/api/rank.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
 export default {
   name: 'Index',
   props: {
     condition: {},
-    type: {}
+    api: {},
+    type: {
+      defalut: 'index'
+    }
   },
-  setup(props) {
+  setup(props, { emit }) {
+    const route = useRoute()
+    const router = useRouter()
     const data = []
 
     const iconColors = ['#DCB400', '#8b8b8b', '#D26400']
@@ -194,17 +273,77 @@ export default {
         item.rateAll = calcRate(item.review_rate)
         item.rateHalf = item.review_rate % 1 !== 0
         item.rateEmpty = calcRate(5 - item.review_rate)
+        item.market = route.query.Cpage || 'rakuten'
       })
       return data
     }
 
-    const { loading, curPage, pageSize, result, totalNum, queryData } =
+    const { loading, curPage, pageSize, result, totalNum, queryData, resData } =
       useMixPagination({
         step: 50,
-        apiFunc: getIndexData,
+        apiFunc: props.api,
         params: props.condition,
-        resultFunc: formatData
+        resultFunc: formatData,
+        cancelMountedQuery: true
       })
+
+    const isShow = ref(false)
+    const count = ref(0)
+    const checkedRow = ref(null)
+    const showDialog = function (row) {
+      checkedRow.value = row
+      getSearchCount({ market: route.query.Cpage || 'rakuten' }).then((res) => {
+        if (res.data.code === 20000) {
+          count.value = res.data.data.count
+          isShow.value = true
+        }
+      })
+    }
+    const hideDialog = function () {
+      isShow.value = false
+    }
+
+    const viewSales = function () {
+      if (count.value > 0) {
+        getItemSales({
+          market: route.query.Cpage || 'rakuten',
+          unique_item_code: checkedRow.value.unique_item_code
+        })
+          .then((res) => {
+            if (res.data.code === 20000) {
+              checkedRow.value.sales_total = res.data.data.sales_total
+              checkedRow.value.sales_show_type = 1
+              resData.value.list.forEach((item) => {
+                if (
+                  item.unique_item_code === checkedRow.value.unique_item_code
+                ) {
+                  item.sales_total = res.data.data.sales_total
+                  item.sales_show_type = 1
+                }
+              })
+            }
+          })
+          .finally(() => {
+            isShow.value = false
+          })
+      } else {
+        isShow.value = false
+      }
+    }
+
+    function jumpToIndex(cid) {
+      router.push({
+        name: 'RankIndex',
+        params: {
+          cid_path: cid
+        }
+      })
+    }
+
+    function scrollIntoView() {
+      const element = document.getElementById('item-list-container')
+      element.scrollIntoView()
+    }
     return {
       data,
       iconColors,
@@ -220,7 +359,14 @@ export default {
       totalNum,
       result,
       loading,
-      queryData
+      queryData,
+      showDialog,
+      isShow,
+      hideDialog,
+      count,
+      viewSales,
+      jumpToIndex,
+      scrollIntoView
     }
   }
 }
@@ -517,6 +663,9 @@ i.fa.fa-rakuten::before {
   border-bottom-right-radius: 1.5em !important;
   border: 1px solid #ccc;
 }
+.star {
+  font-size: 12px;
+}
 
 /* 商品列表 */
 
@@ -548,5 +697,35 @@ i.fa.fa-rakuten::before {
 }
 .text-amazon {
   color: #fc9d25;
+}
+
+@font-face {
+  font-family: 'MyFont'; /* 给你的自定义WebFont命名 */
+  src: url('src/font/fontawesome-webfont.eot?v=4.7.0');
+  src: url('src/font/fontawesome-webfont.eot?#iefix&v=4.7.0')
+      format('embedded-opentype'),
+    url('src/font/fontawesome-webfont.woff2?v=4.7.0') format('woff2'),
+    url('src/font/fontawesome-webfont.woff?v=4.7.0') format('woff'),
+    url('src/font/fontawesome-webfont.ttf?v=4.7.0') format('truetype'),
+    url('src/font/fontawesome-webfont.svg?v=4.7.0#fontawesomeregular')
+      format('svg');
+  font-weight: normal;
+  font-style: normal;
+}
+.rank {
+  text-align: center;
+  padding-left: 1.5em;
+  padding-right: 1.5em;
+  /* border-radius: 25px; */
+  margin-right: 20px;
+  float: left;
+  background-color: #e6e6e6;
+  margin-bottom: 5px;
+  /* vertical-align: middle; */
+  position: relative;
+  p {
+    margin-top: 5px;
+    margin-bottom: 5px;
+  }
 }
 </style>

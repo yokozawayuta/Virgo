@@ -600,6 +600,11 @@ const routes = [
   },
   {
     path: '/test',
+    component: () => import('pages/rank/search/Index.vue')
+    // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
+  },
+  {
+    path: '/test2',
     component: () => import('pages/rank/index/Index.vue')
     // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
   },

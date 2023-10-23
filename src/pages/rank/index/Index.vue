@@ -53,7 +53,7 @@
         </div>
       </el-row>
 
-      <List :condition="condition" ref="listRef"></List>
+      <List :condition="condition" :api="getIndexData" ref="listRef"></List>
     </div>
   </div>
 </template>
@@ -61,6 +61,8 @@
 import { ref, reactive, toRefs } from 'vue'
 
 import dayjs from 'dayjs'
+
+import { getIndexData } from 'src/api/rank.js'
 
 import Category from '../components/Category.vue'
 import List from '../components/List'
@@ -84,13 +86,7 @@ export default {
 
     function changeCid(param, flag = true) {
       if (!param.unique_key) {
-        condition.value.cid_path = param.cid_path
-        state.conditionRef.setCurrentKey(null)
-        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
-          (key) => {
-            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
-          }
-        )
+        state.conditionRef.clickAll()
       } else {
         state.conditionRef.expandAndNodeClick(
           state.conditionRef.getCurrentNode(param.unique_key).data,
@@ -106,17 +102,16 @@ export default {
     function search() {
       state.listRef.queryData(1, true)
     }
-    function changeBreadcrumbAndSearch() {
-      changeBreadcrumb()
-      debugger
+    function changeBreadcrumbAndSearch(value) {
+      changeBreadcrumb(value)
       search()
     }
 
     const disabledDate = (time) => {
-      if (
-        time.getTime() > new Date().getTime() ||
-        time.getTime() < new Date().getTime() - 3600 * 48 * 1000
-      ) {
+      const last2day = new Date().getTime() - 3600 * 48 * 1000
+      const last1year = new Date()
+      last1year.setFullYear(last1year.getFullYear() - 1)
+      if (time.getTime() <= last1year.getTime() || time.getTime() > last2day) {
         return true
       }
       return false
@@ -130,18 +125,21 @@ export default {
       handleLoadFinish,
       search,
       disabledDate,
-      changeBreadcrumbAndSearch
+      changeBreadcrumbAndSearch,
+      getIndexData
     }
   }
 }
 </script>
 <style lang="scss" scoped>
 .index-search {
-  background: #eeeeee;
-  padding: 20px 5px;
+  background: #fafafa;
+  padding: 20px;
   font-size: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 0 4px #00000014;
   margin-bottom: 10px;
+  border: 1px solid #eee;
+  border-radius: 4px;
   .index-search-item {
     background: white;
     display: flex;

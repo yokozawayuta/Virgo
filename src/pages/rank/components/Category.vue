@@ -85,7 +85,7 @@ export default {
     modelValue: {}
   },
 
-  emits: ['search', 'changeBreadcrumb'],
+  emits: ['search', 'changeBreadcrumb', 'loadFinish'],
   setup(props, { emit }) {
     const state = reactive({
       treeLoading: false,
