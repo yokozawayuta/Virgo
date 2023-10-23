@@ -802,7 +802,6 @@ export default {
       const key = '-htua'
 
       localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
-      alert(market.value)
       const dateRes = await getDateRange({ market: market.value || 'rakuten' })
       if (dateRes.data.code === 20000) {
         const params = JSON.stringify({
