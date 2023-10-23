@@ -58,7 +58,7 @@ export default defineComponent({
             name: '',
             center: ['50%', '50%'],
             radius: ['0%', '60%'],
-            data: list.slice(0, 10).map((item, index) => {
+            data: list.map((item, index) => {
               return {
                 name: item.asin,
                 value: item.sales

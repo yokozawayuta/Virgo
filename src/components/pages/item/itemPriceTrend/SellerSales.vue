@@ -68,9 +68,9 @@ export default defineComponent({
         shop_title: list.shop_title,
         shop_url: list.shop_url,
         last_30_price: numFormat(list.last_30_price),
-        last_7_sales: numFormat(list.last_7_sales),
-        last_14_sales: numFormat(list.last_14_sales),
-        last_30_sales: numFormat(list.last_30_sales)
+        last_7_sales: numFormat(list.last_7_sales / 1000),
+        last_14_sales: numFormat(list.last_14_sales / 1000),
+        last_30_sales: numFormat(list.last_30_sales / 1000)
       }))
     }
 

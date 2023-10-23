@@ -82,9 +82,9 @@
               </p>
             </el-col>
           </el-row>
-          <el-row align="middle">
+          <el-row>
             <el-col :span="16" align="top">
-              <p>{{ $t('$asin') }}: {{ condition.itemInfo.asin }}</p>
+              <p>{{ $t('$asin') }}: {{ condition.itemInfo.rank_asin }}</p>
               <p>{{ $t('$trend_index9') }}: {{ condition.itemInfo.price }}</p>
               <p>{{ $t('$updateTime') }}: {{ condition.itemInfo.updatedAt }}</p>
               <p>{{ $t('$reviewNum2') }}: {{ condition.itemInfo.reviewNum }}</p>
@@ -196,7 +196,6 @@ export default defineComponent({
         }
       })
     }
-
     return {
       validate,
       condition,

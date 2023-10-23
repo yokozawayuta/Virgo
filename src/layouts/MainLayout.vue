@@ -585,7 +585,6 @@ import { clearNintLocalStorage } from 'src/util/localstorage.js'
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
 import ErrorNoAuth from 'src/pages/ErrorNoAuth'
-import { getLocal } from 'src/pages/shop/list/compare/compare'
 
 export default {
   name: 'MainLayout',
@@ -803,8 +802,8 @@ export default {
       const key = '-htua'
 
       localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
-
-      const dateRes = await getDateRange()
+      alert(market.value)
+      const dateRes = await getDateRange({ market: market.value || 'rakuten' })
       if (dateRes.data.code === 20000) {
         const params = JSON.stringify({
           monthRange: {
@@ -829,21 +828,21 @@ export default {
         )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
-        if (!getLocal('shop-dateRange')) {
-          const dateRes = await getDateRange()
-          if (dateRes.data.code === 20000) {
-            const params = JSON.stringify({
-              monthRange: {
-                start: dateRes.data.data.month.start,
-                end: dateRes.data.data.month.end
-              },
-              dayRange: {
-                start: dateRes.data.data.day.start,
-                end: dateRes.data.data.day.end
-              }
-            })
-            localStorage.setItem('shop-dateRange', params)
-          }
+        const dateRes = await getDateRange({
+          market: market.value || 'rakuten'
+        })
+        if (dateRes.data.code === 20000) {
+          const params = JSON.stringify({
+            monthRange: {
+              start: dateRes.data.data.month.start,
+              end: dateRes.data.data.month.end
+            },
+            dayRange: {
+              start: dateRes.data.data.day.start,
+              end: dateRes.data.data.day.end
+            }
+          })
+          localStorage.setItem('shop-dateRange', params)
         }
         allAuthLoaded.value = true
       } else {
@@ -1249,6 +1248,30 @@ export default {
     setTimeout(function () {
       getGtm(window, document, 'script', 'dataLayer', 'GTM-TJNB8LZ')
     }, 300)
+    watch(
+      () => route.query.Cpage,
+      async (newVal) => {
+        const dateRes = await getDateRange({
+          market: market.value || 'rakuten'
+        })
+        if (dateRes.data.code === 20000) {
+          const params = JSON.stringify({
+            monthRange: {
+              start: dateRes.data.data.month.start,
+              end: dateRes.data.data.month.end
+            },
+            dayRange: {
+              start: dateRes.data.data.day.start,
+              end: dateRes.data.data.day.end
+            }
+          })
+          localStorage.setItem('shop-dateRange', params)
+        }
+      },
+      {
+        deep: true
+      }
+    )
     return {
       url,
       onItemClick,

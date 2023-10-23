@@ -113,6 +113,7 @@ export default defineComponent({
           item_image: item.info.item_image,
           shop_title: item.info.shop_title,
           shop_url: item.info.shop_url,
+          asin: item.info.asin,
           ...sales
         })
       })
@@ -166,7 +167,8 @@ export default defineComponent({
                       Cpage: state.market,
                       catalogId: state.catalogId,
                       unique_item_code: scope.unique_item_code,
-                      platform_shop_code: ''
+                      platform_shop_code: '',
+                      asin: scope.asin
                     }
                     if (state.market !== 'amazon') {
                       linkTo('itemRankTrend', myState, query)

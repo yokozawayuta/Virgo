@@ -84,7 +84,7 @@ export default {
         // 商品信息
         itemTitle: '',
         itemUrl: '',
-        asin: '',
+        rank_asin: '',
         price: '',
         updatedAt: '',
         reviewNum: '',
@@ -107,44 +107,37 @@ export default {
     const getItemDetail = async () => {
       showingType.value = conditionState.reportType
       isFinished.value = false
-      if (history.state?.item_title) {
-        currentBreadCrumb.value = [
-          { linkName: history.state.item_title },
-          { linkName: $t('$gotoItemDetail') }
-        ]
-      } else {
-        const params = {
-          market: 'amazon',
-          unique_item_code: conditionState.unique_item_code,
-          date_start: conditionState.startDate,
-          date_end: conditionState.endDate,
-          with_sales: 1 // In case of amazon -> always 1
-        }
-        const { data } = await getItemTrendDetail(params)
-        const info = data.data.info
-        currentBreadCrumb.value = [
-          { linkName: info.item_title },
-          { linkName: $t('$gotoItemDetail') }
-        ]
-        if (!isAll.value) {
-          conditionState.itemInfo.itemTitle = info.item_title
-          conditionState.itemInfo.itemImage = info.item_image
-            ? info.item_image.replace('_AC_US60_da.', '')
-            : ''
-          conditionState.itemInfo.itemUrl = info.item_url
-          conditionState.itemInfo.asin = info.asin
-          conditionState.itemInfo.price = info.price
-          conditionState.itemInfo.reviewNum = info.review_num
-          conditionState.itemInfo.reviewRate = info.review_rate
-          conditionState.itemInfo.updatedAt = info.updated_at
-          resultState.item_title = info.item_title
-          resultState.prices = data.data.price
-          resultState.minPrices = data.data.min_price
-          resultState.categoryRanks = data.data.category_rank
-          resultState.sales = data.data.sales_data
-        }
-        isFinished.value = true
+      const params = {
+        market: 'amazon',
+        unique_item_code: conditionState.unique_item_code,
+        date_start: conditionState.startDate,
+        date_end: conditionState.endDate,
+        with_sales: 1 // In case of amazon -> always 1
       }
+      const { data } = await getItemTrendDetail(params)
+      const info = data.data.info
+      currentBreadCrumb.value = [
+        { linkName: info.item_title },
+        { linkName: $t('$gotoItemDetail') }
+      ]
+      if (!isAll.value) {
+        conditionState.itemInfo.itemTitle = info.item_title
+        conditionState.itemInfo.itemImage = info.item_image
+          ? info.item_image.replace('_AC_US60_da.', '')
+          : ''
+        conditionState.itemInfo.itemUrl = info.item_url
+        conditionState.itemInfo.rank_asin = info.rank_asin
+        conditionState.itemInfo.price = info.price
+        conditionState.itemInfo.reviewNum = info.review_num
+        conditionState.itemInfo.reviewRate = info.review_rate
+        conditionState.itemInfo.updatedAt = info.updated_at
+        resultState.item_title = info.item_title
+        resultState.prices = data.data.price
+        resultState.minPrices = data.data.min_price
+        resultState.categoryRanks = data.data.category_rank
+        resultState.sales = data.data.sales_data
+      }
+      isFinished.value = true
     }
     getItemDetail()
 
@@ -157,7 +150,7 @@ export default {
     const getItemsAsin = async () => {
       showingType.value = conditionState.reportType
       const params = {
-        unique_item_code: conditionState.unique_item_code,
+        unique_item_code: decodeURIComponent(route.query?.unique_item_code),
         date_type: 'day',
         date_start: conditionState.startDate,
         date_end: conditionState.endDate
@@ -166,15 +159,6 @@ export default {
         data: { data }
       } = await getRelationAsins(params)
 
-      if (data?.top10?.length === 0) {
-        asinTab.value.unshift({
-          unique_item_code: decodeURIComponent(route.query.unique_item_code),
-          asin: '',
-          item_url: '',
-          sales: 0
-        })
-        return
-      }
       const normalizeAsinList = (list) => {
         return {
           unique_item_code: list.unique_item_code,
@@ -189,17 +173,16 @@ export default {
       )
       top10Asin.value = data.top10.map(normalizeAsinList)
       asinTab.value = data.top10.map(normalizeAsinList)
+      asinTab.value.unshift({
+        unique_item_code: route.query.unique_item_code,
+        asin: '',
+        item_url: '',
+        sales: 0
+      })
       const asinTab20 = [...data.top10, ...data.top11_20]
       uicList.value = [...data.top10, ...data.top11_20].map(
         (item) => item.unique_item_code
       )
-      let flag = true
-      asinTab.value.forEach((item, index) => {
-        if (item.asin === route.query.asin) {
-          asinTab.value.unshift(asinTab.value.splice(index, 1)[0])
-          flag = false
-        }
-      })
       let flag1 = true
       asinTab20.forEach((item, index) => {
         if (item.asin === route.query.asin) {
@@ -209,19 +192,6 @@ export default {
       if (flag1) {
         uicList.value.push(decodeURIComponent(route.query.unique_item_code))
       }
-      if (flag) {
-        listOfAsin.value.forEach((item) => {
-          if (item.asin === route.query.asin) {
-            asinTab.value.push(item)
-          }
-        })
-      }
-      asinTab.value.unshift({
-        unique_item_code: decodeURIComponent(route.query.unique_item_code),
-        asin: '',
-        item_url: '',
-        sales: 0
-      })
       if (isAll.value) {
         getDailyResult()
       }
