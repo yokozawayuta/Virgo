@@ -631,7 +631,7 @@ export default defineComponent({
                   }&catalogId=${
                     state.catalogId
                   }&unique_item_code=${encodeURIComponent(
-                    scope.unique_item_code
+                    encodeURIComponent(scope.unique_item_code)
                   )}&asin=${scope.asin}`
                 },
                 $t('$shop_operate')

@@ -99,18 +99,14 @@ export default defineComponent({
         })
       })
       myChart.on('click', function (params) {
-        let code = ''
-        props.asinList.forEach((item) => {
-          if (item.asin === params.name) {
-            code = item.unique_item_code
-          }
-        })
         router.push({
           name: 'itemPriceTrend',
           query: {
             catalogId: route.query.catalogId,
             Cpage: route.query.Cpage,
-            unique_item_code: encodeURIComponent(code),
+            unique_item_code: encodeURIComponent(
+              decodeURIComponent(route.query.unique_item_code)
+            ),
             asin: params.name
           }
         })
