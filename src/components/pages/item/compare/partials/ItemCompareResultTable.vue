@@ -107,6 +107,7 @@ export default defineComponent({
         })
 
         all.push({
+          index: index + 1,
           unique_item_code: item.info.unique_item_code,
           item_title: item.info.item_title,
           item_url: item.info.item_url,
@@ -188,7 +189,7 @@ export default defineComponent({
           fixed: true,
           prop: 'shop_url',
           render(h, scope) {
-            return h('div', {}, [h('span', {}, '商品' + count())])
+            return h('div', {}, [h('span', {}, '商品' + scope.index)])
           }
         },
         {
@@ -222,7 +223,7 @@ export default defineComponent({
                 {
                   href: scope.item_url,
                   target: '_blank',
-                  title: trimmed
+                  title: scope.item_title
                 },
                 [
                   h(Vhtml, {

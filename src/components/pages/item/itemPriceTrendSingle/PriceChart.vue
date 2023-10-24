@@ -148,6 +148,7 @@ export default defineComponent({
       () => props.resultState.prices,
       (newVal) => {
         if (route.query.asin && Array.isArray(state.prices)) {
+          mergeOption(option)
           updateOption()
         }
       },

@@ -10,7 +10,7 @@
     <div class="b-flex">
       <a
         class="stat-tab stat-tab-active"
-        @click.prevent="linkTo('itemList', $event)"
+        @click.prevent="linkTo('itemListItem', $event)"
         :href="url1"
       >
         <span>

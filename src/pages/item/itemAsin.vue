@@ -46,7 +46,12 @@ import {
   getItemsTrendPrice
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { downloadCsv, downloadExcel, getMonthsInRange } from 'src/util'
+import {
+  downloadCsv,
+  downloadExcel,
+  getMonthsInRange,
+  numFormat
+} from 'src/util'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemPriceTrend/Condition.vue'
@@ -138,9 +143,6 @@ export default {
         resultState.sales = data.data.sales_data
       }
       isFinished.value = true
-      getDailyResult()
-      getMonthlyTrendSales()
-      getAmazonSales()
     }
     // 获取 出品者数
     const getAmazonSales = async (param) => {
@@ -297,6 +299,7 @@ export default {
           // 防止页面跳转到新页面时还监听
           if (!route.query.asin) {
             isAll.value = true
+            getDailyResult()
           } else {
             isAll.value = false
             listOfAsin.value.forEach((element) => {
@@ -306,6 +309,8 @@ export default {
             })
           }
           getItemDetail()
+          getMonthlyTrendSales()
+          getAmazonSales()
         }
       }
     )
@@ -422,9 +427,9 @@ export default {
           element.shop_url,
           element.last_30_price,
           element.shop_title,
-          element.last_7_sales,
-          element.last_14_sales,
-          element.last_30_sales
+          numFormat(element.last_7_sales / 1000),
+          numFormat(element.last_14_sales / 1000),
+          numFormat(element.last_30_sales / 1000)
         ]
       })
 

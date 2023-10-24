@@ -67,7 +67,7 @@
         :isLoading="isLoading"
         :reportType="showingType"
         :resultState="resultState"
-        @get-result="getResult"
+        @get-result="changeTab"
         @download="handleDownload"
       />
       <Result
@@ -262,20 +262,19 @@ export default defineComponent({
     const updateReportType = (type) => {
       conditionState.reportType = type
     }
-
+    const isAsinGroup = ref(false)
     const getResult = async (flag) => {
       if (!conditionState.passValidate) {
         return
       }
       isLoading.value = true
-
       const params = {
         market: conditionState.market,
         catalog_id: catalogId.value,
         date_type: conditionState.reportType === 1 ? 'month' : 'day',
         date_start: conditionState.startDate,
         date_end: conditionState.endDate,
-        is_asin_group: flag && flag * 1 > 0 ? 1 : 0
+        is_asin_group: isAsinGroup.value && isAsinGroup.value * 1 > 0 ? 1 : 0
       }
       if (conditionState.reportType === 1) {
         params.date_start = conditionState.startMonth
@@ -295,7 +294,10 @@ export default defineComponent({
       }
       isLoading.value = false
     }
-
+    function changeTab(flag) {
+      isAsinGroup.value = flag
+      getResult()
+    }
     function formatter(data) {
       data.forEach((item, index) => {
         item.salesFormatted = item.sales
@@ -407,7 +409,8 @@ export default defineComponent({
       getResult,
       handleDownload,
       ...toRefs(conditionState),
-      currentBreadCrumb
+      currentBreadCrumb,
+      changeTab
     }
   }
 })

@@ -109,7 +109,9 @@ export default defineComponent({
               (html, { color, seriesName, data }) =>
                 `${html}
                     <tr>
-                      <td style="color:${excludePaleBlue(color)}">
+                      <td style="color:${excludePaleBlue(
+                        color
+                      )};font-size:14px;">
                         ${trim(seriesName, 20)}
                       </td>
                       <td style="width:30px;">
@@ -185,7 +187,7 @@ export default defineComponent({
           data.push(i.sales)
         })
         state.option.series.push({
-          name: trim(item.info.item_title, 20),
+          name: '商品' + (index + 1) + ':   ' + trim(item.info.item_title, 20),
           type: 'line',
           data,
           symbol: symbols[index],

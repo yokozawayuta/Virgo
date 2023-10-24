@@ -17,10 +17,7 @@
     </a>
   </div>
   <div class="main-box item">
-    <AmazonChart
-      v-if="market == 'amazon' && !loading"
-      :uniqueItemCodes="uniqueItemCodes"
-    />
+    <AmazonChart v-if="market == 'amazon'" :uniqueItemCodes="uniqueItemCodes" />
     <Sales
       :loading="loading"
       @download="handleDownload"

@@ -81,13 +81,11 @@ export default defineComponent({
           market: 'amazon',
           asin
         }
-        ElMessage.success($t('$nowSearchingByAsin'))
         searchItem(params).then((res) => {
           if (
             res.data.code === RESPONSE_CODE_SUCCESS &&
             res.data.data.list.length === 1
           ) {
-            ElMessage.success($t('$nowNoticingByAsin'))
             const params = {
               market: state.market,
               unique_item_codes: [res.data.data.list[0].unique_item_code],
@@ -120,8 +118,7 @@ export default defineComponent({
         item_url: trimmed(state.inputUrl),
         catalog_id: state.catalogId
       }).then((res) => {
-        const formattedUrl = removeProtocol(state.inputUrl)
-        if (state.ngList.includes(formattedUrl)) {
+        if (state.ngList.includes(state.inputUrl)) {
           ElMessage.error($t('$alreadyTracked'))
         } else if (res.data.data.failure) {
           ElMessage.error($t('$noSalesInLastThirtyDays'))
