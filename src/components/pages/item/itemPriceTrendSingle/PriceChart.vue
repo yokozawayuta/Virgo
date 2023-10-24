@@ -139,7 +139,7 @@ export default defineComponent({
     }
     const route = useRoute()
     onMounted(() => {
-      if (route.query.asin) {
+      if (route.query.asin && Array.isArray(state.prices)) {
         mergeOption(option)
         updateOption()
       }
@@ -147,9 +147,9 @@ export default defineComponent({
     watch(
       () => props.resultState.prices,
       (newVal) => {
-        console.log(props.resultState.price)
-        console.log(state.price)
-        updateOption()
+        if (route.query.asin && Array.isArray(state.prices)) {
+          updateOption()
+        }
       },
       {
         deep: true

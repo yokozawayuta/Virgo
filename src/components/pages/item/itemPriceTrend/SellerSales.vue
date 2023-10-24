@@ -20,6 +20,7 @@
     </template>
     <template #content>
       <NTable
+        v-loading="isLoading"
         :tableName="state.tableName"
         :tableData="state.data"
         :multipleSelect="false"
@@ -50,7 +51,8 @@ export default defineComponent({
   },
   emits: ['downloadSeller'],
   props: {
-    resultState: { require: true }
+    resultState: { require: true },
+    isLoading: { require: true }
   },
   setup(props, { emit }) {
     const state = reactive({
