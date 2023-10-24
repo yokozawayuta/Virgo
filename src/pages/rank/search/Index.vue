@@ -18,7 +18,9 @@
           <el-form-item label="検索範囲">
             <el-radio-group v-model="condition.key_word_type" class="ml-4">
               <el-radio label="item" size="large">商品名</el-radio>
-              <el-radio label="shop" size="large">ショップ名</el-radio>
+              <el-radio label="shop" size="large" v-if="market !== 'amazon'">
+                ショップ名
+              </el-radio>
             </el-radio-group>
           </el-form-item>
           <el-form-item :label="$t('$stat_search_key')">
@@ -206,16 +208,6 @@ export default {
       search()
     }
 
-    const disabledDate = (time) => {
-      const last2day = new Date().getTime() - 3600 * 48 * 1000
-      const last1year = new Date()
-      last1year.setFullYear(last1year.getFullYear() - 1)
-      if (time.getTime() <= last1year.getTime() || time.getTime() > last2day) {
-        return true
-      }
-      return false
-    }
-
     const showKey = ref(false)
     const showDialog = function () {
       state.keywordList = []
@@ -229,6 +221,16 @@ export default {
           state.keywordList.push(item)
         }
       })
+      state.keyword = {
+        key: '',
+        value: {
+          have: '',
+          all: '',
+          or: '',
+          not: ''
+        }
+      }
+
       showKey.value = true
     }
     const hideDialog = function () {
@@ -370,7 +372,6 @@ export default {
       changeCid,
       handleLoadFinish,
       search,
-      disabledDate,
       changeBreadcrumbAndSearch,
       getKeywordData,
       showDialog,

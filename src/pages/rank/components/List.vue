@@ -1,172 +1,186 @@
 <template>
   <div id="item-list-container" v-loading="loading">
-    <ul
-      id="item-list-ul"
-      class="no-left item-list-ul"
-      v-for="item in result"
-      :key="item.unique_item_code"
-    >
-      <li class="item-list-li">
-        <div class="item-rank-container" v-if="type === 'index'">
-          <i
-            :class="[
-              'fa',
-              'icon-background',
-              item['rank'] <= 3 ? 'fa-trophy' : 'fa-circle'
-            ]"
-            :style="{
-              color:
-                item['rank'] <= 3 ? iconColors[item['rank'] - 1] : defaultColor
-            }"
-          ></i>
-          <span
-            :class="[
-              'item-info-rank-number',
-              item['rank'] < 1000 ? '' : 'item-info-rank-number-lg'
-            ]"
-          >
-            {{ item.rank }}
-          </span>
-          <i
-            :class="[
-              'fa',
-              'fa-trend',
-              'text-bold',
-              'icon-trend',
-              rankClass[item['last_rank']]
-            ]"
-          ></i>
-        </div>
+    <template v-if="result?.length > 0">
+      <ul
+        id="item-list-ul"
+        class="no-left item-list-ul"
+        v-for="item in result"
+        :key="item.unique_item_code"
+      >
+        <li class="item-list-li">
+          <div class="item-rank-container" v-if="type === 'index'">
+            <i
+              :class="[
+                'fa',
+                'icon-background',
+                item['rank'] <= 3 ? 'fa-trophy' : 'fa-circle'
+              ]"
+              :style="{
+                color:
+                  item['rank'] <= 3
+                    ? iconColors[item['rank'] - 1]
+                    : defaultColor
+              }"
+            ></i>
+            <span
+              :class="[
+                'item-info-rank-number',
+                item['rank'] < 1000 ? '' : 'item-info-rank-number-lg'
+              ]"
+            >
+              {{ item.rank }}
+            </span>
+            <i
+              :class="[
+                'fa',
+                'fa-trend',
+                'text-bold',
+                'icon-trend',
+                rankClass[item['last_rank']]
+              ]"
+            ></i>
+          </div>
 
-        <div class="item-img-container">
-          <span
-            class="info-link b-pointer"
-            href="javascript:void(0);"
-            target="_blank"
-            @click="jumpToDetail(item.unique_item_code)"
-          >
-            <img :src="item['item_image']" />
-          </span>
-        </div>
+          <div class="item-img-container">
+            <a
+              class="info-link b-pointer"
+              @click="jumpToDetail(item.unique_item_code)"
+              v-if="type !== 'detail'"
+            >
+              <img :src="item['item_image']" />
+            </a>
+            <span class="info-link b-pointer" style="width: 160px" v-else>
+              <img :src="item['item_image']" />
+            </span>
+          </div>
 
-        <div class="item-info-container">
-          <div class="item-info item-info-shop item-info-platform">
-            <span>
-              <i class="fa fa-shopping-bag"></i>
-              <a target="_blank" class="ec-link" :href="item['shop_url']">
-                {{ item['shop_title'] }}
-              </a>
-              |
-              <i :class="platFormIcons[item['market']]">
-                {{ platFormNames[item['market']] }}
-              </i>
-              <span v-if="type === 'search'">| {{ item['cid_name'] }}</span>
-              <span v-if="type === 'detail'">
+          <div class="item-info-container">
+            <div class="item-info item-info-shop item-info-platform">
+              <span>
+                <i class="fa fa-shopping-bag"></i>
+                <a target="_blank" class="ec-link" :href="item['shop_url']">
+                  {{ item['shop_title'] }}
+                </a>
                 |
-                <a
-                  v-for="(cate, index) in item.category_all"
-                  :key="cate.cid_path"
-                >
-                  {{ cate.title }}
-                  <span v-if="index !== item.category_all.length - 1">></span>
+                <i :class="platFormIcons[item['market']]">
+                  {{ platFormNames[item['market']] }}
+                </i>
+                <span v-if="type === 'index'">| {{ item['cid_name'] }}</span>
+                <span v-if="type === 'detail'">
+                  |
+                  <a
+                    v-for="(cate, index) in item.category"
+                    :key="cate.cid_path"
+                    class="b-pointer b-hover-underline"
+                    @click="jumpToIndex(cate.cid_path)"
+                  >
+                    {{ cate.cid_name }}
+                    <span v-if="index !== item.category.length - 1">></span>
+                  </a>
+                </span>
+              </span>
+            </div>
+            <div class="item-info item-info-name">
+              <span>
+                <i class="fa fa-quote-left"></i>
+                <a target="_blank" class="ec-link" :href="item['item_url']">
+                  &nbsp;{{ item['item_title'] }}
                 </a>
               </span>
-            </span>
-          </div>
-          <div class="item-info item-info-name">
-            <span>
-              <i class="fa fa-quote-left"></i>
-              <a target="_blank" class="ec-link" :href="item['item_url']">
-                &nbsp;{{ item['item_title'] }}
-              </a>
-            </span>
-          </div>
-          <div class="item-info item-info-price">
-            <span class="text-danger">
-              <span class="text-lg">
-                {{ item['price'] == 0 ? '--' : numFormat(item['price']) }}
-              </span>
-              円
-            </span>
-            <!-- 查看商品价格详情 没有单价不提供销售额查看-->
-
-            <template
-              v-if="item['price'] > 0 && getAllAuthPro('ShareSalesVisible')"
-            >
-              <button
-                v-if="item.sales_show_type * 1 === 0"
-                class="btn btn-primary btn-ec btn-sm overflow-hidden hover-lighting b-pointer"
-                @click="showDialog(item)"
-              >
-                <i class="fas fa-yen-sign"></i>
-                売上を見る
-              </button>
-
-              <div
-                v-else
-                class="btn-ec-div btn-sm overflow-hidden hover-lighting"
-              >
-                <span class="">
-                  <i class="fas fa-yen-sign"></i>
-                  売上：
-                  {{ numFormat(item['sales_total']) }}
-                  千円
+            </div>
+            <div class="item-info item-info-price">
+              <span class="text-danger">
+                <span class="text-lg">
+                  {{ item['price'] == 0 ? '--' : numFormat(item['price']) }}
                 </span>
+                円
+              </span>
+              <!-- 查看商品价格详情 没有单价不提供销售额查看-->
+
+              <template
+                v-if="item['price'] > 0 && getAllAuthPro('ShareSalesVisible')"
+              >
+                <button
+                  v-if="item.sales_show_type * 1 === 0"
+                  class="btn btn-primary btn-ec btn-sm overflow-hidden hover-lighting b-pointer"
+                  @click="showDialog(item)"
+                >
+                  <i class="fas fa-yen-sign"></i>
+                  売上を見る
+                </button>
+
+                <div
+                  v-else
+                  class="btn-ec-div btn-sm overflow-hidden hover-lighting"
+                >
+                  <span class="">
+                    <i class="fas fa-yen-sign"></i>
+                    売上：
+                    {{ numFormat(item['sales_total'] / 1000) }}
+                    千円
+                  </span>
+                </div>
+              </template>
+            </div>
+            <div class="item-info item-info-judge-level star">
+              <span style="color: #dcb400">
+                <i
+                  class="fas fa-star"
+                  v-for="item2 in item.rateAll"
+                  :key="item2"
+                ></i>
+
+                <i class="fas fa-star-half-alt" v-if="item.rateHalf"></i>
+
+                <template v-if="item.rateEmpty">
+                  <i
+                    class="far fa-star"
+                    v-for="item2 in item.rateEmpty"
+                    :key="item2"
+                  ></i>
+                </template>
+              </span>
+              <span class="text-danger">
+                <span class="text-lg">{{ item['review_rate'] }}</span>
+                点
+              </span>
+
+              <span v-if="type === 'detail' && item.sales_show_type * 1 === 1">
+                / {{ item.num_total }}件
+              </span>
+            </div>
+            <template v-if="type === 'search'">
+              <div class="tit">
+                <i class="fa fa-calendar"></i>
+                最新ランクイン情報({{ item.early_date }})
+              </div>
+              <div
+                class="rank b-flex"
+                v-for="item2 in item.rank"
+                :key="item2.cid_path"
+              >
+                <p class="flex-inline flex-center">
+                  <i class="fa fa-trophy" style="color: #dcb400"></i>
+                  <font>
+                    &nbsp;
+                    <a class="ec-link" @click="jumpToIndex(item2.cid_path)">
+                      {{ item2.cid_name }}:
+                    </a>
+                    {{ item2.rank }}位
+                  </font>
+                </p>
               </div>
             </template>
           </div>
-          <div class="item-info item-info-judge-level star">
-            <span style="color: #dcb400">
-              <i
-                class="fas fa-star"
-                v-for="item2 in item.rateAll"
-                :key="item2"
-              ></i>
+        </li>
+        <span class="seg-span"></span>
+      </ul>
+    </template>
+    <div v-else class="b-flex b-justify-center">
+      {{ $t('$noData') }}
+    </div>
 
-              <i class="fas fa-star-half-alt" v-if="item.rateHalf"></i>
-
-              <template v-if="item.rateEmpty">
-                <i
-                  class="far fa-star"
-                  v-for="item2 in item.rateEmpty"
-                  :key="item2"
-                ></i>
-              </template>
-            </span>
-            <span class="text-danger">
-              <span class="text-lg">{{ item['review_rate'] }}</span>
-              点
-            </span>
-
-            <span v-if="type === 'detail'">/ {{ item.num_total }}件</span>
-          </div>
-          <template v-if="type === 'search'">
-            <div class="tit">
-              <i class="fa fa-calendar"></i>
-              最新ランクイン情報({{ item.early_date }})
-            </div>
-            <div
-              class="rank b-flex"
-              v-for="item2 in item.rank"
-              :key="item2.cid_path"
-            >
-              <p class="flex-inline flex-center">
-                <i class="fa fa-trophy" style="color: #dcb400"></i>
-                <font>
-                  &nbsp;
-                  <a class="ec-link" @click="jumpToIndex(item2.cid_path)">
-                    {{ item2.cid_name }}:
-                  </a>
-                  {{ item2.rank }}位
-                </font>
-              </p>
-            </div>
-          </template>
-        </div>
-      </li>
-    </ul>
-
-    <div class=".shop-pagination-content" v-if="type !== 'detail'">
+    <div class="shop-pagination-content" v-if="type !== 'detail'">
       <el-pagination
         background
         layout="prev, pager, next"
@@ -250,7 +264,7 @@ export default {
     condition: {},
     api: {},
     type: {
-      defalut: 'index' // index search detail
+      default: 'index' // index search detail
     }
   },
   setup(props, { emit }) {
@@ -350,7 +364,7 @@ export default {
 
     function jumpToIndex(cid) {
       router.push({
-        name: 'RankIndex',
+        name: 'rankIndex',
         query: {
           cid_path: cid
         }
@@ -406,7 +420,7 @@ export default {
 /* 商品列表 */
 ul.item-list-ul {
   list-style: none;
-  border-bottom: 1px solid #eee;
+  // border-bottom: 1px solid #eee;
 }
 
 ul.item-list-ul li.item-list-li {
@@ -758,5 +772,12 @@ i.fa.fa-rakuten::before {
     margin-top: 5px;
     margin-bottom: 5px;
   }
+}
+.shop-pagination-content {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 5px 20px 0px 0;
 }
 </style>

@@ -16,11 +16,11 @@
       <el-row class="index-search">
         <el-col :span="3">
           <div class="index-search-item" style="padding: 0 11px">
-            <font-awesome-icon :icon="['fas', 'fa-trophy']" class="b-mr-10" />
+            <font-awesome-icon :icon="['fas', 'fa-trophy']" class="q-mr-md" />
             <span>デイリー</span>
           </div>
         </el-col>
-        <el-col :span="6" style="margin-left: 40px">
+        <el-col :span="8" style="margin-left: 40px">
           <el-date-picker
             :disabled-date="disabledDate"
             v-model="condition.date"
@@ -81,7 +81,8 @@ export default {
     })
     const condition = ref({
       date: dayjs(new Date().getTime() - 3600 * 48 * 1000).format('YYYY-MM-DD'),
-      market: route.query?.Cpage || 'rakuten'
+      market: route.query?.Cpage || 'rakuten',
+      cid_path: route.query?.cid_path || ''
     })
     const breadCrumb = ref([])
     function changeBreadcrumb(value) {
@@ -115,7 +116,7 @@ export default {
       const last2day = new Date().getTime() - 3600 * 48 * 1000
       const last1year = new Date()
       last1year.setFullYear(last1year.getFullYear() - 1)
-      if (time.getTime() <= last1year.getTime() || time.getTime() > last2day) {
+      if (time.getTime() < last1year.getTime() || time.getTime() > last2day) {
         return true
       }
       return false
@@ -137,7 +138,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .index-search {
-  background: #fafafa;
+  background: #e9e9e9;
   padding: 20px;
   font-size: 16px;
   box-shadow: inset 0 0 4px #00000014;

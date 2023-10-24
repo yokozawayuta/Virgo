@@ -592,8 +592,6 @@ const routes = [
         component: () => import('pages/dashboard/myShop.vue')
       },
       {
-        path: 'test',
-        component: () => import('pages/dashboard/Index.vue')
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
         path: '/rank',
         meta: {
@@ -611,13 +609,16 @@ const routes = [
             path: 'search',
             name: 'rankSearch',
             component: () => import('pages/rank/search/Index.vue')
-          },
-          {
-            path: 'detail',
-            name: 'rankDetail',
-            component: () => import('pages/rank/detail/Index.vue')
           }
         ]
+      },
+      {
+        path: '/rank/detail',
+        meta: {
+          title: 'ランキング分析'
+        },
+        name: 'rankDetail',
+        component: () => import('pages/rank/detail/Index.vue')
       },
 
       {

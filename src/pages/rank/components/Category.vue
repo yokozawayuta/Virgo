@@ -79,7 +79,7 @@ export default {
       // pro ent
     },
     market: {
-      // rakuten yahoo amazon
+      // rakuten yahoo amazontree
     },
 
     modelValue: {}
@@ -184,7 +184,7 @@ export default {
       setCurrentKey(null)
 
       const params = {
-        market: condition.value.market,
+        market: transformMarket(condition.value.market),
         product_type: props.type
       }
       state.treeLoading = true
@@ -231,7 +231,7 @@ export default {
       }
 
       const params = {
-        market: condition.value.market,
+        market: transformMarket(condition.value.market),
         keyword: val.trim(),
         product_type: props.type
       }
@@ -315,7 +315,7 @@ export default {
         return
       }
       const params = {
-        market: condition.value.market,
+        market: transformMarket(condition.value.market),
         product_type: props.type,
         cid_path: data1.cid_path
       }
@@ -380,7 +380,7 @@ export default {
 
     async function initTreeByCid(cidPath) {
       const params = {
-        market: condition.value.market,
+        market: transformMarket(condition.value.market),
         product_type: props.type,
         cid_path: cidPath
       }
@@ -534,6 +534,13 @@ export default {
       state.expand = true
     }
 
+    function transformMarket(value) {
+      if (value === 'amazon') {
+        return 'amazontree'
+      } else {
+        return value
+      }
+    }
     return {
       ...toRefs(state),
       defaultProps,
