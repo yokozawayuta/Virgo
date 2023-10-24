@@ -744,11 +744,11 @@ export default {
     }
 
     function remoteShop(value) {
-      condition.value.shop_title = value
-      delete condition.value.unique_shop_code
       if (value.length < 2) {
         return
       }
+      condition.value.shop_title = value
+      delete condition.value.unique_shop_code
       state.shopLoading = true
       const params = {
         keyword: value.trim(),

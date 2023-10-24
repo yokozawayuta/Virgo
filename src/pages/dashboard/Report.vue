@@ -29,6 +29,7 @@
               clickable
               v-close-popup
               class="mqitem"
+              v-if="reportType != 10 && reportType != 11"
               @click="() => setVisible('copyVisible', true)"
             >
               <div class="b-flex b-align-center">
@@ -51,7 +52,13 @@
               clickable
               v-close-popup
               class="mqitem"
-              v-if="!authError && !getAllAuthPro('CsvDownloadForbidden')"
+              v-if="
+                !authError &&
+                !getAllAuthPro('CsvDownloadForbidden') &&
+                reportType != 9 &&
+                reportType != 10 &&
+                reportType != 11
+              "
               @click="() => fetchReportData('download', 'xls')"
             >
               <div class="b-flex b-align-center">
@@ -63,7 +70,13 @@
               clickable
               v-close-popup
               class="mqitem"
-              v-if="!authError && !getAllAuthPro('CsvDownloadForbidden')"
+              v-if="
+                !authError &&
+                !getAllAuthPro('CsvDownloadForbidden') &&
+                reportType != 9 &&
+                reportType != 10 &&
+                reportType != 11
+              "
               @click="() => fetchReportData('download', 'csv')"
             >
               <div class="b-flex b-align-center">
@@ -150,6 +163,27 @@
         :emptyReport="emptyReport"
         :data="data"
       ></CategoryGrowthChart>
+      <AnalyzeShop
+        :key="reportType + key"
+        v-if="reportType === 9"
+        :isMain="isMain"
+        :data="data"
+        :fakeDateType="fakeDateType"
+      />
+      <AIAnalyzeShop
+        :key="reportType + key"
+        v-if="reportType === 10"
+        :isMain="isMain"
+        :data="data"
+        :fakeDateType="fakeDateType"
+      />
+      <AIAnalyzeItem
+        :key="reportType + key"
+        v-if="reportType === 11"
+        :isMain="isMain"
+        :data="data"
+        :fakeDateType="fakeDateType"
+      />
     </div>
 
     <div
@@ -206,6 +240,21 @@
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>
+      <AnalyzeShopCondition
+        v-if="reportType === 9 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      />
+      <AIAnalyzeShopCondition
+        v-if="reportType === 10 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      />
+      <AIAnalyzeItemCondition
+        v-if="reportType === 11 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      />
       <template #footer>
         <div class="b-flex b-justify-end">
           <el-button @click="setVisible('settingVisible', false)">
@@ -320,7 +369,13 @@ import {
   NewRankOrHotItemCondition,
   NewRankOrHotItemChart,
   CategoryGrowthChart,
-  CategoryGrowthCondition
+  CategoryGrowthCondition,
+  AnalyzeShop,
+  AnalyzeShopCondition,
+  AIAnalyzeShop,
+  AIAnalyzeShopCondition,
+  AIAnalyzeItem,
+  AIAnalyzeItemCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
 import ShopCompetitionCondition from './shopCompetition/shopCompetitionCondition.vue'
@@ -343,7 +398,13 @@ export default {
     NewRankOrHotItemCondition,
     NewRankOrHotItemChart,
     CategoryGrowthChart,
-    CategoryGrowthCondition
+    CategoryGrowthCondition,
+    AnalyzeShop,
+    AnalyzeShopCondition,
+    AIAnalyzeShop,
+    AIAnalyzeShopCondition,
+    AIAnalyzeItem,
+    AIAnalyzeItemCondition
   },
   emits: ['refresh'],
   props: {
@@ -359,6 +420,9 @@ export default {
     },
     fakeDateType: {
       default: ''
+    },
+    isMain: {
+      type: Boolean
     }
   },
   setup(props, { emit }) {
@@ -370,7 +434,10 @@ export default {
       5: '【 ' + $t('$dashboard_report_5') + '】',
       6: '【 ' + $t('$dashboard_report_6') + '】',
       7: '【 ' + $t('$dashboard_report_7') + '】',
-      8: '【 ' + $t('$dashboard_report_8') + '】'
+      8: '【 ' + $t('$dashboard_report_8') + '】',
+      9: '【 ' + $t('$dashboard_report_11') + '】',
+      10: 'AIショップ分析レポート',
+      11: 'AI商品分析レポート'
     }
 
     // 如果传入reportId 就是有条件已生成的report 否则就是一个空report
@@ -399,6 +466,9 @@ export default {
       ref6: null,
       ref7: null,
       ref8: null,
+      ref9: null,
+      ref10: null,
+      ref11: null,
       key: 1,
       authError: false
     })
@@ -452,6 +522,7 @@ export default {
               return
             }
           }
+
           params = {
             ...state['ref' + props.reportType].condition,
             report_id: emptyReport.value ? null : props.reportId,
@@ -745,12 +816,9 @@ export default {
     }
 
     function resize() {
-      // console.log(state['ref' + props.reportType].resize())
       if (state['ref' + props.reportType + 'Chart']) {
         state['ref' + props.reportType + 'Chart'].resize()
       }
-
-      // #######
     }
 
     onMounted(() => {
@@ -833,6 +901,7 @@ export default {
   height: calc(100% - 50px);
   position: relative;
 }
+
 .blod-text {
   color: #333;
   font-weight: 900;

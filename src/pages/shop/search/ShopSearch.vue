@@ -278,9 +278,17 @@ export default {
   setup() {
     const route = useRoute()
 
+    const shopKeywordLike = () => {
+      if (route.query.shop_keyword_like !== undefined) {
+        return decodeURIComponent(route.query?.shop_keyword_like)
+      } else {
+        return ''
+      }
+    }
+
     const state = reactive({
       condition: {
-        shop_keyword_like: '',
+        shop_keyword_like: shopKeywordLike(),
         cid_path: '',
         item_keyword_like: '',
         item_keyword_cut: '',
@@ -799,7 +807,12 @@ export default {
     }
 
     onMounted(() => {
-      // open()
+      // 今はURLのparameterにshop_keyword_likeが設定されている時だけ検索をかける
+      // 後々は全てのparamsに対応した方がいい
+      if (state.condition.shop_keyword_like !== '') {
+        submitForm()
+      }
+
       state.categoryRef
         .init()
         .then(() => {})

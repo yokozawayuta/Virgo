@@ -172,7 +172,21 @@
                   お知らせ
                 </a>
               </q-item>
-
+              <q-item
+                clickable
+                v-close-popup
+                class="mqitem"
+                v-if="
+                  (getAllAuthPro('StatSimpleController') &&
+                    !getAllAuthPro('StatSimpleInvisible')) ||
+                  (getAllAuthPro('StatSimpleController') &&
+                    !getAllAuthPro('YahooStatSimpleInvisible'))
+                "
+              >
+                <a :href="url.url38" target="_blank" class="noDecoration">
+                  自社ショップ確認／変更
+                </a>
+              </q-item>
               <q-item
                 clickable
                 v-close-popup
@@ -625,6 +639,7 @@ export default {
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
         url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
+        url38: `${process.env.BASEURL}/v/dashboard/my-shop`,
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
         url36: `${process.env.BASEURL}/amazon/item`
       }
@@ -1446,6 +1461,7 @@ export default {
 .mbgWhite {
   background: #f6f5f6;
 }
+
 .page-padding {
   padding-bottom: 40px;
 }
