@@ -99,17 +99,19 @@ export default defineComponent({
         })
       })
       myChart.on('click', function (params) {
-        router.push({
-          name: 'itemPriceTrend',
-          query: {
-            catalogId: route.query.catalogId,
-            Cpage: route.query.Cpage,
-            unique_item_code: encodeURIComponent(
-              decodeURIComponent(route.query.unique_item_code)
-            ),
-            asin: params.name
-          }
-        })
+        if (params.name !== 'その他') {
+          router.push({
+            name: 'itemPriceTrend',
+            query: {
+              Cpage: route.query.Cpage,
+              catalogId: route.query.catalogId,
+              unique_item_code: encodeURIComponent(
+                decodeURIComponent(route.query.unique_item_code)
+              ),
+              asin: params.name
+            }
+          })
+        }
       })
     }
 

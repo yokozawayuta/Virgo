@@ -36,8 +36,8 @@ const linkToAsin = (itemCode, asin, $event) => {
     router.push({
       name: 'itemPriceTrend',
       query: {
-        catalogId: route.query.catalogId,
         Cpage: route.query.Cpage,
+        catalogId: route.query.catalogId,
         unique_item_code: encodeURIComponent(
           decodeURIComponent(route.query.unique_item_code)
         ),
@@ -49,7 +49,9 @@ const linkToAsin = (itemCode, asin, $event) => {
 function getUrl(itemCode, asin) {
   return `${process.env.BASEURL}/v/item/asinTrend?Cpage=${
     route.query.Cpage
-  }&catalogId=${route.query.catalogId}&unique_item_code=${encodeURIComponent(
+  }&catalogId=${
+    route.query.catalogId || 0
+  }&unique_item_code=${encodeURIComponent(
     route.query.unique_item_code
   )}&asin=${asin}`
 }
