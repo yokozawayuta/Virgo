@@ -586,6 +586,31 @@ const routes = [
         component: () =>
           import('pages/dashboard/shopCompetition/shopStrategy.vue')
       },
+      {
+        path: '/rank',
+        meta: {
+          title: 'ランキング分析'
+        },
+        component: () => import('pages/rank/Index.vue'),
+        redirect: { name: 'rankIndex' },
+        children: [
+          {
+            path: 'index',
+            name: 'rankIndex',
+            component: () => import('pages/rank/index/Index.vue')
+          },
+          {
+            path: 'search',
+            name: 'rankSearch',
+            component: () => import('pages/rank/search/Index.vue')
+          },
+          {
+            path: 'detail',
+            name: 'rankDetail',
+            component: () => import('pages/rank/detail/Index.vue')
+          }
+        ]
+      },
 
       {
         path: 'error',
@@ -598,16 +623,21 @@ const routes = [
       }
     ]
   },
-  {
-    path: '/test',
-    component: () => import('pages/rank/search/Index.vue')
-    // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
-  },
-  {
-    path: '/test2',
-    component: () => import('pages/rank/index/Index.vue')
-    // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
-  },
+  // {
+  //   path: '/test',
+  //   component: () => import('pages/rank/search/Index.vue')
+  //   // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
+  // },
+  // {
+  //   path: '/test2',
+  //   component: () => import('pages/rank/index/Index.vue')
+  //   // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
+  // },
+  // {
+  //   path: '/test3',
+  //   component: () => import('pages/rank/detail/Index.vue')
+  //   // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
+  // },
   // Always leave this as last one,
   // but you can also remove it
   {

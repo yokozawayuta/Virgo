@@ -7,7 +7,7 @@
       :key="item.unique_item_code"
     >
       <li class="item-list-li">
-        <div class="item-rank-container" v-if="type !== 'search'">
+        <div class="item-rank-container" v-if="type === 'index'">
           <i
             :class="[
               'fa',
@@ -39,9 +39,14 @@
         </div>
 
         <div class="item-img-container">
-          <a class="info-link" href="javascript:void(0);" target="_blank">
+          <span
+            class="info-link b-pointer"
+            href="javascript:void(0);"
+            target="_blank"
+            @click="jumpToDetail(item.unique_item_code)"
+          >
             <img :src="item['item_image']" />
-          </a>
+          </span>
         </div>
 
         <div class="item-info-container">
@@ -55,7 +60,17 @@
               <i :class="platFormIcons[item['market']]">
                 {{ platFormNames[item['market']] }}
               </i>
-              | {{ item['cid_name'] }}
+              <span v-if="type === 'search'">| {{ item['cid_name'] }}</span>
+              <span v-if="type === 'detail'">
+                |
+                <a
+                  v-for="(cate, index) in item.category_all"
+                  :key="cate.cid_path"
+                >
+                  {{ cate.title }}
+                  <span v-if="index !== item.category_all.length - 1">></span>
+                </a>
+              </span>
             </span>
           </div>
           <div class="item-info item-info-name">
@@ -122,6 +137,8 @@
               <span class="text-lg">{{ item['review_rate'] }}</span>
               点
             </span>
+
+            <span v-if="type === 'detail'">/ {{ item.num_total }}件</span>
           </div>
           <template v-if="type === 'search'">
             <div class="tit">
@@ -149,7 +166,7 @@
       </li>
     </ul>
 
-    <div class=".shop-pagination-content">
+    <div class=".shop-pagination-content" v-if="type !== 'detail'">
       <el-pagination
         background
         layout="prev, pager, next"
@@ -233,7 +250,7 @@ export default {
     condition: {},
     api: {},
     type: {
-      defalut: 'index'
+      defalut: 'index' // index search detail
     }
   },
   setup(props, { emit }) {
@@ -334,10 +351,23 @@ export default {
     function jumpToIndex(cid) {
       router.push({
         name: 'RankIndex',
-        params: {
+        query: {
           cid_path: cid
         }
       })
+    }
+
+    function jumpToDetail(uniqueItemCode) {
+      if (props.type !== 'detail') {
+        router.push({
+          name: 'rankDetail',
+          query: {
+            ...route.query,
+            unique_item_code: uniqueItemCode,
+            cid_path: props.condition.cid_path
+          }
+        })
+      }
     }
 
     function scrollIntoView() {
@@ -366,7 +396,8 @@ export default {
       count,
       viewSales,
       jumpToIndex,
-      scrollIntoView
+      scrollIntoView,
+      jumpToDetail
     }
   }
 }

@@ -3,7 +3,7 @@
     <div class="left">
       <Category
         ref="conditionRef"
-        market="rakuten"
+        :market="market"
         type="rank"
         v-model="condition"
         @search="changeBreadcrumbAndSearch"
@@ -59,6 +59,7 @@
 </template>
 <script>
 import { ref, reactive, toRefs } from 'vue'
+import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 
@@ -71,13 +72,16 @@ export default {
   components: { Category, List },
   props: {},
   setup() {
+    const route = useRoute()
     const state = reactive({
       conditionRef: null,
       listRef: null,
-      conditionFinish: false
+      conditionFinish: false,
+      market: route.query?.Cpage || 'rakuten'
     })
     const condition = ref({
-      date: dayjs(new Date().getTime() - 3600 * 48 * 1000).format('YYYY-MM-DD')
+      date: dayjs(new Date().getTime() - 3600 * 48 * 1000).format('YYYY-MM-DD'),
+      market: route.query?.Cpage || 'rakuten'
     })
     const breadCrumb = ref([])
     function changeBreadcrumb(value) {

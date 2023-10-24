@@ -189,7 +189,7 @@
       </q-toolbar>
       <div class="nav" v-if="market === 'rakuten'">
         <a
-          :class="['navItem']"
+          :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url2"
           target="_blank"
           v-if="authVisibleMap.rakuten.share"
@@ -300,7 +300,7 @@
 
       <div class="nav" v-else-if="market === 'yahoo'">
         <a
-          :class="['navItem']"
+          :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url12"
           target="_blank"
           v-if="authVisibleMap.yahoo.share"
@@ -376,7 +376,7 @@
 
       <div class="nav" v-else-if="market === 'amazon'">
         <a
-          :class="['navItem']"
+          :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url18"
           target="_blank"
           v-if="authVisibleMap.amazon.share"
@@ -591,7 +591,7 @@ export default {
       return {
         url1: `${process.env.BASEURL}/site/page?view=rule`,
 
-        url2: `${process.env.BASEURL}/share?market=0`,
+        url2: `${process.env.BASEURL}/v/rank/index?Cpage=${market.value}`,
 
         url7: `${process.env.BASEURL}/history`,
         url8: `${process.env.BASEURL}/brand`,
@@ -880,10 +880,10 @@ export default {
             query: { Cpage: 'rakuten' }
           })
         } else if (authVisibleMap.value.rakuten.share) {
-          window.location.href = url.value.url2.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market}`
-          )
+          router.push({
+            name: 'rankIndex',
+            query: { Cpage: 'rakuten' }
+          })
         } else if (authVisibleMap.value.rakuten.analysis) {
           router.push({
             name: 'makerGrowth',
@@ -998,6 +998,11 @@ export default {
     function onItemClick(newMarket) {
       market.value = newMarket
       if (
+        route.path.indexOf('/rank') > -1 &&
+        authVisibleMap.value[newMarket].share
+      ) {
+        router.push({ name: 'rankIndex', query: { Cpage: newMarket } })
+      } else if (
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
@@ -1071,6 +1076,11 @@ export default {
 
     function checkEnterAuth(newMarket) {
       if (
+        route.path.indexOf('/rank') > -1 &&
+        authVisibleMap.value[newMarket].share
+      ) {
+        return true
+      } else if (
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
@@ -1159,7 +1169,9 @@ export default {
     }
 
     function getActiveTab() {
-      if (route.path.indexOf('/dashboard') > -1) {
+      if (route.path.indexOf('/rank') > -1) {
+        tab.value = 'share'
+      } else if (route.path.indexOf('/dashboard') > -1) {
         tab.value = 'dashboard'
       } else if (route.path.indexOf('/shop/') > -1) {
         tab.value = 'shop'

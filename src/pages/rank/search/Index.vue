@@ -3,7 +3,7 @@
     <div class="left">
       <Category
         ref="conditionRef"
-        market="rakuten"
+        :market="market"
         type="rank"
         v-model="condition"
         @search="changeBreadcrumbAndSearch"
@@ -168,12 +168,14 @@ export default {
           or: '',
           not: ''
         }
-      }
+      },
+      market: route.query?.Cpage || 'rakuten'
     })
     const condition = ref({
       key_word_type: 'item',
       key_word: '',
-      cid: route.query.cid_path
+      cid: route.query.cid_path,
+      market: route.query?.Cpage || 'rakuten'
     })
     const breadCrumb = ref([])
     function changeBreadcrumb(value) {
