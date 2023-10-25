@@ -807,35 +807,37 @@ export default {
         const resData = authRes.data.data
         handleAuth(resData)
         handleVersion(authRes.data.authVersion)
-      }
 
-      const res = await getNotices()
+        if (checkSimpleExpired()) {
+          const res = await getNotices()
 
-      if (res.data.code === 20000) {
-        noticeMessage.value = res.data.data.data
-      }
-
-      const params = JSON.stringify({
-        authData: authRes.data.data,
-        noticeMessage: res.data.data.data
-      })
-      const key = '-htua'
-
-      localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
-
-      const dateRes = await getDateRange()
-      if (dateRes.data.code === 20000) {
-        const params = JSON.stringify({
-          monthRange: {
-            start: dateRes.data.data.month.start,
-            end: dateRes.data.data.month.end
-          },
-          dayRange: {
-            start: dateRes.data.data.day.start,
-            end: dateRes.data.data.day.end
+          if (res.data.code === 20000) {
+            noticeMessage.value = res.data.data.data
           }
-        })
-        localStorage.setItem('shop-dateRange', params)
+
+          const params = JSON.stringify({
+            authData: authRes.data.data,
+            noticeMessage: res.data.data.data
+          })
+          const key = '-htua'
+
+          localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
+
+          const dateRes = await getDateRange()
+          if (dateRes.data.code === 20000) {
+            const params = JSON.stringify({
+              monthRange: {
+                start: dateRes.data.data.month.start,
+                end: dateRes.data.data.month.end
+              },
+              dayRange: {
+                start: dateRes.data.data.day.start,
+                end: dateRes.data.data.day.end
+              }
+            })
+            localStorage.setItem('shop-dateRange', params)
+          }
+        }
       }
 
       allAuthLoaded.value = true
