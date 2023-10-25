@@ -674,14 +674,32 @@ export default {
       amazon: {}
     })
 
-    function checkExpired() {
+    async function checkExpired() {
+      if (checkSimpleExpired()) {
+        return true
+      } else {
+        const authRes = await getAllAuth()
+        if (authRes?.data?.code !== 20000) {
+          store.commit('example/setErrorExpired')
+          return false
+        }
+        serviceTime.value = authRes.data.data?.info?.expireTime
+        if (checkSimpleExpired()) {
+          initAuth(authRes)
+          return true
+        } else {
+          store.commit('example/setErrorExpired')
+          return false
+        }
+      }
+    }
+
+    function checkSimpleExpired() {
       let now = new Date()
       now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
       const serviceDate = new Date(serviceTime.value)
       now = new Date(now)
-
       if (serviceDate < now) {
-        store.commit('example/setErrorExpired')
         return false
       }
       return true
@@ -777,8 +795,14 @@ export default {
       localStorage.setItem('-version', version)
     }
 
-    async function initAuth() {
-      const authRes = await getAllAuth()
+    async function initAuth(authRes1) {
+      let authRes = {}
+      if (authRes1) {
+        authRes = authRes1
+      } else {
+        authRes = await getAllAuth()
+      }
+
       if (authRes.data.code === 20000) {
         const resData = authRes.data.data
         handleAuth(resData)
@@ -1241,7 +1265,7 @@ export default {
     dataLayer.push({
       uid: username.value.replace('_y', '')
     })
-    console.log(dataLayer)
+
     setTimeout(function () {
       getGtm(window, document, 'script', 'dataLayer', 'GTM-TJNB8LZ')
     }, 300)

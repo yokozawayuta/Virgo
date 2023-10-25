@@ -6,6 +6,7 @@ import { boot } from 'quasar/wrappers'
 import { BASE_URL } from 'src/api/base.js'
 import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { clearNintLocalStorage } from 'src/util/localstorage.js'
 
 // elmessage 单例
@@ -163,7 +164,9 @@ api.interceptors.response.use(
         return
       }
       const code = err.response.data.code
-      if ((code + '').match(/^3[0-9]*/g)) {
+      if ((code + '').match(/^30004/g)) {
+        store.commit('example/setErrorExpired')
+      } else if ((code + '').match(/^3[0-9]*/g)) {
         const url = encodeURIComponent(
           window.location.href.replace(process.env.BASEURL, '')
         )
