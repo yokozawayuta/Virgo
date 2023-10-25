@@ -62,9 +62,11 @@ export default defineComponent({
           const date = params[0].axisValue
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
-            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
+            html += `<tr><td style="color:${item.color}; font-size: 12px;">${
+              item.seriesName
+            }</td>
             <td style="width:30px">&nbsp;</td>
-            <td align="right">${
+            <td align="right" style="font-size: 14px;">${
               item.data <= 1000 ? `${item.data}位` : '圏外'
             }</td></tr>`
           })

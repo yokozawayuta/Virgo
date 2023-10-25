@@ -54,11 +54,11 @@ export default defineComponent({
         borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
-          let html = `<div style="color:black; font-weight:700; font-size: 10px;"><div>${date}:</div><table>`
+          let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
             html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
             <td style="width:30px">&nbsp;</td>
-            <td align="right">
+            <td align="right" style="font-size: 14px;">
              ${numFormat(item.data)}
             </td></tr>`
           })
