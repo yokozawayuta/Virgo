@@ -60,11 +60,6 @@ export default defineComponent({
   setup(props, { emit }) {
     const chartId = 'daily-asin-trend-chart'
     const group = 'group-item-price-trend-single'
-    const ids = [
-      'price-trend-line-chart',
-      'ranking-trend-line-chart',
-      'sales-trend-line-chart'
-    ]
     const resultState = reactive(props.resultState)
 
     const salesChart = ref(null)
@@ -90,17 +85,26 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      watch(resultState, () => {
-        nextTick(() => {
-          ids.forEach((id) => {
-            const elem = document.getElementById(id)
-            if (elem) {
-              echarts.init(elem).group = group
+      watch(
+        resultState,
+        () => {
+          nextTick(() => {
+            if (salesChart.value.getMyChart()) {
+              salesChart.value.getMyChart().group = group
+            }
+            if (priceChart.value.getMyChart()) {
+              priceChart.value.getMyChart().group = group
+            }
+            if (rankingChart.value.getMyChart()) {
+              rankingChart.value.getMyChart().group = group
+              echarts.connect(group)
             }
           })
-          echarts.connect(group)
-        })
-      })
+        },
+        {
+          deep: true
+        }
+      )
     })
 
     return {

@@ -3,7 +3,11 @@
     @emitSearch="emitSearch"
     @validate="emitValidate"
   />
-  <ItemCompareSalesChart :loading="loading" @download="emitDownload" />
+  <ItemCompareSalesChart
+    v-if="loading"
+    :loading="loading"
+    @download="emitDownload"
+  />
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject } from 'vue'

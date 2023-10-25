@@ -10,7 +10,7 @@
     />
     <DailyTable v-else :resultState="resultState" @download="download" />
   </ResultFrame>
-  <ResultFrame v-if="!isAll && isFinished">
+  <ResultFrame v-if="!isAll">
     <div v-loading2="!isFinished">
       <AsinDailyChart
         v-if="showingType === 1"

@@ -1015,7 +1015,7 @@ export default defineComponent({
           Number(element.shop_count),
           element.shop_fba_count,
           element.parent_asin,
-          element.group_last_30_sales,
+          numFormat(element.group_last_30_sales / 1000),
           element.group_last_30_num,
           element.updated_at,
           element.notice_date,

@@ -378,8 +378,6 @@ export default {
       const categories = resultState.categoryRanks.map((element) => {
         return element.cid_path_title
       })
-
-      categories.shift()
       const header = ['日時', '売上指数', '価格', '最低価格', ...categories]
       const content = resultState.sales.map((element) => {
         return [element.date, element.sales]
@@ -394,12 +392,10 @@ export default {
       })
 
       resultState.categoryRanks.forEach((element, index) => {
-        if (index > 0) {
-          element.trend.forEach((rankElement, rankIndex) => {
-            const ranking = rankElement.rank > 0 ? rankElement.rank : '圏外'
-            content[rankIndex].push(ranking)
-          })
-        }
+        element.trend.forEach((rankElement, rankIndex) => {
+          const ranking = rankElement.rank > 0 ? rankElement.rank : '圏外'
+          content[rankIndex].push(ranking)
+        })
       })
       return [header, ...content]
     }

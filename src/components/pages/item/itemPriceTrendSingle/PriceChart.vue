@@ -4,7 +4,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
+import { defineComponent, reactive, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -19,10 +19,11 @@ export default defineComponent({
   setup(props, { emit }) {
     const state = reactive(props.resultState)
 
-    const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
-      type: 'line',
-      id: 'price-trend-line-chart'
-    })
+    const { mergeOption, drawChart, getOption, setOption, resize, getMyChart } =
+      useChart({
+        type: 'line',
+        id: 'price-trend-line-chart'
+      })
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const option = {
       title: {
@@ -133,17 +134,9 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('price-trend-line-chart')
-      nextTick(() => {
-        drawChart(dom)
-      })
+      drawChart(dom)
     }
     const route = useRoute()
-    onMounted(() => {
-      if (route.query.asin && Array.isArray(state.prices)) {
-        mergeOption(option)
-        updateOption()
-      }
-    })
     watch(
       () => props.resultState.prices,
       (newVal) => {
@@ -158,7 +151,8 @@ export default defineComponent({
     )
 
     return {
-      resize
+      resize,
+      getMyChart
     }
   }
 })
