@@ -129,12 +129,10 @@ export default defineComponent({
       })
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
-      getMyChart().clear()
       mergeOption(updatedOption)
       setOption(oriOption)
 
       const dom = document.getElementById('price-trend-line-chart')
-
       drawChart(dom)
     }
     const route = useRoute()

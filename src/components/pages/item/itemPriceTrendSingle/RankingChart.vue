@@ -129,7 +129,6 @@ export default defineComponent({
       })
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
-      getMyChart().clear()
       mergeOption(updatedOption)
       setOption(oriOption)
 
