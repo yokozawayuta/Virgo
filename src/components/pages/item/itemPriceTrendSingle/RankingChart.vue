@@ -1,6 +1,6 @@
 <template>
   <div class="chart-title">{{ $t('$shop_rank') }}</div>
-  <div :id="chartId" :style="{ minHeight: '400px' }"></div>
+  <div :id="rankChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 
 <script>
@@ -16,6 +16,7 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const chartId = 'asin-ranking-trend-chart'
+    const rankChartId = 'ranking-trend-line-chart'
 
     const state = reactive(props.resultState)
 
@@ -29,7 +30,7 @@ export default defineComponent({
       getMyChart
     } = useChart({
       type: 'line',
-      id: chartId
+      id: rankChartId
     })
     const option = {
       title: {
@@ -148,6 +149,7 @@ export default defineComponent({
     )
     return {
       chartId,
+      rankChartId,
       option,
       updateOption,
       getMyChart,
