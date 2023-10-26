@@ -331,6 +331,7 @@ export default {
     const isLoadingMonthlySales = ref(true)
 
     const dailyPriceData = () => {
+      console.log(resultState.prices.list)
       const asins = resultState.prices.list.map((element) => {
         return element.asin
       })
@@ -353,6 +354,7 @@ export default {
       return [header, ...content]
     }
     const download = (option) => {
+      console.log(option)
       let outputData
       if (option.isPrice) {
         outputData = dailyPriceData()

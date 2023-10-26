@@ -81,7 +81,11 @@ export default defineComponent({
     }
 
     const download = (type) => {
-      emit('download', type)
+      const option = {
+        type,
+        isPrice: true
+      }
+      emit('download', option)
     }
 
     const getAllAuthPro = (auth) => {
