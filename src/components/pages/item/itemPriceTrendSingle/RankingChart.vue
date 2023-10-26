@@ -6,6 +6,8 @@
 <script>
 import { defineComponent, reactive, watch } from 'vue'
 
+import * as echarts from 'echarts'
+
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 export default defineComponent({
@@ -139,6 +141,11 @@ export default defineComponent({
     watch(
       () => props.resultState.categoryRanks,
       (newVal) => {
+        echarts
+          .init(document.getElementById('price-trend-line-chart'), null, {
+            renderer: 'svg'
+          })
+          .dispose()
         mergeOption(option)
         updateOption()
       },

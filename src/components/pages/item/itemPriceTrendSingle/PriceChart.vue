@@ -142,14 +142,11 @@ export default defineComponent({
       () => props.resultState.prices,
       (newVal) => {
         if (route.query.asin && Array.isArray(state.prices)) {
-          if (document.getElementById('price-trend-line-chart')) {
-            echarts
-              .init(document.getElementById('price-trend-line-chart'), null, {
-                renderer: 'svg'
-              })
-              .clear()
-          }
-
+          echarts
+            .init(document.getElementById('price-trend-line-chart'), null, {
+              renderer: 'svg'
+            })
+            .dispose()
           mergeOption(option)
           updateOption()
         }
