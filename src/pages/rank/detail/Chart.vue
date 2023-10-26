@@ -1,5 +1,18 @@
 <template>
-  <div :id="chartId + 'line'" style="height: 400px" v-if="!showNoData"></div>
+  <div class="my-tab-link-container" style="margin-top: 5px">
+    <div class="link-arrow">Daily</div>
+  </div>
+  <div
+    :id="chartId + 'line'"
+    style="
+      height: 600px;
+      position: relative;
+      border: 1px solid #eee;
+      background: white;
+      margin: 0px;
+    "
+    v-if="!showNoData"
+  ></div>
   <div v-else class="showNoData">{{ $t('$noData') }}</div>
 </template>
 <script>
@@ -29,12 +42,29 @@ export default {
     const option = {
       tooltip: {
         trigger: 'axis',
-        formatter: function (params) {}
+        formatter: function (params) {
+          const date = `<div class="toolTip-title">${
+            params?.[0]?.axisValue || ''
+          }</div>`
+          let data = '<table>'
+          params.forEach((item, index) => {
+            data =
+              data +
+              `<tr><td style="color:${item.color}">${
+                item.seriesName
+              }:</td><td class="right">${item.value || ''}</td></tr>`
+          })
+          data = data + '</table>'
+          const html =
+            '<div class="toolTip-table-div">' + date + data + '</div>'
+          return html
+        }
       },
       grid: {
-        bottom: 40,
+        bottom: 140,
         left: 80
       },
+      legend: { show: true, bottom: 20 },
       xAxis: { data: [] },
       yAxis: {
         inverse: true
@@ -43,12 +73,13 @@ export default {
       dataZoom: [
         {
           type: 'inside',
-          start: 0,
-          end: 20
+          start: 80,
+          end: 100
         },
         {
-          start: 0,
-          end: 20
+          start: 80,
+          end: 100,
+          bottom: 100
         }
       ]
     }
@@ -109,4 +140,34 @@ export default {
   }
 }
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.link-arrow {
+  position: relative;
+  width: 115px;
+  font-size: 15px;
+  border: 1px solid #eee;
+  border-bottom: unset;
+  height: 38px;
+  /* padding: 2px; */
+  /* padding-left: 16px; */
+  line-height: 38px;
+  text-align: center;
+  bottom: -4px;
+  z-index: 999;
+  background: white;
+}
+.link-arrow:after {
+  right: -9px;
+  border-right: 1px solid #eee;
+  transform: skew(18deg);
+  content: '';
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  width: 20px;
+  background: white;
+  height: 35px;
+  z-index: 99;
+  border-bottom: 1px solid white;
+}
+</style>

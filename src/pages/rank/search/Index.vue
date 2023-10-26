@@ -1,81 +1,61 @@
 <template>
-  <div class="b-flex">
-    <div class="left">
-      <Category
-        ref="conditionRef"
-        :market="market"
-        type="rank"
-        v-model="condition"
-        @search="changeBreadcrumbAndSearch"
-        @changeBreadcrumb="changeBreadcrumb"
-        @loadFinish="handleLoadFinish"
-      ></Category>
-    </div>
+  <div>
+    <div class="index-search">
+      <el-form label-width="300px" label-position="left" @submit.prevent>
+        <el-form-item label="検索範囲">
+          <el-radio-group v-model="condition.key_word_type" class="ml-4">
+            <el-radio label="item" size="large">商品名</el-radio>
+            <el-radio label="shop" size="large" v-if="market !== 'amazon'">
+              ショップ名
+            </el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item :label="$t('$stat_search_key')">
+          <el-input
+            v-model="condition.key_word"
+            :placeholder="placeholderValue"
+            size="middle"
+            style="width: 300px; height: 30px"
+          ></el-input>
+          <el-button @click="showDialog" class="detail-keyword-btn">
+            検索オプション
+          </el-button>
+        </el-form-item>
 
-    <div class="right">
-      <div class="index-search">
-        <el-form label-width="300px" label-position="left">
-          <el-form-item label="検索範囲">
-            <el-radio-group v-model="condition.key_word_type" class="ml-4">
-              <el-radio label="item" size="large">商品名</el-radio>
-              <el-radio label="shop" size="large" v-if="market !== 'amazon'">
-                ショップ名
-              </el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item :label="$t('$stat_search_key')">
-            <el-input
-              v-model="condition.key_word"
-              :placeholder="placeholderValue"
-              size="middle"
-              style="width: 300px; height: 30px"
-            ></el-input>
-            <el-button @click="showDialog" class="detail-keyword-btn">
-              検索オプション
-            </el-button>
-          </el-form-item>
+        <el-form-item label="集計期間">
+          <el-radio :checked="true">デイリー</el-radio>
+        </el-form-item>
+      </el-form>
 
-          <el-form-item label="集計期間">
-            <span>デイリー</span>
-          </el-form-item>
-        </el-form>
-
-        <el-row class="b-justify-center">
-          <div class="b-flex b-align-center" style="margin-left: 40px">
-            <el-button @click="search">
-              <font-awesome-icon :icon="['fas', 'fa-search']" />
-              <span style="color: white">ランキング検索</span>
-            </el-button>
-            <div class="q-ml-lg b-pointer b-hover-underline" @click="reset">
+      <el-row class="b-justify-center">
+        <div class="b-flex b-align-center" style="margin-left: 40px">
+          <el-button @click="search">
+            <font-awesome-icon :icon="['fas', 'fa-search']" />
+            <span style="color: white">ランキング検索</span>
+          </el-button>
+          <div
+            class="q-ml-lg b-pointer b-hover-underline reset-btn"
+            @click="reset"
+          >
+            <span>
               <font-awesome-icon :icon="['fas', 'fa-undo']" />
               検索をクリア
-            </div>
-          </div>
-        </el-row>
-      </div>
-
-      <el-row class="breadCrumbs-container">
-        <font-awesome-icon :icon="['fas', 'fa-location-dot']" />
-
-        <div class="stat-breadCrumb">
-          <template v-for="(item, index) in breadCrumb" :key="index">
-            <span class="split" v-if="index !== 0">></span>
-            <span
-              :class="index < breadCrumb.length - 1 ? 'active' : ''"
-              @click="index < breadCrumb.length - 1 ? changeCid(item) : ''"
-            >
-              {{ item.title }}
             </span>
-          </template>
+          </div>
         </div>
       </el-row>
+    </div>
 
+    <div v-show="searched">
       <List
         :condition="condition"
         :api="getKeywordData"
-        type="search"
         ref="listRef"
+        type="search"
       ></List>
+    </div>
+    <div v-show="!searched" class="b-flex b-justify-center">
+      {{ $t('キーワードを入力し、「検索」ボタンを押してください。') }}
     </div>
   </div>
   <el-dialog-v2
@@ -142,25 +122,22 @@
   </el-dialog-v2>
 </template>
 <script>
-import { ref, reactive, toRefs } from 'vue'
+import { ref, reactive, toRefs, computed, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { trim } from 'lodash'
 
 import { getKeywordData } from 'src/api/rank.js'
 
-import Category from '../components/Category.vue'
 import List from '../components/List'
 export default {
   name: 'Index',
-  components: { Category, List },
-  props: {},
-  setup() {
+  components: { List },
+  props: { modelValue: {} },
+  setup(props, { emit }) {
     const route = useRoute()
     const state = reactive({
-      conditionRef: null,
       listRef: null,
-      conditionFinish: false,
       keywordList: [],
       keyword: {
         key: '',
@@ -171,41 +148,33 @@ export default {
           not: ''
         }
       },
-      market: route.query?.Cpage || 'rakuten'
+      market: route.query?.Cpage || 'rakuten',
+      searched: false
     })
-    const condition = ref({
-      key_word_type: 'item',
-      key_word: '',
-      cid: route.query.cid_path,
-      market: route.query?.Cpage || 'rakuten'
-    })
-    const breadCrumb = ref([])
-    function changeBreadcrumb(value) {
-      breadCrumb.value = value
-    }
 
-    function changeCid(param, flag = true) {
-      if (!param.unique_key) {
-        state.conditionRef.clickAll()
-      } else {
-        state.conditionRef.expandAndNodeClick(
-          state.conditionRef.getCurrentNode(param.unique_key).data,
-          state.conditionRef.getCurrentNode(param.unique_key)
-        )
+    const condition = computed({
+      get: () => props.modelValue,
+      set: (newVal) => {
+        emit('update:modelValue', newVal)
       }
-    }
-
-    function handleLoadFinish() {
-      state.conditionFinish = true
-    }
+    })
+    condition.value.key_word = route.query?.keyword || ''
+    condition.value.key_word_type = 'item'
 
     function search() {
+      if (condition.value.key_word.trim() === '') {
+        state.searched = false
+        return
+      } else {
+        state.searched = true
+      }
+      delete condition.value.date
+
       setKeyWordToLocal()
-      state.listRef.queryData(1, true)
-    }
-    function changeBreadcrumbAndSearch(value) {
-      changeBreadcrumb(value)
-      search()
+
+      nextTick(() => {
+        state.listRef.queryData(1, true)
+      })
     }
 
     const showKey = ref(false)
@@ -235,17 +204,6 @@ export default {
     }
     const hideDialog = function () {
       showKey.value = false
-    }
-
-    function reset() {
-      condition.value.key_word_type = 'item'
-      condition.value.key_word = ''
-      condition.value.cid_path = ''
-
-      state.conditionRef.setCurrentKey(null)
-      Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach((key) => {
-        state.conditionRef.treeRef.store.nodesMap[key].expanded = false
-      })
     }
 
     const dialogObj = reactive({
@@ -363,16 +321,19 @@ export default {
         }
       }
     }
+
+    function reset() {
+      condition.value.key_word_type = 'item'
+      condition.value.key_word = ''
+      condition.value.cid_path = ''
+      emit('reset')
+    }
     return {
       ...toRefs(state),
       ...toRefs(dialogObj),
       condition,
-      breadCrumb,
-      changeBreadcrumb,
-      changeCid,
-      handleLoadFinish,
+
       search,
-      changeBreadcrumbAndSearch,
       getKeywordData,
       showDialog,
       hideDialog,
@@ -431,30 +392,6 @@ export default {
   }
 }
 
-.breadCrumbs-container {
-  margin: 10px 0px;
-  padding: 7px 10px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.1);
-  display: flex;
-  align-items: center;
-  svg {
-    font-size: 16px !important;
-    color: rgb(119, 119, 119);
-  }
-}
-.left {
-  width: 300px;
-}
-.right {
-  flex: 1;
-  margin: 0 30px;
-}
-.title {
-  margin-right: 20px;
-  font-size: 14px;
-}
 :deep(.el-form-item__label) {
   color: #333;
   font-weight: 900;
@@ -546,6 +483,27 @@ export default {
   &:hover {
     color: black;
     background: #eee;
+  }
+}
+
+.reset-btn {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  span {
+    background: white;
+    border: 1px solid #46b8da;
+    border-radius: 4px;
+    color: #46b8da;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 14px;
+    width: 140px;
+    text-align: center;
+    height: 36px;
+    padding: 5px 8px;
+    margin-right: 20px;
   }
 }
 </style>

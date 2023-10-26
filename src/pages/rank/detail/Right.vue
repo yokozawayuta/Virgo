@@ -1,6 +1,15 @@
 <template>
   <div v-loading="loading">
+    <label for="" class="header-label no-hover" style="margin-left: 10px">
+      <font-awesome-icon :icon="['fas', 'fa-bookmark']" class="q-mr-sm" />
+      商品情報
+    </label>
     <List :condition="{}" :api="getItemInfo" ref="listRef" type="detail"></List>
+
+    <label for="" class="header-label no-hover" style="margin-left: 10px">
+      <font-awesome-icon :icon="['fas', 'fa-trophy']" class="q-mr-sm" />
+      ランキング履歴
+    </label>
     <Chart :data="data" v-if="Object.keys(data).length > 0"></Chart>
     <!-- 排名变化列表 -->
     <div
@@ -11,17 +20,16 @@
       <ul
         id="item-info-ul"
         class="no-left item-list-ul no-border-bottom"
-        style="position: relative"
+        style="position: relative; padding-left: 0; background: white"
       >
         <li class="item-list-li b-flex" style="padding: 0px">
           <div class="item-img-container">
             <a href="#">
               <img
                 :src="
-                  data.item_infos.item_image.replace(
-                    '/fitin=\d*:\d*/',
-                    'fitin=240:240'
-                  )
+                  data.item_infos.item_image
+                    .replace('fitin=60:60', 'fitin=240:240')
+                    .replace('_ex=60x60', '_ex=240x240')
                 "
               />
             </a>
@@ -35,6 +43,7 @@
               id="search-rank-input"
               placeholder="日付による問い合わせ"
               class="control-input circle-border form-control"
+              style="height: 34px; border: unset"
               autocomplete="off"
               name=""
               @change="jumpToAnchor($event, val)"
@@ -97,7 +106,11 @@
     <!-- 商品标签 END -->
 
     <!-- 同类商品列表 -->
-    <div class="" style="margin-bottom: 10px">
+    <div
+      class=""
+      style="margin-bottom: 10px"
+      v-if="Object.keys(topTenSimilar).length > 0"
+    >
       <label
         style="margin-left: 10px; margin-right: 10px"
         class="header-label no-hover"
@@ -133,7 +146,9 @@
             >
               <img
                 :src="
-                  item['item_image'].replace('/fitin=\d*:\d*/', 'fitin=160:160')
+                  item['item_image']
+                    .replace('fitin=60:60', 'fitin=160:160')
+                    .replace('_ex=60x60', '_ex=160x160')
                 "
               />
             </a>
@@ -169,7 +184,11 @@
     <!-- 同类商品排名列表 -->
 
     <!-- 本日综合 -->
-    <div class="" style="margin-bottom: 10px">
+    <div
+      class=""
+      style="margin-bottom: 10px"
+      v-if="Object.keys(topTenAll).length > 0"
+    >
       <label
         style="margin-left: 10px; margin-right: 10px"
         class="header-label no-hover"
@@ -209,7 +228,9 @@
             >
               <img
                 :src="
-                  item['item_image'].replace('/fitin=\d*:\d*/', 'fitin=160:160')
+                  item['item_image']
+                    .replace('fitin=60:60', 'fitin=160:160')
+                    .replace('_ex=60x60', '_ex=160x160')
                 "
               />
             </a>
@@ -270,7 +291,7 @@ export default {
     })
 
     const rankList = computed(() => {
-      const result = []
+      let result = []
       state.data.rank_infos.rank.forEach((rank) => {
         if (!('price' in rank) || Object.keys(rank).length > 2) {
           rank.formatRank = []
@@ -286,6 +307,7 @@ export default {
           result.push(rank)
         }
       })
+      result = result.reverse()
       return result
     })
     const iconColors = ['#DCB400', '#8b8b8b', '#D26400']
@@ -298,22 +320,27 @@ export default {
 
     onMounted(() => {
       state.loading = true
-      getTopItem({
-        cid_path: condition.cid_path,
-        market: condition.market
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          state.topTenSimilar = res.data.data
-        }
-      })
 
-      getTopItem({
-        market: condition.market
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          state.topTenAll = res.data.data
-        }
-      })
+      if (condition.cid_path) {
+        getTopItem({
+          cid_path: condition.cid_path,
+          market: condition.market
+        }).then((res) => {
+          if (res.data.code === 20000) {
+            state.topTenSimilar = res.data.data
+          }
+        })
+      }
+      if (condition.market !== 'amazon') {
+        getTopItem({
+          market: condition.market
+        }).then((res) => {
+          if (res.data.code === 20000) {
+            state.topTenAll = res.data.data
+          }
+        })
+      }
+
       getItemDetail({
         market: condition.market,
         unique_item_code: condition.unique_item_code
@@ -417,6 +444,7 @@ div.hotSearch-header {
   min-height: 50px;
   /* color: #fb7560; */
   color: #08a0e3;
+
   font-size: 20px;
   font-weight: 200;
 }
@@ -673,6 +701,7 @@ body.is-ie div.item-info-container a {
   #searchRankGroup {
     width: 34px;
     background: #08a0e3;
+    height: 34px;
     opacity: 0.8;
     z-index: 999;
     right: 12px;

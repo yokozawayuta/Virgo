@@ -6,7 +6,8 @@ const RANK_URL = {
   GETITEMSALES: '/rank/get-item-sales',
   GETKEYWORDDATA: '/rank/get-keyword-data',
   GETTOPITEM: '/rank/get-top-item',
-  GETITEMDETAIL: '/rank/get-item-detail'
+  GETITEMDETAIL: '/rank/get-item-detail',
+  GETHOTKEYS: '/rank/get-hot-keys'
 }
 export function getIndexData(params) {
   return _post(RANK_URL.GETINDEXDATA, params)
@@ -25,4 +26,7 @@ export function getTopItem(params) {
 }
 export function getItemDetail(params) {
   return _post(RANK_URL.GETITEMDETAIL, params)
+}
+export function getHotKeys(params) {
+  return _post(RANK_URL.GETHOTKEYS, params)
 }

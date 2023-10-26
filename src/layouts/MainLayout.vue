@@ -205,7 +205,6 @@
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url2"
-          target="_blank"
           v-if="authVisibleMap.rakuten.share"
         >
           ランク分析
@@ -315,8 +314,7 @@
       <div class="nav" v-else-if="market === 'yahoo'">
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
-          :href="url.url12"
-          target="_blank"
+          :href="url.url2"
           v-if="authVisibleMap.yahoo.share"
         >
           ランク分析
@@ -391,8 +389,7 @@
       <div class="nav" v-else-if="market === 'amazon'">
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
-          :href="url.url18"
-          target="_blank"
+          :href="url.url2"
           v-if="authVisibleMap.amazon.share"
         >
           ランク分析
@@ -493,7 +490,7 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="page-padding">
-        <router-view v-if="$route.fullPath.includes('stat')" />
+        <router-view v-if="keepPath($route.fullPath)" />
         <router-view v-else :key="$route.fullPath" />
       </q-page>
     </q-page-container>
@@ -612,9 +609,6 @@ export default {
         url9: `${process.env.BASEURL}/edc`,
         url10: `${process.env.BASEURL}/rank`,
 
-        url12: `${process.env.BASEURL}/share?market=1`,
-
-        url18: `${process.env.BASEURL}/share?market=2`,
         url19: `${process.env.BASEURL}/top?Cpage=amazon`,
 
         url15: `${process.env.BASEURL}/personal?Cpage=amazon`,
@@ -1257,6 +1251,18 @@ export default {
     setTimeout(function () {
       getGtm(window, document, 'script', 'dataLayer', 'GTM-TJNB8LZ')
     }, 300)
+
+    function keepPath(fullPath) {
+      const list = ['stat', 'rank/index', 'rank/search']
+      let result = false
+
+      list.forEach((item) => {
+        if (fullPath.includes(item)) {
+          result = true
+        }
+      })
+      return result
+    }
     return {
       url,
       onItemClick,
@@ -1281,7 +1287,8 @@ export default {
       getDefaultPage,
       scrollToTop,
       zoom,
-      noticeMessageUrl
+      noticeMessageUrl,
+      keepPath
     }
   }
 }

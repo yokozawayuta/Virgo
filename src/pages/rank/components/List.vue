@@ -47,10 +47,22 @@
               @click="jumpToDetail(item.unique_item_code)"
               v-if="type !== 'detail'"
             >
-              <img :src="item['item_image']" />
+              <img
+                :src="
+                  item['item_image']
+                    .replace('fitin=60:60', 'fitin=160:160')
+                    .replace('_ex=60x60', '_ex=160x160')
+                "
+              />
             </a>
             <span class="info-link b-pointer" style="width: 160px" v-else>
-              <img :src="item['item_image']" />
+              <img
+                :src="
+                  item['item_image']
+                    .replace('fitin=60:60', 'fitin=160:160')
+                    .replace('_ex=60x60', '_ex=160x160')
+                "
+              />
             </span>
           </div>
 
@@ -59,7 +71,7 @@
               <span>
                 <i class="fa fa-shopping-bag"></i>
                 <a target="_blank" class="ec-link" :href="item['shop_url']">
-                  {{ item['shop_title'] }}
+                  &nbsp;{{ item['shop_title'] }}
                 </a>
                 |
                 <i :class="platFormIcons[item['market']]">
@@ -176,8 +188,11 @@
         <span class="seg-span"></span>
       </ul>
     </template>
-    <div v-else class="b-flex b-justify-center">
-      {{ $t('$noData') }}
+    <div v-else-if="noCondition" class="b-flex b-justify-center">
+      {{ $t('キーワードを入力し、「検索」ボタンを押してください。') }}
+    </div>
+    <div v-else-if="!loading" class="b-flex b-justify-center">
+      {{ $t('検索条件に一致する商品は見つかりませんでした') }}
     </div>
 
     <div class="shop-pagination-content" v-if="type !== 'detail'">
@@ -192,6 +207,7 @@
       />
     </div>
   </div>
+
   <el-dialog-v2
     v-model="isShow"
     title="売上をご覧になりますか？"
@@ -311,7 +327,7 @@ export default {
 
     const { loading, curPage, pageSize, result, totalNum, queryData, resData } =
       useMixPagination({
-        step: 50,
+        step: 3,
         apiFunc: props.api,
         params: props.condition,
         resultFunc: formatData,
@@ -363,24 +379,28 @@ export default {
     }
 
     function jumpToIndex(cid) {
-      router.push({
+      const routeData = router.resolve({
         name: 'rankIndex',
         query: {
           cid_path: cid
         }
       })
+
+      window.open(routeData.href, '_blank')
     }
 
     function jumpToDetail(uniqueItemCode) {
       if (props.type !== 'detail') {
-        router.push({
+        const routeData = router.resolve({
           name: 'rankDetail',
           query: {
             ...route.query,
             unique_item_code: uniqueItemCode,
-            cid_path: props.condition.cid_path
+            cid_path: props.condition.cid_path,
+            type: props.type
           }
         })
+        window.open(routeData.href, '_blank')
       }
     }
 
@@ -388,6 +408,7 @@ export default {
       const element = document.getElementById('item-list-container')
       element.scrollIntoView()
     }
+
     return {
       data,
       iconColors,
@@ -547,6 +568,7 @@ ul.item-list-ul li.item-list-li div.item-img-container:hover {
 }
 ul.item-list-ul li.item-list-li div.item-img-container img {
   width: 160px;
+  height: 160px;
 }
 ul.item-list-ul li.item-list-li div.item-info-container {
   padding-left: 10px;
@@ -779,5 +801,9 @@ i.fa.fa-rakuten::before {
   align-items: center;
   justify-content: flex-end;
   margin: 5px 20px 0px 0;
+}
+
+.no-left {
+  padding-left: 0;
 }
 </style>

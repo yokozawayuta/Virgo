@@ -90,7 +90,7 @@ export default {
     const state = reactive({
       treeLoading: false,
       treeOption: [],
-      expand: false,
+      expand: true,
       isTreeByName: false,
       categoryName: '',
       expandKeysArr: [],
@@ -442,6 +442,7 @@ export default {
           cid_path: '',
           unique_key: null
         })
+        setTreeHeightAuto()
       }
 
       emit('search', state.parentArr)
@@ -449,7 +450,15 @@ export default {
     })
 
     watch([() => props.type, () => props.market], async () => {
+      state.parentArr = []
       await initOption()
+      state.parentArr.unshift({
+        title: $t('$condition5'),
+        cid_path: '',
+        unique_key: null
+      })
+
+      emit('search', state.parentArr)
     })
 
     function getCurrentNodeData() {
@@ -541,6 +550,13 @@ export default {
         return value
       }
     }
+
+    function reset() {
+      setCurrentKey(null)
+      Object.keys(state.treeRef.store.nodesMap).forEach((key) => {
+        state.treeRef.store.nodesMap[key].expanded = false
+      })
+    }
     return {
       ...toRefs(state),
       defaultProps,
@@ -559,7 +575,8 @@ export default {
       customNodeClass,
       expandAndNodeClick,
       initTreeByCid,
-      initOption
+      initOption,
+      reset
     }
   }
 }

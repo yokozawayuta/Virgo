@@ -1,22 +1,41 @@
 <template>
-  <div class="b-flex q-mt-md">
-    <div class="left">
+  <div class="b-flex main-content">
+    <div class="left-content" style="margin-top: 20px">
       <Category
         ref="conditionRef"
         :market="market"
         type="rank"
         v-model="condition"
+        @changeBreadcrumb="changeBreadcrumb"
         @search="jumpToIndex"
       ></Category>
     </div>
-
-    <div class="right">
-      <Right v-if="mountedSearch"></Right>
+    <div class="right-content">
+      <el-row>
+        <div class="stat-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="
+                index < breadCrumb.length - 2 && index > 0 ? 'active' : ''
+              "
+              @click="
+                index < breadCrumb.length - 2 && index > 0 ? jumpTo(item) : ''
+              "
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </el-row>
+      <div class="tab-content">
+        <Right v-if="mountedSearch"></Right>
+      </div>
     </div>
   </div>
 </template>
 <script>
-import { ref, reactive, toRefs } from 'vue'
+import { ref, reactive, toRefs, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import Category from '../components/Category.vue'
@@ -28,9 +47,11 @@ export default {
   setup() {
     const route = useRoute()
     const router = useRouter()
+    const keywords = ref([])
     const state = reactive({
       conditionRef: null,
-      market: route.query?.Cpage || 'rakuten'
+      market: route.query?.Cpage || 'rakuten',
+      linkToType: route.query?.type || 'index'
     })
     const condition = ref({
       market: route.query?.Cpage || 'rakuten',
@@ -42,13 +63,52 @@ export default {
     function jumpToIndex(value) {
       if (!mountedSearch.value) {
         mountedSearch.value = true
+        changeBreadcrumb(value)
       } else {
         const cid = value[value.length - 1].cid_path
+        nextTick(() => {
+          router.push({
+            name: 'rankIndex',
+            query: {
+              cid_path: cid
+            }
+          })
+        })
+      }
+    }
+
+    function jumpToSearch(keyword) {
+      router.push({ name: 'rankSearch', query: { keyword } })
+    }
+
+    const breadCrumb = ref([])
+
+    function changeBreadcrumb(value) {
+      breadCrumb.value = []
+      breadCrumb.value = value
+      breadCrumb.value.push({
+        title: state.linkToType === 'index' ? 'ランキング' : 'こだわり検索'
+      })
+      breadCrumb.value.push({ title: '商品詳細' })
+
+      breadCrumb.value.unshift({
+        title: state.market.replace(
+          state.market[0],
+          state.market[0].toUpperCase()
+        )
+      })
+    }
+
+    function jumpTo(item) {
+      if (state.linkToType === 'index') {
         router.push({
           name: 'rankIndex',
-          query: {
-            cid_path: cid
-          }
+          query: { cid_path: item.cid_path }
+        })
+      } else {
+        router.push({
+          name: 'rankSearch',
+          query: { cid_path: item.cid_path }
         })
       }
     }
@@ -57,76 +117,21 @@ export default {
       ...toRefs(state),
       condition,
       jumpToIndex,
-      mountedSearch
+      mountedSearch,
+      jumpToSearch,
+      keywords,
+      breadCrumb,
+      jumpTo,
+      changeBreadcrumb
     }
   }
 }
 </script>
 <style lang="scss" scoped>
-.index-search {
-  background: #fafafa;
+.tab-content {
+  background: #fff;
+  box-shadow: 0 2px 3px #00000026;
+  min-height: 666px;
   padding: 20px;
-  font-size: 16px;
-  box-shadow: inset 0 0 4px #00000014;
-  margin-bottom: 10px;
-  border: 1px solid #eee;
-  border-radius: 4px;
-  .index-search-item {
-    background: white;
-    display: flex;
-    align-items: center;
-    font-size: 16px;
-    height: 100%;
-    border-radius: 16px;
-    // padding: 0px 12px;
-    svg {
-      font-size: 14px !important;
-      color: rgb(119, 119, 119);
-    }
-  }
-  :deep(.el-input) {
-    height: 100%;
-  }
-  :deep(.el-input__wrapper) {
-    border: unset;
-    border-radius: 16px;
-    .el-icon {
-      font-size: 14px !important;
-      color: rgb(119, 119, 119);
-    }
-  }
-}
-.el-button {
-  background-color: #08a0e3bd;
-  padding: 6px 12px;
-  border: 1px solid #ccc;
-  svg {
-    color: white;
-  }
-  &:hover {
-    cursor: pointer;
-    background-color: #0993d0;
-  }
-}
-
-.breadCrumbs-container {
-  margin: 10px 0px;
-  padding: 7px 10px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.1);
-  display: flex;
-  align-items: center;
-  svg {
-    font-size: 16px !important;
-    color: rgb(119, 119, 119);
-  }
-}
-.left {
-  width: 300px;
-}
-.right {
-  flex: 1;
-  margin: 0 30px;
 }
 </style>

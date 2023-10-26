@@ -164,10 +164,10 @@ api.interceptors.response.use(
       }
       const code = err.response.data.code
       if ((code + '').match(/^3[0-9]*/g)) {
-        // const url = encodeURIComponent(
-        //   window.location.href.replace(process.env.BASEURL, '')
-        // )
-        // window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
+        const url = encodeURIComponent(
+          window.location.href.replace(process.env.BASEURL, '')
+        )
+        window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
       } else if ((code + '').match(/^4[0-9]*/g)) {
         // ElMessage.error($t('$stat_params_error'))
 
