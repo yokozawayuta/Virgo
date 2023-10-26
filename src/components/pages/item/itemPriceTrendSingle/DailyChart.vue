@@ -5,9 +5,21 @@
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>
-      <SalesChart :resultState="resultState" ref="salesChart" />
-      <PriceChart :resultState="resultState" ref="priceChart" />
-      <RankingChart :resultState="resultState" ref="rankingChart" />
+      <SalesChart
+        :resultState="resultState"
+        ref="salesChart"
+        v-if="isFinished"
+      />
+      <PriceChart
+        :resultState="resultState"
+        ref="priceChart"
+        v-if="isFinished"
+      />
+      <RankingChart
+        :resultState="resultState"
+        ref="rankingChart"
+        v-if="isFinished"
+      />
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -63,7 +75,7 @@ export default defineComponent({
     const resultState = reactive(props.resultState)
 
     const salesChart = ref(null)
-    const isFinised = ref(false)
+    const isFinished = ref(false)
     const priceChart = ref(null)
     const rankingChart = ref(null)
 
@@ -76,7 +88,7 @@ export default defineComponent({
     }
 
     const chartResize = () => {
-      if (isFinised.value) {
+      if (isFinished.value) {
         salesChart.value.resize()
         priceChart.value.resize()
         rankingChart.value.resize()
@@ -88,6 +100,8 @@ export default defineComponent({
     }
 
     onMounted(() => {
+      isFinished.value = false
+      isFinished.value = true
       watch(
         resultState,
         () => {
@@ -118,7 +132,7 @@ export default defineComponent({
       priceChart,
       rankingChart,
       getAllAuthPro,
-      isFinised
+      isFinished
     }
   }
 })
