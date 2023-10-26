@@ -134,6 +134,7 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('price-trend-line-chart')
+      getMyChart().clear()
       drawChart(dom)
     }
     const route = useRoute()

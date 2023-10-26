@@ -134,6 +134,7 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('ranking-trend-line-chart')
+      getMyChart().clear()
       drawChart(dom)
     }
 

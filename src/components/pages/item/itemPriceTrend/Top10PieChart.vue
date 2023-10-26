@@ -4,7 +4,7 @@
 </template>
 
 <script>
-import { defineComponent, ref, watch } from 'vue'
+import { defineComponent, ref, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -130,7 +130,13 @@ export default defineComponent({
         deep: true
       }
     )
-
+    onMounted(() => {
+      window.onresize = () => {
+        return (() => {
+          resize()
+        })()
+      }
+    })
     return {
       asinTop10ChartId,
       getMyChart,
