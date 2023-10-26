@@ -1,6 +1,6 @@
 <template>
   <div class="chart-title">{{ $t('$price2') }}</div>
-  <div id="price-trend-line-chart" :style="{ minHeight: '400px' }"></div>
+  <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 
 <script>
@@ -18,11 +18,12 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const state = reactive(props.resultState)
+    const salesChartId = 'price-trend-line-chart'
 
     const { mergeOption, drawChart, getOption, setOption, resize, getMyChart } =
       useChart({
         type: 'line',
-        id: 'price-trend-line-chart'
+        id: salesChartId
       })
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const option = {
@@ -151,7 +152,8 @@ export default defineComponent({
 
     return {
       resize,
-      getMyChart
+      getMyChart,
+      salesChartId
     }
   }
 })
