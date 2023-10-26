@@ -7,6 +7,8 @@
 import { defineComponent, reactive, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
+import * as echarts from 'echarts'
+
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
 import { useChart } from 'src/util/chart.js'
@@ -140,6 +142,14 @@ export default defineComponent({
       () => props.resultState.prices,
       (newVal) => {
         if (route.query.asin && Array.isArray(state.prices)) {
+          if (document.getElementById('price-trend-line-chart')) {
+            echarts
+              .init(document.getElementById('price-trend-line-chart'), null, {
+                renderer: 'svg'
+              })
+              .clear()
+          }
+
           mergeOption(option)
           updateOption()
         }

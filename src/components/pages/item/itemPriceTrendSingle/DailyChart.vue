@@ -5,21 +5,9 @@
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>
-      <SalesChart
-        :resultState="resultState"
-        ref="salesChart"
-        v-if="isFinised"
-      />
-      <PriceChart
-        :resultState="resultState"
-        ref="priceChart"
-        v-if="isFinised"
-      />
-      <RankingChart
-        :resultState="resultState"
-        ref="rankingChart"
-        v-if="isFinised"
-      />
+      <SalesChart :resultState="resultState" ref="salesChart" />
+      <PriceChart :resultState="resultState" ref="priceChart" />
+      <RankingChart :resultState="resultState" ref="rankingChart" />
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -100,7 +88,6 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      isFinised.value = true
       watch(
         resultState,
         () => {
