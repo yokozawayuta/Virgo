@@ -1,10 +1,6 @@
 <template>
   <div :class="[market == 'amazon' ? 'hide' : '']">
-    <ItemCompareRankingChart
-      v-if="loading"
-      :loading="loading"
-      @download="handleDownload"
-    />
+    <ItemCompareRankingChart :loading="loading" @download="handleDownload" />
     <ItemCompareRankingCondition @emitSearch="emitSearch" />
   </div>
 </template>

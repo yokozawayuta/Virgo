@@ -1,6 +1,6 @@
 <template>
   <ItemBreadcrumbOld v-if="!isShop" />
-  <div class="b-flex stat-tab-content">
+  <div class="b-flex stat-tab-content" v-if="market === 'amazon'">
     <a
       :class="is_asin_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
       @click.prevent="changeType(1, $event)"

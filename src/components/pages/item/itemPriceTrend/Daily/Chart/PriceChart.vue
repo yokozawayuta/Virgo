@@ -11,7 +11,7 @@
     </template>
     <template #content>
       <div class="chart-title">{{ $t('$price2') }}</div>
-      <div id="price-trend-line-chart" :style="{ minHeight: '400px' }"></div>
+      <div :id="priceId" :style="{ minHeight: '400px' }"></div>
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
@@ -54,11 +54,12 @@ export default defineComponent({
     chartResize: { require: true }
   },
   setup(props, { emit }) {
+    const priceId = 'price-trend-line-chart'
     const state = reactive(props.resultState)
     const route = useRoute()
     const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
       type: 'line',
-      id: 'price-trend-line-chart'
+      id: priceId
     })
     const tooltipHtml = (data) => {
       const tooltipBody = data
@@ -211,7 +212,8 @@ export default defineComponent({
     return {
       download,
       getAllAuthPro,
-      resize
+      resize,
+      priceId
     }
   }
 })
