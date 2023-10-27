@@ -73,7 +73,7 @@ export default defineComponent({
       ) {
         const params = {
           market: state.market,
-          unique_item_codes: '3#:@#:@' + state.inputUrl,
+          unique_item_codes: ['3#:@#:@' + state.inputUrl],
           catalog_id: state.catalogId
         }
         noticeItems(params).then((res) => {
