@@ -50,7 +50,8 @@
     "vue-i18n": "^9.0.0",
     "vue-router": "^4.0.0",
     "vuex": "^4.0.1",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "xlsx-style": "^0.8.13"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.13.14",

@@ -1,6 +1,7 @@
 import { _post } from 'boot/axios'
 import Papa from 'papaparse'
 import * as XLSX from 'xlsx'
+import XLSXS from 'xlsx-style'
 
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -142,6 +143,9 @@ function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
         ws[item].z = '#-'
       }
     }
+    wb.Sheets.Sheet1['!cols'].push({
+      wpx: 140
+    })
   }
   XLSX.utils.book_append_sheet(wb, ws, wsName)
   XLSX.utils.sheet_to_csv() // 将数据添加到工作薄
@@ -170,6 +174,28 @@ function downloadCsv(oriData, fileName) {
   urlObject.revokeObjectURL(url)
 }
 
-export { downloadExcel, downloadCsv }
+function downloadExcel1(oriData, fileName, sheetName = 'Sheet1') {
+  const wb = XLSX.utils.book_new()
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['hellow', 'world'],
+    [1, 2]
+  ])
+  const cellStyle = {
+    font: {
+      bold: true,
+      color: '#FF0000'
+    },
+    fill: {
+      fgColor: {
+        rgb: 'FFFF0000'
+      }
+    }
+  }
+  XLSXS.utils.sheet_setCellStyle(ws, 'A1', cellStyle)
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1')
+  XLSX.writeFile(wb, 'example.xlsx')
+}
+
+export { downloadExcel, downloadCsv, downloadExcel1 }
 
 export { NDownLoad }

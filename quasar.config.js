@@ -8,6 +8,7 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js
 
+const { config } = require('@fortawesome/fontawesome-svg-core')
 const ESLintPlugin = require('eslint-webpack-plugin')
 const { configure } = require('quasar/wrappers')
 module.exports = configure(function (ctx) {
@@ -63,6 +64,24 @@ module.exports = configure(function (ctx) {
             return require('./config/.env.prod.json')
         }
       })(),
+      extendWebpack(cfg) {
+        cfg.resolve.fallback = {
+          fs: false,
+          crypto: false,
+          Buffer: false,
+          os: false,
+          path: false,
+          stream: false,
+          assert: false,
+          dns: false,
+          net: false,
+          tls: false,
+          http2: false,
+          https: false,
+          http: false,
+          zlib: false
+        }
+      },
 
       // transpile: false,
       // publicPath: '/',
@@ -83,12 +102,14 @@ module.exports = configure(function (ctx) {
 
       // https://v2.quasar.dev/quasar-cli-webpack/handling-webpack
       // "chain" is a webpack-chain object https://github.com/neutrinojs/webpack-chain
-
       chainWebpack(chain) {
         chain
           .plugin('eslint-webpack-plugin')
           .use(ESLintPlugin, [{ extensions: ['js', 'vue'] }])
-
+        chain.externals({
+          './cptable': 'var cptable'
+        })
+        // config.resolve.fallback.set('fs', false)
         // chain.entry('/src').output.filename('js/index.js')
         // chain.output.filename('js/[name].js?v=' + new Date().getTime())
         // chain.output.chunkFilename('js/[name].js?v=' + new Date().getTime())

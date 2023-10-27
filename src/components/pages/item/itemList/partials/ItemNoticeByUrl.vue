@@ -86,6 +86,8 @@ export default defineComponent({
             ElMessage.warning($t('$itemTrackAlreadyInFolder'))
           }
         })
+      } else {
+        ElMessage.error($t('$textIsInvalid'))
       }
     }, 500)
 

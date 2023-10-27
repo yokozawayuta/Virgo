@@ -209,7 +209,9 @@ export default defineComponent({
           }
         })
       })
-
+      if (state.option.series.length > 10) {
+        lineBaseOption.grid.bottom = '120'
+      }
       setOption(lineBaseOption)
       mergeOption(state.option)
       const mergedOption = getOption()
@@ -355,7 +357,7 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '100',
+        left: '60',
         right: '0.5%',
         top: '3%',
         bottom: '80px',

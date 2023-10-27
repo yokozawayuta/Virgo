@@ -33,6 +33,14 @@
               >
                 {{ $t('$search') }}
               </NButton>
+              <NButton
+                type="default"
+                class="q-mt-xs"
+                colorType="blue"
+                @click="down"
+              >
+                {{ '1233213' }}
+              </NButton>
             </el-row>
           </el-form>
         </el-col>
@@ -73,7 +81,7 @@
               <p>
                 {{ $t('$itemName') }}:
                 <a
-                  class="underline"
+                  class="shop-hover-underline"
                   :href="condition.itemInfo.itemUrl"
                   target="_blank"
                   style="color: #409eff"
@@ -133,11 +141,12 @@
 <script>
 import { defineComponent, reactive, ref, nextTick, toRefs } from 'vue'
 
+import { downloadExcel1 } from 'src/util/download'
+
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import Top10PieChart from 'src/components/pages/item/itemPriceTrend/Top10PieChart.vue'
-
 export default defineComponent({
   components: {
     ConditionFrame,
@@ -197,6 +206,9 @@ export default defineComponent({
         }
       })
     }
+    function down() {
+      downloadExcel1()
+    }
     return {
       validate,
       condition,
@@ -205,6 +217,7 @@ export default defineComponent({
       showMoreAsinDialog,
       updateEndDate,
       updateStartDate,
+      down,
       ...toRefs(state)
     }
   }
@@ -237,10 +250,6 @@ export default defineComponent({
   gap: 2px 10px;
   grid-template-columns: repeat(3, 1fr);
   margin-bottom: 5px;
-}
-.underline {
-  text-decoration: underline;
-  cursor: pointer;
 }
 .open-more-dialog {
   color: #337ab7;
