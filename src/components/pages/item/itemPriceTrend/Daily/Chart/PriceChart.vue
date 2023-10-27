@@ -196,7 +196,7 @@ export default defineComponent({
     watch(
       () => props.resultState.prices,
       (newVal) => {
-        if (!route.query.asin) {
+        if (!route.query.asin && props.resultState.prices?.list) {
           mergeOption(option)
           updateOption()
         }
