@@ -89,7 +89,7 @@ export default {
         // 商品信息
         itemTitle: '',
         itemUrl: '',
-        rank_asin: '',
+        asin: '',
         price: '',
         updatedAt: '',
         reviewNum: '',
@@ -131,7 +131,7 @@ export default {
           ? info.item_image.replace('_AC_US60_da.', '')
           : ''
         conditionState.itemInfo.itemUrl = info.item_url
-        conditionState.itemInfo.rank_asin = info.rank_asin
+        conditionState.itemInfo.asin = info.asin
         conditionState.itemInfo.price = info.price
         conditionState.itemInfo.reviewNum = info.review_num
         conditionState.itemInfo.reviewRate = info.review_rate

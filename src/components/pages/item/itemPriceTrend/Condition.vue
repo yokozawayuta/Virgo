@@ -73,6 +73,7 @@
               <p>
                 {{ $t('$itemName') }}:
                 <a
+                  class="underline"
                   :href="condition.itemInfo.itemUrl"
                   target="_blank"
                   style="color: #409eff"
@@ -84,7 +85,7 @@
           </el-row>
           <el-row>
             <el-col :span="16" align="top">
-              <p>{{ $t('$asin') }}: {{ condition.itemInfo.rank_asin }}</p>
+              <p>{{ $t('$asin') }}: {{ condition.itemInfo.asin }}</p>
               <p>{{ $t('$trend_index9') }}: {{ condition.itemInfo.price }}</p>
               <p>{{ $t('$updateTime') }}: {{ condition.itemInfo.updatedAt }}</p>
               <p>{{ $t('$reviewNum2') }}: {{ condition.itemInfo.reviewNum }}</p>
@@ -237,7 +238,10 @@ export default defineComponent({
   grid-template-columns: repeat(3, 1fr);
   margin-bottom: 5px;
 }
-
+.underline {
+  text-decoration: underline;
+  cursor: pointer;
+}
 .open-more-dialog {
   color: #337ab7;
   height: auto !important;

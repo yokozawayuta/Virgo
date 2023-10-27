@@ -36,7 +36,7 @@
               <div class="chart-title">{{ title }}</div>
 
               <div
-                id="Amazon"
+                :id="amazonId"
                 :style="{ height: '400px', minHeight: '400px' }"
               ></div>
             </div>
@@ -87,6 +87,7 @@ export default defineComponent({
       title: $t('$daily') + $t('$trend_tablep2'),
       showNoData: false,
       chartId: 'day',
+      amazonId: 'amazon-id',
       result: inject('trendDailySales'),
       option: {
         xAxis: { data: [], axisLabel: {} },
@@ -305,7 +306,7 @@ export default defineComponent({
     const { mergeOption, init, resize, getOption, setOption, getMyChart } =
       useChart({
         type: 'line',
-        id: 'Amazon',
+        id: state.amazonId,
         unitType: 'sales'
       })
 

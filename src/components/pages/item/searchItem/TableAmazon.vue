@@ -247,7 +247,7 @@ export default defineComponent({
                     h(
                       'span',
                       {
-                        class: 'genre-text shop-hover-underline'
+                        class: 'genre-text'
                       },
                       scope?.category[item]
                     )

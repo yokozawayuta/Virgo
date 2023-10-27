@@ -34,7 +34,7 @@
               {{ title }}
             </div>
             <div
-              :id="chartId + 'line'"
+              :id="salesId"
               :style="{ height: '500px', minHeight: '500px' }"
             ></div>
           </div>
@@ -74,6 +74,7 @@ export default defineComponent({
       title: $t('$monthly') + $t('$trend_tablep2'),
       showNoData: false,
       chartId: 'month',
+      salesId: 'compare_sales_id',
       result: inject('monthlySalesResult'),
       option: {
         xAxis: { data: [], axisLabel: { rotate: 45 } },
@@ -313,7 +314,7 @@ export default defineComponent({
     const { mergeOption, init, resize, getOption, setOption, getMyChart } =
       useChart({
         type: 'line',
-        id: 'monthline',
+        id: state.salesId,
         unitType: 'sales'
       })
 
