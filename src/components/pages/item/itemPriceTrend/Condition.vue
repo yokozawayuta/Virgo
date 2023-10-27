@@ -33,14 +33,6 @@
               >
                 {{ $t('$search') }}
               </NButton>
-              <NButton
-                type="default"
-                class="q-mt-xs"
-                colorType="blue"
-                @click="down"
-              >
-                {{ '1233213' }}
-              </NButton>
             </el-row>
           </el-form>
         </el-col>
@@ -141,8 +133,6 @@
 <script>
 import { defineComponent, reactive, ref, nextTick, toRefs } from 'vue'
 
-import { downloadExcel1 } from 'src/util/download'
-
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
@@ -206,9 +196,6 @@ export default defineComponent({
         }
       })
     }
-    function down() {
-      downloadExcel1()
-    }
     return {
       validate,
       condition,
@@ -217,7 +204,6 @@ export default defineComponent({
       showMoreAsinDialog,
       updateEndDate,
       updateStartDate,
-      down,
       ...toRefs(state)
     }
   }
