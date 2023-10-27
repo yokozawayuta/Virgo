@@ -24,12 +24,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash'
 
-import {
-  noticeItemByUrl,
-  searchItem,
-  noticeItems,
-  RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
+import { noticeItemByUrl, noticeItems } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 export default defineComponent({
   name: 'FilterForm',
@@ -76,39 +71,21 @@ export default defineComponent({
         (isAsin && route.query?.Cpage === 'amazon') ||
         (isLowerCaseAsin && route.query?.Cpage === 'amazon')
       ) {
-        const asin = state.inputUrl
         const params = {
-          market: 'amazon',
-          asin
+          market: state.market,
+          unique_item_codes: '3#:@#:@' + state.inputUrl,
+          catalog_id: state.catalogId
         }
-        searchItem(params).then((res) => {
-          if (
-            res.data.code === RESPONSE_CODE_SUCCESS &&
-            res.data.data.list.length === 1
-          ) {
-            const params = {
-              market: state.market,
-              unique_item_codes: [res.data.data.list[0].unique_item_code],
-              catalog_id: state.catalogId
-            }
-            noticeItems(params).then((res) => {
-              if (res.data.data.success > 0) {
-                state.refresh = true
-                ElMessage.success(
-                  res.data.data.success + $t('$itemTrackSuccess')
-                )
-                state.inputUrl = ''
-                state.refresh = false
-              } else {
-                ElMessage.warning($t('$itemTrackAlreadyInFolder'))
-              }
-            })
+        noticeItems(params).then((res) => {
+          if (res.data.data.success > 0) {
+            state.refresh = true
+            ElMessage.success(res.data.data.success + $t('$itemTrackSuccess'))
+            state.inputUrl = ''
+            state.refresh = false
           } else {
-            ElMessage.error($t('$noSalesInLastThirtyDays'))
+            ElMessage.warning($t('$itemTrackAlreadyInFolder'))
           }
         })
-      } else {
-        ElMessage.error($t('$textIsInvalid'))
       }
     }, 500)
 
