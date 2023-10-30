@@ -31,7 +31,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, reactive, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -96,7 +96,9 @@ export default defineComponent({
     watch(
       () => props.resultState.prices,
       (newVal) => {
+        console.log(props.resultState.prices?.list)
         if (!route.query.asin && props.resultState.prices?.list) {
+          console.log(123123)
           createTableData()
         }
       },
@@ -104,7 +106,6 @@ export default defineComponent({
         deep: true
       }
     )
-    onMounted(createTableData)
 
     return {
       state,

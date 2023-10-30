@@ -109,12 +109,6 @@ function NDownLoad(params, url, type) {
   }
 }
 
-// oriData = [
-//   [header1,header2,header3,header4],
-//   [value1,value2,value3,value4],
-//   [value1,value2,value3,value4],
-//   [value1,value2,value3,value4],
-// ]
 function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
   if (!fileName) {
     const date = new Date().getTime()
