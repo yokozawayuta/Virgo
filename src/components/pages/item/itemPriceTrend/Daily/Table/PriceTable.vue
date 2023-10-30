@@ -96,9 +96,7 @@ export default defineComponent({
     watch(
       () => props.resultState.prices,
       (newVal) => {
-        console.log(props.resultState.prices?.list)
         if (!route.query.asin && props.resultState.prices?.list) {
-          console.log(123123)
           createTableData()
         }
       },
