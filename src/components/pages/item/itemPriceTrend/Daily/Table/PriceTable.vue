@@ -32,6 +32,7 @@
 
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import { ChartFrame } from 'src/components'
@@ -91,8 +92,18 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-
-    watch(() => props.resultState.prices, createTableData)
+    const route = useRoute()
+    watch(
+      () => props.resultState.prices,
+      (newVal) => {
+        if (!route.query.asin && props.resultState.prices?.list) {
+          createTableData()
+        }
+      },
+      {
+        deep: true
+      }
+    )
     onMounted(createTableData)
 
     return {

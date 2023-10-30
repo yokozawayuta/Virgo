@@ -1,7 +1,6 @@
 import { _post } from 'boot/axios'
 import Papa from 'papaparse'
 import * as XLSX from 'xlsx'
-// import XLSXS from 'xlsx-style'
 
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -170,29 +169,6 @@ function downloadCsv(oriData, fileName) {
   // 移除链接释放资源
   urlObject.revokeObjectURL(url)
 }
-
-// function downloadExcel1(oriData, fileName, sheetName = 'Sheet1') {
-//   const wb = XLSX.utils.book_new()
-//   const ws = XLSX.utils.aoa_to_sheet([
-//     ['hellow', 'world'],
-//     [1, 2]
-//   ])
-//   const cellStyle = {
-//     font: {
-//       bold: true,
-//       color: '#FF0000'
-//     },
-//     fill: {
-//       fgColor: {
-//         rgb: 'FFFF0000'
-//       }
-//     }
-//   }
-//   XLSXS.utils.sheet_setCellStyle(ws, 'A1', cellStyle)
-//   XLSX.utils.book_append_sheet(wb, ws, 'Sheet1')
-//   XLSX.writeFile(wb, 'example.xlsx')
-// }
-
 export { downloadExcel, downloadCsv }
 
 export { NDownLoad }

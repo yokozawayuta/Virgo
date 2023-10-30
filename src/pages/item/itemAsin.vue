@@ -18,6 +18,7 @@
             :isFinished="isFinished"
             :showingType="showingType"
             :isLoadingDailySales="isLoadingDailySales"
+            :isLoadingPriceTransition="isLoadingPriceTransition"
             :isLoadingMonthlySales="isLoadingMonthlySales"
             :resultState="resultState"
             :monthlyConditionState="monthlyConditionState"
@@ -296,7 +297,9 @@ export default {
       () => route.query.asin,
       () => {
         if (route.path.indexOf('/item/asinTrend') > -1) {
+          isFinished.value = false
           // 防止页面跳转到新页面时还监听
+          isFinished.value = true
           if (!route.query.asin) {
             isAll.value = true
             getDailyResult()
@@ -316,7 +319,7 @@ export default {
     )
     /** 获取数据 */
     const isLoadingDailySales = ref(true)
-    const isLoadingPriceTransition = ref(false)
+    const isLoadingPriceTransition = ref(true)
     const isLoadingSeller = ref(true)
 
     const monthRange = getLocal('shop-dateRange').monthRange
@@ -449,7 +452,6 @@ export default {
         downloadExcel(outputData)
       }
     }
-    getItemsAsin()
     return {
       isAll,
       conditionState,

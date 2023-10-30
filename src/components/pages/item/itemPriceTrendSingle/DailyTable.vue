@@ -20,8 +20,8 @@
     </template>
     <template #content>
       <NTable
-        :tableName="state.tableName"
-        :tableData="state.data"
+        :tableName="tableName"
+        :tableData="data"
         :multipleSelect="false"
         border
         stripe
@@ -31,7 +31,8 @@
 </template>
 
 <script>
-import { computed, defineComponent } from 'vue'
+import { reactive, defineComponent, watch, toRefs } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import { ChartFrame } from 'src/components'
@@ -53,14 +54,23 @@ export default defineComponent({
     }
   },
   setup(props, { emit }) {
-    const state = computed(() => {
-      const sales = props.resultState.sales
-      const prices = props.resultState.prices
-      const minPrices = props.resultState.minPrices
-      const categoryRanks = props.resultState.categoryRanks
-      let tableName = []
+    const state = reactive({
+      prices: [],
+      sales: [],
+      minPrices: [],
+      categoryRanks: [],
+      data: [],
+      tableName: []
+    })
+
+    const createTableData = () => {
+      state.sales = props.resultState.sales
+      state.prices = props.resultState.prices
+      state.minPrices = props.resultState.minPrices
+      state.categoryRanks = props.resultState.categoryRanks
+      state.tableName = []
       // 下層ジャンルのヘッダー
-      const allGenresHeader = categoryRanks
+      const allGenresHeader = state.categoryRanks
         .map((element, index) => {
           return {
             label: element.cid_path_title,
@@ -78,9 +88,9 @@ export default defineComponent({
             }
           }
         })
-        .splice(1, categoryRanks.length - 1)
-      if (categoryRanks.length === 0) {
-        tableName = [
+        .splice(1, state.categoryRanks.length - 1)
+      if (state.categoryRanks.length === 0) {
+        state.tableName = [
           {
             label: '日時',
             prop: 'date'
@@ -102,7 +112,7 @@ export default defineComponent({
           }
         ]
       } else {
-        tableName = [
+        state.tableName = [
           {
             label: '日時',
             prop: 'date'
@@ -129,7 +139,7 @@ export default defineComponent({
                 label: 'TOPジャンル',
                 children: [
                   {
-                    label: categoryRanks[0].cid_path_title,
+                    label: state.categoryRanks[0].cid_path_title,
                     prop: 'genre_rank_0',
                     render(h, scope) {
                       const fontStyle =
@@ -165,28 +175,23 @@ export default defineComponent({
         return [scope['genre_rank_' + index], fontStyle]
       }
       // Tableに必要な数字を作成
-      const result = sales.map((element, index) => {
+      state.data = state.sales.map((element, index) => {
         const data = {
           ...element,
           sales: numFormat(element.sales),
-          price: numFormat(prices[index].value),
-          minPrice: numFormat(minPrices[index].value)
+          price: numFormat(state.prices[index].value),
+          minPrice: numFormat(state.minPrices[index].value)
         }
-        for (let i = 0; i < categoryRanks.length; i++) {
+        for (let i = 0; i < state.categoryRanks.length; i++) {
           const rankIndex = `genre_rank_${i}`
           data[rankIndex] =
-            categoryRanks[i].trend[index].rank === 0
+            state.categoryRanks[i].trend[index].rank === 0
               ? $t('$outOfRange')
-              : categoryRanks[i].trend[index].rank
+              : state.categoryRanks[i].trend[index].rank
         }
         return data
       })
-      return {
-        data: result,
-        tableName
-      }
-    })
-
+    }
     const download = (type) => {
       const params = {
         type,
@@ -194,13 +199,24 @@ export default defineComponent({
       }
       emit('download', params)
     }
-
+    const route = useRoute()
+    watch(
+      () => props.resultState.prices,
+      (newVal) => {
+        if (route.query.asin && props.resultState?.prices) {
+          createTableData()
+        }
+      },
+      {
+        deep: true
+      }
+    )
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
 
     return {
-      state,
+      ...toRefs(state),
       download,
       getAllAuthPro
     }
