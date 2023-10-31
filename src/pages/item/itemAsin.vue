@@ -111,8 +111,10 @@ export default {
     const isFinished = ref(false)
     // 获取子asin面包屑 以及日次数据
     const getItemDetail = async () => {
+      if (!isAll.value) {
+        isFinished.value = false
+      }
       showingType.value = conditionState.reportType
-      isFinished.value = false
       const params = {
         market: 'amazon',
         unique_item_code: conditionState.unique_item_code,
@@ -143,7 +145,9 @@ export default {
         resultState.categoryRanks = data.data.category_rank
         resultState.sales = data.data.sales_data
       }
-      isFinished.value = true
+      if (!isAll.value) {
+        isFinished.value = true
+      }
     }
     // 获取 出品者数
     const getAmazonSales = async (param) => {
@@ -218,6 +222,9 @@ export default {
     }
     /** 获取组的日次数据 */
     const getDailyResult = async () => {
+      isFinished.value = false
+      resultState.prices = []
+      resultState.sales = []
       showingType.value = conditionState.reportType
       isLoadingDailySales.value = true
       isLoadingPriceTransition.value = true
@@ -242,6 +249,7 @@ export default {
       resultState.sales = data1.data.trend
       isLoadingDailySales.value = false
       isLoadingPriceTransition.value = false
+      isFinished.value = true
     }
     // 获取月销售额
     const getMonthlyTrendSales = async () => {
@@ -297,9 +305,7 @@ export default {
       () => route.query.asin,
       () => {
         if (route.path.indexOf('/item/asinTrend') > -1) {
-          isFinished.value = false
           // 防止页面跳转到新页面时还监听
-          isFinished.value = true
           if (!route.query.asin) {
             isAll.value = true
             getDailyResult()

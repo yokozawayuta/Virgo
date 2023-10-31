@@ -287,6 +287,7 @@ export default defineComponent({
                         onClick: () => {
                           const query = () => {
                             if (index === 0) {
+                              ElMessage.success($t('$filteredByCategoryLv1'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -294,6 +295,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 1) {
+                              ElMessage.success($t('$filteredByCategoryLv2'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -301,6 +303,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 2) {
+                              ElMessage.success($t('$filteredByCategoryLv3'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -308,6 +311,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 3) {
+                              ElMessage.success($t('$filteredByCategoryLv4'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -315,6 +319,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 4) {
+                              ElMessage.success($t('$filteredByCategoryLv5'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -322,6 +327,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 5) {
+                              ElMessage.success($t('$filteredByCategoryLv6'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -329,6 +335,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 6) {
+                              ElMessage.success($t('$filteredByCategoryLv7'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
