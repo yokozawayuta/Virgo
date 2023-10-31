@@ -2,8 +2,8 @@ import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
 
 import { maxNumber } from 'src/util'
+import { isDateIntervalExceedsOneYear } from 'src/util/date'
 import { close, open } from 'src/util/loading'
-
 export const STAT_URL = {
   SEARCHSHOP: '/stat/search-shop',
   SEARCHMAKER: '/stat/search-maker',
@@ -16,6 +16,7 @@ export const STAT_URL = {
   SAVEECREPORTITEM: '/stat/save-ec-report-item',
   GETJANINFO: '/stat/get-jan-info'
 }
+
 export function searchShop(params) {
   return _post(STAT_URL.SEARCHSHOP, params)
 }
@@ -42,7 +43,41 @@ export function getTrendData(params) {
     close()
     return Promise.reject('')
   }
-  return _post(STAT_URL.GETTRENDDATA, params).finally(() => {
+
+  if (params.show_type === 's_item_count') {
+    if ((params.cid_path + '').split('@').length <= 3) {
+      ElMessage.warning(`業種分析での商品点数の選択は、
+      期間1年間以内及びLV2ジャンル以下
+      にしてください。
+      `)
+      close()
+      return Promise.reject('')
+    }
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage.warning(`業種分析での商品点数の選択は、
+      期間1年間以内及びLV2ジャンル以下
+      にしてください。
+      `)
+      close()
+      return Promise.reject('')
+    }
+  }
+
+  return new Promise((resolve, reject) => {
+    const func = () => {
+      _post(STAT_URL.GETTRENDDATA, params).then((res) => {
+        if (res.data.code !== 20001) {
+          resolve(res)
+        } else {
+          setTimeout(() => {
+            // 在2秒后执行
+            func()
+          }, 3000)
+        }
+      })
+    }
+    func()
+  }).finally(() => {
     close()
   })
 }
@@ -66,6 +101,26 @@ export function getScaleData(params) {
     close()
     return Promise.reject('')
   }
+
+  if (params.show_type === 's_item_count') {
+    if ((params.cid_path + '').split('@').length <= 3) {
+      ElMessage.warning(`業種分析での商品点数の選択は、
+      期間1年間以内及びLV2ジャンル以下
+      にしてください。
+      `)
+      close()
+      return Promise.reject('')
+    }
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage.warning(`業種分析での商品点数の選択は、
+      期間1年間以内及びLV2ジャンル以下
+      にしてください。
+      `)
+      close()
+      return Promise.reject('')
+    }
+  }
+
   if (
     (params.price_start && !maxNumber(params.price_start)) ||
     (params.price_end && !maxNumber(params.price_end))
@@ -74,16 +129,77 @@ export function getScaleData(params) {
     close()
     return Promise.reject('')
   }
-  return _post(STAT_URL.GETSCALEDATA, params).finally(() => {
+  return new Promise((resolve, reject) => {
+    const func = () => {
+      _post(STAT_URL.GETSCALEDATA, params).then((res) => {
+        if (res.data.code !== 20001) {
+          resolve(res)
+        } else {
+          setTimeout(() => {
+            // 在2秒后执行
+            func()
+          }, 3000)
+        }
+      })
+    }
+    func()
+  }).finally(() => {
     close()
   })
 }
 export function getDefaultMaxPrice(params) {
+  if (params.show_type === 's_item_count') {
+    if ((params.cid_path + '').split('@').length <= 3) {
+      ElMessage.warning(`業種分析での商品点数の選択は、
+      期間1年間以内及びLV2ジャンル以下
+      にしてください。
+      `)
+
+      return Promise.reject('')
+    }
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage.warning(`業種分析での商品点数の選択は、
+      期間1年間以内及びLV2ジャンル以下
+      にしてください。
+      `)
+
+      return Promise.reject('')
+    }
+  }
   return _post(STAT_URL.GETDEFAULTMAXPRICE, params)
 }
 export function getPriceDifferData(params) {
   open()
-  return _post(STAT_URL.GETPRICEDIFFERDATA, params).finally(() => {
+  if (params.show_type === 's_item_count') {
+    if ((params.cid_path + '').split('@').length <= 3) {
+      ElMessage.warning(`業種分析での商品点数の選択は、
+      期間1年間以内及びLV2ジャンル以下
+      にしてください。
+      `)
+      close()
+      return Promise.reject('')
+    }
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage.warning(`業種分析での商品点数の選択は、
+      期間1年間以内及びLV2ジャンル以下
+      にしてください。
+      `)
+      close()
+      return Promise.reject('')
+    }
+  }
+  return new Promise((resolve, reject) => {
+    const func = () => {
+      _post(STAT_URL.GETPRICEDIFFERDATA, params).then((res) => {
+        if (res.data.code !== 20001) {
+          resolve(res)
+        } else {
+          func()
+        }
+      })
+    }
+    func()
+  }).finally(() => {
     close()
   })
 }

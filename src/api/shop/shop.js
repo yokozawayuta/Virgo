@@ -1,5 +1,7 @@
 import { _post } from 'boot/axios'
+import { ElMessage } from 'element-plus'
 
+import { isDateIntervalExceedsOneYear } from 'src/util/date'
 export const SHOP_URL = {
   GETITEMLISTTRACK: '/shop/get-item-list-track',
   GETITEMLIST: '/shop/get-item-list',
@@ -17,6 +19,7 @@ export const SHOP_URL = {
   GETDATERANGE: '/auth/get-date-range',
   GETAMAZONITEMTREND: '/shop/get-amazon-item-trend'
 }
+
 //  改名追击， 价格追击列表
 export function getItemListTrack(params) {
   return _post(SHOP_URL.GETITEMLISTTRACK, params)
@@ -63,7 +66,35 @@ export function getTrendDetail(params) {
 }
 // 获取比较店铺类目
 export function getShopScaleSales(params) {
-  return _post(SHOP_URL.GETSHOPSCALESALES, params)
+  if (!params.show_type) {
+    params.show_type = 'sales'
+  }
+  if (params.show_type === 's_item_count') {
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage.warning(`ショップ分析での商品点数の選択は、
+      期間1年間以内
+      にしてください。
+      `)
+      close()
+      return Promise.reject('')
+    }
+  }
+
+  return new Promise((resolve, reject) => {
+    const func = () => {
+      _post(SHOP_URL.GETSHOPSCALESALES, params).then((res) => {
+        if (res.data.code !== 20001) {
+          resolve(res)
+        } else {
+          setTimeout(() => {
+            // 在2秒后执行
+            func()
+          }, 3000)
+        }
+      })
+    }
+    func()
+  })
 }
 // 关注\取消关注商品接口
 export function noticeShopItem(params) {

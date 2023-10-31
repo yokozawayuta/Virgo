@@ -9,22 +9,42 @@
         :rules="rules"
         ref="formRef"
       >
-        <el-form-item :label="$t('$shop_compareShop_13')" prop="date">
-          <DateRange
-            v-model:startMonth="dateStart"
-            v-model:endMonth="dateEnd"
-            :monthArr="monthOption"
-            :needError="false"
-          />
-        </el-form-item>
-        <el-form-item :label="$t('$shop_compareShop_14')">
-          <CategorySales
-            ref="categoryRef"
-            :cidPath="cid_path"
-            @callback="getCategory"
-            :platform_shop_codes="platform_shop_codes"
-          ></CategorySales>
-        </el-form-item>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item :label="$t('$shop_compareShop_13')" prop="date">
+              <DateRange
+                v-model:startMonth="dateStart"
+                v-model:endMonth="dateEnd"
+                :monthArr="monthOption"
+                :needError="false"
+              />
+            </el-form-item>
+
+            <el-form-item :label="$t('$shop_compareShop_14')">
+              <CategorySales
+                ref="categoryRef"
+                :cidPath="cid_path"
+                @callback="getCategory"
+                :platform_shop_codes="platform_shop_codes"
+              ></CategorySales>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="12">
+            <el-form-item :label="$t('$stat_show_unit')" prop="date">
+              <div style="width: 200px">
+                <NStatSelect
+                  title=""
+                  size="2"
+                  v-model="show_type"
+                  :dataList="showTypeList"
+                  Id="showListId"
+                ></NStatSelect>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <div class="b-flex">
           <NButton colorType="blue" @click="submitForm">
             {{ $t('$shop_compareShop_15') }}
@@ -37,6 +57,7 @@
         <Chart
           :data="result"
           :searchCategory="searchCategory"
+          :dataShowType="dataShowType"
           @jumpToStrategy="jumpToStrategy"
           @next="searchNext"
           :key="chartKey"
@@ -62,6 +83,7 @@ import { NDownLoad } from 'src/util/download'
 import ConditionFrame from 'src/components/ConditionFrame'
 import DateRange from 'src/components/DateRange'
 import NButton from 'src/components/NButton'
+import NStatSelect from 'src/components/NStatSelect'
 import ResultFrame from 'src/components/ResultFrame'
 import CategorySales from 'src/components/categorySales'
 
@@ -77,6 +99,7 @@ export default {
     Chart,
     NButton,
     DateRange,
+    NStatSelect,
     CategorySales
   },
   setup(props, { emit }) {
@@ -96,7 +119,20 @@ export default {
         dateStart: '',
         dateEnd: ''
       },
-      formRef: null
+      formRef: null,
+      show_type: 'sales',
+      dataShowType: 'sales',
+      showTypeList: [
+        {
+          value: 'sales',
+          label: $t('$trend_index10')
+        },
+
+        {
+          value: 's_item_count',
+          label: $t('$sku')
+        }
+      ]
     })
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
@@ -149,8 +185,10 @@ export default {
         date_start: state.dateStart,
         date_end: state.dateEnd,
         cid_path: state.cid_path,
+        show_type: state.show_type,
         ignore_self: 0
       }
+      state.dataShowType = state.show_type
 
       getShopScaleSales(params)
         .then((res) => {
@@ -205,6 +243,7 @@ export default {
         date_start: state.dateStart,
         date_end: state.dateEnd,
         cid_path: state.cid_path,
+        show_type: state.show_type,
         dl_type: type
       }
       NDownLoad(params, SHOP_URL.GETSHOPSCALESALES, type)

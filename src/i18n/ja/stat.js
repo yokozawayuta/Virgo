@@ -75,7 +75,7 @@ const hotShop = {
   $hotShop_index7: '平均価格(円)',
   $hotShop_index13: '指定条件累計(個)',
   $hotShop_index14: 'ショップ(Top200)累計(個)',
-  $hotShop_index15: 'ショップ(Top200)累計(個)',
+  $hotShop_index15: 'ショップ(Top100)累計(個)',
   $hotShop_table1: 'ショップ',
   $hotShop_table2: '順位',
   $hotShop_table3: 'ショップ名',
@@ -410,5 +410,21 @@ export default {
   ...hotShop,
   ...scale,
   ...condition,
-  ...maker
+  ...maker,
+
+  $sku: '商品点数',
+  $total_sku: '総計商品点数',
+  $sku_unit: '点',
+  $sku_total: '商品点数(合計{value})',
+  $sku_total2: '商品点数({value})',
+  $sku_order: '商品点数順',
+  $sku_table1: '商品点数(点)/シェア',
+  $sku_condition_total: '指定条件累計(点)',
+  $sku_category_top200: 'ショップ(Top200)累計(点)',
+  $sku_category_top100: 'ショップ(Top100)累計(点)',
+  $sku_category_total: 'ジャンル累計(点)',
+  $sku_category_compare: '競合ジャンル 商品点数(点)',
+  $sku_compare_avg: '比較店舗売上平均値',
+  $sku_diff: '商品点数差分',
+  $sku_diff_tooltip: '最大値に対する商品点数差分'
 }

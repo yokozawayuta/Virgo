@@ -4,7 +4,11 @@
       <template #title>
         <div class="title">
           <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
-          {{ $t('$shop_compareShop_1') }}
+          {{
+            dataShowType === 'sales'
+              ? $t('$shop_compareShop_1')
+              : $t('$sku_category_compare')
+          }}
         </div>
       </template>
       <template #content>
@@ -12,9 +16,13 @@
           <div class="chart-title">
             {{ searchCategory }}
             {{
-              $t('$shop_compareShop_2', {
-                value: numFormat(data.summary?.sales / 1000)
-              })
+              dataShowType === 'sales'
+                ? $t('$shop_compareShop_2', {
+                    value: numFormat(data.summary?.sales / 1000)
+                  })
+                : $t('$sku_total2', {
+                    value: numFormat(data.summary?.s_item_count)
+                  })
             }}
           </div>
           <div
@@ -51,7 +59,8 @@ export default {
   components: { ChartFrame },
   props: {
     data: {},
-    searchCategory: {}
+    searchCategory: {},
+    dataShowType: {}
   },
   setup(props, { emit }) {
     const state = reactive({
@@ -65,7 +74,7 @@ export default {
       useChart({
         type: 'bar',
         id: state.chartId + 'bar',
-        unitType: 'sales'
+        unitType: props.dataShowType
       })
 
     const option = {
@@ -87,18 +96,36 @@ export default {
           data += `<div>${$t('$shop_compareShop_6')}: ${
             params[0].axisValue
           }</div>`
-          data += `<div>${$t('$shop_compareShop_7')}:${numFormat(
-            params[0].data.avg / 1000
-          )}${$t('$shop_compareShop_8')}</div>`
+          data += `<div>${
+            props.dataShowType === 'sales'
+              ? $t('$shop_compareShop_7')
+              : $t('$sku_compare_avg')
+          }:${
+            props.dataShowType === 'sales'
+              ? numFormat(params[0].data.avg / 1000)
+              : numFormat(params[0].data.avg)
+          }${
+            props.dataShowType === 'sales'
+              ? $t('$shop_compareShop_8')
+              : $t('$sku_unit')
+          }</div>`
           data += `<table>
                     <tr>
                         <td></td>
-                        <td>${$t('$shop_compareShop_9')}</td>
-                        <td>${$t(
-                          '$shop_compareShop_10'
-                        )}<span class="question-mark" data-pop="${$t(
-            '$shop_compareShop_11'
-          )}"></span></td>
+                        <td>${
+                          props.dataShowType === 'sales'
+                            ? $t('$shop_compareShop_9')
+                            : $t('$sku')
+                        }</td>
+                        <td>${
+                          props.dataShowType === 'sales'
+                            ? $t('$shop_compareShop_10')
+                            : $t('$sku_diff')
+                        }<span class="question-mark" data-pop="${
+            props.dataShowType === 'sales'
+              ? $t('$shop_compareShop_11')
+              : $t('$sku_diff_tooltip')
+          }"></span></td>
                     </tr>`
 
           params.forEach((shop, index) => {
@@ -107,14 +134,26 @@ export default {
                         <td style="color:${shop.color}">${
                 shop.data.shop_name
               }</td>
-                        <td>${numFormat(shop.data.value / 1000)}${$t(
-                '$shop_compareShop_8'
-              )}</td>
+                        <td>${
+                          props.dataShowType === 'sales'
+                            ? numFormat(shop.data.value / 1000)
+                            : numFormat(shop.data.value)
+                        }${
+                props.dataShowType === 'sales'
+                  ? $t('$shop_compareShop_8')
+                  : $t('$sku_unit')
+              }</td>
                         <td style="${
                           shop.data.sales_max_diff * 1 ? 'color: #F47459' : ''
-                        }">${numFormat(shop.data.sales_max_diff / 1000)}${$t(
-                '$shop_compareShop_8'
-              )}</td>
+                        }">${
+                props.dataShowType === 'sales'
+                  ? numFormat(shop.data.sales_max_diff / 1000)
+                  : numFormat(shop.data.s_item_count_max_diff)
+              }${
+                props.dataShowType === 'sales'
+                  ? $t('$shop_compareShop_8')
+                  : $t('$sku_unit')
+              }</td>
                     </tr>`
             }
           })
@@ -162,12 +201,12 @@ export default {
           legend = myChart.getModel().getComponent('legend').option.selected
         }
 
-        category.sales.forEach((shop) => {
+        category[props.dataShowType].forEach((shop) => {
           if (
             legend[map[shop.platform_shop_code]] ||
             legend[map[shop.platform_shop_code]] === undefined
           ) {
-            sum += shop.sales * 1
+            sum += shop[props.dataShowType] * 1
             num++
           }
         })
@@ -176,7 +215,7 @@ export default {
           avg = sum / num
         }
 
-        category.sales.forEach((shop) => {
+        category[props.dataShowType].forEach((shop) => {
           seriesData[shop.platform_shop_code].data.push({
             date: props.data.dates,
             cid_path_title: category.cid_path_title,
@@ -184,8 +223,9 @@ export default {
             avg,
             shop_name: shop.shop_title,
             platform_shop_code: shop.platform_shop_code,
-            value: shop.sales * 1,
-            sales_max_diff: shop.sales_max_diff
+            value: shop[props.dataShowType] * 1,
+            [props.dataShowType + '_max_diff']:
+              shop[props.dataShowType + '_max_diff']
           })
         })
 

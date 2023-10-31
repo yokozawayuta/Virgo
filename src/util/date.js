@@ -122,5 +122,20 @@ const getAddDate = (date, period, number) => {
 
   return retDate
 }
+function isDateIntervalExceedsOneYear(date1, date2) {
+  const oneYearInMonths = 12 // 一年的月份数
+  date1 = new Date(date1)
+  date2 = new Date(date2)
+  const diffMonths =
+    (date2.getFullYear() - date1.getFullYear()) * 12 +
+    (date2.getMonth() - date1.getMonth()) // 两个日期之间的月份数差值
 
-export { getAddDate, getMonthsInRange, getDateArray, getLastMonth }
+  return diffMonths > oneYearInMonths
+}
+export {
+  getAddDate,
+  getMonthsInRange,
+  getDateArray,
+  getLastMonth,
+  isDateIntervalExceedsOneYear
+}

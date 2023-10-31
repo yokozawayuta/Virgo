@@ -143,6 +143,20 @@ function formatNumUnit(item, decimals = 0, isAxisUnit = false) {
   }
 }
 
+function formatSkuUnit(item, decimals = 0, isAxisUnit = false) {
+  if (item >= 100000000 && isAxisUnit) {
+    return numFormat(item / 100000000, decimals) + '億点'
+  } else if (item > 1000000) {
+    return numFormat(item / 1000000, decimals) + '百万点'
+  } else if (item >= 1000) {
+    return numFormat(item / 1000, decimals) + '千点'
+  } else if (isAxisUnit) {
+    return numFormat(item, decimals) + '点'
+  } else {
+    return numFormat(item) + '点'
+  }
+}
+
 export {
   numFormat,
   getXox,
@@ -150,5 +164,6 @@ export {
   getUpOrDown,
   getShare,
   formatSalesUnit,
-  formatNumUnit
+  formatNumUnit,
+  formatSkuUnit
 }

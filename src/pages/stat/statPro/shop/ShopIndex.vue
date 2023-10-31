@@ -6,6 +6,8 @@
           :title="
             dataShowType === 'sales'
               ? $t('$hotShop_index8')
+              : dataShowType === 's_item_count'
+              ? $t('$sku_category_total')
               : $t('$hotShop_index16')
           "
           :value="
@@ -25,6 +27,8 @@
           :title="
             dataShowType === 'sales'
               ? $t('$hotShop_index9')
+              : dataShowType === 's_item_count'
+              ? $t('$sku_category_top100')
               : $t('$hotShop_index12')
           "
           :value="

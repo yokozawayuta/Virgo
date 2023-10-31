@@ -6,6 +6,8 @@
           :title="
             dataShowType === 'sales'
               ? $t('$hotShop_index1')
+              : dataShowType === 's_item_count'
+              ? $t('$sku_condition_total')
               : $t('$hotShop_index13')
           "
           :value="
@@ -43,6 +45,18 @@
                   : data?.summary?.top_total / 1000
               )
             "
+            v-else
+          ></Total>
+        </template>
+        <template v-else-if="dataShowType === 's_item_count'">
+          <Total
+            :title="$t('$sku_category_top200')"
+            :value="numFormat(data?.summary?.top_total)"
+            v-if="getAllAuthEnt('HotShopDouble')"
+          ></Total>
+          <Total
+            :title="$t('$sku_category_top100')"
+            :value="numFormat(data?.summary?.top_total)"
             v-else
           ></Total>
         </template>

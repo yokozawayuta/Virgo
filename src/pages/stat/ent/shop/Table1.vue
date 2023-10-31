@@ -3,12 +3,7 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-        {{
-          $t('$hotShop_table1') +
-          (showType === 'sales'
-            ? $t('$hotShop_table26')
-            : $t('$hotShop_table27'))
-        }}
+        {{ getTableLabelText() }}
       </template>
       <template #content>
         <NTable :tableName="tableName" :tableData="result">
@@ -238,11 +233,15 @@ export default {
         label =
           props.showType === 'sales'
             ? $t('$hotShop_table9')
+            : props.showType === 's_item_count'
+            ? $t('$sku_table1')
             : $t('$hotShop_table10')
       } else {
         label =
           props.showType === 'sales'
             ? $t('$hotShop_table23')
+            : props.showType === 's_item_count'
+            ? $t('$sku') + '(' + $t('$sku_unit') + ')'
             : $t('$hotShop_table24')
       }
 
@@ -319,10 +318,23 @@ export default {
     function emitRefresh() {
       emit('refresh')
     }
+
+    function getTableLabelText() {
+      let p1 = ''
+      if (props.showType === 'sales') {
+        p1 = $t('$hotShop_table26')
+      } else if (props.showType === 's_item_count') {
+        p1 = $t('$sku_order')
+      } else {
+        p1 = $t('$hotShop_table27')
+      }
+      return $t('$hotShop_table1') + p1
+    }
     return {
       ...toRefs(state),
       emitDownload,
-      emitRefresh
+      emitRefresh,
+      getTableLabelText
     }
   }
 }

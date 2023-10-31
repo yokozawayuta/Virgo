@@ -3,11 +3,7 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-        {{
-          segmentTypeMap[segmentType] +
-          (showType === 'sales' ? $t('$trend_tablep2') : $t('$trend_tablep3')) +
-          $t('$trend_tablep1')
-        }}
+        {{ getTableLabelText() }}
       </template>
 
       <template #content>
@@ -160,7 +156,11 @@ export default {
 
     function geneHeader() {
       const label =
-        props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5')
+        props.showType === 'sales'
+          ? $t('$trend_table4')
+          : props.showType === 's_item_count'
+          ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+          : $t('$trend_table5')
       geneDate.forEach((date, index) => {
         const header = {
           label: date,
@@ -220,10 +220,22 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
+    function getTableLabelText() {
+      let p1 = ''
+      if (props.showType === 'sales') {
+        p1 = $t('$trend_tablep2')
+      } else if (props.showType === 's_item_count') {
+        p1 = $t('$sku')
+      } else {
+        p1 = $t('$trend_tablep3')
+      }
 
+      return state.segmentTypeMap[props.segmentType] + p1 + $t('$trend_tablep1')
+    }
     return {
       ...toRefs(state),
-      emitDownload
+      emitDownload,
+      getTableLabelText
     }
   }
 }

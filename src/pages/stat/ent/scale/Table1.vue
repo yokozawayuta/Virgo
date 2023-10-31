@@ -3,11 +3,7 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-        {{
-          segmentTypeMap[segmentType] +
-          (showType === 'sales' ? $t('$scale_tablep2') : $t('$scale_tablep3')) +
-          $t('$scale_tablep1')
-        }}
+        {{ getTableLabelText() }}
       </template>
 
       <template #content>
@@ -148,6 +144,8 @@ export default {
           label:
             props.showType === 'sales'
               ? $t('$trend_table4')
+              : props.showType === 's_item_count'
+              ? $t('$sku') + '(' + $t('$sku_unit') + ')'
               : $t('$trend_table5'),
           minWidth: '30%',
           align: 'right',
@@ -173,10 +171,23 @@ export default {
     const getAllAuthEnt = (auth) => {
       return store.getters['example/getAllAuthEnt'](auth)
     }
+
+    function getTableLabelText() {
+      let p1 = ''
+      if (props.showType === 'sales') {
+        p1 = $t('$scale_tablep2')
+      } else if (props.showType === 's_item_count') {
+        p1 = $t('$sku')
+      } else {
+        p1 = $t('$scale_tablep3')
+      }
+      return state.segmentTypeMap[props.segmentType] + p1 + $t('$scale_tablep1')
+    }
     return {
       ...toRefs(state),
       emitDownload,
-      getAllAuthEnt
+      getAllAuthEnt,
+      getTableLabelText
     }
   }
 }

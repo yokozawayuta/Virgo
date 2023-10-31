@@ -383,16 +383,53 @@ export default {
         label: $t('$trend_index9')
       })
     }
-    const showTypeList = [
-      {
-        value: 'sales',
-        label: $t('$trend_index10')
+    const showTypeList = computed(() => {
+      if ([1, 2, 4, 7].includes(props.tab * 1)) {
+        return [
+          {
+            value: 'sales',
+            label: $t('$trend_index10')
+          },
+          {
+            value: 'num',
+            label: $t('$trend_index11')
+          },
+          {
+            value: 's_item_count',
+            label: $t('$sku')
+          }
+        ]
+      } else {
+        return [
+          {
+            value: 'sales',
+            label: $t('$trend_index10')
+          },
+          {
+            value: 'num',
+            label: $t('$trend_index11')
+          }
+        ]
+      }
+    })
+
+    function fixShowType(value) {
+      if ([3, 5].includes(value * 1)) {
+        if (props.condition.show_type === 's_item_count') {
+          state.show_type = 'sales'
+        }
+      }
+    }
+    watch(
+      () => props.tab,
+      (value) => {
+        fixShowType(value)
       },
       {
-        value: 'num',
-        label: $t('$trend_index11')
+        immediate: true
       }
-    ]
+    )
+
     const priceSegment = [
       {
         value: 2,
@@ -728,6 +765,8 @@ export default {
           localStorage.setItem('keyWordList', JSON.stringify(keywordList))
         }
       }
+
+      fixShowType(props.tab)
       emit('searchData', state)
     }
 
@@ -846,6 +885,7 @@ export default {
       state.changePriceDialog = false
       emit('changePrice', state)
     }, 500)
+
     return {
       ...toRefs(state),
       ...toRefs(dialogObj),
