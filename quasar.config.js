@@ -64,24 +64,24 @@ module.exports = configure(function (ctx) {
             return require('./config/.env.prod.json')
         }
       })(),
-      extendWebpack(cfg) {
-        cfg.resolve.fallback = {
-          fs: false,
-          crypto: false,
-          Buffer: false,
-          os: false,
-          path: false,
-          stream: false,
-          assert: false,
-          dns: false,
-          net: false,
-          tls: false,
-          http2: false,
-          https: false,
-          http: false,
-          zlib: false
-        }
-      },
+      // extendWebpack(cfg) {
+      //   cfg.resolve.fallback = {
+      //     fs: false,
+      //     crypto: false,
+      //     Buffer: false,
+      //     os: false,
+      //     path: false,
+      //     stream: false,
+      //     assert: false,
+      //     dns: false,
+      //     net: false,
+      //     tls: false,
+      //     http2: false,
+      //     https: false,
+      //     http: false,
+      //     zlib: false
+      //   }
+      // },
 
       // transpile: false,
       // publicPath: '/',
@@ -106,9 +106,9 @@ module.exports = configure(function (ctx) {
         chain
           .plugin('eslint-webpack-plugin')
           .use(ESLintPlugin, [{ extensions: ['js', 'vue'] }])
-        chain.externals({
-          './cptable': 'var cptable'
-        })
+        // chain.externals({
+        //   './cptable': 'var cptable'
+        // })
         // config.resolve.fallback.set('fs', false)
         // chain.entry('/src').output.filename('js/index.js')
         // chain.output.filename('js/[name].js?v=' + new Date().getTime())

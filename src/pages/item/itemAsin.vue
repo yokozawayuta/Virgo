@@ -62,6 +62,7 @@ import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.v
 import { initDate } from 'src/pages/shop/commonJs/date'
 
 import { getLocal } from '../shop/list/compare/compare'
+
 export default {
   components: {
     ItemPriceTrendBreadCrumb,
@@ -357,7 +358,7 @@ export default {
     const dailySalesData = () => {
       const header = ['日時', '売上指数']
       const content = resultState.sales.map((element) => {
-        return [element.date, Number(element.sales)]
+        return [element.date, numFormat(element.sales)]
       })
       return [header, ...content]
     }
@@ -389,15 +390,15 @@ export default {
       })
       const header = ['日時', '売上指数', '価格', '最低価格', ...categories]
       const content = resultState.sales.map((element) => {
-        return [element.date, element.sales]
+        return [element.date, numFormat(element.sales)]
       })
 
       resultState.prices.forEach((element, index) => {
-        content[index].push(element.value)
+        content[index].push(numFormat(element.value))
       })
 
       resultState.minPrices.forEach((element, index) => {
-        content[index].push(element.value)
+        content[index].push(numFormat(element.value))
       })
 
       resultState.categoryRanks.forEach((element, index) => {
