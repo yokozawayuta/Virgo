@@ -327,7 +327,7 @@ export default {
 
     const { loading, curPage, pageSize, result, totalNum, queryData, resData } =
       useMixPagination({
-        step: 3,
+        step: props.type === 'index' ? 3 : 50,
         apiFunc: props.api,
         params: props.condition,
         resultFunc: formatData,
