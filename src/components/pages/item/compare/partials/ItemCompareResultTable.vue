@@ -45,7 +45,7 @@
   </p>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -380,7 +380,7 @@ export default defineComponent({
         if (state.result) {
           state.tableData = generateData()
           state.tableName = generateName()
-          nextTick(() => {
+          setTimeout(() => {
             checkFiveCheckbox()
           })
         }

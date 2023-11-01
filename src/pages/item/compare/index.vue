@@ -32,6 +32,8 @@ import {
 } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
 import {
   getItemsTrendAdCount,
   getItemsTrendRank,
@@ -143,7 +145,7 @@ export default defineComponent({
 
     const trendRankResultRef = ref('')
     provide('trendRankResult', trendRankResultRef)
-    const fetchDailyData = () => {
+    const fetchDailyData = debounce(() => {
       if (!dayStartRef.value) {
         return
       }
@@ -189,7 +191,7 @@ export default defineComponent({
             state.loading2 = false
           })
       }
-    }
+    }, 1000)
 
     const monthlySalesResultRef = ref('')
     provide('monthlySalesResult', monthlySalesResultRef)

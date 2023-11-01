@@ -362,14 +362,14 @@ export default defineComponent({
       mergedOption.legend = normalLegend
 
       const bottomMargin = () => {
-        if (state.option.series?.length >= 29) {
-          return '240px'
-        } else if (state.option.series?.length >= 14) {
+        if (state.option.series?.length >= 23) {
           return '200px'
+        } else if (state.option.series?.length >= 14) {
+          return '160px'
         } else if (state.option.series?.length >= 9) {
-          return '150px'
-        } else {
           return '120px'
+        } else {
+          return '100px'
         }
       }
       mergedOption.grid.bottom = bottomMargin()
@@ -409,7 +409,7 @@ export default defineComponent({
           name: $t('$daily') + $t('$ranking'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 70,
+          nameGap: 60,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -521,10 +521,11 @@ export default defineComponent({
       series: [],
       legend: { show: true },
       grid: {
-        left: '120',
+        left: '80',
         right: '3%',
         top: '3%',
-        bottom: '1%'
+        bottom: '1%',
+        containLabel: true
       },
       graphic: [
         {
