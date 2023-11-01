@@ -33,10 +33,7 @@
             <font-awesome-icon :icon="['fas', 'fa-search']" />
             <span style="color: white">ランキング検索</span>
           </el-button>
-          <div
-            class="q-ml-lg b-pointer b-hover-underline reset-btn"
-            @click="reset"
-          >
+          <div class="q-ml-lg b-pointer reset-btn" @click="reset">
             <span>
               <font-awesome-icon :icon="['fas', 'fa-undo']" />
               検索をクリア
@@ -502,7 +499,7 @@ export default {
     width: 140px;
     text-align: center;
     height: 36px;
-    padding: 5px 8px;
+    padding: 6px 12px;
     margin-right: 20px;
   }
 }
