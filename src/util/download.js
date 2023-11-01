@@ -118,36 +118,79 @@ function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
   } else {
     fileName = fileName + '.xlsx'
   } //
-  const body = oriData.slice(1)
-  const header = []
-  oriData[0].forEach((element) => {
-    header.push({
-      v: element,
-      t: 's',
-      s: {
-        // font 字体属性
-        font: {
-          bold: true,
-          sz: 12,
-          name: '宋体'
-        },
-        // alignment 对齐方式
-        alignment: {
-          vertical: 'center', // 垂直居中
-          horizontal: 'center' // 水平居中
-        },
-        // fill 颜色填充属性
-        fill: {
-          fgColor: { rgb: '03A3E3' }
+  // const body = oriData.slice(1)
+  // const header = []
+  // oriData[0].forEach((element) => {
+  //   header.push({
+  //     v: element,
+  //     t: 's',
+  //     s: {
+  //       // font 字体属性
+  //       font: {
+  //         bold: true,
+  //         sz: 12,
+  //         name: '宋体'
+  //       },
+  //       // alignment 对齐方式
+  //       alignment: {
+  //         vertical: 'center', // 垂直居中
+  //         horizontal: 'center' // 水平居中
+  //       },
+  //       // fill 颜色填充属性
+  //       fill: {
+  //         fgColor: { rgb: '03A3E3' }
+  //       }
+  //     }
+  //   })
+  // })
+  // body.unshift(header) // 将定义好的表头添加到 body 中
+
+  const worksheet = XLSX.utils.aoa_to_sheet(oriData) // aoa_to_sheet 将二维数组转成 sheet
+  for (const key in worksheet) {
+    if (worksheet[key].v) {
+      if (/^[A-Z]1$/.test(key)) {
+        worksheet[key] = {
+          ...worksheet[key],
+          s: {
+            // font 字体属性
+            font: {
+              bold: true,
+              sz: 10,
+              name: 'Arial'
+            },
+            // alignment 对齐方式
+            alignment: {
+              vertical: 'center', // 垂直居中
+              horizontal: 'center' // 水平居中
+            },
+            // fill 颜色填充属性
+            fill: {
+              fgColor: { rgb: '03A3E3' }
+            }
+          }
+        }
+      } else {
+        worksheet[key] = {
+          ...worksheet[key],
+          s: {
+            // 设置样式属性
+            font: {
+              bold: false,
+              sz: 10,
+              name: 'Arial'
+            },
+            alignment: {
+              vertical: 'center',
+              horizontal: 'left'
+            }
+          }
         }
       }
-    })
-  })
-  body.unshift(header) // 将定义好的表头添加到 body 中
-  const sheet = XLSX.utils.aoa_to_sheet(body) // aoa_to_sheet 将二维数组转成 sheet
+    }
+  }
 
   const workbook = XLSXS.utils.book_new() // 创建虚拟的 workbook
-  XLSXS.utils.book_append_sheet(workbook, sheet, sheetName) // 向 workbook 中添加 sheet
+  XLSXS.utils.book_append_sheet(workbook, worksheet, sheetName) // 向 workbook 中添加 sheet
   XLSXS.writeFile(workbook, fileName) // 导出 workbook
 }
 function downloadCsv(oriData, fileName) {
