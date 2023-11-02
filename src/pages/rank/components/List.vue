@@ -47,22 +47,10 @@
               @click="jumpToDetail(item.unique_item_code)"
               v-if="type !== 'detail'"
             >
-              <img
-                :src="
-                  item['item_image']
-                    .replace('fitin=60:60', 'fitin=160:160')
-                    .replace('_ex=60x60', '_ex=160x160')
-                "
-              />
+              <img :src="item['item_image']" />
             </a>
             <span class="info-link b-pointer" style="width: 160px" v-else>
-              <img
-                :src="
-                  item['item_image']
-                    .replace('fitin=60:60', 'fitin=160:160')
-                    .replace('_ex=60x60', '_ex=160x160')
-                "
-              />
+              <img :src="item['item_image']" />
             </span>
           </div>
 
@@ -272,6 +260,11 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { getSearchCount, getItemSales } from 'src/api/rank.js'
+import {
+  getRakutenSmallImg2,
+  getYahooSmallImg2,
+  getAmazonSmallImg2
+} from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
 export default {
@@ -321,6 +314,14 @@ export default {
         item.rateHalf = item.review_rate % 1 !== 0
         item.rateEmpty = calcRate(5 - item.review_rate)
         item.market = route.query.Cpage || 'rakuten'
+
+        if (props.condition.market === 'rakuten') {
+          item.item_image = getRakutenSmallImg2(item.item_image, '160')
+        } else if (props.condition.market === 'yahoo') {
+          item.item_image = getYahooSmallImg2(item.item_image, 'j')
+        } else {
+          item.item_image = getAmazonSmallImg2(item.item_image, '160')
+        }
       })
       return data
     }
@@ -567,8 +568,8 @@ ul.item-list-ul li.item-list-li div.item-img-container:hover {
   opacity: 0.8;
 }
 ul.item-list-ul li.item-list-li div.item-img-container img {
-  width: 160px;
-  height: 160px;
+  max-width: 160px;
+  max-height: 160px;
 }
 ul.item-list-ul li.item-list-li div.item-info-container {
   padding-left: 10px;

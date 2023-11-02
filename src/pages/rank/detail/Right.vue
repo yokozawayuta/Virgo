@@ -4,7 +4,12 @@
       <font-awesome-icon :icon="['fas', 'fa-bookmark']" class="q-mr-sm" />
       商品情報
     </label>
-    <List :condition="{}" :api="getItemInfo" ref="listRef" type="detail"></List>
+    <List
+      :condition="{ market: condition.market }"
+      :api="getItemInfo"
+      ref="listRef"
+      type="detail"
+    ></List>
 
     <label for="" class="header-label no-hover" style="margin-left: 10px">
       <font-awesome-icon :icon="['fas', 'fa-trophy']" class="q-mr-sm" />
@@ -25,13 +30,7 @@
         <li class="item-list-li b-flex" style="padding: 0px">
           <div class="item-img-container">
             <a href="#">
-              <img
-                :src="
-                  data.item_infos.item_image
-                    .replace('fitin=60:60', 'fitin=240:240')
-                    .replace('_ex=60x60', '_ex=240x240')
-                "
-              />
+              <img :src="data.item_infos.item_image" />
             </a>
           </div>
           <!-- 按日期快速检索 -->
@@ -144,13 +143,7 @@
               target="_blank"
               @click="jumpToDetail(item.unique_item_code, condition.cid_path)"
             >
-              <img
-                :src="
-                  item['item_image']
-                    .replace('fitin=60:60', 'fitin=160:160')
-                    .replace('_ex=60x60', '_ex=160x160')
-                "
-              />
+              <img :src="item['item_image']" />
             </a>
             <i
               :class="[
@@ -226,13 +219,7 @@
               target="_blank"
               @click="jumpToDetail(item.unique_item_code)"
             >
-              <img
-                :src="
-                  item['item_image']
-                    .replace('fitin=60:60', 'fitin=160:160')
-                    .replace('_ex=60x60', '_ex=160x160')
-                "
-              />
+              <img :src="item['item_image']" />
             </a>
             <i
               :class="[
@@ -271,6 +258,11 @@ import { reactive, toRefs, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { getTopItem, getItemDetail } from 'src/api/rank.js'
+import {
+  getRakutenSmallImg2,
+  getYahooSmallImg2,
+  getAmazonSmallImg2
+} from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
 
 import List from '../components/List'
@@ -328,6 +320,15 @@ export default {
         }).then((res) => {
           if (res.data.code === 20000) {
             state.topTenSimilar = res.data.data
+            state.topTenSimilar.list.forEach((item) => {
+              if (condition.market === 'rakuten') {
+                item.item_image = getRakutenSmallImg2(item.item_image, '160')
+              } else if (condition.market === 'yahoo') {
+                item.item_image = getYahooSmallImg2(item.item_image, 'j')
+              } else {
+                item.item_image = getAmazonSmallImg2(item.item_image, '160')
+              }
+            })
           }
         })
       }
@@ -337,6 +338,15 @@ export default {
         }).then((res) => {
           if (res.data.code === 20000) {
             state.topTenAll = res.data.data
+            state.topTenAll.list.forEach((item) => {
+              if (condition.market === 'rakuten') {
+                item.item_image = getRakutenSmallImg2(item.item_image, '160')
+              } else if (condition.market === 'yahoo') {
+                item.item_image = getYahooSmallImg2(item.item_image, 'j')
+              } else {
+                item.item_image = getAmazonSmallImg2(item.item_image, '160')
+              }
+            })
           }
         })
       }
@@ -348,6 +358,23 @@ export default {
         .then((res) => {
           if (res.data.code === 20000) {
             state.data = res.data.data
+            if (condition.market === 'rakuten') {
+              state.data.item_infos.item_image = getRakutenSmallImg2(
+                state.data.item_infos.item_image,
+                '240'
+              )
+            } else if (condition.market === 'yahoo') {
+              state.data.item_infos.item_image = getYahooSmallImg2(
+                state.data.item_infos.item_image,
+                'j'
+              )
+            } else {
+              state.data.item_infos.item_image = getAmazonSmallImg2(
+                state.data.item_infos.item_image,
+                '240'
+              )
+            }
+
             state.listRef.queryData(1, true)
           }
         })
@@ -567,8 +594,8 @@ ul.item-similar-ul li.item-list-li:hover {
 ul.item-similar-ul div.item-img-container,
 ul.item-similar-ul div.item-img-container > a,
 ul.item-similar-ul div.item-img-container > a > img {
-  width: 160px;
-  height: 160px;
+  max-width: 160px;
+  max-height: 160px;
   display: inline-block;
 }
 ul.item-similar-ul div.item-info-container {
@@ -773,9 +800,8 @@ body.is-ie div.item-info-container a {
 }
 #item-rank-list-container div.item-img-container > a,
 #item-rank-list-container div.item-img-container > a > img {
-  width: 240px;
-  height: 240px;
-  max-width: 100%;
+  max-width: 240px;
+  max-height: 240px;
 }
 #item-rank-list-container div.item-info-container {
   width: calc(100% - 250px);
