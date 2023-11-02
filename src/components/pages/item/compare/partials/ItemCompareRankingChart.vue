@@ -220,6 +220,14 @@ export default defineComponent({
           return 5
         }
       }
+      let uic = []
+      const fastMarket = route.query?.Cpage || 'rakuten'
+      const itemData = localStorage.getItem(fastMarket + 'CompareItems')
+        ? JSON.parse(localStorage.getItem(fastMarket + 'CompareItems'))
+        : []
+      uic = itemData.map((item) => {
+        return item.unique_item_code
+      })
       for (let index = 0; index < count(); index++) {
         const item = list[index]
         let flag = false
@@ -243,7 +251,7 @@ export default defineComponent({
             '：' +
             i.cid_path_title +
             ')：商品' +
-            (index + 1)
+            (uic.indexOf(list[index].info.unique_item_code) + 1)
           name = composedName
           all.push({
             name: composedName,

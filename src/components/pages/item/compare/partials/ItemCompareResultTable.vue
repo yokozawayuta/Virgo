@@ -107,6 +107,7 @@ export default defineComponent({
         })
 
         all.push({
+          index,
           unique_item_code: item.info.unique_item_code,
           item_title: item.info.item_title,
           item_url: item.info.item_url,
@@ -129,11 +130,7 @@ export default defineComponent({
             const vnode = h('input', {
               type: 'checkbox',
               onChange(event) {
-                selectEachCheckBox(
-                  scope.unique_item_code,
-                  scope.item_title,
-                  event.srcElement.checked
-                )
+                selectEachCheckBox(scope, event.srcElement.checked)
               },
               value: scope.item_code,
               class: 'each-check',
@@ -293,16 +290,14 @@ export default defineComponent({
       return count
     }
 
-    const selectEachCheckBox = (uniqueItemCode, name, checked) => {
+    const selectEachCheckBox = (item, checked) => {
       if (checked) {
-        state.unique_item_codes.push(uniqueItemCode)
+        state.unique_item_codes.push(item.unique_item_code)
       } else {
-        const index = state.unique_item_codes.indexOf(uniqueItemCode)
+        const index = state.unique_item_codes.indexOf(item.unique_item_code)
         state.unique_item_codes.splice(index, 1)
       }
-      if (countChecked() <= 5) {
-        emitSearch()
-      } else {
+      if (countChecked() > 5) {
         ElMessage.warning(
           countChecked() + '個選択されました。同時に5つ以上選択できません。'
         )
@@ -405,6 +400,7 @@ export default defineComponent({
       emitDownload,
       emitSearch,
       getAllAuthPro,
+      checkFiveCheckbox,
       ...toRefs(state)
     }
   }

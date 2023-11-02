@@ -13,8 +13,8 @@
       @emitSearch="fetchDailyData"
     />
     <ItemCompareResultTable
+      ref="tableRef"
       @download="handleDownload"
-      @emitSearch="fetchDailyData"
       @validate="validate"
     />
   </div>
@@ -31,8 +31,6 @@ import {
   onMounted
 } from 'vue'
 import { useRoute } from 'vue-router'
-
-import { debounce } from 'lodash'
 
 import {
   getItemsTrendAdCount,
@@ -80,7 +78,8 @@ export default defineComponent({
       loading2: false,
       isShop: route.path.indexOf('/shop/') > -1,
       passValidate: true,
-      modified: []
+      modified: [],
+      tableRef: null
     })
 
     const dateStartRef = ref('')
@@ -145,7 +144,7 @@ export default defineComponent({
 
     const trendRankResultRef = ref('')
     provide('trendRankResult', trendRankResultRef)
-    const fetchDailyData = debounce(() => {
+    const fetchDailyData = (flag) => {
       if (!dayStartRef.value) {
         return
       }
@@ -188,10 +187,19 @@ export default defineComponent({
             }
           })
           .finally(() => {
+            if (flag) {
+              if (state.modified.length === 0) {
+                if (state.market === 'amazon') {
+                  state.tableRef.checkAllCheckbox()
+                } else {
+                  state.tableRef.checkFiveCheckbox()
+                }
+              }
+            }
             state.loading2 = false
           })
       }
-    }, 1000)
+    }
 
     const monthlySalesResultRef = ref('')
     provide('monthlySalesResult', monthlySalesResultRef)
@@ -246,14 +254,14 @@ export default defineComponent({
       })
     }
 
-    watch(
-      () => dayStartRef.value,
-      () => {
-        if (dayStartRef.value) {
-          fetchDailyData()
-        }
-      }
-    )
+    // watch(
+    //   () => dayStartRef.value,
+    //   () => {
+    //     if (dayStartRef.value) {
+    //       fetchDailyData()
+    //     }
+    //   }
+    // )
     watch(
       () => checkedUniqueItemCodesRef.value,
       () => {
