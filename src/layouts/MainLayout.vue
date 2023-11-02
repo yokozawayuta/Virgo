@@ -252,7 +252,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url36"
+          :href="url.url37"
           v-if="authVisibleMap.rakuten.item"
         >
           商品分析
@@ -1086,6 +1086,7 @@ export default {
       }
       getActiveTab()
     }
+
     function checkEnterAuth(newMarket) {
       if (
         route.path.indexOf('/dashboard') > -1 &&
@@ -1142,13 +1143,13 @@ export default {
         route.path.indexOf('/item/') > -1 &&
         authVisibleMap.value[newMarket].item
       ) {
-        // if (
-        //   newMarket === 'amazon' &&
-        //   !getAllAuthPro('ServicePackSuperAdmin') &&
-        //   !getAllAuthPro('ServicePackAdmin')
-        // ) {
-        //   return false
-        // }
+        if (
+          newMarket === 'amazon' &&
+          !getAllAuthPro('ServicePackSuperAdmin') &&
+          !getAllAuthPro('ServicePackAdmin')
+        ) {
+          return false
+        }
         return true
       } else if (
         route.path.indexOf('/statEnt') > -1 &&

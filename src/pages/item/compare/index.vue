@@ -29,8 +29,8 @@
       @emitSearch="fetchDailyData"
     />
     <ItemCompareResultTable
+      ref="tableRef"
       @download="handleDownload"
-      @emitSearch="fetchDailyData"
       @validate="validate"
     />
   </div>
@@ -100,7 +100,8 @@ export default defineComponent({
       passValidate: true,
       modified: [],
       url1: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_asin_group=1`,
-      url2: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_asin_group=0`
+      url2: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_asin_group=0`,
+      tableRef: null
     })
 
     const dateStartRef = ref('')
@@ -184,7 +185,7 @@ export default defineComponent({
 
     const trendRankResultRef = ref('')
     provide('trendRankResult', trendRankResultRef)
-    const fetchDailyData = () => {
+    const fetchDailyData = (flag) => {
       if (!dayStartRef.value) {
         return
       }
@@ -228,6 +229,15 @@ export default defineComponent({
             }
           })
           .finally(() => {
+            if (flag) {
+              if (state.modified.length === 0) {
+                if (state.market === 'amazon') {
+                  state.tableRef.checkAllCheckbox()
+                } else {
+                  state.tableRef.checkFiveCheckbox()
+                }
+              }
+            }
             state.loading2 = false
           })
       }
@@ -287,14 +297,14 @@ export default defineComponent({
       })
     }
 
-    watch(
-      () => dayStartRef.value,
-      () => {
-        if (dayStartRef.value) {
-          fetchDailyData()
-        }
-      }
-    )
+    // watch(
+    //   () => dayStartRef.value,
+    //   () => {
+    //     if (dayStartRef.value) {
+    //       fetchDailyData()
+    //     }
+    //   }
+    // )
     watch(
       () => checkedUniqueItemCodesRef.value,
       () => {

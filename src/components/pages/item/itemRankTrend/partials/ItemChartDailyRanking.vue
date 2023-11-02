@@ -8,7 +8,7 @@
     <template #title>
       <div class="title">
         <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
-        {{ $t('$dashboard_newItem_5') }}
+        {{ $t('$hotShop_table13') }}
       </div>
     </template>
     <template #btns>
