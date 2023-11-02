@@ -57,6 +57,8 @@
           <NTable
             border
             stripe
+            :cell-style="cellStyle"
+            :headerMethod="headerCellStyle"
             scrollbar-always-on
             :tableName="tableName"
             :tableData="tableData"
@@ -235,7 +237,7 @@ export default defineComponent({
             return h(() => [
               h('img', {
                 src: url,
-                class: 'search-image',
+                class: 'search-image b-pointer',
                 onClick: () => {
                   state.compareRef.addItem(scope)
                 }
@@ -559,7 +561,7 @@ export default defineComponent({
           prop: 'parent_asin'
         },
         {
-          label: $t('$group_asin_sales'),
+          label: $t('$group_asin') + $t('$group_asin_sales'),
           minWidth: 60,
           align: 'right',
           fitColumn: true,
@@ -985,9 +987,9 @@ export default defineComponent({
         '商品評価',
         '出品者数',
         'FBA数',
-        '親ASIN',
-        'ASINグループ最近30日売上指数（千円）',
-        'ASINグループ最近30日販売量（個数）',
+        'グループASIN',
+        'グループASIN最近30日売上指数（千円）',
+        'グループASIN最近30日販売量（個数）',
         'データ更新日時',
         '追加日時',
         '画像URL'
@@ -1020,9 +1022,9 @@ export default defineComponent({
           element.review_num,
           element.review_rate,
           Number(element.shop_count),
-          element.shop_fba_count,
+          Number(element.shop_fba_count),
           element.parent_asin,
-          numFormat(element.group_last_30_sales / 1000),
+          element.group_last_30_sales / 1000,
           element.group_last_30_num,
           element.updated_at,
           element.notice_date,
@@ -1147,8 +1149,28 @@ export default defineComponent({
     if (isCancel) {
       fetchItemData('search', route.query.catalogName)
     }
-
+    function cellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (columnIndex === 16 || columnIndex === 17) {
+          return {
+            background: 'rgba(64, 158, 255, 0.2)'
+          }
+        }
+      }
+    }
+    function headerCellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (
+          (rowIndex === 0 && columnIndex === 11) ||
+          (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
+        ) {
+          return { background: 'rgba(64, 158, 255, 0.2)' }
+        }
+      }
+    }
     return {
+      cellStyle,
+      headerCellStyle,
       unescapeHtml,
       resize,
       emitDownload,

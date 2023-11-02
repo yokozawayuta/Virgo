@@ -47,12 +47,7 @@ import {
   getItemsTrendPrice
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import {
-  downloadCsv,
-  downloadExcel,
-  getMonthsInRange,
-  numFormat
-} from 'src/util'
+import { downloadCsv, downloadExcel, getMonthsInRange } from 'src/util'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemPriceTrend/Condition.vue'
@@ -358,7 +353,7 @@ export default {
     const dailySalesData = () => {
       const header = ['日時', '売上指数']
       const content = resultState.sales.map((element) => {
-        return [element.date, numFormat(element.sales)]
+        return [element.date, element.sales]
       })
       return [header, ...content]
     }
@@ -390,15 +385,15 @@ export default {
       })
       const header = ['日時', '売上指数', '価格', '最低価格', ...categories]
       const content = resultState.sales.map((element) => {
-        return [element.date, numFormat(element.sales)]
+        return [element.date, element.sales]
       })
 
       resultState.prices.forEach((element, index) => {
-        content[index].push(numFormat(element.value))
+        content[index].push(element.value)
       })
 
       resultState.minPrices.forEach((element, index) => {
-        content[index].push(numFormat(element.value))
+        content[index].push(element.value)
       })
 
       resultState.categoryRanks.forEach((element, index) => {
@@ -433,9 +428,9 @@ export default {
           element.shop_url,
           element.last_30_price,
           element.shop_title,
-          numFormat(element.last_7_sales / 1000),
-          numFormat(element.last_14_sales / 1000),
-          numFormat(element.last_30_sales / 1000)
+          Number(element.last_7_sales / 1000),
+          Number(element.last_14_sales / 1000),
+          Number(element.last_30_sales / 1000)
         ]
       })
 

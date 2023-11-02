@@ -44,6 +44,8 @@
             ref="tableRef"
             :tableName="tableName"
             :tableData="tableData"
+            :cell-style="cellStyle"
+            :headerMethod="headerCellStyle"
             :multipleSelect="true"
             border
             stripe
@@ -265,7 +267,7 @@ export default defineComponent({
         //   }
         // },
         {
-          label: 'ASINグループ' + $t('$group_asin_sales'),
+          label: $t('$group_asin') + $t('$group_asin_sales'),
           minWidth: 60,
           align: 'right',
           fitColumn: true,
@@ -669,9 +671,30 @@ export default defineComponent({
       resultFunc: resultFunction,
       params
     })
+    function cellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (columnIndex === 7 || columnIndex === 8) {
+          return {
+            background: 'rgba(64, 158, 255, 0.2)'
+          }
+        }
+      }
+    }
+    function headerCellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (
+          (rowIndex === 0 && columnIndex === 5) ||
+          (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
+        ) {
+          return { background: 'rgba(64, 158, 255, 0.2)' }
+        }
+      }
+    }
     return {
       resize,
       emitDownload,
+      cellStyle,
+      headerCellStyle,
       loading,
       curPage,
       pageSize,

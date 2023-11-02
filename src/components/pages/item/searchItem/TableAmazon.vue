@@ -53,6 +53,8 @@
           <NTable
             border
             stripe
+            :cell-style="cellStyle"
+            :headerMethod="headerCellStyle"
             scrollbar-always-on
             :tableData="tableData"
             :tableName="tableName"
@@ -198,7 +200,7 @@ export default defineComponent({
             return h(() => [
               h('img', {
                 src: url,
-                class: 'search-image',
+                class: 'search-image b-pointer',
                 onClick: () => {
                   state.compareRef.addItem(scope)
                 }
@@ -528,7 +530,7 @@ export default defineComponent({
           prop: 'parent_asin'
         },
         {
-          label: $t('$group_asin_sales'),
+          label: 'グループASIN' + $t('$group_asin_sales'),
           minWidth: 60,
           align: 'right',
           fitColumn: true,
@@ -877,7 +879,28 @@ export default defineComponent({
       const element = document.getElementById('searchItem' + 'Frame')
       element.scrollIntoView()
     }
+    function cellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (columnIndex === 17 || columnIndex === 18) {
+          return {
+            background: 'rgba(64, 158, 255, 0.2)'
+          }
+        }
+      }
+    }
+    function headerCellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (
+          (rowIndex === 0 && columnIndex === 12) ||
+          (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
+        ) {
+          return { background: 'rgba(64, 158, 255, 0.2)' }
+        }
+      }
+    }
     return {
+      cellStyle,
+      headerCellStyle,
       unescapeHtml,
       resize,
       emitDownload,

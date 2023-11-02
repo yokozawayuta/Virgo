@@ -4,7 +4,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, watch } from 'vue'
+import { defineComponent, reactive, ref, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
@@ -17,9 +17,8 @@ export default defineComponent({
   setup(props, { emit }) {
     const chartId = 'asin-ranking-trend-chart'
     const rankChartId = 'ranking-trend-line-chart'
-
+    const max = ref(0)
     const state = reactive(props.resultState)
-
     const {
       mergeOption,
       drawChart,
@@ -64,11 +63,11 @@ export default defineComponent({
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
             html += `<tr><td style="color:${item.color}; font-size: 12px;">${
-              item.seriesName
+              item.seriesName + item.data
             }</td>
             <td style="width:30px">&nbsp;</td>
             <td align="right" style="font-size: 14px;">${
-              item.data <= 1000 ? `${item.data}位` : '圏外'
+              item.data !== max.value + 50 ? `${item.data}位` : '圏外'
             }</td></tr>`
           })
           html += '</table></div>'
@@ -111,10 +110,19 @@ export default defineComponent({
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const updateOption = () => {
       const updatedOption = getOption()
-
+      max.value = 0
+      state.categoryRanks.forEach((value, index) => {
+        value.trend.forEach((rankValue) => {
+          if (max.value < rankValue.rank) {
+            max.value = rankValue.rank
+          }
+        })
+      })
+      console.log(max.value)
+      console.log(state.categoryRanks)
       const rankingState = state.categoryRanks.map((value, index) => {
         const rankingData = value.trend.map((rankValue) => {
-          return rankValue.rank === 0 ? '圏外' : rankValue.rank
+          return rankValue.rank === 0 ? max.value + 50 : rankValue.rank
         })
         return {
           name: value.cid_path_title,
@@ -130,6 +138,44 @@ export default defineComponent({
       })
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
+      updatedOption.series[0].markLine = {
+        silent: true,
+        symbol: ['none', 'none'], // none为标线两端的样式为无，可更改
+        lineStyle: {
+          normal: {
+            color: 'red', // 这儿设置安全基线颜色
+            type: 'dashed', // 虚线
+            width: 2
+          }
+        },
+        data: [
+          {
+            silent: false,
+            yAxis: max.value + 20,
+            name: ''
+          }
+        ],
+        label: {
+          normal: {
+            padding: [6, 3, 16, -20]
+          },
+          name: ''
+        }
+      }
+      updatedOption.yAxis = {
+        ...updatedOption.yAxis,
+        axisLabel: {
+          formatter: function (value) {
+            const texts = []
+            if (value > max.value + 20) {
+              texts.push('')
+            } else {
+              texts.push(value)
+            }
+            return texts
+          }
+        }
+      }
       mergeOption(updatedOption)
       setOption(oriOption)
 
