@@ -168,7 +168,14 @@ export default defineComponent({
                     if (state.market !== 'amazon') {
                       linkTo('itemRankTrend', myState, query)
                     } else {
-                      linkTo('itemPriceTrend', myState, query)
+                      if (route.path.indexOf('/shop/') > -1) {
+                        query.platform_shop_code = decodeURIComponent(
+                          route.query.platform_shop_code
+                        )
+                        linkTo('amazonDetail', myState, query)
+                      } else {
+                        linkTo('itemPriceTrend', myState, query)
+                      }
                     }
                   }
                 },
