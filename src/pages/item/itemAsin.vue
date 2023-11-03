@@ -354,7 +354,7 @@ export default {
     const dailySalesData = () => {
       const header = ['日時', '売上指数']
       const content = resultState.sales.map((element) => {
-        return [element.date, element.sales]
+        return [element.date, element.sales * 1]
       })
       return [header, ...content]
     }
