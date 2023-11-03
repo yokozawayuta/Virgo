@@ -67,7 +67,9 @@ export default {
       legend: { show: true, bottom: 20 },
       xAxis: { data: [] },
       yAxis: {
-        inverse: true
+        inverse: true,
+        min: 1,
+        minInterval: 1
       },
       series: [],
       dataZoom: [
