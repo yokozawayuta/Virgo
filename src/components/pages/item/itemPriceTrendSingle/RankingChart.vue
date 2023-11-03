@@ -118,8 +118,6 @@ export default defineComponent({
           }
         })
       })
-      console.log(max.value)
-      console.log(state.categoryRanks)
       const rankingState = state.categoryRanks.map((value, index) => {
         const rankingData = value.trend.map((rankValue) => {
           return rankValue.rank === 0 ? max.value + 50 : rankValue.rank

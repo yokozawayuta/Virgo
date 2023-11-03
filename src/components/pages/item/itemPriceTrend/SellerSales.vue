@@ -19,16 +19,28 @@
       </div>
     </template>
     <template #content>
-      <NTable
-        v-loading="isLoading"
-        :tableName="state.tableName"
-        :tableData="state.data"
-        :multipleSelect="false"
-        border
-        stripe
-        :defaultSort="defaultSort"
-        @changeSort="orderType($event)"
-      />
+      <div class="table-content" v-loading2="isLoading">
+        <NTable
+          :tableName="state.tableName"
+          :tableData="state.data"
+          :multipleSelect="false"
+          border
+          stripe
+          :defaultSort="defaultSort"
+          @changeSort="orderType($event)"
+        />
+        <div class="shop-pagination-content" v-if="state.data.length > 0">
+          <el-pagination
+            background
+            layout="prev, pager, next"
+            :total="state.totalNum"
+            v-model:current-page="state.curPage"
+            @current-change="handleCurrentChange"
+            :pageSize="20"
+            class="b-justify-end q-mt-md"
+          />
+        </div>
+      </div>
     </template>
   </ChartFrame>
 </template>
@@ -57,7 +69,9 @@ export default defineComponent({
   setup(props, { emit }) {
     const state = reactive({
       tableName: [],
-      data: []
+      data: [],
+      totalNum: 0,
+      curPage: 1
     })
     const defaultSort = ref({
       prop: 'last_30_sales',
@@ -65,7 +79,7 @@ export default defineComponent({
     })
     const createTableData = () => {
       if (!props.resultState.seller?.list) return
-
+      state.totalNum = props.resultState.seller.total_num
       state.data = props.resultState.seller.list.map((list) => ({
         shop_title: list.shop_title,
         shop_url: list.shop_url,
@@ -164,14 +178,27 @@ export default defineComponent({
     const orderType = (type) => {
       defaultSort.value.prop = type.prop
       defaultSort.value.order = type.order
-      emit('orderType', type)
+      const params = {
+        ...type,
+        page: 1
+      }
+      emit('orderType', params)
+    }
+    const handleCurrentChange = () => {
+      const params = {
+        prop: defaultSort.value.prop,
+        order: defaultSort.value.order,
+        page: state.curPage
+      }
+      emit('orderType', params)
     }
     return {
       state,
       download,
       getAllAuthPro,
       orderType,
-      defaultSort
+      defaultSort,
+      handleCurrentChange
     }
   }
 })

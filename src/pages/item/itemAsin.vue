@@ -150,6 +150,7 @@ export default {
       isLoadingSeller.value = true
       const params = {
         unique_item_code: conditionState.unique_item_code,
+        page: param?.page || 1,
         is_asin_group: isAll.value ? 1 : 0,
         sort_type: param?.prop || 'last_30_sales',
         order_type: param?.order === 'ascending' ? 'asc' : 'desc'

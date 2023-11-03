@@ -93,10 +93,17 @@ export default defineComponent({
       })
       myChart.on('mouseout', (v) => {
         myChart.dispatchAction({
-          type: 'highlight',
+          type: 'downplay',
           seriesIndex: 0,
-          dataIndex: selectIndex.value
+          dataIndex: v.dataIndex
         })
+        if (route.query.asin) {
+          myChart.dispatchAction({
+            type: 'highlight',
+            seriesIndex: 0,
+            dataIndex: selectIndex.value
+          })
+        }
       })
       myChart.on('click', function (params) {
         if (params.name !== 'その他') {

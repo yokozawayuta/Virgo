@@ -228,7 +228,7 @@ export default defineComponent({
           return h(() => [
             h('img', {
               src: url,
-              class: 'img-pointer',
+              class: 'img-pointer search-image',
               onClick: () => {
                 state.compareRef.addItem(scope)
               }

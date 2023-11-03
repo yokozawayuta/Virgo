@@ -40,6 +40,7 @@
 
 <script>
 import { defineComponent, onMounted, watch, nextTick, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 import * as echarts from 'echarts'
 
@@ -73,7 +74,7 @@ export default defineComponent({
     const chartId = 'daily-asin-trend-chart'
     const group = 'group-item-price-trend-single'
     const resultState = reactive(props.resultState)
-
+    const route = useRoute()
     const salesChart = ref(null)
     const isFinished = ref(false)
     const priceChart = ref(null)
@@ -105,18 +106,20 @@ export default defineComponent({
       watch(
         resultState,
         () => {
-          nextTick(() => {
-            if (salesChart.value.getMyChart()) {
-              salesChart.value.getMyChart().group = group
-            }
-            if (priceChart.value.getMyChart()) {
-              priceChart.value.getMyChart().group = group
-            }
-            if (rankingChart.value.getMyChart()) {
-              rankingChart.value.getMyChart().group = group
-              echarts.connect(group)
-            }
-          })
+          if (route.query.asin) {
+            nextTick(() => {
+              if (salesChart.value.getMyChart()) {
+                salesChart.value.getMyChart().group = group
+              }
+              if (priceChart.value.getMyChart()) {
+                priceChart.value.getMyChart().group = group
+              }
+              if (rankingChart.value.getMyChart()) {
+                rankingChart.value.getMyChart().group = group
+                echarts.connect(group)
+              }
+            })
+          }
         },
         {
           deep: true

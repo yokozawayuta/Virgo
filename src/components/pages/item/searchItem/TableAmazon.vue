@@ -200,7 +200,7 @@ export default defineComponent({
             return h(() => [
               h('img', {
                 src: url,
-                class: 'img-pointer',
+                class: 'img-pointer search-image',
                 onClick: () => {
                   state.compareRef.addItem(scope)
                 }
@@ -524,7 +524,7 @@ export default defineComponent({
         },
         {
           label: $t('$group_asin'),
-          minWidth: 40,
+          width: 105,
           align: 'right',
           fitColumn: true,
           prop: 'parent_asin'
