@@ -71,7 +71,12 @@
               v-model="category"
               ref="categoryRef"
             />
-            <template v-if="market === 'rakuten' || market === 'yahoo'">
+            <template
+              v-if="
+                (market === 'rakuten' || market === 'yahoo') &&
+                calculationOption.length > 1
+              "
+            >
               <div class="label">{{ $t('$amazonType') }}</div>
               <el-select v-model="calculation">
                 <el-option
