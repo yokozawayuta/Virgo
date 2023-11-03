@@ -561,10 +561,17 @@ export default defineComponent({
           prop: 'parent_asin'
         },
         {
-          label: $t('$group_asin') + $t('$group_asin_sales'),
           minWidth: 60,
           align: 'right',
           fitColumn: true,
+          headerRender(h) {
+            return h(
+              <div class="b-flex flex-column flex-align-center">
+                <span>{$t('$group_asin')}</span>
+                <span>{$t('$group_asin_sales')}</span>
+              </div>
+            )
+          },
           children: [
             {
               label: $t('$group_asin_last_30_sales'),
@@ -600,7 +607,7 @@ export default defineComponent({
         },
         {
           label: $t('$updateTime'),
-          minWidth: 50,
+          width: 55,
           prop: 'updated_at',
           sortable: 'custom',
           render(h, scope) {
@@ -615,7 +622,7 @@ export default defineComponent({
         },
         {
           label: $t('$addTime'),
-          minWidth: 50,
+          width: 55,
           prop: 'notice_date',
           sortable: 'custom',
           render(h, scope) {

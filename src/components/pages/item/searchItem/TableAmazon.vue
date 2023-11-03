@@ -534,6 +534,14 @@ export default defineComponent({
           minWidth: 60,
           align: 'right',
           fitColumn: true,
+          headerRender(h) {
+            return h(
+              <div class="b-flex flex-column flex-align-center">
+                <span>{$t('$group_asin')}</span>
+                <span>{$t('$group_asin_sales')}</span>
+              </div>
+            )
+          },
           children: [
             {
               label: $t('$group_asin_last_30_sales'),
