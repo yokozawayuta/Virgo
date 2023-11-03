@@ -115,11 +115,12 @@ export default defineComponent({
         date.getFullYear() + '-' + ('0' + (date.getMonth() + 1)).slice(-2)
       state.month = yearMonth
       getMonthDateRange(yearMonth)
+      emit('emitSearch', false)
     }
     init()
 
     const emitSearch = debounce(() => {
-      emit('emitSearch')
+      emit('emitSearch', true)
     }, 500)
 
     watch(

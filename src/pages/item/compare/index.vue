@@ -13,8 +13,8 @@
       @emitSearch="fetchDailyData"
     />
     <ItemCompareResultTable
+      ref="tableRef"
       @download="handleDownload"
-      @emitSearch="fetchDailyData"
       @validate="validate"
     />
   </div>
@@ -78,7 +78,8 @@ export default defineComponent({
       loading2: false,
       isShop: route.path.indexOf('/shop/') > -1,
       passValidate: true,
-      modified: []
+      modified: [],
+      tableRef: null
     })
 
     const dateStartRef = ref('')
@@ -143,7 +144,7 @@ export default defineComponent({
 
     const trendRankResultRef = ref('')
     provide('trendRankResult', trendRankResultRef)
-    const fetchDailyData = () => {
+    const fetchDailyData = (flag) => {
       if (!dayStartRef.value) {
         return
       }
@@ -186,6 +187,15 @@ export default defineComponent({
             }
           })
           .finally(() => {
+            if (flag) {
+              if (state.modified.length === 0) {
+                if (state.market === 'amazon') {
+                  state.tableRef.checkAllCheckbox()
+                } else {
+                  state.tableRef.checkFiveCheckbox()
+                }
+              }
+            }
             state.loading2 = false
           })
       }
@@ -244,14 +254,14 @@ export default defineComponent({
       })
     }
 
-    watch(
-      () => dayStartRef.value,
-      () => {
-        if (dayStartRef.value) {
-          fetchDailyData()
-        }
-      }
-    )
+    // watch(
+    //   () => dayStartRef.value,
+    //   () => {
+    //     if (dayStartRef.value) {
+    //       fetchDailyData()
+    //     }
+    //   }
+    // )
     watch(
       () => checkedUniqueItemCodesRef.value,
       () => {
