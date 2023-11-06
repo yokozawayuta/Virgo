@@ -103,12 +103,12 @@ export default {
       if (state.linkToType === 'index') {
         router.push({
           name: 'rankIndex',
-          query: { cid_path: item.cid_path }
+          query: { ...route.query, cid_path: item.cid_path }
         })
       } else {
         router.push({
           name: 'rankSearch',
-          query: { cid_path: item.cid_path }
+          query: { ...route.query, cid_path: item.cid_path }
         })
       }
     }
