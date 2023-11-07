@@ -290,6 +290,18 @@ export default defineComponent({
           align: 'right',
           fitColumn: true,
           sortable: 'custom',
+          headerRender(h, _) {
+            return (
+              'span',
+              {},
+              [
+                h('span', { style: 'line-height:20px;' }, $t('$price3')),
+                h(Tooltip, {
+                  msg: $t('$averagePriceDescription')
+                })
+              ]
+            )
+          },
           render(_, scope) {
             const price = scope.price <= 0 ? '-' : numFormat(scope.price)
             return price
