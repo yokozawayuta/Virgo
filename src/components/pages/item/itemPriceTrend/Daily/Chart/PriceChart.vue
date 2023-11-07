@@ -150,8 +150,7 @@ export default defineComponent({
           color: '#000',
           fontStyle: 'normal',
           fontWeight: 'normal',
-          fontFamily: 'Helvetica',
-          interval: 1
+          fontFamily: 'Helvetica'
         }
       },
       series: []

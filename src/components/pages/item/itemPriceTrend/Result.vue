@@ -119,8 +119,8 @@ export default defineComponent({
     const download = (type) => emit('download', type)
     const downloadMonth = (option) => emit('downloadMonth', option)
     const orderType = (option) => emit('orderType', option)
-    const downloadSeller = (type) => {
-      emit('downloadSeller', type)
+    const downloadSeller = (type, order) => {
+      emit('downloadSeller', type, order)
     }
     const chartKey = ref(0)
     watch(

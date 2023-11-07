@@ -219,6 +219,9 @@ export default defineComponent({
         textStyle: {
           fontSize: 10,
           fontWeight: 'bold'
+        },
+        formatter: function (params) {
+          return params + '\r\r\r\r\r\r'
         }
       }
 

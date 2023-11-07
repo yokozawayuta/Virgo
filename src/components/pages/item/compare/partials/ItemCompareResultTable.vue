@@ -107,6 +107,7 @@ export default defineComponent({
         })
 
         all.push({
+          index: index + 1,
           unique_item_code: item.info.unique_item_code,
           item_title: item.info.item_title,
           item_url: item.info.item_url,

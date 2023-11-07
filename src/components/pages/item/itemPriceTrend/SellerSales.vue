@@ -173,7 +173,7 @@ export default defineComponent({
       }
     ]
 
-    const download = (type) => emit('downloadSeller', type)
+    const download = (type) => emit('downloadSeller', type, defaultSort.value)
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
     const orderType = (type) => {
       defaultSort.value.prop = type.prop

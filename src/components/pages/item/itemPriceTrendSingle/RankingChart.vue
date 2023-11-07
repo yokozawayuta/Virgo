@@ -63,7 +63,7 @@ export default defineComponent({
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
             html += `<tr><td style="color:${item.color}; font-size: 12px;">${
-              item.seriesName + item.data
+              item.seriesName
             }</td>
             <td style="width:30px">&nbsp;</td>
             <td align="right" style="font-size: 14px;">${
@@ -101,8 +101,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 30,
-          interval: 1
+          rotate: 30
         }
       },
       series: []
@@ -130,36 +129,39 @@ export default defineComponent({
         }
       })
       updatedOption.series = rankingState
-
+      console.log(updatedOption.series)
       const dateArr = state.sales.map((value) => {
         return value.date
       })
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
-      updatedOption.series[0].markLine = {
-        silent: true,
-        symbol: ['none', 'none'], // none为标线两端的样式为无，可更改
-        lineStyle: {
-          normal: {
-            color: 'red', // 这儿设置安全基线颜色
-            type: 'dashed', // 虚线
-            width: 2
-          }
-        },
-        data: [
-          {
-            silent: false,
-            yAxis: max.value + 20,
+      if (updatedOption.series.length > 0) {
+        updatedOption.series[0].markLine = {
+          silent: true,
+          symbol: ['none', 'none'], // none为标线两端的样式为无，可更改
+          lineStyle: {
+            normal: {
+              color: 'red', // 这儿设置安全基线颜色
+              type: 'dashed', // 虚线
+              width: 2
+            }
+          },
+          data: [
+            {
+              silent: false,
+              yAxis: max.value + 20,
+              name: ''
+            }
+          ],
+          label: {
+            normal: {
+              padding: [6, 3, 16, -20]
+            },
             name: ''
           }
-        ],
-        label: {
-          normal: {
-            padding: [6, 3, 16, -20]
-          },
-          name: ''
         }
       }
+
       updatedOption.yAxis = {
         ...updatedOption.yAxis,
         axisLabel: {

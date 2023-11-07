@@ -218,10 +218,15 @@ export default defineComponent({
 
       mergedOption.legend = {
         show: true,
+        align: 'left',
         bottom: '10',
+        itemGap: 5,
         textStyle: {
           fontSize: 10,
           fontWeight: 'bold'
+        },
+        formatter: function (params) {
+          return params + '\r\r\r\r\r\r'
         }
       }
 

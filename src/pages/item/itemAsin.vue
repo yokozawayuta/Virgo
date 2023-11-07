@@ -405,15 +405,15 @@ export default {
       })
       return [header, ...content]
     }
-    const downloadSeller = async (option) => {
-      const outputData = await sellerData()
+    const downloadSeller = async (option, order) => {
+      const outputData = await sellerData(order)
       if (option === 'csv') {
         downloadCsv(outputData)
       } else {
         downloadExcel(outputData)
       }
     }
-    const sellerData = async () => {
+    const sellerData = async (order) => {
       const header = [
         '店舗asin',
         '店舗URL',
@@ -423,7 +423,16 @@ export default {
         '最近14日売上指数（千円）',
         '最近30日売上指数（千円）'
       ]
-      const content = resultState.seller.list.map((element) => {
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        page: 1,
+        page_size: 999,
+        is_asin_group: isAll.value ? 1 : 0,
+        sort_type: order?.prop || 'last_30_sales',
+        order_type: order?.order === 'ascending' ? 'asc' : 'desc'
+      }
+      const { data } = await getAmazonShopSales(params)
+      const content = data.data.list.map((element) => {
         return [
           element.shop_asin,
           element.shop_url,
