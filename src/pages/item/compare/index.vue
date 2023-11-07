@@ -48,8 +48,6 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { debounce } from 'lodash'
-
 import {
   getItemsTrendAdCount,
   getItemsTrendRank,
@@ -317,8 +315,8 @@ export default defineComponent({
         document.title = $t('$asinAnalysis') + '- Nint'
       }
     })
-    const changeType = debounce((flag, $event) => {
-      if ($event.ctrlKey || $event.mataKey) {
+    const changeType = (flag, $event) => {
+      if ($event.ctrlKey || $event.metaKey) {
         window.open(flag ? state.url1 : state.url2)
       } else {
         router.push({
@@ -329,7 +327,7 @@ export default defineComponent({
           }
         })
       }
-    }, 1000)
+    }
     return {
       validate,
       handleDownload,

@@ -29,8 +29,7 @@ const router = useRouter()
 defineProps(['listOfAsin'])
 const selectedTab = ref('')
 const linkToAsin = (itemCode, asin, $event) => {
-  console.log($event)
-  if ($event.ctrlKey || $event.mataKey) {
+  if ($event.ctrlKey || $event.metaKey) {
     window.open(getUrl(itemCode, asin))
   } else {
     selectedTab.value = asin
