@@ -64,15 +64,25 @@ export function getTrendData(params) {
   }
 
   return new Promise((resolve, reject) => {
+    let timeout = 0
     const func = () => {
       _post(STAT_URL.GETTRENDDATA, params).then((res) => {
         if (res.data.code !== 20001) {
           resolve(res)
         } else {
-          setTimeout(() => {
-            // 在2秒后执行
-            func()
-          }, 3000)
+          if (timeout >= 20) {
+            ElMessage.warning(
+              'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+            )
+            close()
+            return Promise.reject('')
+          } else {
+            setTimeout(() => {
+              // 在2秒后执行
+              timeout++
+              func()
+            }, 3000)
+          }
         }
       })
     }
@@ -130,15 +140,25 @@ export function getScaleData(params) {
     return Promise.reject('')
   }
   return new Promise((resolve, reject) => {
+    let timeout = 0
     const func = () => {
       _post(STAT_URL.GETSCALEDATA, params).then((res) => {
         if (res.data.code !== 20001) {
           resolve(res)
         } else {
-          setTimeout(() => {
-            // 在2秒后执行
-            func()
-          }, 3000)
+          if (timeout >= 20) {
+            ElMessage.warning(
+              'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+            )
+            close()
+            return Promise.reject('')
+          } else {
+            setTimeout(() => {
+              // 在2秒后执行
+              timeout++
+              func()
+            }, 3000)
+          }
         }
       })
     }
@@ -189,12 +209,25 @@ export function getPriceDifferData(params) {
     }
   }
   return new Promise((resolve, reject) => {
+    let timeout = 0
     const func = () => {
       _post(STAT_URL.GETPRICEDIFFERDATA, params).then((res) => {
         if (res.data.code !== 20001) {
           resolve(res)
         } else {
-          func()
+          if (timeout >= 20) {
+            ElMessage.warning(
+              'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+            )
+            close()
+            return Promise.reject('')
+          } else {
+            setTimeout(() => {
+              // 在2秒后执行
+              timeout++
+              func()
+            }, 3000)
+          }
         }
       })
     }
