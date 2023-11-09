@@ -88,7 +88,13 @@ import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
-import { ChartFrame, NButton, NTable, ResultFrame } from 'src/components/'
+import {
+  Tooltip,
+  ChartFrame,
+  NButton,
+  NTable,
+  ResultFrame
+} from 'src/components/'
 import ItemDeleteCatalogDialog from 'src/components/pages/item/catalogList/partials/ItemDeleteCatalogDialog.vue'
 import ItemRenameCatalog from 'src/components/pages/item/catalogList/partials/ItemRenameCatalog.vue'
 
@@ -189,6 +195,26 @@ export default defineComponent({
         minWidth: 80,
         render(h, scope) {
           return h(<span>{numFormat(scope.avg_price)}</span>)
+        },
+        headerRender(h, _) {
+          if (state.market === 'amazon') {
+            return (
+              'span',
+              {},
+              [
+                h('span', { style: 'line-height:20px;' }, $t('$price3')),
+                h(Tooltip, {
+                  msg: $t('$averagePriceDescription1')
+                })
+              ]
+            )
+          } else {
+            return (
+              'span',
+              {},
+              [h('span', { style: 'line-height:20px;' }, $t('$price3'))]
+            )
+          }
         }
       },
       {

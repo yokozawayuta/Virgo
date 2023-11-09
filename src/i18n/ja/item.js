@@ -66,6 +66,7 @@ export default {
   $dailyTotalRankingDescrioption:
     '該当商品が総合ランキングでランク入りした際の順位を確認することができます。',
   $averagePriceDescription: '最近30日平均価格',
+  $averagePriceDescription1: '子ASINの直近30日平均価格（売上÷販売量）',
   $itemOmit: '商',
   $detail: '詳細',
   $detailOmit: '詳',
