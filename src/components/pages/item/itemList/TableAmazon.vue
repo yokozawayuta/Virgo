@@ -1151,9 +1151,9 @@ export default defineComponent({
       resultFunc: resultFunction,
       cancelMountedQuery: isCancel()
     })
-    if (isCancel) {
-      fetchItemData('search', route.query.catalogName)
-    }
+    // if (isCancel) {
+    //   fetchItemData('search', route.query.catalogName)
+    // }
     function cellStyle({ row, column, rowIndex, columnIndex }) {
       if (state.market === 'amazon') {
         if (columnIndex === 16 || columnIndex === 17) {

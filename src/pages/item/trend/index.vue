@@ -191,23 +191,43 @@ export default defineComponent({
       const fourteenMonthsAgo = new Date()
       fourteenMonthsAgo.setMonth(fourteenMonthsAgo.getMonth() - lastMax())
       try {
-        const { data } = await getDateRangeApi({
-          market: 'rakuten'
-        })
-        const { startMonth, endMonth } = data.data
-        const endMonthDate = new Date(endMonth)
-        if (new Date(startMonth) < fourteenMonthsAgo) {
-          const startMonthDate = fourteenMonthsAgo
-          conditionState.monthOption = getMonthsInRange(
-            startMonthDate,
-            endMonthDate
-          )
+        if (!localStorage.getItem(initialMarket + 'shop-dateRange')) {
+          const { data } = await getDateRangeApi({
+            market: initialMarket
+          })
+          const { startMonth, endMonth } = data.data
+          const endMonthDate = new Date(endMonth)
+          if (new Date(startMonth) < fourteenMonthsAgo) {
+            const startMonthDate = fourteenMonthsAgo
+            conditionState.monthOption = getMonthsInRange(
+              startMonthDate,
+              endMonthDate
+            )
+          } else {
+            const startMonthDate = new Date(startMonth)
+            conditionState.monthOption = getMonthsInRange(
+              startMonthDate,
+              endMonthDate
+            )
+          }
         } else {
-          const startMonthDate = new Date(startMonth)
-          conditionState.monthOption = getMonthsInRange(
-            startMonthDate,
-            endMonthDate
-          )
+          const { start, end } = getLocal(
+            initialMarket + 'shop-dateRange'
+          ).monthRange
+          const endMonthDate = new Date(end)
+          if (new Date(start) < fourteenMonthsAgo) {
+            const startMonthDate = fourteenMonthsAgo
+            conditionState.monthOption = getMonthsInRange(
+              startMonthDate,
+              endMonthDate
+            )
+          } else {
+            const startMonthDate = new Date(start)
+            conditionState.monthOption = getMonthsInRange(
+              startMonthDate,
+              endMonthDate
+            )
+          }
         }
       } catch (e) {
         //

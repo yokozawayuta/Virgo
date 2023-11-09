@@ -802,31 +802,7 @@ export default {
       const key = '-htua'
 
       localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
-      const dateRes = await getDateRange({ market: market.value || 'rakuten' })
-      if (dateRes.data.code === 20000) {
-        const params = JSON.stringify({
-          monthRange: {
-            start: dateRes.data.data.month.start,
-            end: dateRes.data.data.month.end
-          },
-          dayRange: {
-            start: dateRes.data.data.day.start,
-            end: dateRes.data.data.day.end
-          }
-        })
-        localStorage.setItem('shop-dateRange', params)
-      }
-
-      allAuthLoaded.value = true
-    }
-
-    async function getBaseAuth() {
-      if (localStorage.getItem('-htua') != null) {
-        const localStorageAuth = decodeURIComponent(
-          escape(atob(localStorage.getItem('-htua')))
-        )
-        noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
-        handleAuth(JSON.parse(localStorageAuth).authData)
+      if (!localStorage.getItem(market.value + 'shop-dateRange')) {
         const dateRes = await getDateRange({
           market: market.value || 'rakuten'
         })
@@ -841,8 +817,39 @@ export default {
               end: dateRes.data.data.day.end
             }
           })
-          localStorage.setItem('shop-dateRange', params)
+          localStorage.setItem(market.value + 'shop-dateRange', params)
         }
+      }
+
+      allAuthLoaded.value = true
+    }
+
+    async function getBaseAuth() {
+      if (localStorage.getItem('-htua') != null) {
+        const localStorageAuth = decodeURIComponent(
+          escape(atob(localStorage.getItem('-htua')))
+        )
+        noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
+        handleAuth(JSON.parse(localStorageAuth).authData)
+        if (!localStorage.getItem(market.value + 'shop-dateRange')) {
+          const dateRes = await getDateRange({
+            market: market.value || 'rakuten'
+          })
+          if (dateRes.data.code === 20000) {
+            const params = JSON.stringify({
+              monthRange: {
+                start: dateRes.data.data.month.start,
+                end: dateRes.data.data.month.end
+              },
+              dayRange: {
+                start: dateRes.data.data.day.start,
+                end: dateRes.data.data.day.end
+              }
+            })
+            localStorage.setItem(market.value + 'shop-dateRange', params)
+          }
+        }
+
         allAuthLoaded.value = true
       } else {
         clearNintLocalStorage()
@@ -1250,21 +1257,23 @@ export default {
     watch(
       () => route.query.Cpage,
       async (newVal) => {
-        const dateRes = await getDateRange({
-          market: market.value || 'rakuten'
-        })
-        if (dateRes.data.code === 20000) {
-          const params = JSON.stringify({
-            monthRange: {
-              start: dateRes.data.data.month.start,
-              end: dateRes.data.data.month.end
-            },
-            dayRange: {
-              start: dateRes.data.data.day.start,
-              end: dateRes.data.data.day.end
-            }
+        if (!localStorage.getItem(market.value + 'shop-dateRange')) {
+          const dateRes = await getDateRange({
+            market: market.value || 'rakuten'
           })
-          localStorage.setItem('shop-dateRange', params)
+          if (dateRes.data.code === 20000) {
+            const params = JSON.stringify({
+              monthRange: {
+                start: dateRes.data.data.month.start,
+                end: dateRes.data.data.month.end
+              },
+              dayRange: {
+                start: dateRes.data.data.day.start,
+                end: dateRes.data.data.day.end
+              }
+            })
+            localStorage.setItem('shop-dateRange', params)
+          }
         }
       },
       {

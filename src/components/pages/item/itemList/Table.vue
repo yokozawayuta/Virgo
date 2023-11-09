@@ -644,7 +644,11 @@ export default defineComponent({
         prop: 'notice_date',
         sortable: 'custom',
         render(h, scope) {
-          return dayjs(scope.notice_date).format('YYYY-MM-DD')
+          if (scope.notice_date === '0000-00-00') {
+            return '--'
+          } else {
+            return dayjs(scope.notice_date).format('YYYY-MM-DD')
+          }
         }
       },
       {

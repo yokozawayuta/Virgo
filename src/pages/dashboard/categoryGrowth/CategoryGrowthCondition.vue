@@ -108,6 +108,8 @@ import { $t } from 'src/boot/i18n'
 import { maxNumber } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
+import { getLocal } from 'src/pages/shop/list/compare/compare'
+
 import Category from '../compentent/category.vue'
 export default {
   name: 'ShopCategoryCondition',
@@ -197,23 +199,42 @@ export default {
       ]
     })
     function getDateRange() {
-      getDateRangeApi({ market: condition.market || 'rakuten' }).then((res) => {
-        if (res.data.code === 20000) {
-          const startMonth = new Date(res.data.data.startMonth)
-          const endMonth = new Date(res.data.data.endMonth)
-          monthOption.value = [
-            { label: $t('$dashboard_pre_month'), value: '0000-00' }
-          ]
-          const arr = getMonthsInRange(startMonth, endMonth)
-          arr.forEach((item) => {
-            monthOption.value.push({ label: item, value: item })
-          })
+      if (!localStorage.getItem(condition.market + 'shop-dateRange')) {
+        getDateRangeApi({ market: condition.market || 'rakuten' }).then(
+          (res) => {
+            if (res.data.code === 20000) {
+              const startMonth = new Date(res.data.data.startMonth)
+              const endMonth = new Date(res.data.data.endMonth)
+              monthOption.value = [
+                { label: $t('$dashboard_pre_month'), value: '0000-00' }
+              ]
+              const arr = getMonthsInRange(startMonth, endMonth)
+              arr.forEach((item) => {
+                monthOption.value.push({ label: item, value: item })
+              })
 
-          if (!props.defaultCondition?.target_date) {
-            condition.target_date = '0000-00'
+              if (!props.defaultCondition?.target_date) {
+                condition.target_date = '0000-00'
+              }
+            }
           }
+        )
+      } else {
+        const date = getLocal(condition.market + 'shop-dateRange')
+        const startMonth = new Date(date.startMonth)
+        const endMonth = new Date(date.endMonth)
+        monthOption.value = [
+          { label: $t('$dashboard_pre_month'), value: '0000-00' }
+        ]
+        const arr = getMonthsInRange(startMonth, endMonth)
+        arr.forEach((item) => {
+          monthOption.value.push({ label: item, value: item })
+        })
+
+        if (!props.defaultCondition?.target_date) {
+          condition.target_date = '0000-00'
         }
-      })
+      }
     }
 
     function formatter() {
