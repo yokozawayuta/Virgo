@@ -369,7 +369,7 @@ export default defineComponent({
               [
                 h('span', { style: 'line-height:20px;' }, $t('$price3')),
                 h(Tooltip, {
-                  msg: $t('$averagePriceDescription')
+                  msg: $t('$averagePriceDescription1')
                 })
               ]
             )
