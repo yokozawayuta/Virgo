@@ -46,18 +46,24 @@ export function getTrendData(params) {
 
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
-      ElMessage.warning(`業種分析での商品点数の選択は、
-      期間1年間以内及びLV2ジャンル以下
-      にしてください。
-      `)
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
       close()
       return Promise.reject('')
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
-      ElMessage.warning(`業種分析での商品点数の選択は、
-      期間1年間以内及びLV2ジャンル以下
-      にしてください。
-      `)
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
       close()
       return Promise.reject('')
     }
@@ -114,18 +120,24 @@ export function getScaleData(params) {
 
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
-      ElMessage.warning(`業種分析での商品点数の選択は、
-      期間1年間以内及びLV2ジャンル以下
-      にしてください。
-      `)
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
       close()
       return Promise.reject('')
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
-      ElMessage.warning(`業種分析での商品点数の選択は、
-      期間1年間以内及びLV2ジャンル以下
-      にしてください。
-      `)
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
       close()
       return Promise.reject('')
     }
@@ -170,18 +182,24 @@ export function getScaleData(params) {
 export function getDefaultMaxPrice(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
-      ElMessage.warning(`業種分析での商品点数の選択は、
-      期間1年間以内及びLV2ジャンル以下
-      にしてください。
-      `)
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
 
       return Promise.reject('')
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
-      ElMessage.warning(`業種分析での商品点数の選択は、
-      期間1年間以内及びLV2ジャンル以下
-      にしてください。
-      `)
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
 
       return Promise.reject('')
     }
@@ -192,18 +210,24 @@ export function getPriceDifferData(params) {
   open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
-      ElMessage.warning(`業種分析での商品点数の選択は、
-      期間1年間以内及びLV2ジャンル以下
-      にしてください。
-      `)
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
       close()
       return Promise.reject('')
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
-      ElMessage.warning(`業種分析での商品点数の選択は、
-      期間1年間以内及びLV2ジャンル以下
-      にしてください。
-      `)
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
       close()
       return Promise.reject('')
     }

@@ -71,10 +71,13 @@ export function getShopScaleSales(params) {
   }
   if (params.show_type === 's_item_count') {
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
-      ElMessage.warning(`ショップ分析での商品点数の選択は、
-      期間1年間以内
-      にしてください。
-      `)
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
       close()
       return Promise.reject('')
     }
