@@ -106,18 +106,32 @@ export default defineComponent({
         }
       })
       myChart.on('click', function (params) {
-        if (params.name !== 'その他') {
-          router.push({
-            name: 'itemPriceTrend',
-            query: {
-              Cpage: route.query.Cpage,
-              catalogId: route.query.catalogId,
-              unique_item_code: encodeURIComponent(
-                decodeURIComponent(route.query.unique_item_code)
-              ),
-              asin: params.name
-            }
-          })
+        if (params.event.event.ctrlKey || params.event.event.metaKey) {
+          if (params.name !== 'その他') {
+            window.open(
+              `${process.env.BASEURL}/v/item/asinTrend?Cpage=${
+                route.query.Cpage
+              }&catalogId=${
+                route.query.catalogId || 0
+              }&unique_item_code=${encodeURIComponent(
+                route.query.unique_item_code
+              )}&asin=${params.name}`
+            )
+          }
+        } else {
+          if (params.name !== 'その他') {
+            router.push({
+              name: 'itemPriceTrend',
+              query: {
+                Cpage: route.query.Cpage,
+                catalogId: route.query.catalogId,
+                unique_item_code: encodeURIComponent(
+                  decodeURIComponent(route.query.unique_item_code)
+                ),
+                asin: params.name
+              }
+            })
+          }
         }
       })
     }
