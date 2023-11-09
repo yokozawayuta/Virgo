@@ -325,7 +325,7 @@ export default {
     const isLoadingPriceTransition = ref(true)
     const isLoadingSeller = ref(true)
 
-    const monthRange = getLocal('shop-dateRange').monthRange
+    const monthRange = getLocal('amazonshop-dateRange').monthRange
     const monthlyConditionState = reactive({
       market: 'amazon',
       date_type: 'month',

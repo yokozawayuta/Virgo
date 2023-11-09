@@ -41,17 +41,21 @@ function getLastMonth() {
   }
 }
 
-function getTwoDayBefore() {
+function getTwoDayBefore(market) {
   const date = new Date()
   date.setDate(date.getDate() - 2)
   if (
-    getLocal('shop-dateRange')?.dayRange &&
+    getLocal(market + 'shop-dateRange')?.dayRange &&
     (date.getTime() >
-      new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime() ||
+      new Date(getLocal(market + 'shop-dateRange')?.dayRange?.end).getTime() ||
       date.getTime() <
-        new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime())
+        new Date(
+          getLocal(market + 'shop-dateRange')?.dayRange?.start
+        ).getTime())
   ) {
-    return dayjs(getLocal('shop-dateRange')?.dayRange?.end).format('YYYY-MM-DD')
+    return dayjs(getLocal(market + 'shop-dateRange')?.dayRange?.end).format(
+      'YYYY-MM-DD'
+    )
   } else {
     return dayjs(date).format('YYYY-MM-DD')
   }

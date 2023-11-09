@@ -358,11 +358,15 @@ export default {
         const dateEnd = new Date(year, month + 1, 0)
         state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
         if (
-          getLocal('shop-dateRange')?.dayRange?.end &&
+          getLocal(state.market + 'shop-dateRange')?.dayRange?.end &&
           new Date(state.dateEnd).getTime() >
-            new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime()
+            new Date(
+              getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+            ).getTime()
         ) {
-          state.dateEnd = getLocal('shop-dateRange')?.dayRange?.end
+          state.dateEnd = getLocal(
+            state.market + 'shop-dateRange'
+          )?.dayRange?.end
         }
         if (month === 0) {
           // 如果是0，则说明是1月份，上一个月就是去年的12月
@@ -373,12 +377,14 @@ export default {
 
         state.dateStart = year + '-' + month + '-01'
         if (
-          getLocal('shop-dateRange')?.dayRange?.start &&
+          getLocal(state.market + 'shop-dateRange')?.dayRange?.start &&
           new Date(state.dateStart).getTime() <
-            new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime()
+            new Date(
+              getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+            ).getTime()
         ) {
           state.dateStart = dayjs(
-            getLocal('shop-dateRange')?.dayRange?.start
+            getLocal(state.market + 'shop-dateRange')?.dayRange?.start
           ).format('YYYY-MM-DD')
         }
       }

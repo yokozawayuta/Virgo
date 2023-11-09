@@ -229,7 +229,7 @@ export default {
         state.shops = JSON.parse(decodeURIComponent(route.query.shops))
       } else {
         // shop初始化
-        const monthRange = getLocal('shop-dateRange').monthRange
+        const monthRange = getLocal(state.market + 'shop-dateRange').monthRange
         const arr = getMonthsInRange(monthRange.start, monthRange.end)
         arr.forEach((item) => {
           state.monthList.push({ value: item, label: item })

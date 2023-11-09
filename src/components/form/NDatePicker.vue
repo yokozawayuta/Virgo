@@ -14,6 +14,8 @@
   </div>
 </template>
 <script>
+import { useRoute } from 'vue-router'
+
 import { getLocal } from 'src/pages/shop/list/compare/compare'
 
 import DateIcon from './DateIcon'
@@ -23,10 +25,13 @@ export default {
   props: ['modelValue'],
   emits: ['update:modelValue'],
   setup(props, { emit }) {
+    const route = useRoute()
     function changeSelect(value) {
       emit('update:modelValue', value)
     }
-    const dayRange = getLocal('shop-dateRange').dayRange
+    const dayRange = getLocal(
+      (route.query.Cpage || 'rakuten') + 'shop-dateRange'
+    ).dayRange
     const disabledDate = (time) => {
       if (
         time.getTime() > new Date(dayRange.end).getTime() ||

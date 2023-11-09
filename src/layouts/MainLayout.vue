@@ -1272,7 +1272,7 @@ export default {
                 end: dateRes.data.data.day.end
               }
             })
-            localStorage.setItem('shop-dateRange', params)
+            localStorage.setItem(market.value + 'shop-dateRange', params)
           }
         }
       },
