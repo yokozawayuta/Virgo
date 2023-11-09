@@ -286,7 +286,7 @@ export default defineComponent({
         {
           label: $t('$price3'),
           width: 44,
-          prop: 'price',
+          prop: 'avg_price',
           align: 'right',
           fitColumn: true,
           sortable: 'custom',
@@ -303,7 +303,8 @@ export default defineComponent({
             )
           },
           render(_, scope) {
-            const price = scope.price <= 0 ? '-' : numFormat(scope.price)
+            const price =
+              scope.avg_price <= 0 ? '-' : numFormat(scope.avg_price)
             return price
           }
         },
