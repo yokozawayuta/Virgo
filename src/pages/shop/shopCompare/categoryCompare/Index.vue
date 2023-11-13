@@ -242,7 +242,7 @@ export default {
         (cid + '').split('@').length - 2
       )
       fakeSearch()
-    }, 500)
+    }, 1000)
     function getCid() {
       return state.cid_path
     }
