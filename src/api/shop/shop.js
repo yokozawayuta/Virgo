@@ -78,7 +78,7 @@ export function getShopScaleSales(params) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-      close()
+
       return Promise.reject('')
     }
   }
@@ -94,8 +94,7 @@ export function getShopScaleSales(params) {
             ElMessage.warning(
               'リクエストがタイムアウトしました。後でもう一度お試しください。!'
             )
-            close()
-            return Promise.reject('')
+            reject('')
           } else {
             setTimeout(() => {
               // 在2秒后执行

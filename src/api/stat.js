@@ -81,7 +81,7 @@ export function getTrendData(params) {
               'リクエストがタイムアウトしました。後でもう一度お試しください。!'
             )
             close()
-            return Promise.reject('')
+            reject('')
           } else {
             setTimeout(() => {
               // 在2秒后执行
@@ -163,7 +163,7 @@ export function getScaleData(params) {
               'リクエストがタイムアウトしました。後でもう一度お試しください。!'
             )
             close()
-            return Promise.reject('')
+            reject('')
           } else {
             setTimeout(() => {
               // 在2秒后执行
@@ -244,7 +244,7 @@ export function getPriceDifferData(params) {
               'リクエストがタイムアウトしました。後でもう一度お試しください。!'
             )
             close()
-            return Promise.reject('')
+            reject('')
           } else {
             setTimeout(() => {
               // 在2秒后执行
