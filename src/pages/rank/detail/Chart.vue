@@ -18,9 +18,12 @@
 <script>
 import { reactive, onMounted, toRefs } from 'vue'
 
+import { cloneDeep } from 'lodash'
+
 import { useChart } from 'src/util/chart.js'
 
-import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
+import { calChartAxis } from 'src/pages/dashboard/shopCategory/calChartAxis.js'
+
 export default {
   name: 'RankLine',
   components: {},
@@ -62,7 +65,8 @@ export default {
       },
       grid: {
         bottom: 140,
-        left: 80
+        left: 80,
+        right: 80
       },
       legend: { show: true, bottom: 20 },
       xAxis: { data: [] },
@@ -86,6 +90,10 @@ export default {
       ]
     }
 
+    const maxState = {
+      rankMax: 0,
+      priceMax: 0
+    }
     function geneData() {
       const seriesData = []
       const xAxisData = []
@@ -100,6 +108,10 @@ export default {
           trendArr.push({
             value: trendData[rankKey]
           })
+          if (trendData[rankKey] > maxState.rankMax) {
+            maxState.rankMax = trendData[rankKey]
+          }
+
           if (!xAxisHasGened) {
             xAxisData.push(trendData.date)
           }
@@ -108,10 +120,31 @@ export default {
         seriesData.push({
           name: list[key],
           data: trendArr,
-          ...symbolList[index % 5]
+          yAxisIndex: '0',
+          symbol: 'circle',
+          symbolSize: 7
         })
       })
 
+      const trend = props.data.rank_infos.rank
+      const trendArr = []
+      trend.forEach((trendData) => {
+        trendArr.push({
+          value: trendData.price
+        })
+
+        if (trendData.price > maxState.priceMax) {
+          maxState.priceMax = trendData.price
+        }
+      })
+
+      seriesData.push({
+        name: '価格',
+        data: trendArr,
+        symbol: 'rect',
+        symbolSize: 7,
+        yAxisIndex: '1'
+      })
       return {
         seriesData,
         xAxisData
@@ -127,9 +160,31 @@ export default {
       option.yAxis.nameLocation = 'middle'
       option.yAxis.boundaryGap = false
       option.grid.left = 80
+      option.grid.right = 80
       mergeOption(option)
 
       const mergedOption = getOption()
+
+      const yAxis = mergedOption.yAxis
+
+      mergedOption.yAxis = [cloneDeep(yAxis), cloneDeep(yAxis)]
+      mergedOption.yAxis[1].inverse = false
+      mergedOption.yAxis[1].name = '価格'
+      mergedOption.yAxis[1].nameTextStyle = {
+        padding: [60, 0, 0, 0]
+      }
+
+      const yAxisIntervalConfigArr = calChartAxis(
+        maxState.rankMax,
+        maxState.priceMax
+      )
+
+      mergedOption.yAxis[0].min = 0
+      mergedOption.yAxis[0].max = yAxisIntervalConfigArr[0].max
+      mergedOption.yAxis[0].interval = yAxisIntervalConfigArr[0].interval
+      mergedOption.yAxis[1].min = 0
+      mergedOption.yAxis[1].max = yAxisIntervalConfigArr[1].max
+      mergedOption.yAxis[1].interval = yAxisIntervalConfigArr[1].interval
 
       mergedOption.animation = false
       setOption(mergedOption)
