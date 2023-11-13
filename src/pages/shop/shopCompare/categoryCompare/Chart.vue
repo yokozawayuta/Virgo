@@ -88,7 +88,9 @@ export default {
           }
           let data = ''
           if (params[0].data.date.length > 1) {
-            data += `<div>${params[0].data.date[0]} - ${params[0].data.date[1]}</div>`
+            data += `<div>${params[0].data.date[0]} - ${
+              params[0].data.date[params[0].data.date.length - 1]
+            }</div>`
           } else {
             data += `<div>${params[0].data.date[0]} - ${params[0].data.date[0]}</div>`
           }
@@ -127,9 +129,8 @@ export default {
               : $t('$sku_diff_tooltip')
           }"></span></td>
                     </tr>`
-
           params.forEach((shop, index) => {
-            if (index !== params.length - 1) {
+            if (shop.seriesName !== '平均値') {
               data += `<tr>
                         <td style="color:${shop.color}">${
                 shop.data.shop_name
