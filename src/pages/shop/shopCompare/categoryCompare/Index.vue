@@ -188,12 +188,12 @@ export default {
         show_type: state.show_type,
         ignore_self: 0
       }
-      state.dataShowType = state.show_type
 
       getShopScaleSales(params)
         .then((res) => {
           if (res.data.code === 20000) {
             state.chartKey++
+            state.dataShowType = state.show_type
             state.result = res.data.data
             state.searchCategory = state.searchCategoryTmp.replace(
               /\((.+)\)/,
