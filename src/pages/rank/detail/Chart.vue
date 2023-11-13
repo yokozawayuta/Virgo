@@ -189,7 +189,11 @@ export default {
       mergedOption.animation = false
       setOption(mergedOption)
       init()
+      window.onresize = () => {
+        resize()
+      }
     })
+
     return {
       ...toRefs(state),
       resize
