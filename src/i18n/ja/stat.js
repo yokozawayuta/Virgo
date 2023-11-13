@@ -416,7 +416,7 @@ export default {
   $total_sku: '総計商品点数',
   $sku_unit: '点',
   $sku_total: '商品点数(合計{value})',
-  $sku_total2: '商品点数({value})',
+  $sku_total2: '商品点数({value}点)',
   $sku_order: '商品点数順',
   $sku_table1: '商品点数(点)/シェア',
   $sku_condition_total: '指定条件累計(点)',
