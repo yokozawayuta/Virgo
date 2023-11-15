@@ -406,6 +406,7 @@ export default {
   $stat_add_item_title17: '登録ができません',
   $stat_add_item_title18: '削除のジャンルを見る',
   $stat_add_item_title19: 'データありません',
+  $stat_latest_price: '最新価格(円)',
   ...trend,
   ...hotShop,
   ...scale,

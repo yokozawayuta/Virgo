@@ -463,7 +463,7 @@ export default {
           }
         },
         {
-          label: $t('$price4'),
+          label: $t('$stat_latest_price'),
           width: 120,
           prop: 'latest_price',
           render(h, scope) {
