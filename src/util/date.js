@@ -130,7 +130,7 @@ function isDateIntervalExceedsOneYear(date1, date2) {
     (date2.getFullYear() - date1.getFullYear()) * 12 +
     (date2.getMonth() - date1.getMonth()) // 两个日期之间的月份数差值
 
-  return diffMonths > oneYearInMonths
+  return diffMonths >= oneYearInMonths
 }
 export {
   getAddDate,

@@ -100,11 +100,10 @@ import Oldie from 'highcharts/modules/oldie'
 import Variwide from 'highcharts/modules/variwide'
 import Xrange from 'highcharts/modules/xrange'
 
-import { getPriceDifferData } from 'src/api/stat.js'
+import { getPriceDifferData, dlGetPriceDifferData } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { colorArr } from 'src/util/chart'
-import { NDownLoad } from 'src/util/download'
 import { numFormat, formatSkuUnit } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -135,11 +134,7 @@ export default {
     })
     function getData(downloadType) {
       if (downloadType) {
-        NDownLoad(
-          formatter(downloadType),
-          '/stat/get-price-differ-data',
-          downloadType
-        )
+        dlGetPriceDifferData(formatter(downloadType), downloadType)
       } else {
         state.loading = true
         getPriceDifferData(formatter())

@@ -2,6 +2,7 @@ import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
 
 import { isDateIntervalExceedsOneYear } from 'src/util/date'
+import { NDownLoad } from 'src/util/download'
 export const SHOP_URL = {
   GETITEMLISTTRACK: '/shop/get-item-list-track',
   GETITEMLIST: '/shop/get-item-list',
@@ -107,6 +108,42 @@ export function getShopScaleSales(params) {
     }
     func()
   })
+}
+
+export function dlGetShopScaleSales(params, type) {
+  open()
+  if (params.show_type === 's_item_count') {
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
+
+      return Promise.reject('')
+    }
+  }
+  let timeout = 0
+  const func = () => {
+    const result = NDownLoad(params, SHOP_URL.GETSHOPSCALESALES, type)
+    if (result === 20001) {
+      if (timeout >= 20) {
+        ElMessage.warning(
+          'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+        )
+        close()
+      } else {
+        setTimeout(() => {
+          // 在2秒后执行
+          timeout++
+          func()
+        }, 3000)
+      }
+    }
+  }
+  func()
 }
 // 关注\取消关注商品接口
 export function noticeShopItem(params) {

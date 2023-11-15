@@ -115,9 +115,8 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getTrendData, STAT_URL } from 'src/api/stat.js'
+import { getTrendData, dlGetTrendData } from 'src/api/stat.js'
 import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/download'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ResultFrame from 'src/components/ResultFrame'
@@ -171,7 +170,7 @@ export default {
         dl_type: type
       }
 
-      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+      dlGetTrendData(params, type)
     }
 
     function getAllAuthEnt(auth) {

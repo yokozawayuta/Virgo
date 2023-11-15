@@ -3,6 +3,7 @@ import { ElMessage } from 'element-plus'
 
 import { maxNumber } from 'src/util'
 import { isDateIntervalExceedsOneYear } from 'src/util/date'
+import { NDownLoad } from 'src/util/download'
 import { close, open } from 'src/util/loading'
 export const STAT_URL = {
   SEARCHSHOP: '/stat/search-shop',
@@ -97,6 +98,53 @@ export function getTrendData(params) {
     close()
   })
 }
+
+export function dlGetTrendData(params, type) {
+  open()
+  if (params.show_type === 's_item_count') {
+    if ((params.cid_path + '').split('@').length <= 3) {
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
+      close()
+      return
+    }
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
+      close()
+      return
+    }
+  }
+  let timeout = 0
+  const func = () => {
+    const result = NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+    if (result === 20001) {
+      if (timeout >= 20) {
+        ElMessage.warning(
+          'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+        )
+        close()
+      } else {
+        setTimeout(() => {
+          // 在2秒后执行
+          timeout++
+          func()
+        }, 3000)
+      }
+    }
+  }
+  func()
+}
 export function getDateRange(params) {
   return _post(STAT_URL.GETDATERANGE, params)
 }
@@ -179,6 +227,54 @@ export function getScaleData(params) {
     close()
   })
 }
+
+export function dlGetScaleData(params, type) {
+  open()
+  if (params.show_type === 's_item_count') {
+    if ((params.cid_path + '').split('@').length <= 3) {
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
+      close()
+      return
+    }
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
+      close()
+      return
+    }
+  }
+  let timeout = 0
+  const func = () => {
+    const result = NDownLoad(params, STAT_URL.GETSCALEDATA, type)
+    if (result === 20001) {
+      if (timeout >= 20) {
+        ElMessage.warning(
+          'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+        )
+        close()
+      } else {
+        setTimeout(() => {
+          // 在2秒后执行
+          timeout++
+          func()
+        }, 3000)
+      }
+    }
+  }
+  func()
+}
+
 export function getDefaultMaxPrice(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
@@ -259,6 +355,53 @@ export function getPriceDifferData(params) {
   }).finally(() => {
     close()
   })
+}
+
+export function dlGetPriceDifferData(params, type) {
+  open()
+  if (params.show_type === 's_item_count') {
+    if ((params.cid_path + '').split('@').length <= 3) {
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
+      close()
+      return
+    }
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage({
+        message: `商品点数は商品のURLでカウントしています。<br/>
+        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
+      close()
+      return
+    }
+  }
+  let timeout = 0
+  const func = () => {
+    const result = NDownLoad(params, STAT_URL.GETPRICEDIFFERDATA, type)
+    if (result === 20001) {
+      if (timeout >= 20) {
+        ElMessage.warning(
+          'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+        )
+        close()
+      } else {
+        setTimeout(() => {
+          // 在2秒后执行
+          timeout++
+          func()
+        }, 3000)
+      }
+    }
+  }
+  func()
 }
 export function saveEcReportItem(params) {
   return _post(STAT_URL.SAVEECREPORTITEM, params)

@@ -63,6 +63,10 @@ function NDownLoad(params, url, type) {
           const enc = new TextDecoder('utf-8')
           data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
           if (data?.code) {
+            if (data.code === 20001) {
+              return 20001
+            }
+
             if (
               data.code === CODE.DATE_NO_AUTH ||
               data.code === CODE.CID_NO_AUTH ||

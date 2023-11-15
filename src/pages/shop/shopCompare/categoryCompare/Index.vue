@@ -73,12 +73,11 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { SHOP_URL, getShopScaleSales } from 'src/api/shop/shop.js'
+import { dlGetShopScaleSales, getShopScaleSales } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n.js'
 import router from 'src/router/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import { dateIsSameOrBefore } from 'src/util/diff.js'
-import { NDownLoad } from 'src/util/download'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import DateRange from 'src/components/DateRange'
@@ -246,7 +245,7 @@ export default {
         show_type: state.show_type,
         dl_type: type
       }
-      NDownLoad(params, SHOP_URL.GETSHOPSCALESALES, type)
+      dlGetShopScaleSales(params, type)
     }
 
     function geneMonthOption() {

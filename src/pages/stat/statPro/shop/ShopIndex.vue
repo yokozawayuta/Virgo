@@ -79,8 +79,7 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getScaleData, STAT_URL } from 'src/api/stat.js'
-import { NDownLoad } from 'src/util/download'
+import { getScaleData, dlGetScaleData } from 'src/api/stat.js'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ResultFrame from 'src/components/ResultFrame'
@@ -136,7 +135,7 @@ export default {
         segment_type: 'shop',
         dl_type: type
       }
-      NDownLoad(params, STAT_URL.GETSCALEDATA, type)
+      dlGetScaleData(params, type)
     }
     return {
       ...toRefs(state),
