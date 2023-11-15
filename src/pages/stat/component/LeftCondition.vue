@@ -98,6 +98,7 @@
           clearable
           @clear="clearMakerValue"
           placeholder=" "
+          @visible-change="clearOption('makerOptions')"
         >
           <el-option
             v-for="item in makerOptions"
@@ -129,6 +130,7 @@
           @clear="clearShopValue"
           placeholder=" "
           :disabled="shopDisabled"
+          @visible-change="clearOption('shopOptions')"
         >
           <el-option
             v-for="item in shopOptions"
@@ -725,11 +727,10 @@ export default {
     }
 
     function remoteShop(value) {
+      delete condition.value.unique_shop_code
       if (value.length < 2) {
         return
       }
-      condition.value.shop_title = value
-      delete condition.value.unique_shop_code
       state.shopLoading = true
       const params = {
         keyword: value.trim(),
@@ -754,11 +755,14 @@ export default {
         })
     }
 
+    function clearOption(target) {
+      state[target] = []
+    }
+
     function remoteMaker(value) {
       if (value.length < 2) {
         return
       }
-      condition.value.maker_title = value
       state.makerLoading = true
       const params = {
         keyword: value.trim(),
@@ -1459,7 +1463,8 @@ export default {
       expandAndNodeClick,
       initTreeByCid,
       initOption,
-      getAllAuthEnt
+      getAllAuthEnt,
+      clearOption
     }
   }
 }
