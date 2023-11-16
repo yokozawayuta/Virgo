@@ -73,29 +73,31 @@ export function getTrendData(params) {
   return new Promise((resolve, reject) => {
     let timeout = 0
     const func = () => {
-      _post(STAT_URL.GETTRENDDATA, params).then((res) => {
-        if (res.data.code !== 20001) {
-          resolve(res)
-        } else {
-          if (timeout >= 20) {
-            ElMessage.warning(
-              'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-            )
-            close()
-            reject('')
-          } else {
-            setTimeout(() => {
-              // 在2秒后执行
-              timeout++
-              func()
-            }, 3000)
+      _post(STAT_URL.GETTRENDDATA, params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            resolve(res)
+          } else if (res.data.code === 20001) {
+            if (timeout >= 20) {
+              ElMessage.warning(
+                'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+              )
+              close()
+              reject('')
+            } else {
+              setTimeout(() => {
+                // 在2秒后执行
+                timeout++
+                func()
+              }, 3000)
+            }
           }
-        }
-      })
+        })
+        .finally(() => {
+          close()
+        })
     }
     func()
-  }).finally(() => {
-    close()
   })
 }
 
@@ -204,29 +206,31 @@ export function getScaleData(params) {
   return new Promise((resolve, reject) => {
     let timeout = 0
     const func = () => {
-      _post(STAT_URL.GETSCALEDATA, params).then((res) => {
-        if (res.data.code !== 20001) {
-          resolve(res)
-        } else {
-          if (timeout >= 20) {
-            ElMessage.warning(
-              'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-            )
-            close()
-            reject('')
-          } else {
-            setTimeout(() => {
-              // 在2秒后执行
-              timeout++
-              func()
-            }, 3000)
+      _post(STAT_URL.GETSCALEDATA, params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            resolve(res)
+          } else if (res.data.code === 20001) {
+            if (timeout >= 20) {
+              ElMessage.warning(
+                'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+              )
+              close()
+              reject('')
+            } else {
+              setTimeout(() => {
+                // 在2秒后执行
+                timeout++
+                func()
+              }, 3000)
+            }
           }
-        }
-      })
+        })
+        .finally(() => {
+          close()
+        })
     }
     func()
-  }).finally(() => {
-    close()
   })
 }
 
@@ -335,29 +339,31 @@ export function getPriceDifferData(params) {
   return new Promise((resolve, reject) => {
     let timeout = 0
     const func = () => {
-      _post(STAT_URL.GETPRICEDIFFERDATA, params).then((res) => {
-        if (res.data.code !== 20001) {
-          resolve(res)
-        } else {
-          if (timeout >= 20) {
-            ElMessage.warning(
-              'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-            )
-            close()
-            reject('')
-          } else {
-            setTimeout(() => {
-              // 在2秒后执行
-              timeout++
-              func()
-            }, 3000)
+      _post(STAT_URL.GETPRICEDIFFERDATA, params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            resolve(res)
+          } else if (res.data.code === 20001) {
+            if (timeout >= 20) {
+              ElMessage.warning(
+                'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+              )
+              close()
+              reject('')
+            } else {
+              setTimeout(() => {
+                // 在2秒后执行
+                timeout++
+                func()
+              }, 3000)
+            }
           }
-        }
-      })
+        })
+        .finally(() => {
+          close()
+        })
     }
     func()
-  }).finally(() => {
-    close()
   })
 }
 
