@@ -111,6 +111,7 @@ export function getShopScaleSales(params) {
 }
 
 export function dlGetShopScaleSales(params, type) {
+  open()
   if (params.show_type === 's_item_count') {
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
@@ -120,18 +121,19 @@ export function dlGetShopScaleSales(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-
+      close()
       return
     }
   }
   let timeout = 0
-  const func = () => {
-    const result = NDownLoad(params, SHOP_URL.GETSHOPSCALESALES, type)
+  const func = async () => {
+    const result = await NDownLoad(params, SHOP_URL.GETSHOPSCALESALES, type)
     if (result === 20001) {
       if (timeout >= 20) {
         ElMessage.warning(
           'リクエストがタイムアウトしました。後でもう一度お試しください。!'
         )
+        close()
       } else {
         setTimeout(() => {
           // 在2秒后执行
@@ -139,6 +141,8 @@ export function dlGetShopScaleSales(params, type) {
           func()
         }, 3000)
       }
+    } else {
+      close()
     }
   }
   func()

@@ -43,7 +43,7 @@ function NDownLoad(params, url, type) {
     // query += 'data[error_url]=' + `${process.env.BASEURL}/v/error`
     window.open(`${process.env.BASEURL}/api${url}?${query}`)
   } else {
-    _post(url, params, {
+    return _post(url, params, {
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
       responseType: 'arraybuffer',
       timeout: 180000
@@ -52,8 +52,8 @@ function NDownLoad(params, url, type) {
         let fileName = ''
         const filenameMatchArr =
           // eslint-disable-next-line no-useless-escape
-          resp.headers['content-disposition'].match(/filename=(.+)/g)
-        if (filenameMatchArr.length > 0) {
+          (resp.headers['content-disposition'] || '')?.match(/filename=(.+)/g)
+        if (filenameMatchArr?.length > 0) {
           const tmp = filenameMatchArr[0].replace('filename=', '')
           fileName = decodeURIComponent(tmp)
         }

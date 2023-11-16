@@ -100,6 +100,7 @@ export function getTrendData(params) {
 }
 
 export function dlGetTrendData(params, type) {
+  open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
@@ -109,7 +110,7 @@ export function dlGetTrendData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-
+      close()
       return
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
@@ -120,18 +121,19 @@ export function dlGetTrendData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-
+      close()
       return
     }
   }
   let timeout = 0
-  const func = () => {
-    const result = NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+  const func = async () => {
+    const result = await NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     if (result === 20001) {
       if (timeout >= 20) {
         ElMessage.warning(
           'リクエストがタイムアウトしました。後でもう一度お試しください。!'
         )
+        close()
       } else {
         setTimeout(() => {
           // 在2秒后执行
@@ -139,6 +141,8 @@ export function dlGetTrendData(params, type) {
           func()
         }, 3000)
       }
+    } else {
+      close()
     }
   }
   func()
@@ -227,6 +231,7 @@ export function getScaleData(params) {
 }
 
 export function dlGetScaleData(params, type) {
+  open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
@@ -236,7 +241,7 @@ export function dlGetScaleData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-
+      close()
       return
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
@@ -247,18 +252,19 @@ export function dlGetScaleData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-
+      close()
       return
     }
   }
   let timeout = 0
-  const func = () => {
-    const result = NDownLoad(params, STAT_URL.GETSCALEDATA, type)
+  const func = async () => {
+    const result = await NDownLoad(params, STAT_URL.GETSCALEDATA, type)
     if (result === 20001) {
       if (timeout >= 20) {
         ElMessage.warning(
           'リクエストがタイムアウトしました。後でもう一度お試しください。!'
         )
+        close()
       } else {
         setTimeout(() => {
           // 在2秒后执行
@@ -266,6 +272,8 @@ export function dlGetScaleData(params, type) {
           func()
         }, 3000)
       }
+    } else {
+      close()
     }
   }
   func()
@@ -354,6 +362,7 @@ export function getPriceDifferData(params) {
 }
 
 export function dlGetPriceDifferData(params, type) {
+  open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
@@ -363,7 +372,7 @@ export function dlGetPriceDifferData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-
+      close()
       return
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
@@ -374,18 +383,19 @@ export function dlGetPriceDifferData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-
+      close()
       return
     }
   }
   let timeout = 0
-  const func = () => {
-    const result = NDownLoad(params, STAT_URL.GETPRICEDIFFERDATA, type)
+  const func = async () => {
+    const result = await NDownLoad(params, STAT_URL.GETPRICEDIFFERDATA, type)
     if (result === 20001) {
       if (timeout >= 20) {
         ElMessage.warning(
           'リクエストがタイムアウトしました。後でもう一度お試しください。!'
         )
+        close()
       } else {
         setTimeout(() => {
           // 在2秒后执行
@@ -393,6 +403,8 @@ export function dlGetPriceDifferData(params, type) {
           func()
         }, 3000)
       }
+    } else {
+      close()
     }
   }
   func()
