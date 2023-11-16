@@ -274,13 +274,13 @@ export default {
       router.push({ name: 'strategyCompare', query: { ...params } })
     }
 
-    async function searchNext(cid) {
+    const searchNext = debounce(async function (cid) {
       await categoryRef.value.changeCategoryByLevel(
         cid,
         (cid + '').split('@').length - 2
       )
       fakeSearch()
-    }
+    }, 1000)
     function getCid() {
       return state.cid_path
     }
