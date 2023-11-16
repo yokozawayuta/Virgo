@@ -111,7 +111,6 @@ export function getShopScaleSales(params) {
 }
 
 export function dlGetShopScaleSales(params, type) {
-  open()
   if (params.show_type === 's_item_count') {
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
@@ -122,7 +121,7 @@ export function dlGetShopScaleSales(params, type) {
         type: 'warning'
       })
 
-      return Promise.reject('')
+      return
     }
   }
   let timeout = 0
@@ -133,7 +132,6 @@ export function dlGetShopScaleSales(params, type) {
         ElMessage.warning(
           'リクエストがタイムアウトしました。後でもう一度お試しください。!'
         )
-        close()
       } else {
         setTimeout(() => {
           // 在2秒后执行

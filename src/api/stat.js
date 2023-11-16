@@ -100,7 +100,6 @@ export function getTrendData(params) {
 }
 
 export function dlGetTrendData(params, type) {
-  open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
@@ -110,7 +109,7 @@ export function dlGetTrendData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-      close()
+
       return
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
@@ -121,7 +120,7 @@ export function dlGetTrendData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-      close()
+
       return
     }
   }
@@ -133,7 +132,6 @@ export function dlGetTrendData(params, type) {
         ElMessage.warning(
           'リクエストがタイムアウトしました。後でもう一度お試しください。!'
         )
-        close()
       } else {
         setTimeout(() => {
           // 在2秒后执行
@@ -229,7 +227,6 @@ export function getScaleData(params) {
 }
 
 export function dlGetScaleData(params, type) {
-  open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
@@ -239,7 +236,7 @@ export function dlGetScaleData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-      close()
+
       return
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
@@ -250,7 +247,7 @@ export function dlGetScaleData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-      close()
+
       return
     }
   }
@@ -262,7 +259,6 @@ export function dlGetScaleData(params, type) {
         ElMessage.warning(
           'リクエストがタイムアウトしました。後でもう一度お試しください。!'
         )
-        close()
       } else {
         setTimeout(() => {
           // 在2秒后执行
@@ -358,7 +354,6 @@ export function getPriceDifferData(params) {
 }
 
 export function dlGetPriceDifferData(params, type) {
-  open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
@@ -368,7 +363,7 @@ export function dlGetPriceDifferData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-      close()
+
       return
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
@@ -379,7 +374,7 @@ export function dlGetPriceDifferData(params, type) {
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
-      close()
+
       return
     }
   }
@@ -391,7 +386,6 @@ export function dlGetPriceDifferData(params, type) {
         ElMessage.warning(
           'リクエストがタイムアウトしました。後でもう一度お試しください。!'
         )
-        close()
       } else {
         setTimeout(() => {
           // 在2秒后执行
