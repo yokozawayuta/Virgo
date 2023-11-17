@@ -1,12 +1,5 @@
 <template>
   <div class="condition">
-    <div>
-      <p>
-        <q-icon name="fas fa-th"></q-icon>
-        {{ $t('$condition4') }}
-        <q-space />
-      </p>
-    </div>
     <div class="q-mt-md">
       <p>
         <q-icon name="fas fa-calendar-alt"></q-icon>
@@ -36,6 +29,10 @@
         <q-icon name="fas fa-th"></q-icon>
         {{ $t('$condition4') }}
       </p>
+      <div class="b-flex b-space-between">
+        <NButton colorType="white" class="btn">ジャンル追加</NButton>
+        <NButton colorType="white" class="btn">ジャンル削除</NButton>
+      </div>
     </div>
     <div class="q-mt-md">
       <p>{{ $t('$condition10') }}</p>
@@ -83,48 +80,55 @@
       <div class="errorMsg" v-if="!passValidate">{{ $t('$condition34') }}</div>
     </div>
 
-    <div class="q-mt-md">
-      <p>{{ $t('Rakuten推測アルゴリズム') }}</p>
-      <el-radio-group v-model="condition.rakuten_calculation">
-        <el-radio label="V1">β版</el-radio>
-        <el-radio label="V2">正式版</el-radio>
+    <!--  算法权限，后端返回 选项值？ -->
+    <div class="q-mt-md" v-for="cal in calculationOptions" :key="cal.market">
+      <p>
+        {{ cal.market.replace(cal.market[0], cal.market[0].toUpperCase())
+        }}{{ $t('$condition25') }}
+      </p>
+      <el-radio-group v-model="condition[cal.market + '_calculation']">
+        <el-radio
+          :label="item.value"
+          v-for="item in cal.list"
+          :key="item.value"
+        >
+          {{ item.label }}
+        </el-radio>
       </el-radio-group>
+      <p>{{ cal.tooltip }}</p>
     </div>
-    <div class="q-mt-md">
-      <p>{{ $t('Yahoo推測アルゴリズム') }}</p>
-      <el-radio-group v-model="condition.yahoo_calculation">
-        <el-radio label="V1">旧</el-radio>
-        <el-radio label="V2">ver4.0</el-radio>
-      </el-radio-group>
-    </div>
+    {{ condition }}
   </div>
 </template>
 <script>
 import { toRefs, reactive, computed, onMounted } from 'vue'
 
 import { searchMaker } from 'src/api/stat.js'
+import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { maxNumber } from 'src/util'
 
 import DateRange from 'src/components/DateRange'
+import NButton from 'src/components/NButton'
 
 export default {
   name: 'LeftCondition',
   components: {
-    DateRange
+    DateRange,
+    NButton
   },
 
   props: {
     modelValue: {}
   },
 
-  emits: ['search', 'addTagBreadcrumb', 'changeBreadcrumb'],
   setup(props, { emit }) {
     const state = reactive({
       monthOption: [],
       makerLoading: false,
       makerOptions: [],
-      conditionFinish: false
+      conditionFinish: false,
+      calculationOptions: []
     })
     const condition = computed({
       get: () => props.modelValue,
@@ -194,7 +198,98 @@ export default {
       return store.getters['example/getAllAuthEnt'](auth)
     }
 
-    onMounted(async () => {})
+    let calculationMap = null
+    function getCalculationMapList() {
+      const alist = []
+      const aDefault = ''
+
+      const rlist = []
+      let rDefault = ''
+
+      if (getAllAuthEnt('RakutenCalculationV2')) {
+        rlist.push({ label: $t('$condition32'), value: 'v2' })
+        rDefault = 'v2'
+      }
+      if (getAllAuthEnt('RakutenCalculationV1')) {
+        rlist.push({ label: $t('$condition31'), value: 'v1' })
+        rDefault = 'v1'
+      }
+      if (getAllAuthEnt('RakutenCalculationV1Default')) {
+        rDefault = 'v1'
+      }
+      if (getAllAuthEnt('RakutenCalculationV2Default')) {
+        rDefault = 'v2'
+      }
+
+      const ylist = []
+      let yDefault = ''
+
+      if (getAllAuthEnt('YahooCalculationV1')) {
+        ylist.push({ label: $t('$condition35'), value: 'v1' })
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2')) {
+        ylist.push({ label: $t('$condition36'), value: 'v2' })
+        yDefault = 'v2'
+      }
+      if (getAllAuthEnt('YahooCalculationV1Default')) {
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2Default')) {
+        yDefault = 'v2'
+      }
+
+      calculationMap = new Map([
+        [
+          'rakuten',
+          {
+            list: rlist,
+            tooltip: '',
+            default: rDefault,
+            market: 'rakuten'
+          }
+        ],
+        [
+          'yahoo',
+          {
+            list: ylist,
+            tooltip: '',
+            default: yDefault,
+            market: 'yahoo'
+          }
+        ],
+        [
+          'amazon',
+          {
+            list: alist,
+            tooltip: '',
+            default: aDefault,
+            market: 'amazon'
+          }
+        ]
+      ])
+    }
+    getCalculationMapList()
+
+    function initCondition() {
+      const marketArr = ['rakuten', 'yahoo', 'amazon']
+      marketArr.forEach((market) => {
+        if (calculationMap.get(market).default) {
+          condition.value[market + '_calculation'] =
+            calculationMap.get(market).default
+        }
+      })
+    }
+
+    function filterCalculation() {
+      state.calculationOptions = Array.from(calculationMap.values()).filter(
+        (item) => item.list.length > 1
+      )
+    }
+    onMounted(async () => {
+      initCondition()
+      filterCalculation()
+    })
     const passValidate = computed(() => {
       if (
         (![undefined, ''].includes(condition.value.price_start) &&
@@ -227,7 +322,7 @@ export default {
 
     return {
       ...toRefs(state),
-
+      calculationMap,
       condition,
 
       remoteMaker,

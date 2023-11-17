@@ -536,6 +536,15 @@ const routes = [
         },
         component: () => import('pages/stat/ent/Index.vue')
       },
+
+      {
+        path: '/statEnt/test',
+        name: 'test',
+        meta: {
+          title: $t('$stat_stat')
+        },
+        component: () => import('pages/allPlatform/Index.vue')
+      },
       {
         path: '/dashboard',
         name: 'dashboard',
@@ -591,11 +600,11 @@ const routes = [
         name: 'myShop',
         component: () => import('pages/dashboard/myShop.vue')
       },
-      {
-        path: 'test',
-        component: () => import('pages/dashboard/Index.vue')
-        // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
-      },
+      // {
+      //   path: 'test',
+      //   component: () => import('pages/allPlatform/LeftCondition.vue')
+      //   // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
+      // },
       {
         path: 'error',
         beforeEnter: (to, from, next) => {
@@ -612,8 +621,9 @@ const routes = [
   {
     path: '/error/404',
     name: '404',
-    component: () => import('pages/ErrorNotFound.vue')
+    component: () => import('pages/allPlatform/Index.vue')
   },
+
   {
     path: '/:catchAll(.*)*',
     name: 'error',
