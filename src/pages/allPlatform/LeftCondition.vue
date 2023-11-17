@@ -46,6 +46,7 @@
           clearable
           @clear="clearMakerValue"
           placeholder=" "
+          @visible-change="clearOption('makerOptions')"
         >
           <el-option
             v-for="item in makerOptions"
@@ -70,12 +71,14 @@
         v-model="condition.price_start"
         type="number"
         @change="clearPrice('price_start')"
+        @blur="clearPrice('price_start')"
       ></el-input>
       <p>〜</p>
       <el-input
         v-model="condition.price_end"
         type="number"
         @change="clearPrice('price_end')"
+        @blur="clearPrice('price_end')"
       ></el-input>
       <div class="errorMsg" v-if="!passValidate">{{ $t('$condition34') }}</div>
     </div>
@@ -107,6 +110,7 @@ import { searchMaker } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { maxNumber } from 'src/util'
+import { getMonthsInRange } from 'src/util/date.js'
 
 import DateRange from 'src/components/DateRange'
 import NButton from 'src/components/NButton'
@@ -140,10 +144,12 @@ export default {
     function clearMakerValue() {
       delete condition.value.maker_title
     }
-
+    function clearOption(target) {
+      state[target] = []
+    }
     function clearPrice(key) {
       if (condition.value[key].trim() === '') {
-        condition.value[key] = ''
+        delete condition.value[key]
       } else {
         condition.value[key] = condition.value[key].replace(/^(0+)|[^\d]+/g, '')
       }
@@ -153,11 +159,11 @@ export default {
       if (value.length < 2) {
         return
       }
-      condition.value.maker_title = value
+
       state.makerLoading = true
       const params = {
         keyword: value.trim(),
-        market: props.market === 'amazon' ? 'amazontree' : props.market
+        market: 'rakuten'
       }
       state.makerOptions = []
       searchMaker(params)
@@ -286,10 +292,7 @@ export default {
         (item) => item.list.length > 1
       )
     }
-    onMounted(async () => {
-      initCondition()
-      filterCalculation()
-    })
+
     const passValidate = computed(() => {
       if (
         (![undefined, ''].includes(condition.value.price_start) &&
@@ -320,6 +323,17 @@ export default {
       }
     })
 
+    function getDateRange() {
+      const startDate = '2014-09'
+      const endDate = '2023-11'
+      state.monthOption = getMonthsInRange(startDate, endDate)
+    }
+    getDateRange()
+    onMounted(async () => {
+      initCondition()
+      filterCalculation()
+    })
+
     return {
       ...toRefs(state),
       calculationMap,
@@ -331,6 +345,7 @@ export default {
       clearPrice,
 
       passValidate,
+      clearOption,
 
       getAllAuthEnt
     }
