@@ -1,13 +1,11 @@
 <template>
   <ResultFrame>
     <el-row v-if="finish && !loading">
-      <el-col :span="5">
+      <el-col :span="5" v-if="dataShowType !== 's_item_count'">
         <Total
           :title="
             dataShowType === 'sales'
               ? $t('$hotShop_index1')
-              : dataShowType === 's_item_count'
-              ? $t('$sku_condition_total')
               : $t('$hotShop_index13')
           "
           :value="
@@ -23,7 +21,7 @@
         ></Total>
       </el-col>
 
-      <el-col :span="6">
+      <el-col :span="6" v-if="dataShowType !== 's_item_count'">
         <template v-if="dataShowType === 'sales'">
           <Total
             :title="$t('$hotShop_index3')"
@@ -48,18 +46,7 @@
             v-else
           ></Total>
         </template>
-        <template v-else-if="dataShowType === 's_item_count'">
-          <Total
-            :title="$t('$sku_category_top200')"
-            :value="numFormat(data?.summary?.top_total)"
-            v-if="getAllAuthEnt('HotShopDouble')"
-          ></Total>
-          <Total
-            :title="$t('$sku_category_top100')"
-            :value="numFormat(data?.summary?.top_total)"
-            v-else
-          ></Total>
-        </template>
+
         <template v-else>
           <Total
             :title="$t('$hotShop_index14')"
@@ -74,7 +61,7 @@
         </template>
       </el-col>
 
-      <el-col :span="3">
+      <el-col :span="3" v-if="dataShowType !== 's_item_count'">
         <Total
           :title="$t('$hotShop_index4')"
           :value="

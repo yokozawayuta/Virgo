@@ -241,26 +241,29 @@ export default {
             }
           })
         })
-        state.tableName.push({
-          label: $t('$stat_amount_to'),
-          width: 80,
-          align: 'right',
-          fitColumn: true,
-          prop: 'total',
-          render(h, scope) {
-            return (
-              <div>
-                <span>
-                  {numFormat(
-                    prop.condition.show_type === 'sales'
-                      ? scope.total / 1000
-                      : scope.total
-                  )}
-                </span>
-              </div>
-            )
-          }
-        })
+
+        if (prop.condition.show_type !== 's_item_count') {
+          state.tableName.push({
+            label: $t('$stat_amount_to'),
+            width: 80,
+            align: 'right',
+            fitColumn: true,
+            prop: 'total',
+            render(h, scope) {
+              return (
+                <div>
+                  <span>
+                    {numFormat(
+                      prop.condition.show_type === 'sales'
+                        ? scope.total / 1000
+                        : scope.total
+                    )}
+                  </span>
+                </div>
+              )
+            }
+          })
+        }
       }
     }
     function formatter(downloadType) {

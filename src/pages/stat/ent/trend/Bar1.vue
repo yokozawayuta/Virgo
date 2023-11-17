@@ -13,7 +13,7 @@
         </div>
       </template>
       <template #content>
-        <div class="total">
+        <div class="total" v-if="showType !== 's_item_count'">
           {{ getSummaryText(data.summary.condition_total) }}
         </div>
 

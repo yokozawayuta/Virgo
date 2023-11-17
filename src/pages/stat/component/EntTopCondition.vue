@@ -1,9 +1,9 @@
 <template>
-  <el-row v-show="tab !== '7'">
+  <el-row v-if="tab !== '7'">
     <el-col
       :span="3"
       style="min-width: 160px"
-      v-show="tab === '1' || tab === '2'"
+      v-if="tab === '1' || tab === '2'"
     >
       <NStatSelect
         v-model="segment_type"
@@ -39,7 +39,7 @@
       :span="3"
       class="stat-rank"
       style="min-width: 150px"
-      v-show="
+      v-if="
         tab === '3' ||
         tab === '5' ||
         tab === '4' ||
@@ -54,7 +54,7 @@
         Id="showSortId"
       ></NStatSelect>
     </el-col>
-    <el-col :span="11" v-show="tab === '3' || tab === '5'">
+    <el-col :span="11" v-if="tab === '3' || tab === '5'">
       <div class="search-condition">
         <span class="title">{{ $t('$stat_search_key') }}</span>
         <div class="keyWord">
@@ -65,7 +65,7 @@
         </div>
       </div>
     </el-col>
-    <el-col :span="4" v-show="tab === '3' || tab === '5'">
+    <el-col :span="4" v-if="tab === '3' || tab === '5'">
       <div class="search-condition">
         <span class="title">&nbsp;</span>
         <span class="search-key" @click="openDialog">
@@ -74,7 +74,7 @@
       </div>
     </el-col>
   </el-row>
-  <el-row v-show="tab === '7'">
+  <el-row v-if="tab === '7'">
     <el-col :span="4">
       <div class="search-condition">
         <span class="title">{{ $t('$stat_min') }}</span>
@@ -396,7 +396,8 @@ export default {
           },
           {
             value: 's_item_count',
-            label: $t('$sku')
+            label: $t('$sku'),
+            tooltip: $t('$sku_tooltip')
           }
         ]
       } else {

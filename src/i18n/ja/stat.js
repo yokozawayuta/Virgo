@@ -82,7 +82,7 @@ const hotShop = {
   $hotShop_table4: '詳細',
   $hotShop_table5: 'ショップ分析に登録',
   $hotShop_table6: '地域',
-  $hotShop_table7: '全体 売上(千円)',
+  $hotShop_table7: '全体 ',
   $hotShop_table8: 'シェア',
   $hotShop_table9: '売上指数(千円)/シェア',
   $hotShop_table10: '販売指数(個)/シェア',
@@ -101,7 +101,7 @@ const hotShop = {
   $hotShop_table14: '売上指数（千円）',
   $hotShop_table14P1: '売上指数',
   $hotShop_table14P2: '（千円）',
-  hotShop_table15: '販売量（個）',
+  $hotShop_table15: '販売量（個）',
   $hotShop_table15P1: '販売量',
   $hotShop_table15P2: '（個）',
 
@@ -427,5 +427,6 @@ export default {
   $sku_category_compare: '競合ジャンル 商品点数(点)',
   $sku_compare_avg: '比較店舗売上平均値',
   $sku_diff: '商品点数差分',
-  $sku_diff_tooltip: '最大値に対する商品点数差分'
+  $sku_diff_tooltip: '最大値に対する商品点数差分',
+  $sku_tooltip: '商品点数は商品のURLでカウントしています。'
 }

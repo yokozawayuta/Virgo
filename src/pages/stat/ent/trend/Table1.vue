@@ -162,55 +162,75 @@ export default {
           ? $t('$sku') + '(' + $t('$sku_unit') + ')'
           : $t('$trend_table5')
       geneDate.forEach((date, index) => {
-        const header = {
-          label: date,
-          children: [
-            {
-              label,
-              width: 130,
-              align: 'right',
-              prop: date + '_' + props.showType,
-              fitColumn: true
-            },
-            {
-              label: $t('$trend_table3'),
-              minWidth: 140,
-              align: 'right',
-              fitColumn: true,
-              render(h, row) {
-                if (index > 0) {
-                  return (
-                    <div style="display:flex; justify-content: flex-end">
-                      {row[date + '_' + props.showType + '_share']}
-                      <span
-                        class={row[date + '_' + props.showType + '_dod_sign']}
-                        style="margin-left: 10px; white-space: nowrap;"
-                      >
-                        <QIcon
-                          name={
-                            'fas fa-arrow-' +
-                            row[date + '_' + props.showType + '_dod_sign']
-                          }
-                        ></QIcon>
-                        {row[date + '_' + props.showType + '_dod']}
-                      </span>
-                    </div>
-                  )
-                } else {
-                  return (
-                    <div style="display:flex; justify-content: flex-end">
-                      {row[date + '_' + props.showType + '_share']}
-                    </div>
-                  )
+        let header = ''
+        if (props.showType === 's_item_count') {
+          header = {
+            label: date,
+            children: [
+              {
+                label,
+                width: 130,
+                align: 'right',
+                prop: date + '_' + props.showType,
+                fitColumn: true
+              }
+            ]
+          }
+        } else {
+          header = {
+            label: date,
+            children: [
+              {
+                label,
+                width: 130,
+                align: 'right',
+                prop: date + '_' + props.showType,
+                fitColumn: true
+              },
+              {
+                label: $t('$trend_table3'),
+                minWidth: 140,
+                align: 'right',
+                fitColumn: true,
+                render(h, row) {
+                  if (index > 0) {
+                    return (
+                      <div style="display:flex; justify-content: flex-end">
+                        {row[date + '_' + props.showType + '_share']}
+                        <span
+                          class={row[date + '_' + props.showType + '_dod_sign']}
+                          style="margin-left: 10px; white-space: nowrap;"
+                        >
+                          <QIcon
+                            name={
+                              'fas fa-arrow-' +
+                              row[date + '_' + props.showType + '_dod_sign']
+                            }
+                          ></QIcon>
+                          {row[date + '_' + props.showType + '_dod']}
+                        </span>
+                      </div>
+                    )
+                  } else {
+                    return (
+                      <div style="display:flex; justify-content: flex-end">
+                        {row[date + '_' + props.showType + '_share']}
+                      </div>
+                    )
+                  }
                 }
               }
-            }
-          ]
+            ]
+          }
         }
+
         tableName2.push(header)
       })
-
-      state.tableName = [...tableName1, ...tableName2, ...tableName3]
+      if (props.showType === 's_item_count') {
+        state.tableName = [...tableName1, ...tableName2]
+      } else {
+        state.tableName = [...tableName1, ...tableName2, ...tableName3]
+      }
     }
 
     nextTick(() => {

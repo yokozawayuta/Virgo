@@ -3,6 +3,7 @@ import { ElMessage } from 'element-plus'
 
 import { isDateIntervalExceedsOneYear } from 'src/util/date'
 import { NDownLoad } from 'src/util/download'
+import { open, close } from 'src/util/loading.js'
 export const SHOP_URL = {
   GETITEMLISTTRACK: '/shop/get-item-list-track',
   GETITEMLIST: '/shop/get-item-list',
@@ -73,8 +74,8 @@ export function getShopScaleSales(params) {
   if (params.show_type === 's_item_count') {
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -87,24 +88,30 @@ export function getShopScaleSales(params) {
   return new Promise((resolve, reject) => {
     let timeout = 0
     const func = () => {
-      _post(SHOP_URL.GETSHOPSCALESALES, params).then((res) => {
-        if (res.data.code !== 20001) {
-          resolve(res)
-        } else {
-          if (timeout >= 20) {
-            ElMessage.warning(
-              'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-            )
-            reject('')
+      _post(SHOP_URL.GETSHOPSCALESALES, params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            resolve(res)
+          } else if (res.data.code === 20001) {
+            if (timeout >= 20) {
+              ElMessage.warning(
+                'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+              )
+              reject('')
+            } else {
+              setTimeout(() => {
+                // 在2秒后执行
+                timeout++
+                func()
+              }, 3000)
+            }
           } else {
-            setTimeout(() => {
-              // 在2秒后执行
-              timeout++
-              func()
-            }, 3000)
+            resolve(res)
           }
-        }
-      })
+        })
+        .catch((res) => {
+          reject(res)
+        })
     }
     func()
   })
@@ -115,8 +122,8 @@ export function dlGetShopScaleSales(params, type) {
   if (params.show_type === 's_item_count') {
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -127,21 +134,25 @@ export function dlGetShopScaleSales(params, type) {
   }
   let timeout = 0
   const func = async () => {
-    const result = await NDownLoad(params, SHOP_URL.GETSHOPSCALESALES, type)
-    if (result === 20001) {
-      if (timeout >= 20) {
-        ElMessage.warning(
-          'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-        )
-        close()
+    try {
+      const result = await NDownLoad(params, SHOP_URL.GETSHOPSCALESALES, type)
+      if (result === 20001) {
+        if (timeout >= 20) {
+          ElMessage.warning(
+            'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+          )
+          close()
+        } else {
+          setTimeout(() => {
+            // 在2秒后执行
+            timeout++
+            func()
+          }, 3000)
+        }
       } else {
-        setTimeout(() => {
-          // 在2秒后执行
-          timeout++
-          func()
-        }, 3000)
+        close()
       }
-    } else {
+    } catch (error) {
       close()
     }
   }

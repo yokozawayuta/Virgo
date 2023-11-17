@@ -48,8 +48,8 @@ export function getTrendData(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -59,8 +59,8 @@ export function getTrendData(params) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -85,13 +85,20 @@ export function getTrendData(params) {
               close()
               reject('')
             } else {
+              open()
               setTimeout(() => {
                 // 在2秒后执行
+
                 timeout++
                 func()
               }, 3000)
             }
+          } else {
+            resolve(res)
           }
+        })
+        .catch((res) => {
+          reject(res)
         })
         .finally(() => {
           close()
@@ -106,8 +113,8 @@ export function dlGetTrendData(params, type) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -117,8 +124,8 @@ export function dlGetTrendData(params, type) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -129,21 +136,25 @@ export function dlGetTrendData(params, type) {
   }
   let timeout = 0
   const func = async () => {
-    const result = await NDownLoad(params, STAT_URL.GETTRENDDATA, type)
-    if (result === 20001) {
-      if (timeout >= 20) {
-        ElMessage.warning(
-          'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-        )
-        close()
+    try {
+      const result = await NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+      if (result === 20001) {
+        if (timeout >= 20) {
+          ElMessage.warning(
+            'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+          )
+          close()
+        } else {
+          setTimeout(() => {
+            // 在2秒后执行
+            timeout++
+            func()
+          }, 3000)
+        }
       } else {
-        setTimeout(() => {
-          // 在2秒后执行
-          timeout++
-          func()
-        }, 3000)
+        close()
       }
-    } else {
+    } catch (error) {
       close()
     }
   }
@@ -173,8 +184,8 @@ export function getScaleData(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -184,8 +195,8 @@ export function getScaleData(params) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -218,13 +229,20 @@ export function getScaleData(params) {
               close()
               reject('')
             } else {
+              open()
               setTimeout(() => {
                 // 在2秒后执行
+
                 timeout++
                 func()
               }, 3000)
             }
+          } else {
+            resolve(res)
           }
+        })
+        .catch((res) => {
+          reject(res)
         })
         .finally(() => {
           close()
@@ -239,8 +257,8 @@ export function dlGetScaleData(params, type) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -250,8 +268,8 @@ export function dlGetScaleData(params, type) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -262,21 +280,26 @@ export function dlGetScaleData(params, type) {
   }
   let timeout = 0
   const func = async () => {
-    const result = await NDownLoad(params, STAT_URL.GETSCALEDATA, type)
-    if (result === 20001) {
-      if (timeout >= 20) {
-        ElMessage.warning(
-          'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-        )
-        close()
+    try {
+      const result = await NDownLoad(params, STAT_URL.GETSCALEDATA, type)
+      if (result === 20001) {
+        if (timeout >= 20) {
+          ElMessage.warning(
+            'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+          )
+          close()
+        } else {
+          setTimeout(() => {
+            // 在2秒后执行
+
+            timeout++
+            func()
+          }, 3000)
+        }
       } else {
-        setTimeout(() => {
-          // 在2秒后执行
-          timeout++
-          func()
-        }, 3000)
+        close()
       }
-    } else {
+    } catch (error) {
       close()
     }
   }
@@ -287,8 +310,8 @@ export function getDefaultMaxPrice(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -298,8 +321,8 @@ export function getDefaultMaxPrice(params) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -315,8 +338,8 @@ export function getPriceDifferData(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -326,8 +349,8 @@ export function getPriceDifferData(params) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -351,13 +374,20 @@ export function getPriceDifferData(params) {
               close()
               reject('')
             } else {
+              open()
               setTimeout(() => {
                 // 在2秒后执行
+
                 timeout++
                 func()
               }, 3000)
             }
+          } else {
+            resolve(res)
           }
+        })
+        .catch((res) => {
+          reject(res)
         })
         .finally(() => {
           close()
@@ -372,8 +402,8 @@ export function dlGetPriceDifferData(params, type) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -383,8 +413,8 @@ export function dlGetPriceDifferData(params, type) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `商品点数は商品のURLでカウントしています。<br/>
-        また商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
+        message: `
+        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
         `,
         dangerouslyUseHTMLString: true,
         type: 'warning'
@@ -395,21 +425,25 @@ export function dlGetPriceDifferData(params, type) {
   }
   let timeout = 0
   const func = async () => {
-    const result = await NDownLoad(params, STAT_URL.GETPRICEDIFFERDATA, type)
-    if (result === 20001) {
-      if (timeout >= 20) {
-        ElMessage.warning(
-          'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-        )
-        close()
+    try {
+      const result = await NDownLoad(params, STAT_URL.GETPRICEDIFFERDATA, type)
+      if (result === 20001) {
+        if (timeout >= 20) {
+          ElMessage.warning(
+            'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+          )
+          close()
+        } else {
+          setTimeout(() => {
+            // 在2秒后执行
+            timeout++
+            func()
+          }, 3000)
+        }
       } else {
-        setTimeout(() => {
-          // 在2秒后执行
-          timeout++
-          func()
-        }, 3000)
+        close()
       }
-    } else {
+    } catch (error) {
       close()
     }
   }

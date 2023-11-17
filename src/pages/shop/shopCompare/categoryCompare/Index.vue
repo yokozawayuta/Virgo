@@ -129,7 +129,8 @@ export default {
 
         {
           value: 's_item_count',
-          label: $t('$sku')
+          label: $t('$sku'),
+          tooltip: $t('$sku_tooltip')
         }
       ]
     })

@@ -211,9 +211,13 @@ export default {
           value: formatValue(value)
         })
       } else if (props.showType === 's_item_count') {
-        return $t('$sku_total', {
-          value: formatValue(value)
-        })
+        if (props.segmentType === 'category') {
+          return ''
+        } else {
+          return $t('$sku_total', {
+            value: formatValue(value)
+          })
+        }
       } else {
         return $t('$scale_bar6', {
           value: formatValue(value)

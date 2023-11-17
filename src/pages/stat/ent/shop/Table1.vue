@@ -157,7 +157,14 @@ export default {
           } else {
             return (
               <div>
-                <div>{$t('$hotShop_table7')}</div>
+                <div>
+                  {$t('$hotShop_table7')}{' '}
+                  {props.showType === 'sales'
+                    ? $t('$stat_sales_price')
+                    : props.showType === 's_item_count'
+                    ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+                    : $t('$hotShop_table15')}
+                </div>
                 <div style="border-top:1px solid #eee">
                   {$t('$hotShop_table8')}
                 </div>
@@ -272,28 +279,31 @@ export default {
         tableName2.push(header)
       })
 
-      tableName2.push({
-        label: $t('$hotShop_table11'),
-        width: 150,
-        align: 'right',
-        fitColumn: true,
-        render(h, row) {
-          let shareRow = ''
-          if (getAllAuthEnt('RateVisible')) {
-            shareRow = (
-              <div style="border-top:1px solid #eee; min-width: 138px">
-                {row['total_' + props.showType + '_share']}
+      if (props.showType !== 's_item_count') {
+        tableName2.push({
+          label: $t('$hotShop_table11'),
+          width: 150,
+          align: 'right',
+          fitColumn: true,
+          render(h, row) {
+            let shareRow = ''
+            if (getAllAuthEnt('RateVisible')) {
+              shareRow = (
+                <div style="border-top:1px solid #eee; min-width: 138px">
+                  {row['total_' + props.showType + '_share']}
+                </div>
+              )
+            }
+            return (
+              <div>
+                <div> {row['total_' + props.showType]}</div>
+                {shareRow}
               </div>
             )
           }
-          return (
-            <div>
-              <div> {row['total_' + props.showType]}</div>
-              {shareRow}
-            </div>
-          )
-        }
-      })
+        })
+      }
+
       const tableName2Tmp = [{ label, children: tableName2, align: 'left' }]
 
       state.tableName = [...tableName1, ...tableName2Tmp]
