@@ -30,7 +30,9 @@
         {{ $t('$condition4') }}
       </p>
       <div class="b-flex b-space-between">
-        <NButton colorType="white" class="btn">ジャンル追加</NButton>
+        <NButton colorType="white" class="btn" @click="showCategoryDialog">
+          ジャンル追加
+        </NButton>
         <NButton colorType="white" class="btn">ジャンル削除</NButton>
       </div>
     </div>
@@ -46,7 +48,7 @@
           clearable
           @clear="clearMakerValue"
           placeholder=" "
-          @visible-change="clearOption('makerOptions')"
+          @visible-change="clearOption"
         >
           <el-option
             v-for="item in makerOptions"
@@ -102,12 +104,12 @@
     </div>
     {{ condition }}
   </div>
+
+  <CategoryDialog v-model="showDialog"></CategoryDialog>
 </template>
 <script>
 import { toRefs, reactive, computed, onMounted } from 'vue'
 
-import { searchMaker } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { maxNumber } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
@@ -115,10 +117,14 @@ import { getMonthsInRange } from 'src/util/date.js'
 import DateRange from 'src/components/DateRange'
 import NButton from 'src/components/NButton'
 
+import CategoryDialog from './CategoryDialog'
+import { useCalculation } from './useCalculation'
+import { useMaker } from './useMaker.js'
 export default {
   name: 'LeftCondition',
   components: {
     DateRange,
+    CategoryDialog,
     NButton
   },
 
@@ -129,10 +135,8 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       monthOption: [],
-      makerLoading: false,
-      makerOptions: [],
       conditionFinish: false,
-      calculationOptions: []
+      showDialog: false
     })
     const condition = computed({
       get: () => props.modelValue,
@@ -140,157 +144,28 @@ export default {
         emit('update:modelValue', newVal)
       }
     })
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
 
-    function clearMakerValue() {
-      delete condition.value.maker_title
-    }
-    function clearOption(target) {
-      state[target] = []
-    }
+    // maker
+
+    const {
+      clearMakerValue,
+      clearOption,
+      remoteMaker,
+      makerLoading,
+      makerOptions
+    } = useMaker(condition)
+
+    const { calculationOptions } = useCalculation(condition)
+
     function clearPrice(key) {
       if (condition.value[key].trim() === '') {
         delete condition.value[key]
       } else {
         condition.value[key] = condition.value[key].replace(/^(0+)|[^\d]+/g, '')
       }
-    }
-
-    function remoteMaker(value) {
-      if (value.length < 2) {
-        return
-      }
-
-      state.makerLoading = true
-      const params = {
-        keyword: value.trim(),
-        market: 'rakuten'
-      }
-      state.makerOptions = []
-      searchMaker(params)
-        .then((res) => {
-          if (res.data.code === 20000) {
-            const list = res.data.data.list
-            list.forEach((item) => {
-              state.makerOptions.push({
-                label: item,
-                value: item,
-                inner: setHightLight(item, value.trim())
-              })
-            })
-          }
-        })
-        .finally(() => {
-          state.makerLoading = false
-        })
-    }
-
-    function setHightLight(label, keyword) {
-      // 空返回原数组
-      if (!keyword) {
-        return label
-      }
-      const reg = new RegExp(keyword, 'gi')
-      function replaceString(item) {
-        return `<span style="font-weight: 700; color: #454545">${item}</span>`
-      }
-      if (label.match(reg)) {
-        // 为了不影响原始name，我们这里给item重新设置一个parseName，模板中显示的是parseName
-        return label.replace(reg, replaceString)
-      } else {
-        return label
-      }
-    }
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
-    }
-
-    let calculationMap = null
-    function getCalculationMapList() {
-      const alist = []
-      const aDefault = ''
-
-      const rlist = []
-      let rDefault = ''
-
-      if (getAllAuthEnt('RakutenCalculationV2')) {
-        rlist.push({ label: $t('$condition32'), value: 'v2' })
-        rDefault = 'v2'
-      }
-      if (getAllAuthEnt('RakutenCalculationV1')) {
-        rlist.push({ label: $t('$condition31'), value: 'v1' })
-        rDefault = 'v1'
-      }
-      if (getAllAuthEnt('RakutenCalculationV1Default')) {
-        rDefault = 'v1'
-      }
-      if (getAllAuthEnt('RakutenCalculationV2Default')) {
-        rDefault = 'v2'
-      }
-
-      const ylist = []
-      let yDefault = ''
-
-      if (getAllAuthEnt('YahooCalculationV1')) {
-        ylist.push({ label: $t('$condition35'), value: 'v1' })
-        yDefault = 'v1'
-      }
-      if (getAllAuthEnt('YahooCalculationV2')) {
-        ylist.push({ label: $t('$condition36'), value: 'v2' })
-        yDefault = 'v2'
-      }
-      if (getAllAuthEnt('YahooCalculationV1Default')) {
-        yDefault = 'v1'
-      }
-      if (getAllAuthEnt('YahooCalculationV2Default')) {
-        yDefault = 'v2'
-      }
-
-      calculationMap = new Map([
-        [
-          'rakuten',
-          {
-            list: rlist,
-            tooltip: '',
-            default: rDefault,
-            market: 'rakuten'
-          }
-        ],
-        [
-          'yahoo',
-          {
-            list: ylist,
-            tooltip: '',
-            default: yDefault,
-            market: 'yahoo'
-          }
-        ],
-        [
-          'amazon',
-          {
-            list: alist,
-            tooltip: '',
-            default: aDefault,
-            market: 'amazon'
-          }
-        ]
-      ])
-    }
-    getCalculationMapList()
-
-    function initCondition() {
-      const marketArr = ['rakuten', 'yahoo', 'amazon']
-      marketArr.forEach((market) => {
-        if (calculationMap.get(market).default) {
-          condition.value[market + '_calculation'] =
-            calculationMap.get(market).default
-        }
-      })
-    }
-
-    function filterCalculation() {
-      state.calculationOptions = Array.from(calculationMap.values()).filter(
-        (item) => item.list.length > 1
-      )
     }
 
     const passValidate = computed(() => {
@@ -329,25 +204,30 @@ export default {
       state.monthOption = getMonthsInRange(startDate, endDate)
     }
     getDateRange()
-    onMounted(async () => {
-      initCondition()
-      filterCalculation()
-    })
+    onMounted(async () => {})
+
+    function showCategoryDialog() {
+      state.showDialog = true
+    }
 
     return {
       ...toRefs(state),
-      calculationMap,
       condition,
 
       remoteMaker,
-
       clearMakerValue,
+      clearOption,
+      makerLoading,
+      makerOptions,
+
+      calculationOptions,
+
       clearPrice,
 
       passValidate,
-      clearOption,
 
-      getAllAuthEnt
+      getAllAuthEnt,
+      showCategoryDialog
     }
   }
 }
