@@ -206,7 +206,7 @@ export default {
     const makerRef = ref(null)
     function formatterTableName(dates) {
       const arr = [
-        // 顺位，asin，商品名，店铺名，jan，maker，brand，价格, 初回売上計上月， 相同
+        // 顺位，asin，商品名，店铺名，jan，maker，brand，初回売上計上月， 相同
         {
           label: $t('$stat_rank'),
           width: 60,
@@ -463,14 +463,6 @@ export default {
           }
         },
         {
-          label: $t('$stat_latest_price'),
-          width: 120,
-          prop: 'latest_price',
-          render(h, scope) {
-            return <div>{numFormat(scope.latest_price)}</div>
-          }
-        },
-        {
           label: $t('$stat_sale_first_month'),
           width: 120,
           prop: 'first_date',
@@ -532,8 +524,7 @@ export default {
           asin:
             item.info.asin && item.info.asin !== '0' ? item.info.asin : '--',
           brand_name: item.info.brand_name,
-          first_date: item.info.first_date,
-          latest_price: item.info.price
+          first_date: item.info.first_date
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
@@ -685,15 +676,13 @@ export default {
         dl_type: download // 下载方式
       }
     }
-
-    // 顺位， 商品名，店铺名，jan，maker, 价格, 初回売上計上月
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
       if (state.market === 'amazon') {
         // ent版亚马逊
         if (
           columnIndex === 0 ||
           columnIndex === 3 ||
-          (getAllAuthEnt('HotItemJanMaker') ? columnIndex > 8 : columnIndex > 6)
+          (getAllAuthEnt('HotItemJanMaker') ? columnIndex > 7 : columnIndex > 5)
         ) {
           if (
             state.isNeedTotal &&
@@ -733,15 +722,10 @@ export default {
           // 有jan，maker 权限
           if (columnIndex === 4) {
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
-              return [1, 5]
+              return [1, 4]
             }
           }
-          if (
-            columnIndex === 5 ||
-            columnIndex === 6 ||
-            columnIndex === 7 ||
-            columnIndex === 8
-          ) {
+          if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
@@ -763,7 +747,7 @@ export default {
           columnIndex === 0 ||
           columnIndex === 1 ||
           columnIndex === 2 ||
-          (getAllAuthEnt('HotItemJanMaker') ? columnIndex > 6 : columnIndex > 4)
+          (getAllAuthEnt('HotItemJanMaker') ? columnIndex > 5 : columnIndex > 3)
         ) {
           if (
             state.isNeedTotal &&
@@ -783,10 +767,10 @@ export default {
           // 有jan，maker 权限
           if (columnIndex === 3) {
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
-              return [1, 4]
+              return [1, 3]
             }
           }
-          if (columnIndex === 4 || columnIndex === 5 || columnIndex === 6) {
+          if (columnIndex === 4 || columnIndex === 5) {
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
