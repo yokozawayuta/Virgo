@@ -217,7 +217,15 @@ export default {
           width: 50,
           prop: 'price',
           align: 'right',
-          fitColumn: true
+          fitColumn: true,
+          headerRender(h, scope) {
+            return (
+              <div>
+                <span>{$t('$trend_index9')}</span>
+                <Tooltip msg={$t('$stat_latest_price_tooltip')}></Tooltip>
+              </div>
+            )
+          }
         },
         {
           label: $t('$hotShop_index11'),
