@@ -8,7 +8,7 @@
       <LeftCondition v-model="condition"></LeftCondition>
     </div>
     <div class="right-content">
-      <div class="b-flex stat-tab-content">
+      <div class="b-flex">
         <div
           v-for="item in tabList"
           :key="item.type"
@@ -19,7 +19,7 @@
           {{ item.name }}
         </div>
       </div>
-      <div class="tab-content" v-if="tabList.length > 0">
+      <div class="tab-contents" v-if="tabList.length > 0">
         <div class="mainBox">
           <div class="frame-title">
             <ConditionFrame icon="fas fa-sliders-h">

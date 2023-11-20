@@ -9,7 +9,7 @@
       :modelValue="modelValue"
     >
       <ConditionFrame icon="fas fa-sliders-h">
-        <el-row>
+        <el-row :gutter="30">
           <el-col :span="3" style="min-width: 150px">
             <div class="select-content">
               <span class="title">{{ $t('$trend_index16') }}</span>
@@ -21,23 +21,126 @@
               />
             </div>
           </el-col>
+
+          <!--  算法权限，后端返回 选项值？ -->
+          <el-col
+            :span="3"
+            style="min-width: 150px"
+            v-for="cal in calculationOptions"
+            :key="cal.market"
+          >
+            <NStatSelect
+              v-model="condition[cal.market + '_calculation']"
+              :dataList="cal.list"
+              :size="3"
+              :title="
+                cal.market.replace(cal.market[0], cal.market[0].toUpperCase()) +
+                $t('$condition25')
+              "
+            ></NStatSelect>
+            <p>{{ cal.tooltip }}</p>
+          </el-col>
+          <el-col :span="3" style="min-width: 150px">
+            <NStatSelect
+              v-model="condition.show_type"
+              :dataList="showTypeList"
+              :size="3"
+              :title="$t('$trend_index3')"
+              Id="show_type"
+            ></NStatSelect>
+          </el-col>
+
+          <el-col :span="8" style="min-width: 300px">
+            <div class="select-content">
+              <span class="title">{{ $t('$stat_search_key') }}</span>
+              <el-input
+                v-model="condition.keyword"
+                :placeholder="$t('$stat_placholder_item')"
+              ></el-input>
+            </div>
+          </el-col>
+
+          <el-col :span="4" style="min-width: 150px">
+            <div class="select-content">
+              <span class="title">{{ $t('$condition10') }}</span>
+              <div class="b-flex b-align-center">
+                <el-select
+                  v-model="condition.maker_title"
+                  filterable
+                  remote
+                  :remote-method="remoteMaker"
+                  :loading="makerLoading"
+                  clearable
+                  @clear="clearMakerValue"
+                  placeholder=" "
+                  @visible-change="clearOption"
+                >
+                  <el-option
+                    v-for="item in makerOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  >
+                    <div v-html="item.inner"></div>
+                  </el-option>
+                </el-select>
+                <div v-if="makerLoading" class="b-flex b-align-center">
+                  <div class="loaderWrapper-inline">
+                    <div
+                      class="loader-inline"
+                      style="width: 15px; height: 15px"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+        <el-row class="b-justify-center">
+          <div class="search-btn">
+            <div class="btn">
+              <span>{{ $t('$stat_search') }}</span>
+            </div>
+          </div>
         </el-row>
       </ConditionFrame>
+      <ResultFrame>
+        <div class="b-flex stat-tab-content">
+          <div
+            v-for="item in tabList"
+            :key="item.type"
+            :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+            @click="switchTab(item.type)"
+          >
+            <i :class="item.icon" class="b-mr-5"></i>
+            {{ item.name }}({{ item.value }})
+          </div>
+        </div>
+        <div class="tab-content">1111</div>
+      </ResultFrame>
     </el-dialog-v2>
   </div>
 </template>
 <script>
 import { ref, toRefs, reactive } from 'vue'
 
+import { $t } from 'src/boot/i18n'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import DateRange from 'src/components/DateRange'
+import NStatSelect from 'src/components/NStatSelect'
+import ResultFrame from 'src/components/ResultFrame'
+
+import { useCalculation } from './useCalculation'
+import { useMaker } from './useMaker.js'
 export default {
   name: 'CategoryDialog',
   components: {
     ConditionFrame,
-    DateRange
+    DateRange,
+    ResultFrame,
+    NStatSelect
   },
   props: {
     modelValue: {}
@@ -56,10 +159,50 @@ export default {
       state.monthOption = getMonthsInRange(startDate, endDate)
     }
     getDateRange()
+
+    const { calculationOptions } = useCalculation(condition)
+    const showTypeList = [
+      {
+        value: 'sales',
+        label: $t('$trend_index10')
+      },
+      {
+        value: 'num',
+        label: $t('$trend_index11')
+      }
+    ]
+    const {
+      clearMakerValue,
+      clearOption,
+      remoteMaker,
+      makerLoading,
+      makerOptions
+    } = useMaker(condition)
+
+    const tabList = ref([
+      { type: 'rakuten', name: 'Rakuten', value: 0 },
+      { type: 'yahoo', name: 'Yahoo', value: 0 },
+      { type: 'amazon', name: 'Amazon', value: 10 }
+    ])
+
+    const tab = ref('rakuten')
+    function switchTab(value) {
+      tab.value = value
+    }
     return {
       condition,
       ...toRefs(state),
-      update
+      calculationOptions,
+      showTypeList,
+      update,
+      clearMakerValue,
+      clearOption,
+      remoteMaker,
+      makerLoading,
+      makerOptions,
+      tabList,
+      tab,
+      switchTab
     }
   }
 }
@@ -73,5 +216,11 @@ export default {
     font-weight: 700;
     margin: 4px 0;
   }
+}
+.tab-content {
+  background: #fff;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
+  min-height: 666px;
+  padding: 20px 10px 60px;
 }
 </style>

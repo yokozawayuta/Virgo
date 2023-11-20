@@ -10,7 +10,7 @@ function useMaker(condition) {
     delete condition.value.maker_title
   }
   function clearOption() {
-    state.optionList = []
+    state.makerOptions = []
   }
 
   function remoteMaker(value) {

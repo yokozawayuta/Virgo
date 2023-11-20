@@ -1,11 +1,12 @@
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-function getAllAuthEnt(auth) {
-  return store.getters['example/getAllAuthEnt'](auth)
-}
+
 function useCalculation(condition) {
+  function getAllAuthEnt(auth) {
+    return store.getters['example/getAllAuthEnt'](auth)
+  }
   const state = reactive({
     calculationOptions: []
   })
@@ -97,8 +98,12 @@ function useCalculation(condition) {
       (item) => item.list.length > 1
     )
   }
-  filterCalculation()
-  initCondition()
+
+  onMounted(() => {
+    filterCalculation()
+    initCondition()
+  })
+
   return {
     ...toRefs(state)
   }
