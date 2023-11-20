@@ -224,7 +224,15 @@ export default {
           width: 50,
           prop: 'avg_price',
           align: 'right',
-          fitColumn: true
+          fitColumn: true,
+          headerRender(h, scope) {
+            return (
+              <div>
+                <span>{$t('$hotShop_index11')}</span>
+                <Tooltip msg={$t('$stat_avg_price_tooltip')}></Tooltip>
+              </div>
+            )
+          }
         },
         {
           label: $t('$trend_table4'),

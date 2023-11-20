@@ -468,6 +468,14 @@ export default {
           prop: 'latest_price',
           render(h, scope) {
             return <div>{numFormat(scope.latest_price)}</div>
+          },
+          headerRender(h, scope) {
+            return (
+              <div>
+                <span>{$t('$stat_latest_price')}</span>
+                <Tooltip msg={$t('$stat_latest_price_tooltip')}></Tooltip>
+              </div>
+            )
           }
         },
         {
