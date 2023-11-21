@@ -116,8 +116,28 @@
             {{ item.name }}({{ item.value }})
           </div>
         </div>
-        <div class="tab-content">1111</div>
+        <div class="tab-content overflow">
+          <CategoryChart :resData="fakeData[0]"></CategoryChart>
+          <CategoryChart :resData="fakeData[1]"></CategoryChart>
+          <CategoryChart :resData="fakeData[2]"></CategoryChart>
+          <CategoryChart :resData="fakeData[3]"></CategoryChart>
+        </div>
       </ResultFrame>
+
+      <template #footer>
+        <div class="b-flex b-justify-end">
+          <div class="search-btn">
+            <div class="btn">
+              <span>{{ $t('保存する') }}</span>
+            </div>
+          </div>
+          <div class="search-btn">
+            <div class="btn">
+              <span>{{ $t('閉鎖する') }}</span>
+            </div>
+          </div>
+        </div>
+      </template>
     </el-dialog-v2>
   </div>
 </template>
@@ -132,6 +152,7 @@ import DateRange from 'src/components/DateRange'
 import NStatSelect from 'src/components/NStatSelect'
 import ResultFrame from 'src/components/ResultFrame'
 
+import CategoryChart from './CategoryChart'
 import { useCalculation } from './useCalculation'
 import { useMaker } from './useMaker.js'
 export default {
@@ -140,7 +161,8 @@ export default {
     ConditionFrame,
     DateRange,
     ResultFrame,
-    NStatSelect
+    NStatSelect,
+    CategoryChart
   },
   props: {
     modelValue: {}
@@ -189,6 +211,117 @@ export default {
     function switchTab(value) {
       tab.value = value
     }
+
+    const fakeData = [
+      {
+        summary: 123124115,
+        category: 'sss',
+        list: [
+          {
+            category_name: 'aaaa',
+            sales: 200000
+          },
+          {
+            category_name: 'aa',
+            sales: 2000
+          },
+          {
+            category_name: 'aan',
+            sales: 2000222
+          },
+          {
+            category_name: '3aan',
+            sales: 40222
+          },
+          {
+            category_name: 'aaaa',
+            sales: 200000
+          },
+          {
+            category_name: 'aa',
+            sales: 2000
+          },
+          {
+            category_name: 'aan',
+            sales: 2000222
+          },
+          {
+            category_name: '3aan',
+            sales: 40222
+          }
+        ]
+      },
+      {
+        summary: 123124115,
+        category: 'sss',
+        list: [
+          {
+            category_name: 'aaaa',
+            sales: 200000
+          },
+          {
+            category_name: 'aa',
+            sales: 2000
+          },
+          {
+            category_name: 'aan',
+            sales: 2000222
+          },
+          {
+            category_name: '3aan',
+            sales: 40222
+          },
+          {
+            category_name: 'aaaa',
+            sales: 200000
+          }
+        ]
+      },
+      {
+        summary: 123124115,
+        category: 'sss',
+        list: [
+          {
+            category_name: 'aaaa',
+            sales: 200000
+          },
+          {
+            category_name: 'aa',
+            sales: 2000
+          },
+          {
+            category_name: 'aan',
+            sales: 2000222
+          },
+          {
+            category_name: '3aan',
+            sales: 40222
+          }
+        ]
+      },
+      {
+        summary: 123124115,
+        category: 'sss',
+        list: [
+          {
+            category_name: 'aaaa',
+            sales: 200000
+          },
+          {
+            category_name: 'aa',
+            sales: 2000
+          },
+          {
+            category_name: 'aan',
+            sales: 2000222
+          },
+          {
+            category_name: '3aan',
+            sales: 40222
+          }
+        ]
+      }
+    ]
     return {
       condition,
       ...toRefs(state),
@@ -202,7 +335,8 @@ export default {
       makerOptions,
       tabList,
       tab,
-      switchTab
+      switchTab,
+      fakeData
     }
   }
 }
@@ -222,5 +356,8 @@ export default {
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
   min-height: 666px;
   padding: 20px 10px 60px;
+}
+.overflow {
+  overflow: auto;
 }
 </style>
