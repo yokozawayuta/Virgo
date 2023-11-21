@@ -217,7 +217,7 @@
             <a
               class="info-link"
               target="_blank"
-              @click="jumpToDetail(item.unique_item_code)"
+              @click="jumpToDetail(item.unique_item_code, item.cid_path)"
             >
               <img :src="item['item_image']" />
             </a>
