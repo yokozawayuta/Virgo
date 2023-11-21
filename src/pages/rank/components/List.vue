@@ -44,7 +44,7 @@
           <div class="item-img-container">
             <a
               class="info-link b-pointer"
-              @click="jumpToDetail(item.unique_item_code)"
+              @click="jumpToDetail(item.unique_item_code, item.cid_path)"
               v-if="type !== 'detail'"
             >
               <img :src="item['item_image']" />
@@ -145,15 +145,17 @@
                 点
               </span>
 
-              <span v-if="type === 'detail' && item.sales_show_type * 1 === 1">
-                / {{ item.num_total }}件
+              <span v-if="type === 'detail'">
+                / {{ numFormat(item.review_num) }}件
               </span>
             </div>
-            <template v-if="type === 'search'">
+            <template v-if="type === 'search' || type === 'detail'">
               <div class="tit">
                 <i class="fa fa-calendar"></i>
                 最新ランクイン情報({{ item.early_date }})
               </div>
+            </template>
+            <template v-if="type === 'search'">
               <div
                 class="rank b-flex"
                 v-for="item2 in item.rank"
@@ -390,14 +392,14 @@ export default {
       window.open(routeData.href, '_blank')
     }
 
-    function jumpToDetail(uniqueItemCode) {
+    function jumpToDetail(uniqueItemCode, cidPath) {
       if (props.type !== 'detail') {
         const routeData = router.resolve({
           name: 'rankDetail',
           query: {
             ...route.query,
             unique_item_code: uniqueItemCode,
-            cid_path: props.condition.cid_path,
+            cid_path: cidPath,
             type: props.type
           }
         })
