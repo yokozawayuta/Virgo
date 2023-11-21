@@ -363,7 +363,9 @@ export default {
       state.cutType = '0'
       state.differ_num = 10
       state.differ_price =
-        parseInt(state.priceEnd ? numFormat(state.priceEnd / 1000) : 0) * 100
+        parseInt(
+          state.priceEnd ? numFormat(state.priceEnd / 1000).replace(',', '') : 0
+        ) * 100
       state.other_price = 0
       state.other_maker = 0
       emit('changeCondition', state)
