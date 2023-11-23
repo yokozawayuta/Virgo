@@ -161,7 +161,7 @@ export default {
     const { calculationOptions } = useCalculation(condition)
 
     function clearPrice(key) {
-      if (condition.value[key].trim() === '') {
+      if ((condition.value[key] || '').trim() === '') {
         delete condition.value[key]
       } else {
         condition.value[key] = condition.value[key].replace(/^(0+)|[^\d]+/g, '')

@@ -46,6 +46,7 @@
                     cal.market[0].toUpperCase()
                   ) + $t('$condition25')
                 "
+                :Id="cal.market + '_calculation'"
               ></NStatSelect>
               <p>{{ cal.tooltip }}</p>
             </el-col>
@@ -387,7 +388,10 @@ export default {
 :deep(.category-dialog .el-overlay-dialog .el-dialog .el-dialog__body) {
   padding-top: 0;
 }
-
+:deep(.category-dialog .el-overlay-dialog .el-dialog .el-dialog__footer) {
+  background: white;
+  border-top: 1px solid #e5e5e5;
+}
 .title {
   align-items: center;
   color: #777;

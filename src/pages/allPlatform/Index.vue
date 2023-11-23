@@ -21,11 +21,7 @@
       </div>
       <div class="tab-contents" v-if="tabList.length > 0">
         <div class="mainBox">
-          <div class="frame-title">
-            <ConditionFrame icon="fas fa-sliders-h">
-              详细表示条件
-            </ConditionFrame>
-          </div>
+          <ScaleIndex v-model="condition"></ScaleIndex>
           <div>主要内容</div>
         </div>
       </div>
@@ -38,14 +34,14 @@ import { reactive, toRefs } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-
 import LeftCondition from './LeftCondition'
+import ScaleIndex from './scale/Index'
 export default {
   name: 'Index',
   components: {
     LeftCondition,
-    ConditionFrame
+
+    ScaleIndex
   },
   setup() {
     const state = reactive({
