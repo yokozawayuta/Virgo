@@ -166,6 +166,8 @@ api.interceptors.response.use(
       const code = err.response.data.code
       if ((code + '').match(/^30004/g)) {
         store.commit('example/setErrorExpired')
+      } else if ((code + '').match(/^30005/g)) {
+        window.location.href = `${process.env.BASEURL}/site/rule`
       } else if ((code + '').match(/^3[0-9]*/g)) {
         const url = encodeURIComponent(
           window.location.href.replace(process.env.BASEURL, '')
