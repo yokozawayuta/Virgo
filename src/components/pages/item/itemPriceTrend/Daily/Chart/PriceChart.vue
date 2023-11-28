@@ -11,7 +11,7 @@
     </template>
     <template #content>
       <div class="chart-title">{{ $t('$price2') }}</div>
-      <div id="price-trend-line-chart" :style="{ minHeight: '400px' }"></div>
+      <div :id="priceId" :style="{ minHeight: '400px' }"></div>
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
@@ -31,7 +31,8 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, nextTick } from 'vue'
+import { defineComponent, onMounted, reactive, nextTick, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -53,11 +54,12 @@ export default defineComponent({
     chartResize: { require: true }
   },
   setup(props, { emit }) {
+    const priceId = 'price-trend-line-chart'
     const state = reactive(props.resultState)
-
+    const route = useRoute()
     const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
       type: 'line',
-      id: 'price-trend-line-chart'
+      id: priceId
     })
     const tooltipHtml = (data) => {
       const tooltipBody = data
@@ -148,8 +150,7 @@ export default defineComponent({
           color: '#000',
           fontStyle: 'normal',
           fontWeight: 'normal',
-          fontFamily: 'Helvetica',
-          interval: 1
+          fontFamily: 'Helvetica'
         }
       },
       series: []
@@ -191,7 +192,18 @@ export default defineComponent({
       mergeOption(option)
       updateOption()
     })
-
+    watch(
+      () => props.resultState.prices,
+      (newVal) => {
+        if (!route.query.asin && props.resultState.prices?.list) {
+          mergeOption(option)
+          updateOption()
+        }
+      },
+      {
+        deep: true
+      }
+    )
     const download = (type) => emit('download', type)
 
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
@@ -199,7 +211,8 @@ export default defineComponent({
     return {
       download,
       getAllAuthPro,
-      resize
+      resize,
+      priceId
     }
   }
 })

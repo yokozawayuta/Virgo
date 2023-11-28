@@ -75,6 +75,7 @@ const barBaseOption = {
       right: 'center', // 根据父元素进行定位 （居中）
       bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
       z: 3, // 层叠
+      silent: true,
       bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
       style: {
         image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
@@ -137,6 +138,7 @@ const lineBaseOption = {
       right: 'center', // 根据父元素进行定位 （居中）
       bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
       z: 3, // 层叠
+      silent: true,
       bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
       style: {
         image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
@@ -173,6 +175,7 @@ const PieBaseOption = {
       right: 'center', // 根据父元素进行定位 （居中）
       bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
       z: 3, // 层叠
+      silent: true,
       bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
       style: {
         image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址

@@ -66,6 +66,7 @@ export default {
   $dailyTotalRankingDescrioption:
     '該当商品が総合ランキングでランク入りした際の順位を確認することができます。',
   $averagePriceDescription: '最近30日平均価格',
+  $averagePriceDescription1: '子ASINの直近30日平均価格（売上÷販売量）',
   $itemOmit: '商',
   $detail: '詳細',
   $detailOmit: '詳',
@@ -223,5 +224,8 @@ export default {
   $deleteNoticeItem2: '商品は削除可能です。続行しますか？',
   $deleteNoticeItem3: '(フォルダも削除されます)',
   $deleteNoticeItem4: '(フォルダは削除されません)',
-  $textIsInvalid: '形式が正しくありません。'
+  $textIsInvalid: '形式が正しくありません。',
+  $group_asin: 'グループASIN',
+  $group_asin_sales: '直近30日売上',
+  $group_asin_last_30_num: '個数'
 }

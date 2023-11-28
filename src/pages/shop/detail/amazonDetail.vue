@@ -203,14 +203,21 @@ export default {
       ).format('YYYY-MM-DD')
       if (
         new Date(state.dateStart).getTime() <
-          new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
+          new Date(
+            getLocal(state.market + 'shop-dateRange').dayRange.start
+          ).getTime() ||
         new Date(state.dateStart).getTime() >
-          new Date(getLocal('shop-dateRange').dayRange.end).getTime()
+          new Date(
+            getLocal(state.market + 'shop-dateRange').dayRange.end
+          ).getTime()
       ) {
         state.dateStart = dayjs(
           new Date(
-            getLocal('shop-dateRange').dayRange.end.getFullYear(),
-            getLocal('shop-dateRange').dayRange.end.getMonth() - 1,
+            getLocal(
+              state.market + 'shop-dateRange'
+            ).dayRange.end.getFullYear(),
+            getLocal(state.market + 'shop-dateRange').dayRange.end.getMonth() -
+              1,
             1
           )
         ).format('YYYY-MM-DD')
@@ -223,12 +230,16 @@ export default {
       if (
         !state.dateEnd ||
         new Date(state.dateEnd).getTime() >
-          new Date(getLocal('shop-dateRange').dayRange.end).getTime() ||
+          new Date(
+            getLocal(state.market + 'shop-dateRange').dayRange.end
+          ).getTime() ||
         new Date(state.dateEnd).getTime() <
-          new Date(getLocal('shop-dateRange').dayRange.start).getTime()
+          new Date(
+            getLocal(state.market + 'shop-dateRange').dayRange.start
+          ).getTime()
       ) {
         state.dateEnd = dayjs(
-          getLocal('shop-dateRange').dayRange.end.getTime() -
+          getLocal(state.market + 'shop-dateRange').dayRange.end.getTime() -
             3600 * 24 * 5 * 1000
         ).format('YYYY-MM-DD')
       }

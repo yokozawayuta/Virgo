@@ -4,23 +4,24 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, watch } from 'vue'
+import { defineComponent, ref, watch, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
 import { useChart, PieBaseOption } from 'src/util/chart.js'
-
 export default defineComponent({
   props: {
     asinList: { require: true }
   },
   setup(props, { emit }) {
+    const route = useRoute()
+    const router = useRouter()
     const asinTop10ChartId = 'asin-top-10-pie-chart'
     const { resize, setOption, drawChart, getMyChart } = useChart({
       type: 'pie',
       id: asinTop10ChartId
     })
-
     const tooltipHtml = ({ name, value, color, percent }) => {
       return `
         <div class="tooltip" style="border-color: ${color};">
@@ -38,20 +39,26 @@ export default defineComponent({
           </div>
         </div>`
     }
-
+    const selectIndex = ref(0)
     const updateOption = () => {
+      props.asinList.forEach((item, index) => {
+        if (item.asin === route.query.asin) {
+          selectIndex.value = index
+        }
+      })
       const list = props.asinList
       const option = {
         ...PieBaseOption,
         type: 'pie',
         height: 260,
-        radius: '50%',
         tooltip: { formatter: tooltipHtml },
         series: [
           {
             type: 'pie',
             name: '',
-            data: list.slice(0, 10).map((item, index) => {
+            center: ['50%', '50%'],
+            radius: ['0%', '60%'],
+            data: list.map((item, index) => {
               return {
                 name: item.asin,
                 value: item.sales
@@ -66,14 +73,68 @@ export default defineComponent({
       }
       if (!list.length) return
       setOption(option)
-
       const dom = document.getElementById(asinTop10ChartId)
       drawChart(dom)
-    }
+      const myChart = getMyChart()
+      if (route.query.asin) {
+        myChart.dispatchAction({
+          type: 'highlight',
+          seriesIndex: 0,
+          dataIndex: selectIndex.value
+        })
+      }
 
-    onMounted(() => {
-      updateOption()
-    })
+      myChart.on('mouseover', (v) => {
+        myChart.dispatchAction({
+          type: 'highlight',
+          seriesIndex: 0,
+          dataIndex: v.dataIndex
+        })
+      })
+      myChart.on('mouseout', (v) => {
+        myChart.dispatchAction({
+          type: 'downplay',
+          seriesIndex: 0,
+          dataIndex: v.dataIndex
+        })
+        if (route.query.asin) {
+          myChart.dispatchAction({
+            type: 'highlight',
+            seriesIndex: 0,
+            dataIndex: selectIndex.value
+          })
+        }
+      })
+      myChart.on('click', function (params) {
+        if (params.event.event.ctrlKey || params.event.event.metaKey) {
+          if (params.name !== 'その他') {
+            window.open(
+              `${process.env.BASEURL}/v/item/asinTrend?Cpage=${
+                route.query.Cpage
+              }&catalogId=${
+                route.query.catalogId || 0
+              }&unique_item_code=${encodeURIComponent(
+                route.query.unique_item_code
+              )}&asin=${params.name}`
+            )
+          }
+        } else {
+          if (params.name !== 'その他') {
+            router.push({
+              name: 'itemPriceTrend',
+              query: {
+                Cpage: route.query.Cpage,
+                catalogId: route.query.catalogId,
+                unique_item_code: encodeURIComponent(
+                  decodeURIComponent(route.query.unique_item_code)
+                ),
+                asin: params.name
+              }
+            })
+          }
+        }
+      })
+    }
 
     watch(
       () => props.asinList,
@@ -81,7 +142,22 @@ export default defineComponent({
         updateOption()
       }
     )
-
+    watch(
+      () => route.query,
+      () => {
+        updateOption()
+      },
+      {
+        deep: true
+      }
+    )
+    onMounted(() => {
+      window.onresize = () => {
+        return (() => {
+          resize()
+        })()
+      }
+    })
     return {
       asinTop10ChartId,
       getMyChart,
@@ -95,7 +171,7 @@ export default defineComponent({
 #asin-top-10-pie-chart {
   height: 260px;
   margin: 0 auto;
-  width: 500px;
+  width: 100%;
 }
 
 .asin-top-10-chart-title {

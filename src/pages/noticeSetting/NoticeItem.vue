@@ -883,14 +883,7 @@ export default defineComponent({
       })
     }
     function goToItemAnalyse() {
-      let url = ''
-      if (state.market === 'rakuten') {
-        url = `${process.env.BASEURL}/item`
-      } else if (state.market === 'yahoo') {
-        url = `${process.env.BASEURL}/yahoo/item`
-      } else {
-        url = `${process.env.BASEURL}/amazon/item`
-      }
+      const url = `${process.env.BASEURL}/v/item?Cpage=${state.market}`
       location.href = url
     }
     return {

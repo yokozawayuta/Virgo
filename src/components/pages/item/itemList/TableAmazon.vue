@@ -57,6 +57,8 @@
           <NTable
             border
             stripe
+            :cell-style="cellStyle"
+            :headerMethod="headerCellStyle"
             scrollbar-always-on
             :tableName="tableName"
             :tableData="tableData"
@@ -235,7 +237,7 @@ export default defineComponent({
             return h(() => [
               h('img', {
                 src: url,
-                class: 'search-image',
+                class: 'img-pointer search-image',
                 onClick: () => {
                   state.compareRef.addItem(scope)
                 }
@@ -287,6 +289,7 @@ export default defineComponent({
                         onClick: () => {
                           const query = () => {
                             if (index === 0) {
+                              ElMessage.success($t('$filteredByCategoryLv1'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -294,6 +297,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 1) {
+                              ElMessage.success($t('$filteredByCategoryLv2'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -301,6 +305,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 2) {
+                              ElMessage.success($t('$filteredByCategoryLv3'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -308,6 +313,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 3) {
+                              ElMessage.success($t('$filteredByCategoryLv4'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -315,6 +321,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 4) {
+                              ElMessage.success($t('$filteredByCategoryLv5'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -322,6 +329,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 5) {
+                              ElMessage.success($t('$filteredByCategoryLv6'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -329,6 +337,7 @@ export default defineComponent({
                                 catalogId: state.catalogId
                               }
                             } else if (index === 6) {
+                              ElMessage.success($t('$filteredByCategoryLv7'))
                               return {
                                 Cpage: state.market,
                                 cid_path: item,
@@ -360,7 +369,7 @@ export default defineComponent({
               [
                 h('span', { style: 'line-height:20px;' }, $t('$price3')),
                 h(Tooltip, {
-                  msg: $t('$averagePriceDescription')
+                  msg: $t('$averagePriceDescription1')
                 })
               ]
             )
@@ -545,8 +554,60 @@ export default defineComponent({
           }
         },
         {
+          label: $t('$group_asin'),
+          minWidth: 40,
+          align: 'right',
+          fitColumn: true,
+          prop: 'parent_asin'
+        },
+        {
+          minWidth: 60,
+          align: 'right',
+          fitColumn: true,
+          headerRender(h) {
+            return h(
+              <div class="b-flex flex-column flex-align-center">
+                <span>{$t('$group_asin')}</span>
+                <span>{$t('$group_asin_sales')}</span>
+              </div>
+            )
+          },
+          children: [
+            {
+              label: $t('$group_asin_last_30_sales'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              headerRender(h, _) {
+                return h('div', {}, [
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_index10')),
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_table4P2'))
+                ])
+              },
+              render(_, scope) {
+                const count = numFormat(
+                  scope.group_last_30_sales
+                    ? scope.group_last_30_sales / 1000
+                    : scope.group_last_30_sales
+                )
+                return count
+              }
+            },
+            {
+              label: $t('$group_asin_last_30_num'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              render(_, scope) {
+                const count = numFormat(scope.group_last_30_num)
+                return count
+              }
+            }
+          ]
+        },
+        {
           label: $t('$updateTime'),
-          minWidth: 50,
+          width: 55,
           prop: 'updated_at',
           sortable: 'custom',
           render(h, scope) {
@@ -561,7 +622,7 @@ export default defineComponent({
         },
         {
           label: $t('$addTime'),
-          minWidth: 50,
+          width: 55,
           prop: 'notice_date',
           sortable: 'custom',
           render(h, scope) {
@@ -581,15 +642,13 @@ export default defineComponent({
                 'a',
                 {
                   class: 'shop-operate',
-                  href: `${process.env.BASEURL}/v/item/groupDetail?Cpage=${
+                  href: `${process.env.BASEURL}/v/item/asinTrend?Cpage=${
                     state.market
                   }&catalogId=${
                     state.catalogId
                   }&unique_item_code=${encodeURIComponent(
-                    scope.unique_item_code
-                  )}&catalogTitle=${state.catalogTitle}&itemTitle=${
-                    scope.item_title
-                  }`
+                    encodeURIComponent(scope.unique_item_code)
+                  )}&asin=${scope.asin}`
                 },
                 $t('$shop_operate')
               )
@@ -924,7 +983,6 @@ export default defineComponent({
         '商品URL',
         'ジャンル',
         '価格',
-        '広告出稿',
         '最近7日売上指数（千円）',
         '最近7日販売量（個数）',
         '最近14日売上指数（千円）',
@@ -935,6 +993,9 @@ export default defineComponent({
         '商品評価',
         '出品者数',
         'FBA数',
+        'グループASIN',
+        'グループASIN最近30日売上指数（千円）',
+        'グループASIN最近30日販売量（個数）',
         'データ更新日時',
         '追加日時',
         '画像URL'
@@ -957,7 +1018,6 @@ export default defineComponent({
           element.item_url,
           categoryString,
           element.avg_price,
-          element.has_ads ? '有' : '無',
           Math.round(element.last_7_sales / 1000),
           element.last_7_num,
           Math.round(element.last_14_sales / 1000),
@@ -967,7 +1027,10 @@ export default defineComponent({
           element.review_num,
           element.review_rate,
           Number(element.shop_count),
-          element.shop_fba_count,
+          Number(element.shop_fba_count),
+          element.parent_asin,
+          Math.round(element.group_last_30_sales / 1000),
+          element.group_last_30_num,
           element.updated_at,
           element.notice_date,
           element.item_image
@@ -1088,11 +1151,31 @@ export default defineComponent({
       resultFunc: resultFunction,
       cancelMountedQuery: isCancel()
     })
-    if (isCancel) {
-      fetchItemData('search', route.query.catalogName)
+    // if (isCancel) {
+    //   fetchItemData('search', route.query.catalogName)
+    // }
+    function cellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (columnIndex === 16 || columnIndex === 17) {
+          return {
+            background: 'rgba(64, 158, 255, 0.2)'
+          }
+        }
+      }
     }
-
+    function headerCellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (
+          (rowIndex === 0 && columnIndex === 11) ||
+          (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
+        ) {
+          return { background: 'rgba(64, 158, 255, 0.2)' }
+        }
+      }
+    }
     return {
+      cellStyle,
+      headerCellStyle,
       unescapeHtml,
       resize,
       emitDownload,

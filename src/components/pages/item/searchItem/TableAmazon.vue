@@ -53,6 +53,8 @@
           <NTable
             border
             stripe
+            :cell-style="cellStyle"
+            :headerMethod="headerCellStyle"
             scrollbar-always-on
             :tableData="tableData"
             :tableName="tableName"
@@ -198,7 +200,7 @@ export default defineComponent({
             return h(() => [
               h('img', {
                 src: url,
-                class: 'search-image',
+                class: 'img-pointer search-image',
                 onClick: () => {
                   state.compareRef.addItem(scope)
                 }
@@ -247,7 +249,7 @@ export default defineComponent({
                     h(
                       'span',
                       {
-                        class: 'genre-text shop-hover-underline'
+                        class: 'genre-text'
                       },
                       scope?.category[item]
                     )
@@ -284,12 +286,25 @@ export default defineComponent({
         {
           label: $t('$price3'),
           width: 44,
-          prop: 'price',
+          prop: 'avg_price',
           align: 'right',
           fitColumn: true,
           sortable: 'custom',
+          headerRender(h, _) {
+            return (
+              'span',
+              {},
+              [
+                h('span', { style: 'line-height:20px;' }, $t('$price3')),
+                h(Tooltip, {
+                  msg: $t('$averagePriceDescription1')
+                })
+              ]
+            )
+          },
           render(_, scope) {
-            const price = scope.price <= 0 ? '-' : numFormat(scope.price)
+            const price =
+              scope.avg_price <= 0 ? '-' : numFormat(scope.avg_price)
             return price
           }
         },
@@ -509,7 +524,7 @@ export default defineComponent({
         },
         {
           label: $t('$fba') + $t('$visitors'),
-          minWidth: 36,
+          minWidth: 30,
           align: 'right',
           fitColumn: true,
           prop: 'shop_fba_count',
@@ -519,6 +534,59 @@ export default defineComponent({
               scope.shop_fba_count <= 0 ? '--' : scope.shop_fba_count
             return count
           }
+        },
+        {
+          label: $t('$group_asin'),
+          width: 105,
+          align: 'right',
+          fitColumn: true,
+          prop: 'parent_asin'
+        },
+        {
+          label: 'グループASIN' + $t('$group_asin_sales'),
+          minWidth: 60,
+          align: 'right',
+          fitColumn: true,
+          headerRender(h) {
+            return h(
+              <div class="b-flex flex-column flex-align-center">
+                <span>{$t('$group_asin')}</span>
+                <span>{$t('$group_asin_sales')}</span>
+              </div>
+            )
+          },
+          children: [
+            {
+              label: $t('$group_asin_last_30_sales'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              headerRender(h, _) {
+                return h('div', {}, [
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_index10')),
+                  h('p', { style: 'margin-bottom:0px;' }, $t('$trend_table4P2'))
+                ])
+              },
+              render(_, scope) {
+                const count = numFormat(
+                  scope.group_last_30_sales
+                    ? scope.group_last_30_sales / 1000
+                    : scope.group_last_30_sales
+                )
+                return count
+              }
+            },
+            {
+              label: $t('$group_asin_last_30_num'),
+              width: 70,
+              align: 'right',
+              fitColumn: true,
+              render(_, scope) {
+                const count = numFormat(scope.group_last_30_num)
+                return count
+              }
+            }
+          ]
         },
         {
           label: $t('$trackCount'),
@@ -534,13 +602,13 @@ export default defineComponent({
                 'a',
                 {
                   class: 'shop-operate',
-                  href: `${process.env.BASEURL}/v/item/groupDetail?Cpage=${
+                  href: `${process.env.BASEURL}/v/item/asinTrend?Cpage=${
                     state.market
                   }&catalogId=${
                     state.catalogId
                   }&unique_item_code=${encodeURIComponent(
                     scope.unique_item_code
-                  )}`,
+                  )}&asin=${scope.asin}`,
                   target: ''
                 },
                 $t('$shop_operate')
@@ -832,7 +900,28 @@ export default defineComponent({
       const element = document.getElementById('searchItem' + 'Frame')
       element.scrollIntoView()
     }
+    function cellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (columnIndex === 17 || columnIndex === 18) {
+          return {
+            background: 'rgba(64, 158, 255, 0.2)'
+          }
+        }
+      }
+    }
+    function headerCellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (
+          (rowIndex === 0 && columnIndex === 12) ||
+          (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
+        ) {
+          return { background: 'rgba(64, 158, 255, 0.2)' }
+        }
+      }
+    }
     return {
+      cellStyle,
+      headerCellStyle,
       unescapeHtml,
       resize,
       emitDownload,
