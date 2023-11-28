@@ -29,7 +29,7 @@ import { numFormat } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 export default {
-  name: 'ScaleTable',
+  name: 'HotProductTable',
   components: {
     ChartFrame,
     NTable
@@ -130,14 +130,16 @@ export default {
           row.maker_title = item.maker_title
           row.jan = item.maker_title
           marketArr.forEach((market) => {
-            row[market + '_' + props.showType] =
-              item[market].data[props.showType]
-            row[market + '_avg_price'] = item[market].data.avg_price
+            if (item[market]) {
+              row[market + '_' + props.showType] =
+                item[market].data[props.showType]
+              row[market + '_avg_price'] = item[market].data.avg_price
 
-            row[market + '_compare_' + props.showType] =
-              item[market].compare_data[props.showType]
-            row[market + '_compare_avg_price'] =
-              item[market].compare_data.avg_price
+              row[market + '_compare_' + props.showType] =
+                item[market].compare_data[props.showType]
+              row[market + '_compare_avg_price'] =
+                item[market].compare_data.avg_price
+            }
           })
           state.result.push(row)
         })
@@ -145,24 +147,25 @@ export default {
       nextTick(() => {
         state.tableName = [
           {
-            label: 'プラットフォーム',
+            label: $t('$trend_index4'),
             prop: 'rank',
             width: 100
           },
           {
-            label: '制品名',
+            label: $t('$stat_item_title'),
             prop: 'title',
-            width: 100
+            width: 'auto',
+            minWidth: 400
           },
           {
-            label: 'メーカー名',
+            label: $t('$stat_maker'),
             prop: 'maker_title',
-            width: 100
+            width: 200
           },
           {
-            label: 'JAN',
+            label: $t('$stat_JAN'),
             prop: 'jan',
-            width: 100
+            width: 200
           }
         ]
         if (props.data.length > 0) {
@@ -171,20 +174,20 @@ export default {
           marketArr.forEach((market) => {
             if (props.data[0][market]) {
               state.tableName.push({
-                label: market,
+                label: market.replace(market[0], market[0].toUpperCase()),
                 width: 400,
                 children: [
                   {
-                    label:
-                      props.data[0][market].data.start_date +
-                      '~' +
-                      props.data[0][market].data.end_date,
-                    width: 200,
+                    label: date.value,
 
                     children: [
                       {
-                        label: '売上指数(千円)/平均価格(円)',
-                        width: 200,
+                        label:
+                          props.showType === 'sales'
+                            ? $t('$stat_jan_sales_table1')
+                            : $t('$stat_jan_salesNum_table1'),
+                        width: 160,
+                        fitColumn: true,
                         render(h, row) {
                           return (
                             <div>
@@ -199,16 +202,16 @@ export default {
                     ]
                   },
                   {
-                    label:
-                      props.data[0][market].compare_data.start_date +
-                      '~' +
-                      props.data[0][market].compare_data.end_date,
-                    width: 200,
+                    label: compareDate.value,
 
                     children: [
                       {
-                        label: '売上指数(千円)/平均価格(円)',
-                        width: 200,
+                        label:
+                          props.showType === 'sales'
+                            ? $t('$stat_jan_sales_table1')
+                            : $t('$stat_jan_salesNum_table1'),
+                        width: 160,
+                        fitColumn: true,
                         render(h, row) {
                           return (
                             <div>
@@ -265,32 +268,32 @@ export default {
           {
             label: $t('$stat_item_title'),
             prop: 'title',
-            width: 100
+            width: 'auto',
+            minWidth: 400
           },
           {
             label: $t('$stat_maker'),
             prop: 'maker_title',
-            width: 100
+            width: 200
           },
           {
             label: $t('$stat_JAN'),
             prop: 'jan',
-            width: 100
+            width: 200
           }
         ]
         if (props.data.length > 0) {
           state.tableName.push(
             {
               label: date.value,
-              width: 400,
-
               children: [
                 {
                   label:
                     props.showType === 'sales'
                       ? $t('$hotShop_table23')
                       : $t('$hotShop_table24'),
-                  width: 200,
+                  width: 160,
+                  fitColumn: true,
                   render(h, row) {
                     return (
                       <div>
@@ -302,7 +305,8 @@ export default {
 
                 {
                   label: $t('$stat_avg_price'),
-                  width: 200,
+                  width: 160,
+                  fitColumn: true,
                   render(h, row) {
                     return (
                       <div>
@@ -315,15 +319,14 @@ export default {
             },
             {
               label: compareDate.value,
-              width: 200,
-
               children: [
                 {
                   label:
                     props.showType === 'sales'
                       ? $t('$hotShop_table23')
                       : $t('$hotShop_table24'),
-                  width: 200,
+                  width: 160,
+                  fitColumn: true,
                   render(h, row) {
                     return (
                       <div>
@@ -335,7 +338,8 @@ export default {
 
                 {
                   label: $t('$stat_avg_price'),
-                  width: 200,
+                  width: 160,
+                  fitColumn: true,
                   render(h, row) {
                     return (
                       <div>
