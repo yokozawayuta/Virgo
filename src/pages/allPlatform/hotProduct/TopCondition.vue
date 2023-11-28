@@ -4,28 +4,28 @@
       <el-row>
         <el-col :span="4" style="min-width: 150px">
           <NStatSelect
-            :title="$t('$表示形式')"
-            v-model="condition.group_type"
-            :size="4"
-            :dataList="groupTypeList"
-            Id="groupType"
+            :title="$t('$showType')"
+            v-model="condition.search_type"
+            :size="3"
+            :dataList="searchTypeList"
+            Id="searchType"
           ></NStatSelect>
         </el-col>
-        <el-col :span="3" style="min-width: 150px">
+        <el-col :span="4" style="min-width: 150px">
           <NStatSelect
             :title="$t('$trend_index17')"
             v-model="condition.show_type"
-            :size="4"
+            :size="3"
             :dataList="showTypeList"
             Id="showType"
           ></NStatSelect>
         </el-col>
 
-        <el-col :span="8" style="min-width: 200px">
+        <el-col :span="9" style="min-width: 200px">
           <div class="select-content">
-            <span class="title">{{ $t('$关键字检索') }}</span>
+            <span class="title">{{ $t('$keywordSearch') }}</span>
             <el-input
-              v-model="condition.keyword"
+              v-model.trim="condition.item_keyword"
               :placeholder="$t('$stat_placholder_jan')"
             ></el-input>
           </div>
@@ -64,7 +64,7 @@ export default {
     })
 
     condition.value.show_type = 'sales'
-    condition.value.group_type = 'all'
+    condition.value.search_type = 'jan'
 
     const showTypeList = [
       {
@@ -77,14 +77,14 @@ export default {
       }
     ]
 
-    const groupTypeList = [
+    const searchTypeList = [
       {
-        value: 'all',
-        label: $t('$すべて')
+        value: 'jan',
+        label: $t('$searchType_jan')
       },
       {
         value: 'market',
-        label: $t('$プラットフォーム別')
+        label: $t('$searchType_market')
       }
     ]
 
@@ -94,7 +94,7 @@ export default {
     return {
       condition,
       showTypeList,
-      groupTypeList,
+      searchTypeList,
       emitSearch
     }
   }

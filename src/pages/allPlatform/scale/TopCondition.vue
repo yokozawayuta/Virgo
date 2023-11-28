@@ -13,7 +13,7 @@
         </el-col>
         <el-col :span="4" style="min-width: 150px" v-if="groupTypeShow">
           <NStatSelect
-            :title="$t('$表示形式')"
+            :title="$t('$showType')"
             v-model="condition.group_type"
             :size="4"
             :dataList="groupTypeList"
