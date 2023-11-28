@@ -119,55 +119,27 @@ function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
     fileName = fileName + '.xlsx'
   }
 
-  const worksheet = XLSX.utils.aoa_to_sheet(oriData) // aoa_to_sheet 将二维数组转成 sheet
-  for (const key in worksheet) {
-    if (worksheet[key].v) {
-      if (/^[A-Z]1$/.test(key)) {
-        worksheet[key] = {
-          ...worksheet[key],
-          s: {
-            // font 字体属性
-            font: {
-              bold: true,
-              sz: 10,
-              name: 'Arial'
-            },
-            // alignment 对齐方式
-            alignment: {
-              vertical: 'center', // 垂直居中
-              horizontal: 'center' // 水平居中
-            },
-            // fill 颜色填充属性
-            fill: {
-              fgColor: { rgb: '03A3E3' }
-            }
-          }
-        }
-      } else {
-        worksheet[key] = {
-          ...worksheet[key],
-          s: {
-            // 设置样式属性
-            font: {
-              bold: false,
-              sz: 10,
-              name: 'Arial'
-            },
-            alignment: {
-              vertical: 'center',
-              horizontal:
-                typeof worksheet[key].v === 'number' ? 'right' : 'left'
-            }
-          }
-        }
-      }
+  const worksheet = XLSX.utils.aoa_to_sheet(oriData)
+
+  const headerRowIndex = 0 // 表头行的索引（从0开始）
+  const lastColumn = XLSX.utils.decode_range(worksheet['!ref']).e.c // 最后一列的索引
+
+  for (let col = 0; col <= lastColumn; col++) {
+    const cellAddress = XLSX.utils.encode_cell({ r: headerRowIndex, c: col })
+    const cell = worksheet[cellAddress]
+
+    cell.s = {
+      font: { bold: true, sz: 10, name: 'Arial' },
+      alignment: { vertical: 'center', horizontal: 'center' },
+      fill: { fgColor: { rgb: '03A3E3' } }
     }
   }
 
-  const workbook = XLSXS.utils.book_new() // 创建虚拟的 workbook
-  XLSXS.utils.book_append_sheet(workbook, worksheet, sheetName) // 向 workbook 中添加 sheet
-  XLSXS.writeFile(workbook, fileName) // 导出 workbook
+  const workbook = XLSXS.utils.book_new()
+  XLSXS.utils.book_append_sheet(workbook, worksheet, sheetName)
+  XLSXS.writeFile(workbook, fileName)
 }
+
 function downloadCsv(oriData, fileName) {
   const csv = Papa.unparse(oriData)
   const bom = new Uint8Array([0xef, 0xbb, 0xbf])
