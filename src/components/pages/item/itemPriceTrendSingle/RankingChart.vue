@@ -1,10 +1,10 @@
 <template>
   <div class="chart-title">{{ $t('$shop_rank') }}</div>
-  <div id="ranking-trend-line-chart" :style="{ minHeight: '400px' }"></div>
+  <div :id="rankChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
+import { defineComponent, reactive, ref, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
@@ -16,9 +16,9 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const chartId = 'asin-ranking-trend-chart'
-
+    const rankChartId = 'ranking-trend-line-chart'
+    const max = ref(0)
     const state = reactive(props.resultState)
-
     const {
       mergeOption,
       drawChart,
@@ -29,7 +29,7 @@ export default defineComponent({
       getMyChart
     } = useChart({
       type: 'line',
-      id: 'ranking-trend-line-chart'
+      id: rankChartId
     })
     const option = {
       title: {
@@ -60,12 +60,14 @@ export default defineComponent({
         borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
-          let html = `<div style="color:black; font-weight:700; font-size: 14px;"><div>${date}:</div><table>`
+          let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
-            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
+            html += `<tr><td style="color:${item.color}; font-size: 12px;">${
+              item.seriesName
+            }</td>
             <td style="width:30px">&nbsp;</td>
-            <td align="right">${
-              item.data <= 1000 ? `${item.data}位` : '圏外'
+            <td align="right" style="font-size: 14px;">${
+              item.data !== max.value + 50 ? `${item.data}位` : '圏外'
             }</td></tr>`
           })
           html += '</table></div>'
@@ -99,8 +101,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 30,
-          interval: 1
+          rotate: 30
         }
       },
       series: []
@@ -108,10 +109,17 @@ export default defineComponent({
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const updateOption = () => {
       const updatedOption = getOption()
-
+      max.value = 0
+      state.categoryRanks.forEach((value, index) => {
+        value.trend.forEach((rankValue) => {
+          if (max.value < rankValue.rank) {
+            max.value = rankValue.rank
+          }
+        })
+      })
       const rankingState = state.categoryRanks.map((value, index) => {
         const rankingData = value.trend.map((rankValue) => {
-          return rankValue.rank === 0 ? '圏外' : rankValue.rank
+          return rankValue.rank === 0 ? max.value + 50 : rankValue.rank
         })
         return {
           name: value.cid_path_title,
@@ -121,32 +129,73 @@ export default defineComponent({
         }
       })
       updatedOption.series = rankingState
-
+      console.log(updatedOption.series)
       const dateArr = state.sales.map((value) => {
         return value.date
       })
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
+      if (updatedOption.series.length > 0) {
+        updatedOption.series[0].markLine = {
+          silent: true,
+          symbol: ['none', 'none'], // none为标线两端的样式为无，可更改
+          lineStyle: {
+            normal: {
+              color: 'red', // 这儿设置安全基线颜色
+              type: 'dashed', // 虚线
+              width: 2
+            }
+          },
+          data: [
+            {
+              silent: false,
+              yAxis: max.value + 20,
+              name: ''
+            }
+          ],
+          label: {
+            normal: {
+              padding: [6, 3, 16, -20]
+            },
+            name: ''
+          }
+        }
+      }
 
+      updatedOption.yAxis = {
+        ...updatedOption.yAxis,
+        axisLabel: {
+          formatter: function (value) {
+            const texts = []
+            if (value > max.value + 20) {
+              texts.push('')
+            } else {
+              texts.push(value)
+            }
+            return texts
+          }
+        }
+      }
       mergeOption(updatedOption)
       setOption(oriOption)
 
       const dom = document.getElementById('ranking-trend-line-chart')
-      nextTick(() => {
-        drawChart(dom)
-      })
+      drawChart(dom)
     }
 
-    onMounted(() => {
-      mergeOption(option)
-      updateOption()
-    })
-
-    watch(state, (_) => {
-      updateOption()
-    })
+    watch(
+      () => props.resultState.categoryRanks,
+      (newVal) => {
+        mergeOption(option)
+        updateOption()
+      },
+      {
+        deep: true
+      }
+    )
     return {
       chartId,
+      rankChartId,
       option,
       updateOption,
       getMyChart,

@@ -2,7 +2,7 @@
   <ConditionFrame>
     <div v-loading2="isLoadingAsinContent">
       <el-row>
-        <el-col :span="8">
+        <el-col :span="8" style="margin-top: 10px">
           <el-form label-position="left">
             <el-form-item :label="$t('$logDate')">
               <NDatePicker
@@ -36,9 +36,9 @@
             </el-row>
           </el-form>
         </el-col>
-        <el-col :span="6">
-          <el-row align="middle">
-            <el-col :span="18">
+        <el-col :span="8" v-if="isAll">
+          <el-row>
+            <el-col :span="24">
               <div class="title">
                 <span>{{ $t('$asinList') }}:</span>
               </div>
@@ -67,7 +67,42 @@
             </el-col>
           </el-row>
         </el-col>
-        <el-col :span="10">
+        <el-col :span="8" v-else>
+          <el-row style="display: flex; flex-flow: row wrap">
+            <el-col style="margin-top: 10px">
+              <p>
+                {{ $t('$itemName') }}:
+                <a
+                  class="shop-hover-underline"
+                  :href="condition.itemInfo.itemUrl"
+                  target="_blank"
+                  style="color: #409eff"
+                >
+                  {{ condition.itemInfo.itemTitle }}
+                </a>
+              </p>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="16" align="top">
+              <p>{{ $t('$asin') }}: {{ condition.itemInfo.asin }}</p>
+              <p>{{ $t('$trend_index9') }}: {{ condition.itemInfo.price }}</p>
+              <p>{{ $t('$updateTime') }}: {{ condition.itemInfo.updatedAt }}</p>
+              <p>{{ $t('$reviewNum2') }}: {{ condition.itemInfo.reviewNum }}</p>
+              <p>
+                {{ $t('$evaluation') }}: {{ condition.itemInfo.reviewRate }}
+              </p>
+            </el-col>
+            <el-col :span="8">
+              <el-image
+                class="item-image"
+                :src="condition.itemInfo.itemImage"
+                :lazy="true"
+              />
+            </el-col>
+          </el-row>
+        </el-col>
+        <el-col :span="8">
           <Top10PieChart :asinList="top10Asin" />
         </el-col>
       </el-row>
@@ -102,7 +137,6 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import Top10PieChart from 'src/components/pages/item/itemPriceTrend/Top10PieChart.vue'
-
 export default defineComponent({
   components: {
     ConditionFrame,
@@ -112,6 +146,10 @@ export default defineComponent({
   },
   emits: ['get-result'],
   props: {
+    isAll: {
+      type: Boolean,
+      default: false
+    },
     top10Asin: { require: true },
     listOfAsin: { require: true },
     conditionState: { require: true },
@@ -123,7 +161,6 @@ export default defineComponent({
   setup(props, { emit }) {
     const dialogMoreAsinVisible = ref(false)
     const condition = reactive(props.conditionState)
-
     const updateStartDate = (date) => {
       condition.startDate = date
       validate()
@@ -159,7 +196,6 @@ export default defineComponent({
         }
       })
     }
-
     return {
       validate,
       condition,
@@ -201,7 +237,6 @@ export default defineComponent({
   grid-template-columns: repeat(3, 1fr);
   margin-bottom: 5px;
 }
-
 .open-more-dialog {
   color: #337ab7;
   height: auto !important;
@@ -227,5 +262,8 @@ export default defineComponent({
   font-weight: bold;
   height: 44px;
   line-height: 44px;
+}
+p {
+  margin-bottom: 5px;
 }
 </style>

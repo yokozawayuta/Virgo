@@ -79,7 +79,7 @@ export default defineComponent({
       // state.monthOption = getMonthsInRange(last14Month, now)
       // state.dateStart = state.monthOption[0]
       // state.dateEnd = state.monthOption[state.monthOption.length - 1]
-      const monthRange = getLocal('shop-dateRange').monthRange
+      const monthRange = getLocal(state.market + 'shop-dateRange').monthRange
       state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       state.dateStart =
         state.monthOption[

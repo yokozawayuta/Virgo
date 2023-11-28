@@ -28,7 +28,7 @@
         </div>
       </template>
       <template #content>
-        <div class="table-content" v-loading2="loading">
+        <div class="table-content">
           <NTable
             border
             stripe
@@ -107,13 +107,15 @@ export default defineComponent({
         })
 
         all.push({
-          index,
+          index: index + 1,
           unique_item_code: item.info.unique_item_code,
           item_title: item.info.item_title,
           item_url: item.info.item_url,
           item_image: item.info.item_image,
           shop_title: item.info.shop_title,
           shop_url: item.info.shop_url,
+          asin: item.info.asin,
+          parent_asin: item.info.parent_asin,
           ...sales
         })
       })
@@ -140,59 +142,79 @@ export default defineComponent({
           }
         })
       }
-      all.push(
-        {
-          label: $t('$operate'),
-          width: 60,
-          fixed: true,
-          render(h, scope) {
-            return h(() => [
-              h(
-                'span',
-                {
-                  class: 'shop-operate',
-                  onClick: () => {
-                    const myState = {
-                      catalogId: state.catalogId,
-                      catalogTitle: state.catalogTitle,
-                      item_title: scope.item_title,
-                      unique_item_code: scope.unique_item_code,
-                      itemTitle: scope.item_title
-                    }
-                    const query = {
-                      Cpage: state.market,
-                      catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code,
-                      platform_shop_code: ''
-                    }
-                    if (state.market !== 'amazon') {
-                      linkTo('itemRankTrend', myState, query)
-                    } else {
-                      if (route.path.indexOf('/shop/') > -1) {
-                        query.platform_shop_code = decodeURIComponent(
-                          route.query.platform_shop_code
-                        )
-                        linkTo('amazonDetail', myState, query)
-                      } else {
-                        linkTo('itemPriceTrend', myState, query)
-                      }
-                    }
+      all.push({
+        label: $t('$operate'),
+        width: 60,
+        fixed: true,
+        render(h, scope) {
+          return h(() => [
+            h(
+              'span',
+              {
+                class: 'shop-operate',
+                onClick: () => {
+                  const myState = {
+                    catalogId: state.catalogId,
+                    catalogTitle: state.catalogTitle,
+                    item_title: scope.item_title,
+                    unique_item_code: scope.unique_item_code,
+                    itemTitle: scope.item_title
                   }
-                },
-                $t('$shop_operate')
-              )
-            ])
-          }
-        },
-        {
-          label: $t('$itemNumber'),
-          width: 70,
+                  const query = {
+                    Cpage: state.market,
+                    catalogId: state.catalogId,
+                    unique_item_code: scope.unique_item_code,
+                    platform_shop_code: '',
+                    asin: scope.asin
+                  }
+                  if (state.market !== 'amazon') {
+                    linkTo('itemRankTrend', myState, query)
+                  } else {
+                    linkTo('itemPriceTrend', myState, query)
+                  }
+                }
+              },
+              $t('$shop_operate')
+            )
+          ])
+        }
+      })
+      if (state.market === 'amazon') {
+        all.push({
+          label: $t('$group_asin'),
+          width: 100,
           fixed: true,
-          prop: 'shop_url',
-          render(h, scope) {
-            return h('div', {}, [h('span', {}, '商品' + count())])
+          prop: 'parent_asin',
+          fitColumn: true,
+          headerRender(h) {
+            return h(
+              <div class="b-flex flex-column flex-align-center">
+                <span>グループ</span>
+                <span>ASIN</span>
+              </div>
+            )
           }
-        },
+        })
+      }
+      all.push({
+        label: $t('$itemNumber'),
+        width: 70,
+        fixed: true,
+        prop: 'shop_url',
+        render(h, scope) {
+          return h('div', {}, [h('span', {}, '商品' + scope.index)])
+        }
+      })
+      if (state.market === 'amazon' && !(route.query?.is_asin_group * 1 > 0)) {
+        all.push({
+          label: $t('$asin'),
+          width: 80,
+          fixed: true,
+          prop: 'asin',
+          fitColumn: true
+        })
+      }
+      all.push(
         {
           label: $t('$itemImg'),
           width: 80,
@@ -224,7 +246,7 @@ export default defineComponent({
                 {
                   href: scope.item_url,
                   target: '_blank',
-                  title: trimmed
+                  title: scope.item_title
                 },
                 [
                   h(Vhtml, {
@@ -384,7 +406,7 @@ export default defineComponent({
           state.tableName = generateName()
           setTimeout(() => {
             checkFiveCheckbox()
-          })
+          }, 100)
         }
       }
     )

@@ -58,6 +58,7 @@ import { defineComponent, inject, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
+import { debounce } from 'lodash'
 
 import { deleteCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
@@ -88,7 +89,7 @@ export default defineComponent({
       cannot_delete_item_count: inject('cannot_delete_item_count'),
       isAllDelete: inject('isAllDelete')
     })
-    const delCatalog = () => {
+    const delCatalog = debounce(() => {
       const checkedArray = []
       for (const item of prop.checked) {
         checkedArray.push(item)
@@ -111,7 +112,7 @@ export default defineComponent({
         .catch((res) => {
           errorHandler(res)
         })
-    }
+    }, 1000)
 
     const errorHandler = (res) => {
       if (!res) {

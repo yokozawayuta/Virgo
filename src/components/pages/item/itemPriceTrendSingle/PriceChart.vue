@@ -1,10 +1,11 @@
 <template>
   <div class="chart-title">{{ $t('$price2') }}</div>
-  <div id="price-trend-line-chart" :style="{ minHeight: '400px' }"></div>
+  <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
+import { defineComponent, reactive, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
@@ -17,11 +18,13 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const state = reactive(props.resultState)
+    const salesChartId = 'price-trend-line-chart'
 
-    const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
-      type: 'line',
-      id: 'price-trend-line-chart'
-    })
+    const { mergeOption, drawChart, getOption, setOption, resize, getMyChart } =
+      useChart({
+        type: 'line',
+        id: salesChartId
+      })
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const option = {
       title: {
@@ -52,11 +55,11 @@ export default defineComponent({
         borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
-          let html = `<div style="color:black; font-weight:700; font-size: 10px;"><div>${date}:</div><table>`
+          let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
             html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
             <td style="width:30px">&nbsp;</td>
-            <td align="right">
+            <td align="right" style="font-size: 14px;">
              ${numFormat(item.data)}
             </td></tr>`
           })
@@ -91,8 +94,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 30,
-          interval: 1
+          rotate: 30
         }
       },
       series: []
@@ -100,7 +102,6 @@ export default defineComponent({
 
     const updateOption = () => {
       const updatedOption = getOption()
-
       const priceState = state.prices.map((value) => {
         return value.value
       })
@@ -128,27 +129,30 @@ export default defineComponent({
       })
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
-
       mergeOption(updatedOption)
       setOption(oriOption)
 
       const dom = document.getElementById('price-trend-line-chart')
-      nextTick(() => {
-        drawChart(dom)
-      })
+      drawChart(dom)
     }
-
-    watch(state, (_) => {
-      updateOption()
-    })
-
-    onMounted(() => {
-      mergeOption(option)
-      updateOption()
-    })
+    const route = useRoute()
+    watch(
+      () => props.resultState.prices,
+      (newVal) => {
+        if (route.query.asin && Array.isArray(state.prices)) {
+          mergeOption(option)
+          updateOption()
+        }
+      },
+      {
+        deep: true
+      }
+    )
 
     return {
-      resize
+      resize,
+      getMyChart,
+      salesChartId
     }
   }
 })

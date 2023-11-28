@@ -26,5 +26,9 @@
   "css.validate": false,
   "less.validate": false,
   "scss.validate": false,
-  "cSpell.words": ["Cpage", "echarts", "noopener", "rakuten"]
+  "cSpell.words": ["Cpage", "echarts", "noopener", "rakuten"],
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true
+  }
 }

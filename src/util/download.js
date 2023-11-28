@@ -1,6 +1,7 @@
 import { _post } from 'boot/axios'
 import Papa from 'papaparse'
 import * as XLSX from 'xlsx'
+import XLSXS from 'xlsx-js-style'
 
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -109,12 +110,6 @@ function NDownLoad(params, url, type) {
   }
 }
 
-// oriData = [
-//   [header1,header2,header3,header4],
-//   [value1,value2,value3,value4],
-//   [value1,value2,value3,value4],
-//   [value1,value2,value3,value4],
-// ]
 function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
   if (!fileName) {
     const date = new Date().getTime()
@@ -122,32 +117,57 @@ function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
     fileName = `${dateFloor}.xlsx`
   } else {
     fileName = fileName + '.xlsx'
-  } // 文件名称
+  }
 
-  // 数据，一定注意需要时二维数组
-  const wsName = sheetName // Excel第一个sheet的名称
-  const wb = XLSX.utils.book_new()
-  const ws = XLSX.utils.aoa_to_sheet(oriData)
-  for (const item in ws) {
-    if (ws[item].v) {
-      ws[item].s = {
-        font: { sz: 14, bold: true, color: { rgb: 'FFFFAA00' } },
-        fill: { bgColor: { indexed: 64 }, fgColor: { rgb: 'FFFF00' } }
-      }
-      if (ws[item].t === 'n' && Number.isInteger(ws[item].v)) {
-        ws[item].z = '#,##0'
-      }
-    } else {
-      if (ws[item].v === 0) {
-        ws[item].z = '#-'
+  const worksheet = XLSX.utils.aoa_to_sheet(oriData) // aoa_to_sheet 将二维数组转成 sheet
+  for (const key in worksheet) {
+    if (worksheet[key].v) {
+      if (/^[A-Z]1$/.test(key)) {
+        worksheet[key] = {
+          ...worksheet[key],
+          s: {
+            // font 字体属性
+            font: {
+              bold: true,
+              sz: 10,
+              name: 'Arial'
+            },
+            // alignment 对齐方式
+            alignment: {
+              vertical: 'center', // 垂直居中
+              horizontal: 'center' // 水平居中
+            },
+            // fill 颜色填充属性
+            fill: {
+              fgColor: { rgb: '03A3E3' }
+            }
+          }
+        }
+      } else {
+        worksheet[key] = {
+          ...worksheet[key],
+          s: {
+            // 设置样式属性
+            font: {
+              bold: false,
+              sz: 10,
+              name: 'Arial'
+            },
+            alignment: {
+              vertical: 'center',
+              horizontal:
+                typeof worksheet[key].v === 'number' ? 'right' : 'left'
+            }
+          }
+        }
       }
     }
   }
-  XLSX.utils.book_append_sheet(wb, ws, wsName)
-  XLSX.utils.sheet_to_csv() // 将数据添加到工作薄
-  XLSX.writeFile(wb, fileName) // 导出Excel
-}
 
+  const workbook = XLSXS.utils.book_new() // 创建虚拟的 workbook
+  XLSXS.utils.book_append_sheet(workbook, worksheet, sheetName) // 向 workbook 中添加 sheet
+  XLSXS.writeFile(workbook, fileName) // 导出 workbook
+}
 function downloadCsv(oriData, fileName) {
   const csv = Papa.unparse(oriData)
   const bom = new Uint8Array([0xef, 0xbb, 0xbf])
@@ -169,7 +189,6 @@ function downloadCsv(oriData, fileName) {
   // 移除链接释放资源
   urlObject.revokeObjectURL(url)
 }
-
 export { downloadExcel, downloadCsv }
 
 export { NDownLoad }

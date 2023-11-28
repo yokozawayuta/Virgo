@@ -193,7 +193,7 @@ export default {
     }
     getShopInfo()
     if (state.dateType === 'month') {
-      const monthRange = getLocal('shop-dateRange').monthRange
+      const monthRange = getLocal(state.market + 'shop-dateRange').monthRange
       const arr = getMonthsInRange(monthRange.start, monthRange.end)
       arr.forEach((item) => {
         state.monthList.push({ value: item, label: item })
@@ -209,9 +209,13 @@ export default {
       if (
         !state.date ||
         new Date(state.date).getTime() <
-          new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
+          new Date(
+            getLocal(state.market + 'shop-dateRange').dayRange.start
+          ).getTime() ||
         new Date(state.date).getTime() >
-          new Date(getLocal('shop-dateRange').dayRange.end).getTime()
+          new Date(
+            getLocal(state.market + 'shop-dateRange').dayRange.end
+          ).getTime()
       ) {
         state.date = dayjs(
           new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)

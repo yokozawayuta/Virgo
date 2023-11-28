@@ -4,7 +4,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
+import { defineComponent, reactive, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
@@ -33,18 +33,20 @@ export default defineComponent({
         (html, { color, seriesName, data }) =>
           `${html}
                     <tr>
-                      <td style="color:${excludePaleBlue(color)}">
+                      <td style="color:${excludePaleBlue(
+                        color
+                      )};font-size:12px;">
                         ${trim(seriesName, 10)}
                       </td>
                       <td style="width:30px;">
                         &nbsp;
                       </td>
                       <td align="right">
-                        <span style="font-size:12px;">
+                        <span style="font-size:14px;">
                         ${numFormat(data.value)}円</span>
                       </td>
                       <td align="left">
-                        <span style="font-weight:normal; font-size:8px; color:#666">
+                        <span style="font-weight:normal; font-size:12px; color:#666">
                           (${
                             data.value > 0 ? $t('$about') : ''
                           }${formatSalesUnitModify(data.value)})
@@ -54,7 +56,7 @@ export default defineComponent({
         ''
       )
       return `
-            <div style="color:black; font-weight:700; font-size: 10px;">
+            <div style="color:black; font-weight:700; font-size: 12px;">
               <div>${date}:</div>
               <table>${html}</table>
             </div>`
@@ -127,8 +129,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 45,
-          interval: 1
+          rotate: 45
         }
       },
       series: []
@@ -166,18 +167,18 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('sales-trend-line-chart')
-      nextTick(() => {
-        drawChart(dom)
-      })
+      drawChart(dom)
     }
-    onMounted(() => {
-      mergeOption(option)
-      updateOption()
-    })
-
-    watch(state, (_) => {
-      updateOption()
-    })
+    watch(
+      () => props.resultState.sales,
+      (newVal) => {
+        mergeOption(option)
+        updateOption()
+      },
+      {
+        deep: true
+      }
+    )
     const trim = (str, length) => {
       if (str.length > length) {
         const trimmedString = str.substr(0, length)

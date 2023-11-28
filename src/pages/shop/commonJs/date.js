@@ -7,14 +7,14 @@ export function initDate(market) {
     dateEnd: ''
   }
 
-  result.dateStart = getLastMonth()
-  result.dateEnd = getTwoDayBefore()
+  result.dateStart = getLastMonth(market)
+  result.dateEnd = getTwoDayBefore(market)
   if (market === 'amazon') {
     result.dateEnd = getFiveDayBefore()
   }
   return result
 }
-function getLastMonth() {
+function getLastMonth(market) {
   const date = new Date()
   let year = date.getFullYear() // 当前年：四位数字
   let month = date.getMonth() // 当前月：0-11
@@ -29,29 +29,35 @@ function getLastMonth() {
 
   const lastMonth = year + '-' + month + '-01'
   if (
-    getLocal('shop-dateRange')?.dayRange?.start &&
+    getLocal(market + 'shop-dateRange')?.dayRange?.start &&
     (new Date(lastMonth).getTime() <
-      new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime() ||
+      new Date(
+        getLocal(market + 'shop-dateRange')?.dayRange?.start
+      ).getTime() ||
       new Date(lastMonth).getTime() >
-        new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime())
+        new Date(getLocal(market + 'shop-dateRange')?.dayRange?.end).getTime())
   ) {
-    return getLocal('shop-dateRange')?.dayRange?.start
+    return getLocal(market + 'shop-dateRange')?.dayRange?.start
   } else {
     return lastMonth
   }
 }
 
-function getTwoDayBefore() {
+function getTwoDayBefore(market) {
   const date = new Date()
   date.setDate(date.getDate() - 2)
   if (
-    getLocal('shop-dateRange')?.dayRange &&
+    getLocal(market + 'shop-dateRange')?.dayRange &&
     (date.getTime() >
-      new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime() ||
+      new Date(getLocal(market + 'shop-dateRange')?.dayRange?.end).getTime() ||
       date.getTime() <
-        new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime())
+        new Date(
+          getLocal(market + 'shop-dateRange')?.dayRange?.start
+        ).getTime())
   ) {
-    return dayjs(getLocal('shop-dateRange')?.dayRange?.end).format('YYYY-MM-DD')
+    return dayjs(getLocal(market + 'shop-dateRange')?.dayRange?.end).format(
+      'YYYY-MM-DD'
+    )
   } else {
     return dayjs(date).format('YYYY-MM-DD')
   }
@@ -67,7 +73,7 @@ export function getShopMonth(market) {
   if (market === 'amazon') {
     return dayjs(new Date(getFiveDayBefore())).format('YYYY-MM')
   } else {
-    return dayjs(new Date(getTwoDayBefore())).format('YYYY-MM')
+    return dayjs(new Date(getTwoDayBefore(market))).format('YYYY-MM')
   }
 }
 export function disabledDate(date) {

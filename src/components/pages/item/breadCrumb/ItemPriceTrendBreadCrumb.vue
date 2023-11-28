@@ -47,7 +47,6 @@ const setCatalogId = () => {
   }
 }
 const catalogId = setCatalogId()
-
 onMounted(async () => {
   try {
     if (catalogId * 1 !== 0) {
@@ -82,6 +81,16 @@ watchEffect(() => {
           query: {
             catalogName: state.catalogInfo.catalog_title,
             Cpage: market
+          }
+        }
+      },
+      {
+        linkName: $t('$asinList'),
+        routerParam: {
+          name: 'itemListItem',
+          query: {
+            catalogId: route.query.catalogId,
+            Cpage: 'amazon'
           }
         }
       },

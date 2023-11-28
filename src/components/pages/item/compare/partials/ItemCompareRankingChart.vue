@@ -364,6 +364,9 @@ export default defineComponent({
           fontSize: 10,
           fontWeight: 'bold'
         },
+        formatter: function (params) {
+          return params + '\r\r\r\r\r\r'
+        },
         selected: state.legend
       }
 

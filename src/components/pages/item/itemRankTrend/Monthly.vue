@@ -102,7 +102,7 @@ export default defineComponent({
     }
 
     const generateMonthOption = () => {
-      const monthRange = getLocal('shop-dateRange').monthRange
+      const monthRange = getLocal(state.market + 'shop-dateRange').monthRange
       state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       state.dateStart =
         state.monthOption[
