@@ -13,7 +13,7 @@
           v-for="item in tabList"
           :key="item.type"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab1(item.type, $event)"
+          @click="switchTab(item.type, $event)"
         >
           <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
@@ -21,8 +21,11 @@
       </div>
       <div class="tab-contents" v-if="tabList.length > 0">
         <div class="mainBox">
-          <ScaleIndex v-model="condition"></ScaleIndex>
-          <div>主要内容</div>
+          <ScaleIndex v-model="condition" v-if="tab === '1'"></ScaleIndex>
+          <HotProductIndex
+            v-model="condition"
+            v-else-if="tab === '2'"
+          ></HotProductIndex>
         </div>
       </div>
     </div>
@@ -35,13 +38,15 @@ import { reactive, toRefs } from 'vue'
 import { $t } from 'src/boot/i18n'
 
 import LeftCondition from './LeftCondition'
+import HotProductIndex from './hotProduct/Index'
 import ScaleIndex from './scale/Index'
 export default {
   name: 'Index',
   components: {
     LeftCondition,
 
-    ScaleIndex
+    ScaleIndex,
+    HotProductIndex
   },
   setup() {
     const state = reactive({
@@ -60,8 +65,13 @@ export default {
       ],
       tab: '1'
     })
+
+    function switchTab(value) {
+      state.tab = value
+    }
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      switchTab
     }
   }
 }

@@ -3,7 +3,7 @@
     <Bar2 segmentType="category" showType="sales" groupType="all"></Bar2>
     <Pie segmentType="category" showType="sales" groupType="all"></Pie>
     <ScaleTable
-      segmentType="maker"
+      segmentType="category"
       showType="sales"
       groupType="all"
     ></ScaleTable>

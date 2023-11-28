@@ -250,16 +250,16 @@ export default {
         const marketArr = ['rakuten', 'yahoo', 'amazon']
 
         marketArr.forEach((market) => {
-          let item
-
           if (props.data.data.list[market]) {
             props.data.data.list[market].forEach((detail, index) => {
-              item = {}
-              item.maker = detail.title
-              item[market + '_total'] = detail[props.showType]
-              item[market + '_compare_total'] =
+              if (!state.result[index]) {
+                state.result[index] = {}
+              }
+
+              state.result[index].maker = detail.title
+              state.result[index][market + '_total'] = detail[props.showType]
+              state.result[index][market + '_compare_total'] =
                 props.data.compare_data.list[market][index][props.showType]
-              state.result.push(item)
             })
           }
         })
@@ -290,15 +290,15 @@ export default {
                     render(h, row) {
                       let data = 0
                       if (row.rakuten_total) {
-                        data += row.rakuten
+                        data += row.rakuten_total
                       }
                       if (row.yahoo_total) {
-                        data += row.rakuten
+                        data += row.yahoo_total
                       }
                       if (row.amazon_total) {
-                        data += row.rakuten
+                        data += row.amazon_total
                       }
-                      return data
+                      return numFormat(data)
                     }
                   }
                 ]
@@ -317,15 +317,15 @@ export default {
                     render(h, row) {
                       let data = 0
                       if (row.rakuten_compare_total) {
-                        data += row.rakuten
+                        data += row.rakuten_compare_total
                       }
                       if (row.yahoo_compare_total) {
-                        data += row.rakuten
+                        data += row.yahoo_compare_total
                       }
                       if (row.amazon_compare_total) {
-                        data += row.rakuten
+                        data += row.amazon_compare_total
                       }
-                      return data
+                      return numFormat(data)
                     }
                   }
                 ]
@@ -341,15 +341,88 @@ export default {
             state.tableName[1].children[0].children.unshift({
               label: market,
               width: 100,
-              prop: market + '_total'
+
+              render(h, row) {
+                return numFormat(row[market + '_total'])
+              }
             })
             state.tableName[1].children[1].children.unshift({
               label: market,
               width: 100,
-              prop: market + '_compare_total'
+              render(h, row) {
+                return numFormat(row[market + '_compare_total'])
+              }
             })
           }
         })
+        geneData()
+      })
+    }
+
+    if (props.segmentType === 'category') {
+      geneData = function () {
+        const marketArr = ['rakuten', 'yahoo', 'amazon']
+
+        marketArr.forEach((market) => {
+          if (props.data.data.list[market]) {
+            props.data.data.list[market].forEach((detail, index) => {
+              const item = {
+                market
+              }
+
+              item.category = detail.title
+              item.data = detail[props.showType]
+              item.compare_data =
+                props.data.compare_data.list[market][index][props.showType]
+
+              state.result.push(item)
+            })
+          }
+        })
+      }
+      nextTick(() => {
+        state.tableName = [
+          {
+            label: 'プラットフォーム',
+            prop: 'market',
+            minWidth: '40%'
+          },
+
+          {
+            label: 'ジャンル',
+            prop: 'category',
+            minWidth: '40%'
+          },
+
+          {
+            label: '売上指数(千円)',
+            width: 400,
+            children: [
+              {
+                label:
+                  '期間：' +
+                  props.data.data.date.date_start +
+                  '~' +
+                  props.data.data.date.date_end,
+                width: 200,
+                prop: 'data',
+                align: 'right',
+                fitColumn: true
+              },
+              {
+                label:
+                  '比較期間：' +
+                  props.data.compare_data.date.date_start +
+                  '~' +
+                  props.data.compare_data.date.date_end,
+                width: 200,
+                prop: 'compare_data',
+                align: 'right',
+                fitColumn: true
+              }
+            ]
+          }
+        ]
         geneData()
       })
     }
