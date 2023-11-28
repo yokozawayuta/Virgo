@@ -302,8 +302,16 @@ export default {
       () => route.query.asin,
       () => {
         if (route.path.indexOf('/item/asinTrend') > -1) {
-          // 防止页面跳转到新页面时还监听
+          if (
+            new Date(conditionState.startDate).getTime() >
+            new Date(conditionState.endDate).getTime()
+          ) {
+            const { dateStart, dateEnd } = initDate('amazon')
+            conditionState.startDate = dateStart
+            conditionState.endDate = dateEnd
+          }
           if (!route.query.asin) {
+            // 防止页面跳转到新页面时还监听
             isAll.value = true
             getDailyResult()
           } else {

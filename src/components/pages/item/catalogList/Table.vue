@@ -699,20 +699,37 @@ export default defineComponent({
     })
     function cellStyle({ row, column, rowIndex, columnIndex }) {
       if (state.market === 'amazon') {
-        if (columnIndex === 7 || columnIndex === 8) {
-          return {
-            background: 'rgba(64, 158, 255, 0.2)'
+        if (state.isOrderStatus) {
+          if (columnIndex === 8 || columnIndex === 9) {
+            return {
+              background: 'rgba(64, 158, 255, 0.2)'
+            }
+          }
+        } else {
+          if (columnIndex === 7 || columnIndex === 8) {
+            return {
+              background: 'rgba(64, 158, 255, 0.2)'
+            }
           }
         }
       }
     }
     function headerCellStyle({ row, column, rowIndex, columnIndex }) {
       if (state.market === 'amazon') {
-        if (
-          (rowIndex === 0 && columnIndex === 5) ||
-          (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
-        ) {
-          return { background: 'rgba(64, 158, 255, 0.2)' }
+        if (state.isOrderStatus) {
+          if (
+            (rowIndex === 0 && columnIndex === 6) ||
+            (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
+          ) {
+            return { background: 'rgba(64, 158, 255, 0.2)' }
+          }
+        } else {
+          if (
+            (rowIndex === 0 && columnIndex === 5) ||
+            (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
+          ) {
+            return { background: 'rgba(64, 158, 255, 0.2)' }
+          }
         }
       }
     }

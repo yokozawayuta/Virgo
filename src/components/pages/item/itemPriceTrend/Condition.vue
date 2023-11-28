@@ -131,7 +131,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, ref, nextTick, toRefs } from 'vue'
+import { defineComponent, reactive, ref, nextTick, toRefs, watch } from 'vue'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
@@ -196,6 +196,15 @@ export default defineComponent({
         }
       })
     }
+    watch(
+      () => props.conditionState,
+      (newVAl, oldVal) => {
+        validate()
+      },
+      {
+        deep: true
+      }
+    )
     return {
       validate,
       condition,
@@ -211,6 +220,9 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
+.item-image {
+  height: 150px;
+}
 .asin-more-dialog-body {
   display: grid;
   gap: 5px;
