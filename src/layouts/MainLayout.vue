@@ -678,14 +678,32 @@ export default {
       amazon: {}
     })
 
-    function checkExpired() {
+    async function checkExpired() {
+      if (checkSimpleExpired()) {
+        return true
+      } else {
+        const authRes = await getAllAuth()
+        if (authRes?.data?.code !== 20000) {
+          store.commit('example/setErrorExpired')
+          return false
+        }
+        serviceTime.value = authRes.data.data?.info?.expireTime
+        if (checkSimpleExpired()) {
+          initAuth(authRes)
+          return true
+        } else {
+          store.commit('example/setErrorExpired')
+          return false
+        }
+      }
+    }
+
+    function checkSimpleExpired() {
       let now = new Date()
       now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
       const serviceDate = new Date(serviceTime.value)
       now = new Date(now)
-
       if (serviceDate < now) {
-        store.commit('example/setErrorExpired')
         return false
       }
       return true
@@ -781,43 +799,52 @@ export default {
       localStorage.setItem('-version', version)
     }
 
-    async function initAuth() {
-      const authRes = await getAllAuth()
+    async function initAuth(authRes1) {
+      let authRes = {}
+      if (authRes1) {
+        authRes = authRes1
+      } else {
+        authRes = await getAllAuth()
+      }
+
       if (authRes.data.code === 20000) {
         const resData = authRes.data.data
         handleAuth(resData)
         handleVersion(authRes.data.authVersion)
-      }
 
-      const res = await getNotices()
+        if (checkSimpleExpired()) {
+          const res = await getNotices()
 
-      if (res.data.code === 20000) {
-        noticeMessage.value = res.data.data.data
-      }
+          if (res.data.code === 20000) {
+            noticeMessage.value = res.data.data.data
+          }
 
-      const params = JSON.stringify({
-        authData: authRes.data.data,
-        noticeMessage: res.data.data.data
-      })
-      const key = '-htua'
-
-      localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
-      if (!localStorage.getItem(market.value + 'shop-dateRange')) {
-        const dateRes = await getDateRange({
-          market: market.value || 'rakuten'
-        })
-        if (dateRes.data.code === 20000) {
           const params = JSON.stringify({
-            monthRange: {
-              start: dateRes.data.data.month.start,
-              end: dateRes.data.data.month.end
-            },
-            dayRange: {
-              start: dateRes.data.data.day.start,
-              end: dateRes.data.data.day.end
-            }
+            authData: authRes.data.data,
+            noticeMessage: res.data.data.data
           })
-          localStorage.setItem(market.value + 'shop-dateRange', params)
+          const key = '-htua'
+
+          localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
+
+          if (!localStorage.getItem(market.value + 'shop-dateRange')) {
+            const dateRes = await getDateRange({
+              market: market.value || 'rakuten'
+            })
+            if (dateRes.data.code === 20000) {
+              const params = JSON.stringify({
+                monthRange: {
+                  start: dateRes.data.data.month.start,
+                  end: dateRes.data.data.month.end
+                },
+                dayRange: {
+                  start: dateRes.data.data.day.start,
+                  end: dateRes.data.data.day.end
+                }
+              })
+              localStorage.setItem(market.value + 'shop-dateRange', params)
+            }
+          }
         }
       }
 
