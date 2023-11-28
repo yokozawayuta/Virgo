@@ -56,6 +56,9 @@
       </template>
     </ChartFrame>
   </ResultFrame>
+  <el-dialog v-model="visiable1" width="40%" :before-close="handleClose">
+    <span>{{ title }}</span>
+  </el-dialog>
 </template>
 <script>
 import { computed, reactive, toRefs, watch } from 'vue'
@@ -93,6 +96,8 @@ export default {
   setup() {
     const route = useRouter()
     const state = reactive({
+      visiable1: false,
+      title: '',
       ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       date: route.currentRoute.value.query?.date || '',
@@ -392,6 +397,12 @@ export default {
                       }
                     >
                       {scope.rpp_word}
+                      <span
+                        onClick={() => openDialog(scope.rpp_word_list)}
+                        class="blue"
+                      >
+                        {scope.rpp_word_list?.length > 20 ? 'MORE' : ''}
+                      </span>
                     </span>
                   )
                 }
@@ -416,6 +427,10 @@ export default {
           }
         }
       }
+    }
+    function openDialog(arr) {
+      state.title = arr.join(',')
+      state.visiable1 = true
     }
     const submitForm = debounce(async () => {
       if (state.formRef) {
