@@ -151,7 +151,8 @@ export default {
     }
     function getTableName() {
       state.tableName = [
-        // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
+        // 顺位 asin 商品名 店铺名 价格 平均价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
+
         {
           label: $t('$hotShop_table2'),
           width: 40,
@@ -216,7 +217,30 @@ export default {
           width: 50,
           prop: 'price',
           align: 'right',
-          fitColumn: true
+          fitColumn: true,
+          headerRender(h, scope) {
+            return (
+              <div>
+                <span>{$t('$trend_index9')}</span>
+                <Tooltip msg={$t('$stat_latest_price_tooltip')}></Tooltip>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$hotShop_index11'),
+          width: 50,
+          prop: 'avg_price',
+          align: 'right',
+          fitColumn: true,
+          headerRender(h, scope) {
+            return (
+              <div>
+                <span>{$t('$hotShop_index11')}</span>
+                <Tooltip msg={$t('$stat_avg_price_tooltip')}></Tooltip>
+              </div>
+            )
+          }
         },
         {
           label: $t('$trend_table4'),
@@ -375,7 +399,7 @@ export default {
           getAllAuthPro('AmazonCategorySearch')
         )
       ) {
-        state.tableName.splice(7, 2)
+        state.tableName.splice(8, 2)
       }
       if (state.market !== 'amazon') {
         state.tableName.splice(1, 1)
@@ -383,7 +407,7 @@ export default {
           state.market === 'rakuten' &&
           !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))
         ) {
-          state.tableName.splice(6, 2)
+          state.tableName.splice(7, 2)
         }
         if (
           state.market === 'yahoo' &&
@@ -392,7 +416,7 @@ export default {
             getAllAuthPro('YahooCategorySearch')
           )
         ) {
-          state.tableName.splice(6, 2)
+          state.tableName.splice(7, 2)
         }
       }
     }
@@ -558,6 +582,7 @@ export default {
           shop_noticed: item.info.shop_noticed,
           shop_is_noticed: false,
           price: numFormat(item.info.price),
+          avg_price: numFormat(item.avg_price),
           sales: numFormat(item.sales / 1000),
           num: numFormat(item.num),
           sales_share: item.sales_share
