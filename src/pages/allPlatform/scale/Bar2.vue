@@ -42,7 +42,7 @@
         </div>
       </template>
       <template #btns>
-        <NButton colorType="white" class="btn" @click="changeBar">
+        <NButton colorType="white" class="btn" @click="switchBar">
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
           合せて表示
         </NButton>
@@ -88,105 +88,10 @@ export default {
     NButton
   },
   props: {
-    data: {
-      default: {
-        data: {
-          date: {
-            date_start: '2021-02-11',
-            date_end: '2023-02-11'
-          },
-          list: {
-            rakuten: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 1111,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 2222,
-                share: 0.757
-              }
-            ],
-            yahoo: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 3333,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 4444,
-                share: 0.0017
-              }
-            ]
-          },
-          total_data: {
-            rakuten: {
-              title: 'rakuten',
-              sales: 5555,
-              num: 1214412,
-              share: 0.757
-            },
-            yahoo: {
-              title: 'yahoo',
-              sales: 6666,
-              num: 12144333312,
-              share: 0.0757
-            }
-          }
-        },
-        compare_data: {
-          date: {
-            date_start: '2021-02-11',
-            date_end: '2023-02-11'
-          },
-          list: {
-            rakuten: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 11111,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 22222,
-                share: 0.757
-              }
-            ],
-            yahoo: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 33333,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 44444,
-                share: 0.0017
-              }
-            ]
-          },
-          total_data: {
-            rakuten: {
-              title: 'rakuten',
-              sales: 55555,
-              num: 1214412,
-              share: 0.1757
-            },
-            yahoo: {
-              title: 'yahoo',
-              sales: 66666,
-              num: 1214412,
-              share: 0.6577
-            }
-          }
-        }
-      }
-    },
+    data: {},
     segmentType: {},
     showType: {},
-    groupType: {}
+    searchType: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -229,7 +134,7 @@ export default {
         const seriesData = []
         const yAxisData = []
 
-        if (props.segmentType === 'all_platform') {
+        if (props.segmentType === 'market') {
           let data = []
           list.forEach((item) => {
             data.push({ value: item[props.showType], info: item.info })
@@ -353,7 +258,7 @@ export default {
     function drawCharts() {
       resizeFuncArr.value = []
       chartDetailArr.value = []
-      if (props.segmentType === 'all_platform') {
+      if (props.segmentType === 'market') {
         chartDetailArr.value.push({
           id: '1',
           total: 0,
@@ -581,6 +486,10 @@ export default {
         func()
       })
     }
+
+    function switchBar() {
+      emit('switchBar')
+    }
     return {
       ...toRefs(state),
       doResize,
@@ -588,7 +497,8 @@ export default {
       formatNumUnit,
       emitDownload,
       numFormat,
-      chartDetailArr
+      chartDetailArr,
+      switchBar
     }
   }
 }

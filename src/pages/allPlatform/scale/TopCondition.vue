@@ -11,13 +11,13 @@
             Id="segmentType"
           ></NStatSelect>
         </el-col>
-        <el-col :span="4" style="min-width: 150px" v-if="groupTypeShow">
+        <el-col :span="4" style="min-width: 150px" v-if="searchTypeShow">
           <NStatSelect
             :title="$t('$showType')"
-            v-model="condition.group_type"
+            v-model="condition.search_type"
             :size="4"
-            :dataList="groupTypeList"
-            Id="groupType"
+            :dataList="searchTypeList"
+            Id="searchType"
           ></NStatSelect>
         </el-col>
         <el-col :span="3" style="min-width: 150px">
@@ -63,12 +63,12 @@ export default {
     })
 
     condition.value.show_type = 'sales'
-    condition.value.segment_type = 'all_platform'
+    condition.value.segment_type = 'market'
 
     const segmentTypeList = [
       {
-        value: 'all_platform',
-        label: $t('$プラットフォーム')
+        value: 'market',
+        label: $t('$segmentType_market')
       },
       {
         value: 'category',
@@ -90,32 +90,29 @@ export default {
       }
     ]
 
-    const groupTypeList = [
+    const searchTypeList = [
       {
-        value: 'all',
-        label: $t('$すべて')
+        value: 'maker',
+        label: $t('$searchType_jan')
       },
       {
         value: 'market',
-        label: $t('$プラットフォーム別')
+        label: $t('$searchType_market')
       }
     ]
 
-    const groupTypeShow = ref(false)
+    const searchTypeShow = ref(false)
 
     watch(
-      () => condition,
+      () => condition.value.segment_type,
       () => {
         if (condition.value.segment_type === 'maker') {
-          groupTypeShow.value = true
-          condition.value.group_type = 'all'
+          searchTypeShow.value = true
+          condition.value.search_type = 'maker'
         } else {
-          groupTypeShow.value = false
-          delete condition.value.group_type
+          searchTypeShow.value = false
+          delete condition.value.search_type
         }
-      },
-      {
-        deep: true
       }
     )
 
@@ -126,8 +123,8 @@ export default {
       condition,
       segmentTypeList,
       showTypeList,
-      groupTypeList,
-      groupTypeShow,
+      searchTypeList,
+      searchTypeShow,
       emitSearch
     }
   }

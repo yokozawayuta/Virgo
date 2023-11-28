@@ -409,6 +409,7 @@ export default {
   $showType: '表示形式',
   $keywordSearch: '关键字检索',
   $searchType_market: 'プラットフォーム別',
+  $segmentType_market: 'プラットフォーム',
   $searchType_jan: ' すべて',
   ...trend,
   ...hotShop,

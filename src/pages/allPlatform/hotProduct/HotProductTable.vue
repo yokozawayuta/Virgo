@@ -192,7 +192,16 @@ export default {
                           return (
                             <div>
                               <div>
-                                {numFormat(row[market + '_' + props.showType])}
+                                {props.showType === 'sales'
+                                  ? row[market + '_' + props.showType]
+                                    ? numFormat(
+                                        row[market + '_' + props.showType] /
+                                          1000
+                                      )
+                                    : '-'
+                                  : numFormat(
+                                      row[market + '_' + props.showType]
+                                    )}
                               </div>
                               <div>{numFormat(row[market + '_avg_price'])}</div>
                             </div>
@@ -216,9 +225,17 @@ export default {
                           return (
                             <div>
                               <div>
-                                {numFormat(
-                                  row[market + '_compare_' + props.showType]
-                                )}
+                                {props.showType === 'sales'
+                                  ? row[market + '_compare_' + props.showType]
+                                    ? numFormat(
+                                        row[
+                                          market + '_compare_' + props.showType
+                                        ] / 1000
+                                      )
+                                    : '-'
+                                  : numFormat(
+                                      row[market + '_compare_' + props.showType]
+                                    )}
                               </div>
                               <div>
                                 {numFormat(row[market + '_compare_avg_price'])}
@@ -297,7 +314,13 @@ export default {
                   render(h, row) {
                     return (
                       <div>
-                        <div>{numFormat(row[props.showType])}</div>
+                        <div>
+                          {props.showType === 'sales'
+                            ? row[props.showType]
+                              ? numFormat(row[props.showType] / 1000)
+                              : '-'
+                            : numFormat(row[props.showType])}
+                        </div>
                       </div>
                     )
                   }
@@ -330,7 +353,15 @@ export default {
                   render(h, row) {
                     return (
                       <div>
-                        <div>{numFormat(row['compare_' + props.showType])}</div>
+                        <div>
+                          {props.showType === 'sales'
+                            ? row['compare_' + props.showType]
+                              ? numFormat(
+                                  row['compare_' + props.showType] / 1000
+                                )
+                              : '-'
+                            : numFormat(row['compare_' + props.showType])}
+                        </div>
                       </div>
                     )
                   }

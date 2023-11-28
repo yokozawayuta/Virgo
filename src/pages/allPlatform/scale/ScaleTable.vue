@@ -26,6 +26,7 @@
 <script>
 import { reactive, toRefs, nextTick } from 'vue'
 
+import { $t } from 'src/boot/i18n'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -179,7 +180,7 @@ export default {
       nextTick(() => {
         state.tableName = [
           {
-            label: 'プラットフォーム',
+            label: $t('$segmentType_market'),
             prop: 'market',
             minWidth: '40%'
           },
@@ -383,7 +384,7 @@ export default {
       nextTick(() => {
         state.tableName = [
           {
-            label: 'プラットフォーム',
+            label: $t('$segmentType_market'),
             prop: 'market',
             minWidth: '40%'
           },
