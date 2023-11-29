@@ -9,24 +9,44 @@
         </div>
       </template>
       <template #content>
-        <div class="q-mt-sm">
-          <div class="date-div">比較グラフ</div>
+        <div class="q-pt-sm">
+          <div
+            :class="[
+              segmentType === 'category' ||
+              (segmentType === 'maker' && searchType === 'market')
+                ? 'margin7percent'
+                : '',
+              'date-div'
+            ]"
+          >
+            {{ $t('$compareChart') }}
+          </div>
         </div>
         <div
           v-for="item in chartDetailArr"
           :key="item.id"
           class="b-flex b-space-around"
         >
+          <div
+            v-if="
+              segmentType === 'category' ||
+              (segmentType === 'maker' && searchType === 'market')
+            "
+            class="total2"
+          >
+            {{ item.id.replace(item.id[0], item.id[0].toUpperCase()) }}
+          </div>
+
           <!--  targetDate Data -->
           <div class="chart-div">
             <div class="total">
               {{
                 showType === 'sales'
                   ? $t('$scale_bar6', {
-                      value: formatSalesUnit(item.total, 2)
+                      value: formatSalesUnit(item.total)
                     })
-                  : $t('$scale_bar5', {
-                      value: numFormat(item.total)
+                  : $t('$scale_bar7', {
+                      value: numFormat(item.total) + $t('$numUnit')
                     })
               }}
             </div>
@@ -44,7 +64,7 @@
       <template #btns>
         <NButton colorType="white" class="btn" @click="switchBar">
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
-          合せて表示
+          {{ $t('$switchBar') }}
         </NButton>
 
         <NButton
@@ -69,15 +89,14 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted, ref } from 'vue'
+import { reactive, toRefs, onMounted, ref, computed } from 'vue'
 
+import dayjs from 'dayjs'
+
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { getRotate } from 'src/util/chartsRotate.js'
-import {
-  formatNumUnit,
-  formatSalesUnit,
-  numFormat
-} from 'src/util/numFormat.js'
+import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
 import NButton from 'src/components/NButton'
@@ -98,6 +117,29 @@ export default {
     const state = reactive({
       showNoData: false,
       chartId: 'scale'
+    })
+    const date = computed(() => {
+      if (props.data.data?.date?.date_start) {
+        return (
+          dayjs(props.data.data?.date?.date_start).format('YYYYMM') +
+          '~' +
+          dayjs(props.data.data?.date?.date_end).format('YYYYMM')
+        )
+      } else {
+        return ''
+      }
+    })
+
+    const compareDate = computed(() => {
+      if (props.data.compare_data?.date?.date_start) {
+        return (
+          dayjs(props.data.compare_data?.date?.date_start).format('YYYYMM') +
+          '~' +
+          dayjs(props.data.compare_data?.date?.date_end).format('YYYYMM')
+        )
+      } else {
+        return ''
+      }
     })
 
     const resizeFuncArr = ref([])
@@ -137,34 +179,36 @@ export default {
         if (props.segmentType === 'market') {
           let data = []
           list.forEach((item) => {
-            data.push({ value: item[props.showType], info: item.info })
+            data.push({ value: item[props.showType] })
 
             chartConfig.total = chartConfig.total + item[props.showType] * 1
 
-            yAxisData.push(item.title)
+            yAxisData.push(
+              item.title.replace(item.title[0], item.title[0].toUpperCase())
+            )
           })
           seriesData.push({
-            name: '期间',
+            name: $t('$dateRange'),
             data
           })
 
           data = []
           compareList.forEach((item) => {
-            data.push({ value: item[props.showType], info: item.info })
+            data.push({ value: item[props.showType] })
             chartConfig.total = chartConfig.total + item[props.showType] * 1
           })
           seriesData.push({
-            name: '比较期间',
+            name: $t('$compareDateRange'),
             data
           })
         }
 
-        if (props.segmentType === 'maker') {
+        if (props.segmentType === 'maker' && props.searchType === 'maker') {
           let yAxisHasGened = false
           list.forEach((series) => {
             const data = []
             series.list.forEach((item) => {
-              data.push({ value: item[props.showType], info: item.info })
+              data.push({ value: item[props.showType] })
 
               chartConfig.total = chartConfig.total + item[props.showType] * 1
 
@@ -183,7 +227,7 @@ export default {
           compareList.forEach((series) => {
             const data = []
             series.list.forEach((item) => {
-              data.push({ value: item[props.showType], info: item.info })
+              data.push({ value: item[props.showType] })
               chartConfig.total = chartConfig.total + item[props.showType] * 1
             })
 
@@ -194,22 +238,25 @@ export default {
             })
           })
         }
-        if (props.segmentType === 'category') {
-          const data = []
+        if (
+          props.segmentType === 'category' ||
+          (props.segmentType === 'maker' && props.searchType === 'market')
+        ) {
+          let data = []
           list.forEach((item) => {
-            data.push({ value: item[props.showType], info: item.info })
+            data.push({ value: item[props.showType] })
             yAxisData.push(item.title)
           })
           seriesData.push({
-            name: '期间',
+            name: $t('$dateRange') + ': ' + date.value,
             data
           })
-
+          data = []
           compareList.forEach((item) => {
-            data.push({ value: item[props.showType], info: item.info })
+            data.push({ value: item[props.showType] })
           })
           seriesData.push({
-            name: '比较期间',
+            name: $t('$compareDateRange') + ': ' + compareDate.value,
             data
           })
         }
@@ -235,7 +282,7 @@ export default {
       mergedOption.yAxis = mergedOption.xAxis
       mergedOption.xAxis = temp
       delete mergedOption.yAxis.splitNumber
-
+      mergedOption.xAxis.inverse = false
       mergedOption.legend = {
         show: true,
         bottom: '10',
@@ -244,6 +291,9 @@ export default {
           fontWeight: 'bold'
         }
       }
+      mergedOption.series.forEach((series) => {
+        series.barMaxWidth = 30
+      })
       setOption(mergedOption)
       init()
       const myChart = getMyChart()
@@ -300,14 +350,12 @@ export default {
             params.forEach((series) => {
               data += `
                 <tr>
-                  <td style="color:${series.color}">${series.marker}${
-                series.seriesName
-              }</td>
+                  <td >${series.marker}${series.seriesName}:</td>
                   <td>
                   ${
                     props.showType === 'sales'
-                      ? formatSalesUnit(series.data.value, 2)
-                      : formatNumUnit(series.data.value, 2)
+                      ? formatSalesUnit(series.data.value)
+                      : numFormat(series.data.value) + $t('$numUnit')
                   }
                   </td>
                 </tr>`
@@ -325,7 +373,7 @@ export default {
           })
         }, 1000)
       }
-      if (props.segmentType === 'maker') {
+      if (props.segmentType === 'maker' && props.searchType === 'maker') {
         chartDetailArr.value.push({
           id: '1',
           total: 0,
@@ -342,7 +390,11 @@ export default {
         market.forEach((market) => {
           if (props.data?.data?.list?.[market]) {
             list.push({
-              title: '期间' + market,
+              title:
+                $t('$dateRange') +
+                ': ' +
+                date.value +
+                market.replace(market[0], market[0].toUpperCase()),
               list: props.data?.data?.list?.[market]
             })
           }
@@ -353,7 +405,11 @@ export default {
         market.forEach((market) => {
           if (props.data?.compare_data?.list?.[market]) {
             list.push({
-              title: '比较期间' + market,
+              title:
+                $t('$compareDateRange') +
+                ': ' +
+                compareDate.value +
+                market.replace(market[0], market[0].toUpperCase()),
               list: props.data?.compare_data?.list?.[market]
             })
           }
@@ -375,14 +431,12 @@ export default {
             params.forEach((series) => {
               data += `
                 <tr>
-                  <td style="color:${series.color}">${series.marker}${
-                series.seriesName
-              }</td>
+                  <td >${series.marker}${series.seriesName}</td>
                   <td>
                   ${
                     props.showType === 'sales'
-                      ? formatSalesUnit(series.data.value, 2)
-                      : formatNumUnit(series.data.value, 2)
+                      ? formatSalesUnit(series.data.value)
+                      : numFormat(series.data.value) + $t('$numUnit')
                   }
                   </td>
                 </tr>`
@@ -401,7 +455,10 @@ export default {
         }, 1000)
       }
 
-      if (props.segmentType === 'category') {
+      if (
+        props.segmentType === 'category' ||
+        (props.segmentType === 'maker' && props.searchType === 'market')
+      ) {
         const market = ['rakuten', 'yahoo', 'amazon']
 
         market.forEach((market) => {
@@ -447,14 +504,12 @@ export default {
             params.forEach((series) => {
               data += `
                 <tr>
-                  <td style="color:${series.color}">${series.marker}${
-                series.seriesName
-              }</td>
+                  <td >${series.marker}${series.seriesName}</td>
                   <td>
                   ${
                     props.showType === 'sales'
-                      ? formatSalesUnit(series.data.value, 2)
-                      : formatNumUnit(series.data.value, 2)
+                      ? formatSalesUnit(series.data.value)
+                      : numFormat(series.data.value) + $t('$numUnit')
                   }
                   </td>
                 </tr>`
@@ -494,11 +549,12 @@ export default {
       ...toRefs(state),
       doResize,
       formatSalesUnit,
-      formatNumUnit,
       emitDownload,
       numFormat,
       chartDetailArr,
-      switchBar
+      switchBar,
+      date,
+      compareDate
     }
   }
 }
@@ -522,6 +578,14 @@ export default {
   font-weight: 600;
 
   text-align: center;
+}
+.total2 {
+  font-weight: 600;
+  font-size: 16px;
+  text-align: center;
+}
+.margin7percent {
+  margin-left: 7%;
 }
 .date-div {
   font-weight: 600;

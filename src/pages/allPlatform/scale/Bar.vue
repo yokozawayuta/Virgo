@@ -10,9 +10,19 @@
       </template>
       <template #content>
         <div class="b-flex b-space-around q-pt-sm">
-          <div class="date-div">{{ $t('$dateRange') }}{{ date }}</div>
+          <div
+            :class="[
+              segmentType === 'category' ||
+              (segmentType === 'maker' && searchType === 'market')
+                ? 'margin7percent'
+                : '',
+              'date-div'
+            ]"
+          >
+            {{ $t('$dateRange') }}:{{ date }}
+          </div>
           <div class="date-div">
-            {{ $t('$compareDateRange') }}{{ compareDate }}
+            {{ $t('$compareDateRange') }}:{{ compareDate }}
           </div>
         </div>
         <div
@@ -583,6 +593,9 @@ export default {
   font-weight: 600;
   font-size: 16px;
   text-align: center;
+}
+.margin7percent {
+  margin-left: 7%;
 }
 .date-div {
   font-weight: 600;
