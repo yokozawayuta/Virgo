@@ -9,14 +9,10 @@
         </div>
       </template>
       <template #content>
-        <div class="b-flex b-space-around q-mt-sm">
+        <div class="b-flex b-space-around q-pt-sm">
+          <div class="date-div">{{ $t('$dateRange') }}{{ date }}</div>
           <div class="date-div">
-            期間：{{ data.data.date.date_start }} ~
-            {{ data.data.date.date_end }}
-          </div>
-          <div class="date-div">
-            比較期間：{{ data.compare_data.date.date_start }} ~
-            {{ data.compare_data.date.date_end }}
+            {{ $t('$compareDateRange') }}{{ compareDate }}
           </div>
         </div>
         <div
@@ -24,16 +20,25 @@
           :key="item.id"
           class="b-flex b-space-around"
         >
+          <div
+            v-if="
+              segmentType === 'category' ||
+              (segmentType === 'maker' && searchType === 'market')
+            "
+            class="total2"
+          >
+            {{ item.id.replace(item.id[0], item.id[0].toUpperCase()) }}
+          </div>
           <!--  targetDate Data -->
           <div class="chart-div">
             <div class="total">
               {{
                 showType === 'sales'
                   ? $t('$scale_bar6', {
-                      value: formatSalesUnit(item.total, 2)
+                      value: formatSalesUnit(item.total)
                     })
-                  : $t('$scale_bar5', {
-                      value: numFormat(item.total)
+                  : $t('$scale_bar7', {
+                      value: numFormat(item.total) + $t('$numUnit')
                     })
               }}
             </div>
@@ -53,10 +58,10 @@
               {{
                 showType === 'sales'
                   ? $t('$scale_bar6', {
-                      value: formatSalesUnit(item.compare_total, 2)
+                      value: formatSalesUnit(item.compare_total)
                     })
-                  : $t('$scale_bar5', {
-                      value: numFormat(item.compare_total)
+                  : $t('$scale_bar7', {
+                      value: numFormat(item.compare_total) + $t('$numUnit')
                     })
               }}
             </div>
@@ -74,7 +79,7 @@
       <template #btns>
         <NButton colorType="white" class="btn" @click="switchBar">
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
-          合せて表示
+          {{ $t('$switchBar') }}
         </NButton>
 
         <NButton
@@ -99,15 +104,13 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted, ref } from 'vue'
+import { reactive, toRefs, onMounted, ref, computed } from 'vue'
+
+import dayjs from 'dayjs'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
-import {
-  formatNumUnit,
-  formatSalesUnit,
-  numFormat
-} from 'src/util/numFormat.js'
+import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
 import NButton from 'src/components/NButton'
@@ -130,6 +133,29 @@ export default {
       chartId: 'scale'
     })
 
+    const date = computed(() => {
+      if (props.data.data?.date?.date_start) {
+        return (
+          dayjs(props.data.data?.date?.date_start).format('YYYYMM') +
+          '~' +
+          dayjs(props.data.data?.date?.date_end).format('YYYYMM')
+        )
+      } else {
+        return ''
+      }
+    })
+
+    const compareDate = computed(() => {
+      if (props.data.compare_data?.date?.date_start) {
+        return (
+          dayjs(props.data.compare_data?.date?.date_start).format('YYYYMM') +
+          '~' +
+          dayjs(props.data.compare_data?.date?.date_end).format('YYYYMM')
+        )
+      } else {
+        return ''
+      }
+    })
     const resizeFuncArr = ref([])
     const chartDetailArr = ref([])
 
@@ -159,14 +185,16 @@ export default {
         if (props.segmentType === 'market') {
           const data = []
           list.forEach((item) => {
-            data.push({ value: item[props.showType], info: item.info })
+            data.push({ value: item[props.showType] })
             if (!isCompare) {
               chartConfig.total = chartConfig.total + item[props.showType] * 1
             } else {
               chartConfig.compare_total =
                 chartConfig.compare_total + item[props.showType] * 1
             }
-            yAxisData.push(item.title)
+            yAxisData.push(
+              item.title.replace(item.title[0], item.title[0].toUpperCase())
+            )
           })
           seriesData.push({
             name:
@@ -182,12 +210,12 @@ export default {
           }
         }
 
-        if (props.segmentType === 'maker') {
+        if (props.segmentType === 'maker' && props.searchType === 'maker') {
           let yAxisHasGened = false
           list.forEach((series) => {
             const data = []
             series.list.forEach((item) => {
-              data.push({ value: item[props.showType], info: item.info })
+              data.push({ value: item[props.showType] })
 
               if (!isCompare) {
                 chartConfig.total = chartConfig.total + item[props.showType] * 1
@@ -201,11 +229,13 @@ export default {
             })
             yAxisHasGened = true
             seriesData.push({
-              name: series.title,
+              name: series.title.replace(
+                series.title[0],
+                series.title[0].toUpperCase()
+              ),
               data,
               stack: 'maker'
             })
-            console.log(seriesData)
             if (!isCompare) {
               chartConfig.style.height = series.list.length * 25
             } else {
@@ -213,10 +243,13 @@ export default {
             }
           })
         }
-        if (props.segmentType === 'category') {
+        if (
+          props.segmentType === 'category' ||
+          (props.segmentType === 'maker' && props.searchType === 'market')
+        ) {
           const data = []
           list.forEach((item) => {
-            data.push({ value: item[props.showType], info: item.info })
+            data.push({ value: item[props.showType] })
             yAxisData.push(item.title)
           })
           seriesData.push({
@@ -245,6 +278,7 @@ export default {
       mergeOption(option)
       const mergedOption = getOption()
       mergedOption.grid.bottom = 40
+      mergedOption.xAxis.splitNumber = 15
       mergedOption.legend = {
         show: true,
         bottom: '10',
@@ -253,6 +287,9 @@ export default {
           fontWeight: 'bold'
         }
       }
+      mergedOption.series.forEach((series) => {
+        series.barMaxWidth = 30
+      })
       setOption(mergedOption)
       init()
     }
@@ -310,8 +347,8 @@ export default {
                                   : $t('$trend_tablep3')
                               }${
               props.showType === 'sales'
-                ? formatSalesUnit(params.data.value, 2)
-                : formatNumUnit(params.data.value, 2)
+                ? formatSalesUnit(params.data.value)
+                : numFormat(params.data.value) + $t('$numUnit')
             }
                               </td>
                             </tr>
@@ -330,7 +367,7 @@ export default {
           })
         }, 1000)
       }
-      if (props.segmentType === 'maker') {
+      if (props.segmentType === 'maker' && props.searchType === 'maker') {
         chartDetailArr.value.push({
           id: '1',
           total: 0,
@@ -369,7 +406,6 @@ export default {
           // confine: true,
           trigger: 'axis',
           formatter: function (params) {
-            console.log(params)
             let total = 0
             let data = `<table>
                           <tbody>
@@ -387,8 +423,8 @@ export default {
                   <td>
                   ${
                     props.showType === 'sales'
-                      ? formatSalesUnit(series.data.value, 2)
-                      : formatNumUnit(series.data.value, 2)
+                      ? formatSalesUnit(series.data.value)
+                      : numFormat(series.data.value) + $t('$numUnit')
                   }
                   </td>
                 </tr>`
@@ -397,8 +433,8 @@ export default {
                         <td>合计</td>
                         <td>${
                           props.showType === 'sales'
-                            ? formatSalesUnit(total, 2)
-                            : formatNumUnit(total, 2)
+                            ? formatSalesUnit(total)
+                            : numFormat(total) + $t('$numUnit')
                         }
                         </td>
                     </tr>
@@ -417,7 +453,10 @@ export default {
         }, 1000)
       }
 
-      if (props.segmentType === 'category') {
+      if (
+        props.segmentType === 'category' ||
+        (props.segmentType === 'maker' && props.searchType === 'market')
+      ) {
         const market = ['rakuten', 'yahoo', 'amazon']
 
         market.forEach((market) => {
@@ -456,24 +495,21 @@ export default {
         const tooltip = {
           // confine: true,
           formatter: function (params) {
-            console.log(params)
             const data = `<table>
                           <tbody>
                             <tr>
-                              <td style="color:${params.color}">${
-              params.marker
-            }${params.name}</td>
+                              <td >${params.name}</td>
                             </tr>
                             <tr>
                             <td>
-                              ${
-                                props.showType === 'sales'
-                                  ? $t('$trend_tablep2')
-                                  : $t('$trend_tablep3')
-                              }${
+                              ${params.marker}<span >${
               props.showType === 'sales'
-                ? formatSalesUnit(params.data.value, 2)
-                : formatNumUnit(params.data.value, 2)
+                ? $t('$trend_tablep2')
+                : $t('$trend_tablep3')
+            }:</span>${
+              props.showType === 'sales'
+                ? formatSalesUnit(params.data.value)
+                : numFormat(params.data.value) + $t('$numUnit')
             }
                               </td>
                             </tr>
@@ -513,11 +549,12 @@ export default {
       ...toRefs(state),
       doResize,
       formatSalesUnit,
-      formatNumUnit,
       emitDownload,
       numFormat,
       chartDetailArr,
-      switchBar
+      switchBar,
+      date,
+      compareDate
     }
   }
 }
@@ -540,6 +577,11 @@ export default {
 .total {
   font-weight: 600;
 
+  text-align: center;
+}
+.total2 {
+  font-weight: 600;
+  font-size: 16px;
   text-align: center;
 }
 .date-div {

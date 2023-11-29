@@ -34,7 +34,7 @@ export default {
 
     const state = reactive({
       loading: false,
-      searchType: 'jan',
+      searchType: 'maker',
       showType: 'sales',
       segmentType: 'market',
       data: {
@@ -48,11 +48,13 @@ export default {
               {
                 title: 'その他住宅設備家電',
                 sales: 1111,
+                num: 11111,
                 share: 0.757
               },
               {
                 title: 'その他住宅設備家電3',
                 sales: 2222,
+                num: 22222,
                 share: 0.757
               }
             ],
@@ -60,11 +62,13 @@ export default {
               {
                 title: 'その他住宅設備家電',
                 sales: 3333,
+                num: 33333,
                 share: 0.757
               },
               {
                 title: 'その他住宅設備家電3',
                 sales: 4444,
+                num: 44444,
                 share: 0.0017
               }
             ]
@@ -87,18 +91,20 @@ export default {
         compare_data: {
           date: {
             date_start: '2021-02-11',
-            date_end: '2023-02-11'
+            date_end: '2023-10-11'
           },
           list: {
             rakuten: [
               {
                 title: 'その他住宅設備家電',
                 sales: 11111,
+                num: 111111,
                 share: 0.757
               },
               {
                 title: 'その他住宅設備家電3',
                 sales: 22222,
+                num: 222222,
                 share: 0.757
               }
             ],
@@ -106,11 +112,13 @@ export default {
               {
                 title: 'その他住宅設備家電',
                 sales: 33333,
+                num: 333333,
                 share: 0.757
               },
               {
                 title: 'その他住宅設備家電3',
                 sales: 44444,
+                num: 444444,
                 share: 0.0017
               }
             ]
@@ -137,7 +145,7 @@ export default {
       state.loading = true
       state.searchType = condition.value.search_type
       state.showType = condition.value.show_type
-      state.segmentType = condition.value.segmentType
+      state.segmentType = condition.value.segment_type
       // getJanData(condition.value)
       //   .then((res) => {
       //     if (res.data.code === 20000) {
