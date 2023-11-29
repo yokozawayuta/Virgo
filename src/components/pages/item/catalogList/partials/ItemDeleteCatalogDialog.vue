@@ -17,25 +17,25 @@
           }}
           <span class="add-text">
             {{
-              itemList[index].can_delete_item_count * 1 +
-              itemList[index].cannot_delete_item_count * 1
+              itemList[index]?.can_delete_item_count * 1 +
+              itemList[index]?.cannot_delete_item_count * 1
             }}
           </span>
           {{ $t('$deleteNoticeItem5') }}
         </p>
-        <p v-if="itemList[index].cannot_delete_item_count > 0">
+        <p v-if="itemList[index]?.cannot_delete_item_count > 0">
           <span class="add-text">
-            {{ itemList[index].cannot_delete_item_count }}
+            {{ itemList[index]?.cannot_delete_item_count }}
           </span>
           {{ $t('$deleteNoticeItem1') }}
         </p>
         <p>
           <span class="add-text">
-            {{ itemList[index].can_delete_item_count }}
+            {{ itemList[index]?.can_delete_item_count }}
           </span>
           {{ $t('$deleteNoticeItem2') }}
         </p>
-        <p v-if="itemList[index].can_delete_catalog">
+        <p v-if="itemList[index]?.can_delete_catalog">
           {{ $t('$deleteNoticeItem3') }}
         </p>
         <p v-else>{{ $t('$deleteNoticeItem4') }}</p>
