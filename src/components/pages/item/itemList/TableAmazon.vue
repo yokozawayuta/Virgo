@@ -611,7 +611,7 @@ export default defineComponent({
           prop: 'updated_at',
           sortable: 'custom',
           render(h, scope) {
-            if (scope.notice_date === '0000-00-00') {
+            if (scope.updated_at === '0000-00-00') {
               return '--'
             } else {
               return h(
@@ -1035,7 +1035,7 @@ export default defineComponent({
           element.parent_asin,
           Math.round(element.group_last_30_sales / 1000),
           element.group_last_30_num,
-          element.updated_at,
+          element.updated_at === '0000-00-00' ? '--' : element.updated_at,
           element.notice_date,
           element.item_image
         ]
