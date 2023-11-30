@@ -108,6 +108,7 @@ export default defineComponent({
             ElMessage.error($t('$deleteCatalogFailed'))
           }
           hideDialog()
+          emit('reset')
         })
         .catch((res) => {
           errorHandler(res)
@@ -123,7 +124,6 @@ export default defineComponent({
       state.cannot_delete_item_count = []
       state.can_delete_item_count = []
       state.isAllDelete = false
-      // emit('reset')
       state.isShow = !state.isShow
     }
     return {

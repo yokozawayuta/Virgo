@@ -68,7 +68,7 @@
     :itemList="itemList"
     :checked="checked"
     :checkedName="checkedName"
-    @reset="clearAllCheckbox"
+    @reset="clearChecked"
   />
 </template>
 
@@ -636,7 +636,11 @@ export default defineComponent({
           })
       }
     }
-
+    function clearChecked() {
+      state.checked = []
+      state.itemList = []
+      state.checkedName = []
+    }
     const resultFunction = (data) => {
       state.catalogTitles = data.map((item) => item.catalog_title)
       clearAllCheckbox()
@@ -753,6 +757,7 @@ export default defineComponent({
       NButton,
       ItemRenameCatalog,
       clearAllCheckbox,
+      clearChecked,
       ...toRefs(state)
     }
   }
