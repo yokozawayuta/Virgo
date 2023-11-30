@@ -1,9 +1,8 @@
 <template>
   <div>
     <el-dialog-v2
-      :title="$t('ジャンル設定')"
+      :title="$t('$categorySetting')"
       width="90%"
-      :before-close="hideDialog"
       modal-class="nint-dialog  category-dialog"
       @update:modelValue="update"
       :modelValue="modelValue"
@@ -115,6 +114,7 @@
             </div>
           </el-row>
         </div>
+        {{ condition }}
       </q-expansion-item>
 
       <ResultFrame>
@@ -126,14 +126,31 @@
             @click="switchTab(item.type)"
           >
             <i :class="item.icon" class="b-mr-5"></i>
-            {{ item.name }}({{ item.value }})
+            {{ item.name }}({{
+              item.type === 'rakuten'
+                ? rakutenNum
+                : item.type === 'yahoo'
+                ? yahooNum
+                : amazonNum
+            }})
+          </div>
+          <q-space></q-space>
+          <div class="category-num">
+            {{ $t('$categorySetting_length') }}({{ totalNum }}/20)
           </div>
         </div>
         <div class="tab-content overflow">
-          <CategoryChart :resData="fakeData[0]"></CategoryChart>
-          <CategoryChart :resData="fakeData[1]"></CategoryChart>
-          <CategoryChart :resData="fakeData[2]"></CategoryChart>
-          <CategoryChart :resData="fakeData[3]"></CategoryChart>
+          <CategoryChart
+            :resData="resData"
+            :showType="showType"
+            :checkedItem="checkedItem"
+            :index="index"
+            :total="totalNum"
+            @updateCheckedItem="handleCheckedItem"
+            @searchNext="handleSearchNext"
+            v-for="(resData, index) in resDataArr"
+            :key="resData"
+          ></CategoryChart>
         </div>
       </ResultFrame>
 
@@ -141,12 +158,12 @@
         <div class="b-flex b-justify-end">
           <div class="search-btn">
             <div class="btn">
-              <span>{{ $t('保存する') }}</span>
+              <span>{{ $t('$categorySetting_save') }}</span>
             </div>
           </div>
           <div class="search-btn">
-            <div class="btn">
-              <span>{{ $t('閉鎖する') }}</span>
+            <div class="btn" @click="update(false)">
+              <span>{{ $t('$categorySetting_close') }}</span>
             </div>
           </div>
         </div>
@@ -155,8 +172,12 @@
   </div>
 </template>
 <script>
-import { ref, toRefs, reactive } from 'vue'
+import { ref, toRefs, reactive, onMounted, computed } from 'vue'
 
+import { ElMessage } from 'element-plus'
+import { difference, cloneDeep } from 'lodash'
+
+import { getScaleData, setNoticeCategory } from 'src/api/statAll.js'
 import { $t } from 'src/boot/i18n'
 import { getMonthsInRange } from 'src/util/date.js'
 
@@ -176,20 +197,28 @@ export default {
     CategoryChart
   },
   props: {
-    modelValue: {}
+    modelValue: {},
+    oriCheckedItem: {}
   },
   setup(props, { emit }) {
     function update(value) {
       emit('update:modelValue', value)
     }
 
-    const state = reactive({})
+    const state = reactive({
+      resDataArr: [],
+      showType: 'sales',
+      checkedItem: ['1#0@1#100804@', '1#0@1#100804@1#215566@']
+    })
 
     const condition = ref({})
     function getDateRange() {
-      const startDate = '2014-09'
-      const endDate = '2023-11'
+      const startDate = '2021-09'
+      const endDate = '2022-08'
       state.monthOption = getMonthsInRange(startDate, endDate)
+
+      condition.value.date_start = '2023-10'
+      condition.value.date_end = '2023-10'
     }
     getDateRange()
 
@@ -204,6 +233,7 @@ export default {
         label: $t('$trend_index11')
       }
     ]
+    condition.value.show_type = 'sales'
     const {
       clearMakerValue,
       clearOption,
@@ -215,12 +245,14 @@ export default {
     const tabList = ref([
       { type: 'rakuten', name: 'Rakuten', value: 0 },
       { type: 'yahoo', name: 'Yahoo', value: 0 },
-      { type: 'amazon', name: 'Amazon', value: 10 }
+      { type: 'amazon_tree', name: 'Amazon', value: 10 }
     ])
 
     const tab = ref('rakuten')
+
     function switchTab(value) {
       tab.value = value
+      state.resDataArr = []
     }
 
     const fakeData = [
@@ -333,6 +365,108 @@ export default {
         ]
       }
     ]
+
+    function searchCategory(cid) {
+      const params = {
+        market: tab.value,
+        product_type: 'ent',
+        date_start: condition.value.date_start,
+        date_end: condition.value.date_end,
+        show_type: condition.value.show_type,
+        maker_title: condition.value.maker_title,
+        item_keyword: condition.value.item_keyword,
+        cid_path: cid
+      }
+      state.showType = condition.value.show_type
+      console.log(params)
+      getScaleData(params).then((res) => {
+        if (res.data.code === 20000) {
+          state.resDataArr.push(res.data.data)
+        }
+      })
+    }
+
+    function handleSearchNext(obj) {
+      state.resDataArr.splice(obj.index, state.resDataArr.length)
+      searchCategory(obj.cidPath)
+    }
+
+    function handleCheckedItem(obj) {
+      if (obj.value === true) {
+        if (filterCheckedItem.value.length === 20) {
+          ElMessage.warning($t('$categorySetting_max'))
+          return
+        }
+
+        if (state.checkedItem.indexOf(obj.cidPath) === -1) {
+          state.checkedItem.push(obj.cidPath)
+        }
+      } else {
+        const index = state.checkedItem.indexOf(obj.cidPath)
+
+        state.checkedItem.splice(index, 1)
+      }
+    }
+
+    const filterCheckedItem = computed(() => {
+      const resultArr = []
+      const list = state.checkedItem
+      list.forEach((cid) => {
+        let result = false
+        list.forEach((cid2) => {
+          if (cid2.includes(cid) && cid2 !== cid) {
+            result = true
+          }
+        })
+        if (!result) {
+          resultArr.push(cid)
+        }
+      })
+      return resultArr
+    })
+
+    const rakutenNum = computed(() => {
+      const rakutenArr = filterCheckedItem.value.filter((item) =>
+        item.includes('1#')
+      )
+      return rakutenArr.length
+    })
+
+    const yahooNum = computed(() => {
+      const rakutenArr = filterCheckedItem.value.filter((item) =>
+        item.includes('2#')
+      )
+      return rakutenArr.length
+    })
+
+    const amazonNum = computed(() => {
+      const rakutenArr = filterCheckedItem.value.filter((item) =>
+        item.includes('3#')
+      )
+      return rakutenArr.length
+    })
+
+    const totalNum = computed(() => {
+      return filterCheckedItem.value.length
+    })
+
+    function save() {
+      const addArr = difference(filterCheckedItem.value, props.oriCheckedItem)
+      const delArr = difference(props.oriCheckedItem, filterCheckedItem.value)
+      setNoticeCategory({ add_category: addArr, del_category: delArr }).then(
+        (res) => {
+          if (res.data.code === 20000) {
+            update(false)
+            emit('saveFinish')
+          }
+        }
+      )
+    }
+
+    onMounted(() => {
+      state.checkedItem = cloneDeep(props.oriCheckedItem)
+      searchCategory()
+    })
     return {
       condition,
       ...toRefs(state),
@@ -347,7 +481,16 @@ export default {
       tabList,
       tab,
       switchTab,
-      fakeData
+      fakeData,
+      handleCheckedItem,
+      searchCategory,
+      handleSearchNext,
+      filterCheckedItem,
+      rakutenNum,
+      yahooNum,
+      amazonNum,
+      totalNum,
+      save
     }
   }
 }
@@ -424,5 +567,11 @@ export default {
 }
 :deep(.q-item) {
   color: white;
+}
+.category-num {
+  font-size: 14px;
+  font-weight: 700;
+  color: black;
+  margin-right: 20px;
 }
 </style>

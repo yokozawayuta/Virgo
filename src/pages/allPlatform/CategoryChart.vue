@@ -3,27 +3,67 @@
     <ChartFrame>
       <template #title>
         <span>{{ resData.category }}</span>
+        {{ checkedItem }}
       </template>
       <template #content>
-        <div class="q-pa-md">
+        <div class="q-pl-md q-pr-md q-pb-md">
           <table class="bar-table">
-            <tr>
+            <tr style="height: 40px">
               <td></td>
               <td></td>
-              <td>売上指数(合計{{ formatSalesUnit(resData.summary) }})</td>
+              <td class="summary">
+                {{
+                  showType === 'sales'
+                    ? $t('$scale_bar6', {
+                        value: formatSalesUnit(resData.summary.condition_total)
+                      })
+                    : $t('$scale_bar7', {
+                        value: formatNumUnit(resData.summary.condition_total)
+                      })
+                }}
+              </td>
             </tr>
 
-            <tr v-for="item in resData.list" :key="item.category">
+            <tr v-for="item in resData.list" :key="item.index">
               <td class="category">
-                <el-checkbox></el-checkbox>
-                {{ item.category_name }}
+                {{ item.checked }}
+                <el-checkbox
+                  v-model="item.checked"
+                  @change="
+                    (value) => {
+                      emitChecked(value, item.info.cid_path, item)
+                    }
+                  "
+                  :disabled="disabled(item.info.cid_path)"
+                  :checked="checked(item.info.cid_path)"
+                >
+                  {{ item.info.cid_name }}
+                </el-checkbox>
               </td>
               <td class="x-scale"></td>
               <td>
-                <div
-                  class="bar"
-                  :style="{ width: (item.sales / max) * 100 + '%' }"
-                ></div>
+                <el-tooltip
+                  class="box-item"
+                  effect="light"
+                  :content="
+                    item.info.cid_name +
+                    ':' +
+                    (showType === 'sales'
+                      ? formatSalesUnit(item[showType])
+                      : formatNumUnit(item[showType]))
+                  "
+                  placement="right-start"
+                >
+                  <div
+                    class="bar"
+                    :style="{ width: (item[showType] / max) * 100 + '%' }"
+                    @click="
+                      () => {
+                        searchNext(item.info.cid_path, item.info.isParent)
+                      }
+                    "
+                  ></div>
+                </el-tooltip>
               </td>
             </tr>
           </table>
@@ -38,55 +78,73 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { formatSalesUnit } from 'src/util/numFormat.js'
+import { formatSalesUnit, formatNumUnit } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
 export default {
   name: 'CategoryChart',
   components: { ChartFrame },
   props: {
-    resData: {
-      default: {
-        summary: 123124115,
-        category: 'sss',
-        list: [
-          {
-            category_name: 'aaaa',
-            sales: 200000
-          },
-          {
-            category_name: 'aa',
-            sales: 2000
-          },
-          {
-            category_name: 'aan',
-            sales: 2000222
-          },
-          {
-            category_name: '3aan',
-            sales: 40222
-          }
-        ]
-      }
-    }
+    resData: {},
+    showType: {},
+    checkedItem: {},
+    index: {},
+    total: {}
   },
-  setup(props) {
+  setup(props, { emit }) {
     const state = reactive({
       max: 0
     })
     props.resData.list.forEach((item) => {
-      if (item.sales > state.max) {
-        state.max = item.sales
+      if (item[props.showType] * 1 > state.max) {
+        state.max = item[props.showType] * 1
       }
     })
+
+    function emitChecked(value, cidPath, item) {
+      if (props.total === 20) {
+        item.checked = false
+      }
+      emit('updateCheckedItem', { value, cidPath })
+    }
+
+    function searchNext(cidPath, isParent) {
+      // if (isParent) {
+      //   emit('searchNext', cidPath)
+      // }
+      emit('searchNext', { index: props.index + 1, cidPath })
+    }
+
+    function disabled(cidPath) {
+      let result = false
+      props.checkedItem.forEach((cidPath2) => {
+        if (cidPath2.includes(cidPath) && cidPath !== cidPath2) {
+          result = true
+        }
+      })
+      return result
+    }
+
+    function checked(cidPath) {
+      if (props.checkedItem.includes(cidPath)) {
+        return true
+      } else {
+        return false
+      }
+    }
     return {
       ...toRefs(state),
-      formatSalesUnit
+      formatSalesUnit,
+      formatNumUnit,
+      emitChecked,
+      searchNext,
+      disabled,
+      checked
     }
   }
 }
 </script>
-<style>
+<style style="scoped" lang="scss">
 .category {
   text-align: right;
   width: 50%;
@@ -119,5 +177,11 @@ export default {
   width: 33%;
   float: left;
   padding: 2px;
+}
+.summary {
+  font-size: 14px;
+  font-weight: 700;
+  color: black;
+  margin-bottom: 14px;
 }
 </style>

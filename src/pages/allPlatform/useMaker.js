@@ -1,6 +1,6 @@
 import { toRefs, reactive } from 'vue'
 
-import { searchMaker } from 'src/api/stat.js'
+import { searchMaker } from 'src/api/statAll.js'
 function useMaker(condition) {
   const state = reactive({
     makerLoading: false,

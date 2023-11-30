@@ -418,7 +418,11 @@ export default {
   $percent: '百分比',
   $all2: '全体',
   $share: '比率',
-
+  $categorySetting: 'ジャンル設定',
+  $categorySetting_save: '保存する',
+  $categorySetting_close: '閉鎖する',
+  $categorySetting_length: 'ジャンル数',
+  $categorySetting_max: 'ジャンルは最大20個設定できます。',
   ...trend,
   ...hotShop,
   ...scale,

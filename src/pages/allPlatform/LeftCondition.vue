@@ -105,11 +105,17 @@
     {{ condition }}
   </div>
 
-  <CategoryDialog v-model="showDialog"></CategoryDialog>
+  <CategoryDialog
+    v-model="showDialog"
+    v-if="showDialog"
+    @saveFinish="getNoticeCategoryFunc"
+    :oriCheckedItem="oriCheckedItem"
+  ></CategoryDialog>
 </template>
 <script>
 import { toRefs, reactive, computed, onMounted } from 'vue'
 
+import { getNoticeCategory } from 'src/api/statAll.js'
 import store from 'src/store/index.js'
 import { maxNumber } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
@@ -136,7 +142,9 @@ export default {
     const state = reactive({
       monthOption: [],
       conditionFinish: false,
-      showDialog: false
+      showDialog: false,
+      oriCheckedItem: [],
+      noticeCategory: []
     })
     const condition = computed({
       get: () => props.modelValue,
@@ -204,11 +212,28 @@ export default {
       state.monthOption = getMonthsInRange(startDate, endDate)
     }
     getDateRange()
-    onMounted(async () => {})
 
     function showCategoryDialog() {
       state.showDialog = true
     }
+
+    function getNoticeCategoryFunc() {
+      getNoticeCategory().then((res) => {
+        if (res.data.code === 20000) {
+          state.noticeCategory = res.data.data
+          const market = ['Rakuten', 'Yahoo', 'Amazon']
+          market.forEach((market) => {
+            state.noticeCategory[market].forEach((cid) => {
+              state.oriCheckedItem.push(cid.cid_path)
+            })
+          })
+        }
+      })
+    }
+
+    onMounted(async () => {
+      // getNoticeCategoryFunc()
+    })
 
     return {
       ...toRefs(state),
@@ -227,7 +252,8 @@ export default {
       passValidate,
 
       getAllAuthEnt,
-      showCategoryDialog
+      showCategoryDialog,
+      getNoticeCategoryFunc
     }
   }
 }

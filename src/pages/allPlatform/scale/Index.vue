@@ -14,7 +14,7 @@
 <script>
 import { computed, reactive, toRefs } from 'vue'
 
-import { STATALL_URL } from 'src/api/statAll.js'
+import { STATALL_URL, getCategoryData } from 'src/api/statAll.js'
 import { NDownLoad } from 'src/util/download'
 
 import Result from './Result'
@@ -146,15 +146,15 @@ export default {
       state.searchType = condition.value.search_type
       state.showType = condition.value.show_type
       state.segmentType = condition.value.segment_type
-      // getJanData(condition.value)
-      //   .then((res) => {
-      //     if (res.data.code === 20000) {
-      //       state.data = res.data.data
-      //     }
-      //   })
-      //   .finally(() => {
-      //     state.loading = false
-      //   })
+      getCategoryData(condition.value)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.data = res.data.data
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
 
       setTimeout(() => {
         state.loading = false
@@ -167,7 +167,7 @@ export default {
         dl_type: type
       }
       console.log(params)
-      NDownLoad(params, STATALL_URL.GETJANDATA, type)
+      NDownLoad(params, STATALL_URL.GETCATEGORYDATA, type)
     }
     return { condition, search, ...toRefs(state), handleDownload }
   }
