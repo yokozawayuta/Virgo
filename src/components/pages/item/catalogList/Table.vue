@@ -457,6 +457,7 @@ export default defineComponent({
       }
     )
     const showOrder = () => {
+      clearChecked()
       state.isOrderStatus = !state.isOrderStatus
       state.isActive = !state.isActive
       if (!state.isActive) {
