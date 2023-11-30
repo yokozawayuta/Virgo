@@ -611,13 +611,17 @@ export default defineComponent({
           prop: 'updated_at',
           sortable: 'custom',
           render(h, scope) {
-            return h(
-              'span',
-              { style: 'word-break: break-all' },
-              scope?.updated_at
-                ? dayjs(scope.updated_at).format('YYYY-MM-DD')
-                : '--'
-            )
+            if (scope.notice_date === '0000-00-00') {
+              return '--'
+            } else {
+              return h(
+                'span',
+                { style: 'word-break: break-all' },
+                scope?.updated_at
+                  ? dayjs(scope.updated_at).format('YYYY-MM-DD')
+                  : '--'
+              )
+            }
           }
         },
         {
