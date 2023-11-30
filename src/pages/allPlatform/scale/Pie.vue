@@ -4,18 +4,24 @@
       <template #title>
         <div class="title">
           <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
-          円グラフ
+          {{ $t('$scale_pie4') }}
         </div>
       </template>
       <template #content>
         <div class="b-flex b-space-around q-mt-sm">
-          <div class="date-div">
-            期間：{{ data.data.date.date_start }} ~
-            {{ data.data.date.date_end }}
+          <div
+            :class="[
+              segmentType === 'category' ||
+              (segmentType === 'maker' && searchType === 'market')
+                ? 'margin7percent'
+                : '',
+              'date-div'
+            ]"
+          >
+            {{ $t('$dateRange') }}:{{ date }}
           </div>
           <div class="date-div">
-            比較期間：{{ data.compare_data.date.date_start }} ~
-            {{ data.compare_data.date.date_end }}
+            {{ $t('$compareDateRange') }}:{{ compareDate }}
           </div>
         </div>
         <div
@@ -23,6 +29,12 @@
           :key="item.id"
           class="b-flex b-space-around"
         >
+          <div
+            v-if="segmentType === 'category' || segmentType === 'maker'"
+            class="total2"
+          >
+            {{ item.title }}
+          </div>
           <!--  targetDate Data -->
           <div class="chart-div">
             <div :id="item.id + chartId + 'pie'" style="height: 400px"></div>
@@ -41,7 +53,10 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted, ref } from 'vue'
+import { reactive, toRefs, onMounted, ref, computed } from 'vue'
+
+import dayjs from 'dayjs'
+import { cloneDeep } from 'lodash'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
@@ -58,105 +73,10 @@ export default {
     ChartFrame
   },
   props: {
-    data: {
-      default: {
-        data: {
-          date: {
-            date_start: '2021-02-11',
-            date_end: '2023-02-11'
-          },
-          list: {
-            rakuten: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 1111,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 2222,
-                share: 0.757
-              }
-            ],
-            yahoo: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 3333,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 4444,
-                share: 0.0017
-              }
-            ]
-          },
-          total_data: {
-            rakuten: {
-              title: 'rakuten',
-              sales: 5555,
-              num: 1214412,
-              share: 0.757
-            },
-            yahoo: {
-              title: 'yahoo',
-              sales: 6666,
-              num: 12144333312,
-              share: 0.0757
-            }
-          }
-        },
-        compare_data: {
-          date: {
-            date_start: '2021-02-11',
-            date_end: '2023-02-11'
-          },
-          list: {
-            rakuten: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 11111,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 22222,
-                share: 0.757
-              }
-            ],
-            yahoo: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 33333,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 44444,
-                share: 0.0017
-              }
-            ]
-          },
-          total_data: {
-            rakuten: {
-              title: 'rakuten',
-              sales: 55555,
-              num: 1214412,
-              share: 0.1757
-            },
-            yahoo: {
-              title: 'yahoo',
-              sales: 66666,
-              num: 1214412,
-              share: 0.6577
-            }
-          }
-        }
-      }
-    },
+    data: {},
     segmentType: {},
     showType: {},
-    groupType: {}
+    searchType: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -164,7 +84,29 @@ export default {
       showNoData: false,
       chartId: 'scale'
     })
+    const date = computed(() => {
+      if (props.data.data?.date?.date_start) {
+        return (
+          dayjs(props.data.data?.date?.date_start).format('YYYYMM') +
+          '~' +
+          dayjs(props.data.data?.date?.date_end).format('YYYYMM')
+        )
+      } else {
+        return ''
+      }
+    })
 
+    const compareDate = computed(() => {
+      if (props.data.compare_data?.date?.date_start) {
+        return (
+          dayjs(props.data.compare_data?.date?.date_start).format('YYYYMM') +
+          '~' +
+          dayjs(props.data.compare_data?.date?.date_end).format('YYYYMM')
+        )
+      } else {
+        return ''
+      }
+    })
     const resizeFuncArr = ref([])
     const chartDetailArr = ref([])
 
@@ -187,7 +129,7 @@ export default {
       function geneData(list) {
         const seriesData = []
 
-        if (props.segmentType === 'all_platform') {
+        if (props.segmentType === 'market') {
           const data = []
           list.forEach((item) => {
             data.push({ value: item[props.showType], name: item.title })
@@ -203,7 +145,7 @@ export default {
           })
         }
 
-        if (props.segmentType === 'maker') {
+        if (props.segmentType === 'maker' && props.searchType === 'maker') {
           const data = []
           list.forEach((series) => {
             series.list.forEach((item, index) => {
@@ -227,7 +169,10 @@ export default {
             }
           })
         }
-        if (props.segmentType === 'category') {
+        if (
+          props.segmentType === 'category' ||
+          (props.segmentType === 'maker' && props.searchType === 'market')
+        ) {
           const data = []
           list.forEach((item) => {
             data.push({ value: item[props.showType], name: item.title })
@@ -256,7 +201,7 @@ export default {
     function drawCharts() {
       resizeFuncArr.value = []
       chartDetailArr.value = []
-      if (props.segmentType === 'all_platform') {
+      if (props.segmentType === 'market') {
         chartDetailArr.value.push({
           id: '1',
           list: [],
@@ -267,7 +212,12 @@ export default {
         let list = []
         market.forEach((market) => {
           if (props.data?.data?.total_data?.[market]) {
-            list.push(props.data?.data?.total_data?.[market])
+            const item = cloneDeep(props.data?.data?.total_data?.[market])
+            item.title = item.title.replace(
+              item.title[0],
+              item.title[0].toUpperCase()
+            )
+            list.push(item)
           }
         })
         chartDetailArr.value[0].list = list
@@ -275,7 +225,14 @@ export default {
         list = []
         market.forEach((market) => {
           if (props.data?.compare_data?.total_data?.[market]) {
-            list.push(props.data?.compare_data?.total_data?.[market])
+            const item = cloneDeep(
+              props.data?.compare_data?.total_data?.[market]
+            )
+            item.title = item.title.replace(
+              item.title[0],
+              item.title[0].toUpperCase()
+            )
+            list.push(item)
           }
         })
         chartDetailArr.value[0].compare_list = list
@@ -291,7 +248,7 @@ export default {
                           props.showType === 'sales'
                             ? $t('$trend_tablep2')
                             : $t('$trend_tablep3')
-                        } 百分比</td></tr>
+                        }  ${$t('$percent')}</td></tr>
                          <tr>
                          <td>${params.name}:</td>
                           <td>${params.percent}%</td>
@@ -310,19 +267,21 @@ export default {
           })
         }, 1000)
       }
-      if (props.segmentType === 'maker') {
+      if (props.segmentType === 'maker' && props.searchType === 'maker') {
         chartDetailArr.value.push(
           {
             id: '1',
             list: [],
             compare_id: '1_compare',
-            compare_list: []
+            compare_list: [],
+            title: 'TOP20'
           },
           {
             id: 'total',
             list: [],
             compare_id: 'total_compare',
-            compare_list: []
+            compare_list: [],
+            title: $t('$all2')
           }
         )
         const market = ['rakuten', 'yahoo', 'amazon']
@@ -337,9 +296,14 @@ export default {
         list = []
         market.forEach((market) => {
           if (props.data?.data?.total_data?.[market]) {
+            const item2 = cloneDeep(props.data?.data?.total_data?.[market])
+            item2.title = item2.title.replace(
+              item2.title[0],
+              item2.title[0].toUpperCase()
+            )
             list.push({
               title: market,
-              list: [props.data?.data?.total_data?.[market]]
+              list: [item2]
             })
           }
         })
@@ -359,9 +323,17 @@ export default {
         list = []
         market.forEach((market) => {
           if (props.data?.compare_data?.total_data?.[market]) {
+            const item2 = cloneDeep(
+              props.data?.compare_data?.total_data?.[market]
+            )
+            item2.title = item2.title.replace(
+              item2.title[0],
+              item2.title[0].toUpperCase()
+            )
+
             list.push({
               title: market,
-              list: [props.data?.compare_data?.total_data?.[market]]
+              list: [item2]
             })
           }
         })
@@ -377,7 +349,7 @@ export default {
                           props.showType === 'sales'
                             ? $t('$trend_tablep2')
                             : $t('$trend_tablep3')
-                        } 百分比</td></tr>
+                        }  ${$t('$percent')}</td></tr>
                          <tr>
                          <td>${params.name}:</td>
                           <td>${params.percent}%</td>
@@ -397,7 +369,10 @@ export default {
         }, 1000)
       }
 
-      if (props.segmentType === 'category') {
+      if (
+        props.segmentType === 'category' ||
+        (props.segmentType === 'maker' && props.searchType === 'market')
+      ) {
         const market = ['rakuten', 'yahoo', 'amazon']
 
         market.forEach((market) => {
@@ -406,7 +381,8 @@ export default {
             list: [],
 
             compare_id: market + '_compare',
-            compare_list: []
+            compare_list: [],
+            title: market.replace(market[0], market[0].toUpperCase())
           }
           if (props.data?.data?.list?.[market]) {
             item.list = props.data?.data?.list?.[market]
@@ -427,17 +403,28 @@ export default {
           id: 'total',
           list: [],
           compare_id: 'total_compare',
-          compare_list: []
+          compare_list: [],
+          title: $t('$all2')
         }
 
         market.forEach((market) => {
           if (props.data?.data?.total_data?.[market]) {
-            item.list.push(props.data?.data?.total_data?.[market])
+            const item2 = cloneDeep(props.data?.data?.total_data?.[market])
+            item2.title = item2.title.replace(
+              item2.title[0],
+              item2.title[0].toUpperCase()
+            )
+            item.list.push(item2)
           }
           if (props.data?.compare_data?.total_data?.[market]) {
-            item.compare_list.push(
+            const item2 = cloneDeep(
               props.data?.compare_data?.total_data?.[market]
             )
+            item2.title = item2.title.replace(
+              item2.title[0],
+              item2.title[0].toUpperCase()
+            )
+            item.compare_list.push(item2)
           }
         })
 
@@ -454,7 +441,7 @@ export default {
                           props.showType === 'sales'
                             ? $t('$trend_tablep2')
                             : $t('$trend_tablep3')
-                        } 百分比</td></tr>
+                        } ${$t('$percent')}</td></tr>
                          <tr>
                          <td>${params.name}:</td>
                           <td>${params.percent}%</td>
@@ -494,7 +481,9 @@ export default {
       formatNumUnit,
       emitDownload,
       numFormat,
-      chartDetailArr
+      chartDetailArr,
+      date,
+      compareDate
     }
   }
 }
@@ -522,5 +511,13 @@ export default {
 
 .chart-div {
   width: 45%;
+}
+.total2 {
+  font-weight: 600;
+  font-size: 16px;
+  text-align: center;
+}
+.margin7percent {
+  margin-left: 7%;
 }
 </style>

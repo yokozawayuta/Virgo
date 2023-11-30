@@ -415,6 +415,10 @@ export default {
   $dateRange: '期間',
   $compareDateRange: '比較期間',
   $compareChart: '比較グラフ',
+  $percent: '百分比',
+  $all2: '全体',
+  $share: '比率',
+
   ...trend,
   ...hotShop,
   ...scale,
