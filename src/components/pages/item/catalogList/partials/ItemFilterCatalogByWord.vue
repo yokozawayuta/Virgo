@@ -20,6 +20,8 @@
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import { filterParams } from 'src/util'
+
 export default defineComponent({
   name: 'FilterForm',
   components: {},
@@ -61,7 +63,7 @@ export default defineComponent({
       router.push({
         name,
         state: { catalogName: filterKeyWord },
-        query: urlParams.value
+        query: filterParams(urlParams.value)
       })
     }
 

@@ -203,7 +203,7 @@ export default {
   $inventory: '在庫',
   $point: 'ポイント',
   $lastSaleAll30: '直近30日売上指数(千円)',
-  $lastSaleAll: '直近売上指数(千円)・販売量',
+  $lastSaleAll: '直近売上指数(千円)・販売量(個)',
   $sales7: '7日売上',
   $sales14: '14日売上',
   $sales30: '30日売上',

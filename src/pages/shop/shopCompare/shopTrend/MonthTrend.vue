@@ -172,7 +172,9 @@ export default {
       // const last14Month = new Date()
       // last14Month.setMonth(last14Month.getMonth() - 13)
       // state.monthOption = getMonthsInRange(last14Month, now)
-      const monthRange = getLocal('shop-dateRange').monthRange
+      const monthRange = getLocal(
+        (route.query?.Cpage || 'rakuten') + 'shop-dateRange'
+      ).monthRange
       state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       state.dateStart = state.monthOption[0]
       state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')

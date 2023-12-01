@@ -44,6 +44,8 @@
             ref="tableRef"
             :tableName="tableName"
             :tableData="tableData"
+            :cell-style="cellStyle"
+            :headerMethod="headerCellStyle"
             :multipleSelect="true"
             border
             stripe
@@ -86,7 +88,13 @@ import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
-import { ChartFrame, NButton, NTable, ResultFrame } from 'src/components/'
+import {
+  Tooltip,
+  ChartFrame,
+  NButton,
+  NTable,
+  ResultFrame
+} from 'src/components/'
 import ItemDeleteCatalogDialog from 'src/components/pages/item/catalogList/partials/ItemDeleteCatalogDialog.vue'
 import ItemRenameCatalog from 'src/components/pages/item/catalogList/partials/ItemRenameCatalog.vue'
 
@@ -163,7 +171,7 @@ export default defineComponent({
         minWidth: 70,
         prop: 'item_count'
       })
-    } else
+    } else {
       state.tableName.push(
         {
           label: $t('$amountItem'),
@@ -178,6 +186,7 @@ export default defineComponent({
           prop: 'shop_count'
         }
       )
+    }
     state.tableName.push(
       {
         label: $t('$price3'),
@@ -186,6 +195,26 @@ export default defineComponent({
         minWidth: 80,
         render(h, scope) {
           return h(<span>{numFormat(scope.avg_price)}</span>)
+        },
+        headerRender(h, _) {
+          if (state.market === 'amazon') {
+            return (
+              'span',
+              {},
+              [
+                h('span', { style: 'line-height:20px;' }, $t('$price3')),
+                h(Tooltip, {
+                  msg: $t('$averagePriceDescription1')
+                })
+              ]
+            )
+          } else {
+            return (
+              'span',
+              {},
+              [h('span', { style: 'line-height:20px;' }, $t('$price3'))]
+            )
+          }
         }
       },
       {
@@ -248,7 +277,63 @@ export default defineComponent({
             width: 'auto'
           }
         ]
-      },
+      }
+    )
+    if (state.market === 'amazon') {
+      state.tableName.push(
+        // {
+        //   label: $t('$group_asin'),
+        //   minWidth: 40,
+        //   align: 'right',
+        //   fitColumn: true,
+        //   prop: 'parent_asin',
+        //   render(_, scope) {
+        //     const count = scope.group_asin ? numFormat(scope.group_asin) : '--'
+        //     return count
+        //   }
+        // },
+        {
+          label: $t('$group_asin') + $t('$group_asin_sales'),
+          minWidth: 60,
+          align: 'right',
+          fitColumn: true,
+          children: [
+            {
+              label: $t('$trend_index10') + $t('$trend_table4P2'),
+              width: 100,
+              align: 'right',
+              fitColumn: true,
+              // headerRender(h, _) {
+              //   return h('div', {}, [
+              //     h('p', { style: 'margin-bottom:0px;' }, $t('$trend_index10')),
+              //     h('p', { style: 'margin-bottom:0px;' }, $t('$trend_table4P2'))
+              //   ])
+              // },
+              render(_, scope) {
+                const count = numFormat(
+                  scope.group_last_30_sales
+                    ? scope.group_last_30_sales / 1000
+                    : scope.group_last_30_sales
+                )
+
+                return count
+              }
+            },
+            {
+              label: $t('$group_asin_last_30_num'),
+              width: 100,
+              align: 'right',
+              fitColumn: true,
+              render(_, scope) {
+                const count = numFormat(scope.group_last_30_num)
+                return count
+              }
+            }
+          ]
+        }
+      )
+    }
+    state.tableName.push(
       {
         label: $t('$operation'),
         width: 180,
@@ -506,6 +591,7 @@ export default defineComponent({
       }
     }
     const openDialog = () => {
+      console.log(state.checked.length)
       if (state.checked.length === totalNum.value) {
         ElMessage.error($t('$allFoldersAreSelected'))
       } else if (state.checked.length === 0) {
@@ -611,9 +697,47 @@ export default defineComponent({
       resultFunc: resultFunction,
       params
     })
+    function cellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (state.isOrderStatus) {
+          if (columnIndex === 8 || columnIndex === 9) {
+            return {
+              background: 'rgba(64, 158, 255, 0.2)'
+            }
+          }
+        } else {
+          if (columnIndex === 7 || columnIndex === 8) {
+            return {
+              background: 'rgba(64, 158, 255, 0.2)'
+            }
+          }
+        }
+      }
+    }
+    function headerCellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon') {
+        if (state.isOrderStatus) {
+          if (
+            (rowIndex === 0 && columnIndex === 6) ||
+            (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
+          ) {
+            return { background: 'rgba(64, 158, 255, 0.2)' }
+          }
+        } else {
+          if (
+            (rowIndex === 0 && columnIndex === 5) ||
+            (rowIndex === 1 && (columnIndex === 3 || columnIndex === 4))
+          ) {
+            return { background: 'rgba(64, 158, 255, 0.2)' }
+          }
+        }
+      }
+    }
     return {
       resize,
       emitDownload,
+      cellStyle,
+      headerCellStyle,
       loading,
       curPage,
       pageSize,

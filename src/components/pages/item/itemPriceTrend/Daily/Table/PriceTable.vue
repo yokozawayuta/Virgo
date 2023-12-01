@@ -31,7 +31,8 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, reactive, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import { ChartFrame } from 'src/components'
@@ -81,15 +82,29 @@ export default defineComponent({
     }
 
     const download = (type) => {
-      emit('download', type)
+      const option = {
+        type,
+        isPrice: true
+      }
+      emit('download', option)
     }
 
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-
-    watch(() => props.resultState.prices, createTableData)
-    onMounted(createTableData)
+    const route = useRoute()
+    watch(
+      () => props.resultState.prices,
+      (newVal) => {
+        if (!route.query.asin && props.resultState.prices?.list) {
+          createTableData()
+        }
+      },
+      {
+        deep: true,
+        immediate: true
+      }
+    )
 
     return {
       state,

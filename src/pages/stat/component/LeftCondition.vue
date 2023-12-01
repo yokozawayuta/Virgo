@@ -98,6 +98,7 @@
           clearable
           @clear="clearMakerValue"
           placeholder=" "
+          @visible-change="clearOption('makerOptions')"
         >
           <el-option
             v-for="item in makerOptions"
@@ -129,6 +130,7 @@
           @clear="clearShopValue"
           placeholder=" "
           :disabled="shopDisabled"
+          @visible-change="clearOption('shopOptions')"
         >
           <el-option
             v-for="item in shopOptions"
@@ -177,6 +179,7 @@
     <div
       v-if="
         authVisibleMap.get('calculation').value &&
+        market !== 'amazon' &&
         calculationMap.get(market).list.length > 1
       "
       class="q-mt-md"
@@ -558,9 +561,7 @@ export default {
           () =>
             ['ent'].includes(props.type) &&
             (props.market === 'amazon'
-              ? getAllAuthEnt('AmazonCalculationOrigin') ||
-                getAllAuthEnt('AmazonCalculationFormal') ||
-                getAllAuthEnt('AmazonCalculationBeta')
+              ? true
               : props.market === 'rakuten'
               ? getAllAuthEnt('RakutenCalculationV1') ||
                 getAllAuthEnt('RakutenCalculationV2')
@@ -613,38 +614,20 @@ export default {
     function getCalculationMapList() {
       const alist = []
       let aDefault = ''
-      if (getAllAuthEnt('AmazonCalculationOrigin')) {
-        alist.push({ label: $t('$condition28'), value: 'v1' })
-        aDefault = 'v1'
-      }
-      if (getAllAuthEnt('AmazonCalculationFormal')) {
-        alist.push({ label: $t('$condition29'), value: 'v2' })
-        aDefault = 'v2'
-      }
-      if (getAllAuthEnt('AmazonCalculationBeta')) {
-        alist.push({ label: $t('$condition30'), value: 'v3' })
-        aDefault = 'v3'
-      }
-      if (getAllAuthEnt('AmazonCalculationOriginDefault')) {
-        aDefault = 'v1'
-      }
-      if (getAllAuthEnt('AmazonCalculationFormalDefault')) {
-        aDefault = 'v2'
-      }
-      if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
-        aDefault = 'v3'
-      }
+
+      alist.push({ label: $t('$condition30'), value: 'v3' })
+      aDefault = 'v3'
 
       const rlist = []
       let rDefault = ''
 
-      if (getAllAuthEnt('RakutenCalculationV2')) {
-        rlist.push({ label: $t('$condition32'), value: 'v2' })
-        rDefault = 'v2'
-      }
       if (getAllAuthEnt('RakutenCalculationV1')) {
         rlist.push({ label: $t('$condition31'), value: 'v1' })
         rDefault = 'v1'
+      }
+      if (getAllAuthEnt('RakutenCalculationV2')) {
+        rlist.push({ label: $t('$condition32'), value: 'v2' })
+        rDefault = 'v2'
       }
       if (getAllAuthEnt('RakutenCalculationV1Default')) {
         rDefault = 'v1'
@@ -676,7 +659,7 @@ export default {
           'amazon',
           {
             list: alist,
-            tooltip: $t('$condition33'),
+            tooltip: $t('$'),
             default: aDefault
           }
         ],
@@ -684,7 +667,7 @@ export default {
           'rakuten',
           {
             list: rlist,
-            tooltip: '',
+            tooltip: $t('$condition37'),
             default: rDefault
           }
         ],
@@ -744,11 +727,10 @@ export default {
     }
 
     function remoteShop(value) {
+      delete condition.value.unique_shop_code
       if (value.length < 2) {
         return
       }
-      condition.value.shop_title = value
-      delete condition.value.unique_shop_code
       state.shopLoading = true
       const params = {
         keyword: value.trim(),
@@ -773,11 +755,14 @@ export default {
         })
     }
 
+    function clearOption(target) {
+      state[target] = []
+    }
+
     function remoteMaker(value) {
       if (value.length < 2) {
         return
       }
-      condition.value.maker_title = value
       state.makerLoading = true
       const params = {
         keyword: value.trim(),
@@ -1478,7 +1463,8 @@ export default {
       expandAndNodeClick,
       initTreeByCid,
       initOption,
-      getAllAuthEnt
+      getAllAuthEnt,
+      clearOption
     }
   }
 }

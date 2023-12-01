@@ -1,5 +1,21 @@
 <template>
   <ItemBreadcrumbOld v-if="!isShop" />
+  <div class="b-flex stat-tab-content" v-if="market === 'amazon'">
+    <a
+      :class="is_asin_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
+      @click.prevent="changeType(1, $event)"
+      :href="url1"
+    >
+      グループASIN比較
+    </a>
+    <a
+      :class="!is_asin_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
+      @click.prevent="changeType(0, $event)"
+      :href="url2"
+    >
+      子ASIN比較
+    </a>
+  </div>
   <div class="main-box item">
     <AmazonChart v-if="market == 'amazon'" :uniqueItemCodes="uniqueItemCodes" />
     <Sales
@@ -13,8 +29,8 @@
       @emitSearch="fetchDailyData"
     />
     <ItemCompareResultTable
+      ref="tableRef"
       @download="handleDownload"
-      @emitSearch="fetchDailyData"
       @validate="validate"
     />
   </div>
@@ -30,7 +46,7 @@ import {
   nextTick,
   onMounted
 } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import {
   getItemsTrendAdCount,
@@ -59,6 +75,7 @@ export default defineComponent({
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
   setup(_, { emit }) {
     const route = useRoute()
+    const router = useRouter()
 
     const getUniqueItemCodes = () => {
       let uic = []
@@ -73,12 +90,16 @@ export default defineComponent({
     }
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
+      is_asin_group: route.query?.is_asin_group * 1 > 0,
       uniqueItemCodes: getUniqueItemCodes(),
       loading: false,
       loading2: false,
       isShop: route.path.indexOf('/shop/') > -1,
       passValidate: true,
-      modified: []
+      modified: [],
+      url1: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_asin_group=1`,
+      url2: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_asin_group=0`,
+      tableRef: null
     })
 
     const dateStartRef = ref('')
@@ -105,7 +126,7 @@ export default defineComponent({
           return `${element.replace('-', '')}販売個数（個）`
         }
       )
-      const header = [
+      let header = [
         '商品名',
         'ショップ名',
         'url',
@@ -113,6 +134,15 @@ export default defineComponent({
         ...dateSalesArray,
         ...dateNumberArray
       ]
+      if (state.market === 'amazon') {
+        header = [
+          '商品名',
+          'url',
+          '画像url',
+          ...dateSalesArray,
+          ...dateNumberArray
+        ]
+      }
       const contentData = monthlySalesResultRef.value.list.map((element) => {
         const salesArray = element.trend.map((salesElement) => {
           return Math.round(salesElement.sales / 1000)
@@ -120,14 +150,24 @@ export default defineComponent({
         const numArray = element.trend.map((numElement) => {
           return numElement.num
         })
-        return [
-          element.info.item_title,
-          element.info.shop_title,
-          element.info.item_url,
-          element.info.item_image,
-          ...salesArray,
-          ...numArray
-        ]
+        if (state.market === 'amazon') {
+          return [
+            element.info.item_title,
+            element.info.item_url,
+            element.info.item_image,
+            ...salesArray,
+            ...numArray
+          ]
+        } else {
+          return [
+            element.info.item_title,
+            element.info.shop_title,
+            element.info.item_url,
+            element.info.item_image,
+            ...salesArray,
+            ...numArray
+          ]
+        }
       })
       return [header, ...contentData]
     }
@@ -143,7 +183,7 @@ export default defineComponent({
 
     const trendRankResultRef = ref('')
     provide('trendRankResult', trendRankResultRef)
-    const fetchDailyData = () => {
+    const fetchDailyData = (flag) => {
       if (!dayStartRef.value) {
         return
       }
@@ -167,7 +207,8 @@ export default defineComponent({
         unique_item_codes: uic,
         date_type: 'day',
         date_start: dayStartRef.value, // do not enter "dateStartRef"
-        date_end: dayEndRef.value // do not enter "dateEndRef"
+        date_end: dayEndRef.value, // do not enter "dateEndRef"
+        is_asin_group: route.query.is_asin_group
       }
       if (state.market !== 'amazon') {
         getItemsTrendRank(params)
@@ -186,6 +227,15 @@ export default defineComponent({
             }
           })
           .finally(() => {
+            if (flag) {
+              if (state.modified.length === 0) {
+                if (state.market === 'amazon') {
+                  state.tableRef.checkAllCheckbox()
+                } else {
+                  state.tableRef.checkFiveCheckbox()
+                }
+              }
+            }
             state.loading2 = false
           })
       }
@@ -213,7 +263,8 @@ export default defineComponent({
         unique_item_codes: uic,
         date_type: 'month',
         date_start: dateStartRef.value,
-        date_end: dateEndRef.value
+        date_end: dateEndRef.value,
+        is_asin_group: route.query.is_asin_group
       }
       state.loading = true
       if (monthlySalesResultRef.value) {
@@ -244,14 +295,14 @@ export default defineComponent({
       })
     }
 
-    watch(
-      () => dayStartRef.value,
-      () => {
-        if (dayStartRef.value) {
-          fetchDailyData()
-        }
-      }
-    )
+    // watch(
+    //   () => dayStartRef.value,
+    //   () => {
+    //     if (dayStartRef.value) {
+    //       fetchDailyData()
+    //     }
+    //   }
+    // )
     watch(
       () => checkedUniqueItemCodesRef.value,
       () => {
@@ -264,12 +315,25 @@ export default defineComponent({
         document.title = $t('$asinAnalysis') + '- Nint'
       }
     })
-
+    const changeType = (flag, $event) => {
+      if ($event.ctrlKey || $event.metaKey) {
+        window.open(flag ? state.url1 : state.url2)
+      } else {
+        router.push({
+          name: 'itemCompareItem',
+          query: {
+            Cpage: state.market,
+            is_asin_group: flag
+          }
+        })
+      }
+    }
     return {
       validate,
       handleDownload,
       fetchDailyData,
       fetchMonthlyData,
+      changeType,
       ...toRefs(state)
     }
   }

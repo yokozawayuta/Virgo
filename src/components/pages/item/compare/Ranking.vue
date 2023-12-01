@@ -49,8 +49,8 @@ export default defineComponent({
       dayEnd: inject('dayEnd')
     })
 
-    const emitSearch = () => {
-      emit('emitSearch')
+    const emitSearch = (flag) => {
+      emit('emitSearch', flag)
     }
 
     const getDownloadData = () => {

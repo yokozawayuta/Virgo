@@ -56,6 +56,9 @@
       </template>
     </ChartFrame>
   </ResultFrame>
+  <el-dialog v-model="visiable1" width="40%" :before-close="handleClose">
+    <span>{{ title }}</span>
+  </el-dialog>
 </template>
 <script>
 import { computed, reactive, toRefs, watch } from 'vue'
@@ -93,6 +96,8 @@ export default {
   setup() {
     const route = useRouter()
     const state = reactive({
+      visiable1: false,
+      title: '',
       ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       date: route.currentRoute.value.query?.date || '',
@@ -126,13 +131,17 @@ export default {
       const dateEnd = new Date(year, month + 1, 0)
       state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
       if (
-        getLocal('shop-dateRange')?.dayRange?.end &&
+        getLocal(state.market + 'shop-dateRange')?.dayRange?.end &&
         (new Date(state.dateEnd).getTime() >
-          new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime() ||
+          new Date(
+            getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+          ).getTime() ||
           new Date(state.dateEnd).getTime() <
-            new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime())
+            new Date(
+              getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+            ).getTime())
       ) {
-        state.dateEnd = getLocal('shop-dateRange')?.dayRange?.end
+        state.dateEnd = getLocal(state.market + 'shop-dateRange')?.dayRange?.end
       }
       if (month === 0) {
         // 如果是0，则说明是1月份，上一个月就是去年的12月
@@ -143,14 +152,18 @@ export default {
 
       state.dateStart = year + '-' + month + '-01'
       if (
-        getLocal('shop-dateRange')?.dayRange?.start &&
+        getLocal(state.market + 'shop-dateRange')?.dayRange?.start &&
         (new Date(state.dateStart).getTime() <
-          new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime() ||
+          new Date(
+            getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+          ).getTime() ||
           new Date(state.dateStart).getTime() >
-            new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime())
+            new Date(
+              getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+            ).getTime())
       ) {
         state.dateStart = dayjs(
-          getLocal('shop-dateRange')?.dayRange?.start
+          getLocal(state.market + 'shop-dateRange')?.dayRange?.start
         ).format('YYYY-MM-DD')
       }
     }
@@ -384,6 +397,12 @@ export default {
                       }
                     >
                       {scope.rpp_word}
+                      <span
+                        onClick={() => openDialog(scope.rpp_word_list)}
+                        class="blue"
+                      >
+                        {scope.rpp_word_list?.length > 20 ? 'MORE' : ''}
+                      </span>
                     </span>
                   )
                 }
@@ -408,6 +427,10 @@ export default {
           }
         }
       }
+    }
+    function openDialog(arr) {
+      state.title = arr.join(',')
+      state.visiable1 = true
     }
     const submitForm = debounce(async () => {
       if (state.formRef) {

@@ -62,7 +62,8 @@ export default defineComponent({
         unique_item_codes: conditionState.unique_item_code,
         date_type: conditionState.date_type,
         date_start: conditionState.startDate,
-        date_end: conditionState.endDate
+        date_end: conditionState.endDate,
+        is_asin_group: route.query.is_asin_group
       }
       const response = await getItemsTrendSales(dailyParams).finally(() => {
         isLoading.value = false
@@ -71,9 +72,10 @@ export default defineComponent({
       isLoading.value = false
     }
     onMounted(() => {
-      Promise.all([getTrendSales()]).finally(() => {
-        //
-      })
+      getTrendSales()
+      // Promise.all([getTrendSales()]).finally(() => {
+      //   //
+      // })
     })
     return {
       isLoading,

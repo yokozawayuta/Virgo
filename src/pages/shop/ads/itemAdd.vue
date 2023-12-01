@@ -130,9 +130,13 @@ export default {
     if (
       state.date &&
       new Date(state.date).getTime() >
-        new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime() &&
+        new Date(
+          getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+        ).getTime() &&
       new Date(state.date).getTime() <
-        new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime()
+        new Date(
+          getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+        ).getTime()
     ) {
       state.dateEnd = dayjs(state.date).format('YYYY-MM-DD')
       state.dateStart = dayjs(state.date).format('YYYY-MM-DD')

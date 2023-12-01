@@ -35,6 +35,7 @@ import { defineComponent, ref, provide, reactive, onMounted, toRefs } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
+import { filterParams } from 'src/util'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/catalogList/Condition.vue'
@@ -87,7 +88,10 @@ export default defineComponent({
             catalogTitle: state.catalogTitle,
             catalogId: state.catalogId
           },
-          query: { Cpage: state.market, catalogId: state.catalogId }
+          query: filterParams({
+            Cpage: state.market,
+            catalogId: state.catalogId
+          })
         })
       }
     }

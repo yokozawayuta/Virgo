@@ -350,9 +350,7 @@ export default defineComponent({
         state.shopCount2 = obj.shop_count_end || ''
         state.shopFbaCount1 = obj.shop_fba_count_start || ''
         state.shopFbaCount2 = obj.shop_fba_count_end || ''
-        state.excludeAmazonRetail = obj.excludeAmazonRetail
-          ? obj.excludeAmazonRetail
-          : ''
+        state.excludeAmazonRetail = obj.amazon_self
       }
     }
     state.showCategory = true
@@ -378,7 +376,7 @@ export default defineComponent({
         shop_fba_count_start: state.shopFbaCount1,
         shop_fba_count_end: state.shopFbaCount2,
         curPage: state.curPage,
-        amazon_self: state.excludeAmazonRetail ? state.excludeAmazonRetail : '',
+        amazon_self: state.excludeAmazonRetail,
         dl_type: '' // ["xls", "csv"]
       }
     })

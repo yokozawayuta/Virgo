@@ -36,7 +36,7 @@
               <div class="chart-title">{{ title }}</div>
 
               <div
-                id="Amazon"
+                :id="amazonId"
                 :style="{ height: '400px', minHeight: '400px' }"
               ></div>
             </div>
@@ -87,6 +87,7 @@ export default defineComponent({
       title: $t('$daily') + $t('$trend_tablep2'),
       showNoData: false,
       chartId: 'day',
+      amazonId: 'amazon-id',
       result: inject('trendDailySales'),
       option: {
         xAxis: { data: [], axisLabel: {} },
@@ -109,7 +110,9 @@ export default defineComponent({
               (html, { color, seriesName, data }) =>
                 `${html}
                     <tr>
-                      <td style="color:${excludePaleBlue(color)}">
+                      <td style="color:${excludePaleBlue(
+                        color
+                      )};font-size:14px;">
                         ${trim(seriesName, 20)}
                       </td>
                       <td style="width:30px;">
@@ -185,7 +188,7 @@ export default defineComponent({
           data.push(i.sales)
         })
         state.option.series.push({
-          name: trim(item.info.item_title, 20),
+          name: '商品' + (index + 1) + ':   ' + trim(item.info.item_title, 20),
           type: 'line',
           data,
           symbol: symbols[index],
@@ -206,17 +209,24 @@ export default defineComponent({
           }
         })
       })
-
+      if (state.option.series.length > 10) {
+        lineBaseOption.grid.bottom = '120'
+      }
       setOption(lineBaseOption)
       mergeOption(state.option)
       const mergedOption = getOption()
 
       mergedOption.legend = {
         show: true,
+        align: 'left',
         bottom: '10',
+        itemGap: 5,
         textStyle: {
           fontSize: 10,
           fontWeight: 'bold'
+        },
+        formatter: function (params) {
+          return params + '\r\r\r\r\r\r'
         }
       }
 
@@ -303,7 +313,7 @@ export default defineComponent({
     const { mergeOption, init, resize, getOption, setOption, getMyChart } =
       useChart({
         type: 'line',
-        id: 'Amazon',
+        id: state.amazonId,
         unitType: 'sales'
       })
 
@@ -352,7 +362,7 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '100',
+        left: '60',
         right: '0.5%',
         top: '3%',
         bottom: '80px',

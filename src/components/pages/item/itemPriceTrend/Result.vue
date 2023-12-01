@@ -1,5 +1,5 @@
 <template>
-  <ResultFrame>
+  <ResultFrame v-if="isAll && isFinished">
     <DailyChart
       v-if="showingType === 1"
       :isLoadingDailySales="isLoadingDailySales"
@@ -9,27 +9,44 @@
       @download="download"
     />
     <DailyTable v-else :resultState="resultState" @download="download" />
-
-    <div v-loading2="isLoadingMonthlySales">
-      <MonthlyCondition
-        :monthlyConditionState="monthlyConditionState"
-        @get-result-month="getResultMonth"
+  </ResultFrame>
+  <ResultFrame v-if="!isAll">
+    <div v-loading2="!isFinished">
+      <AsinDailyChart
+        v-if="showingType === 1"
+        :resultState="resultState"
+        :showingType="showingType"
+        @download="download"
       />
-      <div>
-        <MonthlyChart
-          v-if="showingType === 1"
-          :resultState="resultState"
-          @downloadMonth="downloadMonth"
-          :key="chartKey"
-        />
-        <MonthlyTable
-          v-else
-          :resultState="resultState"
-          @downloadMonth="downloadMonth"
-        />
-      </div>
+      <AsinDailyTable v-else :resultState="resultState" @download="download" />
     </div>
   </ResultFrame>
+
+  <div v-loading2="isLoadingMonthlySales">
+    <MonthlyCondition
+      :monthlyConditionState="monthlyConditionState"
+      @get-result-month="getResultMonth"
+    />
+    <div>
+      <MonthlyChart
+        v-if="showingType === 1"
+        :resultState="resultState"
+        @downloadMonth="downloadMonth"
+        :key="chartKey"
+      />
+      <MonthlyTable
+        v-else
+        :resultState="resultState"
+        @downloadMonth="downloadMonth"
+      />
+    </div>
+  </div>
+  <SellerSales
+    :resultState="resultState"
+    :isLoading="isLoadingSeller"
+    @downloadSeller="downloadSeller"
+    @orderType="orderType"
+  />
 </template>
 
 <script>
@@ -41,6 +58,10 @@ import DailyTable from 'src/components/pages/item/itemPriceTrend/Daily/DailyTabl
 import MonthlyChart from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyChart.vue'
 import MonthlyCondition from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyCondition.vue'
 import MonthlyTable from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyTable.vue'
+import AsinDailyChart from 'src/components/pages/item/itemPriceTrendSingle/DailyChart.vue'
+import AsinDailyTable from 'src/components/pages/item/itemPriceTrendSingle/DailyTable.vue'
+
+import SellerSales from './SellerSales.vue'
 export default defineComponent({
   components: {
     DailyChart,
@@ -48,7 +69,10 @@ export default defineComponent({
     MonthlyChart,
     MonthlyCondition,
     MonthlyTable,
-    ResultFrame
+    ResultFrame,
+    SellerSales,
+    AsinDailyChart,
+    AsinDailyTable
   },
   emits: [
     'get-result-month',
@@ -59,6 +83,18 @@ export default defineComponent({
   ],
   props: {
     isLoadingDailySales: {
+      type: Boolean,
+      require: true
+    },
+    isFinished: {
+      type: Boolean,
+      require: false
+    },
+    isAll: {
+      type: Boolean,
+      require: true
+    },
+    isLoadingSeller: {
       type: Boolean,
       require: true
     },
@@ -82,6 +118,10 @@ export default defineComponent({
     const getResultMonth = () => emit('get-result-month')
     const download = (type) => emit('download', type)
     const downloadMonth = (option) => emit('downloadMonth', option)
+    const orderType = (option) => emit('orderType', option)
+    const downloadSeller = (type, order) => {
+      emit('downloadSeller', type, order)
+    }
     const chartKey = ref(0)
     watch(
       () => props.isLoadingMonthlySales,
@@ -96,7 +136,9 @@ export default defineComponent({
       getResultMonth,
       download,
       downloadMonth,
-      chartKey
+      downloadSeller,
+      chartKey,
+      orderType
     }
   }
 })
