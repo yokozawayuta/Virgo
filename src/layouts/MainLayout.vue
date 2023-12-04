@@ -705,8 +705,20 @@ export default {
       const alist = []
       let aDefault = ''
 
-      alist.push({ label: $t('$condition30'), value: 'v3' })
-      aDefault = 'v3'
+      if (getAllAuthEnt('AmazonCalculationBeta')) {
+        alist.push({ label: $t('$condition32'), value: 'v3' })
+        aDefault = 'v3'
+      }
+      if (getAllAuthEnt('AmazonCalculationV4')) {
+        alist.push({ label: 'Beta', value: 'v4' })
+        aDefault = 'v4'
+      }
+      if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
+        aDefault = 'v3'
+      }
+      if (getAllAuthEnt('AmazonCalculationV4Default')) {
+        aDefault = 'v4'
+      }
 
       const rlist = []
       let rDefault = ''
