@@ -310,6 +310,12 @@
         >
           ヘルプセンター
         </a>
+        <a
+          :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
+          :href="url.url40"
+        >
+          改善計画
+        </a>
       </div>
 
       <div class="nav" v-else-if="market === 'yahoo'">
@@ -385,6 +391,12 @@
           target="_blank"
         >
           ヘルプセンター
+        </a>
+        <a
+          :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
+          :href="url.url40"
+        >
+          改善計画
         </a>
       </div>
 
@@ -462,6 +474,12 @@
           target="_blank"
         >
           ヘルプセンター
+        </a>
+        <a
+          :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
+          :href="url.url40"
+        >
+          改善計画
         </a>
       </div>
     </q-header>
@@ -645,7 +663,9 @@ export default {
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
         url38: `${process.env.BASEURL}/v/dashboard/my-shop`,
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
-        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
+
+        url40: `${process.env.BASEURL}/plan`
       }
     })
 
@@ -1205,6 +1225,8 @@ export default {
         authVisibleMap.value[newMarket].notification
       ) {
         return true
+      } else if (route.path.indexOf('/plan') > -1) {
+        return true
       } else {
         return false
       }
@@ -1233,6 +1255,8 @@ export default {
       } else if (route.path.indexOf('/growth/') > -1) {
         tab.value = 'analysis'
       } else if (route.path.indexOf('/notification/') > -1) {
+        tab.value = 'notification'
+      } else if (route.path.indexOf('/plan') > -1) {
         tab.value = 'notification'
       }
     }

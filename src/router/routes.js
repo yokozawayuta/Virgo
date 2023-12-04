@@ -592,6 +592,11 @@ const routes = [
         component: () => import('pages/dashboard/myShop.vue')
       },
       {
+        path: '/plan',
+        name: 'plan',
+        component: () => import('pages/BlankPage.vue')
+      },
+      {
         path: 'test',
         component: () => import('pages/dashboard/Index.vue')
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
