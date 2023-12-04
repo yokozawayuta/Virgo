@@ -2,6 +2,11 @@ export default function () {
   return {
     error: '',
     errorMsg: '',
-    allAuth: {}
+    allAuth: {},
+    calculation: {
+      rakuten: '',
+      yahoo: '',
+      amazon: '',
+    }
   }
 }

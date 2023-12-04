@@ -7,10 +7,10 @@
         style="padding-left: 15px; padding-right: 0"
       >
         <!-- Logo -->
-        <div class="col-3 vertical-center imgPadding">
+        <div class="vertical-center imgPadding">
           <img
             class="logo b-pointer"
-            src="~assets/img/logoEC_white_landscape.png"
+            src="~assets/img/Nint_EC_color_upper_logo.png"
             alt="Logo"
             @click="
               () => {
@@ -19,7 +19,7 @@
             "
           />
         </div>
-        <q-space />
+
         <!-- 市场 -->
         <a
           style="color: red"
@@ -30,6 +30,7 @@
         >
           {{ noticeMessage[market].title }}
         </a>
+        <q-space />
         <div>
           <q-btn-dropdown
             class="market noMinWidth"
@@ -98,6 +99,45 @@
             </q-list>
           </q-btn-dropdown>
         </div>
+        <div class="splitLine"></div>
+        <template
+          v-if="
+            calculationMap?.get(market)?.list?.length > 1 &&
+            ($route.fullPath.indexOf('/statPro') > -1 ||
+              $route.fullPath.indexOf('/statEnt') > -1)
+          "
+        >
+          <div>
+            <div>
+              <div class="b-flex">
+                <span
+                  style="
+                    color: black;
+                    margin-right: 10px;
+                    font-size: 14px;
+                    font-weight: 700;
+                  "
+                >
+                  {{ $t('$condition25') }}
+                </span>
+                <span style="color: #f47459; font-size: 12px">
+                  {{ calculationMap.get(market).tooltip }}
+                </span>
+              </div>
+              <el-radio-group v-model="calculation" style="height: 20px">
+                <el-radio
+                  :label="item.value"
+                  v-for="item in calculationMap.get(market).list"
+                  :key="item.value"
+                >
+                  {{ item.label }}
+                </el-radio>
+              </el-radio-group>
+            </div>
+          </div>
+          <div class="splitLine"></div>
+        </template>
+
         <!-- 使用期限 -->
         <div class="serviceTime">
           <span>利用期限 {{ serviceTime }}</span>
@@ -578,6 +618,7 @@ import { useGtm } from '@gtm-support/vue-gtm'
 
 import { getAllAuth, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { clearNintLocalStorage } from 'src/util/localstorage.js'
@@ -649,6 +690,98 @@ export default {
       }
     })
 
+    // 算法
+    const calculation = computed({
+      get: () => store.state.example.calculation[market.value],
+      set: (newVal) => {
+        store.commit('example/setCalculation', {
+          market: market.value,
+          calculation: newVal
+        })
+      }
+    })
+    const calculationMap = ref(null)
+    function getCalculationMapList() {
+      const alist = []
+      let aDefault = ''
+
+      alist.push({ label: $t('$condition30'), value: 'v3' })
+      aDefault = 'v3'
+
+      const rlist = []
+      let rDefault = ''
+
+      if (getAllAuthEnt('RakutenCalculationV1')) {
+        rlist.push({ label: $t('$condition31'), value: 'v1' })
+        rDefault = 'v1'
+      }
+      if (getAllAuthEnt('RakutenCalculationV2')) {
+        rlist.push({ label: $t('$condition32'), value: 'v2' })
+        rDefault = 'v2'
+      }
+      if (getAllAuthEnt('RakutenCalculationV1Default')) {
+        rDefault = 'v1'
+      }
+      if (getAllAuthEnt('RakutenCalculationV2Default')) {
+        rDefault = 'v2'
+      }
+
+      const ylist = []
+      let yDefault = ''
+
+      if (getAllAuthEnt('YahooCalculationV1')) {
+        ylist.push({ label: $t('$condition35'), value: 'v1' })
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2')) {
+        ylist.push({ label: $t('$condition36'), value: 'v2' })
+        yDefault = 'v2'
+      }
+      if (getAllAuthEnt('YahooCalculationV1Default')) {
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2Default')) {
+        yDefault = 'v2'
+      }
+
+      calculationMap.value = new Map([
+        [
+          'amazon',
+          {
+            list: alist,
+            tooltip: '',
+            default: aDefault
+          }
+        ],
+        [
+          'rakuten',
+          {
+            list: rlist,
+            tooltip: $t('$condition37'),
+            default: rDefault
+          }
+        ],
+        [
+          'yahoo',
+          {
+            list: ylist,
+            tooltip: '',
+            default: yDefault
+          }
+        ]
+      ])
+    }
+
+    function initCalculation() {
+      if (route.query?.calculation) {
+        calculation.value = route.query.calculation
+      }
+      if (!calculation.value) {
+        calculation.value = calculationMap.value.get(market.value).default
+      }
+    }
+
+    // 算法end
     function logout() {
       clearNintLocalStorage()
       form.value.submit()
@@ -847,7 +980,8 @@ export default {
           }
         }
       }
-
+      getCalculationMapList()
+      initCalculation()
       allAuthLoaded.value = true
     }
 
@@ -876,7 +1010,8 @@ export default {
             localStorage.setItem(market.value + 'shop-dateRange', params)
           }
         }
-
+        getCalculationMapList()
+        initCalculation()
         allAuthLoaded.value = true
       } else {
         clearNintLocalStorage()
@@ -1307,6 +1442,7 @@ export default {
         deep: true
       }
     )
+
     return {
       url,
       onItemClick,
@@ -1331,7 +1467,9 @@ export default {
       getDefaultPage,
       scrollToTop,
       zoom,
-      noticeMessageUrl
+      noticeMessageUrl,
+      calculationMap,
+      calculation
     }
   }
 }
@@ -1342,7 +1480,7 @@ export default {
 }
 
 .header {
-  background: $dark;
+  background: #eff3fa;
 }
 
 .footer,
@@ -1365,14 +1503,17 @@ export default {
 }
 
 .user {
-  color: #9d9d9d;
+  color: black;
   font-size: 14px;
   font-weight: normal;
   margin-right: 10px;
 }
 
 .user:hover {
-  color: white;
+  color: black;
+}
+.user::before {
+  box-shadow: unset;
 }
 
 .footer-btn {
@@ -1396,17 +1537,18 @@ export default {
 
 .imgPadding {
   padding: 10px 15px 5px 0;
+  margin-right: 20px;
 }
 
 .serviceTime {
-  color: #9d9d9d;
+  color: black;
   font-size: 13px;
   padding: 15px;
   width: 165px;
 }
 
 .serviceTime:hover {
-  color: white;
+  color: black;
   cursor: pointer;
 }
 
@@ -1441,7 +1583,7 @@ export default {
 }
 
 .menu {
-  color: white;
+  color: black;
   font-size: 14px;
 }
 
@@ -1514,5 +1656,13 @@ export default {
 
 .page-padding {
   padding-bottom: 40px;
+}
+
+.splitLine {
+  border-right: 2px solid #95abd0;
+  width: 1px;
+  height: 40px;
+  margin-left: 10px;
+  margin-right: 10px;
 }
 </style>

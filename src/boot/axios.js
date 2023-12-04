@@ -117,6 +117,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
     'Accept-Language': 'ja'
+
     // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
@@ -226,6 +227,12 @@ api.interceptors.response.use(
 api.interceptors.request.use(
   function (config) {
     config.dl_type = config.data?.dl_type
+
+    const queryData = config.data
+    if (queryData.market) {
+      config.headers.Calculation =
+        store.state.example.calculation[queryData.market]
+    }
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
     // 在发送请求之前做些什么
     return config
