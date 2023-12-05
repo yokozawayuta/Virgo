@@ -106,7 +106,7 @@
               $route.fullPath.indexOf('/statEnt') > -1)
           "
         >
-          <div>
+          <div style="min-width: 130px">
             <div>
               <div class="b-flex">
                 <span
@@ -123,7 +123,11 @@
                   {{ calculationMap.get(market).tooltip }}
                 </span>
               </div>
-              <el-radio-group v-model="calculation" style="height: 20px">
+              <el-radio-group
+                v-model="calculation"
+                style="height: 20px"
+                class="cal-checkbox"
+              >
                 <el-radio
                   :label="item.value"
                   v-for="item in calculationMap.get(market).list"
@@ -1601,6 +1605,10 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  width: 300px;
+  // min-width: 300px;
+}
+
+:deep(.cal-checkbox .el-radio) {
+  margin-right: 10px;
 }
 </style>
