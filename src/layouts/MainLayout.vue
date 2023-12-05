@@ -618,9 +618,9 @@ import { useGtm } from '@gtm-support/vue-gtm'
 
 import { getAllAuth, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { useCalculation } from 'src/util/calculation.js'
 import { clearNintLocalStorage } from 'src/util/localstorage.js'
 
 import Error from 'src/pages/Error'
@@ -701,88 +701,7 @@ export default {
       }
     })
     const calculationMap = ref(null)
-    function getCalculationMapList() {
-      const alist = []
-      let aDefault = ''
-
-      if (getAllAuthEnt('AmazonCalculationBeta')) {
-        alist.push({ label: $t('$condition32'), value: 'v3' })
-        aDefault = 'v3'
-      }
-      if (getAllAuthEnt('AmazonCalculationV4')) {
-        alist.push({ label: 'Beta', value: 'v4' })
-        aDefault = 'v4'
-      }
-      if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
-        aDefault = 'v3'
-      }
-      if (getAllAuthEnt('AmazonCalculationV4Default')) {
-        aDefault = 'v4'
-      }
-
-      const rlist = []
-      let rDefault = ''
-
-      if (getAllAuthEnt('RakutenCalculationV1')) {
-        rlist.push({ label: $t('$condition31'), value: 'v1' })
-        rDefault = 'v1'
-      }
-      if (getAllAuthEnt('RakutenCalculationV2')) {
-        rlist.push({ label: $t('$condition32'), value: 'v2' })
-        rDefault = 'v2'
-      }
-      if (getAllAuthEnt('RakutenCalculationV1Default')) {
-        rDefault = 'v1'
-      }
-      if (getAllAuthEnt('RakutenCalculationV2Default')) {
-        rDefault = 'v2'
-      }
-
-      const ylist = []
-      let yDefault = ''
-
-      if (getAllAuthEnt('YahooCalculationV1')) {
-        ylist.push({ label: $t('$condition35'), value: 'v1' })
-        yDefault = 'v1'
-      }
-      if (getAllAuthEnt('YahooCalculationV2')) {
-        ylist.push({ label: $t('$condition36'), value: 'v2' })
-        yDefault = 'v2'
-      }
-      if (getAllAuthEnt('YahooCalculationV1Default')) {
-        yDefault = 'v1'
-      }
-      if (getAllAuthEnt('YahooCalculationV2Default')) {
-        yDefault = 'v2'
-      }
-
-      calculationMap.value = new Map([
-        [
-          'amazon',
-          {
-            list: alist,
-            tooltip: '',
-            default: aDefault
-          }
-        ],
-        [
-          'rakuten',
-          {
-            list: rlist,
-            tooltip: $t('$condition37'),
-            default: rDefault
-          }
-        ],
-        [
-          'yahoo',
-          {
-            list: ylist,
-            tooltip: '',
-            default: yDefault
-          }
-        ]
-      ])
-    }
+    const { getCalculationMapList } = useCalculation()
 
     function initCalculation() {
       if (route.query?.calculation) {
@@ -992,7 +911,7 @@ export default {
           }
         }
       }
-      getCalculationMapList()
+      calculationMap.value = getCalculationMapList()
       initCalculation()
       allAuthLoaded.value = true
     }
@@ -1022,7 +941,7 @@ export default {
             localStorage.setItem(market.value + 'shop-dateRange', params)
           }
         }
-        getCalculationMapList()
+        calculationMap.value = getCalculationMapList()
         initCalculation()
         allAuthLoaded.value = true
       } else {

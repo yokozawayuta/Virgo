@@ -1,0 +1,127 @@
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+
+function useCalculation() {
+  function getAllAuthEnt(auth) {
+    return store.getters['example/getAllAuthEnt'](auth)
+  }
+  function getCalculationMapList() {
+    const alist = []
+
+    if (getAllAuthEnt('AmazonCalculationBeta')) {
+      alist.push({ label: $t('$condition32'), value: 'v3' })
+    }
+    if (getAllAuthEnt('AmazonCalculationV4')) {
+      alist.push({ label: 'Beta', value: 'v4' })
+    }
+    const aDefault = getADefaultCalculation()
+    const rlist = []
+
+    if (getAllAuthEnt('RakutenCalculationV1')) {
+      rlist.push({ label: $t('$condition31'), value: 'v1' })
+    }
+    if (getAllAuthEnt('RakutenCalculationV2')) {
+      rlist.push({ label: $t('$condition32'), value: 'v2' })
+    }
+    const rDefault = getRDefaultCalculation()
+
+    const ylist = []
+
+    if (getAllAuthEnt('YahooCalculationV1')) {
+      ylist.push({ label: $t('$condition35'), value: 'v1' })
+    }
+    if (getAllAuthEnt('YahooCalculationV2')) {
+      ylist.push({ label: $t('$condition36'), value: 'v2' })
+    }
+    const yDefault = getYDefaultCalculation()
+
+    return new Map([
+      [
+        'amazon',
+        {
+          list: alist,
+          tooltip: '',
+          default: aDefault
+        }
+      ],
+      [
+        'rakuten',
+        {
+          list: rlist,
+          tooltip: $t('$condition37'),
+          default: rDefault
+        }
+      ],
+      [
+        'yahoo',
+        {
+          list: ylist,
+          tooltip: '',
+          default: yDefault
+        }
+      ]
+    ])
+  }
+  function getRDefaultCalculation() {
+    const value = localStorage.getItem('rCalculation')
+    const arr = []
+
+    if (getAllAuthEnt('RakutenCalculationV2')) {
+      arr.push('v2')
+    }
+    if (getAllAuthEnt('RakutenCalculationV1')) {
+      arr.push('v1')
+    }
+    if (arr.length > 0) {
+      if (arr.includes(value)) {
+        return value
+      } else {
+        return arr[0]
+      }
+    }
+  }
+
+  function getYDefaultCalculation() {
+    const value = localStorage.getItem('yCalculation')
+    const arr = []
+    if (getAllAuthEnt('YahooCalculationV2')) {
+      arr.push('v2')
+    }
+    if (getAllAuthEnt('YahooCalculationV1')) {
+      arr.push('v1')
+    }
+    if (arr.length > 0) {
+      if (arr.includes(value)) {
+        return value
+      } else {
+        return arr[0]
+      }
+    }
+  }
+
+  function getADefaultCalculation() {
+    const value = localStorage.getItem('aCalculation')
+    const arr = []
+    if (getAllAuthEnt('AmazonCalculationBeta')) {
+      arr.push('v3')
+    }
+    if (getAllAuthEnt('AmazonCalculationV4')) {
+      arr.push('v4')
+    }
+    if (arr.length > 0) {
+      if (arr.includes(value)) {
+        return value
+      } else {
+        return arr[0]
+      }
+    }
+  }
+  return {
+    getADefaultCalculation,
+    getYDefaultCalculation,
+    getRDefaultCalculation,
+    getCalculationMapList
+  }
+}
+
+export { useCalculation }

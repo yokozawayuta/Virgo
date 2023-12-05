@@ -20,4 +20,10 @@ export function setAllAuth(state, auth) {
 
 export function setCalculation(state, data) {
   state.calculation[data.market] = data.calculation
+  const marketKey = {
+    rakuten: 'rCalculation',
+    yahoo: 'yCalculation',
+    amazon: 'aCalculation'
+  }
+  window.localStorage.setItem(marketKey[data.market], data.calculation)
 }

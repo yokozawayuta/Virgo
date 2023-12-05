@@ -192,7 +192,6 @@ import {
   watch,
   computed
 } from 'vue'
-import { useStore } from 'vuex'
 
 import { $t } from 'boot/i18n.js'
 import { cloneDeep } from 'lodash'
@@ -202,6 +201,7 @@ import {
   getInitCondition as makerGetInitCondition
 } from 'src/api/makerGrowth.js'
 import { getInitCondition as shopGetInitCondition } from 'src/api/shopGrowth.js'
+import { useCalculation } from 'src/util/calculation.js'
 
 import Category from 'src/components/Category'
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -392,61 +392,26 @@ export default defineComponent({
         condition.noticeName = ''
       }
     }
-    const store = useStore()
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
-    }
+
     function geneCalculationOption(auth) {
-      const resultArr = []
+      const { getCalculationMapList } = useCalculation()
+      const calculationMap = getCalculationMapList()
+      let resultArr = []
       let result = 'v1'
       if (condition.market === 'rakuten') {
-        if (getAllAuthEnt('RakutenCalculationV1')) {
-          resultArr.push({ label: $t('$condition31'), value: 'v1' })
-        }
-        if (getAllAuthEnt('RakutenCalculationV2')) {
-          resultArr.push({ label: $t('$condition32'), value: 'v2' })
-        }
-        if (getAllAuthEnt('RakutenCalculationV1Default')) {
-          result = 'v1'
-        }
-        if (getAllAuthEnt('RakutenCalculationV2Default')) {
-          result = 'v2'
-        }
+        resultArr = calculationMap.get('rakuten').list
+        result = calculationMap.get('rakuten').default
         options.calculationOption = resultArr
       } else if (
         condition.market === 'amazon' ||
         condition.market === 'amazontree'
       ) {
-        if (getAllAuthEnt('AmazonCalculationBeta')) {
-          resultArr.push({ label: $t('$condition32'), value: 'v3' })
-          result = 'v3'
-        }
-        if (getAllAuthEnt('AmazonCalculationV4')) {
-          resultArr.push({ label: 'Beta', value: 'v4' })
-          result = 'v4'
-        }
-        if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
-          result = 'v3'
-        }
-        if (getAllAuthEnt('AmazonCalculationV4Default')) {
-          result = 'v4'
-        }
-
+        resultArr = calculationMap.get('amazon').list
+        result = calculationMap.get('amazon').default
         options.calculationOption = resultArr
       } else {
-        if (getAllAuthEnt('YahooCalculationV1')) {
-          resultArr.push({ label: $t('$condition35'), value: 'v1' })
-        }
-        if (getAllAuthEnt('YahooCalculationV2')) {
-          resultArr.push({ label: $t('$condition36'), value: 'v2' })
-        }
-        options.calculationOption = resultArr
-        if (getAllAuthEnt('YahooCalculationV1Default')) {
-          result = 'v1'
-        }
-        if (getAllAuthEnt('YahooCalculationV2Default')) {
-          result = 'v2'
-        }
+        resultArr = calculationMap.get('yahoo').list
+        result = calculationMap.get('yahoo').default
       }
 
       // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除

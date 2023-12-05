@@ -289,7 +289,8 @@ export default defineComponent({
         const calMap = {
           v1: 'origin',
           v2: 'formal',
-          v3: 'beta'
+          v3: 'beta',
+          v4: 'V4'
         }
         let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
 
