@@ -376,6 +376,7 @@ export default {
     }
 
     function initCondition(force = 0) {
+      delete condition.value.calculation
       if (!force) {
         if (authVisibleMap.get('gender').value) {
           condition.value.gender = condition.value.gender || 0
