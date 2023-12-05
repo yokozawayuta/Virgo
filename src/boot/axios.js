@@ -230,8 +230,11 @@ api.interceptors.request.use(
 
     const queryData = config.data
     if (queryData.market) {
-      config.headers.Calculation =
-        store.state.example.calculation[queryData.market]
+      let market = queryData.market
+      if (market === 'amazontree') {
+        market = 'amazon'
+      }
+      config.headers.Calculation = store.state.example.calculation[market]
     }
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
     // 在发送请求之前做些什么
