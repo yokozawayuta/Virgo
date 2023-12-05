@@ -665,7 +665,7 @@ export default {
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
         url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
 
-        url40: `${process.env.BASEURL}/plan`
+        url40: `${process.env.BASEURL}/v/plan`
       }
     })
 
