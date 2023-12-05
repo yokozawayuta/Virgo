@@ -22,8 +22,7 @@
 
         <!-- 市场 -->
         <a
-          style="color: red"
-          class="b-pointer q-mr-md b-hover-underline"
+          class="b-pointer q-mr-md b-hover-underline notice-link"
           :href="noticeMessageUrl(noticeMessage?.[market]?.notice_id)"
           v-if="noticeMessage?.[market]?.notice_id"
           target="_blank"
@@ -1475,6 +1474,7 @@ export default {
   color: black;
   font-size: 13px;
   padding: 15px;
+  min-width: 165px;
   width: 165px;
 }
 
@@ -1595,5 +1595,12 @@ export default {
   height: 40px;
   margin-left: 10px;
   margin-right: 10px;
+}
+.notice-link {
+  color: #f47459;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 300px;
 }
 </style>
