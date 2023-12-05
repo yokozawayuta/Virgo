@@ -71,12 +71,7 @@
               v-model="category"
               ref="categoryRef"
             />
-            <template
-              v-if="
-                (market === 'rakuten' || market === 'yahoo') &&
-                calculationOption.length > 1
-              "
-            >
+            <template v-if="calculationOption.length > 1">
               <div class="label">{{ $t('$amazonType') }}</div>
               <el-select v-model="calculation">
                 <el-option
@@ -412,6 +407,7 @@ export default defineComponent({
       } else {
         resultArr = calculationMap.get('yahoo').list
         result = calculationMap.get('yahoo').default
+        options.calculationOption = resultArr
       }
 
       // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
