@@ -258,5 +258,9 @@ export default {
   $personalInformation: '会員情報',
   $personalPassword: 'パスワード変更',
   $personalList: '会員情報',
-  $personal: 'アカウント'
+  $personal: 'アカウント',
+  // plan
+  $inProcessPlan: '計画中',
+  $finishedPlan: '完了',
+  $planDetail: '改善・改修概要'
 }

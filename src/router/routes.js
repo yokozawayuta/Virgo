@@ -594,7 +594,7 @@ const routes = [
       {
         path: '/plan',
         name: 'plan',
-        component: () => import('pages/BlankPage.vue')
+        component: () => import('pages/Plan.vue')
       },
       {
         path: 'test',

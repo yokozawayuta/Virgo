@@ -1257,7 +1257,7 @@ export default {
       } else if (route.path.indexOf('/notification/') > -1) {
         tab.value = 'notification'
       } else if (route.path.indexOf('/plan') > -1) {
-        tab.value = 'notification'
+        tab.value = 'plan'
       }
     }
 
