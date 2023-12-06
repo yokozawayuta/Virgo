@@ -2,8 +2,7 @@
   <div class="chart">
     <ChartFrame>
       <template #title>
-        <span>{{ resData.category }}</span>
-        {{ checkedItem }}
+        <span>{{ resData.summary.cid_name || $t('$trend_index5') }}</span>
       </template>
       <template #content>
         <div class="q-pl-md q-pr-md q-pb-md">

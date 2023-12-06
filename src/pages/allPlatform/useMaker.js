@@ -20,7 +20,7 @@ function useMaker(condition) {
 
     state.makerLoading = true
     const params = {
-      keyword: value.trim(),
+      maker_title: value.trim(),
       market: 'rakuten'
     }
     state.makerOptions = []
@@ -30,9 +30,9 @@ function useMaker(condition) {
           const list = res.data.data.list
           list.forEach((item) => {
             state.makerOptions.push({
-              label: item,
-              value: item,
-              inner: setHightLight(item, value.trim())
+              label: item.maker_title,
+              value: item.maker_title,
+              inner: setHightLight(item.maker_title, value.trim())
             })
           })
         }

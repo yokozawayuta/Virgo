@@ -15,7 +15,7 @@
     <div class="q-mt-md">
       <p>
         <q-icon name="fas fa-calendar-alt"></q-icon>
-        {{ $t('比較期間選択') }}
+        {{ $t('$compareDateRange2') }}
       </p>
       <DateRange
         :vertical="true"
@@ -31,9 +31,34 @@
       </p>
       <div class="b-flex b-space-between">
         <NButton colorType="white" class="btn" @click="showCategoryDialog">
-          ジャンル追加
+          {{ $t('$category_add') }}
         </NButton>
-        <NButton colorType="white" class="btn">ジャンル削除</NButton>
+        <NButton colorType="white" class="btn" @click="delNoticeCategoryFunc">
+          {{ $t('$category_del') }}
+        </NButton>
+      </div>
+
+      <div v-for="market in MARKETARR" :key="market" class="q-mt-md">
+        <div v-if="noticeCategory[market]?.length > 0">
+          <p>
+            {{ market.replace(market[0], market[0].toUpperCase()) }}({{
+              noticeCategory[market].length
+            }})
+          </p>
+          <div class="category-bg">
+            <div>
+              <el-checkbox-group v-model="deleteCategory">
+                <el-checkbox
+                  v-for="detail in noticeCategory[market]"
+                  :key="detail.cid_path"
+                  :label="detail.cid_path"
+                >
+                  {{ detail.cid_name }}
+                </el-checkbox>
+              </el-checkbox-group>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="q-mt-md">
@@ -107,7 +132,6 @@
 
   <CategoryDialog
     v-model="showDialog"
-    v-if="showDialog"
     @saveFinish="getNoticeCategoryFunc"
     :oriCheckedItem="oriCheckedItem"
   ></CategoryDialog>
@@ -115,7 +139,11 @@
 <script>
 import { toRefs, reactive, computed, onMounted } from 'vue'
 
-import { getNoticeCategory } from 'src/api/statAll.js'
+import {
+  getNoticeCategory,
+  getMonthRange,
+  setNoticeCategory
+} from 'src/api/statAll.js'
 import store from 'src/store/index.js'
 import { maxNumber } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
@@ -144,7 +172,8 @@ export default {
       conditionFinish: false,
       showDialog: false,
       oriCheckedItem: [],
-      noticeCategory: []
+      noticeCategory: [],
+      deleteCategory: []
     })
     const condition = computed({
       get: () => props.modelValue,
@@ -152,6 +181,9 @@ export default {
         emit('update:modelValue', newVal)
       }
     })
+
+    const MARKETARR = ['rakuten', 'yahoo', 'amazon']
+
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
@@ -207,11 +239,28 @@ export default {
     })
 
     function getDateRange() {
-      const startDate = '2014-09'
-      const endDate = '2023-11'
-      state.monthOption = getMonthsInRange(startDate, endDate)
+      getMonthRange().then((res) => {
+        const { startMonth, endMonth } = res.data.data.date
+        state.monthOption = getMonthsInRange(startMonth, endMonth)
+        const length = state.monthOption.length
+        if (length >= 2) {
+          condition.value.date_start = state.monthOption[length - 1]
+          condition.value.date_end = state.monthOption[length - 1]
+          condition.value.compare_date_start = state.monthOption[length - 2]
+          condition.value.compare_date_end = state.monthOption[length - 2]
+        } else if (length >= 2) {
+          condition.value.date_start = state.monthOption[length - 1]
+          condition.value.date_end = state.monthOption[length - 1]
+          condition.value.compare_date_start = state.monthOption[length - 1]
+          condition.value.compare_date_end = state.monthOption[length - 1]
+        } else {
+          condition.value.date_start = ''
+          condition.value.date_end = ''
+          condition.value.compare_date_start = ''
+          condition.value.compare_date_end = ''
+        }
+      })
     }
-    getDateRange()
 
     function showCategoryDialog() {
       state.showDialog = true
@@ -220,10 +269,10 @@ export default {
     function getNoticeCategoryFunc() {
       getNoticeCategory().then((res) => {
         if (res.data.code === 20000) {
-          state.noticeCategory = res.data.data
-          const market = ['Rakuten', 'Yahoo', 'Amazon']
-          market.forEach((market) => {
-            state.noticeCategory[market].forEach((cid) => {
+          state.noticeCategory = res.data.data.list
+          state.oriCheckedItem = []
+          MARKETARR.forEach((market) => {
+            state.noticeCategory[market]?.forEach((cid) => {
               state.oriCheckedItem.push(cid.cid_path)
             })
           })
@@ -231,8 +280,16 @@ export default {
       })
     }
 
+    function delNoticeCategoryFunc() {
+      setNoticeCategory({
+        del_category: state.deleteCategory
+      }).then((res) => {
+        getNoticeCategoryFunc()
+      })
+    }
     onMounted(async () => {
-      // getNoticeCategoryFunc()
+      getDateRange()
+      getNoticeCategoryFunc()
     })
 
     return {
@@ -253,7 +310,9 @@ export default {
 
       getAllAuthEnt,
       showCategoryDialog,
-      getNoticeCategoryFunc
+      getNoticeCategoryFunc,
+      MARKETARR,
+      delNoticeCategoryFunc
     }
   }
 }
@@ -292,5 +351,13 @@ export default {
 
 .errorMsg {
   text-align: center;
+}
+.category-bg {
+  background-color: #fafafa;
+  border: solid 1px #eee;
+  border-radius: 4px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.08) inset;
+  margin: 0 10px;
+  padding: 5px;
 }
 </style>

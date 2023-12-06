@@ -4,11 +4,12 @@ import { ElMessage } from 'element-plus'
 import { maxNumber } from 'src/util'
 export const STATALL_URL = {
   GETJANDATA: '/statall/get-jan-data',
-  GETCATEGORYDATA: 'statall/get-category-data',
-  SEARCHMAKER: 'statall/get-month-range',
+  GETCATEGORYDATA: '/statall/get-category-data',
+  SEARCHMAKER: '/statall/search-maker',
+  GETMONTHRANGE: '/statall/get-month-range',
   GETSCALEDATA: '/stat/get-scale-data',
-  SETNOTICECATEGORY: 'statall/set-notice-category',
-  GETNOTICECATEGORY: 'statall/get-notice-category'
+  SETNOTICECATEGORY: '/statall/set-notice-category',
+  GETNOTICECATEGORY: '/statall/get-notice-category'
 }
 export function getJanData(params) {
   return _post(STATALL_URL.GETJANDATA, params)
@@ -19,7 +20,9 @@ export function getCategoryData(params) {
 export function searchMaker(params) {
   return _post(STATALL_URL.SEARCHMAKER, params)
 }
-
+export function getMonthRange(params) {
+  return _post(STATALL_URL.GETMONTHRANGE, params)
+}
 export function getScaleData(params) {
   if (
     (params.price_start && !maxNumber(params.price_start)) ||

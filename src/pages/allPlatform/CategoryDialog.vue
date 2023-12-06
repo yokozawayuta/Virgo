@@ -108,7 +108,7 @@
           </el-row>
           <el-row class="b-justify-center">
             <div class="search-btn">
-              <div class="btn">
+              <div class="btn" @click="search()">
                 <span>{{ $t('$stat_search') }}</span>
               </div>
             </div>
@@ -157,7 +157,7 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <div class="search-btn">
-            <div class="btn">
+            <div class="btn" @click="save">
               <span>{{ $t('$categorySetting_save') }}</span>
             </div>
           </div>
@@ -172,7 +172,7 @@
   </div>
 </template>
 <script>
-import { ref, toRefs, reactive, onMounted, computed } from 'vue'
+import { ref, toRefs, reactive, watch, computed } from 'vue'
 
 import { ElMessage } from 'element-plus'
 import { difference, cloneDeep } from 'lodash'
@@ -208,7 +208,7 @@ export default {
     const state = reactive({
       resDataArr: [],
       showType: 'sales',
-      checkedItem: ['1#0@1#100804@', '1#0@1#100804@1#215566@']
+      checkedItem: []
     })
 
     const condition = ref({})
@@ -252,7 +252,12 @@ export default {
 
     function switchTab(value) {
       tab.value = value
+      search()
+    }
+
+    function search() {
       state.resDataArr = []
+      searchCategory()
     }
 
     const fakeData = [
@@ -374,8 +379,13 @@ export default {
         date_end: condition.value.date_end,
         show_type: condition.value.show_type,
         maker_title: condition.value.maker_title,
-        item_keyword: condition.value.item_keyword,
+        item_keyword: condition.value.keyword,
         cid_path: cid
+      }
+      if (tab.value === 'rakuten') {
+        params.calculation = condition.value.rakuten_calculation
+      } else if (tab.value === 'yahoo') {
+        params.calculation = condition.value.yahoo_calculation
       }
       state.showType = condition.value.show_type
       console.log(params)
@@ -463,10 +473,15 @@ export default {
       )
     }
 
-    onMounted(() => {
-      state.checkedItem = cloneDeep(props.oriCheckedItem)
-      searchCategory()
-    })
+    watch(
+      () => props.modelValue,
+      (value) => {
+        if (value) {
+          state.checkedItem = cloneDeep(props.oriCheckedItem)
+          searchCategory()
+        }
+      }
+    )
     return {
       condition,
       ...toRefs(state),
@@ -490,7 +505,8 @@ export default {
       yahooNum,
       amazonNum,
       totalNum,
-      save
+      save,
+      search
     }
   }
 }
