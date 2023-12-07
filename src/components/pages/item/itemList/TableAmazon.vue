@@ -873,9 +873,24 @@ export default defineComponent({
       }
     }
 
-    const NormalMember = computed(() =>
-      store.getters['example/getAllAuthPro']('NormalMember')
-    )
+    const NormalMember = computed(() => {
+      if (store.getters['example/getAllAuthPro']('NormalMember')) {
+        // 普通用户
+        if (
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackSuperAdmin' ||
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackAdmin'
+        ) {
+          // 管理员模拟登陆
+          return true
+        } else {
+          return false
+        }
+      } else {
+        return true
+      }
+    })
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
@@ -892,7 +907,7 @@ export default defineComponent({
             }
           })
         })
-        if (NormalMember.value && count > 0) {
+        if (!NormalMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
