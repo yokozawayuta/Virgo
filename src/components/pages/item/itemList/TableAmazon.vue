@@ -611,13 +611,17 @@ export default defineComponent({
           prop: 'updated_at',
           sortable: 'custom',
           render(h, scope) {
-            return h(
-              'span',
-              { style: 'word-break: break-all' },
-              scope?.updated_at
-                ? dayjs(scope.updated_at).format('YYYY-MM-DD')
-                : '--'
-            )
+            if (scope.updated_at === '0000-00-00') {
+              return '--'
+            } else {
+              return h(
+                'span',
+                { style: 'word-break: break-all' },
+                scope?.updated_at
+                  ? dayjs(scope.updated_at).format('YYYY-MM-DD')
+                  : '--'
+              )
+            }
           }
         },
         {
@@ -679,22 +683,51 @@ export default defineComponent({
             return vnode
           },
           label: $t('$choose'),
-          width: 30,
+          width: 60,
           render(h, scope) {
-            const vnode = h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectEachCheckBox(
-                  scope.item_title,
-                  scope.unique_item_code,
-                  event.srcElement.checked
-                )
-              },
-              value: scope.item_code,
-              class: 'each-check',
-              style: 'transform: scale(1.4);'
-            })
-            return vnode
+            if (scope.can_delete) {
+              const vnode = h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectEachCheckBox(
+                    scope.item_title,
+                    scope.unique_item_code,
+                    event.srcElement.checked
+                  )
+                },
+                value: scope.item_code,
+                class: 'each-check',
+                style: 'transform: scale(1.4);'
+              })
+              return vnode
+            } else {
+              const vnode = h(
+                'div',
+                {
+                  style:
+                    'display:flex;flex-flow: row nowrap;  align-items: center;justify-content:center ;'
+                },
+                [
+                  h('input', {
+                    type: 'checkbox',
+                    onChange(event) {
+                      selectEachCheckBox(
+                        scope.item_title,
+                        scope.unique_item_code,
+                        event.srcElement.checked
+                      )
+                    },
+                    value: scope.item_code,
+                    class: 'each-check',
+                    style: 'transform: scale(1.4);'
+                  }),
+                  h(Tooltip, {
+                    msg: messageFor30days(scope.notice_date)
+                  })
+                ]
+              )
+              return vnode
+            }
           }
         }
       ]
@@ -711,6 +744,11 @@ export default defineComponent({
     //     state.compareRef.addItem(params)
     //   }
     // }
+    function messageFor30days(date) {
+      return dayjs(new Date(date).getTime() + 31 * 3600 * 24 * 1000).format(
+        'YYYY-MM-DD' + 'より削除可'
+      )
+    }
     const clearItems = () => {
       pickupItems.value = []
     }
@@ -869,9 +907,24 @@ export default defineComponent({
       }
     }
 
-    const NormalMember = computed(() =>
-      store.getters['example/getAllAuthPro']('NormalMember')
-    )
+    const NormalMember = computed(() => {
+      if (store.getters['example/getAllAuthPro']('NormalMember')) {
+        // 普通用户
+        if (
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackSuperAdmin' ||
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackAdmin'
+        ) {
+          // 管理员模拟登陆
+          return true
+        } else {
+          return false
+        }
+      } else {
+        return true
+      }
+    })
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
@@ -888,7 +941,7 @@ export default defineComponent({
             }
           })
         })
-        if (NormalMember.value && count > 0) {
+        if (!NormalMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
@@ -1031,7 +1084,7 @@ export default defineComponent({
           element.parent_asin,
           Math.round(element.group_last_30_sales / 1000),
           element.group_last_30_num,
-          element.updated_at,
+          element.updated_at === '0000-00-00' ? '--' : element.updated_at,
           element.notice_date,
           element.item_image
         ]
