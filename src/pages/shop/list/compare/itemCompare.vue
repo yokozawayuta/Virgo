@@ -256,5 +256,5 @@ export default {
 </script>
 
 <style scoped lang="scss">
-// @import url('./shopCompare.css');
+@import url('./shopCompare.css');
 </style>
