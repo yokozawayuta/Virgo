@@ -685,20 +685,49 @@ export default defineComponent({
           label: $t('$choose'),
           width: 30,
           render(h, scope) {
-            const vnode = h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectEachCheckBox(
-                  scope.item_title,
-                  scope.unique_item_code,
-                  event.srcElement.checked
-                )
-              },
-              value: scope.item_code,
-              class: 'each-check',
-              style: 'transform: scale(1.4);'
-            })
-            return vnode
+            if (scope.can_delete) {
+              const vnode = h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectEachCheckBox(
+                    scope.item_title,
+                    scope.unique_item_code,
+                    event.srcElement.checked
+                  )
+                },
+                value: scope.item_code,
+                class: 'each-check',
+                style: 'transform: scale(1.4);'
+              })
+              return vnode
+            } else {
+              const vnode = h(
+                'div',
+                {
+                  style:
+                    'display:flex;flex-flow: row nowrap;  align-items: center;justify-content:center ;'
+                },
+                [
+                  h('input', {
+                    type: 'checkbox',
+                    onChange(event) {
+                      selectEachCheckBox(
+                        scope.item_title,
+                        scope.unique_item_code,
+                        event.srcElement.checked
+                      )
+                    },
+                    value: scope.item_code,
+                    class: 'each-check',
+                    style: 'transform: scale(1.4);'
+                  }),
+                  h(Tooltip, {
+                    msg: messageFor30days(scope.notice_date)
+                  })
+                ]
+              )
+              return vnode
+            }
           }
         }
       ]
@@ -715,6 +744,11 @@ export default defineComponent({
     //     state.compareRef.addItem(params)
     //   }
     // }
+    function messageFor30days(date) {
+      return dayjs(new Date(date).getTime() + 31 * 3600 * 24 * 1000).format(
+        'YYYY-MM-DD' + 'より削除可'
+      )
+    }
     const clearItems = () => {
       pickupItems.value = []
     }
