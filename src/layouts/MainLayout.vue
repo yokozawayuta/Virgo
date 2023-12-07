@@ -621,7 +621,7 @@ export default {
         url14: `${process.env.BASEURL}/personal?Cpage=yahoo`,
         url13: `${process.env.BASEURL}/personal`,
 
-        url24: `${process.env.BASEURL}/statPro/attributeAll/index`,
+        url24: `${process.env.BASEURL}/v/attributeAll`,
         url25: `${process.env.BASEURL}/statPro/report/index`,
 
         url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
@@ -1175,7 +1175,8 @@ export default {
         }
         return true
       } else if (
-        route.path.indexOf('/statEnt') > -1 &&
+        (route.path.indexOf('/statEnt') > -1 ||
+          route.path.indexOf('/attributeAll') > -1) &&
         authVisibleMap.value[newMarket].ent
       ) {
         return true

@@ -538,8 +538,8 @@ const routes = [
       },
 
       {
-        path: '/statEnt/test',
-        name: 'test',
+        path: '/attributeAll',
+        name: 'attributeAll',
         meta: {
           title: $t('$stat_stat')
         },
