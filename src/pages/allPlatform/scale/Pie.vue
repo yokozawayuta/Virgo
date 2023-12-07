@@ -203,7 +203,7 @@ export default {
       chartDetailArr.value = []
       if (props.segmentType === 'market') {
         chartDetailArr.value.push({
-          id: '1',
+          id: ' ',
           list: [],
           compare_id: '1_compare',
           compare_list: []
@@ -270,7 +270,7 @@ export default {
       if (props.segmentType === 'maker' && props.searchType === 'maker') {
         chartDetailArr.value.push(
           {
-            id: '1',
+            id: ' ',
             list: [],
             compare_id: '1_compare',
             compare_list: [],
