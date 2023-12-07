@@ -144,11 +144,11 @@ export default {
     })
 
     const date = computed(() => {
-      if (props.data.data?.date?.date_start) {
+      if (props.data.data?.date_start) {
         return (
-          dayjs(props.data.data?.date?.date_start).format('YYYYMM') +
+          dayjs(props.data.data?.date_start).format('YYYYMM') +
           '~' +
-          dayjs(props.data.data?.date?.date_end).format('YYYYMM')
+          dayjs(props.data.data?.date_end).format('YYYYMM')
         )
       } else {
         return ''
@@ -156,11 +156,11 @@ export default {
     })
 
     const compareDate = computed(() => {
-      if (props.data.compare_data?.date?.date_start) {
+      if (props.data.compare_data?.date_start) {
         return (
-          dayjs(props.data.compare_data?.date?.date_start).format('YYYYMM') +
+          dayjs(props.data.compare_data?.date_start).format('YYYYMM') +
           '~' +
-          dayjs(props.data.compare_data?.date?.date_end).format('YYYYMM')
+          dayjs(props.data.compare_data?.date_end).format('YYYYMM')
         )
       } else {
         return ''
