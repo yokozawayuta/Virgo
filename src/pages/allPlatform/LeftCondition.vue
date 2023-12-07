@@ -119,7 +119,9 @@
         {{ cal.market.replace(cal.market[0], cal.market[0].toUpperCase())
         }}{{ $t('$condition25') }}
       </p>
-      <el-radio-group v-model="condition[cal.market + '_calculation']">
+      <el-radio-group
+        v-model="condition[cal.market.slice(0, 1) + '_calculation']"
+      >
         <el-radio
           :label="item.value"
           v-for="item in cal.list"
