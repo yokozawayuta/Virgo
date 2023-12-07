@@ -683,7 +683,7 @@ export default defineComponent({
             return vnode
           },
           label: $t('$choose'),
-          width: 30,
+          width: 60,
           render(h, scope) {
             if (scope.can_delete) {
               const vnode = h('input', {
