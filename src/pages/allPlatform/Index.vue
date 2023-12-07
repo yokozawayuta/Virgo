@@ -27,12 +27,12 @@
           <ScaleIndex
             v-model="condition"
             v-if="tab === '1'"
-            ref="rightScaleRef"
+            ref="rightRef"
           ></ScaleIndex>
           <HotProductIndex
             v-model="condition"
             v-else-if="tab === '2'"
-            ref="rightHotProductRef"
+            ref="rightRef"
           ></HotProductIndex>
         </div>
       </div>
@@ -41,7 +41,7 @@
 </template>
 
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 
@@ -72,20 +72,18 @@ export default {
         }
       ],
       tab: '1',
-      rightScaleRef: null,
-      rightHotProductRef: null
+      rightRef: null
     })
 
     function switchTab(value) {
       state.tab = value
+      handleInit()
     }
 
     function handleInit() {
-      const map = {
-        1: 'rightScaleRef',
-        2: 'rightHotProductRef'
-      }
-      state[map[state.tab]].search()
+      nextTick(() => {
+        state.rightRef.search()
+      })
     }
     return {
       ...toRefs(state),

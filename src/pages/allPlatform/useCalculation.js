@@ -87,7 +87,7 @@ function useCalculation(condition) {
     const marketArr = ['rakuten', 'yahoo', 'amazon']
     marketArr.forEach((market) => {
       if (calculationMap.get(market).default) {
-        condition.value[market + '_calculation'] =
+        condition.value[market.slice(0, 1) + '_calculation'] =
           calculationMap.get(market).default
       }
     })

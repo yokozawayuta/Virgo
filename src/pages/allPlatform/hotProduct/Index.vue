@@ -45,7 +45,7 @@ export default {
       getJanData(condition.value)
         .then((res) => {
           if (res.data.code === 20000) {
-            state.data = res.data.data
+            state.data = res.data.data.list
           }
         })
         .finally(() => {
