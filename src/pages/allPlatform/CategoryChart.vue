@@ -25,7 +25,6 @@
 
             <tr v-for="item in resData.list" :key="item.index">
               <td class="category">
-                {{ item.checked }}
                 <el-checkbox
                   v-model="item.checked"
                   @change="
@@ -34,7 +33,6 @@
                     }
                   "
                   :disabled="disabled(item.info.cid_path)"
-                  :checked="checked(item.info.cid_path)"
                 >
                   {{ item.info.cid_name }}
                 </el-checkbox>
@@ -58,7 +56,10 @@
                     :style="{ width: (item[showType] / max) * 100 + '%' }"
                     @click="
                       () => {
-                        searchNext(item.info.cid_path, item.info.isParent)
+                        debounceSearchNext(
+                          item.info.cid_path,
+                          item.info.is_parent * 1
+                        )
                       }
                     "
                   ></div>
@@ -76,6 +77,8 @@
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
+
+import { debounce } from 'lodash'
 
 import { formatSalesUnit, formatNumUnit } from 'src/util/numFormat.js'
 
@@ -104,15 +107,17 @@ export default {
       if (props.total === 20) {
         item.checked = false
       }
+
       emit('updateCheckedItem', { value, cidPath })
     }
 
     function searchNext(cidPath, isParent) {
-      // if (isParent) {
-      //   emit('searchNext', cidPath)
-      // }
-      emit('searchNext', { index: props.index + 1, cidPath })
+      if (isParent) {
+        emit('searchNext', { index: props.index + 1, cidPath })
+      }
     }
+
+    const debounceSearchNext = debounce(searchNext, 1000)
 
     function disabled(cidPath) {
       let result = false
@@ -124,13 +129,6 @@ export default {
       return result
     }
 
-    function checked(cidPath) {
-      if (props.checkedItem.includes(cidPath)) {
-        return true
-      } else {
-        return false
-      }
-    }
     return {
       ...toRefs(state),
       formatSalesUnit,
@@ -138,7 +136,7 @@ export default {
       emitChecked,
       searchNext,
       disabled,
-      checked
+      debounceSearchNext
     }
   }
 }
@@ -147,6 +145,10 @@ export default {
 .category {
   text-align: right;
   width: 50%;
+}
+:deep(.category-bg .el-checkbox) {
+  white-space: normal;
+  height: unset;
 }
 .x-scale {
   width: 2%;

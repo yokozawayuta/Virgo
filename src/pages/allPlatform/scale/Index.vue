@@ -8,6 +8,7 @@
       :showType="showType"
       :segmentType="segmentType"
       @download="handleDownload"
+      v-if="Object.keys(data).length > 0"
     ></Result>
   </div>
 </template>
@@ -37,108 +38,7 @@ export default {
       searchType: 'maker',
       showType: 'sales',
       segmentType: 'market',
-      data: {
-        data: {
-          date: {
-            date_start: '2021-02-11',
-            date_end: '2023-02-11'
-          },
-          list: {
-            rakuten: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 1111,
-                num: 11111,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 2222,
-                num: 22222,
-                share: 0.757
-              }
-            ],
-            yahoo: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 3333,
-                num: 33333,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 4444,
-                num: 44444,
-                share: 0.0017
-              }
-            ]
-          },
-          total_data: {
-            rakuten: {
-              title: 'rakuten',
-              sales: 5555,
-              num: 1214412,
-              share: 0.757
-            },
-            yahoo: {
-              title: 'yahoo',
-              sales: 6666,
-              num: 12144333312,
-              share: 0.0757
-            }
-          }
-        },
-        compare_data: {
-          date: {
-            date_start: '2021-02-11',
-            date_end: '2023-10-11'
-          },
-          list: {
-            rakuten: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 11111,
-                num: 111111,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 22222,
-                num: 222222,
-                share: 0.757
-              }
-            ],
-            yahoo: [
-              {
-                title: 'その他住宅設備家電',
-                sales: 33333,
-                num: 333333,
-                share: 0.757
-              },
-              {
-                title: 'その他住宅設備家電3',
-                sales: 2222222222222222,
-                num: 22222222222222,
-                share: 0.0017
-              }
-            ]
-          },
-          total_data: {
-            rakuten: {
-              title: 'rakuten',
-              sales: 55555,
-              num: 1214412,
-              share: 0.1757
-            },
-            yahoo: {
-              title: 'yahoo',
-              sales: 66666,
-              num: 1214412,
-              share: 0.6577
-            }
-          }
-        }
-      }
+      data: {}
     })
 
     function search() {
@@ -169,6 +69,7 @@ export default {
       console.log(params)
       NDownLoad(params, STATALL_URL.GETCATEGORYDATA, type)
     }
+
     return { condition, search, ...toRefs(state), handleDownload }
   }
 }

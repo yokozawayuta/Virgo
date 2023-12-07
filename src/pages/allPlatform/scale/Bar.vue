@@ -289,6 +289,13 @@ export default {
       const mergedOption = getOption()
       mergedOption.grid.bottom = 40
       mergedOption.xAxis.splitNumber = 15
+      mergedOption.yAxis.axisLabel.formatter = function (value) {
+        if (value.length > 20) {
+          return value.slice(0, 20) + '...'
+        } else {
+          return value
+        }
+      }
       mergedOption.legend = {
         show: true,
         bottom: '10',

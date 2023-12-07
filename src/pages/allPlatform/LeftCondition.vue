@@ -54,6 +54,9 @@
                   :label="detail.cid_path"
                 >
                   {{ detail.cid_name }}
+                  <InfoTooltip
+                    :msg="geneCategoryLabel(detail.category_all)"
+                  ></InfoTooltip>
                 </el-checkbox>
               </el-checkbox-group>
             </div>
@@ -127,7 +130,6 @@
       </el-radio-group>
       <p>{{ cal.tooltip }}</p>
     </div>
-    {{ condition }}
   </div>
 
   <CategoryDialog
@@ -152,6 +154,7 @@ import DateRange from 'src/components/DateRange'
 import NButton from 'src/components/NButton'
 
 import CategoryDialog from './CategoryDialog'
+import InfoTooltip from './InfoTooltip'
 import { useCalculation } from './useCalculation'
 import { useMaker } from './useMaker.js'
 export default {
@@ -159,7 +162,8 @@ export default {
   components: {
     DateRange,
     CategoryDialog,
-    NButton
+    NButton,
+    InfoTooltip
   },
 
   props: {
@@ -238,28 +242,28 @@ export default {
       }
     })
 
-    function getDateRange() {
-      getMonthRange().then((res) => {
-        const { startMonth, endMonth } = res.data.data.date
-        state.monthOption = getMonthsInRange(startMonth, endMonth)
-        const length = state.monthOption.length
-        if (length >= 2) {
-          condition.value.date_start = state.monthOption[length - 1]
-          condition.value.date_end = state.monthOption[length - 1]
-          condition.value.compare_date_start = state.monthOption[length - 2]
-          condition.value.compare_date_end = state.monthOption[length - 2]
-        } else if (length >= 2) {
-          condition.value.date_start = state.monthOption[length - 1]
-          condition.value.date_end = state.monthOption[length - 1]
-          condition.value.compare_date_start = state.monthOption[length - 1]
-          condition.value.compare_date_end = state.monthOption[length - 1]
-        } else {
-          condition.value.date_start = ''
-          condition.value.date_end = ''
-          condition.value.compare_date_start = ''
-          condition.value.compare_date_end = ''
-        }
-      })
+    async function getDateRange() {
+      const res = await getMonthRange()
+
+      const { startMonth, endMonth } = res.data.data.date
+      state.monthOption = getMonthsInRange(startMonth, endMonth)
+      const length = state.monthOption.length
+      if (length >= 2) {
+        condition.value.date_start = state.monthOption[length - 1]
+        condition.value.date_end = state.monthOption[length - 1]
+        condition.value.compare_date_start = state.monthOption[length - 2]
+        condition.value.compare_date_end = state.monthOption[length - 2]
+      } else if (length >= 2) {
+        condition.value.date_start = state.monthOption[length - 1]
+        condition.value.date_end = state.monthOption[length - 1]
+        condition.value.compare_date_start = state.monthOption[length - 1]
+        condition.value.compare_date_end = state.monthOption[length - 1]
+      } else {
+        condition.value.date_start = ''
+        condition.value.date_end = ''
+        condition.value.compare_date_start = ''
+        condition.value.compare_date_end = ''
+      }
     }
 
     function showCategoryDialog() {
@@ -287,9 +291,22 @@ export default {
         getNoticeCategoryFunc()
       })
     }
+
+    function geneCategoryLabel(arr) {
+      let result = ''
+      arr.forEach((cate, index) => {
+        if (index > 0) {
+          result += ' > '
+        }
+        result += cate.cid_name
+      })
+      return result
+    }
+
     onMounted(async () => {
-      getDateRange()
       getNoticeCategoryFunc()
+      await getDateRange()
+      emit('initFinish')
     })
 
     return {
@@ -312,7 +329,8 @@ export default {
       showCategoryDialog,
       getNoticeCategoryFunc,
       MARKETARR,
-      delNoticeCategoryFunc
+      delNoticeCategoryFunc,
+      geneCategoryLabel
     }
   }
 }
@@ -359,5 +377,13 @@ export default {
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.08) inset;
   margin: 0 10px;
   padding: 5px;
+}
+
+:deep(.category-bg .el-checkbox__label) {
+  line-height: 22px;
+}
+:deep(.category-bg .el-checkbox) {
+  white-space: normal;
+  height: unset;
 }
 </style>

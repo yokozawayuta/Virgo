@@ -5,7 +5,10 @@
         <i class="fa fa-fw fa-search"></i>
         {{ $t('$stat_show_category') }}
       </p>
-      <LeftCondition v-model="condition"></LeftCondition>
+      <LeftCondition
+        v-model="condition"
+        @initFinish="handleInit"
+      ></LeftCondition>
     </div>
     <div class="right-content">
       <div class="b-flex">
@@ -21,10 +24,15 @@
       </div>
       <div class="tab-contents" v-if="tabList.length > 0">
         <div class="mainBox">
-          <ScaleIndex v-model="condition" v-if="tab === '1'"></ScaleIndex>
+          <ScaleIndex
+            v-model="condition"
+            v-if="tab === '1'"
+            ref="rightScaleRef"
+          ></ScaleIndex>
           <HotProductIndex
             v-model="condition"
             v-else-if="tab === '2'"
+            ref="rightHotProductRef"
           ></HotProductIndex>
         </div>
       </div>
@@ -63,15 +71,26 @@ export default {
           icon: 'far fa-hdd'
         }
       ],
-      tab: '1'
+      tab: '1',
+      rightScaleRef: null,
+      rightHotProductRef: null
     })
 
     function switchTab(value) {
       state.tab = value
     }
+
+    function handleInit() {
+      const map = {
+        1: 'rightScaleRef',
+        2: 'rightHotProductRef'
+      }
+      state[map[state.tab]].search()
+    }
     return {
       ...toRefs(state),
-      switchTab
+      switchTab,
+      handleInit
     }
   }
 }

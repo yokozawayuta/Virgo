@@ -3,6 +3,7 @@
     <el-dialog-v2
       :title="$t('$categorySetting')"
       width="90%"
+      style="min-width: 1000px"
       modal-class="nint-dialog  category-dialog"
       @update:modelValue="update"
       :modelValue="modelValue"
@@ -114,7 +115,6 @@
             </div>
           </el-row>
         </div>
-        {{ condition }}
       </q-expansion-item>
 
       <ResultFrame>
@@ -139,7 +139,7 @@
             {{ $t('$categorySetting_length') }}({{ totalNum }}/20)
           </div>
         </div>
-        <div class="tab-content overflow">
+        <div class="tab-content overflow" v-loading2="loading">
           <CategoryChart
             :resData="resData"
             :showType="showType"
@@ -177,7 +177,12 @@ import { ref, toRefs, reactive, watch, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { difference, cloneDeep } from 'lodash'
 
-import { getScaleData, setNoticeCategory } from 'src/api/statAll.js'
+import {
+  getScaleData,
+  setNoticeCategory,
+  getCategoryList,
+  getMonthRange as getMonthRangeApi
+} from 'src/api/statAll.js'
 import { $t } from 'src/boot/i18n'
 import { getMonthsInRange } from 'src/util/date.js'
 
@@ -208,19 +213,29 @@ export default {
     const state = reactive({
       resDataArr: [],
       showType: 'sales',
-      checkedItem: []
+      checkedItem: [],
+      monthOption: [],
+      loading: false
     })
 
     const condition = ref({})
-    function getDateRange() {
-      const startDate = '2021-09'
-      const endDate = '2022-08'
-      state.monthOption = getMonthsInRange(startDate, endDate)
+    async function getDateRange() {
+      const res = await getMonthRangeApi()
 
-      condition.value.date_start = '2023-10'
-      condition.value.date_end = '2023-10'
+      const { startMonth, endMonth } = res.data.data.date
+      state.monthOption = getMonthsInRange(startMonth, endMonth)
+      const length = state.monthOption.length
+      if (length >= 2) {
+        condition.value.date_start = state.monthOption[length - 1]
+        condition.value.date_end = state.monthOption[length - 1]
+      } else if (length >= 2) {
+        condition.value.date_start = state.monthOption[length - 1]
+        condition.value.date_end = state.monthOption[length - 1]
+      } else {
+        condition.value.date_start = ''
+        condition.value.date_end = ''
+      }
     }
-    getDateRange()
 
     const { calculationOptions } = useCalculation(condition)
     const showTypeList = [
@@ -245,7 +260,7 @@ export default {
     const tabList = ref([
       { type: 'rakuten', name: 'Rakuten', value: 0 },
       { type: 'yahoo', name: 'Yahoo', value: 0 },
-      { type: 'amazon_tree', name: 'Amazon', value: 10 }
+      { type: 'amazontree', name: 'Amazon', value: 10 }
     ])
 
     const tab = ref('rakuten')
@@ -371,29 +386,66 @@ export default {
       }
     ]
 
-    function searchCategory(cid) {
-      const params = {
-        market: tab.value,
-        product_type: 'ent',
-        date_start: condition.value.date_start,
-        date_end: condition.value.date_end,
-        show_type: condition.value.show_type,
-        maker_title: condition.value.maker_title,
-        item_keyword: condition.value.keyword,
-        cid_path: cid
-      }
-      if (tab.value === 'rakuten') {
-        params.calculation = condition.value.rakuten_calculation
-      } else if (tab.value === 'yahoo') {
-        params.calculation = condition.value.yahoo_calculation
-      }
-      state.showType = condition.value.show_type
-      console.log(params)
-      getScaleData(params).then((res) => {
-        if (res.data.code === 20000) {
-          state.resDataArr.push(res.data.data)
+    function checked(cidPath) {
+      let result = false
+      state.checkedItem.forEach((cidPath2) => {
+        if (cidPath2.includes(cidPath)) {
+          result = true
         }
       })
+      return result
+    }
+
+    function searchCategory(cid) {
+      let params = {}
+      let api = null
+      state.loading = true
+      if (!condition.value.keyword?.trim()) {
+        params = {
+          market: tab.value,
+          product_type: 'ent',
+          date_start: condition.value.date_start,
+          date_end: condition.value.date_end,
+          show_type: condition.value.show_type,
+          maker_title: condition.value.maker_title,
+          item_keyword: condition.value.keyword,
+          cid_path: cid
+        }
+        if (tab.value === 'rakuten') {
+          params.calculation = condition.value.rakuten_calculation
+        } else if (tab.value === 'yahoo') {
+          params.calculation = condition.value.yahoo_calculation
+        }
+        api = getScaleData
+      } else {
+        params = {
+          market: tab.value,
+          date_start: condition.value.date_start,
+          date_end: condition.value.date_end,
+          show_type: condition.value.show_type,
+          maker_title: condition.value.maker_title,
+          item_keyword: condition.value.keyword,
+          cid_path: cid
+        }
+        api = getCategoryList
+      }
+
+      state.showType = condition.value.show_type
+      console.log(params)
+      api(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.resDataArr.push(res.data.data)
+            state.resDataArr.forEach((chartData) => {
+              chartData.list.forEach((item) => {
+                item.checked = checked(item.info.cid_path)
+              })
+            })
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     function handleSearchNext(obj) {
@@ -416,6 +468,11 @@ export default {
 
         state.checkedItem.splice(index, 1)
       }
+      state.resDataArr.forEach((chartData) => {
+        chartData.list.forEach((item) => {
+          item.checked = checked(item.info.cid_path)
+        })
+      })
     }
 
     const filterCheckedItem = computed(() => {
@@ -475,9 +532,11 @@ export default {
 
     watch(
       () => props.modelValue,
-      (value) => {
+      async (value) => {
         if (value) {
           state.checkedItem = cloneDeep(props.oriCheckedItem)
+          state.resDataArr = []
+          await getDateRange()
           searchCategory()
         }
       }
