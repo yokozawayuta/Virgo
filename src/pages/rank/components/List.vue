@@ -380,7 +380,8 @@ export default {
       const routeData = router.resolve({
         name: 'rankIndex',
         query: {
-          cid_path: cid
+          cid_path: cid,
+          Cpage: route.query.Cpage || 'rakuten'
         }
       })
 

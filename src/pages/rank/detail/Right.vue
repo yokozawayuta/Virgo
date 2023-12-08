@@ -34,7 +34,10 @@
             </a>
           </div>
           <!-- 按日期快速检索 -->
-          <div class="input-group" id="searchRankGroup">
+          <div
+            :class="['input-group', active ? 'active' : '']"
+            id="searchRankGroup"
+          >
             <label for="search-rank-input" class="inline-addon text-muted">
               <i class="fa fa-search"></i>
             </label>
@@ -46,6 +49,8 @@
               autocomplete="off"
               name=""
               @change="jumpToAnchor($event, val)"
+              @blur="changeActive(false)"
+              @focus="changeActive(true)"
             >
               <option value="">日付を指定</option>
               <option
@@ -279,7 +284,8 @@ export default {
       topTenSimilar: {},
       topTenAll: {},
       listRef: null,
-      loading: false
+      loading: false,
+      active: false
     })
 
     const rankList = computed(() => {
@@ -420,6 +426,9 @@ export default {
         .scrollIntoView({ block: 'nearest' })
     }
 
+    function changeActive(value) {
+      state.active = value
+    }
     return {
       ...toRefs(state),
       condition,
@@ -429,7 +438,8 @@ export default {
       rankList,
       jumpToIndex,
       jumpToDetail,
-      jumpToAnchor
+      jumpToAnchor,
+      changeActive
     }
   }
 }
@@ -736,7 +746,7 @@ body.is-ie div.item-info-container a {
   }
   #searchRankGroup > label.inline-addon {
     color: white !important;
-    transition: all 0.5s;
+    transition: all 0.1s;
   }
   body.is-ie #searchRankGroup > label.inline-addon,
   body.is-Safari #searchRankGroup > label.inline-addon {
