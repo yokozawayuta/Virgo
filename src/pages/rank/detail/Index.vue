@@ -70,7 +70,8 @@ export default {
           router.push({
             name: 'rankIndex',
             query: {
-              cid_path: cid
+              cid_path: cid,
+              Cpage: route.query.Cpage || 'rakuten'
             }
           })
         })
@@ -104,7 +105,7 @@ export default {
         router.push({
           name: 'rankIndex',
           query: {
-            Cpage: route.query.Capge || 'rakuten',
+            Cpage: route.query.Cpage || 'rakuten',
             cid_path: item.cid_path
           }
         })
@@ -112,7 +113,7 @@ export default {
         router.push({
           name: 'rankSearch',
           query: {
-            Cpage: route.query.Capge || 'rakuten',
+            Cpage: route.query.Cpage || 'rakuten',
             cid_path: item.cid_path
           }
         })

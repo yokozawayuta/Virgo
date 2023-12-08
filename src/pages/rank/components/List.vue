@@ -1,13 +1,8 @@
 <template>
   <div id="item-list-container" v-loading="loading">
     <template v-if="result?.length > 0">
-      <ul
-        id="item-list-ul"
-        class="no-left item-list-ul"
-        v-for="item in result"
-        :key="item.unique_item_code"
-      >
-        <li class="item-list-li">
+      <ul id="item-list-ul" class="no-left item-list-ul">
+        <li class="item-list-li" :key="item" v-for="item in result">
           <div class="item-rank-container" v-if="type === 'index'">
             <i
               :class="[

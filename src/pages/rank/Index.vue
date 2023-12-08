@@ -104,7 +104,10 @@ export default {
         child.value.condition.key_word = keyword
         child.value.search()
       } else {
-        router.push({ name: 'rankSearch', query: { keyword } })
+        router.push({
+          name: 'rankSearch',
+          query: { keyword, Cpage: route.query.Cpage || 'rakuten' }
+        })
       }
     }
     const state = reactive({
