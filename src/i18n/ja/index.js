@@ -260,7 +260,7 @@ export default {
   $personalList: '会員情報',
   $personal: 'アカウント',
   // plan
-  $inProcessPlan: '計画中',
-  $finishedPlan: '完了',
+  $planPlanning: '計画中',
+  $planDone: '完了',
   $planDetail: '改善・改修概要'
 }
