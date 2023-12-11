@@ -5,9 +5,21 @@
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>
-      <SalesChart :resultState="resultState" ref="salesChart" />
-      <PriceChart :resultState="resultState" ref="priceChart" />
-      <RankingChart :resultState="resultState" ref="rankingChart" />
+      <SalesChart
+        :resultState="resultState"
+        ref="salesChart"
+        v-if="isFinished"
+      />
+      <PriceChart
+        :resultState="resultState"
+        ref="priceChart"
+        v-if="isFinished"
+      />
+      <RankingChart
+        :resultState="resultState"
+        ref="rankingChart"
+        v-if="isFinished"
+      />
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -28,6 +40,7 @@
 
 <script>
 import { defineComponent, onMounted, watch, nextTick, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 import * as echarts from 'echarts'
 
@@ -60,14 +73,10 @@ export default defineComponent({
   setup(props, { emit }) {
     const chartId = 'daily-asin-trend-chart'
     const group = 'group-item-price-trend-single'
-    const ids = [
-      'price-trend-line-chart',
-      'ranking-trend-line-chart',
-      'sales-trend-line-chart'
-    ]
     const resultState = reactive(props.resultState)
-
+    const route = useRoute()
     const salesChart = ref(null)
+    const isFinished = ref(false)
     const priceChart = ref(null)
     const rankingChart = ref(null)
 
@@ -80,9 +89,11 @@ export default defineComponent({
     }
 
     const chartResize = () => {
-      salesChart.value.resize()
-      priceChart.value.resize()
-      rankingChart.value.resize()
+      if (isFinished.value) {
+        salesChart.value.resize()
+        priceChart.value.resize()
+        rankingChart.value.resize()
+      }
     }
 
     const getAllAuthPro = (auth) => {
@@ -90,17 +101,30 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      watch(resultState, () => {
-        nextTick(() => {
-          ids.forEach((id) => {
-            const elem = document.getElementById(id)
-            if (elem) {
-              echarts.init(elem).group = group
-            }
-          })
-          echarts.connect(group)
-        })
-      })
+      isFinished.value = false
+      isFinished.value = true
+      watch(
+        resultState,
+        () => {
+          if (route.query.asin) {
+            nextTick(() => {
+              if (salesChart.value.getMyChart()) {
+                salesChart.value.getMyChart().group = group
+              }
+              if (priceChart.value.getMyChart()) {
+                priceChart.value.getMyChart().group = group
+              }
+              if (rankingChart.value.getMyChart()) {
+                rankingChart.value.getMyChart().group = group
+                echarts.connect(group)
+              }
+            })
+          }
+        },
+        {
+          deep: true
+        }
+      )
     })
 
     return {
@@ -110,7 +134,8 @@ export default defineComponent({
       salesChart,
       priceChart,
       rankingChart,
-      getAllAuthPro
+      getAllAuthPro,
+      isFinished
     }
   }
 })

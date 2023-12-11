@@ -1,5 +1,19 @@
 <template>
   <ResultFrame>
+    <div class="b-flex stat-tab-content">
+      <span
+        :class="isGroup ? 'stat-tab stat-tab-active' : 'stat-tab'"
+        @click="changeTab(true)"
+      >
+        グループASIN
+      </span>
+      <a
+        :class="!isGroup ? 'stat-tab stat-tab-active' : 'stat-tab'"
+        @click="changeTab(false)"
+      >
+        子ASIN
+      </a>
+    </div>
     <ChartFrame chartId="mainTrendChartId" @resize="chartResize">
       <template #title>
         <div v-if="showType == 1">
@@ -96,7 +110,7 @@ export default defineComponent({
       //
     }
     const initialMarket = route.query?.Cpage || 'rakuten'
-
+    const isGroup = ref(route.query?.is_group || false)
     const salesChart = ref(null)
     const rankingChart = ref(null)
 
@@ -115,6 +129,10 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
+    function changeTab(flag) {
+      isGroup.value = flag
+      emit('getResult', flag)
+    }
 
     return {
       resize,
@@ -125,7 +143,9 @@ export default defineComponent({
       chartResize,
       initialMarket,
       salesChart,
-      rankingChart
+      rankingChart,
+      isGroup,
+      changeTab
     }
   }
 })

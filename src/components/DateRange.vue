@@ -31,7 +31,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, nextTick } from 'vue'
+import { reactive, toRefs, nextTick, watch } from 'vue'
 
 export default {
   name: 'DateRange',
@@ -87,6 +87,18 @@ export default {
     }
 
     initDefaultValue()
+    watch(
+      () => props.startMonth,
+      () => {
+        validate()
+      }
+    )
+    watch(
+      () => props.endMonth,
+      () => {
+        validate()
+      }
+    )
     return {
       ...toRefs(state),
       validate,

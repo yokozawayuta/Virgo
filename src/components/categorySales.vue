@@ -69,7 +69,9 @@ export default {
       params.date_start = cloneDeep(prop.date_start)
       params.date_end = cloneDeep(prop.date_end)
     } else {
-      const monthRange = getLocal('shop-dateRange').monthRange
+      const monthRange = getLocal(
+        (route.currentRoute.value.query?.Cpage || 'rakuten') + 'shop-dateRange'
+      ).monthRange
       const arr = getMonthsInRange(monthRange.start, monthRange.end)
       params.date_start = arr[0]
       params.date_end = arr[arr.length - 1]

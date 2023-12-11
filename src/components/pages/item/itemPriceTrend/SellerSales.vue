@@ -19,21 +19,36 @@
       </div>
     </template>
     <template #content>
-      <NTable
-        :tableName="state.tableName"
-        :tableData="state.data"
-        :multipleSelect="false"
-        border
-        stripe
-      />
+      <div class="table-content" v-loading2="isLoading">
+        <NTable
+          :tableName="state.tableName"
+          :tableData="state.data"
+          :multipleSelect="false"
+          border
+          stripe
+          :defaultSort="defaultSort"
+          @changeSort="orderType($event)"
+        />
+        <div class="shop-pagination-content" v-if="state.data.length > 0">
+          <el-pagination
+            background
+            layout="prev, pager, next"
+            :total="state.totalNum"
+            v-model:current-page="state.curPage"
+            @current-change="handleCurrentChange"
+            :pageSize="20"
+            class="b-justify-end q-mt-md"
+          />
+        </div>
+      </div>
     </template>
   </ChartFrame>
 </template>
 <script>
-import { reactive, defineComponent, watch, onMounted } from 'vue'
+import { reactive, defineComponent, watch, onMounted, ref } from 'vue'
 
 import { $t } from 'src/boot/i18n'
-import { ChartFrame } from 'src/components'
+import { ChartFrame, Tooltip } from 'src/components'
 import store from 'src/store/index.js'
 import { numFormat } from 'src/util'
 
@@ -48,44 +63,143 @@ export default defineComponent({
   },
   emits: ['downloadSeller'],
   props: {
-    resultState: { require: true }
+    resultState: { require: true },
+    isLoading: { require: true }
   },
   setup(props, { emit }) {
     const state = reactive({
       tableName: [],
-      data: []
+      data: [],
+      totalNum: 0,
+      curPage: 1
     })
-
+    const defaultSort = ref({
+      prop: 'last_30_sales',
+      order: 'descending'
+    })
     const createTableData = () => {
       if (!props.resultState.seller?.list) return
-
+      state.totalNum = props.resultState.seller.total_num
       state.data = props.resultState.seller.list.map((list) => ({
         shop_title: list.shop_title,
+        shop_url: list.shop_url,
         last_30_price: numFormat(list.last_30_price),
-        last_7_sales: numFormat(list.last_7_sales),
-        last_14_sales: numFormat(list.last_14_sales),
-        last_30_sales: numFormat(list.last_30_sales)
+        last_7_sales: numFormat(list.last_7_sales / 1000),
+        last_14_sales: numFormat(list.last_14_sales / 1000),
+        last_30_sales: numFormat(list.last_30_sales / 1000)
       }))
     }
 
-    watch(() => props.resultState.seller, createTableData)
+    watch(
+      () => props.resultState.seller,
+      () => {
+        createTableData()
+      },
+      {
+        deep: true
+      }
+    )
     onMounted(createTableData)
 
     state.tableName = [
-      { label: $t('$shopName'), prop: 'shop_title' },
-      { label: $t('$price2'), prop: 'last_30_price', align: 'right' },
-      { label: $t('$last_7_sales'), prop: 'last_7_sales', align: 'right' },
-      { label: $t('$last_14_sales'), prop: 'last_14_sales', align: 'right' },
-      { label: $t('$last_30_sales'), prop: 'last_30_sales', align: 'right' }
+      {
+        label: $t('$shopName'),
+        prop: 'shop_title',
+        render(h, scope) {
+          return (
+            <div class="table-title">
+              <a target="_blank" href={scope.shop_url}>
+                {scope.shop_title}
+              </a>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$price2'),
+        prop: 'last_30_price',
+        align: 'right',
+        sortable: 'custom',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$price2')}</span>
+              <Tooltip msg="最近30日平均価格"></Tooltip>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$last_7_sales'),
+        prop: 'last_7_sales',
+        align: 'right',
+        sortable: 'custom',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$last_7_sales')}</span>
+              <Tooltip msg="Amazonのランキング順位、レビュー数、価格から算出した過去7日間の売上推定値です"></Tooltip>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$last_14_sales'),
+        prop: 'last_14_sales',
+        align: 'right',
+        sortable: 'custom',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$last_14_sales')}</span>
+              <Tooltip msg="Amazonのランキング順位、レビュー数、価格から算出した過去14日間の売上推定値です"></Tooltip>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$last_30_sales'),
+        prop: 'last_30_sales',
+        align: 'right',
+        sortable: 'custom',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$last_30_sales')}</span>
+              <Tooltip msg="Amazonのランキング順位、レビュー数、価格から算出した過去30日間の売上推定値です"></Tooltip>
+            </div>
+          )
+        }
+      }
     ]
 
-    const download = (type) => emit('downloadSeller', type)
+    const download = (type) => emit('downloadSeller', type, defaultSort.value)
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
-
+    const orderType = (type) => {
+      state.curPage = 1
+      defaultSort.value.prop = type.prop
+      defaultSort.value.order = type.order
+      const params = {
+        ...type,
+        page: 1
+      }
+      emit('orderType', params)
+    }
+    const handleCurrentChange = () => {
+      const params = {
+        prop: defaultSort.value.prop,
+        order: defaultSort.value.order,
+        page: state.curPage
+      }
+      emit('orderType', params)
+    }
     return {
       state,
       download,
-      getAllAuthPro
+      getAllAuthPro,
+      orderType,
+      defaultSort,
+      handleCurrentChange
     }
   }
 })

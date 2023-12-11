@@ -211,19 +211,29 @@ export default {
     const now = new Date()
     if (
       new Date(state.dateStart).getTime() >
-        new Date(getLocal('shop-dateRange')?.dayRange?.end).getTime() ||
+        new Date(
+          getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+        ).getTime() ||
       new Date(state.dateStart).getTime() <
-        new Date(getLocal('shop-dateRange')?.dayRange?.start).getTime()
+        new Date(
+          getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+        ).getTime()
     ) {
-      state.dateStart = getLocal('shop-dateRange')?.dayRange?.start
-      state.dateEnd = getLocal('shop-dateRange')?.dayRange?.end
+      state.dateStart = getLocal(
+        state.market + 'shop-dateRange'
+      )?.dayRange?.start
+      state.dateEnd = getLocal(state.market + 'shop-dateRange')?.dayRange?.end
     }
     if (
       !state.dateStart ||
       new Date(state.dateStart).getTime() <
-        new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
+        new Date(
+          getLocal(state.market + 'shop-dateRange').dayRange.start
+        ).getTime() ||
       new Date(state.dateStart).getTime() >
-        new Date(getLocal('shop-dateRange').dayRange.end).getTime()
+        new Date(
+          getLocal(state.market + 'shop-dateRange').dayRange.end
+        ).getTime()
     ) {
       state.dateStart = dayjs(
         new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
@@ -237,9 +247,13 @@ export default {
     if (
       !state.dateEnd ||
       new Date(state.dateEnd).getTime() >
-        new Date(getLocal('shop-dateRange').dayRange.end).getTime() ||
+        new Date(
+          getLocal(state.market + 'shop-dateRange').dayRange.end
+        ).getTime() ||
       new Date(state.dateEnd).getTime() <
-        new Date(getLocal('shop-dateRange').dayRange.start).getTime()
+        new Date(
+          getLocal(state.market + 'shop-dateRange').dayRange.start
+        ).getTime()
     ) {
       state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format(
         'YYYY-MM-DD'

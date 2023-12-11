@@ -17,25 +17,25 @@
           }}
           <span class="add-text">
             {{
-              itemList[index].can_delete_item_count * 1 +
-              itemList[index].cannot_delete_item_count * 1
+              itemList[index]?.can_delete_item_count * 1 +
+              itemList[index]?.cannot_delete_item_count * 1
             }}
           </span>
           {{ $t('$deleteNoticeItem5') }}
         </p>
-        <p v-if="itemList[index].cannot_delete_item_count > 0">
+        <p v-if="itemList[index]?.cannot_delete_item_count > 0">
           <span class="add-text">
-            {{ itemList[index].cannot_delete_item_count }}
+            {{ itemList[index]?.cannot_delete_item_count }}
           </span>
           {{ $t('$deleteNoticeItem1') }}
         </p>
         <p>
           <span class="add-text">
-            {{ itemList[index].can_delete_item_count }}
+            {{ itemList[index]?.can_delete_item_count }}
           </span>
           {{ $t('$deleteNoticeItem2') }}
         </p>
-        <p v-if="itemList[index].can_delete_catalog">
+        <p v-if="itemList[index]?.can_delete_catalog">
           {{ $t('$deleteNoticeItem3') }}
         </p>
         <p v-else>{{ $t('$deleteNoticeItem4') }}</p>
@@ -58,6 +58,7 @@ import { defineComponent, inject, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
+import { debounce } from 'lodash'
 
 import { deleteCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
@@ -88,7 +89,7 @@ export default defineComponent({
       cannot_delete_item_count: inject('cannot_delete_item_count'),
       isAllDelete: inject('isAllDelete')
     })
-    const delCatalog = () => {
+    const delCatalog = debounce(() => {
       const checkedArray = []
       for (const item of prop.checked) {
         checkedArray.push(item)
@@ -107,11 +108,12 @@ export default defineComponent({
             ElMessage.error($t('$deleteCatalogFailed'))
           }
           hideDialog()
+          emit('reset')
         })
         .catch((res) => {
           errorHandler(res)
         })
-    }
+    }, 1000)
 
     const errorHandler = (res) => {
       if (!res) {
@@ -122,7 +124,6 @@ export default defineComponent({
       state.cannot_delete_item_count = []
       state.can_delete_item_count = []
       state.isAllDelete = false
-      // emit('reset')
       state.isShow = !state.isShow
     }
     return {

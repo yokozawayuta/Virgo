@@ -190,12 +190,13 @@ const condition = {
 
   $condition29: 'ver2017',
   $condition30: '正式版',
-  $condition31: '正式版',
-  $condition32: 'β版',
+  $condition31: 'ver2018',
+  $condition32: '正式版',
   $condition33: '※ver2017は2023/11/15 廃止予定',
   $condition34: '価格フォーマットエラー',
   $condition35: '旧',
-  $condition36: 'ver4.0'
+  $condition36: 'ver4.0',
+  $condition37: '※ver2018は2024/11/15 廃止予定'
 }
 
 const maker = {
@@ -426,6 +427,9 @@ export default {
   $categorySetting_max: 'ジャンルは最大20個設定できます。',
   $category_add: 'ジャンル追加',
   $category_del: 'ジャンル削除',
+  $stat_latest_price: '最新価格(円)',
+  $stat_latest_price_tooltip: 'Nintが保有するクロールデータの最新価格',
+  $stat_avg_price_tooltip: '指定期間売上÷指定期間販売量',
   ...trend,
   ...hotShop,
   ...scale,

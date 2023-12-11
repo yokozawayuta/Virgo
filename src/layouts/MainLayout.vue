@@ -493,7 +493,12 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="page-padding">
-        <router-view v-if="$route.fullPath.includes('stat')" />
+        <router-view
+          v-if="
+            $route.fullPath.includes('stat') ||
+            $route.fullPath.includes('asinTrend')
+          "
+        />
         <router-view v-else :key="$route.fullPath" />
       </q-page>
     </q-page-container>
@@ -580,7 +585,6 @@ import { clearNintLocalStorage } from 'src/util/localstorage.js'
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
 import ErrorNoAuth from 'src/pages/ErrorNoAuth'
-import { getLocal } from 'src/pages/shop/list/compare/compare'
 
 export default {
   name: 'MainLayout',
@@ -641,7 +645,7 @@ export default {
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
         url38: `${process.env.BASEURL}/v/dashboard/my-shop`,
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
-        url36: `${process.env.BASEURL}/amazon/item`
+        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
       }
     })
 
@@ -823,19 +827,23 @@ export default {
 
           localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
 
-          const dateRes = await getDateRange()
-          if (dateRes.data.code === 20000) {
-            const params = JSON.stringify({
-              monthRange: {
-                start: dateRes.data.data.month.start,
-                end: dateRes.data.data.month.end
-              },
-              dayRange: {
-                start: dateRes.data.data.day.start,
-                end: dateRes.data.data.day.end
-              }
+          if (!localStorage.getItem(market.value + 'shop-dateRange')) {
+            const dateRes = await getDateRange({
+              market: market.value || 'rakuten'
             })
-            localStorage.setItem('shop-dateRange', params)
+            if (dateRes.data.code === 20000) {
+              const params = JSON.stringify({
+                monthRange: {
+                  start: dateRes.data.data.month.start,
+                  end: dateRes.data.data.month.end
+                },
+                dayRange: {
+                  start: dateRes.data.data.day.start,
+                  end: dateRes.data.data.day.end
+                }
+              })
+              localStorage.setItem(market.value + 'shop-dateRange', params)
+            }
           }
         }
       }
@@ -850,8 +858,10 @@ export default {
         )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
-        if (!getLocal('shop-dateRange')) {
-          const dateRes = await getDateRange()
+        if (!localStorage.getItem(market.value + 'shop-dateRange')) {
+          const dateRes = await getDateRange({
+            market: market.value || 'rakuten'
+          })
           if (dateRes.data.code === 20000) {
             const params = JSON.stringify({
               monthRange: {
@@ -863,9 +873,10 @@ export default {
                 end: dateRes.data.data.day.end
               }
             })
-            localStorage.setItem('shop-dateRange', params)
+            localStorage.setItem(market.value + 'shop-dateRange', params)
           }
         }
+
         allAuthLoaded.value = true
       } else {
         clearNintLocalStorage()
@@ -1166,13 +1177,13 @@ export default {
         route.path.indexOf('/item/') > -1 &&
         authVisibleMap.value[newMarket].item
       ) {
-        if (
-          newMarket === 'amazon' &&
-          !getAllAuthPro('ServicePackSuperAdmin') &&
-          !getAllAuthPro('ServicePackAdmin')
-        ) {
-          return false
-        }
+        // if (
+        //   newMarket === 'amazon' &&
+        //   !getAllAuthPro('ServicePackSuperAdmin') &&
+        //   !getAllAuthPro('ServicePackAdmin')
+        // ) {
+        //   return false
+        // }
         return true
       } else if (
         (route.path.indexOf('/statEnt') > -1 ||
@@ -1268,10 +1279,35 @@ export default {
     dataLayer.push({
       uid: username.value.replace('_y', '')
     })
-
     setTimeout(function () {
       getGtm(window, document, 'script', 'dataLayer', 'GTM-TJNB8LZ')
     }, 300)
+    watch(
+      () => route.query.Cpage,
+      async (newVal) => {
+        if (!localStorage.getItem(market.value + 'shop-dateRange')) {
+          const dateRes = await getDateRange({
+            market: market.value || 'rakuten'
+          })
+          if (dateRes.data.code === 20000) {
+            const params = JSON.stringify({
+              monthRange: {
+                start: dateRes.data.data.month.start,
+                end: dateRes.data.data.month.end
+              },
+              dayRange: {
+                start: dateRes.data.data.day.start,
+                end: dateRes.data.data.day.end
+              }
+            })
+            localStorage.setItem(market.value + 'shop-dateRange', params)
+          }
+        }
+      },
+      {
+        deep: true
+      }
+    )
     return {
       url,
       onItemClick,

@@ -19,7 +19,7 @@ export default defineComponent({
     resultState: { require: true }
   },
   setup(props, { emit }) {
-    const download = (type) => emit('download', { type })
+    const download = (type) => emit('download', type)
 
     return {
       download
