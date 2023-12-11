@@ -18,10 +18,22 @@
               'date-div'
             ]"
           >
-            {{ $t('$dateRange') }}:{{ date }}
+            {{
+              segmentType === 'maker' && searchType === 'market'
+                ? (showType === 'sales'
+                    ? $t('$trend_tablep2')
+                    : $t('$trend_tablep3')) + '(Top20)'
+                : ''
+            }}{{ $t('$dateRange') }}:{{ date }}
           </div>
           <div class="date-div">
-            {{ $t('$compareDateRange') }}:{{ compareDate }}
+            {{
+              segmentType === 'maker' && searchType === 'market'
+                ? (showType === 'sales'
+                    ? $t('$trend_tablep2')
+                    : $t('$trend_tablep3')) + '(Top20)'
+                : ''
+            }}{{ $t('$compareDateRange') }}:{{ compareDate }}
           </div>
         </div>
         <div
@@ -208,9 +220,9 @@ export default {
           compare_id: '1_compare',
           compare_list: []
         })
-        const market = ['rakuten', 'yahoo', 'amazon']
+        const MARKET = ['rakuten', 'yahoo', 'amazon']
         let list = []
-        market.forEach((market) => {
+        MARKET.forEach((market) => {
           if (props.data?.data?.total_data?.[market]) {
             const item = cloneDeep(props.data?.data?.total_data?.[market])
             item.title = item.title.replace(
@@ -223,7 +235,7 @@ export default {
         chartDetailArr.value[0].list = list
 
         list = []
-        market.forEach((market) => {
+        MARKET.forEach((market) => {
           if (props.data?.compare_data?.total_data?.[market]) {
             const item = cloneDeep(
               props.data?.compare_data?.total_data?.[market]
@@ -240,7 +252,6 @@ export default {
           // trigger: 'axis',
           // confine: true,
           formatter: function (params) {
-            console.log(params)
             const data = `
                       <table>
                         <tbody>
@@ -274,43 +285,49 @@ export default {
             list: [],
             compare_id: '1_compare',
             compare_list: [],
-            title: 'TOP20'
+            title:
+              (props.showType === 'sales'
+                ? $t('$trend_tablep2')
+                : $t('$trend_tablep3')) + '(TOP20)'
           },
           {
             id: 'total',
             list: [],
             compare_id: 'total_compare',
             compare_list: [],
-            title: $t('$all2')
+            title:
+              (props.showType === 'sales'
+                ? $t('$trend_tablep2')
+                : $t('$trend_tablep3')) +
+              '(' +
+              $t('$all2') +
+              ')'
           }
         )
-        const market = ['rakuten', 'yahoo', 'amazon']
+        const MARKET = ['rakuten', 'yahoo', 'amazon']
         let list = []
-        market.forEach((market) => {
+        MARKET.forEach((market) => {
           if (props.data?.data?.list?.[market]) {
             list.push({ title: market, list: props.data?.data?.list?.[market] })
           }
         })
         chartDetailArr.value[0].list = list
 
-        list = []
-        market.forEach((market) => {
+        list = [{ title: '', list: [] }]
+        MARKET.forEach((market) => {
           if (props.data?.data?.total_data?.[market]) {
             const item2 = cloneDeep(props.data?.data?.total_data?.[market])
             item2.title = item2.title.replace(
               item2.title[0],
               item2.title[0].toUpperCase()
             )
-            list.push({
-              title: market,
-              list: [item2]
-            })
+            list[0].list.push(item2)
           }
         })
         chartDetailArr.value[1].list = list
 
         list = []
-        market.forEach((market) => {
+        MARKET.forEach((market) => {
           if (props.data?.compare_data?.list?.[market]) {
             list.push({
               title: market,
@@ -320,8 +337,8 @@ export default {
         })
         chartDetailArr.value[0].compare_list = list
 
-        list = []
-        market.forEach((market) => {
+        list = [{ title: '', list: [] }]
+        MARKET.forEach((market) => {
           if (props.data?.compare_data?.total_data?.[market]) {
             const item2 = cloneDeep(
               props.data?.compare_data?.total_data?.[market]
@@ -331,17 +348,13 @@ export default {
               item2.title[0].toUpperCase()
             )
 
-            list.push({
-              title: market,
-              list: [item2]
-            })
+            list[0].list.push(item2)
           }
         })
         chartDetailArr.value[1].compare_list = list
 
         const tooltip = {
           formatter: function (params) {
-            console.log(params)
             const data = `
                       <table>
                         <tbody>
@@ -373,9 +386,9 @@ export default {
         props.segmentType === 'category' ||
         (props.segmentType === 'maker' && props.searchType === 'market')
       ) {
-        const market = ['rakuten', 'yahoo', 'amazon']
+        const MARKET = ['rakuten', 'yahoo', 'amazon']
 
-        market.forEach((market) => {
+        MARKET.forEach((market) => {
           const item = {
             id: market,
             list: [],
@@ -407,7 +420,7 @@ export default {
           title: $t('$all2')
         }
 
-        market.forEach((market) => {
+        MARKET.forEach((market) => {
           if (props.data?.data?.total_data?.[market]) {
             const item2 = cloneDeep(props.data?.data?.total_data?.[market])
             item2.title = item2.title.replace(
@@ -433,7 +446,6 @@ export default {
         const tooltip = {
           // confine: true,
           formatter: function (params) {
-            console.log(params)
             const data = `
                       <table>
                         <tbody>

@@ -92,7 +92,7 @@ export default {
                   props.data.data.total_data[market][props.showType] / 1000
                 )
               } else {
-                item.total_data = '-'
+                item.total_data = '0'
               }
             } else {
               item.total_data = numFormat(
@@ -113,7 +113,7 @@ export default {
                     1000
                 )
               } else {
-                item.compare_total_data = '-'
+                item.compare_total_data = '0'
               }
             } else {
               item.compare_total_data = numFormat(
@@ -225,7 +225,7 @@ export default {
                 width: 200,
                 children: [
                   {
-                    label: $t('$stat_total'),
+                    label: $t('$stat_amount_to'),
                     width: 100,
                     fitColumn: true,
                     render(h, row) {
@@ -253,7 +253,7 @@ export default {
                 width: 200,
                 children: [
                   {
-                    label: $t('$stat_total'),
+                    label: $t('$stat_amount_to'),
                     width: 100,
                     fitColumn: true,
                     render(h, row) {
@@ -293,7 +293,7 @@ export default {
                   if (row[market + '_total']) {
                     return numFormat(row[market + '_total'] / 1000)
                   } else {
-                    return '-'
+                    return '0'
                   }
                 } else {
                   return numFormat(row[market + '_total'])
@@ -309,7 +309,7 @@ export default {
                   if (row[market + '_compare_total']) {
                     return numFormat(row[market + '_compare_total'] / 1000)
                   } else {
-                    return '-'
+                    return '0'
                   }
                 } else {
                   return numFormat(row[market + '_compare_total'])
@@ -346,7 +346,7 @@ export default {
                 if (detail[props.showType]) {
                   item.data = numFormat(detail[props.showType] / 1000)
                 } else {
-                  item.data = '-'
+                  item.data = '0'
                 }
               } else {
                 item.data = numFormat(detail[props.showType])
@@ -364,7 +364,7 @@ export default {
                     ] / 1000
                   )
                 } else {
-                  item.compare_data = '-'
+                  item.compare_data = '0'
                 }
               } else {
                 item.compare_data = numFormat(

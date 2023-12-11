@@ -65,7 +65,7 @@ export default {
 
     condition.value.show_type = 'sales'
     condition.value.search_type = 'jan'
-
+    delete condition.value.segment_type
     const showTypeList = [
       {
         value: 'sales',

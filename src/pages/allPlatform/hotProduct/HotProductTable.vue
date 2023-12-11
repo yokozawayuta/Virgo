@@ -128,7 +128,7 @@ export default {
           row.rank = item.rank
           row.title = item.title
           row.maker_title = item.maker_title
-          row.jan = item.maker_title
+          row.jan = item.jan
           marketArr.forEach((market) => {
             if (item[market]) {
               row[market + '_' + props.showType] =
@@ -191,14 +191,14 @@ export default {
                         render(h, row) {
                           return (
                             <div>
-                              <div>
+                              <div style="border-bottom: 1px solid #eee">
                                 {props.showType === 'sales'
                                   ? row[market + '_' + props.showType]
                                     ? numFormat(
                                         row[market + '_' + props.showType] /
                                           1000
                                       )
-                                    : '-'
+                                    : '0'
                                   : numFormat(
                                       row[market + '_' + props.showType]
                                     )}
@@ -224,7 +224,7 @@ export default {
                         render(h, row) {
                           return (
                             <div>
-                              <div>
+                              <div style="border-bottom: 1px solid #eee">
                                 {props.showType === 'sales'
                                   ? row[market + '_compare_' + props.showType]
                                     ? numFormat(
@@ -232,7 +232,7 @@ export default {
                                           market + '_compare_' + props.showType
                                         ] / 1000
                                       )
-                                    : '-'
+                                    : '0'
                                   : numFormat(
                                       row[market + '_compare_' + props.showType]
                                     )}
@@ -318,7 +318,7 @@ export default {
                           {props.showType === 'sales'
                             ? row[props.showType]
                               ? numFormat(row[props.showType] / 1000)
-                              : '-'
+                              : '0'
                             : numFormat(row[props.showType])}
                         </div>
                       </div>
@@ -359,7 +359,7 @@ export default {
                               ? numFormat(
                                   row['compare_' + props.showType] / 1000
                                 )
-                              : '-'
+                              : '0'
                             : numFormat(row['compare_' + props.showType])}
                         </div>
                       </div>
@@ -402,5 +402,8 @@ export default {
 <style scoped lang="scss">
 .btn {
   margin-right: 8px;
+}
+:deep(.cell) {
+  width: 100% !important;
 }
 </style>

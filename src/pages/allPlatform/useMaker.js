@@ -8,6 +8,7 @@ function useMaker(condition) {
   })
   function clearMakerValue() {
     delete condition.value.maker_title
+    delete condition.value.maker_id
   }
   function clearOption() {
     state.makerOptions = []
@@ -32,6 +33,7 @@ function useMaker(condition) {
             state.makerOptions.push({
               label: item.maker_title,
               value: item.maker_title,
+              id: item.maker_id,
               inner: setHightLight(item.maker_title, value.trim())
             })
           })

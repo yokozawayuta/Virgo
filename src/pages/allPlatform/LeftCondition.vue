@@ -77,6 +77,7 @@
           @clear="clearMakerValue"
           placeholder=" "
           @visible-change="clearOption"
+          @change="addMakerId"
         >
           <el-option
             v-for="item in makerOptions"
@@ -136,7 +137,7 @@
 
   <CategoryDialog
     v-model="showDialog"
-    @saveFinish="getNoticeCategoryFunc"
+    @saveFinish="saveFinish"
     :oriCheckedItem="oriCheckedItem"
   ></CategoryDialog>
 </template>
@@ -248,14 +249,18 @@ export default {
       const res = await getMonthRange()
 
       const { startMonth, endMonth } = res.data.data.date
-      state.monthOption = getMonthsInRange(startMonth, endMonth)
+      if (startMonth === '' || endMonth === '') {
+        state.monthOption = []
+      } else {
+        state.monthOption = getMonthsInRange(startMonth, endMonth)
+      }
       const length = state.monthOption.length
       if (length >= 2) {
         condition.value.date_start = state.monthOption[length - 1]
         condition.value.date_end = state.monthOption[length - 1]
         condition.value.compare_date_start = state.monthOption[length - 2]
         condition.value.compare_date_end = state.monthOption[length - 2]
-      } else if (length >= 2) {
+      } else if (length >= 1) {
         condition.value.date_start = state.monthOption[length - 1]
         condition.value.date_end = state.monthOption[length - 1]
         condition.value.compare_date_start = state.monthOption[length - 1]
@@ -286,11 +291,23 @@ export default {
       })
     }
 
+    async function saveFinish() {
+      getNoticeCategoryFunc()
+      await getDateRange()
+      emit('search')
+    }
+
     function delNoticeCategoryFunc() {
+      if (state.deleteCategory.length === 0) {
+        return
+      }
       setNoticeCategory({
         del_category: state.deleteCategory
-      }).then((res) => {
+      }).then(async (res) => {
+        state.deleteCategory = []
         getNoticeCategoryFunc()
+        await getDateRange()
+        emit('search')
       })
     }
 
@@ -303,6 +320,15 @@ export default {
         result += cate.cid_name
       })
       return result
+    }
+
+    function addMakerId() {
+      if (condition.value.maker_title && makerOptions.value.length > 0) {
+        const target = makerOptions.value.filter(
+          (makerOption) => makerOption.value === condition.value.maker_title
+        )
+        condition.value.maker_id = target[0].id
+      }
     }
 
     onMounted(async () => {
@@ -332,7 +358,9 @@ export default {
       getNoticeCategoryFunc,
       MARKETARR,
       delNoticeCategoryFunc,
-      geneCategoryLabel
+      geneCategoryLabel,
+      saveFinish,
+      addMakerId
     }
   }
 }

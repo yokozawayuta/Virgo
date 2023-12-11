@@ -536,15 +536,6 @@ const routes = [
         },
         component: () => import('pages/stat/ent/Index.vue')
       },
-
-      {
-        path: '/attributeAll',
-        name: 'attributeAll',
-        meta: {
-          title: $t('$stat_stat')
-        },
-        component: () => import('pages/allPlatform/Index.vue')
-      },
       {
         path: '/dashboard',
         name: 'dashboard',
@@ -616,12 +607,37 @@ const routes = [
       }
     ]
   },
+  {
+    path: '/attributeAll',
+    component: () => import('layouts/AllPlatformLayout.vue'),
+    name: '',
+    redirect: { name: 'attributeAll' },
+    children: [
+      {
+        path: 'top',
+        name: 'attributeAllDahsboard',
+        meta: {
+          title: 'ダッシュボード'
+        },
+        component: () => import('pages/allPlatform/dashboard/Index.vue')
+      },
+
+      {
+        path: 'index',
+        name: 'attributeAll',
+        meta: {
+          title: $t('$stat_stat')
+        },
+        component: () => import('pages/allPlatform/Index.vue')
+      }
+    ]
+  },
   // Always leave this as last one,
   // but you can also remove it
   {
     path: '/error/404',
     name: '404',
-    component: () => import('pages/allPlatform/Index.vue')
+    component: () => import('pages/ErrorNotFound.vue')
   },
 
   {

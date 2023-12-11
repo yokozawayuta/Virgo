@@ -1,42 +1,48 @@
 <template>
   <ResultFrame>
     <div v-loading2="loading">
-      <Bar
-        :data="data"
-        :searchType="searchType"
-        :showType="showType"
-        :segmentType="segmentType"
-        :key="key"
-        @download="emitDownload"
-        @switchBar="switchBar"
-        v-if="!showCombineChart"
-      ></Bar>
-      <Bar2
-        :data="data"
-        :searchType="searchType"
-        :showType="showType"
-        :segmentType="segmentType"
-        :key="key"
-        @download="emitDownload"
-        @switchBar="switchBar"
-        v-else
-      ></Bar2>
-      <Pie
-        :data="data"
-        :searchType="searchType"
-        :showType="showType"
-        :segmentType="segmentType"
-        :key="key"
-        @download="emitDownload"
-      ></Pie>
-      <ScaleTable
-        :data="data"
-        :searchType="searchType"
-        :showType="showType"
-        :segmentType="segmentType"
-        :key="key"
-        @download="emitDownload"
-      ></ScaleTable>
+      <div class="q-mb-md" v-if="!showCombineChart">
+        <Bar
+          :data="data"
+          :searchType="searchType"
+          :showType="showType"
+          :segmentType="segmentType"
+          :key="key"
+          @download="emitDownload"
+          @switchBar="switchBar"
+        ></Bar>
+      </div>
+      <div class="q-mb-md" v-else>
+        <Bar2
+          :data="data"
+          :searchType="searchType"
+          :showType="showType"
+          :segmentType="segmentType"
+          :key="key"
+          @download="emitDownload"
+          @switchBar="switchBar"
+        ></Bar2>
+      </div>
+      <div class="q-mb-md">
+        <Pie
+          :data="data"
+          :searchType="searchType"
+          :showType="showType"
+          :segmentType="segmentType"
+          :key="key"
+          @download="emitDownload"
+        ></Pie>
+      </div>
+      <div class="q-mb-md">
+        <ScaleTable
+          :data="data"
+          :searchType="searchType"
+          :showType="showType"
+          :segmentType="segmentType"
+          :key="key"
+          @download="emitDownload"
+        ></ScaleTable>
+      </div>
     </div>
   </ResultFrame>
 </template>

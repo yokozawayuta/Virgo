@@ -8,152 +8,153 @@
       @update:modelValue="update"
       :modelValue="modelValue"
     >
-      <q-expansion-item v-model="expanded" dense dense-toggle>
-        <template #header>
-          <div class="title b-pointer">
-            <q-icon name="fas fa-sliders-h"></q-icon>
-            <span>{{ $t('$condition') }}</span>
-          </div>
-        </template>
-        <div class="main">
-          <el-row :gutter="30">
-            <el-col :span="3" style="min-width: 150px">
-              <div class="select-content">
-                <span class="title">{{ $t('$trend_index16') }}</span>
-                <DateRange
-                  :vertical="true"
-                  v-model:startMonth="condition.date_start"
-                  v-model:endMonth="condition.date_end"
-                  :monthArr="monthOption"
-                />
-              </div>
-            </el-col>
+      <div v-loading2="loading">
+        <q-expansion-item v-model="expanded" dense dense-toggle>
+          <template #header>
+            <div class="title b-pointer">
+              <q-icon name="fas fa-sliders-h"></q-icon>
+              <span>{{ $t('$condition') }}</span>
+            </div>
+          </template>
+          <div class="main">
+            <el-row :gutter="30">
+              <el-col :span="3" style="min-width: 150px">
+                <div class="select-content">
+                  <span class="title">{{ $t('$trend_index16') }}</span>
+                  <DateRange
+                    :vertical="true"
+                    v-model:startMonth="condition.date_start"
+                    v-model:endMonth="condition.date_end"
+                    :monthArr="monthOption"
+                  />
+                </div>
+              </el-col>
 
-            <!--  算法权限，后端返回 选项值？ -->
-            <el-col
-              :span="3"
-              style="min-width: 150px"
-              v-for="cal in calculationOptions"
-              :key="cal.market"
-            >
-              <NStatSelect
-                v-model="condition[cal.market + '_calculation']"
-                :dataList="cal.list"
-                :size="3"
-                :title="
-                  cal.market.replace(
-                    cal.market[0],
-                    cal.market[0].toUpperCase()
-                  ) + $t('$condition25')
-                "
-                :Id="cal.market + '_calculation'"
-              ></NStatSelect>
-              <p>{{ cal.tooltip }}</p>
-            </el-col>
-            <el-col :span="3" style="min-width: 150px">
-              <NStatSelect
-                v-model="condition.show_type"
-                :dataList="showTypeList"
-                :size="3"
-                :title="$t('$trend_index3')"
-                Id="show_type"
-              ></NStatSelect>
-            </el-col>
+              <!--  算法权限，后端返回 选项值？ -->
+              <el-col
+                :span="3"
+                style="min-width: 150px"
+                v-for="cal in calculationOptions"
+                :key="cal.market"
+              >
+                <NStatSelect
+                  v-model="condition[cal.market.slice(0, 1) + '_calculation']"
+                  :dataList="cal.list"
+                  :size="3"
+                  :title="
+                    cal.market.replace(
+                      cal.market[0],
+                      cal.market[0].toUpperCase()
+                    ) + $t('$condition25')
+                  "
+                  :Id="cal.market.slice(0, 1) + '_calculation'"
+                ></NStatSelect>
+                <p>{{ cal.tooltip }}</p>
+              </el-col>
+              <el-col :span="3" style="min-width: 150px">
+                <NStatSelect
+                  v-model="condition.show_type"
+                  :dataList="showTypeList"
+                  :size="3"
+                  :title="$t('$trend_index3')"
+                  Id="show_type"
+                ></NStatSelect>
+              </el-col>
 
-            <el-col :span="8" style="min-width: 300px">
-              <div class="select-content">
-                <span class="title">{{ $t('$stat_search_key') }}</span>
-                <el-input
-                  v-model="condition.keyword"
-                  :placeholder="$t('$stat_placholder_item')"
-                ></el-input>
-              </div>
-            </el-col>
+              <el-col :span="8" style="min-width: 300px">
+                <div class="select-content">
+                  <span class="title">{{ $t('$stat_search_key') }}</span>
+                  <el-input
+                    v-model="condition.keyword"
+                    :placeholder="$t('$stat_placholder_item')"
+                  ></el-input>
+                </div>
+              </el-col>
 
-            <el-col :span="4" style="min-width: 150px">
-              <div class="select-content">
-                <span class="title">{{ $t('$condition10') }}</span>
-                <div class="b-flex b-align-center">
-                  <el-select
-                    v-model="condition.maker_title"
-                    filterable
-                    remote
-                    :remote-method="remoteMaker"
-                    :loading="makerLoading"
-                    clearable
-                    @clear="clearMakerValue"
-                    placeholder=" "
-                    @visible-change="clearOption"
-                    style="width: 100%"
-                  >
-                    <el-option
-                      v-for="item in makerOptions"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.value"
+              <el-col :span="4" style="min-width: 150px">
+                <div class="select-content">
+                  <span class="title">{{ $t('$condition10') }}</span>
+                  <div class="b-flex b-align-center">
+                    <el-select
+                      v-model="condition.maker_title"
+                      filterable
+                      remote
+                      :remote-method="remoteMaker"
+                      :loading="makerLoading"
+                      clearable
+                      @clear="clearMakerValue"
+                      placeholder=" "
+                      @visible-change="clearOption"
+                      style="width: 100%"
                     >
-                      <div v-html="item.inner"></div>
-                    </el-option>
-                  </el-select>
-                  <div v-if="makerLoading" class="b-flex b-align-center">
-                    <div class="loaderWrapper-inline">
-                      <div
-                        class="loader-inline"
-                        style="width: 15px; height: 15px"
-                      ></div>
+                      <el-option
+                        v-for="item in makerOptions"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                      >
+                        <div v-html="item.inner"></div>
+                      </el-option>
+                    </el-select>
+                    <div v-if="makerLoading" class="b-flex b-align-center">
+                      <div class="loaderWrapper-inline">
+                        <div
+                          class="loader-inline"
+                          style="width: 15px; height: 15px"
+                        ></div>
+                      </div>
                     </div>
                   </div>
                 </div>
+              </el-col>
+            </el-row>
+            <el-row class="b-justify-center">
+              <div class="search-btn">
+                <div class="btn" @click="search()">
+                  <span>{{ $t('$stat_search') }}</span>
+                </div>
               </div>
-            </el-col>
-          </el-row>
-          <el-row class="b-justify-center">
-            <div class="search-btn">
-              <div class="btn" @click="search()">
-                <span>{{ $t('$stat_search') }}</span>
-              </div>
+            </el-row>
+          </div>
+        </q-expansion-item>
+
+        <ResultFrame>
+          <div class="b-flex stat-tab-content">
+            <div
+              v-for="item in tabList"
+              :key="item.type"
+              :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+              @click="switchTab(item.type)"
+            >
+              <i :class="item.icon" class="b-mr-5"></i>
+              {{ item.name }}({{
+                item.type === 'rakuten'
+                  ? rakutenNum
+                  : item.type === 'yahoo'
+                  ? yahooNum
+                  : amazonNum
+              }})
             </div>
-          </el-row>
-        </div>
-      </q-expansion-item>
-
-      <ResultFrame>
-        <div class="b-flex stat-tab-content">
-          <div
-            v-for="item in tabList"
-            :key="item.type"
-            :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-            @click="switchTab(item.type)"
-          >
-            <i :class="item.icon" class="b-mr-5"></i>
-            {{ item.name }}({{
-              item.type === 'rakuten'
-                ? rakutenNum
-                : item.type === 'yahoo'
-                ? yahooNum
-                : amazonNum
-            }})
+            <q-space></q-space>
+            <div class="category-num">
+              {{ $t('$categorySetting_length') }}({{ totalNum }}/20)
+            </div>
           </div>
-          <q-space></q-space>
-          <div class="category-num">
-            {{ $t('$categorySetting_length') }}({{ totalNum }}/20)
+          <div class="tab-content overflow">
+            <CategoryChart
+              :resData="resData"
+              :showType="showType"
+              :checkedItem="checkedItem"
+              :index="index"
+              :total="totalNum"
+              @updateCheckedItem="handleCheckedItem"
+              @searchNext="handleSearchNext"
+              v-for="(resData, index) in resDataArr"
+              :key="resData"
+            ></CategoryChart>
           </div>
-        </div>
-        <div class="tab-content overflow" v-loading2="loading">
-          <CategoryChart
-            :resData="resData"
-            :showType="showType"
-            :checkedItem="checkedItem"
-            :index="index"
-            :total="totalNum"
-            @updateCheckedItem="handleCheckedItem"
-            @searchNext="handleSearchNext"
-            v-for="(resData, index) in resDataArr"
-            :key="resData"
-          ></CategoryChart>
-        </div>
-      </ResultFrame>
-
+        </ResultFrame>
+      </div>
       <template #footer>
         <div class="b-flex b-justify-end">
           <div class="search-btn">
@@ -178,10 +179,9 @@ import { ElMessage } from 'element-plus'
 import { difference, cloneDeep } from 'lodash'
 
 import {
-  getScaleData,
   setNoticeCategory,
   getCategoryList,
-  getMonthRange as getMonthRangeApi
+  getCategoryMonth
 } from 'src/api/statAll.js'
 import { $t } from 'src/boot/i18n'
 import { getMonthsInRange } from 'src/util/date.js'
@@ -215,20 +215,40 @@ export default {
       showType: 'sales',
       checkedItem: [],
       monthOption: [],
-      loading: false
+      loading: false,
+      month: {}
     })
 
     const condition = ref({})
     async function getDateRange() {
-      const res = await getMonthRangeApi()
+      const res = await getCategoryMonth()
+      state.month = res.data.data
+      tabList.value = []
+      tab.value = ''
+      if (state.month.rakuten) {
+        tabList.value.push({ type: 'rakuten', name: 'Rakuten' })
+      }
+      if (state.month.yahoo) {
+        tabList.value.push({ type: 'yahoo', name: 'Yahoo' })
+      }
+      if (state.month.amazon) {
+        tabList.value.push({ type: 'amazon', name: 'Amazon' })
+      }
+      if (tabList.value.length > 0) {
+        tab.value = tabList.value[0].type
+      }
 
-      const { startMonth, endMonth } = res.data.data.date
+      handleMonth(state.month[tab.value])
+    }
+
+    function handleMonth(monthObj) {
+      const { startMonth, endMonth } = monthObj
       state.monthOption = getMonthsInRange(startMonth, endMonth)
       const length = state.monthOption.length
       if (length >= 2) {
         condition.value.date_start = state.monthOption[length - 1]
         condition.value.date_end = state.monthOption[length - 1]
-      } else if (length >= 2) {
+      } else if (length >= 1) {
         condition.value.date_start = state.monthOption[length - 1]
         condition.value.date_end = state.monthOption[length - 1]
       } else {
@@ -258,15 +278,16 @@ export default {
     } = useMaker(condition)
 
     const tabList = ref([
-      { type: 'rakuten', name: 'Rakuten', value: 0 },
-      { type: 'yahoo', name: 'Yahoo', value: 0 },
-      { type: 'amazontree', name: 'Amazon', value: 10 }
+      // { type: 'rakuten', name: 'Rakuten' },
+      // { type: 'yahoo', name: 'Yahoo' },
+      // { type: 'amazontree', name: 'Amazon' }
     ])
 
-    const tab = ref('rakuten')
+    const tab = ref('')
 
     function switchTab(value) {
       tab.value = value
+      handleMonth(state.month[tab.value])
       search()
     }
 
@@ -274,117 +295,6 @@ export default {
       state.resDataArr = []
       searchCategory()
     }
-
-    const fakeData = [
-      {
-        summary: 123124115,
-        category: 'sss',
-        list: [
-          {
-            category_name: 'aaaa',
-            sales: 200000
-          },
-          {
-            category_name: 'aa',
-            sales: 2000
-          },
-          {
-            category_name: 'aan',
-            sales: 2000222
-          },
-          {
-            category_name: '3aan',
-            sales: 40222
-          },
-          {
-            category_name: 'aaaa',
-            sales: 200000
-          },
-          {
-            category_name: 'aa',
-            sales: 2000
-          },
-          {
-            category_name: 'aan',
-            sales: 2000222
-          },
-          {
-            category_name: '3aan',
-            sales: 40222
-          }
-        ]
-      },
-      {
-        summary: 123124115,
-        category: 'sss',
-        list: [
-          {
-            category_name: 'aaaa',
-            sales: 200000
-          },
-          {
-            category_name: 'aa',
-            sales: 2000
-          },
-          {
-            category_name: 'aan',
-            sales: 2000222
-          },
-          {
-            category_name: '3aan',
-            sales: 40222
-          },
-          {
-            category_name: 'aaaa',
-            sales: 200000
-          }
-        ]
-      },
-      {
-        summary: 123124115,
-        category: 'sss',
-        list: [
-          {
-            category_name: 'aaaa',
-            sales: 200000
-          },
-          {
-            category_name: 'aa',
-            sales: 2000
-          },
-          {
-            category_name: 'aan',
-            sales: 2000222
-          },
-          {
-            category_name: '3aan',
-            sales: 40222
-          }
-        ]
-      },
-      {
-        summary: 123124115,
-        category: 'sss',
-        list: [
-          {
-            category_name: 'aaaa',
-            sales: 200000
-          },
-          {
-            category_name: 'aa',
-            sales: 2000
-          },
-          {
-            category_name: 'aan',
-            sales: 2000222
-          },
-          {
-            category_name: '3aan',
-            sales: 40222
-          }
-        ]
-      }
-    ]
 
     function checked(cidPath) {
       let result = false
@@ -403,7 +313,6 @@ export default {
       if (!condition.value.keyword?.trim()) {
         params = {
           market: tab.value,
-          product_type: 'ent',
           date_start: condition.value.date_start,
           date_end: condition.value.date_end,
           show_type: condition.value.show_type,
@@ -412,11 +321,11 @@ export default {
           cid_path: cid
         }
         if (tab.value === 'rakuten') {
-          params.calculation = condition.value.rakuten_calculation
+          params.calculation = condition.value.r_calculation
         } else if (tab.value === 'yahoo') {
-          params.calculation = condition.value.yahoo_calculation
+          params.calculation = condition.value.y_calculation
         }
-        api = getScaleData
+        api = getCategoryList
       } else {
         params = {
           market: tab.value,
@@ -429,9 +338,10 @@ export default {
         }
         api = getCategoryList
       }
-
+      if (params.market === 'amazon') {
+        params.market = 'amazontree'
+      }
       state.showType = condition.value.show_type
-      console.log(params)
       api(params)
         .then((res) => {
           if (res.data.code === 20000) {
@@ -450,6 +360,14 @@ export default {
 
     function handleSearchNext(obj) {
       state.resDataArr.splice(obj.index, state.resDataArr.length)
+      if (state.resDataArr[obj.index - 2]) {
+        const cidArr = state.resDataArr[obj.index - 2].list.map(
+          (item) => item.info.cid_path
+        )
+        if (cidArr.includes(obj.cidPath)) {
+          return
+        }
+      }
       searchCategory(obj.cidPath)
     }
 
@@ -555,7 +473,7 @@ export default {
       tabList,
       tab,
       switchTab,
-      fakeData,
+
       handleCheckedItem,
       searchCategory,
       handleSearchNext,

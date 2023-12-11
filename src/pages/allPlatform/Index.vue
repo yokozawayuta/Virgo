@@ -8,6 +8,7 @@
       <LeftCondition
         v-model="condition"
         @initFinish="handleInit"
+        @search="handleInit"
       ></LeftCondition>
     </div>
     <div class="right-content">

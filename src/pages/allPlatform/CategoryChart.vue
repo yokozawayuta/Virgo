@@ -34,7 +34,18 @@
                   "
                   :disabled="disabled(item.info.cid_path)"
                 >
-                  {{ item.info.cid_name }}
+                  <div class="b-flex b-align-center">
+                    {{ item.info.cid_name }}
+                    <InfoTooltip
+                      v-if="!(item.info.flag * 1)"
+                      :msg="
+                        '購入期間:' +
+                        dayjs(item.info.buy_date_start).format('YYYY-MM-DD') +
+                        '-' +
+                        dayjs(item.info.buy_date_end).format('YYYY-MM-DD')
+                      "
+                    ></InfoTooltip>
+                  </div>
                 </el-checkbox>
               </td>
               <td class="x-scale"></td>
@@ -57,6 +68,7 @@
                     @click="
                       () => {
                         debounceSearchNext(
+                          item.info.flag,
                           item.info.cid_path,
                           item.info.is_parent * 1
                         )
@@ -78,14 +90,17 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
+import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 
 import { formatSalesUnit, formatNumUnit } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+
+import InfoTooltip from './InfoTooltip'
 export default {
   name: 'CategoryChart',
-  components: { ChartFrame },
+  components: { ChartFrame, InfoTooltip },
   props: {
     resData: {},
     showType: {},
@@ -111,7 +126,10 @@ export default {
       emit('updateCheckedItem', { value, cidPath })
     }
 
-    function searchNext(cidPath, isParent) {
+    function searchNext(flag, cidPath, isParent) {
+      if (!(flag * 1)) {
+        return
+      }
       if (isParent) {
         emit('searchNext', { index: props.index + 1, cidPath })
       }
@@ -126,6 +144,9 @@ export default {
           result = true
         }
       })
+      if (props.resData.summary.cid_path === cidPath) {
+        result = true
+      }
       return result
     }
 
@@ -136,12 +157,13 @@ export default {
       emitChecked,
       searchNext,
       disabled,
-      debounceSearchNext
+      debounceSearchNext,
+      dayjs
     }
   }
 }
 </script>
-<style style="scoped" lang="scss">
+<style lang="scss">
 .category {
   text-align: right;
   width: 50%;
@@ -150,6 +172,7 @@ export default {
   white-space: normal;
   height: unset;
 }
+
 .x-scale {
   width: 2%;
   border-top: 1px solid #add8e6;
@@ -163,6 +186,9 @@ export default {
   padding: 0 0 0 0;
   margin: 5px 0 5px 0;
   width: 0;
+}
+.bar:hover {
+  cursor: pointer;
 }
 
 .bar-table {

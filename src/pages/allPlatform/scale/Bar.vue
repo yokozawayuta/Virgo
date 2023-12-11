@@ -88,7 +88,6 @@
       </template>
       <template #btns>
         <NButton colorType="white" class="btn" @click="switchBar">
-          <q-icon class="fas fa-download q-mr-xs"></q-icon>
           {{ $t('$switchBar') }}
         </NButton>
 
@@ -306,6 +305,7 @@ export default {
       }
       mergedOption.series.forEach((series) => {
         series.barMaxWidth = 30
+        series.barMinHeight = 0
       })
       setOption(mergedOption)
       init()

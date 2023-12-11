@@ -17,15 +17,15 @@ function useCalculation(condition) {
 
     const rlist = []
     let rDefault = ''
-
-    if (getAllAuthEnt('RakutenCalculationV2')) {
-      rlist.push({ label: $t('$condition32'), value: 'v2' })
-      rDefault = 'v2'
-    }
     if (getAllAuthEnt('RakutenCalculationV1')) {
       rlist.push({ label: $t('$condition31'), value: 'v1' })
       rDefault = 'v1'
     }
+    if (getAllAuthEnt('RakutenCalculationV2')) {
+      rlist.push({ label: $t('$condition32'), value: 'v2' })
+      rDefault = 'v2'
+    }
+
     if (getAllAuthEnt('RakutenCalculationV1Default')) {
       rDefault = 'v1'
     }
@@ -56,7 +56,7 @@ function useCalculation(condition) {
         'rakuten',
         {
           list: rlist,
-          tooltip: '',
+          tooltip: $t('$condition37'),
           default: rDefault,
           market: 'rakuten'
         }

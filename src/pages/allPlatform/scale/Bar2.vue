@@ -63,8 +63,7 @@
       </template>
       <template #btns>
         <NButton colorType="white" class="btn" @click="switchBar">
-          <q-icon class="fas fa-download q-mr-xs"></q-icon>
-          {{ $t('$switchBar') }}
+          {{ $t('$switchBar2') }}
         </NButton>
 
         <NButton
@@ -293,6 +292,7 @@ export default {
       }
       mergedOption.series.forEach((series) => {
         series.barMaxWidth = 30
+        series.barMinHeight = 0
       })
       setOption(mergedOption)
       init()
@@ -302,6 +302,13 @@ export default {
         mergedOption.xAxis.data,
         myChart
       )
+      mergedOption.xAxis.axisLabel.formatter = function (value) {
+        if (value.length > 10) {
+          return value.slice(0, 10) + '...'
+        } else {
+          return value
+        }
+      }
       myChart.setOption(mergedOption)
     }
 
@@ -420,8 +427,6 @@ export default {
           // confine: true,
           trigger: 'axis',
           formatter: function (params) {
-            console.log(params)
-
             let data = `<table>
                           <tbody>
                            <tr>

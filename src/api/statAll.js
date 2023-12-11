@@ -10,7 +10,9 @@ export const STATALL_URL = {
   GETSCALEDATA: '/stat/get-scale-data',
   SETNOTICECATEGORY: '/statall/set-notice-category',
   GETNOTICECATEGORY: '/statall/get-notice-category',
-  GETCATEGORYLIST: '/statall/get-category-list'
+  GETCATEGORYLIST: '/statall/get-category-list',
+  GETTOPDATA: 'statall/get-top-data',
+  GETCATEGORYMONTH: 'statall/get-category-month'
 }
 export function getJanData(params) {
   return _post(STATALL_URL.GETJANDATA, params)
@@ -43,4 +45,10 @@ export function getNoticeCategory(params) {
 }
 export function getCategoryList(params) {
   return _post(STATALL_URL.GETCATEGORYLIST, params)
+}
+export function getTopData(params) {
+  return _post(STATALL_URL.GETTOPDATA, params)
+}
+export function getCategoryMonth(params) {
+  return _post(STATALL_URL.GETCATEGORYMONTH, params)
 }
