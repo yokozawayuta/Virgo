@@ -71,12 +71,7 @@
               v-model="category"
               ref="categoryRef"
             />
-            <template
-              v-if="
-                (market === 'rakuten' || market === 'yahoo') &&
-                calculationOption.length > 1
-              "
-            >
+            <template v-if="calculationOption.length > 1">
               <div class="label">{{ $t('$amazonType') }}</div>
               <el-select v-model="calculation">
                 <el-option
@@ -417,13 +412,19 @@ export default defineComponent({
         condition.market === 'amazon' ||
         condition.market === 'amazontree'
       ) {
-        resultArr.push({
-          label: $t('$amazonCalculation3'),
-          value: 'v3'
-        })
-
+        if (getAllAuthEnt('AmazonCalculationBeta')) {
+          resultArr.push({ label: $t('$condition32'), value: 'v3' })
+        }
+        if (getAllAuthEnt('AmazonCalculationV4')) {
+          resultArr.push({ label: 'Beta', value: 'v4' })
+        }
+        if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
+          result = 'v3'
+        }
+        if (getAllAuthEnt('AmazonCalculationV4Default')) {
+          result = 'v4'
+        }
         options.calculationOption = resultArr
-        result = 'v3'
       } else {
         if (getAllAuthEnt('YahooCalculationV1')) {
           resultArr.push({ label: $t('$condition35'), value: 'v1' })
