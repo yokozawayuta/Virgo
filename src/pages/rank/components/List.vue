@@ -257,6 +257,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { getSearchCount, getItemSales } from 'src/api/rank.js'
+import store from 'src/store/index.js'
 import {
   getRakutenSmallImg2,
   getYahooSmallImg2,
@@ -298,8 +299,8 @@ export default {
       amazon: 'Amazon'
     }
 
-    function getAllAuthPro(auth) {
-      return true
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
     }
     function calcRate(num) {
       return Math.floor(num)
