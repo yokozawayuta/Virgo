@@ -5,11 +5,19 @@
       <span class="boxTitleText">{{ $t('$planPlanning') }}</span>
     </el-header>
     <el-main>
-      <el-table :data="currentPlanListPlaning">
-        <el-table-column prop="title" />
-        <el-table-column align="right">
+      <el-table
+        highlight-current-row
+        :data="currentPlanListPlaning"
+        @current-change="handleCurrentChange"
+      >
+        <!-- el-table-column width can only be set here-->
+        <el-table-column prop="title" label="タイトル" width="400%" />
+        <el-table-column prop="date" label="公開日" />
+        <el-table-column prop="label" label="種類">
           <template #default="scope">
-            <el-button @click="handleView(scope.$index, 'in')">View</el-button>
+            <el-tag>
+              {{ scope.row.label }}
+            </el-tag>
           </template>
         </el-table-column>
       </el-table>
@@ -28,13 +36,19 @@
       <span class="boxTitleText">{{ $t('$planDone') }}</span>
     </el-header>
     <el-main>
-      <el-table :data="currentPlanListDone">
-        <el-table-column prop="title" />
-        <el-table-column align="right">
+      <el-table
+        highlight-current-row
+        :data="currentPlanListDone"
+        @current-change="handleCurrentChange"
+      >
+        <!-- el-table-column width can only be set here-->
+        <el-table-column prop="title" label="タイトル" width="400%" />
+        <el-table-column prop="date" label="公開日" />
+        <el-table-column prop="label" label="種類">
           <template #default="scope">
-            <el-button @click="handleView(scope.$index, 'finish')">
-              View
-            </el-button>
+            <el-tag>
+              {{ scope.row.label }}
+            </el-tag>
           </template>
         </el-table-column>
       </el-table>
@@ -49,62 +63,43 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 
-import {
-  planListPlanning,
-  planListDone,
-  paginationStatusPlanning as pagiStatusPlanning,
-  paginationStatusDone as pagiStatusDone
-} from '../../store/plan/index'
+import store from 'src/store/index.js'
+
+const pagiStatusPlanning = ref(store.state.plan.paginationStatusPlanning)
+const pagiStatusDone = ref(store.state.plan.paginationStatusDone)
 
 const currentPlanListPlaning = computed(() => {
-  return planListPlanning.value.list.slice(
-    (pagiStatusPlanning.value.currentPage - 1) *
-      pagiStatusPlanning.value.pageSize,
-    pagiStatusPlanning.value.currentPage * pagiStatusPlanning.value.pageSize
-  )
+  const slideInfo = store.getters['plan/getSliceInfoPlanning']
+  return store.state.plan.planListPlanning.slice(slideInfo.begin, slideInfo.end)
 })
 
 const currentPlanListDone = computed(() => {
-  return planListDone.value.list.slice(
-    (pagiStatusDone.value.currentPage - 1) * pagiStatusDone.value.pageSize,
-    pagiStatusDone.value.currentPage * pagiStatusDone.value.pageSize
-  )
+  const slideInfo = store.getters['plan/getSliceInfoDone']
+  return store.state.plan.planListDone.slice(slideInfo.begin, slideInfo.end)
 })
 
 const changePageInProgress = (pageNum) => {
-  pagiStatusPlanning.value.currentChange(pageNum)
+  store.commit('plan/setCurrentPagePlanning', pageNum)
 }
 
 const changePageFinish = (pageNum) => {
-  pagiStatusDone.value.currentChange(pageNum)
+  store.commit('plan/setCurrentPageDone', pageNum)
 }
 
-const handleView = (index, viewType) => {
-  console.log(index)
-  console.log(viewType)
-  if (viewType === 'in') {
-    const realIndex =
-      (pagiStatusPlanning.value.currentPage - 1) *
-        pagiStatusPlanning.value.pageSize +
-      index
-    console.log(realIndex)
-  } else if (viewType === 'finish') {
-    const realIndex =
-      (pagiStatusDone.value.currentPage - 1) * pagiStatusDone.value.pageSize +
-      index
-    console.log(realIndex)
-  }
+// todo: modify in the next step
+const handleCurrentChange = (page) => {
+  console.log(page)
 }
 </script>
 
 <style lang="scss" scoped>
 .boxTitle {
-  height: 20px;
+  height: 16px;
 }
 
 .boxTitleText {
-  margin-left: 10px;
+  margin-left: 8px;
 }
 </style>

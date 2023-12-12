@@ -19,7 +19,7 @@
 
 <style lang="scss" scoped>
 .boxTitleText {
-  margin-left: 10px;
+  margin-left: 8px;
 }
 
 .cardHeader {
@@ -28,6 +28,6 @@
 }
 
 .cardContent {
-  height: 500px;
+  height: 900px;
 }
 </style>
