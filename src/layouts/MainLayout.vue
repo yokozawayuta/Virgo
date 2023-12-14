@@ -629,7 +629,7 @@ export default {
         url25: `${process.env.BASEURL}/statPro/report/index`,
 
         url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
-        url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
+        url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
         url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
         url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
@@ -1203,6 +1203,11 @@ export default {
       } else if (
         route.path.indexOf('/notification/') > -1 &&
         authVisibleMap.value[newMarket].notification
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/personal/priceSimulation') > -1 &&
+        getAllAuthOther('priceSimulationVisiable')
       ) {
         return true
       } else {

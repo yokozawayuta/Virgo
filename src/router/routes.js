@@ -58,6 +58,11 @@ const routes = [
             path: 'letter',
             name: 'personalLetter',
             component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'priceSimulation',
+            name: 'priceSimulation',
+            component: () => import('pages/priceSimulation/Index.vue')
           }
         ]
       },
