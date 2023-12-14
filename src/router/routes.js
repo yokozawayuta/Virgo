@@ -594,6 +594,9 @@ const routes = [
       {
         path: '/plan',
         name: 'plan',
+        meta: {
+          title: $t('$plan')
+        },
         component: () => import('pages/plan/index.vue')
       },
       {

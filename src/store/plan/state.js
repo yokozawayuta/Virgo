@@ -1,18 +1,9 @@
-class PaginationStatus {
-  constructor(pageSize, currentPage, totalSize) {
-    this.pageSize = pageSize
-    this.currentPage = currentPage
-    this.totalSize = totalSize
-  }
-
-  currentChange(e) {
-    this.currentPage = e
-  }
-}
-
 export default () => ({
-  paginationStatusPlanning: new PaginationStatus(10, 1, 0),
-  paginationStatusDone: new PaginationStatus(10, 1, 0),
+  paginationStatusPlanning: { pageSize: 10, currentPage: 1 },
+  paginationStatusDone: { pageSize: 10, currentPage: 1 },
   planListPlanning: [],
-  planListDone: []
+  planListDone: [],
+  contentHeader: { label: '', title: '', date: '' },
+  contentBlocks: [],
+  tagMap: { データ精度: '', 新機能: 'success', 改善: 'warning' }
 })

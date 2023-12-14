@@ -1,63 +1,73 @@
 <template>
   <el-container id="planningBox">
-    <el-header class="boxTitle">
-      <q-icon name="fas fa-sliders-h"></q-icon>
-      <span class="boxTitleText">{{ $t('$planPlanning') }}</span>
-    </el-header>
     <el-main>
-      <el-table
-        highlight-current-row
-        :data="currentPlanListPlaning"
-        @current-change="handleCurrentChange"
-      >
-        <!-- el-table-column width can only be set here-->
-        <el-table-column prop="title" label="タイトル" width="400%" />
-        <el-table-column prop="date" label="公開日" />
-        <el-table-column prop="label" label="種類">
-          <template #default="scope">
-            <el-tag>
-              {{ scope.row.label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-pagination
-        layout="prev, pager, next, total"
-        :total="pagiStatusPlanning.totalSize"
-        :page-size="pagiStatusPlanning.pageSize"
-        @current-change="changePageInProgress"
-      ></el-pagination>
+      <el-card class="cardBody" shadow="hover">
+        <template #header>
+          <q-icon name="fas fa-sliders-h"></q-icon>
+          <span class="boxTitleText">{{ $t('$planPlanning') }}</span>
+        </template>
+        <el-table
+          ref="planListTablePlaning"
+          highlight-current-row
+          :data="currentPlanListPlaning"
+          @row-click="fetchPageDetailPlanning"
+        >
+          <!-- el-table-column width can only be set here-->
+          <el-table-column prop="title" label="タイトル" width="360%" />
+          <el-table-column prop="date" label="公開日" min-width="120%" />
+          <el-table-column prop="label" label="種類">
+            <template #default="scope">
+              <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
+                {{ scope.row.label }}
+              </el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+        <el-pagination
+          class="paginationBody"
+          background
+          layout="prev, pager, next, total"
+          :total="store.getters['plan/getLengthPlanning']"
+          :page-size="store.getters['plan/getPageSizePlanning']"
+          @current-change="changePageInProgress"
+        ></el-pagination>
+      </el-card>
     </el-main>
   </el-container>
 
   <el-container id="doneBox">
-    <el-header class="boxTitle">
-      <q-icon name="fas fa-sliders-h"></q-icon>
-      <span class="boxTitleText">{{ $t('$planDone') }}</span>
-    </el-header>
     <el-main>
-      <el-table
-        highlight-current-row
-        :data="currentPlanListDone"
-        @current-change="handleCurrentChange"
-      >
-        <!-- el-table-column width can only be set here-->
-        <el-table-column prop="title" label="タイトル" width="400%" />
-        <el-table-column prop="date" label="公開日" />
-        <el-table-column prop="label" label="種類">
-          <template #default="scope">
-            <el-tag>
-              {{ scope.row.label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-pagination
-        layout="prev, pager, next, total"
-        :total="pagiStatusDone.totalSize"
-        :page-size="pagiStatusDone.pageSize"
-        @current-change="changePageFinish"
-      ></el-pagination>
+      <el-card class="cardBody" shadow="hover">
+        <template #header>
+          <q-icon name="fas fa-sliders-h"></q-icon>
+          <span class="boxTitleText">{{ $t('$planDone') }}</span>
+        </template>
+        <el-table
+          ref="planListTableDone"
+          highlight-current-row
+          :data="currentPlanListDone"
+          @row-click="fetchPageDetailDone"
+        >
+          <!-- el-table-column properties width can only be set here-->
+          <el-table-column prop="title" label="タイトル" width="360%" />
+          <el-table-column prop="date" label="公開日" min-width="120%" />
+          <el-table-column prop="label" label="種類">
+            <template #default="scope">
+              <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
+                {{ scope.row.label }}
+              </el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+        <el-pagination
+          class="paginationBody"
+          background
+          layout="prev, pager, next, total"
+          :total="store.getters['plan/getLengthDone']"
+          :page-size="store.getters['plan/getPageSizeDone']"
+          @current-change="changePageFinish"
+        ></el-pagination>
+      </el-card>
     </el-main>
   </el-container>
 </template>
@@ -67,8 +77,8 @@ import { ref, computed } from 'vue'
 
 import store from 'src/store/index.js'
 
-const pagiStatusPlanning = ref(store.state.plan.paginationStatusPlanning)
-const pagiStatusDone = ref(store.state.plan.paginationStatusDone)
+const planListTablePlaning = ref()
+const planListTableDone = ref()
 
 const currentPlanListPlaning = computed(() => {
   const slideInfo = store.getters['plan/getSliceInfoPlanning']
@@ -81,25 +91,49 @@ const currentPlanListDone = computed(() => {
 })
 
 const changePageInProgress = (pageNum) => {
-  store.commit('plan/setCurrentPagePlanning', pageNum)
+  store.dispatch('plan/changeCurrentPagePlanning', pageNum)
 }
 
 const changePageFinish = (pageNum) => {
-  store.commit('plan/setCurrentPageDone', pageNum)
+  store.dispatch('plan/changeCurrentPageDone', pageNum)
 }
 
-// todo: modify in the next step
-const handleCurrentChange = (page) => {
-  console.log(page)
+const fetchPageDetail = (page) => {
+  store.dispatch('plan/changeHeader', page)
+  store.dispatch('plan/getData', page.id)
+}
+
+const fetchPageDetailPlanning = (page) => {
+  // unselect planListTableDone
+  planListTableDone.value.setCurrentRow()
+  fetchPageDetail(page)
+}
+
+const fetchPageDetailDone = (page) => {
+  // unselect planListTablePlaning
+  planListTablePlaning.value.setCurrentRow()
+  fetchPageDetail(page)
 }
 </script>
 
 <style lang="scss" scoped>
+.cardBody {
+  border-radius: 8px;
+}
+
+.paginationBody {
+  margin-top: 16px;
+}
+
 .boxTitle {
   height: 16px;
+  margin-top: 16px;
 }
 
 .boxTitleText {
+  color: #777;
+  font-size: 15px;
+  font-weight: bold;
   margin-left: 8px;
 }
 </style>

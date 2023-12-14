@@ -1,15 +1,23 @@
 <template>
-  <div class="mainBox">
-    <el-container>
-      <el-aside class="planBox">
-        <planBox />
-      </el-aside>
-      <detailBox />
-    </el-container>
+  <div class="breadCrumb">
+    <template v-for="(item, index) in breadCrumb" :key="index">
+      <span class="split" v-if="index !== 0">></span>
+      <span>{{ item }}</span>
+    </template>
   </div>
+  <el-container>
+    <el-aside class="planBox">
+      <planBox />
+    </el-aside>
+    <detailBox />
+  </el-container>
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 
 import detailBox from './detailBox.vue'
@@ -20,64 +28,30 @@ import planBox from './planBox.vue'
 // for (let i = 0; i < 100; i++) {
 //   data.push({ id: i, text: i })
 // }
-// store.commit('plan/parserDataPlanning', data)
-// store.commit('plan/setSizePlanning', store.getters['plan/getLengthPlanning'])
-// store.commit('plan/parserDataDone', data)
-// store.commit('plan/setSizeDone', store.getters['plan/getLengthDone'])
+// store.dispatch('plan/parserDataPlanning', data)
+// const page = store.state.plan.planListPlanning[0]
+// store.dispatch('plan/changeHeader', page)
+// store.dispatch('plan/getData', page.id)
+// store.dispatch('plan/parserDataDone', data)
 
-const fetchDataPlanning = async () => {
-  try {
-    const res = await fetch(
-      'https://asia-northeast1-nint-ec-basic.cloudfunctions.net/test-notion-for-nintec/planning-tasks',
-      {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${process.env.NOTION_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
-      }
-    )
-    const data = await res.json()
-    store.commit('plan/parserDataPlanning', data)
-    store.commit(
-      'plan/setSizePlanning',
-      store.getters['plan/getLengthPlanning']
-    )
-  } catch (e) {
-    console.log(e, 'error')
-  }
-}
+const route = useRouter()
+const breadCrumb = ref([])
 
-const fetchDataDone = async () => {
-  try {
-    const res = await fetch(
-      'https://asia-northeast1-nint-ec-basic.cloudfunctions.net/test-notion-for-nintec/done-tasks',
-      {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${process.env.NOTION_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
-      }
-    )
-    const data = await res.json()
-    store.commit('plan/parserDataDone', data)
-    store.commit('plan/setSizeDone', store.getters['plan/getLengthDone'])
-  } catch (e) {
-    console.log(e, 'error')
-  }
-}
+onMounted(() => {
+  // set breadCrumb
+  const market = route.currentRoute.value.query?.Cpage || 'rakuten'
+  breadCrumb.value.push(
+    market.replace(market[0], market[0].toUpperCase()),
+    $t('$plan')
+  )
+})
 
-fetchDataPlanning()
-fetchDataDone()
+// fetch and parser plan list
+store.dispatch('plan/fetchDataPlanning')
+store.dispatch('plan/fetchDataDone')
 </script>
 
 <style lang="scss" scoped>
-.mainBox {
-  background-color: white;
-  padding: 16px;
-}
-
 .planBox {
   width: 50%;
 }

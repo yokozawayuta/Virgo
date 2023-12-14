@@ -6,6 +6,18 @@ export const getLengthDone = (state) => {
   return state.planListDone.length
 }
 
+export const getPageSizePlanning = (state) => {
+  return state.paginationStatusPlanning.pageSize
+}
+
+export const getPageSizeDone = (state) => {
+  return state.paginationStatusDone.pageSize
+}
+
+export const getTagType = (state) => {
+  return state.tagMap
+}
+
 export const getSliceInfoPlanning = (state) => {
   const begin =
     (state.paginationStatusPlanning.currentPage - 1) *
