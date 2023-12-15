@@ -5,5 +5,7 @@ export default () => ({
   planListDone: [],
   contentHeader: { label: '', title: '', date: '' },
   contentBlocks: [],
-  tagMap: { データ精度: '', 新機能: 'success', 改善: 'warning' }
+  tagMap: { データ精度: '', 新機能: 'success', 改善: 'warning' },
+  // set default size as 400px
+  contentSize: '400px'
 })

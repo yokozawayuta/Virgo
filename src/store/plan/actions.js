@@ -11,13 +11,15 @@ export const fetchDataPlanning = async (context) => {
     })
     const data = await res.json()
     await context.dispatch('parserDataPlanning', data)
-    // init content box
-    const page = context.state.planListPlanning[0]
-    context.dispatch('changeHeader', page)
-    context.dispatch('getData', page.id)
   } catch (e) {
     console.log(e, 'error')
   }
+}
+
+export const initContentBox = async (context) => {
+  const page = context.state.planListPlanning[0]
+  context.dispatch('changeHeader', page)
+  context.dispatch('getData', page.id)
 }
 
 export const fetchDataDone = async (context) => {
@@ -37,11 +39,6 @@ export const fetchDataDone = async (context) => {
 }
 
 export const parserDataPlanning = (context, data) => {
-  // const planListPlanning = data.map((page) => {
-  //   const id = page.id
-  //   const title = page.text
-  //   return { id, title }
-  // })
   const planListPlanning = data.results.map((page) => {
     const id = page.id
     const title = page.properties.title.title[0].plain_text
@@ -53,11 +50,6 @@ export const parserDataPlanning = (context, data) => {
 }
 
 export const parserDataDone = (context, data) => {
-  // const planListDone = data.map((page) => {
-  //   const id = page.id
-  //   const title = page.text
-  //   return { id, title }
-  // })
   const planListDone = data.results.map((page) => {
     const id = page.id
     const title = page.properties.title.title[0].plain_text
@@ -104,12 +96,22 @@ export const getData = async (context, blockId) => {
     const data = await res.json()
     const blockList = data.results
     context.commit('initBlock')
-    // use for of to make blocks in right order
+    // use for...of... to make blocks in right order
     for (const block of blockList) {
+      if (block.type === 'paragraph') {
+        block.paragraph.rich_text.forEach((text) => {
+          // add line break
+          text.plain_text = text.plain_text.replace(/\n/, '<br>')
+        })
+      }
       const response = await renderer.render(block)
       context.commit('addBlock', response)
     }
   } catch (e) {
     console.log(e, `Error while handling block: ${blockId}`)
   }
+}
+
+export const changeContentSize = (context, sizeNum) => {
+  context.commit('setContentSize', sizeNum)
 }
