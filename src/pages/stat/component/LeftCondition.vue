@@ -179,7 +179,6 @@
     <div
       v-if="
         authVisibleMap.get('calculation').value &&
-        market !== 'amazon' &&
         calculationMap.get(market).list.length > 1
       "
       class="q-mt-md"
@@ -561,7 +560,8 @@ export default {
           () =>
             ['ent'].includes(props.type) &&
             (props.market === 'amazon'
-              ? true
+              ? getAllAuthEnt('AmazonCalculationBeta') ||
+                getAllAuthEnt('AmazonCalculationV4')
               : props.market === 'rakuten'
               ? getAllAuthEnt('RakutenCalculationV1') ||
                 getAllAuthEnt('RakutenCalculationV2')
@@ -615,8 +615,20 @@ export default {
       const alist = []
       let aDefault = ''
 
-      alist.push({ label: $t('$condition30'), value: 'v3' })
-      aDefault = 'v3'
+      if (getAllAuthEnt('AmazonCalculationBeta')) {
+        alist.push({ label: $t('$condition32'), value: 'v3' })
+        aDefault = 'v3'
+      }
+      if (getAllAuthEnt('AmazonCalculationV4')) {
+        alist.push({ label: 'Beta', value: 'v4' })
+        aDefault = 'v4'
+      }
+      if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
+        aDefault = 'v3'
+      }
+      if (getAllAuthEnt('AmazonCalculationV4Default')) {
+        aDefault = 'v4'
+      }
 
       const rlist = []
       let rDefault = ''
@@ -659,7 +671,7 @@ export default {
           'amazon',
           {
             list: alist,
-            tooltip: $t('$'),
+            tooltip: '',
             default: aDefault
           }
         ],

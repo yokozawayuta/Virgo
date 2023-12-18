@@ -87,7 +87,7 @@ export const getData = async (context, blockId) => {
     )
     const data = await res.json()
     const blockList = data.results
-    context.commit('initBlock')
+    await context.commit('initBlock')
     // use Promise.all() to make responses in right order
     const responses = await Promise.all(
       blockList.map(async (block) => {
@@ -110,9 +110,9 @@ export const getData = async (context, blockId) => {
 }
 
 export const changeContentSize = (context, sizeNum) => {
-  // set min-size as 400 and max-size as 1000
-  if (sizeNum > 1000) {
-    context.commit('setContentSize', 1000)
+  // set min-size as 400 and max-size as 1060
+  if (sizeNum > 1060) {
+    context.commit('setContentSize', 1060)
   } else if (sizeNum > 400) {
     context.commit('setContentSize', sizeNum)
   }
