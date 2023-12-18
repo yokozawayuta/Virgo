@@ -11,6 +11,7 @@ export const fetchDataPlanning = async (context) => {
     })
     const data = await res.json()
     await context.dispatch('parserDataPlanning', data)
+    context.dispatch('initContentBox')
   } catch (e) {
     console.log(e, 'error')
   }
@@ -32,7 +33,7 @@ export const fetchDataDone = async (context) => {
       }
     })
     const data = await res.json()
-    await context.dispatch('parserDataDone', data)
+    context.dispatch('parserDataDone', data)
   } catch (e) {
     console.log(e, 'error')
   }
@@ -110,9 +111,9 @@ export const getData = async (context, blockId) => {
 }
 
 export const changeContentSize = (context, sizeNum) => {
-  // set min-size as 400 and max-size as 1060
-  if (sizeNum > 1060) {
-    context.commit('setContentSize', 1060)
+  // set min-size as 400 and max-size as 1050
+  if (sizeNum > 1050) {
+    context.commit('setContentSize', 1050)
   } else if (sizeNum > 400) {
     context.commit('setContentSize', sizeNum)
   }
