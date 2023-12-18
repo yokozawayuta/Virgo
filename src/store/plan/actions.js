@@ -73,8 +73,9 @@ export const changeHeader = (context, page) => {
 }
 
 export const getData = async (context, blockId) => {
-  context.commit('initBlock', 'データ取得中のためお待ちください。 ')
   const renderer = new NotionRenderer()
+  context.commit('loading', true)
+  context.commit('initBlock', '')
   try {
     const res = await fetch(
       `${process.env.NOTION_API_URL}/blocks?block_id=${blockId}`,
@@ -87,7 +88,6 @@ export const getData = async (context, blockId) => {
     )
     const data = await res.json()
     const blockList = data.results
-    context.commit('initBlock')
     // use Promise.all() to make responses in right order
     const responses = await Promise.all(
       blockList.map(async (block) => {
@@ -101,19 +101,12 @@ export const getData = async (context, blockId) => {
         return response
       })
     )
+    context.commit('loading', false)
     responses.forEach((response) => {
       context.commit('addBlock', response)
     })
   } catch (e) {
+    context.commit('loading', false)
     console.log(e, `Error while handling block: ${blockId}`)
-  }
-}
-
-export const changeContentSize = (context, sizeNum) => {
-  // set min-size as 400 and max-size as 1000
-  if (sizeNum > 1000) {
-    context.commit('setContentSize', 1000)
-  } else if (sizeNum > 400) {
-    context.commit('setContentSize', sizeNum)
   }
 }

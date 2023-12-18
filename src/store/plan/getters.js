@@ -18,10 +18,6 @@ export const getTagType = (state) => {
   return state.tagMap
 }
 
-export const getContentSize = (state) => {
-  return state.contentSize
-}
-
 export const getSliceInfoPlanning = (state) => {
   const begin =
     (state.paginationStatusPlanning.currentPage - 1) *
@@ -39,4 +35,8 @@ export const getSliceInfoDone = (state) => {
   const end =
     state.paginationStatusDone.currentPage * state.paginationStatusDone.pageSize
   return { begin, end }
+}
+
+export const getLoading = (state) => {
+  return state.isLoading
 }
