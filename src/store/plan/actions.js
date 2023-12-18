@@ -18,7 +18,7 @@ export const fetchDataPlanning = async (context) => {
 
 export const initContentBox = async (context) => {
   const page = context.state.planListPlanning[0]
-  context.dispatch('changeHeader', page)
+  context.commit('setHeader', page)
   context.dispatch('getData', page.id)
 }
 
@@ -60,14 +60,6 @@ export const parserDataDone = (context, data) => {
   context.commit('setDataDone', planListDone)
 }
 
-// export const changeSizePlanning = (context) => {
-//   context.commit('setSizePlanning', context.state.planListPlanning.length)
-// }
-
-// export const changeSizeDone = (context) => {
-//   context.commit('setSizeDone', context.state.planListDone.length)
-// }
-
 export const changeCurrentPagePlanning = (context, pageNum) => {
   context.commit('setCurrentPagePlanning', pageNum)
 }
@@ -89,29 +81,39 @@ export const getData = async (context, blockId) => {
       {
         method: 'GET',
         headers: {
-          Authorization: 'Bearer dfis834rfnsdf104Hfd3tvlp'
+          Authorization: `Bearer ${process.env.NOTION_API_KEY}`
         }
       }
     )
     const data = await res.json()
     const blockList = data.results
     context.commit('initBlock')
-    // use for...of... to make blocks in right order
-    for (const block of blockList) {
-      if (block.type === 'paragraph') {
-        block.paragraph.rich_text.forEach((text) => {
-          // add line break
-          text.plain_text = text.plain_text.replace(/\n/, '<br>')
-        })
-      }
-      const response = await renderer.render(block)
+    // use Promise.all() to make responses in right order
+    const responses = await Promise.all(
+      blockList.map(async (block) => {
+        if (block.type === 'paragraph') {
+          block.paragraph.rich_text.forEach((text) => {
+            // add line break
+            text.plain_text = text.plain_text.replace(/\n/, '<br>')
+          })
+        }
+        const response = await renderer.render(block)
+        return response
+      })
+    )
+    responses.forEach((response) => {
       context.commit('addBlock', response)
-    }
+    })
   } catch (e) {
     console.log(e, `Error while handling block: ${blockId}`)
   }
 }
 
 export const changeContentSize = (context, sizeNum) => {
-  context.commit('setContentSize', sizeNum)
+  // set min-size as 400 and max-size as 900
+  if (sizeNum > 900) {
+    context.commit('setContentSize', 900)
+  } else if (sizeNum > 400) {
+    context.commit('setContentSize', sizeNum)
+  }
 }

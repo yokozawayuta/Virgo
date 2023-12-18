@@ -68,7 +68,7 @@ const contentBlocks = computed(() => {
   margin-top: 8px;
 }
 
-// center img
+// centering img
 .notionBlock :deep(.notion-image) {
   text-align: center;
 }

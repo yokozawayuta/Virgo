@@ -9,6 +9,7 @@
         <el-table
           ref="planListTablePlaning"
           highlight-current-row
+          empty-text="計画中のタスクはありません。"
           :data="currentPlanListPlaning"
           @row-click="fetchPageDetailPlanning"
         >
@@ -45,6 +46,7 @@
         <el-table
           ref="planListTableDone"
           highlight-current-row
+          empty-text="完了したタスクはありません。"
           :data="currentPlanListDone"
           @row-click="fetchPageDetailDone"
         >
@@ -122,11 +124,6 @@ const fetchPageDetailDone = (page) => {
 }
 
 .paginationBody {
-  margin-top: 16px;
-}
-
-.boxTitle {
-  height: 16px;
   margin-top: 16px;
 }
 
