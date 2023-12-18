@@ -11,10 +11,10 @@
           highlight-current-row
           empty-text="計画中のタスクはありません。"
           :data="currentPlanListPlaning"
-          @row-click="fetchPageDetailPlanning"
+          @row-click="fetchPlanDetailPlanning"
         >
           <!-- el-table-column width can only be set here-->
-          <el-table-column prop="title" label="タイトル" width="360%" />
+          <el-table-column prop="title" label="タイトル" width="400%" />
           <el-table-column prop="date" label="公開日" min-width="120%" />
           <el-table-column prop="label" label="種類">
             <template #default="scope">
@@ -48,10 +48,10 @@
           highlight-current-row
           empty-text="完了したタスクはありません。"
           :data="currentPlanListDone"
-          @row-click="fetchPageDetailDone"
+          @row-click="fetchPlanDetailDone"
         >
           <!-- el-table-column properties width can only be set here-->
-          <el-table-column prop="title" label="タイトル" width="360%" />
+          <el-table-column prop="title" label="タイトル" width="400%" />
           <el-table-column prop="date" label="公開日" min-width="120%" />
           <el-table-column prop="label" label="種類">
             <template #default="scope">
@@ -100,21 +100,21 @@ const changePageFinish = (pageNum) => {
   store.dispatch('plan/changeCurrentPageDone', pageNum)
 }
 
-const fetchPageDetail = (page) => {
-  store.dispatch('plan/changeHeader', page)
-  store.dispatch('plan/getData', page.id)
+const fetchPlanDetail = (plan) => {
+  store.dispatch('plan/changeHeader', plan)
+  store.dispatch('plan/getData', plan.id)
 }
 
-const fetchPageDetailPlanning = (page) => {
+const fetchPlanDetailPlanning = (plan) => {
   // unselect planListTableDone
   planListTableDone.value.setCurrentRow()
-  fetchPageDetail(page)
+  fetchPlanDetail(plan)
 }
 
-const fetchPageDetailDone = (page) => {
+const fetchPlanDetailDone = (plan) => {
   // unselect planListTablePlaning
   planListTablePlaning.value.setCurrentRow()
-  fetchPageDetail(page)
+  fetchPlanDetail(plan)
 }
 </script>
 
