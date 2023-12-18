@@ -11,6 +11,7 @@ export const fetchDataPlanning = async (context) => {
     })
     const data = await res.json()
     await context.dispatch('parserDataPlanning', data)
+    context.dispatch('initContentBox')
   } catch (e) {
     console.log(e, 'error')
   }
@@ -32,7 +33,7 @@ export const fetchDataDone = async (context) => {
       }
     })
     const data = await res.json()
-    await context.dispatch('parserDataDone', data)
+    context.dispatch('parserDataDone', data)
   } catch (e) {
     console.log(e, 'error')
   }

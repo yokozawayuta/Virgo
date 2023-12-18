@@ -35,9 +35,10 @@ onMounted(() => {
 
 // fetch and parser plan list
 const pageInit = async () => {
-  await store.dispatch('plan/fetchDataPlanning')
-  store.dispatch('plan/initContentBox')
-  await store.dispatch('plan/fetchDataDone')
+  await Promise.all([
+    store.dispatch('plan/fetchDataPlanning'),
+    store.dispatch('plan/fetchDataDone')
+  ])
   // get planBox size and set detailBox size
   autoHeight.value = totalBox.value.$el.clientHeight -10;
 }
