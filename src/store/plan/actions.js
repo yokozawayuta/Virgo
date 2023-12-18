@@ -110,9 +110,9 @@ export const getData = async (context, blockId) => {
 }
 
 export const changeContentSize = (context, sizeNum) => {
-  // set min-size as 400 and max-size as 900
-  if (sizeNum > 900) {
-    context.commit('setContentSize', 900)
+  // set min-size as 400 and max-size as 1000
+  if (sizeNum > 1000) {
+    context.commit('setContentSize', 1000)
   } else if (sizeNum > 400) {
     context.commit('setContentSize', sizeNum)
   }
