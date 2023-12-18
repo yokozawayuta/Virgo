@@ -35,3 +35,7 @@ export const initBlock = (state, text) => {
 export const addBlock = (state, block) => {
   state.contentBlocks.push(block)
 }
+
+export const setContentSize = (state, sizeNum) => {
+  state.contentSize = `${sizeNum}px`
+}

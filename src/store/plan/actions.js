@@ -11,13 +11,15 @@ export const fetchDataPlanning = async (context) => {
     })
     const data = await res.json()
     await context.dispatch('parserDataPlanning', data)
-    // init content box
-    const page = context.state.planListPlanning[0]
-    context.dispatch('changeHeader', page)
-    context.dispatch('getData', page.id)
   } catch (e) {
     console.log(e, 'error')
   }
+}
+
+export const initContentBox = async (context) => {
+  const page = context.state.planListPlanning[0]
+  context.commit('setHeader', page)
+  context.dispatch('getData', page.id)
 }
 
 export const fetchDataDone = async (context) => {
@@ -37,11 +39,6 @@ export const fetchDataDone = async (context) => {
 }
 
 export const parserDataPlanning = (context, data) => {
-  // const planListPlanning = data.map((page) => {
-  //   const id = page.id
-  //   const title = page.text
-  //   return { id, title }
-  // })
   const planListPlanning = data.results.map((page) => {
     const id = page.id
     const title = page.properties.title.title[0].plain_text
@@ -53,11 +50,6 @@ export const parserDataPlanning = (context, data) => {
 }
 
 export const parserDataDone = (context, data) => {
-  // const planListDone = data.map((page) => {
-  //   const id = page.id
-  //   const title = page.text
-  //   return { id, title }
-  // })
   const planListDone = data.results.map((page) => {
     const id = page.id
     const title = page.properties.title.title[0].plain_text
@@ -67,14 +59,6 @@ export const parserDataDone = (context, data) => {
   })
   context.commit('setDataDone', planListDone)
 }
-
-// export const changeSizePlanning = (context) => {
-//   context.commit('setSizePlanning', context.state.planListPlanning.length)
-// }
-
-// export const changeSizeDone = (context) => {
-//   context.commit('setSizeDone', context.state.planListDone.length)
-// }
 
 export const changeCurrentPagePlanning = (context, pageNum) => {
   context.commit('setCurrentPagePlanning', pageNum)
@@ -97,19 +81,39 @@ export const getData = async (context, blockId) => {
       {
         method: 'GET',
         headers: {
-          Authorization: 'Bearer dfis834rfnsdf104Hfd3tvlp'
+          Authorization: `Bearer ${process.env.NOTION_API_KEY}`
         }
       }
     )
     const data = await res.json()
     const blockList = data.results
     context.commit('initBlock')
-    // use for of to make blocks in right order
-    for (const block of blockList) {
-      const response = await renderer.render(block)
+    // use Promise.all() to make responses in right order
+    const responses = await Promise.all(
+      blockList.map(async (block) => {
+        if (block.type === 'paragraph') {
+          block.paragraph.rich_text.forEach((text) => {
+            // add line break
+            text.plain_text = text.plain_text.replace(/\n/, '<br>')
+          })
+        }
+        const response = await renderer.render(block)
+        return response
+      })
+    )
+    responses.forEach((response) => {
       context.commit('addBlock', response)
-    }
+    })
   } catch (e) {
     console.log(e, `Error while handling block: ${blockId}`)
+  }
+}
+
+export const changeContentSize = (context, sizeNum) => {
+  // set min-size as 400 and max-size as 1000
+  if (sizeNum > 1000) {
+    context.commit('setContentSize', 1000)
+  } else if (sizeNum > 400) {
+    context.commit('setContentSize', sizeNum)
   }
 }

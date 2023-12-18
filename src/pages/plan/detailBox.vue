@@ -17,8 +17,17 @@
             公開日：{{ contentHeader.date }}
           </div>
         </template>
-        <el-scrollbar class="cardContent">
-          <p v-for="block in contentBlocks" :key="block" v-html="block"></p>
+        <el-scrollbar
+          always
+          class="cardContent"
+          :height="store.getters['plan/getContentSize']"
+        >
+          <p
+            class="notionBlock"
+            v-for="block in contentBlocks"
+            :key="block"
+            v-html="block"
+          ></p>
         </el-scrollbar>
       </el-card>
     </el-main>
@@ -59,7 +68,8 @@ const contentBlocks = computed(() => {
   margin-top: 8px;
 }
 
-.cardContent {
-  height: 900px;
+// centering img
+.notionBlock :deep(.notion-image) {
+  text-align: center;
 }
 </style>
