@@ -37,8 +37,7 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getTrendData, STAT_URL } from 'src/api/stat.js'
-import { NDownLoad } from 'src/util/download'
+import { getTrendData, dlGetTrendData } from 'src/api/stat.js'
 
 import ResultFrame from 'src/components/ResultFrame'
 
@@ -98,7 +97,7 @@ export default {
         ...props.condition,
         dl_type: type
       }
-      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+      dlGetTrendData(params, type)
     }
 
     return {

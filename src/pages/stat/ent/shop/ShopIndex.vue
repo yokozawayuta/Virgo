@@ -1,7 +1,7 @@
 <template>
   <ResultFrame>
     <el-row v-if="finish && !loading">
-      <el-col :span="5">
+      <el-col :span="5" v-if="dataShowType !== 's_item_count'">
         <Total
           :title="
             dataShowType === 'sales'
@@ -21,7 +21,7 @@
         ></Total>
       </el-col>
 
-      <el-col :span="6">
+      <el-col :span="6" v-if="dataShowType !== 's_item_count'">
         <template v-if="dataShowType === 'sales'">
           <Total
             :title="$t('$hotShop_index3')"
@@ -46,6 +46,7 @@
             v-else
           ></Total>
         </template>
+
         <template v-else>
           <Total
             :title="$t('$hotShop_index14')"
@@ -60,7 +61,7 @@
         </template>
       </el-col>
 
-      <el-col :span="3">
+      <el-col :span="3" v-if="dataShowType !== 's_item_count'">
         <Total
           :title="$t('$hotShop_index4')"
           :value="
@@ -101,9 +102,8 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getTrendData, STAT_URL } from 'src/api/stat.js'
+import { getTrendData, dlGetTrendData } from 'src/api/stat.js'
 import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/download'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ResultFrame from 'src/components/ResultFrame'
@@ -157,7 +157,7 @@ export default {
         dl_type: type
       }
 
-      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+      dlGetTrendData(params, type)
     }
 
     function getAllAuthEnt(auth) {
