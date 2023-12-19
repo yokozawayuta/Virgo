@@ -54,7 +54,37 @@ export default {
       showList: []
     })
     state.showList = computed(() => {
-      if (props.tab === '5' || props.tab === '4') {
+      if (props.tab === '4') {
+        if (props.isSimple) {
+          return [
+            {
+              value: 'sales',
+              label: $t('$trend_index10')
+            },
+            {
+              value: 'num',
+              label: $t('$trend_index11')
+            },
+            {
+              value: 's_item_count',
+              label: $t('$sku'),
+              tooltip: $t('$sku_tooltip')
+            }
+          ]
+        } else {
+          return [
+            {
+              value: 'sales',
+              label: $t('$trend_index10')
+            },
+            {
+              value: 'num',
+              label: $t('$trend_index11')
+            }
+          ]
+        }
+      }
+      if (props.tab === '5') {
         return [
           {
             value: 'sales',

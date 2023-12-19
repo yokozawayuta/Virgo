@@ -48,9 +48,8 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getScaleData, STAT_URL } from 'src/api/stat.js'
+import { getScaleData, dlGetScaleData } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
 
@@ -111,7 +110,7 @@ export default {
         dl_type: type
       }
 
-      NDownLoad(params, STAT_URL.GETSCALEDATA, type)
+      dlGetScaleData(params, type)
     }
 
     function handleResearch(params) {
