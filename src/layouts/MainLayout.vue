@@ -496,7 +496,8 @@
         <router-view
           v-if="
             $route.fullPath.includes('stat') ||
-            $route.fullPath.includes('asinTrend')
+            $route.fullPath.includes('asinTrend') ||
+            $route.fullPath.includes('news/notice')
           "
         />
         <router-view v-else :key="$route.fullPath" />
@@ -632,7 +633,7 @@ export default {
         url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
         url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
-        url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
+        url30: `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}`,
 
         url31: `${process.env.BASEURL}/site/logout`,
 
@@ -671,7 +672,7 @@ export default {
     const allAuthLoaded = ref(false)
     const noticeMessage = ref('')
     const noticeMessageUrl = (noticeId) =>
-      `${process.env.BASEURL}/news/notice?Cpage=${market.value}&notice_id=${noticeId}`
+      `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}&notice_id=${noticeId}`
     const authVisibleMap = ref({
       rakuten: {},
       yahoo: {},
@@ -1208,6 +1209,11 @@ export default {
       } else if (
         route.path.indexOf('/personal/priceSimulation') > -1 &&
         getAllAuthOther('priceSimulationVisiable')
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/news/notice') > -1 &&
+        getAllAuthOther('noticeVisiable')
       ) {
         return true
       } else {

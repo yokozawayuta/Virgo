@@ -28,6 +28,11 @@ const routes = [
         ]
       },
       {
+        path: '/news/notice',
+        name: 'news',
+        component: () => import('pages/news/Index.vue')
+      },
+      {
         path: '/personal',
         meta: {
           title: $t('$personal')
