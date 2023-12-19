@@ -159,17 +159,9 @@ watch(
 
 :deep(.el-table__header th:first-child){
   padding-left: 0;
-
-  .cell{
-    padding-left: 0!important;
-  }
 }
 
 :deep(.el-table__row td:first-child){
   padding-left: 0;
-
-  .cell{
-    padding-left: 0!important;
-  }
 }
 </style>
