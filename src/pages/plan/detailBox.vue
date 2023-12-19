@@ -1,14 +1,15 @@
 <template>
   <el-container id="detailBox">
     <el-main>
-      <el-card class="cardBody" shadow="hover">
+      <el-card class="cardBody" shadow="hover" :style="contentHeight">
         <template #header>
-          <p class="boxTitle">
+          <div class="boxTitle">
             <q-icon name="fas fa-sliders-h"></q-icon>
             <span class="boxTitleText">{{ $t('$planDetail') }}</span>
-          </p>
+          </div>
           <div class="cardHeader">
             <el-tag
+              class="elTag"
               :type="store.getters['plan/getTagType'][contentHeader.label]"
             >
               {{ contentHeader.label }}
@@ -17,10 +18,12 @@
             公開日：{{ contentHeader.date }}
           </div>
         </template>
+
         <el-scrollbar
           always
           class="cardContent"
-          :height="store.getters['plan/getContentSize']"
+          :style="blockHeight"
+          v-loading="store.getters['plan/getLoading']"
         >
           <p
             class="notionBlock"
@@ -39,6 +42,8 @@ import { computed } from 'vue'
 
 import store from 'src/store/index.js'
 
+const props = defineProps(['autoHeight'])
+
 const contentHeader = computed(() => {
   return store.state.plan.contentHeader
 })
@@ -46,30 +51,89 @@ const contentHeader = computed(() => {
 const contentBlocks = computed(() => {
   return store.state.plan.contentBlocks
 })
+
+const contentHeight = computed(() => {
+  const height = props.autoHeight > 400 ? props.autoHeight : 400
+  return {'height': height + 'px'}
+})
+
+const blockHeight = computed(() => {
+  const height = props.autoHeight > 400 ? props.autoHeight : 400
+  return {'height': height - 163 + 'px'}
+})
 </script>
 
 <style lang="scss" scoped>
-.cardBody {
-  border-radius: 8px;
+/** reset */
+p{
+  margin: 0;
 }
 
-.boxTitleText {
-  color: #777;
-  font-size: 15px;
-  font-weight: bold;
-  margin-left: 8px;
+:deep(.el-main){
+  overflow: visible;
+  padding-right: 0!important;
+  width: 100%;
+
+  .cardBody{
+    .boxTitle{
+      margin-bottom: 16px;
+    }
+
+    .cardHeader{
+      .elTag{
+        border-radius: 13px;
+        font-size: 14px;
+        height: 25px;
+        position: relative;
+        text-align: center;
+        top: -1px;
+        width: 100px;
+      }
+
+      .contentTitle {
+        color: #303133;
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 8px;
+        margin-top: 8px;
+      }
+    }
+
+    .cardContent{
+      padding: 0 16px 16px;
+
+      .el-scrollbar__wrap{
+        padding-top: 16px;
+
+        .notionBlock{
+          font-size: 16px;
+          margin-bottom: 1px;
+          margin-top: 1px;
+
+          >p{
+            margin: 0;
+            padding: 3px 2px;
+          }
+
+          .notion-image {
+            text-align: center;
+
+            img{
+              max-width: 100%;
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
-.contentTitle {
-  color: #333;
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 8px;
-  margin-top: 8px;
+:deep(.el-card){
+  .el-card__body{
+    padding-left: 0!important;
+    padding-right: 0!important;
+  }
 }
 
-// centering img
-.notionBlock :deep(.notion-image) {
-  text-align: center;
-}
+
 </style>

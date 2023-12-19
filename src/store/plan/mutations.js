@@ -28,14 +28,14 @@ export const setHeader = (state, page) => {
   state.contentHeader.date = page.date
 }
 
+export const loading = (state, payload) => {
+  state.isLoading = payload
+}
+
 export const initBlock = (state, text) => {
   state.contentBlocks = [text]
 }
 
 export const addBlock = (state, block) => {
   state.contentBlocks.push(block)
-}
-
-export const setContentSize = (state, sizeNum) => {
-  state.contentSize = `${sizeNum}px`
 }

@@ -14,9 +14,9 @@
           @row-click="fetchPlanDetailPlanning"
         >
           <!-- el-table-column width can only be set here-->
-          <el-table-column prop="title" label="タイトル" width="400%" />
-          <el-table-column prop="date" label="公開日" min-width="120%" />
-          <el-table-column prop="label" label="種類">
+          <el-table-column prop="title" label="タイトル" />
+          <el-table-column prop="date" label="公開日" width="92px" fixed="right" align="center" />
+          <el-table-column prop="label" label="種類" width="100px" fixed="right" align="center">
             <template #default="scope">
               <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
                 {{ scope.row.label }}
@@ -27,7 +27,7 @@
         <el-pagination
           class="paginationBody"
           background
-          layout="prev, pager, next, total"
+          layout="total, prev, pager, next"
           :total="store.getters['plan/getLengthPlanning']"
           :page-size="store.getters['plan/getPageSizePlanning']"
           @current-change="changePageInProgress"
@@ -51,9 +51,9 @@
           @row-click="fetchPlanDetailDone"
         >
           <!-- el-table-column properties width can only be set here-->
-          <el-table-column prop="title" label="タイトル" width="400%" />
-          <el-table-column prop="date" label="公開日" min-width="120%" />
-          <el-table-column prop="label" label="種類">
+          <el-table-column prop="title" label="タイトル" />
+          <el-table-column prop="date" label="公開日" width="92px" fixed="right" align="center" />
+          <el-table-column prop="label" label="種類" width="100px" fixed="right" align="center">
             <template #default="scope">
               <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
                 {{ scope.row.label }}
@@ -64,7 +64,7 @@
         <el-pagination
           class="paginationBody"
           background
-          layout="prev, pager, next, total"
+          layout="total, prev, pager, next"
           :total="store.getters['plan/getLengthDone']"
           :page-size="store.getters['plan/getPageSizeDone']"
           @current-change="changePageFinish"
@@ -119,18 +119,46 @@ const fetchPlanDetailDone = (plan) => {
 </script>
 
 <style lang="scss" scoped>
-.cardBody {
-  border-radius: 8px;
-}
-
 .paginationBody {
-  margin-top: 16px;
+  margin-top: 8px;
+  padding-right: 0;
 }
 
-.boxTitleText {
-  color: #777;
-  font-size: 15px;
-  font-weight: bold;
-  margin-left: 8px;
+:deep(.el-pagination) {
+  justify-content: flex-end;
+}
+
+:deep(.el-table){
+  border-radius: 0;
+
+  .cell{
+    color: #303133!important;
+    font-size: 14px;
+  }
+}
+
+:deep(.el-tag){
+  border-radius: 10px;
+  height: 20px;
+  position: relative;
+  text-align: center;
+  top: -1px;
+  width: 85px;
+}
+
+:deep(.el-table__header th:first-child){
+  padding-left: 0;
+
+  .cell{
+    padding-left: 0!important;
+  }
+}
+
+:deep(.el-table__row td:first-child){
+  padding-left: 0;
+
+  .cell{
+    padding-left: 0!important;
+  }
 }
 </style>

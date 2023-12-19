@@ -5,12 +5,14 @@
       <span>{{ item }}</span>
     </template>
   </div>
-  <el-container ref="totalBox">
-    <el-aside class="planBox">
-      <planBox />
-    </el-aside>
-    <detailBox />
-  </el-container>
+  <div class="container">
+    <el-container ref="totalBox">
+      <el-aside class="planBox">
+        <planBox />
+      </el-aside>
+      <detailBox :autoHeight="autoHeight" />
+    </el-container>
+  </div>
 </template>
 
 <script setup>
@@ -24,6 +26,7 @@ import planBox from './planBox.vue'
 
 const breadCrumb = ref([])
 const totalBox = ref()
+const autoHeight = ref();
 
 onMounted(() => {
   // set breadCrumb
@@ -37,14 +40,70 @@ const pageInit = async () => {
     store.dispatch('plan/fetchDataDone')
   ])
   // get planBox size and set detailBox size
-  const contentSize = totalBox.value.$el.clientHeight - 250
-  store.dispatch('plan/changeContentSize', contentSize)
+  autoHeight.value = totalBox.value.$el.clientHeight -10;
 }
 pageInit()
 </script>
 
 <style lang="scss" scoped>
-.planBox {
-  width: 50%;
+/* stylelint-disable-next-line at-rule-no-unknown */
+@mixin reset-card {
+  :deep(.el-main) {
+    overflow: visible;
+    padding: 0 10px 10px 0;
+    width: 100%;
+  }
+
+  :deep(.el-card) {
+    border: 0;
+    border-radius: 4px;
+    box-shadow: 0 4px 8px #0003;
+    width: 100%;
+
+    .el-card__header{
+      padding: 16px;
+
+      .boxTitleText {
+        color: #777;
+        font-size: 18px;
+        font-weight: 500;
+        margin-left: 8px;
+      }
+
+      .fa-sliders-h {
+        color: #777;
+        font-size: 16px;
+        position: relative;
+        top: -2px;
+      }
+    }
+
+    .el-card__body {
+      padding: 2px 16px 8px;
+      width: 100%;
+    }
+  }
+}
+
+.container{
+  margin: 0 auto;
+  max-width: 1920px;
+
+  .planBox {
+    max-width: 700px!important;
+    overflow: visible;
+    width: 50%;
+
+    /* stylelint-disable-next-line at-rule-no-unknown */
+    @include reset-card;
+  }
+
+  #detailBox {
+    max-width: 1220px!important;
+    width: 50%;
+
+    /* stylelint-disable-next-line at-rule-no-unknown */
+    @include reset-card;
+  }
 }
 </style>
