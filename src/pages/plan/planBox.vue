@@ -75,12 +75,13 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 import store from 'src/store/index.js'
 
 const planListTablePlaning = ref()
 const planListTableDone = ref()
+const firstTimeAccess = ref(false)
 
 const currentPlanListPlaning = computed(() => {
   const slideInfo = store.getters['plan/getSliceInfoPlanning']
@@ -116,6 +117,16 @@ const fetchPlanDetailDone = (plan) => {
   planListTablePlaning.value.setCurrentRow()
   fetchPlanDetail(plan)
 }
+
+watch(
+  () => currentPlanListPlaning.value,
+  () => {
+    if(!firstTimeAccess.value){
+      firstTimeAccess.value = true
+      planListTablePlaning.value.setCurrentRow(currentPlanListPlaning.value[0])
+    }
+  }
+)
 </script>
 
 <style lang="scss" scoped>
@@ -148,17 +159,9 @@ const fetchPlanDetailDone = (plan) => {
 
 :deep(.el-table__header th:first-child){
   padding-left: 0;
-
-  .cell{
-    padding-left: 0!important;
-  }
 }
 
 :deep(.el-table__row td:first-child){
   padding-left: 0;
-
-  .cell{
-    padding-left: 0!important;
-  }
 }
 </style>
