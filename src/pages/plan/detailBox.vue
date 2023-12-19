@@ -115,6 +115,21 @@ p{
             padding: 3px 2px;
           }
 
+          .notion-heading_1{
+            font-size: 24px;
+            line-height: 150%;
+          }
+
+          .notion-heading_2{
+            font-size: 21px;
+            line-height: 150%;
+          }
+
+          .notion-heading_3{
+            font-size: 18px;
+            line-height: 150%;
+          }
+
           .notion-image {
             text-align: center;
 
