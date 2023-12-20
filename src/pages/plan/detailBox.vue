@@ -112,7 +112,8 @@ p{
 
           >p{
             margin: 0;
-            padding: 3px 2px;
+            min-height: 24px;
+            padding: 0 2px;
           }
 
           .notion-heading_1{
