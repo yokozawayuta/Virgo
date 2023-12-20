@@ -256,10 +256,14 @@ const getShops = async () => {
   const { data } = await getNoticeShopList()
   rakutenShops.value = data.data.rakuten
   yahooShops.value = data.data.yahoo
-  if (condition.market === 'rakuten' && rakutenShops.value.length > 0) {
-    condition.platform_shop_code = rakutenShops.value[0].platform_shop_code
-  } else if (condition.market === 'yahoo' && yahooShops.value.length > 0) {
-    condition.platform_shop_code = yahooShops.value[0].platform_shop_code
+  if (props.defaultCondition.platform_shop_code) {
+    condition.platform_shop_code = props.defaultCondition.platform_shop_code
+  } else {
+    if (condition.market === 'rakuten' && rakutenShops.value.length > 0) {
+      condition.platform_shop_code = rakutenShops.value[0].platform_shop_code
+    } else if (condition.market === 'yahoo' && yahooShops.value.length > 0) {
+      condition.platform_shop_code = yahooShops.value[0].platform_shop_code
+    }
   }
 }
 
