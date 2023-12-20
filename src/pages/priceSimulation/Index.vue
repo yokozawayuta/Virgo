@@ -2,10 +2,12 @@
   <div class="bg">
     <div class="tiny-box">
       <div class="head">価格シミュレーションフォーム</div>
-      <p class="red text-center" v-if="type === 'ENT'">
+      <p class="red text-center" v-if="type === 'ENT' && entNum === 0">
         業種分析(Enterprise)を1本以上お選びください
       </p>
-      <p class="red text-center" v-else>最低消費 60,000円</p>
+      <p class="red text-center" v-else-if="type === 'PRO' && monthFee < 60000">
+        最低消費 60,000円
+      </p>
       <p class="red text-center">
         この価格シミュレーションフォームで算出される金額は概算見積金額です。別途担当営業が提示する見積書が最終的な請求金額となります。
       </p>
@@ -15,7 +17,7 @@
           <el-col :span="5" :offset="3" class="text-right">コース</el-col>
           <el-col :span="4" class="text-right"></el-col>
           <el-col :span="5" class="text-center">
-            <el-select v-model="type" placeholder=" " size="small">
+            <el-select v-model="type" placeholder=" ">
               <el-option label="Professional" value="PRO" />
               <el-option label="Enterprise" value="ENT" />
             </el-select>
@@ -63,7 +65,7 @@
               v-model="rakuten.category_ent_num"
               size="small"
               :min="0"
-              @change="changeValue('rakuten', 'category_ent', 30000)"
+              @change="changeValue('rakuten', 'category_ent', 100000)"
             />
             本
           </el-col>
@@ -253,7 +255,7 @@
               v-model="yahoo.category_ent_num"
               size="small"
               :min="0"
-              @change="changeValue('yahoo', 'category_ent', 30000)"
+              @change="changeValue('yahoo', 'category_ent', 100000)"
             />
             本
           </el-col>
@@ -412,7 +414,7 @@
 
         <!-- amazon -->
         <el-row class="market">
-          <el-col :span="4" :offset="3">amazon</el-col>
+          <el-col :span="4" :offset="3">Amazon</el-col>
         </el-row>
         <el-row>
           <el-col :span="5" :offset="3" class="text-right">
@@ -443,7 +445,7 @@
               v-model="amazon.category_ent_num"
               size="small"
               :min="0"
-              @change="changeValue('amazon', 'category_ent', 30000)"
+              @change="changeValue('amazon', 'category_ent', 100000)"
             />
             本
           </el-col>
@@ -656,13 +658,23 @@
           <el-col :span="5" :offset="3" class="text-right">
             バックデータ購入オプション
           </el-col>
-          <el-col :span="4" class="text-right">￥15,000</el-col>
+          <el-col :span="4" class="text-right">
+            {{ type === 'PRO' ? '￥15,000' : '￥50,000' }}
+          </el-col>
           <el-col :span="5" class="num">
             <el-input-number
               v-model="total.ecmonth_num"
               size="small"
               :min="0"
               @change="changeValue('total', 'ecmonth', 15000)"
+              v-if="type === 'PRO'"
+            />
+            <el-input-number
+              v-model="total.ecmonth_num"
+              size="small"
+              :min="0"
+              @change="changeValue('total', 'ecmonth', 50000)"
+              v-else
             />
             ヶ月
           </el-col>
@@ -681,7 +693,7 @@
           <el-col :span="5" :offset="3" class="text-right">契約期間</el-col>
           <el-col :span="4" class="text-right"></el-col>
           <el-col :span="5" class="num"></el-col>
-          <el-col :span="4" class="text-right">契約期間1年</el-col>
+          <el-col :span="4" class="text-right">1年</el-col>
         </el-row>
 
         <!-- total -->
@@ -867,6 +879,13 @@ export default {
       }
     )
 
+    const entNum = computed(() => {
+      return (
+        data.rakuten.category_ent_num +
+        data.yahoo.category_ent_num +
+        data.amazon.category_ent_num
+      )
+    })
     return {
       ...toRefs(state),
       ...toRefs(data),
@@ -885,7 +904,8 @@ export default {
       userlimitFee,
       totalResultFee,
       totalResultTaxFee,
-      totalResultFinalFee
+      totalResultFinalFee,
+      entNum
     }
   }
 }
@@ -921,7 +941,7 @@ p {
   border-bottom: 1px dashed #d9e5ed;
 }
 .bg {
-  width: 1200px;
+  max-width: 1200px;
   margin: 0 auto;
   padding-top: 20px;
 }

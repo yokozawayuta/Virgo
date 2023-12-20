@@ -22,7 +22,7 @@
               </div>
             </div>
           </div>
-          <div class="wide-wave-section" v-else>
+          <div class="wide-wave-section" v-else-if="fetchDataFlag">
             <div class="" style="margin-left: 30px; font-size: 16px">
               <strong>NO DATA</strong>
             </div>
@@ -68,7 +68,7 @@
                 <div style="margin: 0px"><hr /></div>
               </div>
 
-              <ul v-if="list.length === 0">
+              <ul v-if="list.length === 0 && fetchDataFlag">
                 <li>NO DATA</li>
               </ul>
             </div>
@@ -92,7 +92,7 @@
 </template>
 
 <script>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -101,12 +101,13 @@ import { getNoticeList } from 'src/api/base.js'
 export default {
   name: 'Index',
   setup() {
+    const fetchDataFlag = ref(false)
     const loading = ref(false)
     const totalList = ref([])
     const currentPage = ref(1)
     const route = useRoute()
     const router = useRouter()
-    const Cpage = route.query.Cpage || 'rakuten'
+    const Cpage = computed(() => route.query.Cpage || 'rakuten')
     const noticeId = computed(() => route.query.notice_id)
     const result = computed(() => {
       if (totalList.value.length > 0) {
@@ -130,7 +131,7 @@ export default {
 
     const list = computed(() => {
       return totalList.value.slice(
-        currentPage.value - 1 * 8,
+        (currentPage.value - 1) * 8,
         currentPage.value * 8
       )
     })
@@ -139,19 +140,34 @@ export default {
       router.push({
         name: 'news',
         query: {
-          Cpage,
+          Cpage: Cpage.value,
           notice_id: noticeId
         }
       })
     }
-
-    onMounted(async () => {
+    function _warpToBr(value) {
+      let str = value
+      try {
+        str = str.replace(/<br>/g, '')
+        str = str.replace(/\r\n/g, '<br>')
+        str = str.replace(/\r/g, '<br>')
+        str = str.replace(/\n/g, '<br>')
+      } catch (e) {
+        console.error(e)
+      }
+      return str
+    }
+    async function getData() {
       loading.value = false
+      fetchDataFlag.value = false
       const params = {
-        market: Cpage
+        market: Cpage.value
       }
       const res = await getNoticeList(params)
       totalList.value = res.data.data.list
+      totalList.value.forEach((item) => {
+        item.content = _warpToBr(item.content)
+      })
 
       const foundIndex = totalList.value.findIndex(
         (notice) => notice.notice_id === noticeId.value
@@ -159,16 +175,25 @@ export default {
       if (foundIndex > -1) {
         currentPage.value = parseInt(foundIndex / 8) + 1
       }
-
+      fetchDataFlag.value = true
       loading.value = false
-    })
+    }
 
+    onMounted(getData)
+
+    watch(
+      () => Cpage.value,
+      () => {
+        getData()
+      }
+    )
     return {
       result,
       list,
       loading,
       geneUrl,
       totalListLength,
+      totalList,
       currentPage,
       dayjs
     }
@@ -273,7 +298,10 @@ ul {
     padding: 20px 0px;
   }
 }
-.wide-wave-section {
+.state-box {
   padding: 25px 40px;
+}
+a:hover {
+  text-decoration: underline;
 }
 </style>

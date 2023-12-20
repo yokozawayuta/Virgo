@@ -137,17 +137,6 @@
                   価格シミュレーション
                 </a>
               </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                class="mqitem"
-                v-if="getAllAuthOther('addPriceSimulationVisiable')"
-              >
-                <a :href="url.url28" target="_blank" class="noDecoration">
-                  追加購入
-                </a>
-              </q-item>
               <q-item
                 clickable
                 v-close-popup
@@ -632,7 +621,7 @@ export default {
         url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
         url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
-        url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
+        url29: `https://www.nint.jp/ec/customers/`,
         url30: `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}`,
 
         url31: `${process.env.BASEURL}/site/logout`,
@@ -1093,6 +1082,14 @@ export default {
           `Cpage=${newMarket}`
         )
       } else if (
+        route.path.indexOf('/personal/priceSimulation') > -1 &&
+        getAllAuthOther('priceSimulationVisiable')
+      ) {
+        router.push({
+          name: 'priceSimulation',
+          query: { Cpage: newMarket }
+        })
+      } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap.value[newMarket].person
       ) {
@@ -1114,6 +1111,14 @@ export default {
       ) {
         router.push({
           name: 'log',
+          query: { Cpage: newMarket }
+        })
+      } else if (
+        route.path.indexOf('/news/notice') > -1 &&
+        getAllAuthOther('noticeVisiable')
+      ) {
+        router.push({
+          name: 'news',
           query: { Cpage: newMarket }
         })
       } else {
@@ -1245,6 +1250,8 @@ export default {
         tab.value = 'analysis'
       } else if (route.path.indexOf('/notification/') > -1) {
         tab.value = 'notification'
+      } else {
+        tab.value = ''
       }
     }
 
