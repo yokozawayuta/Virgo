@@ -93,6 +93,10 @@ export const getData = async (context, blockId) => {
     const responses = await Promise.all(
       blockList.map(async (block) => {
         if (block.type === 'paragraph') {
+          // handle empty line
+          if (block.paragraph.rich_text.length === 0) {
+            return '<br>'
+          }
           block.paragraph.rich_text.forEach((text) => {
             // add line break
             text.plain_text = text.plain_text.replace(/\n/, '<br>')
