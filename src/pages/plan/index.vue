@@ -18,6 +18,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 
@@ -26,7 +28,7 @@ import planBox from './planBox.vue'
 
 const breadCrumb = ref([])
 const totalBox = ref()
-const autoHeight = ref();
+const autoHeight = ref()
 
 onMounted(() => {
   // set breadCrumb
@@ -35,12 +37,17 @@ onMounted(() => {
 
 // fetch and parser plan list
 const pageInit = async () => {
-  await Promise.all([
-    store.dispatch('plan/fetchDataPlanning'),
-    store.dispatch('plan/fetchDataDone')
-  ])
+  try {
+    await Promise.all([
+      store.dispatch('plan/fetchDataPlanning'),
+      store.dispatch('plan/fetchDataDone')
+    ])
+  } catch (e) {
+    console.log(e)
+    ElMessage('通信に失敗しました。')
+  }
   // get planBox size and set detailBox size
-  autoHeight.value = totalBox.value.$el.clientHeight -10;
+  autoHeight.value = totalBox.value.$el.clientHeight - 10
 }
 pageInit()
 </script>
@@ -60,7 +67,7 @@ pageInit()
     box-shadow: 0 4px 8px #0003;
     width: 100%;
 
-    .el-card__header{
+    .el-card__header {
       padding: 16px;
 
       .boxTitleText {
@@ -85,12 +92,12 @@ pageInit()
   }
 }
 
-.container{
+.container {
   margin: 0 auto;
   max-width: 1920px;
 
   .planBox {
-    max-width: 700px!important;
+    max-width: 700px !important;
     overflow: visible;
     width: 50%;
 
@@ -99,7 +106,7 @@ pageInit()
   }
 
   #detailBox {
-    max-width: 1220px!important;
+    max-width: 1220px !important;
     width: 50%;
 
     /* stylelint-disable-next-line at-rule-no-unknown */

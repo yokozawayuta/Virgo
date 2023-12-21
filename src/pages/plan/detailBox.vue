@@ -54,33 +54,33 @@ const contentBlocks = computed(() => {
 
 const contentHeight = computed(() => {
   const height = props.autoHeight > 400 ? props.autoHeight : 400
-  return {'height': height + 'px'}
+  return { height: height + 'px' }
 })
 
 const blockHeight = computed(() => {
   const height = props.autoHeight > 400 ? props.autoHeight : 400
-  return {'height': height - 163 + 'px'}
+  return { height: height - 163 + 'px' }
 })
 </script>
 
 <style lang="scss" scoped>
 /** reset */
-p{
+p {
   margin: 0;
 }
 
-:deep(.el-main){
+:deep(.el-main) {
   overflow: visible;
-  padding-right: 0!important;
+  padding-right: 0 !important;
   width: 100%;
 
-  .cardBody{
-    .boxTitle{
+  .cardBody {
+    .boxTitle {
       margin-bottom: 16px;
     }
 
-    .cardHeader{
-      .elTag{
+    .cardHeader {
+      .elTag {
         border-radius: 13px;
         font-size: 14px;
         height: 25px;
@@ -99,42 +99,88 @@ p{
       }
     }
 
-    .cardContent{
+    .cardContent {
       padding: 0 16px 16px;
 
-      .el-scrollbar__wrap{
+      .el-scrollbar__wrap {
         padding-top: 16px;
 
-        .notionBlock{
+        .notionBlock {
           font-size: 16px;
           margin-bottom: 1px;
           margin-top: 1px;
 
-          >p{
+          > p {
             margin: 0;
             min-height: 24px;
             padding: 0 2px;
           }
 
-          .notion-heading_1{
+          .notion-heading_1 {
             font-size: 24px;
             line-height: 150%;
           }
 
-          .notion-heading_2{
+          .notion-heading_2 {
             font-size: 21px;
             line-height: 150%;
           }
 
-          .notion-heading_3{
+          .notion-heading_3 {
             font-size: 18px;
             line-height: 150%;
+          }
+
+          .notion-color-red {
+            color: #ff2525;
+          }
+
+          .notion-color-pink {
+            color: #fe5d9f;
+          }
+
+          .notion-color-blue {
+            color: #0eb7e4;
+          }
+
+          .notion-color-purple {
+            color: #a842ec;
+          }
+
+          .notion-color-teal {
+            color: #0f7b6c;
+          }
+
+          .notion-color-yellow {
+            color: #f1db4b;
+          }
+
+          .notion-color-orange {
+            color: #fe9920;
+          }
+
+          .notion-color-brown {
+            color: #816868;
+          }
+
+          .notion-color-gray {
+            color: #979797;
+          }
+
+          .notion-table {
+            border: 1px solid #979797;
+
+            .notion-table_row {
+              .notion-table_cell {
+                border: 1px solid #979797;
+              }
+            }
           }
 
           .notion-image {
             text-align: center;
 
-            img{
+            img {
               max-width: 100%;
             }
           }
@@ -144,12 +190,10 @@ p{
   }
 }
 
-:deep(.el-card){
-  .el-card__body{
-    padding-left: 0!important;
-    padding-right: 0!important;
+:deep(.el-card) {
+  .el-card__body {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 }
-
-
 </style>
