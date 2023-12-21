@@ -54,33 +54,33 @@ const contentBlocks = computed(() => {
 
 const contentHeight = computed(() => {
   const height = props.autoHeight > 400 ? props.autoHeight : 400
-  return {'height': height + 'px'}
+  return { height: height + 'px' }
 })
 
 const blockHeight = computed(() => {
   const height = props.autoHeight > 400 ? props.autoHeight : 400
-  return {'height': height - 163 + 'px'}
+  return { height: height - 163 + 'px' }
 })
 </script>
 
 <style lang="scss" scoped>
 /** reset */
-p{
+p {
   margin: 0;
 }
 
-:deep(.el-main){
+:deep(.el-main) {
   overflow: visible;
-  padding-right: 0!important;
+  padding-right: 0 !important;
   width: 100%;
 
-  .cardBody{
-    .boxTitle{
+  .cardBody {
+    .boxTitle {
       margin-bottom: 16px;
     }
 
-    .cardHeader{
-      .elTag{
+    .cardHeader {
+      .elTag {
         border-radius: 13px;
         font-size: 14px;
         height: 25px;
@@ -99,42 +99,113 @@ p{
       }
     }
 
-    .cardContent{
+    .cardContent {
       padding: 0 16px 16px;
 
-      .el-scrollbar__wrap{
+      .el-scrollbar__wrap {
         padding-top: 16px;
 
-        .notionBlock{
+        .notionBlock {
           font-size: 16px;
           margin-bottom: 1px;
           margin-top: 1px;
 
-          >p{
+          > p {
             margin: 0;
             min-height: 24px;
             padding: 0 2px;
           }
 
-          .notion-heading_1{
+          .notion-heading_1 {
             font-size: 24px;
+            font-weight: bold;
             line-height: 150%;
           }
 
-          .notion-heading_2{
+          .notion-heading_2 {
             font-size: 21px;
+            font-weight: bold;
             line-height: 150%;
           }
 
-          .notion-heading_3{
+          .notion-heading_3 {
             font-size: 18px;
+            font-weight: bold;
             line-height: 150%;
+          }
+
+          .notion-color-red {
+            color: #d34c47;
+          }
+
+          .notion-color-pink {
+            color: #c14c8a;
+          }
+
+          .notion-color-blue {
+            color: #337ea9;
+          }
+
+          .notion-color-purple {
+            color: #9065b0;
+          }
+
+          .notion-color-teal {
+            color: #0f7b6c;
+          }
+
+          .notion-color-yellow {
+            color: #cb912f;
+          }
+
+          .notion-color-orange {
+            color: #d9730d;
+          }
+
+          .notion-color-brown {
+            color: #816868;
+          }
+
+          .notion-color-gray {
+            color: #787774;
+          }
+
+          .notion-color-green {
+            color: #448361;
+          }
+
+          .notion-quote {
+            border-left: 3px solid currentcolor;
+            margin: 8px 0;
+            padding-left: 16px;
+            padding-right: 16px;
+            width: 100%;
+          }
+
+          .notion-table {
+            border-collapse: collapse ;
+            border-left: 1px solid #ccc;
+            border-top: 1px solid #ccc;
+            margin-bottom: 20px;
+
+            .notion-table_row {
+              .notion-table_cell {
+                border-bottom: 1px solid #ccc;
+                border-right: 1px solid #ccc;
+                font-size: 14px;
+                height: 24px;
+                min-width: 100px;
+                padding: 7px 9px;
+                white-space: pre-wrap;
+                word-break: break-word;
+              }
+            }
           }
 
           .notion-image {
             text-align: center;
 
-            img{
+            img {
               max-width: 100%;
             }
           }
@@ -144,12 +215,10 @@ p{
   }
 }
 
-:deep(.el-card){
-  .el-card__body{
-    padding-left: 0!important;
-    padding-right: 0!important;
+:deep(.el-card) {
+  .el-card__body {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 }
-
-
 </style>

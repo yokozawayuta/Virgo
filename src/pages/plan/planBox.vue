@@ -15,8 +15,20 @@
         >
           <!-- el-table-column width can only be set here-->
           <el-table-column prop="title" label="タイトル" />
-          <el-table-column prop="date" label="公開日" width="92px" fixed="right" align="center" />
-          <el-table-column prop="label" label="種類" width="100px" fixed="right" align="center">
+          <el-table-column
+            prop="date"
+            label="公開日"
+            width="92px"
+            fixed="right"
+            align="center"
+          />
+          <el-table-column
+            prop="label"
+            label="種類"
+            width="100px"
+            fixed="right"
+            align="center"
+          >
             <template #default="scope">
               <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
                 {{ scope.row.label }}
@@ -52,8 +64,20 @@
         >
           <!-- el-table-column properties width can only be set here-->
           <el-table-column prop="title" label="タイトル" />
-          <el-table-column prop="date" label="公開日" width="92px" fixed="right" align="center" />
-          <el-table-column prop="label" label="種類" width="100px" fixed="right" align="center">
+          <el-table-column
+            prop="date"
+            label="公開日"
+            width="92px"
+            fixed="right"
+            align="center"
+          />
+          <el-table-column
+            prop="label"
+            label="種類"
+            width="100px"
+            fixed="right"
+            align="center"
+          >
             <template #default="scope">
               <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
                 {{ scope.row.label }}
@@ -121,7 +145,7 @@ const fetchPlanDetailDone = (plan) => {
 watch(
   () => currentPlanListPlaning.value,
   () => {
-    if(!firstTimeAccess.value){
+    if (!firstTimeAccess.value) {
       firstTimeAccess.value = true
       planListTablePlaning.value.setCurrentRow(currentPlanListPlaning.value[0])
     }
@@ -139,16 +163,16 @@ watch(
   justify-content: flex-end;
 }
 
-:deep(.el-table){
+:deep(.el-table) {
   border-radius: 0;
 
-  .cell{
-    color: #303133!important;
+  .cell {
+    color: #303133 !important;
     font-size: 14px;
   }
 }
 
-:deep(.el-tag){
+:deep(.el-tag) {
   border-radius: 10px;
   height: 20px;
   position: relative;
@@ -157,11 +181,11 @@ watch(
   width: 85px;
 }
 
-:deep(.el-table__header th:first-child){
+:deep(.el-table__header th:first-child) {
   padding-left: 0;
 }
 
-:deep(.el-table__row td:first-child){
+:deep(.el-table__row td:first-child) {
   padding-left: 0;
 }
 </style>

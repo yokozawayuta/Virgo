@@ -1,5 +1,7 @@
 import { NotionRenderer } from '@notion-render/client'
 
+import { isBlank, handleBlock } from 'src/util/notion.js'
+
 export const fetchDataPlanning = async (context) => {
   try {
     const res = await fetch(`${process.env.NOTION_API_URL}/planning-tasks`, {
@@ -9,11 +11,14 @@ export const fetchDataPlanning = async (context) => {
         'Content-Type': 'application/json'
       }
     })
+    if (res.status !== 200) {
+      throw new Error('planning tasks fetch error:' + res.status)
+    }
     const data = await res.json()
     await context.dispatch('parserDataPlanning', data)
     context.dispatch('initContentBox')
   } catch (e) {
-    console.log(e, 'error')
+    throw new Error('planning tasks parser error:' + e)
   }
 }
 
@@ -32,10 +37,13 @@ export const fetchDataDone = async (context) => {
         'Content-Type': 'application/json'
       }
     })
+    if (res.status !== 200) {
+      throw new Error('done tasks fetch error:' + res.status)
+    }
     const data = await res.json()
     context.dispatch('parserDataDone', data)
   } catch (e) {
-    console.log(e, 'error')
+    throw new Error('done tasks parser error:' + e)
   }
 }
 
@@ -73,37 +81,55 @@ export const changeHeader = (context, page) => {
   context.commit('setHeader', page)
 }
 
-export const getData = async (context, blockId) => {
-  const renderer = new NotionRenderer()
-  context.commit('loading', true)
-  context.commit('initBlock', '')
-  try {
-    const res = await fetch(
-      `${process.env.NOTION_API_URL}/blocks?block_id=${blockId}`,
-      {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${process.env.NOTION_API_KEY}`
-        }
+const getNotionData = async (blockId) => {
+  const res = await fetch(
+    `${process.env.NOTION_API_URL}/blocks?block_id=${blockId}`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${process.env.NOTION_API_KEY}`
       }
+    }
+  )
+  if (res.status !== 200) {
+    throw new Error(
+      `data blocks fetch error: ${res.status}, blockId: ${blockId}`
     )
-    const data = await res.json()
+  }
+  const data = await res.json()
+  return data
+}
+
+export const getData = async (context, blockId) => {
+  // extend NotionRenderer, use cloud fun to get children block data
+  class MyNotionRenderer extends NotionRenderer {
+    async renderBlock(blockId) {
+      const data = await getNotionData(blockId)
+      return this.render(...data.results)
+    }
+  }
+  try {
+    const renderer = new MyNotionRenderer()
+    context.commit('loading', true)
+    context.commit('initBlock', '')
+    const data = await getNotionData(blockId)
     const blockList = data.results
     // use Promise.all() to make responses in right order
     const responses = await Promise.all(
       blockList.map(async (block) => {
-        if (block.type === 'paragraph') {
+        try {
           // handle empty line
-          if (block.paragraph.rich_text.length === 0) {
+          if (isBlank(block)) {
             return '<br>'
+          } else {
+            handleBlock(block)
+            const response = await renderer.render(block)
+            console.log(response)
+            return response
           }
-          block.paragraph.rich_text.forEach((text) => {
-            // add line break
-            text.plain_text = text.plain_text.replace(/\n/, '<br>')
-          })
+        } catch (e) {
+          throw new Error('render data blocks error:' + e)
         }
-        const response = await renderer.render(block)
-        return response
       })
     )
     context.commit('loading', false)
@@ -111,7 +137,6 @@ export const getData = async (context, blockId) => {
       context.commit('addBlock', response)
     })
   } catch (e) {
-    context.commit('loading', false)
-    console.log(e, `Error while handling block: ${blockId}`)
+    throw new Error('handle data blocks error:' + e)
   }
 }
