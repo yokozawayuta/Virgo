@@ -118,33 +118,36 @@ p {
 
           .notion-heading_1 {
             font-size: 24px;
+            font-weight: bold;
             line-height: 150%;
           }
 
           .notion-heading_2 {
             font-size: 21px;
+            font-weight: bold;
             line-height: 150%;
           }
 
           .notion-heading_3 {
             font-size: 18px;
+            font-weight: bold;
             line-height: 150%;
           }
 
           .notion-color-red {
-            color: #ff2525;
+            color: #d34c47;
           }
 
           .notion-color-pink {
-            color: #fe5d9f;
+            color: #c14c8a;
           }
 
           .notion-color-blue {
-            color: #0eb7e4;
+            color: #337ea9;
           }
 
           .notion-color-purple {
-            color: #a842ec;
+            color: #9065b0;
           }
 
           .notion-color-teal {
@@ -152,11 +155,11 @@ p {
           }
 
           .notion-color-yellow {
-            color: #f1db4b;
+            color: #cb912f;
           }
 
           .notion-color-orange {
-            color: #fe9920;
+            color: #d9730d;
           }
 
           .notion-color-brown {
@@ -164,15 +167,37 @@ p {
           }
 
           .notion-color-gray {
-            color: #979797;
+            color: #787774;
+          }
+
+          .notion-color-green {
+            color: #448361;
+          }
+
+          .notion-quote {
+            border-left: 3px solid currentcolor;
+            margin: 8px 0;
+            padding-left: 16px;
+            padding-right: 16px;
+            width: 100%;
           }
 
           .notion-table {
-            border: 1px solid #979797;
+            border-collapse: collapse ;
+            border-left: 1px solid #ccc;
+            border-top: 1px solid #ccc;
+            margin-bottom: 20px;
 
             .notion-table_row {
               .notion-table_cell {
-                border: 1px solid #979797;
+                border-bottom: 1px solid #ccc;
+                border-right: 1px solid #ccc;
+                font-size: 14px;
+                height: 24px;
+                min-width: 100px;
+                padding: 7px 9px;
+                white-space: pre-wrap;
+                word-break: break-word;
               }
             }
           }
