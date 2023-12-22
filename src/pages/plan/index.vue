@@ -43,7 +43,6 @@ const pageInit = async () => {
       store.dispatch('plan/fetchDataDone')
     ])
   } catch (e) {
-    console.log(e)
     ElMessage('通信に失敗しました。')
   }
   // get planBox size and set detailBox size

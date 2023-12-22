@@ -124,7 +124,6 @@ export const getData = async (context, blockId) => {
           } else {
             handleBlock(block)
             const response = await renderer.render(block)
-            console.log(response)
             return response
           }
         } catch (e) {

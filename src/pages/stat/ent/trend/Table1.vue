@@ -3,11 +3,7 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-        {{
-          segmentTypeMap[segmentType] +
-          (showType === 'sales' ? $t('$trend_tablep2') : $t('$trend_tablep3')) +
-          $t('$trend_tablep1')
-        }}
+        {{ getTableLabelText() }}
       </template>
 
       <template #content>
@@ -160,57 +156,81 @@ export default {
 
     function geneHeader() {
       const label =
-        props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5')
+        props.showType === 'sales'
+          ? $t('$trend_table4')
+          : props.showType === 's_item_count'
+          ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+          : $t('$trend_table5')
       geneDate.forEach((date, index) => {
-        const header = {
-          label: date,
-          children: [
-            {
-              label,
-              width: 130,
-              align: 'right',
-              prop: date + '_' + props.showType,
-              fitColumn: true
-            },
-            {
-              label: $t('$trend_table3'),
-              minWidth: 140,
-              align: 'right',
-              fitColumn: true,
-              render(h, row) {
-                if (index > 0) {
-                  return (
-                    <div style="display:flex; justify-content: flex-end">
-                      {row[date + '_' + props.showType + '_share']}
-                      <span
-                        class={row[date + '_' + props.showType + '_dod_sign']}
-                        style="margin-left: 10px; white-space: nowrap;"
-                      >
-                        <QIcon
-                          name={
-                            'fas fa-arrow-' +
-                            row[date + '_' + props.showType + '_dod_sign']
-                          }
-                        ></QIcon>
-                        {row[date + '_' + props.showType + '_dod']}
-                      </span>
-                    </div>
-                  )
-                } else {
-                  return (
-                    <div style="display:flex; justify-content: flex-end">
-                      {row[date + '_' + props.showType + '_share']}
-                    </div>
-                  )
+        let header = ''
+        if (props.showType === 's_item_count') {
+          header = {
+            label: date,
+            children: [
+              {
+                label,
+                width: 130,
+                align: 'right',
+                prop: date + '_' + props.showType,
+                fitColumn: true
+              }
+            ]
+          }
+        } else {
+          header = {
+            label: date,
+            children: [
+              {
+                label,
+                width: 130,
+                align: 'right',
+                prop: date + '_' + props.showType,
+                fitColumn: true
+              },
+              {
+                label: $t('$trend_table3'),
+                minWidth: 140,
+                align: 'right',
+                fitColumn: true,
+                render(h, row) {
+                  if (index > 0) {
+                    return (
+                      <div style="display:flex; justify-content: flex-end">
+                        {row[date + '_' + props.showType + '_share']}
+                        <span
+                          class={row[date + '_' + props.showType + '_dod_sign']}
+                          style="margin-left: 10px; white-space: nowrap;"
+                        >
+                          <QIcon
+                            name={
+                              'fas fa-arrow-' +
+                              row[date + '_' + props.showType + '_dod_sign']
+                            }
+                          ></QIcon>
+                          {row[date + '_' + props.showType + '_dod']}
+                        </span>
+                      </div>
+                    )
+                  } else {
+                    return (
+                      <div style="display:flex; justify-content: flex-end">
+                        {row[date + '_' + props.showType + '_share']}
+                      </div>
+                    )
+                  }
                 }
               }
-            }
-          ]
+            ]
+          }
         }
+
         tableName2.push(header)
       })
-
-      state.tableName = [...tableName1, ...tableName2, ...tableName3]
+      if (props.showType === 's_item_count') {
+        state.tableName = [...tableName1, ...tableName2]
+      } else {
+        state.tableName = [...tableName1, ...tableName2, ...tableName3]
+      }
     }
 
     nextTick(() => {
@@ -220,10 +240,22 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
+    function getTableLabelText() {
+      let p1 = ''
+      if (props.showType === 'sales') {
+        p1 = $t('$trend_tablep2')
+      } else if (props.showType === 's_item_count') {
+        p1 = $t('$sku')
+      } else {
+        p1 = $t('$trend_tablep3')
+      }
 
+      return state.segmentTypeMap[props.segmentType] + p1 + $t('$trend_tablep1')
+    }
     return {
       ...toRefs(state),
-      emitDownload
+      emitDownload,
+      getTableLabelText
     }
   }
 }
