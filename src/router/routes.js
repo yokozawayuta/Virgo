@@ -607,6 +607,11 @@ const routes = [
       }
     ]
   },
+  {
+    path: '/report',
+    name: 'report',
+    component: () => import('layouts/Report.vue')
+  },
   // Always leave this as last one,
   // but you can also remove it
   {
