@@ -57,9 +57,7 @@
               となりました
             </p>
             <p>
-              ・当該ジャンルで{{
-                item.competition_item.shop_title
-              }}を除く上位売上商品は
+              ・当該ジャンルで{{ result.info.shop_title }}を除く上位売上商品は
               <el-link
                 type="primary"
                 @click="
