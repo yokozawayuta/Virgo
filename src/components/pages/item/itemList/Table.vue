@@ -381,6 +381,14 @@ export default defineComponent({
           } else {
             return dayjs(scope.price_date).format('YYYY-MM-DD')
           }
+        },
+        headerRender(h) {
+          return (
+            <div>
+              <span> {$t('$price_date')}</span>
+              <Tooltip msg={$t('$price_date_tooltip')}></Tooltip>
+            </div>
+          )
         }
       },
       {
