@@ -478,7 +478,9 @@ export default {
                 const jumpName = e.point.series.name
                 const price = e.point.name.split('-')
                 price[1] = price[1].split('(')[0]
-                openDialog(jumpName, price[0], price[1])
+                if (jumpName !== 'その他メーカー') {
+                  openDialog(jumpName, price[0], price[1])
+                }
               }
             }
           }
