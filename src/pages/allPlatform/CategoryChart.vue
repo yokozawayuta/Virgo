@@ -40,9 +40,9 @@
                       v-if="!(item.info.flag * 1)"
                       :msg="
                         '購入期間:' +
-                        dayjs(item.info.buy_date_start).format('YYYY-MM-DD') +
+                        dayjs(item.info.buy_date_start).format('YYYY-MM') +
                         '-' +
-                        dayjs(item.info.buy_date_end).format('YYYY-MM-DD')
+                        dayjs(item.info.buy_date_end).format('YYYY-MM')
                       "
                     ></InfoTooltip>
                   </div>
