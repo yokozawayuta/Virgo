@@ -1,0 +1,224 @@
+@charset "UTF-8";
+html {
+  position: relative;
+  min-height: 100%; }
+
+html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center, dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed,
+figure, figcaption, footer, header, hgroup,
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline; }
+
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section {
+  display: block; }
+
+body {
+  line-height: 1; }
+
+ol, ul {
+  list-style: none; }
+
+blockquote, q {
+  quotes: none; }
+
+blockquote:before, blockquote:after,
+q:before, q:after {
+  content: "";
+  content: none; }
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0; }
+
+body {
+  background-color: #fff;
+  font-family: arial, helvetica, sans-serif;
+  letter-spacing: 0.08em;
+  font-weight: 200;
+  font-size: 13px;
+  -webkit-background-size: 1600px 1600px;
+          background-size: 1600px;
+  background-attachment: fixed;
+  background-position: top center;
+  background-repeat: no-repeat;
+  width: 100%;
+  height: 100%;
+  min-width: 320px; }
+
+body {
+  line-height: 1; }
+
+ol, ul {
+  list-style: none; }
+
+#page {
+  position: relative;
+  height: 100%;
+  min-height: 100%; }
+
+body > #page {
+  height: auto; }
+
+#container {
+  padding-bottom: 50px; }
+
+#footer {
+  position: absolute;
+  bottom: 0px; }
+
+/* ----------------------------------------------- */
+/* リンクのスタイル */
+a:link, a:active {
+  text-decoration: underline;
+  color: #0000ee; }
+
+a:visited {
+  color: #551a8b; }
+
+a:hover {
+  text-decoration: none;
+  color: #0000e6; }
+
+#page {
+  width: 100%;
+  min-width: 320px; }
+  #page #container #header {
+    width: 100%;
+    margin: 0px auto; }
+    #page #container #header .inner {
+      max-width: 1070px;
+      min-width: 240px;
+      margin: 0px auto; }
+      #page #container #header .inner h1 {
+        text-indent: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        width: 150px;
+        height: auto;
+        -webkit-background-size: 100% 100%;
+                background-size: 100%; }
+
+#c_ec h1 {
+  background: url(../images/logo/logo_NintECommerce.png?v=2018041913) center center no-repeat; }
+
+#c_research h1 {
+  background: url(../images/logo/logo_NintResearch.png?v=2018041913) center center no-repeat; }
+
+#c_china h1 {
+  background: url(../images/logo/logo_NintChina.png?v=2018041913) center center no-repeat; }
+
+.txt_l {
+  text-align: left; }
+
+#base_form_wrapper {
+  width: 100%;
+  padding: 0px 10px;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box; }
+  #base_form_wrapper .inner {
+    max-width: 1070px;
+    min-width: 300px;
+    margin: 0px auto; }
+    #base_form_wrapper .inner .detail_wrapper {
+      padding-bottom: 20px;
+      padding-top: 20px;
+      text-align: center; }
+      #base_form_wrapper .inner .detail_wrapper .txt_area {
+        font-weight: bold;
+        display: inline-table;
+        vertical-align: middle;
+        color: #0d3171;
+        margin-bottom: 20px; }
+        #base_form_wrapper .inner .detail_wrapper .txt_area .trial_title {
+          background-color: #0d3171;
+          color: #ffffff;
+          font-size: 15px;
+          padding: 5px 10px;
+          display: inline; }
+        #base_form_wrapper .inner .detail_wrapper .txt_area h2 {
+          font-size: 30px;
+          color: #0d3171;
+          font-weight: bold;
+          line-height: 1.3em; }
+        #base_form_wrapper .inner .detail_wrapper .txt_area ul {
+          margin-top: 20px;
+          text-indent: -1em;
+          padding-left: 1em; }
+          #base_form_wrapper .inner .detail_wrapper .txt_area ul li {
+            line-height: 2em;
+            color: #0d3171;
+            font-size: 16px; }
+      #base_form_wrapper .inner .detail_wrapper .img_area {
+        display: inline-table;
+        padding-left: 20px; }
+        #base_form_wrapper .inner .detail_wrapper .img_area img {
+          width: 396px;
+          height: auto; }
+    #base_form_wrapper .inner .form_wrapper {
+      width: 100%;
+      margin: 0px auto;
+      text-align: center; }
+      #base_form_wrapper .inner .form_wrapper .form_txt_notice_a {
+        text-align: center;
+        font-size: 15px;
+        font-weight: bold;
+        margin-top: 20px;
+        margin-bottom: 20px; }
+      #base_form_wrapper .inner .form_wrapper .form_area {
+        width: 371px;
+        margin: 0px auto; }
+      #base_form_wrapper .inner .form_wrapper .form_area_b {
+        width: 100%;
+        margin: 0px auto; }
+        #base_form_wrapper .inner .form_wrapper .form_area_b form {
+          width: 320px !important;
+          margin: 0px auto; }
+          #base_form_wrapper .inner .form_wrapper .form_area_b form label.mktoLabel {
+            width: 0px !important; }
+          #base_form_wrapper .inner .form_wrapper .form_area_b form .mktoButtonRow {
+            text-align: center !important;
+            width: 100%; }
+      #base_form_wrapper .inner .form_wrapper .form_txt_notice_b {
+        text-align: center;
+        font-size: 12px;
+        font-weight: normal;
+        margin-top: 20px;
+        margin-bottom: 20px; }
+
+#c_ec .mktoFormRow:nth-of-type(8) {
+  width: 230px;
+  margin: 0px auto; }
+  #c_ec .mktoFormRow:nth-of-type(8) label {
+    width: 140px !important;
+    float: right; }
+
+/* smartPhone */
+@media screen and (max-width: 640px) {
+  #base_form_wrapper .inner .detail_wrapper .img_area img {
+    width: 300px; } }
+#footer {
+  background: #0d3171;
+  width: 100%;
+  text-align: center;
+  padding: 10px;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  color: #ffffff; }
+
+
+
+/*# sourceMappingURL=maps/base_form.css.map */

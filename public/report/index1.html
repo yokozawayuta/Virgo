@@ -1,14 +1,115 @@
-<link
-  rel="stylesheet"
-  href="/report/css/report/plugins/myComplete.css?v=20201115"
-/>
-<link rel="stylesheet" href="/report/css/report/index.css?v=20201218" />
-<script src="/report/js/report/index/_reportList.js?v=20201115"></script>
-<script src="/report/js/report/index/index.js?v=20210128"></script>
-<script src="/report/js/report/index/_topCategoryMaker.js?v=20201115"></script>
-<script src="/report/js/report/plugins/myComplete.js?v=20201115"></script>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="shortcut icon" href="/icons/favicon.ico" />
+    <title>Nint-レポート分析</title>
+    <script src="/report/js/jquery.min.js?v=201810121547"></script>
+    <script src="/report/js/main.js?v=201810121547"></script>
+    <script src="/report/js/jquery/jquery.alert.js?v=201801501729"></script>
+    <script src="/report/js/text.js?v=201801501729"></script>
+    <script src="/report/js/bootstrap/bootstrap.min.js?v=201801501729"></script>
+    <script src="/report/js/lib/highcharts.js?v=201801501729"></script>
+    <script src="/report/js/lib/tinycolor.js?v=201801501729"></script>
+    <script src="/report/js/lib/underscore-min.js?v=201801501729"></script>
+    <script src="/report/js/lib/bootstrap-datepicker.min.js?v=201801501729"></script>
+    <link
+      href="/report/css/lib/bootstrap-datepicker.min.css?v=201801501729"
+      rel="stylesheet"
+    />
 
-<!-- <script>
+    <script src="/report/js/lib/scrollreveal.min.js?v=201801501729"></script>
+    <script src="/report/js/lib/jquery.autocomplete.min.js?v=201801501729"></script>
+    <script src="/report/js/partial/colors.js?v=201801501729"></script>
+    <link href="/report/css/bootstrap.custom.css?v=20200507" rel="stylesheet" />
+    <link
+      href="/report/css/lib/jquery.autocomplete.css?v=201801501729"
+      rel="stylesheet"
+    />
+    <link
+      href="/report/css/font-awesome.min.css?v=201801501729"
+      rel="stylesheet"
+    />
+    <script src="/report/js/research/service.js?v=201801501729"></script>
+    <script src="/report/js/main.js?v=201810121547"></script>
+    <script src="/report/js/index.js?v=20221125"></script>
+    <script src="/report/js/attributeAll/graphBar.js?v=201905"></script>
+    <link href="/report/css/main_resrach.css?v=20211103" rel="stylesheet" />
+    <link
+      type="text/css"
+      rel="stylesheet"
+      href="/report/css/print.css?v=201801501729"
+      media="print"
+    />
+    <!-- ReportController 注册 静态资源 -->
+    <link
+      rel="stylesheet"
+      href="/report/css/report/common_sass.css?v=20201116"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/font/myFont_extend.css?v=20201115"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/font/myFont.css?v=20201115"
+    />
+    <link rel="stylesheet" href="/report/css/report/waves.css" />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/plugins/myAlert.css?v=20201115"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/plugins/swiperAxis.css?v=20201115"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/plugins/myScroll.css?v=20201115"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/plugins/myDatepicker.css?v=20201115"
+    />
+
+    <!-- themes -->
+    <link
+      title="lightTheme"
+      rel="alternate stylesheet"
+      href="/report/css/report/themes/white.css?v=20201115"
+    />
+    <link
+      title="darkTheme"
+      rel="alternate stylesheet"
+      href="/report/css/report/themes/dark.css?v=20201115"
+    />
+    <!-- themes END-->
+
+    <script src="/report/js/report/common.js?v=20230228"></script>
+    <script src="/report/js/report/plugins/waves.js"></script>
+    <script src="/report/js/report/plugins/vue.js"></script>
+    <script src="/report/js/report/plugins/myAlert.js?v=20201115"></script>
+    <script src="/report/js/report/plugins/swiperAxis.js?v=20201115"></script>
+    <script src="/report/js/report/plugins/myScroll.js?v=20201115"></script>
+    <!-- <script src="/report/js/report/plugins/moment.js?v=20200508112"></script> -->
+    <script src="/report/js/report/plugins/myDatepicker.js?v=20201115"></script>
+    <!-- 		
+		<script src="/report/js/report/plugins/deps/canvg.js?v=20200508112"></script>
+		<script src="/report/js/report/plugins/deps/pdfmake.js?v=20200508112"></script> -->
+  </head>
+
+  <link
+    rel="stylesheet"
+    href="/report/css/report/plugins/myComplete.css?v=20201115"
+  />
+  <link rel="stylesheet" href="/report/css/report/index.css?v=20201218" />
+  <script src="/report/js/report/index/_reportList.js?v=20201115"></script>
+  <script src="/report/js/report/index/index.js?v=20210128"></script>
+  <script src="/report/js/report/index/_topCategoryMaker.js?v=20201115"></script>
+  <script src="/report/js/report/plugins/myComplete.js?v=20201115"></script>
+
+  <!-- <script>
   //后台传来的参数
   Object.defineProperty(window,'reportConfig',{
       value:<?=json_encode($reportConfig)?>,
@@ -16,588 +117,598 @@
   });
 </script> -->
 
-<script>
-  const date = new Date()
-
-  // 获取当前月份
-  let nowMonth = date.getMonth() + 1
-
-  // 获取当前是几号
-  let strDate = date.getDate()
-
-  // 添加分隔符“-”
-  const seperator = '-'
-
-  // 对月份进行处理，1-9月在前面添加一个“0”
-  if (nowMonth >= 1 && nowMonth <= 9) {
-    nowMonth = '0' + nowMonth
-  }
-
-  // 对月份进行处理，1-9号在前面添加一个“0”
-  if (strDate >= 0 && strDate <= 9) {
-    strDate = '0' + strDate
-  }
-
-  // 最后拼接字符串，得到一个格式为(yyyy-MM-dd)的日期
-  var today = date.getFullYear() + seperator + nowMonth + seperator + strDate
-</script>
-<div id="main" class="">
-  <!-- _indexReport -->
-
-  <div id="report-list" class="transparent-scroll">
-    <!-- 箭头指示器 -->
-    <ul id="report-ul">
-      <i id="active-report-pointer" style="display: none"></i>
-      <li id="add-report-li" class="report-li" data-reportid="0">
-        <button
-          data-reportid="0"
-          class="btn-view-form btn btn-gradient-primary btn-primary light-hover"
-          id="btn-add-report"
-        >
-          <i class="ic ic-plus"></i>
-          レポート作成
-        </button>
-      </li>
-      <div class="flex-container" v-if="!dataLoaded">
-        <img
-          style="margin-top: 10px"
-          src="/report/images/loading2.gif"
-          alt="読み込み中..."
-          width="30"
-          height="30"
-        />
-      </div>
-      <report-item
-        v-for="(item,index) of reportList"
-        :key="index"
-        :content="item"
-        :index="index"
-        :ref="'reports'"
-      ></report-item>
-    </ul>
-  </div>
-  <script type="text/x-template" id="report-item-template">
-    <li class="report-li animation-to-left-2x"
-        :key="content.reportid"
-        :style="{animationDuration: 400 + 400*parseInt(index) + 'ms'}"
-        :status=content.status
-        :data-reportid=content.reportid>
-        <div class="report-operation-container">
-
-            <status-icon v-if='content.status == 1 || content.status == 0'
-                :status="content.status"
-                :time=" new Date(content.created).getTime() "
-                style="margin:0px 5px"
-                ref="statusIcon"
-                :second="Math.round(72 - new Date(content.created).getSeconds() + content.categories.length * 0.075 * getDeMonths(content.startDate,content.endDate) )"
-            >
-
-            </status-icon>
-            <!-- <i
-                v-if='content.status == 0'
-                class="report-operation ic report-status-icon circle-btn "
-                :class="[0].indexOf(Number(content.status))==0?'no-border':''" :style="[0,1].indexOf(Number(content.status))<0?'display:none !important':''">
-            </i> -->
-            <a :data-reportid=content.reportid
-                :href=" '/statPro/report/resetSession?reportid=' + content.reportid "
-                title="閲覧"
-                target="_blank"
-                class="report-operation btn circle-btn light-hover"
-                :class="[0,1].indexOf(Number(content.status))>0?'':'btn-view-report'"
-                :style="[0,1].indexOf(Number(content.status))<0?'':'display:none !important'">
-                <i class="my-index link-icon"></i>
-            </a>
-            <button :data-reportid=content.reportid  :data-index="index"  title="設定" class="btn-view-form report-operation btn circle-btn light-hover my-index-btn">
-                <i class="my-index detail-icon"></i>
-            </button>
-            <button :data-reportid=content.reportid @click='deleteReport(index)' title="削除" class="report-operation btn circle-btn light-hover my-index-btn">
-                <i class="my-index delete-icon"></i>
-            </button>
-        </div>
-        <div class="report-name text-bold">{{content.name}}</div>
-        <div class="report-info-container"><div class="report-info text-sm">{{content.created}}</div></div>
-    </li>
-  </script>
-
-  <script type="text/x-template" id="report-status-icon">
-    <svg :width='width' :height='width' :viewBox=" [0,0,width,width].join(' ') " style='overflow:visible'>
-        <defs>
-            <linearGradient :id=" 'linear' + randomNumber " >
-                <stop :id=" 'stop1' + randomNumber " offset="0%" x1="0%" y1="0%" x2="100%" y2="0%" stop-color="blue" stop-opacity="0.5" />
-                <stop :id=" 'stop2' + randomNumber " offset="100%" stop-color="red"/>
-            </linearGradient>
-        </defs>
-
-        <circle
-            :cx='center'
-            :cy='center'
-            :r='radius'  class='svg-line bg-circle'>
-        </circle>
-        <circle
-            :cx='center'
-            :cy='center'
-            :r='radius'
-            :stroke-dasharray="strokeDashArray"  :stroke-dashoffset="strokeDashOffset" :stroke=" 'url(#' + 'linear' + randomNumber + ')' "
-            class='svg-line time-circle'>
-        </circle>
-        <circle
-            r="3"
-            :cx="pointerPosition.x"
-            :cy="pointerPosition.y"
-            class='time-pointer'
-        >
-        </circle>
-        <foreignObject style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
-            <span class='time-counter' :style='{ width: width + "px", height: width + "px" }' :hook="offsetCalc">
-                {{secondFormat}}
-            </span>
-        </foreignObject>
-    </svg>
-  </script>
-
-  <style>
-    circle.svg-line {
-      fill: transparent;
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
-    }
-    .bg-circle {
-      stroke: #ddd;
-    }
-    .time-circle {
-      stroke: #32b232;
-      transition: all 0.2s;
-    }
-
-    .time-counter {
-      display: flex;
-      white-space: nowrap;
-      font-size: 10px;
-      align-items: center;
-      /* transform: scale(0.9); */
-      font-weight: bold;
-      justify-content: center;
-      color: #32b232;
-    }
-    .time-pointer {
-      fill: white;
-      stroke: #32b232;
-    }
-  </style>
-
   <script>
-    // icon 组件注册
-    Vue.component('status-icon', {
-      data: function (obj) {
-        let randomNumber = Math.random(0, 1)
-        return {
-          proportion: 0.95,
-          randomNumber: randomNumber,
-          circleOffset: 0,
-          secondPassed: 0,
-          timezoneOffsetTokyo: 540 * 60 // 东京时间和格林威治的时间差540 分钟
-        }
-      },
-      mounted: function () {
-        this.timeTick()
-      },
-      props: {
-        width: {
-          type: Number,
-          default: 42
-        },
-        strokeWidth: {
-          type: Number,
-          default: 3
-        },
-        time: {
-          type: Number,
-          required: true
-        },
-        // 预计需要多少秒
-        second: {
-          type: Number,
-          default: 60
-        }
-      },
-      template: '#report-status-icon',
-      methods: {
-        timeTick: function (stopAtLast) {
-          //停在最後一秒
-          var stopAtLast = arguments.length > 0 ? arguments[0] : true
-          let _this = this
-          let secondLeft = Math.max(
-            0,
-            (this.second * this.strokeDashOffset) / this.strokeDashArray
-          )
-          secondLeft = Math.floor(secondLeft)
-          if (secondLeft <= 2 && stopAtLast) {
-            return
-          }
-          setTimeout(function () {
-            _this.secondPassed++
-            _this.timeTick()
-          }, 1000)
-        }
-      },
-      computed: {
-        offsetCalc: function () {
-          let now = new Date(),
-            timezoneOffset = -now.getTimezoneOffset() * 60
-          let trigger = this.secondPassed
-          let secondPassed =
-            (now.getTime() - this.time) / 1000 -
-            (timezoneOffset - this.timezoneOffsetTokyo)
-          this.circleOffset =
-            (this.strokeDashArray * secondPassed) / this.second
-          return this.circleOffset
-        },
-        secondFormat: function () {
-          let minute = 0,
-            second = 0
-          let secondLeft = Math.max(
-            0,
-            (this.second * this.strokeDashOffset) / this.strokeDashArray
-          )
-          minute = Math.floor(secondLeft / 60)
-          second = Math.floor(secondLeft - minute * 60)
-          return minute + ':' + (second > 9 ? second : '0' + second)
-        },
-        strokeDashOffset: function () {
-          return Math.max(0, this.strokeDashArray - this.circleOffset)
-        },
-        strokeDashArray: function () {
-          return this.radius * 2 * Math.PI
-        },
-        radius: function () {
-          return (this.width * this.proportion) / 2
-        },
-        center: function () {
-          return this.width / 2
-        },
-        // pointer 坐标
-        pointerPosition: function () {
-          let proportion =
-            (this.strokeDashArray - this.strokeDashOffset) /
-            this.strokeDashArray
-          let position = {},
-            pi = Math.PI
-          let angle = 2 * pi * proportion
-          position.x = this.center + Math.sin(angle) * this.radius
-          position.y = this.center - Math.cos(angle) * this.radius
-          return position
-        }
-      }
-    })
+    const date = new Date()
+
+    // 获取当前月份
+    let nowMonth = date.getMonth() + 1
+
+    // 获取当前是几号
+    let strDate = date.getDate()
+
+    // 添加分隔符“-”
+    const seperator = '-'
+
+    // 对月份进行处理，1-9月在前面添加一个“0”
+    if (nowMonth >= 1 && nowMonth <= 9) {
+      nowMonth = '0' + nowMonth
+    }
+
+    // 对月份进行处理，1-9号在前面添加一个“0”
+    if (strDate >= 0 && strDate <= 9) {
+      strDate = '0' + strDate
+    }
+
+    // 最后拼接字符串，得到一个格式为(yyyy-MM-dd)的日期
+    window.today =
+      date.getFullYear() + seperator + nowMonth + seperator + strDate
   </script>
 
-  <!-- _form -->
-  <div
-    id="report-form"
-    class="animation-active transparent-index-scroll"
-    :class=" editable ? 'editable' : 'disabled' "
-  >
-    <div class="form-container panel">
-      <div class="panel-header no-border no-padding">
-        <span class="title-span text-bold padding-2x-vertical">
-          {{originalName}}
-        </span>
-        <div class="absolute-right absolute-right-near padding mobile-hide">
-          <i
-            class="ic text-lg-2x cursor-pointer icon-enlarge-form text-muted"
-            :title="isEnlarged ? 'ダウンサイズ' : 'ウィンドウサイズの拡大' "
-            :class="isEnlarged ? 'ic-zoom-out' : 'ic-zoom-in' "
-            v-show="isNew"
-            @click="changeFormSize()"
-          ></i>
-        </div>
-        <div class="absolute-right padding mobile-hide">
-          <i
-            class="ic ic-close-circle-fill text-lg-2x cursor-pointer icon-close-form text-muted"
-          ></i>
-        </div>
-      </div>
-      <div class="panel-body">
-        <!-- 名稱 -->
-        <div class="row">
-          <div class="input-title col-sm-12 col-md-2">
-            <span :class="!isEnlarged ? 'my-text-6' : 'my-large-text-6' ">
-              レポート名：
-            </span>
-          </div>
-          <div class="input-group col-sm-12 col-md-10">
-            <input
-              :class=" { errorAlert : !checkResults['name'] && reportChecking } "
-              :disabled="!editable"
-              v-model="name"
-              type="text"
-              class="input-bottom-border"
-              placeholder="レポート名を入力してください"
-            />
+  <body>
+    <div id="main" class="">
+      <!-- _indexReport -->
 
-            <i class="ic ic-detail input-icon"></i>
-          </div>
-        </div>
-        <br />
-        <!-- 日期 -->
-        <div class="row">
-          <div class="input-title col-md-2 col-sm-12">
-            <span :class="!isEnlarged ? 'my-text-5' : 'my-large-text-5' ">
-              対象期間：
-            </span>
-          </div>
-          <div class="input-group col-md-5 col-sm-12">
-            <input
-              :class=" { errorAlert : !checkResults['date'] && reportChecking } "
-              :disabled="!editable && !updating"
-              style="width: 90%"
-              v-model="startDate"
-              id="startDate"
-              name="startDate"
-              type="text"
-              placeholder="開始月"
-              class="input-bottom-border"
-              :value="today"
-            />
-            <i class="ic input-icon ic-calendar"></i>
-          </div>
-          <div class="input-group col-md-5 col-sm-12">
-            <input
-              :class=" { errorAlert : !checkResults['date'] && reportChecking } "
-              :disabled="!editable && !updating"
-              style="width: 90%"
-              v-model="endDate"
-              id="endDate"
-              name="endDate"
-              type="text"
-              placeholder="終了月"
-              class="input-bottom-border"
-              :value="today"
-            />
-            <i class="ic input-icon ic-calendar"></i>
-          </div>
-        </div>
-        <div class="row" v-show="editable">
-          <div class="input-title col-md-2 mobile-hide"></div>
-          <div class="input-group col-md-10 col-sm-12">
-            <span
-              class="my-tag text-bold"
-              v-for="(tag,index) in usefulDates"
-              @click="setDate(tag.startDate,tag.endDate)"
-            >
-              {{tag.text}}
-            </span>
-          </div>
-        </div>
-        <br />
-        <!-- 市場 -->
-        <div class="row">
-          <div class="input-title col-md-2 col-sm-12">
-            <span :class="!isEnlarged ? 'my-text-6' : 'my-large-text-6' ">
-              対象モール：
-            </span>
-          </div>
-          <div class="input-group col-md-10 col-sm-12 text-sm">
-            <input
-              :disabled="(!editable) || (markets.length==1&&markets.indexOf(0)==0) "
-              v-model.number="markets"
-              id="market-0"
-              type="checkbox"
-              name="market"
-              value="0"
-              hidden
-            />
-            <label
-              @click="marketChange(0,$event)"
-              :class="editable?'':'no-before no-bg no-after no-border'"
-              v-show="editable || markets.indexOf(0)>=0 "
-              for="market-0"
-              class="my-checkbox my-checkbox-radius"
-            >
-              <i class="icon-rakuten"></i>
-            </label>
-            <input
-              :disabled="!editable || (markets.length==1&&markets.indexOf(1)==0)"
-              v-model.number="markets"
-              id="market-1"
-              type="checkbox"
-              name="market"
-              value="1"
-              hidden
-            />
-            <label
-              @click="marketChange(1,$event)"
-              :class="editable?'':'no-before no-bg no-after no-border'"
-              v-show="editable || markets.indexOf(1)>=0 "
-              for="market-1"
-              class="my-checkbox my-checkbox-radius"
-            >
-              <i class="icon-yahoo"></i>
-            </label>
-            <input
-              :disabled="!editable || (markets.length==1&&markets.indexOf(2)==0)"
-              v-model.number="markets"
-              id="market-2"
-              type="checkbox"
-              name="market"
-              value="2"
-              hidden
-            />
-            <label
-              @click="marketChange(2,$event)"
-              :class="editable?'':'no-before no-bg no-after no-border'"
-              v-show="editable || markets.indexOf(2)>=0 "
-              for="market-2"
-              class="my-checkbox my-checkbox-radius"
-            >
-              <i class="icon-amazon"></i>
-            </label>
-          </div>
-        </div>
-        <br />
-        <!-- 類目 -->
-        <div class="row">
-          <div class="input-title align-start col-md-2 col-sm-12">
-            <span :class="!isEnlarged ? 'my-text-5' : 'my-large-text-5' ">
-              ジャンル：
-            </span>
-          </div>
-          <div
-            :class=" { errorAlert : !checkResults['category'] && reportChecking } "
-            class="col-md-10 input-group text-sm"
-          >
-            <transition-group
-              @leave="listLeave"
-              name="form-list"
-              tag="ul"
-              class="form-list-ul"
-              id="category-checked-ul"
-            >
-              <li
-                v-for="(category,index) in categories"
-                class="form-list-li"
-                :class="isEnlarged ? 'enlarge':'' "
-                v-bind:key="category.key"
-              >
-                <span v-html="getCategoryNameChainHtml(category)"></span>
-                <div class="form-list-edit-container">
-                  <i
-                    v-show="editable"
-                    class="ic ic-close-circle-fill text-danger"
-                    @click="deleteCategory(index)"
-                  ></i>
-                </div>
-              </li>
-            </transition-group>
-            <div v-show="categories.length==0" class="animation-fade-in">
-              ジャンルを選択して下さい。
-            </div>
-          </div>
-        </div>
-        <div class="row" v-show="editable">
-          <div class="input-title mobile-hide col-md-2 col-sm-12"></div>
-          <div class="col-md-10 input-group col-sm-12">
+      <div id="report-list" class="transparent-scroll">
+        <!-- 箭头指示器 -->
+        <ul id="report-ul">
+          <i id="active-report-pointer" style="display: none"></i>
+          <li id="add-report-li" class="report-li" data-reportid="0">
             <button
-              @click="selectCategory()"
-              class="btn btn-primary btn-gradient-primary btn-dashed text-bold col-sm-12 col-md-12 light-hover text-sm padding-control btn-shadow-bottom"
-              type="button"
+              data-reportid="0"
+              class="btn-view-form btn btn-gradient-primary btn-primary light-hover"
+              id="btn-add-report"
             >
               <i class="ic ic-plus"></i>
-              ジャンルを追加
+              レポート作成
             </button>
-          </div>
-        </div>
-        <div class="row" v-show="editable">
-          <div class="align-start col-md-2 col-sm-12 mobile-hide"></div>
-          <div class="col-md-10 input-group">
-            <span
-              class="my-tag"
-              v-for="(category,index) in usefulCategories"
-              @click="addCategory(category)"
-            >
-              <i :class="'icon-'+marketNames[category.market]"></i>
-              {{category.cname}}
-            </span>
-          </div>
-        </div>
-        <br />
-        <!-- maker -->
-        <div class="row" v-show="editable">
-          <div class="input-title col-sm-12 col-md-2 mobile-hide"></div>
-          <div class="input-group col-md-10 col-sm-12">
-            <input
-              id="maker-search"
-              type="text"
-              placeholder="メーカー名を入力して検索してください"
-              class="input-bottom-border"
+          </li>
+          <div class="flex-container" v-if="!dataLoaded">
+            <img
+              style="margin-top: 10px"
+              src="/report/images/loading2.gif"
+              alt="読み込み中..."
+              width="30"
+              height="30"
             />
-            <i class="ic input-icon ic-search"></i>
           </div>
-        </div>
-        <!-- 我的Maker -->
-        <div class="row">
-          <div
-            class="input-title col-sm-12 col-md-2 align-start"
-            title="ベンチマークしたいメーカーを選択"
-          >
-            ベンチマークするメーカー&nbsp;
-            <i class="ic ic-heart-fill"></i>
-            ：
-          </div>
-          <div class="input-group col-md-10 col-sm-12 text-sm">
-            <transition-group
-              @leave="listLeave"
-              name="form-list"
-              tag="ul"
-              id="maker-checked-ul"
-              class="form-list-ul"
-            >
-              <template v-if="isSales">
-                <li
-                  v-for="(maker,index) in myMakers"
-                  v-bind:key="maker.makercd"
-                  @mouseover="showTopCategory(maker,$event)"
-                  class="form-list-li"
-                  :class="isEnlarged ? 'enlarge':'' "
-                ></li>
-              </template>
-              <template>
-                <li
-                  v-for="(maker,index) in myMakers"
-                  v-bind:key="maker.makercd"
-                  class="form-list-li"
-                  :class="isEnlarged ? 'enlarge':'' "
+          <report-item
+            v-for="(item,index) of reportList"
+            :key="index"
+            :content="item"
+            :index="index"
+            :ref="'reports'"
+          ></report-item>
+        </ul>
+      </div>
+      <script type="text/x-template" id="report-item-template">
+        <li class="report-li animation-to-left-2x"
+            :key="content.reportid"
+            :style="{animationDuration: 400 + 400*parseInt(index) + 'ms'}"
+            :status=content.status
+            :data-reportid=content.reportid>
+            <div class="report-operation-container">
+
+                <status-icon v-if='content.status == 1 || content.status == 0'
+                    :status="content.status"
+                    :time=" new Date(content.created).getTime() "
+                    style="margin:0px 5px"
+                    ref="statusIcon"
+                    :second="Math.round(72 - new Date(content.created).getSeconds() + content.categories.length * 0.075 * getDeMonths(content.startDate,content.endDate) )"
                 >
-                  {{maker.makernm}}
-                  <div class="form-list-edit-container">
-                    <i
-                      class="ic ic-close-circle-fill text-danger"
-                      v-show="editable"
-                      @click="deleteMakerByMakercd(maker.makercd)"
-                    ></i>
-                  </div>
-                </li>
-              </template>
-            </transition-group>
-            <div
-              class="cursor-default"
-              v-show="myMakers.length==0"
-              class="animation-fade-in"
+
+                </status-icon>
+                <!-- <i
+                    v-if='content.status == 0'
+                    class="report-operation ic report-status-icon circle-btn "
+                    :class="[0].indexOf(Number(content.status))==0?'no-border':''" :style="[0,1].indexOf(Number(content.status))<0?'display:none !important':''">
+                </i> -->
+                <a :data-reportid=content.reportid
+                    :href=" '/statPro/report/resetSession?reportid=' + content.reportid "
+                    title="閲覧"
+                    target="_blank"
+                    class="report-operation btn circle-btn light-hover"
+                    :class="[0,1].indexOf(Number(content.status))>0?'':'btn-view-report'"
+                    :style="[0,1].indexOf(Number(content.status))<0?'':'display:none !important'">
+                    <i class="my-index link-icon"></i>
+                </a>
+                <button :data-reportid=content.reportid  :data-index="index"  title="設定" class="btn-view-form report-operation btn circle-btn light-hover my-index-btn">
+                    <i class="my-index detail-icon"></i>
+                </button>
+                <button :data-reportid=content.reportid @click='deleteReport(index)' title="削除" class="report-operation btn circle-btn light-hover my-index-btn">
+                    <i class="my-index delete-icon"></i>
+                </button>
+            </div>
+            <div class="report-name text-bold">{{content.name}}</div>
+            <div class="report-info-container"><div class="report-info text-sm">{{content.created}}</div></div>
+        </li>
+      </script>
+
+      <script type="text/x-template" id="report-status-icon">
+        <svg :width='width' :height='width' :viewBox=" [0,0,width,width].join(' ') " style='overflow:visible'>
+            <defs>
+                <linearGradient :id=" 'linear' + randomNumber " >
+                    <stop :id=" 'stop1' + randomNumber " offset="0%" x1="0%" y1="0%" x2="100%" y2="0%" stop-color="blue" stop-opacity="0.5" />
+                    <stop :id=" 'stop2' + randomNumber " offset="100%" stop-color="red"/>
+                </linearGradient>
+            </defs>
+
+            <circle
+                :cx='center'
+                :cy='center'
+                :r='radius'  class='svg-line bg-circle'>
+            </circle>
+            <circle
+                :cx='center'
+                :cy='center'
+                :r='radius'
+                :stroke-dasharray="strokeDashArray"  :stroke-dashoffset="strokeDashOffset" :stroke=" 'url(#' + 'linear' + randomNumber + ')' "
+                class='svg-line time-circle'>
+            </circle>
+            <circle
+                r="3"
+                :cx="pointerPosition.x"
+                :cy="pointerPosition.y"
+                class='time-pointer'
             >
-              メーカー指定してません（最大10社まで）
+            </circle>
+            <foreignObject style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                <span class='time-counter' :style='{ width: width + "px", height: width + "px" }' :hook="offsetCalc">
+                    {{secondFormat}}
+                </span>
+            </foreignObject>
+        </svg>
+      </script>
+
+      <style>
+        circle.svg-line {
+          fill: transparent;
+          transform: rotate(-90deg);
+          transform-origin: 50% 50%;
+        }
+        .bg-circle {
+          stroke: #ddd;
+        }
+        .time-circle {
+          stroke: #32b232;
+          transition: all 0.2s;
+        }
+
+        .time-counter {
+          display: flex;
+          white-space: nowrap;
+          font-size: 10px;
+          align-items: center;
+          /* transform: scale(0.9); */
+          font-weight: bold;
+          justify-content: center;
+          color: #32b232;
+        }
+        .time-pointer {
+          fill: white;
+          stroke: #32b232;
+        }
+      </style>
+
+      <script>
+        // icon 组件注册
+        Vue.component('status-icon', {
+          data: function (obj) {
+            let randomNumber = Math.random(0, 1)
+            return {
+              proportion: 0.95,
+              randomNumber: randomNumber,
+              circleOffset: 0,
+              secondPassed: 0,
+              timezoneOffsetTokyo: 540 * 60 // 东京时间和格林威治的时间差540 分钟
+            }
+          },
+          mounted: function () {
+            this.timeTick()
+          },
+          props: {
+            width: {
+              type: Number,
+              default: 42
+            },
+            strokeWidth: {
+              type: Number,
+              default: 3
+            },
+            time: {
+              type: Number,
+              required: true
+            },
+            // 预计需要多少秒
+            second: {
+              type: Number,
+              default: 60
+            }
+          },
+          template: '#report-status-icon',
+          methods: {
+            timeTick: function (stopAtLast) {
+              //停在最後一秒
+              var stopAtLast = arguments.length > 0 ? arguments[0] : true
+              let _this = this
+              let secondLeft = Math.max(
+                0,
+                (this.second * this.strokeDashOffset) / this.strokeDashArray
+              )
+              secondLeft = Math.floor(secondLeft)
+              if (secondLeft <= 2 && stopAtLast) {
+                return
+              }
+              setTimeout(function () {
+                _this.secondPassed++
+                _this.timeTick()
+              }, 1000)
+            }
+          },
+          computed: {
+            offsetCalc: function () {
+              let now = new Date(),
+                timezoneOffset = -now.getTimezoneOffset() * 60
+              let trigger = this.secondPassed
+              let secondPassed =
+                (now.getTime() - this.time) / 1000 -
+                (timezoneOffset - this.timezoneOffsetTokyo)
+              this.circleOffset =
+                (this.strokeDashArray * secondPassed) / this.second
+              return this.circleOffset
+            },
+            secondFormat: function () {
+              let minute = 0,
+                second = 0
+              let secondLeft = Math.max(
+                0,
+                (this.second * this.strokeDashOffset) / this.strokeDashArray
+              )
+              minute = Math.floor(secondLeft / 60)
+              second = Math.floor(secondLeft - minute * 60)
+              return minute + ':' + (second > 9 ? second : '0' + second)
+            },
+            strokeDashOffset: function () {
+              return Math.max(0, this.strokeDashArray - this.circleOffset)
+            },
+            strokeDashArray: function () {
+              return this.radius * 2 * Math.PI
+            },
+            radius: function () {
+              return (this.width * this.proportion) / 2
+            },
+            center: function () {
+              return this.width / 2
+            },
+            // pointer 坐标
+            pointerPosition: function () {
+              let proportion =
+                (this.strokeDashArray - this.strokeDashOffset) /
+                this.strokeDashArray
+              let position = {},
+                pi = Math.PI
+              let angle = 2 * pi * proportion
+              position.x = this.center + Math.sin(angle) * this.radius
+              position.y = this.center - Math.cos(angle) * this.radius
+              return position
+            }
+          }
+        })
+      </script>
+
+      <!-- _form -->
+      <div
+        id="report-form"
+        class="animation-active transparent-index-scroll"
+        :class=" editable ? 'editable' : 'disabled' "
+      >
+        <div class="form-container panel">
+          <div class="panel-header no-border no-padding">
+            <span class="title-span text-bold padding-2x-vertical">
+              {{originalName}}
+            </span>
+            <div class="absolute-right absolute-right-near padding mobile-hide">
+              <i
+                class="ic text-lg-2x cursor-pointer icon-enlarge-form text-muted"
+                :title="isEnlarged ? 'ダウンサイズ' : 'ウィンドウサイズの拡大' "
+                :class="isEnlarged ? 'ic-zoom-out' : 'ic-zoom-in' "
+                v-show="isNew"
+                @click="changeFormSize()"
+              ></i>
+            </div>
+            <div class="absolute-right padding mobile-hide">
+              <i
+                class="ic ic-close-circle-fill text-lg-2x cursor-pointer icon-close-form text-muted"
+              ></i>
             </div>
           </div>
-        </div>
-        <div class="row" v-show="editable">
-          <div class="input-title col-sm-12 col-md-2 mobile-hide"></div>
-          <div class="input-group col-md-10 col-sm-12">
-            <span class="my-text-tips">
-              ※ジャンル毎にTOP20メ－カ－をデェフォルトで閲覧できます。ベンチマ－クしたメ－カ－はTOP20メーカー外でも閲覧でき、他社メ－カ－と比較しやすくなります。自社や競合などあらかじめ閲覧したいメ－カ－がある場合は選択することをお勧めします。
-            </span>
-          </div>
-        </div>
-        <!-- 競爭Maker -->
-        <!-- <div class="row">
+          <div class="panel-body">
+            <!-- 名稱 -->
+            <div class="row">
+              <div class="input-title col-sm-12 col-md-2">
+                <span :class="!isEnlarged ? 'my-text-6' : 'my-large-text-6' ">
+                  レポート名：
+                </span>
+              </div>
+              <div class="input-group col-sm-12 col-md-10">
+                <input
+                  :class=" { errorAlert : !checkResults['name'] && reportChecking } "
+                  :disabled="!editable"
+                  v-model="name"
+                  type="text"
+                  class="input-bottom-border"
+                  placeholder="レポート名を入力してください"
+                />
+
+                <i class="ic ic-detail input-icon"></i>
+              </div>
+            </div>
+            <br />
+            <!-- 日期 -->
+            <div class="row">
+              <div class="input-title col-md-2 col-sm-12">
+                <span :class="!isEnlarged ? 'my-text-5' : 'my-large-text-5' ">
+                  対象期間：
+                </span>
+              </div>
+              <div class="input-group col-md-5 col-sm-12">
+                <input
+                  :class=" { errorAlert : !checkResults['date'] && reportChecking } "
+                  :disabled="!editable && !updating"
+                  style="width: 90%"
+                  v-model="startDate"
+                  id="startDate"
+                  name="startDate"
+                  type="text"
+                  placeholder="開始月"
+                  class="input-bottom-border"
+                />
+                <i class="ic input-icon ic-calendar"></i>
+              </div>
+              <div class="input-group col-md-5 col-sm-12">
+                <input
+                  :class=" { errorAlert : !checkResults['date'] && reportChecking } "
+                  :disabled="!editable && !updating"
+                  style="width: 90%"
+                  v-model="endDate"
+                  id="endDate"
+                  name="endDate"
+                  type="text"
+                  placeholder="終了月"
+                  class="input-bottom-border"
+                />
+                <i class="ic input-icon ic-calendar"></i>
+              </div>
+            </div>
+            <div class="row" v-show="editable">
+              <div class="input-title col-md-2 mobile-hide"></div>
+              <div class="input-group col-md-10 col-sm-12">
+                <span
+                  class="my-tag text-bold"
+                  v-for="(tag,index) in usefulDates"
+                  @click="setDate(tag.startDate,tag.endDate)"
+                >
+                  {{tag.text}}
+                </span>
+              </div>
+            </div>
+            <br />
+            <!-- 市場 -->
+            <div class="row">
+              <div class="input-title col-md-2 col-sm-12">
+                <span :class="!isEnlarged ? 'my-text-6' : 'my-large-text-6' ">
+                  対象モール：
+                </span>
+              </div>
+              <div class="input-group col-md-10 col-sm-12 text-sm">
+                <input
+                  :disabled="(!editable) || (markets.length==1&&markets.indexOf(0)==0) "
+                  v-model.number="markets"
+                  id="market-0"
+                  type="checkbox"
+                  name="market"
+                  value="0"
+                  hidden
+                />
+                <label
+                  @click="marketChange(0,$event)"
+                  :class="editable?'':'no-before no-bg no-after no-border'"
+                  v-show="editable || markets.indexOf(0)>=0 "
+                  for="market-0"
+                  class="my-checkbox my-checkbox-radius"
+                >
+                  <i class="icon-rakuten"></i>
+                </label>
+                <input
+                  :disabled="!editable || (markets.length==1&&markets.indexOf(1)==0)"
+                  v-model.number="markets"
+                  id="market-1"
+                  type="checkbox"
+                  name="market"
+                  value="1"
+                  hidden
+                />
+                <label
+                  @click="marketChange(1,$event)"
+                  :class="editable?'':'no-before no-bg no-after no-border'"
+                  v-show="editable || markets.indexOf(1)>=0 "
+                  for="market-1"
+                  class="my-checkbox my-checkbox-radius"
+                >
+                  <i class="icon-yahoo"></i>
+                </label>
+                <input
+                  :disabled="!editable || (markets.length==1&&markets.indexOf(2)==0)"
+                  v-model.number="markets"
+                  id="market-2"
+                  type="checkbox"
+                  name="market"
+                  value="2"
+                  hidden
+                />
+                <label
+                  @click="marketChange(2,$event)"
+                  :class="editable?'':'no-before no-bg no-after no-border'"
+                  v-show="editable || markets.indexOf(2)>=0 "
+                  for="market-2"
+                  class="my-checkbox my-checkbox-radius"
+                >
+                  <i class="icon-amazon"></i>
+                </label>
+              </div>
+            </div>
+            <br />
+            <!-- 類目 -->
+            <div class="row">
+              <div class="input-title align-start col-md-2 col-sm-12">
+                <span :class="!isEnlarged ? 'my-text-5' : 'my-large-text-5' ">
+                  ジャンル：
+                </span>
+              </div>
+              <div
+                :class=" { errorAlert : !checkResults['category'] && reportChecking } "
+                class="col-md-10 input-group text-sm"
+              >
+                <transition-group
+                  @leave="listLeave"
+                  name="form-list"
+                  tag="ul"
+                  class="form-list-ul"
+                  id="category-checked-ul"
+                >
+                  <li
+                    v-for="(category,index) in categories"
+                    class="form-list-li"
+                    :class="isEnlarged ? 'enlarge':'' "
+                    v-bind:key="category.key"
+                  >
+                    <span v-html="getCategoryNameChainHtml(category)"></span>
+                    <div class="form-list-edit-container">
+                      <i
+                        v-show="editable"
+                        class="ic ic-close-circle-fill text-danger"
+                        @click="deleteCategory(index)"
+                      ></i>
+                    </div>
+                  </li>
+                </transition-group>
+                <div v-show="categories.length==0" class="animation-fade-in">
+                  ジャンルを選択して下さい。
+                </div>
+              </div>
+            </div>
+            <div class="row" v-show="editable">
+              <div class="input-title mobile-hide col-md-2 col-sm-12"></div>
+              <div class="col-md-10 input-group col-sm-12">
+                <button
+                  @click="selectCategory()"
+                  class="btn btn-primary btn-gradient-primary btn-dashed text-bold col-sm-12 col-md-12 light-hover text-sm padding-control btn-shadow-bottom"
+                  type="button"
+                >
+                  <i class="ic ic-plus"></i>
+                  ジャンルを追加
+                </button>
+              </div>
+            </div>
+            <div class="row" v-show="editable">
+              <div class="align-start col-md-2 col-sm-12 mobile-hide"></div>
+              <div class="col-md-10 input-group">
+                <span
+                  class="my-tag"
+                  v-for="(category,index) in usefulCategories"
+                  @click="addCategory(category)"
+                >
+                  <i :class="'icon-'+marketNames[category.market]"></i>
+                  {{category.cname}}
+                </span>
+              </div>
+            </div>
+            <br />
+            <!-- maker -->
+            <div class="row" v-show="editable">
+              <div class="input-title col-sm-12 col-md-2 mobile-hide"></div>
+              <div class="input-group col-md-10 col-sm-12">
+                <input
+                  id="maker-search"
+                  type="text"
+                  placeholder="メーカー名を入力して検索してください"
+                  class="input-bottom-border"
+                />
+                <i class="ic input-icon ic-search"></i>
+              </div>
+            </div>
+            <!-- 我的Maker -->
+            <div class="row">
+              <div
+                class="input-title col-sm-12 col-md-2 align-start"
+                title="ベンチマークしたいメーカーを選択"
+              >
+                ベンチマークするメーカー&nbsp;
+                <i class="ic ic-heart-fill"></i>
+                ：
+              </div>
+              <div class="input-group col-md-10 col-sm-12 text-sm">
+                <transition-group
+                  @leave="listLeave"
+                  name="form-list"
+                  tag="ul"
+                  id="maker-checked-ul"
+                  class="form-list-ul"
+                >
+                  <template v-if="isSales">
+                    <li
+                      v-for="(maker,index) in myMakers"
+                      v-bind:key="maker.makercd"
+                      @mouseover="showTopCategory(maker,$event)"
+                      class="form-list-li"
+                      :class="isEnlarged ? 'enlarge':'' "
+                    >
+                      {{maker.makernm}}
+                      <div class="form-list-edit-container">
+                        <i
+                          class="ic ic-close-circle-fill text-danger"
+                          v-show="editable"
+                          @click="deleteMakerByMakercd(maker.makercd)"
+                        ></i>
+                      </div>
+                    </li>
+                  </template>
+                  <template v-else>
+                    <li
+                      v-for="(maker,index) in myMakers"
+                      v-bind:key="maker.makercd"
+                      class="form-list-li"
+                      :class="isEnlarged ? 'enlarge':'' "
+                    >
+                      {{maker.makernm}}
+                      <div class="form-list-edit-container">
+                        <i
+                          class="ic ic-close-circle-fill text-danger"
+                          v-show="editable"
+                          @click="deleteMakerByMakercd(maker.makercd)"
+                        ></i>
+                      </div>
+                    </li>
+                  </template>
+                </transition-group>
+                <div
+                  class="cursor-default"
+                  v-show="myMakers.length==0"
+                  class="animation-fade-in"
+                >
+                  メーカー指定してません（最大10社まで）
+                </div>
+              </div>
+            </div>
+            <div class="row" v-show="editable">
+              <div class="input-title col-sm-12 col-md-2 mobile-hide"></div>
+              <div class="input-group col-md-10 col-sm-12">
+                <span class="my-text-tips">
+                  ※ジャンル毎にTOP20メ－カ－をデェフォルトで閲覧できます。ベンチマ－クしたメ－カ－はTOP20メーカー外でも閲覧でき、他社メ－カ－と比較しやすくなります。自社や競合などあらかじめ閲覧したいメ－カ－がある場合は選択することをお勧めします。
+                </span>
+              </div>
+            </div>
+            <!-- 競爭Maker -->
+            <!-- <div class="row">
                     <div class="input-title col-sm-12 col-md-2 align-start">
                     比較メーカー&nbsp;  <i class="icon-competition icon-competition-black"></i> ：
                     </div>
@@ -621,102 +732,104 @@
                     </div>
                 </div> -->
 
-        <!-- Maker分組 -->
-        <div class="row" v-show="editable" id="maker-group-container">
-          <div
-            class="input-title align-start col-sm-12 col-md-2"
-            title="保存したメーカーを一覧で表示"
-          >
-            &nbsp;保存したメーカーグループ：
-          </div>
-          <div class="input-group col-sm-12 col-md-10">
-            <span v-show="makerGroups.length==0">メーカー保存してません</span>
-            <span
-              v-for=" (group,index) in makerGroups "
-              @click="addMakerGroupToForm(group,$event)"
-              class="my-tag my-tag-purple text-bold"
-            >
-              <i
-                :class="group.type==1 ? 'icon-competition' : 'ic ic-heart-fill' "
-                style="margin-right: 5px"
-              ></i>
-              {{group.name}}
-              <div class="my-tag-editor-container">
-                <i
-                  class="ic ic-info-circle text-bold my-tag-editor"
-                  title="メーカー詳細"
-                  @mouseover="viewMakerGroupInfo(index,$event)"
-                ></i>
-                <i
-                  class="ic ic-delete-fill text-bold my-tag-editor"
-                  title="削除"
-                  @click="deleteMakerGroup(index,$event)"
-                ></i>
+            <!-- Maker分組 -->
+            <div class="row" v-show="editable" id="maker-group-container">
+              <div
+                class="input-title align-start col-sm-12 col-md-2"
+                title="保存したメーカーを一覧で表示"
+              >
+                &nbsp;保存したメーカーグループ：
               </div>
-            </span>
-            <div
-              class="flex-container col-md-1 col-sm-12"
-              v-if="!makerGroupsDataLoaded"
-              style="height: 28px"
-            >
-              <img
-                src="/report/images/loading2.gif"
-                alt="Loading..."
-                width="20"
-                height="20"
-              />
+              <div class="input-group col-sm-12 col-md-10">
+                <span v-show="makerGroups.length==0">
+                  メーカー保存してません
+                </span>
+                <span
+                  v-for=" (group,index) in makerGroups "
+                  @click="addMakerGroupToForm(group,$event)"
+                  class="my-tag my-tag-purple text-bold"
+                >
+                  <i
+                    :class="group.type==1 ? 'icon-competition' : 'ic ic-heart-fill' "
+                    style="margin-right: 5px"
+                  ></i>
+                  {{group.name}}
+                  <div class="my-tag-editor-container">
+                    <i
+                      class="ic ic-info-circle text-bold my-tag-editor"
+                      title="メーカー詳細"
+                      @mouseover="viewMakerGroupInfo(index,$event)"
+                    ></i>
+                    <i
+                      class="ic ic-delete-fill text-bold my-tag-editor"
+                      title="削除"
+                      @click="deleteMakerGroup(index,$event)"
+                    ></i>
+                  </div>
+                </span>
+                <div
+                  class="flex-container col-md-1 col-sm-12"
+                  v-if="!makerGroupsDataLoaded"
+                  style="height: 28px"
+                >
+                  <img
+                    src="/report/images/loading2.gif"
+                    alt="Loading..."
+                    width="20"
+                    height="20"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-        <div class="row" v-show="editable">
-          <div class="input-title col-sm-12 col-md-2 mobile-hide"></div>
-          <div class="input-group col-md-10 col-sm-12">
-            <span class="my-text-tips"></span>
-          </div>
-        </div>
-        <!--TOP Makers  -->
-        <div class="row" v-show="editable">
-          <div
-            class="input-title align-start col-sm-12 col-md-2 text-sm mobile-hide"
-          ></div>
-          <div class="input-group col-sm-12 col-md-10">
-            <span
-              class="my-tag"
-              @click="addMaker(-1)"
-              v-show="topMakers.length > 1"
+            <div class="row" v-show="editable">
+              <div class="input-title col-sm-12 col-md-2 mobile-hide"></div>
+              <div class="input-group col-md-10 col-sm-12">
+                <span class="my-text-tips"></span>
+              </div>
+            </div>
+            <!--TOP Makers  -->
+            <div class="row" v-show="editable">
+              <div
+                class="input-title align-start col-sm-12 col-md-2 text-sm mobile-hide"
+              ></div>
+              <div class="input-group col-sm-12 col-md-10">
+                <span
+                  class="my-tag"
+                  @click="addMaker(-1)"
+                  v-show="topMakers.length > 1"
+                >
+                  全選
+                </span>
+                <span
+                  class="my-tag"
+                  v-for="(maker,index) in topMakers"
+                  @click="addMaker(maker)"
+                >
+                  {{maker.makernm}}
+                </span>
+              </div>
+            </div>
+            <br />
+            <div
+              class="input-group col-md-12 col-sm-12 flex-container flex-wrap"
+              id="report-form-btn-group"
             >
-              全選
-            </span>
-            <span
-              class="my-tag"
-              v-for="(maker,index) in topMakers"
-              @click="addMaker(maker)"
-            >
-              {{maker.makernm}}
-            </span>
-          </div>
-        </div>
-        <br />
-        <div
-          class="input-group col-md-12 col-sm-12 flex-container flex-wrap"
-          id="report-form-btn-group"
-        >
-          <button
-            :class="{loading:reportUploading}"
-            @click="addReport"
-            type="button"
-            v-show="editable"
-            id="btn-save-report"
-            class="btn btn-gradient-primary btn-primary light-hover col-md-5 col-sm-10 btn-shadow-bottom"
-          >
-            {{reportUploading?'':'作成'}}
-            <i
-              v-show="!reportUploading"
-              class="ic ic-cloud-upload ic-scale"
-            ></i>
-          </button>
+              <button
+                :class="{loading:reportUploading}"
+                @click="addReport"
+                type="button"
+                v-show="editable"
+                id="btn-save-report"
+                class="btn btn-gradient-primary btn-primary light-hover col-md-5 col-sm-10 btn-shadow-bottom"
+              >
+                {{reportUploading?'':'作成'}}
+                <i
+                  v-show="!reportUploading"
+                  class="ic ic-cloud-upload ic-scale"
+                ></i>
+              </button>
 
-          <!-- <div v-show="!editable" class=' flex-wrap' style='display:flex;justify-content:center;width:100%' >
+              <!-- <div v-show="!editable" class=' flex-wrap' style='display:flex;justify-content:center;width:100%' >
                         <button :class="{loading:reportUpdating}" @click='updateReport' id='btn-update-report' type='button'  
                             class="btn btn-gradient-primary btn-primary light-hover col-md-5 col-sm-10 btn-shadow-bottom no-border" style='margin-bottom:5px'>
                             {{ reportUpdating ? '' : (updating?'変更内容を保存する':'レポート内容を編集する') }} 
@@ -724,105 +837,105 @@
                         </button>
                     </div> -->
 
-          <div
-            v-show="!editable"
-            class="flex-wrap"
-            style="display: flex; justify-content: center; width: 100%"
-          >
-            <button
-              @click="editReport"
-              id="btn-edit-report"
-              type="button"
-              style="margin-bottom: 5px"
-              class="btn btn-gradient-info btn-info light-hover col-md-5 col-sm-10 btn-shadow-bottom"
+              <div
+                v-show="!editable"
+                class="flex-wrap"
+                style="display: flex; justify-content: center; width: 100%"
+              >
+                <button
+                  @click="editReport"
+                  id="btn-edit-report"
+                  type="button"
+                  style="margin-bottom: 5px"
+                  class="btn btn-gradient-info btn-info light-hover col-md-5 col-sm-10 btn-shadow-bottom"
+                >
+                  これで新レポートを作成する
+                  <i class="ic ic-edit-square"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 顯示Maker分組的信息 -->
+        <div hidden>
+          <div id="maker-group-info-viewer" class="group-info-viewer">
+            <span
+              class="flex-container col-md-12 col-sm-12 text-bold text-sm"
+              style="color: #555"
             >
-              これで新レポートを作成する
-              <i class="ic ic-edit-square"></i>
-            </button>
+              <i class="ic ic-info-circle ic-scale"></i>
+              &nbsp;メーカー詳細（メーカーアイコンをクリックして個別追加はできます）
+            </span>
+            <span
+              @click="addMakerToMakerSelector(makercd,makernm)"
+              class="my-tag animation-fade-in text-bold"
+              v-for="(makernm,makercd) in activeGroupMakers.allmaker"
+            >
+              {{makernm}}
+            </span>
+          </div>
+        </div>
+
+        <!-- 顯示沒有權限的類目 -->
+
+        <div hidden>
+          <div
+            id="no-authority-category-container"
+            class="col-md-12 col-sm-12 text-sm"
+          >
+            <span
+              v-for="(category,index) in noAuthorityCategories"
+              v-html="getCategoryNameChainHtml(category)"
+              class="my-tag my-tag-gray"
+              v-bind:key="category.key"
+            ></span>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- 顯示Maker分組的信息 -->
-    <div hidden>
-      <div id="maker-group-info-viewer" class="group-info-viewer">
-        <span
-          class="flex-container col-md-12 col-sm-12 text-bold text-sm"
-          style="color: #555"
-        >
-          <i class="ic ic-info-circle ic-scale"></i>
-          &nbsp;メーカー詳細（メーカーアイコンをクリックして個別追加はできます）
-        </span>
-        <span
-          @click="addMakerToMakerSelector(makercd,makernm)"
-          class="my-tag animation-fade-in text-bold"
-          v-for="(makernm,makercd) in activeGroupMakers.allmaker"
-        >
-          {{makernm}}
-        </span>
-      </div>
-    </div>
-
-    <!-- 顯示沒有權限的類目 -->
-
-    <div hidden>
-      <div
-        id="no-authority-category-container"
-        class="col-md-12 col-sm-12 text-sm"
-      >
-        <span
-          v-for="(category,index) in noAuthorityCategories"
-          v-html="getCategoryNameChainHtml(category)"
-          class="my-tag my-tag-gray"
-          v-bind:key="category.key"
-        ></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- 顯示 待添加的maker vue:makerApp-->
-  <div hidden>
-    <div id="maker-select" class="padding">
-      <i
-        id="icon-close-complete-ul"
-        class="ic ic-scale cursor-pointer ic-close-circle-fill text-muted absolute-right margin-horizon"
-      ></i>
-      <div
-        class="input-title left-border-blue text-bold"
-        style="margin-left: -5px"
-      >
-        ベンチマークするメーカー&nbsp;
-        <i class="ic ic-heart-fill"></i>
-        ：
-      </div>
-      <div v-show="makers.length==0" class="cursor-default">
-        <span class="my-text-tips-warn">
-          ※複数選択したい場合は、検索候補のメーカー名を複数クリック
-          するか🔍検索ウィンドウから新しいメーカー名を検索して選択して
-          ください。
-        </span>
-      </div>
-      <transition-group
-        id="maker-search-tag-container"
-        @leave="makerLeave"
-        tag="div"
-        name="category-select"
-        class="flex-container position-relative justify-content-left"
-      >
-        <span
-          :key="maker.makercd"
-          v-for="(maker,index) in makers"
-          class="my-tag text-bold"
-        >
-          {{maker.makernm}} &nbsp;
+      <!-- 顯示 待添加的maker vue:makerApp-->
+      <div hidden>
+        <div id="maker-select" class="padding">
           <i
-            class="ic ic-close-circle-fill text-danger"
-            @click="deleteMaker(index)"
+            id="icon-close-complete-ul"
+            class="ic ic-scale cursor-pointer ic-close-circle-fill text-muted absolute-right margin-horizon"
           ></i>
-        </span>
-      </transition-group>
-      <!-- <div class="input-title left-border-blue text-bold" style='margin-left:-5px;margin-top:10px'>
+          <div
+            class="input-title left-border-blue text-bold"
+            style="margin-left: -5px"
+          >
+            ベンチマークするメーカー&nbsp;
+            <i class="ic ic-heart-fill"></i>
+            ：
+          </div>
+          <div v-show="makers.length==0" class="cursor-default">
+            <span class="my-text-tips-warn">
+              ※複数選択したい場合は、検索候補のメーカー名を複数クリック
+              するか🔍検索ウィンドウから新しいメーカー名を検索して選択して
+              ください。
+            </span>
+          </div>
+          <transition-group
+            id="maker-search-tag-container"
+            @leave="makerLeave"
+            tag="div"
+            name="category-select"
+            class="flex-container position-relative justify-content-left"
+          >
+            <span
+              :key="maker.makercd"
+              v-for="(maker,index) in makers"
+              class="my-tag text-bold"
+            >
+              {{maker.makernm}} &nbsp;
+              <i
+                class="ic ic-close-circle-fill text-danger"
+                @click="deleteMaker(index)"
+              ></i>
+            </span>
+          </transition-group>
+          <!-- <div class="input-title left-border-blue text-bold" style='margin-left:-5px;margin-top:10px'>
             メーカー種類:
             </div>
             <div class="input-group flex-wrap flex-container" style='justify-content:space-evenly;width:100%'>
@@ -831,498 +944,500 @@
                 <input v-model='makerType' type="radio" name='maker-type' id='maker-type-1' hidden value='1'>
                 <label for="maker-type-1" class="my-radio my-radio-align-right ">比較メーカー</label>
             </div> -->
-      <div
-        v-show="makers.length>0"
-        class="text-sm margin-vertical"
-        :class="makers.length>0?'flex-container':''"
-      >
-        <button
-          id="btn-add-maker-to-form"
-          @click="addMakerToForm()"
-          class="btn animation-to-top btn-info btn-gradient-info light-hover btn-sm padding-control margin-horizon"
-        >
-          選択
-        </button>
-        <button
-          id="btn-add-maker-to-group"
-          @click="addMakerToGroup()"
-          :class="{loading:groupSaveStatus == 1}"
-          class="btn animation-to-top btn-primary btn-gradient-primary light-hover btn-sm padding-control margin-horizon"
-        >
-          {{groupSaveStatus == 0 ? '保存して選択':''}}
-        </button>
-      </div>
-    </div>
-  </div>
-  <!-- maker分組信息確認 -->
-  <div hidden>
-    <div
-      id="maker-group-name-confirm"
-      class="col-md-12 col-sm-12"
-      style="margin-left: -15px"
-    >
-      <div class="input-title left-border-blue">グループ名：</div>
-      <div class="input-group col-md-12 col-sm-12">
-        <input
-          type="text"
-          class=""
-          id="maker-group-name"
-          autofocus="autofocus"
-          placeholder="例）化粧品レポート用メーカー一覧。"
-        />
-        <i class="ic ic-detail input-icon"></i>
-      </div>
-    </div>
-  </div>
-
-  <!-- 類目選擇 -->
-  <div hidden>
-    <!-- _categorySelect -->
-
-    <div id="category-select" class="padding">
-      <!--表单中添加的类目  -->
-      <div class="text-bold left-border-blue">ジャンル(選択済)：</div>
-      <div id="#form-category">
-        <div
-          v-show="formCategories.length==0"
-          style="margin: 2px 5px; padding: 3px 10px"
-          class="animation-to-top cursor-default"
-        >
-          ジャンルを選択して、追加してください。
-        </div>
-        <transition-group
-          style="flex-wrap: wrap"
-          @leave="categoryLeave"
-          tag="div"
-          name="category-select"
-          class="flex-container position-relative justify-content-left"
-        >
-          <span
-            v-for="(category,index) in formCategories"
-            :key="'category-select-'+category.key+'-'+category.market"
-            class="my-tag"
+          <div
+            v-show="makers.length>0"
+            class="text-sm margin-vertical"
+            :class="makers.length>0?'flex-container':''"
           >
-            <div
-              class="flex-container justify-content-left flex-wrap"
-              v-html="getCategoryNameChainHtml(category)"
-            ></div>
-            &nbsp;
-            <i
-              class="ic ic-close-circle-fill text-danger"
-              @click="deleteCategoryFromForm(index)"
-            ></i>
-          </span>
-        </transition-group>
-      </div>
-
-      <!-- 類目分組 -->
-      <div
-        class="text-bold left-border-blue"
-        v-show=" !groupLoaded || categoryGroups.length > 0"
-      >
-        ジャンルグループ一覧：
-      </div>
-      <transition-group
-        id="category-group-container"
-        @leave="categoryLeave"
-        v-show="groupLoaded && categoryGroups.length >= 0"
-        style="flex-wrap: wrap; margin-bottom: 5px"
-        tag="div"
-        name="category-select"
-        class="flex-container position-relative justify-content-left"
-      >
-        <div
-          class="flex-container col-md-1 col-sm-12"
-          :key="-1"
-          v-if="!groupLoaded"
-        >
-          <img
-            src="/report/images/loading2.gif"
-            alt="加载中..."
-            width="20"
-            height="20"
-          />
-        </div>
-        <span
-          :key="group.id"
-          @click="groupClickHandler($event,index)"
-          v-for="(group,index) in categoryGroups"
-          class="my-tag-purple my-tag text-bold"
-        >
-          {{group.name}}
-          <div class="my-tag-editor-container">
-            <i
-              title="ジャンル詳細"
-              class="ic ic-info-circle text-bold my-tag-editor"
-              @mouseover="viewGroupInfo(group,$event)"
-            ></i>
-            <i
-              class="ic ic-delete-fill text-bold my-tag-editor"
-              title="削除"
-              @click="deleteCategoryGroup(index,$event)"
-            ></i>
+            <button
+              id="btn-add-maker-to-form"
+              @click="addMakerToForm()"
+              class="btn animation-to-top btn-info btn-gradient-info light-hover btn-sm padding-control margin-horizon"
+            >
+              選択
+            </button>
+            <button
+              id="btn-add-maker-to-group"
+              @click="addMakerToGroup()"
+              :class="{loading:groupSaveStatus == 1}"
+              class="btn animation-to-top btn-primary btn-gradient-primary light-hover btn-sm padding-control margin-horizon"
+            >
+              {{groupSaveStatus == 0 ? '保存して選択':''}}
+            </button>
           </div>
-        </span>
-      </transition-group>
-      <!-- 类目组详情查看 -->
+        </div>
+      </div>
+      <!-- maker分組信息確認 -->
       <div hidden>
-        <div id="category-group-info-viewer" class="group-info-viewer">
-          <span
-            class="flex-container col-md-12 col-sm-12 text-bold text-sm"
-            v-show="dataLoaded"
-            style="color: #555"
-          >
-            <i class="ic ic-info-circle ic-scale"></i>
-            &nbsp;ジャンル詳細（ジャンルアイコンをクリックして個別追加はできます）
-          </span>
-          <span
-            v-for="category in activeGroupCategories"
-            @click="addCategory(category,category.key_chain,category.market)"
-            :class="{'my-tag-gray':category.noAuthority}"
-            class="my-tag animation-fade-in"
-          >
-            <div
-              class="flex-container justify-content-left flex-wrap"
-              v-html="getCategoryNameChainHtml(category)"
-            ></div>
-          </span>
-          <div class="flex-container" v-if="!groupLoaded">
-            <img
-              style="margin-top: 10px"
-              src="/report/images/loading2.gif"
-              alt="加载中..."
-              width="30"
-              height="30"
+        <div
+          id="maker-group-name-confirm"
+          class="col-md-12 col-sm-12"
+          style="margin-left: -15px"
+        >
+          <div class="input-title left-border-blue">グループ名：</div>
+          <div class="input-group col-md-12 col-sm-12">
+            <input
+              type="text"
+              class=""
+              id="maker-group-name"
+              autofocus="autofocus"
+              placeholder="例）化粧品レポート用メーカー一覧。"
             />
+            <i class="ic ic-detail input-icon"></i>
           </div>
         </div>
       </div>
 
-      <!-- 类目列表 -->
-      <br />
-      <div
-        class="text-bold left-border-blue flex-container justify-content-left"
-        style="flex-wrap: wrap"
-      >
-        ジャンル一覧：
-      </div>
+      <!-- 類目選擇 -->
+      <div hidden>
+        <!-- _categorySelect -->
 
-      <!-- 用户已选择的类目 -->
-      <div id="category-result" style="margin: 2px 5px; padding: 3px 10px">
-        <div
-          v-show="checkedCategories.length==0"
-          class="animation-to-top cursor-default"
-        >
-          ※親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります。
-        </div>
-        <transition-group
-          style="flex-wrap: wrap"
-          @leave="categoryLeave"
-          tag="div"
-          name="category-select"
-          class="flex-container position-relative justify-content-left"
-        >
-          <span
-            :key="'category-select-'+category.key+'-'+category.market"
-            class="my-tag my-tag-info weight-normal"
-            v-for="category in checkedCategories"
+        <div id="category-select" class="padding">
+          <!--表单中添加的类目  -->
+          <div class="text-bold left-border-blue">ジャンル(選択済)：</div>
+          <div id="#form-category">
+            <div
+              v-show="formCategories.length==0"
+              style="margin: 2px 5px; padding: 3px 10px"
+              class="animation-to-top cursor-default"
+            >
+              ジャンルを選択して、追加してください。
+            </div>
+            <transition-group
+              style="flex-wrap: wrap"
+              @leave="categoryLeave"
+              tag="div"
+              name="category-select"
+              class="flex-container position-relative justify-content-left"
+            >
+              <span
+                v-for="(category,index) in formCategories"
+                :key="'category-select-'+category.key+'-'+category.market"
+                class="my-tag"
+              >
+                <div
+                  class="flex-container justify-content-left flex-wrap"
+                  v-html="getCategoryNameChainHtml(category)"
+                ></div>
+                &nbsp;
+                <i
+                  class="ic ic-close-circle-fill text-danger"
+                  @click="deleteCategoryFromForm(index)"
+                ></i>
+              </span>
+            </transition-group>
+          </div>
+
+          <!-- 類目分組 -->
+          <div
+            class="text-bold left-border-blue"
+            v-show=" !groupLoaded || categoryGroups.length > 0"
+          >
+            ジャンルグループ一覧：
+          </div>
+          <transition-group
+            id="category-group-container"
+            @leave="categoryLeave"
+            v-show="groupLoaded && categoryGroups.length >= 0"
+            style="flex-wrap: wrap; margin-bottom: 5px"
+            tag="div"
+            name="category-select"
+            class="flex-container position-relative justify-content-left"
           >
             <div
-              class="flex-container justify-content-left flex-wrap"
-              v-html="getCategoryNameChainHtml(category)"
-            ></div>
-            &nbsp;
-            <i
-              class="ic ic-close-circle-fill text-danger"
-              @click="deleteCategory(category.key,category.market)"
-            ></i>
-          </span>
-        </transition-group>
-      </div>
-
-      <!-- 操作 -->
-      <div
-        :style="{display:checkedCategories.length>0?'flex':'none !important'}"
-        class="flex-container animation-to-top flex-wrap"
-        style="margin: 0px 0px 5px 0px"
-      >
-        <button
-          id="btn-add-category-to-form"
-          style="min-width: 13em"
-          @click="addCategoryToForm()"
-          class="btn btn-info btn-gradient-info light-hover col-md-1 col-sm-10 margin-horizon margin-vertical"
-        >
-          選択
-        </button>
-        <button
-          id="btn-add-category-to-group"
-          style="min-width: 13em"
-          :class="{loading:groupSaveStatus==1,success:groupSaveStatus==2}"
-          @click="addCategoryToGroup()"
-          class="btn btn-primary btn-gradient-primary light-hover col-md-1 col-sm-10 margin-horizon margin-vertical"
-        >
-          {{groupSaveStatus==0?'グループ化で選択':''}}
-        </button>
-      </div>
-      <div class="flex-container col-md-12 col-sm-12">
-        <div
-          class="input-group col-md-6 col-sm-12 weight-normal flex-container"
-          style="margin-bottom: 0px"
-        >
-          <input
-            type="text"
-            style="font-weight: normal"
-            placeholder="ジャンル名を入力して検索はできます"
-            id="search-category-input"
-          />
-          <i class="ic ic-search input-icon"></i>
-        </div>
-      </div>
-
-      <!-- #category-list-container 直接子元素最多有三個.category-list不要放其他的直接子元素 -->
-      <div
-        class="flex-container no-wrap category-list-container"
-        id="category-list-container"
-        :data-markets-num="checkedMarkets.length"
-      >
-        <div
-          v-show="checkedMarkets.indexOf(parseInt(index)) >= 0"
-          v-for="(category,index) in categories"
-          class="category-list"
-        >
-          <div class="category-list-header">
-            <i :class="getIconClass(index)"></i>
-          </div>
-          <div class="category-list-content">
-            <div class="flex-container" v-if="!dataLoaded">
+              class="flex-container col-md-1 col-sm-12"
+              :key="-1"
+              v-if="!groupLoaded"
+            >
               <img
-                style="margin-top: 10px"
                 src="/report/images/loading2.gif"
                 alt="加载中..."
-                width="30"
-                height="30"
+                width="20"
+                height="20"
               />
             </div>
-            <category-tree
-              ref="test"
-              @change_category="changeCategoryHandler"
-              :categories="category"
-              :market="index"
-              :checked_keys="checkedKeys[index]"
-            ></category-tree>
-          </div>
-        </div>
-      </div>
-      <div hidden>
-        <div id="category-list-info-viewer" class="category-info-viewer">
-          <span
-            class="flex-container col-md-12 col-sm-12 text-bold text-sm"
-            v-show="dataLoaded"
-            style="color: #555"
-          >
-            <i class="ic ic-info-circle ic-scale"></i>
-            &nbsp;レポート期間内、購入してないデータが存在してます。
-          </span>
-          <span
-            class="flex-container col-md-12 col-sm-12 text-bold text-sm"
-            v-show="dataLoaded"
-            style="color: #555"
-          >
-            購入期間：{{OutDateCategory.dataStart}}～{{OutDateCategory.dataEnd}}
-          </span>
-          <span
-            class="flex-container col-md-12 col-sm-12 text-bold text-sm"
-            v-show="dataLoaded"
-            style="color: #555"
-          >
-            必要期間：{{CheckedDateNow.startDate}}-01～{{CheckedDateNow.endDate}}-01
-          </span>
-        </div>
-      </div>
-      <br />
-      <br />
-      <br />
-
-      <!-- 类目名称检索下的市場篩選 -->
-      <div hidden>
-        <div
-          id="search-category-market-select"
-          class="flex-container flex-wrap"
-          style="padding: 5px 0px; border-bottom: 1px solid #eee"
-        >
-          <input
-            type="checkbox"
-            id="search-category-market-0"
-            name="search-category-market"
-            value="0"
-            :checked="checkedMarkets.indexOf(parseInt(0)) >= 0"
-            hidden
-          />
-          <label
-            v-show="checkedMarkets.indexOf(parseInt(0)) >= 0"
-            for="search-category-market-0"
-            class="my-checkbox text-sm"
-          >
-            <i class="icon-rakuten"></i>
-          </label>
-          <input
-            type="checkbox"
-            id="search-category-market-1"
-            name="search-category-market"
-            value="1"
-            :checked="checkedMarkets.indexOf(parseInt(1)) >= 0"
-            hidden
-          />
-          <label
-            v-show="checkedMarkets.indexOf(parseInt(1)) >= 0"
-            for="search-category-market-1"
-            class="my-checkbox text-sm"
-          >
-            <i class="icon-yahoo"></i>
-          </label>
-          <input
-            type="checkbox"
-            id="search-category-market-2"
-            name="search-category-market"
-            value="2"
-            :checked="checkedMarkets.indexOf(parseInt(2)) >= 0"
-            hidden
-          />
-          <label
-            v-show="checkedMarkets.indexOf(parseInt(2)) >= 0"
-            for="search-category-market-2"
-            class="my-checkbox text-sm"
-          >
-            <i class="icon-amazon"></i>
-          </label>
-        </div>
-      </div>
-    </div>
-
-    <!-- 類目分組名稱 -->
-    <div hidden>
-      <div
-        id="category-group-name-confirm"
-        class="col-md-12 col-sm-12"
-        style="margin-left: -15px"
-      >
-        <div class="input-title left-border-blue">グループ名：</div>
-        <div class="input-group col-md-12 col-sm-12">
-          <input
-            type="text"
-            class=""
-            id="category-group-name"
-            autofocus="autofocus"
-            placeholder=".楽天>化粧品（美容液/クレンジング/クリーム）"
-          />
-          <i class="ic ic-detail input-icon"></i>
-        </div>
-      </div>
-    </div>
-
-    <!-- vue 加载 类目树模板 -->
-    <script type="text/x-template" id="category-tree-template">
-      <ul class='category-ul'>
-          <li v-for='category in categories' :data-key-chain="category.key_chain" v-if='category.del_flag == 0'>
-              <i :class="isDateOutRange(category)?'icon-expand-ul-disabled':'icon-expand-ul'" v-if='hasChild(category)' @click='isDateOutRange(category)?null:toggleUl($event,category)'></i>
-              <input :id="getInputId(category,market)" type='checkbox' name='category-select' hidden
-                  :value="category.cid"
-                  :checked="isChecked(category) "
-                  :disabled="isDateOutRange(category)"
-                  @change="changeHandler(category,category.key_chain,market,$event)"
-              >
-              <label :for="getInputId(category,market)" :class="isDateOutRange(category)?'category-label-disabled':'category-label'" v-html='category.cname'>
-                  <i class="icon-delete" v-if=" category.del_flag == '1' ">{{category.del_time}}削除</i>
-              </label>
-              <i class="ic ic-info-circle text-bold my-tag-editor" v-if="isDateOutRange(category)" @mouseover='viewOutDateInfo(category,$event)'></i>
-              <i class="icon-all-child" @click='addChildHandler(category,$event)' title="すべてのサブジャンルを選択"></i>
-              <div class='category-ul-container slideUp' style='display:none'>
-                  <!-- 类目变化事件定义为 'change_category' 组件层层向上传递到 changeCategoryHandler -->
-                  <category-tree
-                      @change_category="changeHandler"
-                      v-if='hasChild(category) && category.needLoadChild'
-                      :categories='category.categories'
-                      :market='market'
-                      :checked_keys='checked_keys'
-                      >
-                  </category-tree>
-                  <div v-if='loadingCids.indexOf(category.cid)>=0' style='padding: 5px 0px 5px 2.5em;'>
-                      <img  src="/report/images/loading2.gif" alt="加载中..." width='20' height='20' >
-                  </div>
+            <span
+              :key="group.id"
+              @click="groupClickHandler($event,index)"
+              v-for="(group,index) in categoryGroups"
+              class="my-tag-purple my-tag text-bold"
+            >
+              {{group.name}}
+              <div class="my-tag-editor-container">
+                <i
+                  title="ジャンル詳細"
+                  class="ic ic-info-circle text-bold my-tag-editor"
+                  @mouseover="viewGroupInfo(group,$event)"
+                ></i>
+                <i
+                  class="ic ic-delete-fill text-bold my-tag-editor"
+                  title="削除"
+                  @click="deleteCategoryGroup(index,$event)"
+                ></i>
               </div>
-          </li>
-      </ul>
-    </script>
-  </div>
-
-  <!-- top category  -->
-  <div hidden>
-    <!-- 根据maker 显示 不同level下的top category -->
-    <div id="top-category">
-      <div class="category-side-bar">
-        <ul>
-          <li
-            @click="liClick(value)"
-            v-for="(value,index) in levels"
-            :class="{ active : level == value }"
-          >
-            Level {{value}}
-          </li>
-        </ul>
-      </div>
-      <div class="category-content">
-        <div class="left-border-blue" style="border-left-color: #17a2b8">
-          <div class="col-md-12 col-sm-12 text-bold">
-            <i class="ic ic-fire-fill text-red"></i>
-            TOP Category:
-          </div>
-          <span class="my-tag text-500">{{makernm}}</span>
-          <span class="my-tag text-500">{{startDate}} ~ {{endDate}}</span>
-        </div>
-        <!-- 左移swiper -->
-        <button
-          @click="swiper(300)"
-          class="swiper-btn swiper-left-btn align-vice"
-        ></button>
-        <!-- 右移swiper -->
-        <button
-          @click="swiper(-300)"
-          class="swiper-btn swiper-right-btn align-vice"
-        ></button>
-        <div
-          :data-markets-num="checkedMarkets.length"
-          style="overflow-y: auto"
-          class="flex-container no-wrap category-list-container"
-        >
-          <div
-            v-show="checkedMarkets.indexOf(parseInt(index)) >= 0"
-            v-for="(category,index) in categories"
-            class="category-list"
-          >
-            <div class="category-list-header">
-              <i :class="getIconClass(index)"></i>
-            </div>
-            <div class="category-list-content">
-              <div class="flex-container" v-if="!dataLoaded">
+            </span>
+          </transition-group>
+          <!-- 类目组详情查看 -->
+          <div hidden>
+            <div id="category-group-info-viewer" class="group-info-viewer">
+              <span
+                class="flex-container col-md-12 col-sm-12 text-bold text-sm"
+                v-show="dataLoaded"
+                style="color: #555"
+              >
+                <i class="ic ic-info-circle ic-scale"></i>
+                &nbsp;ジャンル詳細（ジャンルアイコンをクリックして個別追加はできます）
+              </span>
+              <span
+                v-for="category in activeGroupCategories"
+                @click="addCategory(category,category.key_chain,category.market)"
+                :class="{'my-tag-gray':category.noAuthority}"
+                class="my-tag animation-fade-in"
+              >
+                <div
+                  class="flex-container justify-content-left flex-wrap"
+                  v-html="getCategoryNameChainHtml(category)"
+                ></div>
+              </span>
+              <div class="flex-container" v-if="!groupLoaded">
                 <img
                   style="margin-top: 10px"
                   src="/report/images/loading2.gif"
-                  alt="Loading..."
+                  alt="加载中..."
                   width="30"
                   height="30"
                 />
               </div>
-              <category-tree
-                @change_category="changeCategoryHandler"
-                :categories="category"
-                :market="index"
-                :checked_keys="checkedKeys[index]"
+            </div>
+          </div>
+
+          <!-- 类目列表 -->
+          <br />
+          <div
+            class="text-bold left-border-blue flex-container justify-content-left"
+            style="flex-wrap: wrap"
+          >
+            ジャンル一覧：
+          </div>
+
+          <!-- 用户已选择的类目 -->
+          <div id="category-result" style="margin: 2px 5px; padding: 3px 10px">
+            <div
+              v-show="checkedCategories.length==0"
+              class="animation-to-top cursor-default"
+            >
+              ※親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります。
+            </div>
+            <transition-group
+              style="flex-wrap: wrap"
+              @leave="categoryLeave"
+              tag="div"
+              name="category-select"
+              class="flex-container position-relative justify-content-left"
+            >
+              <span
+                :key="'category-select-'+category.key+'-'+category.market"
+                class="my-tag my-tag-info weight-normal"
+                v-for="category in checkedCategories"
+              >
+                <div
+                  class="flex-container justify-content-left flex-wrap"
+                  v-html="getCategoryNameChainHtml(category)"
+                ></div>
+                &nbsp;
+                <i
+                  class="ic ic-close-circle-fill text-danger"
+                  @click="deleteCategory(category.key,category.market)"
+                ></i>
+              </span>
+            </transition-group>
+          </div>
+
+          <!-- 操作 -->
+          <div
+            :style="{display:checkedCategories.length>0?'flex':'none !important'}"
+            class="flex-container animation-to-top flex-wrap"
+            style="margin: 0px 0px 5px 0px"
+          >
+            <button
+              id="btn-add-category-to-form"
+              style="min-width: 13em"
+              @click="addCategoryToForm()"
+              class="btn btn-info btn-gradient-info light-hover col-md-1 col-sm-10 margin-horizon margin-vertical"
+            >
+              選択
+            </button>
+            <button
+              id="btn-add-category-to-group"
+              style="min-width: 13em"
+              :class="{loading:groupSaveStatus==1,success:groupSaveStatus==2}"
+              @click="addCategoryToGroup()"
+              class="btn btn-primary btn-gradient-primary light-hover col-md-1 col-sm-10 margin-horizon margin-vertical"
+            >
+              {{groupSaveStatus==0?'グループ化で選択':''}}
+            </button>
+          </div>
+          <div class="flex-container col-md-12 col-sm-12">
+            <div
+              class="input-group col-md-6 col-sm-12 weight-normal flex-container"
+              style="margin-bottom: 0px"
+            >
+              <input
+                type="text"
+                style="font-weight: normal"
+                placeholder="ジャンル名を入力して検索はできます"
+                id="search-category-input"
+              />
+              <i class="ic ic-search input-icon"></i>
+            </div>
+          </div>
+
+          <!-- #category-list-container 直接子元素最多有三個.category-list不要放其他的直接子元素 -->
+          <div
+            class="flex-container no-wrap category-list-container"
+            id="category-list-container"
+            :data-markets-num="checkedMarkets.length"
+          >
+            <div
+              v-show="checkedMarkets.indexOf(parseInt(index)) >= 0"
+              v-for="(category,index) in categories"
+              class="category-list"
+            >
+              <div class="category-list-header">
+                <i :class="getIconClass(index)"></i>
+              </div>
+              <div class="category-list-content">
+                <div class="flex-container" v-if="!dataLoaded">
+                  <img
+                    style="margin-top: 10px"
+                    src="/report/images/loading2.gif"
+                    alt="加载中..."
+                    width="30"
+                    height="30"
+                  />
+                </div>
+                <category-tree
+                  ref="test"
+                  @change_category="changeCategoryHandler"
+                  :categories="category"
+                  :market="index"
+                  :checked_keys="checkedKeys[index]"
+                ></category-tree>
+              </div>
+            </div>
+          </div>
+          <div hidden>
+            <div id="category-list-info-viewer" class="category-info-viewer">
+              <span
+                class="flex-container col-md-12 col-sm-12 text-bold text-sm"
                 v-show="dataLoaded"
-              ></category-tree>
+                style="color: #555"
+              >
+                <i class="ic ic-info-circle ic-scale"></i>
+                &nbsp;レポート期間内、購入してないデータが存在してます。
+              </span>
+              <span
+                class="flex-container col-md-12 col-sm-12 text-bold text-sm"
+                v-show="dataLoaded"
+                style="color: #555"
+              >
+                購入期間：{{OutDateCategory.dataStart}}～{{OutDateCategory.dataEnd}}
+              </span>
+              <span
+                class="flex-container col-md-12 col-sm-12 text-bold text-sm"
+                v-show="dataLoaded"
+                style="color: #555"
+              >
+                必要期間：{{CheckedDateNow.startDate}}-01～{{CheckedDateNow.endDate}}-01
+              </span>
+            </div>
+          </div>
+          <br />
+          <br />
+          <br />
+
+          <!-- 类目名称检索下的市場篩選 -->
+          <div hidden>
+            <div
+              id="search-category-market-select"
+              class="flex-container flex-wrap"
+              style="padding: 5px 0px; border-bottom: 1px solid #eee"
+            >
+              <input
+                type="checkbox"
+                id="search-category-market-0"
+                name="search-category-market"
+                value="0"
+                :checked="checkedMarkets.indexOf(parseInt(0)) >= 0"
+                hidden
+              />
+              <label
+                v-show="checkedMarkets.indexOf(parseInt(0)) >= 0"
+                for="search-category-market-0"
+                class="my-checkbox text-sm"
+              >
+                <i class="icon-rakuten"></i>
+              </label>
+              <input
+                type="checkbox"
+                id="search-category-market-1"
+                name="search-category-market"
+                value="1"
+                :checked="checkedMarkets.indexOf(parseInt(1)) >= 0"
+                hidden
+              />
+              <label
+                v-show="checkedMarkets.indexOf(parseInt(1)) >= 0"
+                for="search-category-market-1"
+                class="my-checkbox text-sm"
+              >
+                <i class="icon-yahoo"></i>
+              </label>
+              <input
+                type="checkbox"
+                id="search-category-market-2"
+                name="search-category-market"
+                value="2"
+                :checked="checkedMarkets.indexOf(parseInt(2)) >= 0"
+                hidden
+              />
+              <label
+                v-show="checkedMarkets.indexOf(parseInt(2)) >= 0"
+                for="search-category-market-2"
+                class="my-checkbox text-sm"
+              >
+                <i class="icon-amazon"></i>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 類目分組名稱 -->
+        <div hidden>
+          <div
+            id="category-group-name-confirm"
+            class="col-md-12 col-sm-12"
+            style="margin-left: -15px"
+          >
+            <div class="input-title left-border-blue">グループ名：</div>
+            <div class="input-group col-md-12 col-sm-12">
+              <input
+                type="text"
+                class=""
+                id="category-group-name"
+                autofocus="autofocus"
+                placeholder=".楽天>化粧品（美容液/クレンジング/クリーム）"
+              />
+              <i class="ic ic-detail input-icon"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- vue 加载 类目树模板 -->
+        <script type="text/x-template" id="category-tree-template">
+          <ul class='category-ul'>
+              <li v-for='category in categories' :data-key-chain="category.key_chain" v-if='category.del_flag == 0'>
+                  <i :class="isDateOutRange(category)?'icon-expand-ul-disabled':'icon-expand-ul'" v-if='hasChild(category)' @click='isDateOutRange(category)?null:toggleUl($event,category)'></i>
+                  <input :id="getInputId(category,market)" type='checkbox' name='category-select' hidden
+                      :value="category.cid"
+                      :checked="isChecked(category) "
+                      :disabled="isDateOutRange(category)"
+                      @change="changeHandler(category,category.key_chain,market,$event)"
+                  >
+                  <label :for="getInputId(category,market)" :class="isDateOutRange(category)?'category-label-disabled':'category-label'" v-html='category.cname'>
+                      <i class="icon-delete" v-if=" category.del_flag == '1' ">{{category.del_time}}削除</i>
+                  </label>
+                  <i class="ic ic-info-circle text-bold my-tag-editor" v-if="isDateOutRange(category)" @mouseover='viewOutDateInfo(category,$event)'></i>
+                  <i class="icon-all-child" @click='addChildHandler(category,$event)' title="すべてのサブジャンルを選択"></i>
+                  <div class='category-ul-container slideUp' style='display:none'>
+                      <!-- 类目变化事件定义为 'change_category' 组件层层向上传递到 changeCategoryHandler -->
+                      <category-tree
+                          @change_category="changeHandler"
+                          v-if='hasChild(category) && category.needLoadChild'
+                          :categories='category.categories'
+                          :market='market'
+                          :checked_keys='checked_keys'
+                          >
+                      </category-tree>
+                      <div v-if='loadingCids.indexOf(category.cid)>=0' style='padding: 5px 0px 5px 2.5em;'>
+                          <img  src="/report/images/loading2.gif" alt="加载中..." width='20' height='20' >
+                      </div>
+                  </div>
+              </li>
+          </ul>
+        </script>
+      </div>
+
+      <!-- top category  -->
+      <div hidden>
+        <!-- 根据maker 显示 不同level下的top category -->
+        <div id="top-category">
+          <div class="category-side-bar">
+            <ul>
+              <li
+                @click="liClick(value)"
+                v-for="(value,index) in levels"
+                :class="{ active : level == value }"
+              >
+                Level {{value}}
+              </li>
+            </ul>
+          </div>
+          <div class="category-content">
+            <div class="left-border-blue" style="border-left-color: #17a2b8">
+              <div class="col-md-12 col-sm-12 text-bold">
+                <i class="ic ic-fire-fill text-red"></i>
+                TOP Category:
+              </div>
+              <span class="my-tag text-500">{{makernm}}</span>
+              <span class="my-tag text-500">{{startDate}} ~ {{endDate}}</span>
+            </div>
+            <!-- 左移swiper -->
+            <button
+              @click="swiper(300)"
+              class="swiper-btn swiper-left-btn align-vice"
+            ></button>
+            <!-- 右移swiper -->
+            <button
+              @click="swiper(-300)"
+              class="swiper-btn swiper-right-btn align-vice"
+            ></button>
+            <div
+              :data-markets-num="checkedMarkets.length"
+              style="overflow-y: auto"
+              class="flex-container no-wrap category-list-container"
+            >
+              <div
+                v-show="checkedMarkets.indexOf(parseInt(index)) >= 0"
+                v-for="(category,index) in categories"
+                class="category-list"
+              >
+                <div class="category-list-header">
+                  <i :class="getIconClass(index)"></i>
+                </div>
+                <div class="category-list-content">
+                  <div class="flex-container" v-if="!dataLoaded">
+                    <img
+                      style="margin-top: 10px"
+                      src="/report/images/loading2.gif"
+                      alt="Loading..."
+                      width="30"
+                      height="30"
+                    />
+                  </div>
+                  <category-tree
+                    @change_category="changeCategoryHandler"
+                    :categories="category"
+                    :market="index"
+                    :checked_keys="checkedKeys[index]"
+                    v-show="dataLoaded"
+                  ></category-tree>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-</div>
+  </body>
+</html>
