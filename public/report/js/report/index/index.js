@@ -1734,13 +1734,13 @@ function ajaxAddCategoryGroup(postData, datePickArr) {
       // 添加成功
 
       const category = {
-        cid: parseInt(data.data),
+        cid: parseInt(data),
         cname: postData.name,
         cname_chain: [postData.name],
         dataStart: datePickArr.minDate,
         dataEnd: datePickArr.maxDate,
-        key: data.data,
-        key_chain: [data.data],
+        key: data,
+        key_chain: [data],
         type: 1, // type = 1 表示這是分組
         market: -1
       }
@@ -2049,7 +2049,7 @@ function initMakerSelector() {
               })
               const _group = {
                 allmaker: _allmaker,
-                id: parseInt(data.data),
+                id: parseInt(data),
                 name: postData.name,
                 makercds: postData.maker,
                 type: window.makerApp.makerType
@@ -2152,7 +2152,7 @@ function ajaxGetCategoryGroups() {
     success: function (data) {
       window.updateCatagoryApp({
         groupLoaded: true,
-        categoryGroups: data != null && data.data ? data.data : []
+        categoryGroups: data != null ? data : []
       })
     }
   })

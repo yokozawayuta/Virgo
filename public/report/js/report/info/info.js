@@ -1094,7 +1094,7 @@ function ajaxGetCategoryGroups() {
       }
     },
     success: function (data) {
-      window.formApp.categoryGroups = data.data
+      window.formApp.categoryGroups = data
 
       window.formApp.categoryGroupLoaded = true
     },
@@ -1135,7 +1135,7 @@ function ajaxGetTop20Maker() {
         return true
       }
 
-      window.formApp.topMakers = data.data
+      window.formApp.topMakers = data
       window.formApp.topMakerLoaded = true
     },
     error: function (data) {
