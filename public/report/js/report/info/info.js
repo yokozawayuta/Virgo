@@ -1,34 +1,36 @@
 $(document).ready(function () {
-  // 驗證success
-  if (window.formDatas.success == false) {
-    jAlert(window.formDatas.message)
-    return true
-  }
-  // 侧边form
-  initFormVue()
-  // 獲取用戶類目分組數據
-  ajaxGetCategoryGroups()
+  initBaseData().then((res) => {
+    const label = !window.formDatas.salesOrNum ? '売上' : '販売数'
+    $('.sales-or-num-text').each(function () {
+      // alert(this.innerHTML);
+      $(this).html(label + $(this).html())
+    })
+    // 侧边form
+    initFormVue()
+    // 獲取用戶類目分組數據
+    ajaxGetCategoryGroups()
 
-  // 界面信息（表单概覽 + 面包屑）
-  initFormInfoVue()
+    // 界面信息（表单概覽 + 面包屑）
+    initFormInfoVue()
 
-  // 初始化侧边栏
-  initSideFormList()
+    // 初始化侧边栏
+    initSideFormList()
 
-  // 初始化日期選擇
-  initSideFormDatePicker()
+    // 初始化日期選擇
+    initSideFormDatePicker()
 
-  // //滾動控制
-  // indexScrollControll();
+    // //滾動控制
+    // indexScrollControll();
 
-  // 初始化charts vue实例 执行后:window.charts={pareto:vue instance,bubble:vue instance,....}, 内部调用ajaxGetAllChartDatas()获取图表数据
-  initCharts()
+    // 初始化charts vue实例 执行后:window.charts={pareto:vue instance,bubble:vue instance,....}, 内部调用ajaxGetAllChartDatas()获取图表数据
+    initCharts()
 
-  // 初始化chart label:hover 的 tip提示
-  initChartsLabelTip()
+    // 初始化chart label:hover 的 tip提示
+    initChartsLabelTip()
 
-  chartAutoUpdateConfig()
-  window.formApp.allRk = Array.from(Array(100), (v, k) => k + 1)
+    chartAutoUpdateConfig()
+    window.formApp.allRk = Array.from(Array(100), (v, k) => k + 1)
+  })
 })
 
 /**
@@ -38,10 +40,7 @@ function chartAutoUpdateConfig() {
   const auto = window.getStorage('chart-auto-update', true)
   $('#auto-update-chart,#config-auto-update-chart').prop('checked', auto)
   $('#auto-update-chart,#config-auto-update-chart').on('change', function () {
-    $('#auto-update-chart,#config-auto-update-chart').prop(
-      'checked',
-      this.checked
-    )
+    $('#auto-update-chart,#config-auto-update-chart').prop('checked', this.checked)
     window.setStorage('chart-auto-update', this.checked)
   })
 }
@@ -72,10 +71,7 @@ function initFormVue() {
       const oldAllMakers = oldv
       const checkedMakercds = this.checkedMakercds
       const checkedTopMakers = oldAllMakers.filter(function (v) {
-        return (
-          v.isUserChecked == false &&
-          checkedMakercds.indexOf(parseInt(v.makercd)) >= 0
-        )
+        return v.isUserChecked == false && checkedMakercds.indexOf(parseInt(v.makercd)) >= 0
       })
       // this.makers.push.apply( this.makers , checkedTopMakers);
       checkedTopMakers.forEach(function (v) {
@@ -106,14 +102,9 @@ function initFormVue() {
         // topRank = 0 表示不属于topMakers
         maker.topRank = 0
         // isUserChecked 表示 是否爲用戶選中的maker
-        maker.isUserChecked =
-          maker.isUserChecked == undefined ? true : maker.isUserChecked
+        maker.isUserChecked = maker.isUserChecked == undefined ? true : maker.isUserChecked
         // fromReport 表示 maker 是否是用戶生成報告時候勾選的
-        maker.fromReport = !!(
-          maker.fromReport == undefined ||
-          maker.fromReport == true ||
-          maker.fromReport == 'true'
-        )
+        maker.fromReport = !!(maker.fromReport == undefined || maker.fromReport == true || maker.fromReport == 'true')
         allMakers.push(maker)
         indexedMakers[maker.makercd] = allMakers.length - 1
       }
@@ -215,9 +206,7 @@ function initFormVue() {
       _svgContainer.hide()
       clearTimeout(this.updateChartFunc)
       // 判斷是否正在選擇日期
-      const _input = $(
-        "#side-form-list input[name='startDate']:focus,#side-form-list input[name='endDate']:focus"
-      )
+      const _input = $("#side-form-list input[name='startDate']:focus,#side-form-list input[name='endDate']:focus")
       // 查看是否需要自动更新
       if (
         !$('#auto-update-chart').is(':checked') || // 关闭了自动更新
@@ -327,13 +316,10 @@ function initFormVue() {
           .map(function (v) {
             return v.makercd
           })
-  datas.computedForm.markets = formDatas.checkedMarkets
-    ? formDatas.checkedMarkets
-    : formDatas.markets
+  datas.computedForm.markets = formDatas.checkedMarkets ? formDatas.checkedMarkets : formDatas.markets
 
   // 设置是否跳过更新session 1表示不更新
-  datas.computedForm.ignoreSession =
-    formDatas.ignoreSession == undefined ? 0 : parseInt(formDatas.ignoreSession)
+  datas.computedForm.ignoreSession = formDatas.ignoreSession == undefined ? 0 : parseInt(formDatas.ignoreSession)
 
   const methods = {
     /**
@@ -343,10 +329,7 @@ function initFormVue() {
       const _input = $event.target
       // 判断是否是js调用的focus
       // 2020/12/02:火狐不支持sourceCapabilities属性(safari未知) 所以不能区分datepicker的focus与click(js调用的focus)
-      if (
-        window.getExplorer() != 'Firefox' &&
-        window.getExplorer() != 'Safari'
-      ) {
+      if (window.getExplorer() != 'Firefox' && window.getExplorer() != 'Safari') {
         if ($event.sourceCapabilities == null) {
           return true
         }
@@ -366,20 +349,14 @@ function initFormVue() {
      */
     dateInputBlur: function ($event) {
       const _input = $event.target
-      if (
-        _input.oldDateValue == undefined ||
-        _input.oldDateValue == _input.value
-      ) {
+      if (_input.oldDateValue == undefined || _input.oldDateValue == _input.value) {
         return true
       }
       // 触发 chartFormChangeHandler
       setTimeout(function () {
         window.formApp.formChangeTrigger++
         // 重置锁
-        if (
-          window.getExplorer() == 'Firefox' ||
-          window.getExplorer() == 'Safari'
-        ) {
+        if (window.getExplorer() == 'Firefox' || window.getExplorer() == 'Safari') {
           _input.dateFocusLock = -1
         }
       })
@@ -396,33 +373,19 @@ function initFormVue() {
       }
       // 類目組
       if (category.type == 1) {
-        return (
-          "<i class='icon-group margin-horizon'></i>" +
-          "<span class='text-bold'>" +
-          category.cname +
-          '</span>'
-        )
+        return "<i class='icon-group margin-horizon'></i>" + "<span class='text-bold'>" + category.cname + '</span>'
       }
       // 对string做html转义
       const chain = onlyShowName
         ? [htmlEncode(category.cname)]
-        : JSON.parse(JSON.stringify(category.cname_chain)).map(function (
-            v,
-            index
-          ) {
+        : JSON.parse(JSON.stringify(category.cname_chain)).map(function (v, index) {
             return htmlEncode(v)
           })
       const length = chain.length
       if (textBold) {
-        chain[length - 1] =
-          "<span class='text-bold'>" + chain[length - 1] + '</span>'
+        chain[length - 1] = "<span class='text-bold'>" + chain[length - 1] + '</span>'
       }
-      const html =
-        "<i class='" +
-        'icon-' +
-        ['rakuten', 'yahoo', 'amazon'][parseInt(category.market)] +
-        "-sm'></i>" +
-        chain.join("<i class='ic ic-right'></i>")
+      const html = "<i class='" + 'icon-' + ['rakuten', 'yahoo', 'amazon'][parseInt(category.market)] + "-sm'></i>" + chain.join("<i class='ic ic-right'></i>")
       return html
     },
     // 全選 type=0 全不選 type=0
@@ -501,22 +464,11 @@ function initFormVue() {
           startDate = new Date(endDate.getTime())
           endDate = new Date(temp)
         }
-        const monthGap =
-          (endDate.getFullYear() - startDate.getFullYear()) * 12 +
-          endDate.getMonth() -
-          startDate.getMonth()
+        const monthGap = (endDate.getFullYear() - startDate.getFullYear()) * 12 + endDate.getMonth() - startDate.getMonth()
         const month = Math.floor(monthGap) / 2
         this.computedForm.dates[0].startDate = startDate.Format(format)
-        this.computedForm.dates[0].endDate = new Date(
-          startDate.getFullYear(),
-          startDate.getMonth() + month,
-          1
-        ).Format(format)
-        newStart = new Date(
-          startDate.getFullYear(),
-          startDate.getMonth() + month + 1,
-          1
-        ).Format(format)
+        this.computedForm.dates[0].endDate = new Date(startDate.getFullYear(), startDate.getMonth() + month, 1).Format(format)
+        newStart = new Date(startDate.getFullYear(), startDate.getMonth() + month + 1, 1).Format(format)
         newEnd = endDate.Format(format)
       } else {
         newStart = startDate.Format(format)
@@ -543,9 +495,7 @@ function initFormVue() {
     },
     // 是否為唯一選中的market
     marketIsOnly: function (market) {
-      const singleFlag =
-        this.computedForm.markets.length == 1 &&
-        this.computedForm.markets.indexOf(market) == 0
+      const singleFlag = this.computedForm.markets.length == 1 && this.computedForm.markets.indexOf(market) == 0
       return singleFlag
     },
     // 是否為唯一選中的category
@@ -567,10 +517,7 @@ function initFormVue() {
     // 获得有效的选中类目（选中了类目和市场）的数目
     getCheckedCategoriesLength: function () {
       return this.checkedCategories.filter(function (v) {
-        return (
-          computedForm.markets.indexOf(parseInt(v.market)) >= 0 ||
-          parseInt(v.type) == 1
-        )
+        return computedForm.markets.indexOf(parseInt(v.market)) >= 0 || parseInt(v.type) == 1
       }).length
     },
     // market label click
@@ -628,9 +575,7 @@ function initFormVue() {
       }
       let _tipContent, _tipContainer
       if (this.makerTipContent == undefined) {
-        this.makerTipContent = $(
-          '<span>ベンチマークするメーカーから追加されてます。</span>'
-        )
+        this.makerTipContent = $('<span>ベンチマークするメーカーから追加されてます。</span>')
         this.makerTipContainer = $('<div></div>')
       }
       _tipContent = this.makerTipContent
@@ -648,12 +593,7 @@ function initFormVue() {
               fontSize: 12,
               whiteSpace: 'nowrap',
               padding: '5px',
-              left:
-                _dom.offset().left -
-                $('#maker-list').offset().left -
-                _tipContainer.outerWidth() +
-                _dom.outerWidth() +
-                5
+              left: _dom.offset().left - $('#maker-list').offset().left - _tipContainer.outerWidth() + _dom.outerWidth() + 5
             }
           },
           angleCss: function (css, _dom) {
@@ -674,10 +614,7 @@ function initFormVue() {
       this.viewingCategory = category
       let group = {}
       const _target = $event.currentTarget
-      if (
-        category.groupInfo != undefined &&
-        Object.keys(category.groupInfo).length > 0
-      ) {
+      if (category.groupInfo != undefined && Object.keys(category.groupInfo).length > 0) {
         return true
       }
       // 查詢分組信息
@@ -689,12 +626,8 @@ function initFormVue() {
       }
       this.viewingCategory.groupInfo = group
       // 添加jTip插件
-      const tipContainer =
-        this.tipContainer == undefined ? $('<div></div>') : this.tipContainer
-      const tipContent =
-        this.tipContent == undefined
-          ? $('#category-info-viewer')
-          : this.tipContent
+      const tipContainer = this.tipContainer == undefined ? $('<div></div>') : this.tipContainer
+      const tipContent = this.tipContent == undefined ? $('#category-info-viewer') : this.tipContent
       this.tipContainer = tipContainer
       this.tipContent = tipContent
 
@@ -720,13 +653,8 @@ function initFormVue() {
         },
         angleCss: function (css, _dom) {
           return {
-            borderColor:
-              'rgba(121, 125, 129, 1) transparent transparent transparent',
-            left:
-              _dom.offset().left -
-              _parent.offset().left +
-              _dom.outerWidth() / 2 -
-              8
+            borderColor: 'rgba(121, 125, 129, 1) transparent transparent transparent',
+            left: _dom.offset().left - _parent.offset().left + _dom.outerWidth() / 2 - 8
           }
         }
       })
@@ -788,12 +716,9 @@ function initFormVue() {
       // 設置page
       this.computedForm.page = window.infoApp ? window.infoApp.page : this.page
       // 传给后台不包含top20Maker的全部的makers
-      this.computedForm.allMakersExceptTop20 = this.allMakers.filter(function (
-        v
-      ) {
+      this.computedForm.allMakersExceptTop20 = this.allMakers.filter(function (v) {
         return this.checkedMakercds.indexOf(v.makercd) >= 0 || v.isUserChecked
-      },
-      this)
+      }, this)
     },
     // 检查表单格式
     checkForm: function () {
@@ -815,9 +740,7 @@ function initFormVue() {
           break
         }
         // 檢查開始結束日期的大小
-        if (
-          date.startDate.toDate().getTime() > date.endDate.toDate().getTime()
-        ) {
+        if (date.startDate.toDate().getTime() > date.endDate.toDate().getTime()) {
           flag = false
           this.checkResult.date = false
           msg = 'レポート設定を再度確認してください。'
@@ -854,7 +777,7 @@ function initFormVue() {
 
 function SideFormScrollHandler() {
   $(window).on('scroll', function () {
-    const _top = $('#wrap')[0].getBoundingClientRect().top
+    const _top = $('body')[0].getBoundingClientRect().top
     requestAnimationFrame(function () {
       if (_top == 0) {
         $('#side-form-list').css('margin-top', '50px')
@@ -877,9 +800,7 @@ function SideFormScrollHandler() {
  */
 function initFormInfoVue() {
   const computedForm = JSON.parse(JSON.stringify(window.formApp.computedForm))
-  const checkedCategories = JSON.parse(
-    JSON.stringify(window.formApp.checkedCategories)
-  )
+  const checkedCategories = JSON.parse(JSON.stringify(window.formApp.checkedCategories))
   const checkedMakers = JSON.parse(JSON.stringify(window.formApp.checkedMakers))
 
   const datas = {
@@ -916,10 +837,7 @@ function initFormInfoVue() {
     toggleResult: function () {
       $('#form-result-container').mySlideUp({
         afterSlide: function () {
-          window.setStorage(
-            'collapse-form-result',
-            !$('#form-result-container').is(':visible')
-          )
+          window.setStorage('collapse-form-result', !$('#form-result-container').is(':visible'))
         }
       })
     },
@@ -952,11 +870,9 @@ function initFormInfoVue() {
       $('#chart-container .chart-title').each(function () {
         this.innerHTML = this.innerHTML.replace(arr1, arr2)
       })
-      $('#chart-setting-container .chart-config-list .chart-config-label').each(
-        function () {
-          this.innerHTML = this.innerHTML.replace(arr1, arr2)
-        }
-      )
+      $('#chart-setting-container .chart-config-list .chart-config-label').each(function () {
+        this.innerHTML = this.innerHTML.replace(arr1, arr2)
+      })
     }
   }
   const computed = {
@@ -975,10 +891,7 @@ function initFormInfoVue() {
     // 需要顯示的用戶選中的類目
     visibleCheckedCategories: function () {
       return this.checkedCategories.filter(function (v) {
-        return (
-          parseInt(v.type) == 1 ||
-          this.computedForm.markets.indexOf(parseInt(v.market)) >= 0
-        )
+        return parseInt(v.type) == 1 || this.computedForm.markets.indexOf(parseInt(v.market)) >= 0
       }, this)
     }
   }
@@ -1026,6 +939,7 @@ function indexScrollControll() {
  * firefox edge ie 添加滾動插件
  */
 function initSideFormList() {
+  let handlerTimeFunc
   const _window = $(window)
   const _sideList = $('#side-form-list')
   if (_sideList.length == 0) {
@@ -1033,10 +947,7 @@ function initSideFormList() {
   }
   const top = _sideList.offset().top
   const _ul = _sideList.children('#info-form')
-  if (
-    $.inArray(_params.explorer, ['Chrome', 'Safari', 'Firefox']) == -1 &&
-    _params.isPc
-  ) {
+  if ($.inArray(_params.explorer, ['Chrome', 'Safari', 'Firefox']) == -1 && _params.isPc) {
     initScroll()
   }
   if (window.getExplorer() == 'Firefox' || window.getExplorer() == 'Safari') {
@@ -1104,17 +1015,13 @@ function initSideFormList() {
     })
   }
 
-  let handlerTimeFunc
   function onScrollHandler() {
     clearTimeout(handlerTimeFunc)
     handlerTimeFunc = setTimeout(function () {
       if (_window.scrollTop() >= top && !_sideList.hasClass('position-fixed')) {
         $('#page-config').addClass('position-fixed')
         _sideList.addClass('position-fixed')
-      } else if (
-        _window.scrollTop() < top &&
-        _sideList.hasClass('position-fixed')
-      ) {
+      } else if (_window.scrollTop() < top && _sideList.hasClass('position-fixed')) {
         $('#page-config').removeClass('position-fixed')
         _sideList.removeClass('position-fixed')
       }
@@ -1145,10 +1052,7 @@ function initSideFormList() {
    */
   window.toggleSideFormList = function () {
     _sideList.toggleClass('collapse-horizon')
-    window.setStorage(
-      storageName,
-      _sideList.hasClass('collapse-horizon').toString()
-    )
+    window.setStorage(storageName, _sideList.hasClass('collapse-horizon').toString())
   }
 }
 
@@ -1193,10 +1097,7 @@ function ajaxGetCategoryGroups() {
       if (data != null && data.success) {
         window.formApp.categoryGroups = data.data
       } else {
-        jBottomAlert(
-          '<i class="text-bold ic-info-circle ic ic-scale"></i>&nbsp;ジャンルデータロード失敗、ページをリロードしてください。',
-          { theme: 'danger', duration: 10000, position: 'top' }
-        )
+        jBottomAlert('<i class="text-bold ic-info-circle ic ic-scale"></i>&nbsp;ジャンルデータロード失敗、ページをリロードしてください。', { theme: 'danger', duration: 10000, position: 'top' })
       }
       window.formApp.categoryGroupLoaded = true
     },
@@ -1237,16 +1138,9 @@ function ajaxGetTop20Maker() {
       }
       if (data && data.success) {
         window.formApp.topMakers = data.data
-      } else if (
-        window.hasAlertMakerFail == undefined ||
-        window.hasAlertMakerFail < 10
-      ) {
-        window.hasAlertMakerFail =
-          window.hasAlertMakerFail == undefined ? 0 : window.hasAlertMakerFail
-        jBottomAlert(
-          '<i class="text-bold ic-info-circle ic ic-scale"></i>&nbsp;メーカーデータロード失敗、ページをリロードしてください。',
-          { theme: 'danger', position: 'top', duration: 5000 }
-        )
+      } else if (window.hasAlertMakerFail == undefined || window.hasAlertMakerFail < 10) {
+        window.hasAlertMakerFail = window.hasAlertMakerFail == undefined ? 0 : window.hasAlertMakerFail
+        jBottomAlert('<i class="text-bold ic-info-circle ic ic-scale"></i>&nbsp;メーカーデータロード失敗、ページをリロードしてください。', { theme: 'danger', position: 'top', duration: 5000 })
         window.hasAlertMakerFail++
       }
       window.formApp.topMakerLoaded = true
@@ -1260,10 +1154,7 @@ function formReset() {
     confirmText: 'リセット',
     onClose: function (r) {
       if (r) {
-        window.location.href = window.location.href.replace(
-          'info',
-          'resetSession'
-        )
+        window.location.href = window.location.href.replace('info', 'resetSession')
       }
     },
     panelCss: {
@@ -1276,10 +1167,7 @@ function numFormat(num) {
   if (!num) {
     return num
   }
-  const c =
-    num.toString().indexOf('.') !== -1
-      ? num.toLocaleString()
-      : num.toString().replace(/(\d)(?=(?:\d{3})+$)/g, '$1,')
+  const c = num.toString().indexOf('.') !== -1 ? num.toLocaleString() : num.toString().replace(/(\d)(?=(?:\d{3})+$)/g, '$1,')
   return c
 }
 
@@ -1320,21 +1208,14 @@ function tableXlsxDownload() {
   }
   startDate = startDate.substring(2, 4) + '年' + startDate.substring(5) + '月'
   endDate = endDate.substring(2, 4) + '年' + endDate.substring(5) + '月'
-  const tableName =
-    reportName +
-    '_' +
-    startDate +
-    '_' +
-    endDate +
-    '_ジャンル別_期間月別_統計表.xlsx'
+  const tableName = reportName + '_' + startDate + '_' + endDate + '_ジャンル別_期間月別_統計表.xlsx'
   // 表头单元格合并
   /* if(window.infoApp.computedForm.dates.length>1){
         sheet['!merges'] = window.charts.table.mergeArr; 
     } */
   const nArr = ['ジャンル', 'メーカー', '商品']
   const page = window.infoApp.page
-  const sheetname =
-    nArr[page] + '_' + startDate + '_' + endDate + '_期間累計_統計表'
+  const sheetname = nArr[page] + '_' + startDate + '_' + endDate + '_期間累計_統計表'
   openDownloadDialog(sheet2blob(sheet, sheetname), tableName)
 }
 
@@ -1349,23 +1230,7 @@ function openDownloadDialog(url, saveName) {
   if (window.MouseEvent) event = new MouseEvent('click')
   else {
     event = document.createEvent('MouseEvents')
-    event.initMouseEvent(
-      'click',
-      true,
-      false,
-      window,
-      0,
-      0,
-      0,
-      0,
-      0,
-      false,
-      false,
-      false,
-      false,
-      0,
-      null
-    )
+    event.initMouseEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null)
   }
   aLink.dispatchEvent(event)
 }
@@ -1395,4 +1260,29 @@ function sheet2blob(sheet, sheetName) {
     return buf
   }
   return blob
+}
+function getQueryVariable(variable) {
+  const query = window.location.search.substring(1)
+  const vars = query.split('&')
+  for (let i = 0; i < vars.length; i++) {
+    const pair = vars[i].split('=')
+    if (pair[0] == variable) {
+      return pair[1]
+    }
+  }
+  return false
+}
+function initBaseData() {
+  return new Promise((resolve) => {
+    myAjax({
+      url: '/report/info',
+      data: {
+        reportid: getQueryVariable('reportid')
+      },
+      success: function (data) {
+        window.formDatas = data.datas
+        resolve()
+      }
+    })
+  })
 }
