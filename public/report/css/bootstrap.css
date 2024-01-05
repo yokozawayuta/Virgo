@@ -3463,7 +3463,7 @@ select[multiple].input-group-sm > .input-group-btn > .btn {
 .nav > li > a:focus {
   text-decoration: none;
   background-color: #eee;
-  background: url(/images/nav-active-bg.jpg) repeat-x scroll 50% 50% #99ddf9;
+  background: url(/report/images/nav-active-bg.jpg) repeat-x scroll 50% 50% #99ddf9;
 }
 .nav > li.disabled > a {
   color: #999;

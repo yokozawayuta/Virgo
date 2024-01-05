@@ -63,19 +63,19 @@ ul,ol{
 }
 .submenu  .head {
     width: 6px;
-    background: url(/images/btn/btn-head.png?v=2018041913) no-repeat;
+    background: url(/report/images/btn/btn-head.png?v=2018041913) no-repeat;
     text-align: center;
     font-size: 18px;
     color: #fff;
 }
 .submenu .body{
     padding: 0 5px;
-    background: url(/images/btn/btn-body.png?v=2018041913) repeat-x;
+    background: url(/report/images/btn/btn-body.png?v=2018041913) repeat-x;
     color: #fff;
 }
 .submenu .foot{
     width: 7px;
-    background: url(/images/btn/btn-foot.png?v=2018041913) no-repeat;
+    background: url(/report/images/btn/btn-foot.png?v=2018041913) no-repeat;
 }
 
 input[type="file"]:focus, input[type="radio"]:focus, input[type="checkbox"]:focus {
@@ -88,10 +88,10 @@ input[type="file"]:focus, input[type="radio"]:focus, input[type="checkbox"]:focu
     overflow-y:hidden;
 }
 .date-active {
-    background: url(/images/nav-active-bg.jpg) repeat-x scroll 50% 50% #335dbe;
+    background: url(/report/images/nav-active-bg.jpg) repeat-x scroll 50% 50% #335dbe;
 }
 .hasDatepicker{
-    background: url(/images/icon/datepicker-icon.png?v=2018041913) no-repeat scroll right center ;
+    background: url(/report/images/icon/datepicker-icon.png?v=2018041913) no-repeat scroll right center ;
     padding-right: 40px;
 }
 .grid-view table.items thead{
@@ -104,13 +104,13 @@ input[type="file"]:focus, input[type="radio"]:focus, input[type="checkbox"]:focu
     padding-right:16px;
 }
 .grid-view table.items  th.header {
-    background-image: url(/images/bg.gif);
+    background-image: url(/report/images/bg.gif);
 }
 .grid-view table.items  th.headerSortDown {
-    background-image: url(/images/desc.gif);
+    background-image: url(/report/images/desc.gif);
 }
 .grid-view table.items th.headerSortUp {
-    background-image: url(/images/asc.gif);
+    background-image: url(/report/images/asc.gif);
 }
 .grid-view table.items .odd .shop-td{
     background: none repeat scroll 0 0 #e5f1f4;
@@ -124,10 +124,10 @@ input[type="file"]:focus, input[type="radio"]:focus, input[type="checkbox"]:focu
 div.grid-view div.pager  a {
     border-radius: 0;
     padding: 4px 16px;
-    background: url(/images/pager-bg.png?v=2018041913) repeat-x;
+    background: url(/report/images/pager-bg.png?v=2018041913) repeat-x;
 }
 div.grid-view div.pager  .selected a {
-    background: url(/images/pager-active-bg.png?v=2018041913) repeat-x;
+    background: url(/report/images/pager-active-bg.png?v=2018041913) repeat-x;
 }
 .row {
     margin: 15px 0;
@@ -145,8 +145,8 @@ div.grid-view div.pager  .selected a {
 /* nav */
 .nav-tabs {
     /*  border: 1px solid #4297d7;*/
-    /*  background: #5c9ccc url(/images/ui-bg_gloss-wave_55_5c9ccc_500x100.png?v=2018041913) 50% 50% repeat-x;*/
-    background:#0c9dd9 url(/images/nav-bg.jpg)  50% 50% repeat-x;
+    /*  background: #5c9ccc url(/report/images/ui-bg_gloss-wave_55_5c9ccc_500x100.png?v=2018041913) 50% 50% repeat-x;*/
+    background:#0c9dd9 url(/report/images/nav-bg.jpg)  50% 50% repeat-x;
     /*  color: #fff;*/
     color: #95aac4;
     font-weight: bold;
@@ -169,7 +169,7 @@ div.grid-view div.pager  .selected a {
 }
 
 .nav-tabs > li.active > a,.nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus{
-    background: url(/images/nav-active-bg.jpg) repeat-x scroll 50% 50% #99ddf9;
+    background: url(/report/images/nav-active-bg.jpg) repeat-x scroll 50% 50% #99ddf9;
 }
 .nav > li > a {
     margin: 0;
@@ -192,7 +192,7 @@ div.grid-view div.pager  .selected a {
 }
 .shop-detail .shop-summary .shop-head{
     padding: 5px 30px;
-    background: url(/images/trans-bg.png?v=2018041913) repeat-x scroll 0 0 #ccc;
+    background: url(/report/images/trans-bg.png?v=2018041913) repeat-x scroll 0 0 #ccc;
     border-radius:15px 15px 0 0;
     border: 1px solid #ddd;
     border-bottom: 0;
@@ -264,7 +264,7 @@ div.grid-view div.pager  .selected a {
     padding-bottom: 5px;
 }
 .evaluate .star-value, .evaluate .star {
-    background-image: url(/images/star.png?v=2018041913);
+    background-image: url(/report/images/star.png?v=2018041913);
     background-repeat: no-repeat;
     background-color: transparent;
     width: 97px;
@@ -328,7 +328,7 @@ div.grid-view div.pager  .selected a {
     line-height: 30px;
     height: 30px;
     color: #fff;
-    background: #CCC url(/images/table-th-bg.jpg) top repeat-x;
+    background: #CCC url(/report/images/table-th-bg.jpg) top repeat-x;
     border-bottom: solid 1px #999;
     cursor: default;
     padding: 0em;
@@ -336,7 +336,7 @@ div.grid-view div.pager  .selected a {
 }
 
 #popup_content {
-    /*    background: 16px 16px no-repeat url(/images/popup/info.gif);*/
+    /*    background: 16px 16px no-repeat url(/report/images/popup/info.gif);*/
     padding: 1em 1.75em;
     margin: 0em;
     text-align: center;
@@ -378,7 +378,7 @@ div.grid-view div.pager  .selected a {
     font-style: italic;
 }
 .csv-dl-button,.track-button,.del-button,.item-search-button,.popu-button,.explosive-button,.show-button,.shop-search-button,.seo-button,.qbt-button,.seo-tiny-up-button,.seo-tiny-down-button,.login-login,.login-register,.blue-h-button  {
-    background-image: url(/images/button-group.png?v=2018041913);
+    background-image: url(/report/images/button-group.png?v=2018041913);
     background-color: transparent;
     background-repeat:  no-repeat;
     border: none;
@@ -430,7 +430,7 @@ div.grid-view div.pager  .selected a {
     color: #fff;
 }
 .seo-huge-button{
-    background-image: url(/images/seo-huge-button.png?v=2018041913);
+    background-image: url(/report/images/seo-huge-button.png?v=2018041913);
     background-color: transparent;
     background-repeat:  no-repeat;
     border: none;
@@ -563,14 +563,14 @@ div.grid-view div.pager  .selected a {
 #sidebar_category li{
 
     padding-left: 15px;
-    background: url(/images/arrow-up.png?v=2018041913) no-repeat 0 center;
+    background: url(/report/images/arrow-up.png?v=2018041913) no-repeat 0 center;
     margin: 5px 0;
 }
 #sidebar_category .parent{
     margin: 5px 0;
 }
 #sidebar_category .selected{
-    background: url(/images/arrow-down.png?v=2018041913) no-repeat 0 center;
+    background: url(/report/images/arrow-down.png?v=2018041913) no-repeat 0 center;
     padding-left: 15px;
     color: #000;
     font-weight: bold;
@@ -589,7 +589,7 @@ input[type='radio'].form-control{
     line-height: 41px;
     border-width: 1px 0;
     border-color: #c7c7c7;
-    background: url(/images/bg-group.png?v=2018041913) repeat-x scroll 0 0;
+    background: url(/report/images/bg-group.png?v=2018041913) repeat-x scroll 0 0;
 }
 
 .scale-320{
@@ -622,7 +622,7 @@ input[type='radio'].form-control{
     margin-bottom: 50px;
 }
 .tiny-box .head{
-    background: url(/images/bg-group.png?v=2018041913) repeat-x scroll 0 0 #dbebf0;
+    background: url(/report/images/bg-group.png?v=2018041913) repeat-x scroll 0 0 #dbebf0;
     border: 1px solid #e1e1e1;
     border-radius: 5px 5px 0 0;
     text-align: center;
@@ -787,7 +787,7 @@ input[type='radio'].form-control{
     right: 30px;
 }
 .section-head{
-    background:#0c9dd9 url(/images/nav-bg.jpg)  50% 50% repeat-x;
+    background:#0c9dd9 url(/report/images/nav-bg.jpg)  50% 50% repeat-x;
     height: 41px;
     line-height: 41px;
     padding-left: 30px;
@@ -795,7 +795,7 @@ input[type='radio'].form-control{
     font-weight: bold;
 }
 .section-head-type2{
-    background: url(/images/bg-group.png?v=2018041913) repeat-x scroll 0 0;
+    background: url(/report/images/bg-group.png?v=2018041913) repeat-x scroll 0 0;
     height: 41px;
     line-height: 41px;
     border: 1px solid #e1e1e1;
@@ -1125,14 +1125,14 @@ input[type='radio'].form-control{
 .site-product .section .left{
 }
 .site-product .section .left .logo-bg{
-    background: url(/images/home/circle-left-bg.png?v=2018041913) no-repeat ;
+    background: url(/report/images/home/circle-left-bg.png?v=2018041913) no-repeat ;
     float: left;
     width: 378px;
     height: 241px;
     padding: 41px;
 }
 .site-product .section .right .logo-bg{
-    background: url(/images/home/circle-left-bg.png?v=2018041913) no-repeat ;
+    background: url(/report/images/home/circle-left-bg.png?v=2018041913) no-repeat ;
     float: right;
     width: 378px;
     height: 241px;
