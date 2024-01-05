@@ -203,7 +203,7 @@
                     :class="[0].indexOf(Number(content.status))==0?'no-border':''" :style="[0,1].indexOf(Number(content.status))<0?'display:none !important':''">
                 </i> -->
                 <a :data-reportid=content.reportid
-                    :href=" '/statPro/report/resetSession?reportid=' + content.reportid "
+                    :href=" '/v/report/info?reportid=' + content.reportid "
                     title="閲覧"
                     target="_blank"
                     class="report-operation btn circle-btn light-hover"

@@ -610,7 +610,20 @@ const routes = [
   {
     path: '/report',
     name: 'report',
-    component: () => import('layouts/Report.vue')
+    component: () => import('layouts/ReportLayout.vue'),
+    redirect: { name: 'shopItems' },
+    children: [
+      {
+        path: 'index',
+        name: 'reportIndex',
+        component: () => import('pages/report/Index.vue')
+      },
+      {
+        path: 'info',
+        name: 'reportInfo',
+        component: () => import('pages/report/Info.vue')
+      }
+    ]
   },
   // Always leave this as last one,
   // but you can also remove it

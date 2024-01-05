@@ -7,7 +7,7 @@ footer{
 }
 #side-form-list{
     position:fixed;
-    margin-top: 50px;
+    /* margin-top: 50px; */
     display: block;
     z-index: 9;
 }
@@ -1351,7 +1351,7 @@ body.is-Safari #page-config{
     top: calc(50% - 20px);
     z-index: 9;
     pointer-events: none;
-    background: url(/report/images/logo/logo_chart_bg.png);
+    background: url(/images/logo/logo_chart_bg.png);
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;

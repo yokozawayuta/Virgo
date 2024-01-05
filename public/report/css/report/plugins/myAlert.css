@@ -401,7 +401,7 @@ div.jside-bar-header::after{
     background-size: 66px 16px;
     background-position: 0px;
     background-repeat: no-repeat;
-    background-image: url(/report/images/logo/nint_black.png);
+    background-image: url(/images/logo/nint_black.png);
     background-color: white;
     opacity: 0.8;
     filter: grayscale(100); */
@@ -567,12 +567,12 @@ div.alert-container div.alert-panel .alert-panel-heading::before
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
-    background-image: url(/report/images/logo/nint_white.png);
+    background-image: url(/images/logo/nint_white.png);
     top: -32px;
     opacity: 1;
 }
 div.alert-container div.alert-panel .alert-panel-heading::after{
-    background-image: url(/report/images/logo/nint_white.png);
+    background-image: url(/images/logo/nint_white.png);
 }
 div.alert-container.white-img-header div.alert-panel  .alert-panel-heading::before{
     content: "";
@@ -588,7 +588,7 @@ div.alert-container.white-img-header div.alert-panel  .alert-panel-heading::befo
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
-    background-image: url(/report/images/logo/nint_white.png);
+    background-image: url(/images/logo/nint_white.png);
 }
 div.alert-container button.alert-remove-button-top{
     background-color: gray;
@@ -745,7 +745,7 @@ div.alert-loading-container.success::before{
     border-color: rgba(0,0,0,0);
     font-family: "MyFont";
     content: "";
-    background-image: url(/report/images/correct-icon.png);
+    background-image: url(/images/correct-icon.png);
     background-repeat: no-repeat;
     background-size: contain;
     /* font-size: 40px; */
@@ -762,7 +762,7 @@ i.fa.fa-spinner-nint{
 }
 i.fa.fa-spinner-nint::before {
     content: "";
-    background-image: url(/report/images/logo/nint_white.png);
+    background-image: url(/images/logo/nint_white.png);
     background-repeat: no-repeat;
     background-size: 200%;
     background-position: -16% 0px;
@@ -774,7 +774,7 @@ i.fa.fa-spinner-nint::before {
     position: absolute;
 }
 div.alert-loading-container.my-bg-white i.fa.fa-spinner-nint::before{
-    background-image: url(/report/images/logo/nint_black.png);
+    background-image: url(/images/logo/nint_black.png);
 }
 i.fa.fa-spinner-nint::after{
     content: "";
@@ -811,13 +811,13 @@ div.loading-dot-container{
     position: relative;
 }
 div.loading-dot-container.bg-nint{
-    background-image: url(/report/images/logo/nint_mono.png);
+    background-image: url(/images/logo/nint_mono.png);
     background-repeat: no-repeat;
     background-size: 150%;
     background-position: 119%;
 }
 div.alert-loading-container.my-bg-white  div.loading-dot-container.bg-nint{
-    background-image: url(/report/images/logo/nint_big.png);
+    background-image: url(/images/logo/nint_big.png);
 }
 div.loading-dot-container div.loading-dot{
     width: 10px;
@@ -1283,7 +1283,7 @@ div.bulletin-container div.vice-title-container{
     content: "";
     display: block;
     position: absolute;
-    background: url(/report/images/logo/nint_white.png) no-repeat center;
+    background: url(/images/logo/nint_white.png) no-repeat center;
     background-size: contain;
     width: 60px;
     top: -15px;
@@ -1452,7 +1452,7 @@ div.my-notification-panel::before{
     display: block;
     width: 2.5em;
     height: 2em;
-    background: url(/report/images/logo/nint_big.png) no-repeat center;
+    background: url(/images/logo/nint_big.png) no-repeat center;
     background-size: 6em;
     background-position: 0em;
     position: absolute;

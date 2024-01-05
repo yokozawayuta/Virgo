@@ -50,18 +50,8 @@ $(document).ready(function () {
  */
 function initReportForm() {
   const dateRange = ajaxGetCateDateRange()
-  const maxDate =
-    dateRange.maxDate == '0000-00-00' ||
-    dateRange.maxDate == null ||
-    dateRange.maxDate == undefined
-      ? new Date().Format('yyyy-mm-dd')
-      : new Date(dateRange.maxDate).Format('yyyy-mm-dd')
-  let minDate =
-    dateRange.minDate == '0000-00-00' ||
-    dateRange.minDate == null ||
-    dateRange.minDate == undefined
-      ? '2018-01-01'
-      : new Date(dateRange.minDate).Format('yyyy-mm-dd')
+  const maxDate = dateRange.maxDate == '0000-00-00' || dateRange.maxDate == null || dateRange.maxDate == undefined ? new Date().Format('yyyy-mm-dd') : new Date(dateRange.maxDate).Format('yyyy-mm-dd')
+  let minDate = dateRange.minDate == '0000-00-00' || dateRange.minDate == null || dateRange.minDate == undefined ? '2018-01-01' : new Date(dateRange.minDate).Format('yyyy-mm-dd')
   minDate = minDate >= '2018-01' ? minDate : '2018-01'
   window.defaultUserDateRange.maxDate = maxDate
   window.defaultUserDateRange.minDate = minDate
@@ -75,9 +65,7 @@ function initReportForm() {
   } else {
     date = new Date(date.getFullYear(), month - 1, 1)
   }
-  let startDate = new Date(date.getFullYear() - 1, date.getMonth() + 1).Format(
-    dateFormat
-  )
+  let startDate = new Date(date.getFullYear() - 1, date.getMonth() + 1).Format(dateFormat)
   let endDate = date.Format(dateFormat)
   if (startDate < minDate) {
     startDate = minDate.slice(0, 7)
@@ -139,23 +127,17 @@ function initReportForm() {
     // 一些快捷输入的参数
     usefulDates: [
       {
-        startDate: new Date(date.getFullYear() - 1, date.getMonth() + 1).Format(
-          dateFormat
-        ),
+        startDate: new Date(date.getFullYear() - 1, date.getMonth() + 1).Format(dateFormat),
         endDate: date.Format(dateFormat),
         text: '直近1年間'
       },
       {
-        startDate: new Date(date.getFullYear() - 2, date.getMonth() + 1).Format(
-          dateFormat
-        ),
+        startDate: new Date(date.getFullYear() - 2, date.getMonth() + 1).Format(dateFormat),
         endDate: date.Format(dateFormat),
         text: '直近2年間'
       },
       {
-        startDate: new Date(date.getFullYear() - 3, date.getMonth() + 1).Format(
-          dateFormat
-        ),
+        startDate: new Date(date.getFullYear() - 3, date.getMonth() + 1).Format(dateFormat),
         endDate: date.Format(dateFormat),
         text: '直近3年間'
       }
@@ -199,20 +181,11 @@ function initReportForm() {
         let maxDate = '9999-00-00'
         for (const i in this.categories) {
           const category = this.categories[i]
-          if (
-            category.dataStart != '0000-00-00' &&
-            category.dataStart != null &&
-            category.dataStart != undefined
-          ) {
+          if (category.dataStart != '0000-00-00' && category.dataStart != null && category.dataStart != undefined) {
             // minDate = minDate<category.dataStart?minDate:category.dataStart;
-            minDate =
-              minDate < category.dataStart ? category.dataStart : minDate
+            minDate = minDate < category.dataStart ? category.dataStart : minDate
           }
-          if (
-            category.dataEnd != '0000-00-00' &&
-            category.dataEnd != null &&
-            category.dataEnd != undefined
-          ) {
+          if (category.dataEnd != '0000-00-00' && category.dataEnd != null && category.dataEnd != undefined) {
             // maxDate = maxDate>category.dataEnd?maxDate:category.dataEnd;
             maxDate = maxDate > category.dataEnd ? category.dataEnd : maxDate
           }
@@ -275,11 +248,7 @@ function initReportForm() {
         const groupCategories = window.categoryApp.indexedCategoryGroups[key]
         for (var i in groupCategories.categories) {
           const category = groupCategories.categories[i]
-          if (
-            this.allCategoryKeys.indexOf(
-              category.key + '-' + category.market
-            ) >= 0
-          ) {
+          if (this.allCategoryKeys.indexOf(category.key + '-' + category.market) >= 0) {
             categoryAdded = true
             break
           }
@@ -299,18 +268,12 @@ function initReportForm() {
       for (var i in this.categories) {
         const checkingCategory = this.categories[i]
         // 同市場 且 都是分組/單個類目
-        if (
-          checkingCategory.market != market ||
-          type != checkingCategory.type
-        ) {
+        if (checkingCategory.market != market || type != checkingCategory.type) {
           continue
         }
         const checkingKey = checkingCategory.key
         const checkingKeyChainArr = checkingCategory.key_chain
-        if (
-          keyChainArr.indexOf(checkingKey) >= 0 ||
-          checkingKeyChainArr.indexOf(key) >= 0
-        ) {
+        if (keyChainArr.indexOf(checkingKey) >= 0 || checkingKeyChainArr.indexOf(key) >= 0) {
           if (needAlert) {
             jBottomAlert('カテゴリー/親子カテゴリーも追加されてます。', {
               theme: 'danger',
@@ -453,29 +416,14 @@ function initReportForm() {
             }
           },
           success: function (data) {
-            if (data.success) {
-              jBottomAlert(
-                '内容を保存しました。 &nbsp; <i class="ic ic-check"></i> ',
-                {
-                  theme: 'success',
-                  position: 'top',
-                  panelCss: {
-                    fontWeight: 'bold'
-                  }
-                }
-              )
-            } else {
-              jBottomAlert(
-                '保存できませんでした &nbsp; <i class="ic ic-frown"></i> ',
-                {
-                  theme: 'danger',
-                  position: 'top',
-                  panelCss: {
-                    fontWeight: 'bold'
-                  }
-                }
-              )
-            }
+            jBottomAlert('内容を保存しました。 &nbsp; <i class="ic ic-check"></i> ', {
+              theme: 'success',
+              position: 'top',
+              panelCss: {
+                fontWeight: 'bold'
+              }
+            })
+
             // 重置狀態 更新report ul
             if (window.formApp.reportid == updatingReportId) {
               window.formApp.updating = false
@@ -483,7 +431,21 @@ function initReportForm() {
             }
             window.updateReportById(window.formApp.reportid)
           },
-          error: function (data) {}
+          error: function (data) {
+            jBottomAlert('保存できませんでした &nbsp; <i class="ic ic-frown"></i> ', {
+              theme: 'danger',
+              position: 'top',
+              panelCss: {
+                fontWeight: 'bold'
+              }
+            })
+            // 重置狀態 更新report ul
+            if (window.formApp.reportid == updatingReportId) {
+              window.formApp.updating = false
+              window.formApp.reportUpdating = false
+            }
+            window.updateReportById(window.formApp.reportid)
+          }
         })
       }
     },
@@ -537,10 +499,7 @@ function initReportForm() {
           },
           angleCss: function (css) {
             return {
-              left:
-                $(_li).offset().left -
-                _parent.offset().left +
-                $(_li).outerWidth() / 2
+              left: $(_li).offset().left - _parent.offset().left + $(_li).outerWidth() / 2
             }
           }
         })
@@ -614,12 +573,7 @@ function initReportForm() {
         }
       }
       if (count < countJ) {
-        jBottomAlert(
-          'メーカー ' +
-            count +
-            ' 個追加できました。<br>(メーカーが重複してる場合は自動クリアされる仕様となります)',
-          { theme: 'info', position: 'top' }
-        )
+        jBottomAlert('メーカー ' + count + ' 個追加できました。<br>(メーカーが重複してる場合は自動クリアされる仕様となります)', { theme: 'info', position: 'top' })
       } else {
         jBottomAlert('メーカー ' + count + ' 個追加できました。', {
           theme: 'info',
@@ -688,27 +642,23 @@ function initReportForm() {
         confirmText: 'メーカーを削除',
         cancelText: 'キャンセル'
       }
-      jConfirm(
-        '保存したメーカーを削除しようとしています。',
-        options,
-        function (r) {
-          if (r) {
-            window.formApp.makerGroups.splice(index, 1)
-            myAjax({
-              url: '/statPro/report/apidatas',
-              data: {
-                method: 'put',
-                controller: 'reports',
-                post: {
-                  makergroup: makerGroup.id,
-                  isDelete: 1
-                }
-              },
-              success: function (data) {}
-            })
-          }
+      jConfirm('保存したメーカーを削除しようとしています。', options, function (r) {
+        if (r) {
+          window.formApp.makerGroups.splice(index, 1)
+          myAjax({
+            url: '/statPro/report/apidatas',
+            data: {
+              method: 'put',
+              controller: 'reports',
+              post: {
+                makergroup: makerGroup.id,
+                isDelete: 1
+              }
+            },
+            success: function (data) {}
+          })
         }
-      )
+      })
     },
     // 新增報告
     addReport: function () {
@@ -741,15 +691,7 @@ function initReportForm() {
         return false
       }
       // 不直接加入form中的屬性
-      const excludeKeys = [
-        'editable',
-        'originalName',
-        'reportid',
-        'name',
-        'makers',
-        'categories',
-        'updating'
-      ]
+      const excludeKeys = ['editable', 'originalName', 'reportid', 'name', 'makers', 'categories', 'updating']
       const keys = Object.keys(JSON.parse(formJSON)) // formJSON 存儲formData的原始拷貝
       const form = {}
       for (var i in keys) {
@@ -807,10 +749,7 @@ function initReportForm() {
         success: function (data) {
           updateReportFormApp({ reportUploading: false })
           if (data) {
-            jBottomAlert(
-              '内容を保存しました。<i class="text-lg-2x ic ic-check"></i>',
-              { theme: 'success', panelCss: { fontWeight: 500 } }
-            )
+            jBottomAlert('内容を保存しました。<i class="text-lg-2x ic ic-check"></i>', { theme: 'success', panelCss: { fontWeight: 500 } })
             window.getReportList()
             // 关闭form
             $('#report-form .icon-close-form').click()
@@ -843,10 +782,7 @@ function initReportForm() {
         date = new Date(date.getFullYear(), month - 1, 1)
       }
       this.checkResults.name = this.name.trim() != ''
-      this.checkResults.date =
-        this.startDate.toDate().getTime() <= this.endDate.toDate().getTime() &&
-        this.startDate.toDate().getTime() >= '2018-01'.toDate().getTime() &&
-        this.endDate.toDate().getTime() <= date
+      this.checkResults.date = this.startDate.toDate().getTime() <= this.endDate.toDate().getTime() && this.startDate.toDate().getTime() >= '2018-01'.toDate().getTime() && this.endDate.toDate().getTime() <= date
       this.checkResults.category = this.categories.length > 0
 
       for (var i in this.checkResults) {
@@ -855,10 +791,7 @@ function initReportForm() {
       // 檢查市場和類目是否匹配
       for (var i in this.categories) {
         const category = this.categories[i]
-        if (
-          parseInt(category.type) == 0 &&
-          this.markets.indexOf(parseInt(category.market)) < 0
-        ) {
+        if (parseInt(category.type) == 0 && this.markets.indexOf(parseInt(category.market)) < 0) {
           this.checkResults.market = false
           this.checkResults.category = false
           flag = false
@@ -876,9 +809,7 @@ function initReportForm() {
         this.categorySelector = $(window.categoryApp.$el)
       }
       if (this._removeBtn == undefined) {
-        this._removeBtn = $(
-          "<button id='btn-remove-category-bottom-bar' data-tip='選択完了'></button>"
-        )
+        this._removeBtn = $("<button id='btn-remove-category-bottom-bar' data-tip='選択完了'></button>")
       }
 
       this.categorySelector.bottomBar({
@@ -1009,18 +940,10 @@ function initReportForm() {
         datas.originalName = datas.name
       }
       // 表单默认不可编辑 不在更新中
-      if (
-        (json.editable == undefined || json.editable == null) &&
-        json.reportid &&
-        json.reportid > 0
-      ) {
+      if ((json.editable == undefined || json.editable == null) && json.reportid && json.reportid > 0) {
         datas.editable = false
       }
-      if (
-        (json.updating == undefined || json.updating == null) &&
-        json.reportid &&
-        json.reportid > 0
-      ) {
+      if ((json.updating == undefined || json.updating == null) && json.reportid && json.reportid > 0) {
         datas.updating = false
       }
     }
@@ -1057,10 +980,7 @@ function ajaxGetCateDateRange() {
     async: false,
     success: function (data) {
       let msg = data[0]
-      msg =
-        Object.keys(msg).length == 0
-          ? { minDate: '0000-00-00', maxDate: '0000-00-00' }
-          : msg
+      msg = Object.keys(msg).length == 0 ? { minDate: '0000-00-00', maxDate: '0000-00-00' } : msg
       result = msg
     }
   })
@@ -1119,10 +1039,7 @@ function initCategorySelector() {
     methods: {
       // 判断一个类目是否有子类目  categories不为空，或者count_child > 0
       hasChild: function (category) {
-        return (
-          Object.keys(category.categories).length > 0 ||
-          parseInt(category.count_child) > 0
-        )
+        return Object.keys(category.categories).length > 0 || parseInt(category.count_child) > 0
       },
       getInputId,
       toggleUl: function ($event, category) {
@@ -1156,18 +1073,11 @@ function initCategorySelector() {
         const component = this
         const successFunc = function (data) {
           // 处理多次请求只更新一次数据的情况
-          if (
-            data == null ||
-            !data.treeDatas ||
-            component.loadingCids.indexOf(category.cid) < 0
-          ) {
+          if (data == null || !data.treeDatas || component.loadingCids.indexOf(category.cid) < 0) {
             return true
           }
           // 从正在查询的cid中删除
-          component.loadingCids.splice(
-            component.loadingCids.indexOf(category.cid),
-            1
-          )
+          component.loadingCids.splice(component.loadingCids.indexOf(category.cid), 1)
           const market = parseInt(category.market)
           // 树状结构子类目
           category.categories = data.treeDatas[market]
@@ -1192,12 +1102,7 @@ function initCategorySelector() {
         const dataStart = category.dataStart
         const dataEnd = category.dataEnd
         let flag = false
-        if (
-          dataStart == null ||
-          dataEnd == null ||
-          dataStart == undefined ||
-          dataEnd == undefined
-        ) {
+        if (dataStart == null || dataEnd == null || dataStart == undefined || dataEnd == undefined) {
           return flag
         }
         const startDate = window.formApp.startDate + '-01'
@@ -1259,11 +1164,7 @@ function initCategorySelector() {
               left: 0,
               // width:"30%",
               // top: $(_target).offset()['top'] - _container.offset()['top'] - 15,
-              top:
-                $(_target).offset().top -
-                _container.offset().top +
-                $(_target).outerHeight() +
-                15
+              top: $(_target).offset().top - _container.offset().top + $(_target).outerHeight() + 15
             }
             return css
           },
@@ -1329,19 +1230,11 @@ function initCategorySelector() {
         const category = this.checkedCategories[i]
         const dataStart = category.dataStart
         const dataEnd = category.dataEnd
-        if (
-          dataStart != '0000-00-00' &&
-          dataStart != null &&
-          dataStart != undefined
-        ) {
+        if (dataStart != '0000-00-00' && dataStart != null && dataStart != undefined) {
           // minDate = minDate<dataStart?minDate:dataStart;
           minDate = minDate < dataStart ? dataStart : minDate
         }
-        if (
-          dataEnd != '0000-00-00' &&
-          dataEnd != null &&
-          dataEnd != undefined
-        ) {
+        if (dataEnd != '0000-00-00' && dataEnd != null && dataEnd != undefined) {
           // maxDate = maxDate<dataEnd?maxDate:dataEnd;
           maxDate = maxDate > dataEnd ? dataEnd : maxDate
         }
@@ -1382,12 +1275,7 @@ function initCategorySelector() {
                 個カテゴリーを追加しました,<span class='text-bold'>(重複/親子カテゴリーは</span>自動クリアされます)。",
             {theme:'info',duration:3000,position:'top'}); */
       if (count < tempC) {
-        jBottomAlert(
-          'ジャンル ' +
-            count +
-            ' 個追加できました。<br>(親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります)',
-          { theme: 'info', duration: 3000, position: 'top' }
-        )
+        jBottomAlert('ジャンル ' + count + ' 個追加できました。<br>(親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります)', { theme: 'info', duration: 3000, position: 'top' })
       } else {
         jBottomAlert('ジャンル ' + count + ' 個追加できました。', {
           theme: 'info',
@@ -1439,18 +1327,10 @@ function initCategorySelector() {
             const category = window.categoryApp.checkedCategories[i]
             const dataStart = category.dataStart
             const dataEnd = category.dataEnd
-            if (
-              dataStart != '0000-00-00' &&
-              dataStart != null &&
-              dataStart != undefined
-            ) {
+            if (dataStart != '0000-00-00' && dataStart != null && dataStart != undefined) {
               minDate = minDate < dataStart ? dataStart : minDate
             }
-            if (
-              dataEnd != '0000-00-00' &&
-              dataEnd != null &&
-              dataEnd != undefined
-            ) {
+            if (dataEnd != '0000-00-00' && dataEnd != null && dataEnd != undefined) {
               maxDate = maxDate > dataEnd ? dataEnd : maxDate
             }
           }
@@ -1536,10 +1416,7 @@ function initCategorySelector() {
       const deleteKeys = [] // 要删除的cid
       // 去除父类目
       for (var i in keys) {
-        if (
-          keys[i] == category.key ||
-          this.checkedKeys[market].indexOf(keys[i]) < 0
-        ) {
+        if (keys[i] == category.key || this.checkedKeys[market].indexOf(keys[i]) < 0) {
           continue
         }
         deleteKeys.push(keys[i])
@@ -1598,33 +1475,15 @@ function initCategorySelector() {
       }
       // 類目組
       if (category.type == 1) {
-        return (
-          "<i class='icon-group margin-horizon'></i>" +
-          "<span class='" +
-          (textBold ? 'text-bold' : '') +
-          "'>" +
-          category.cname +
-          '</span>'
-        )
+        return "<i class='icon-group margin-horizon'></i>" + "<span class='" + (textBold ? 'text-bold' : '') + "'>" + category.cname + '</span>'
       }
       // 对string做html转义
-      const chain = JSON.parse(JSON.stringify(category.cname_chain)).map(
-        function (v, index) {
-          return htmlEncode(v)
-        }
-      )
+      const chain = JSON.parse(JSON.stringify(category.cname_chain)).map(function (v, index) {
+        return htmlEncode(v)
+      })
       const length = chain.length
-      chain[length - 1] =
-        "<span class='" +
-        (textBold ? 'text-bold' : '') +
-        "'>" +
-        chain[length - 1] +
-        '</span>'
-      category.cname_chain_html =
-        "<i class='" +
-        window.categoryApp.getIconClass(category.market) +
-        "-sm'></i>" +
-        chain.join("<i class='ic ic-right'></i>")
+      chain[length - 1] = "<span class='" + (textBold ? 'text-bold' : '') + "'>" + chain[length - 1] + '</span>'
+      category.cname_chain_html = "<i class='" + window.categoryApp.getIconClass(category.market) + "-sm'></i>" + chain.join("<i class='ic ic-right'></i>")
       return category.cname_chain_html
     },
     // vue過度效果
@@ -1669,20 +1528,10 @@ function initCategorySelector() {
         type: 1
       }
       if (window.formApp.addCategory(category, false) == false) {
-        jBottomAlert(
-          'ジャンル追加できませんでした。<br>(親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります)',
-          { theme: 'info', duration: 3000, position: 'top' }
-        )
+        jBottomAlert('ジャンル追加できませんでした。<br>(親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります)', { theme: 'info', duration: 3000, position: 'top' })
         // jBottomAlert("<span class='text-bold'>0</span>個メーカーを追加しました(重複メーカーは自動クリアされます)。",{theme:'info',duration:3000,position:'top'});
       } else {
-        if (
-          group.dataEnd != '0000-00-00' &&
-          group.dataEnd != null &&
-          group.dataEnd != undefined &&
-          group.dataStart != '0000-00-00' &&
-          group.dataStart != null &&
-          group.dataStart != undefined
-        ) {
+        if (group.dataEnd != '0000-00-00' && group.dataEnd != null && group.dataEnd != undefined && group.dataStart != '0000-00-00' && group.dataStart != null && group.dataStart != undefined) {
           const startDateStack = $('#startDate').val()
           const endDateStack = $('#endDate').val()
           $('#startDate').myDatePicker('destroy')
@@ -1728,11 +1577,7 @@ function initCategorySelector() {
             left: 0,
             width: '100%',
             // top: $(_target).offset()['top'] - _container.offset()['top'] - 15,
-            top:
-              $(_target).offset().top -
-              _container.offset().top +
-              $(_target).outerHeight() +
-              15
+            top: $(_target).offset().top - _container.offset().top + $(_target).outerHeight() + 15
           }
           return css
         },
@@ -1757,35 +1602,31 @@ function initCategorySelector() {
         confirmText: 'ジャンルを削除',
         cancelText: 'キャンセル'
       }
-      jConfirm(
-        '保存したジャンルを削除しようとしています。',
-        options,
-        function (r) {
-          if (r) {
-            window.categoryApp.categoryGroups.splice(index, 1)
-            // 从表单中删除类目组
-            for (let i = 0; i < window.formApp.categories.length; i++) {
-              const cate = window.formApp.categories[i]
-              if (_cid == cate.cid) {
-                window.formApp.deleteCategory(i)
-                break
-              }
+      jConfirm('保存したジャンルを削除しようとしています。', options, function (r) {
+        if (r) {
+          window.categoryApp.categoryGroups.splice(index, 1)
+          // 从表单中删除类目组
+          for (let i = 0; i < window.formApp.categories.length; i++) {
+            const cate = window.formApp.categories[i]
+            if (_cid == cate.cid) {
+              window.formApp.deleteCategory(i)
+              break
             }
-            myAjax({
-              url: '/statPro/report/apidatas',
-              data: {
-                method: 'put',
-                controller: 'reports',
-                post: {
-                  categorygroup: _cid,
-                  isDelete: 1
-                }
-              },
-              success: function (data) {}
-            })
           }
+          myAjax({
+            url: '/statPro/report/apidatas',
+            data: {
+              method: 'put',
+              controller: 'reports',
+              post: {
+                categorygroup: _cid,
+                isDelete: 1
+              }
+            },
+            success: function (data) {}
+          })
         }
-      )
+      })
     }
   }
 
@@ -1891,74 +1732,69 @@ function ajaxAddCategoryGroup(postData, datePickArr) {
     },
     success: function (data) {
       // 添加成功
-      if (data.success) {
-        const category = {
-          cid: parseInt(data.data),
-          cname: postData.name,
-          cname_chain: [postData.name],
-          dataStart: datePickArr.minDate,
-          dataEnd: datePickArr.maxDate,
-          key: data.data,
-          key_chain: [data.data],
-          type: 1, // type = 1 表示這是分組
-          market: -1
-        }
-        category.cname_chain_html =
-          window.categoryApp.getCategoryNameChainHtml(category)
-        // 添加到類目分組中
-        window.categoryApp.categoryGroups.push({
-          id: category.cid,
-          name: postData.name,
-          categories: postData.categories
+
+      const category = {
+        cid: parseInt(data.data),
+        cname: postData.name,
+        cname_chain: [postData.name],
+        dataStart: datePickArr.minDate,
+        dataEnd: datePickArr.maxDate,
+        key: data.data,
+        key_chain: [data.data],
+        type: 1, // type = 1 表示這是分組
+        market: -1
+      }
+      category.cname_chain_html = window.categoryApp.getCategoryNameChainHtml(category)
+      // 添加到類目分組中
+      window.categoryApp.categoryGroups.push({
+        id: category.cid,
+        name: postData.name,
+        categories: postData.categories
+      })
+      // 2020/11/09添加类目分组到表单中
+      const _group = category
+      _group.categories = postData.categories
+      _group.name = postData.name
+      _group.id = category.cid
+      window.categoryApp.addGroupByObject(_group)
+      // 刪除待添加類目
+      window.categoryApp.deleteCategory()
+      // 狀態置爲0
+      window.categoryApp.groupSaveStatus = 0
+      // 更新分組
+      ajaxGetCategoryGroups()
+      // 添加這個分組到form
+      if (window.formApp.addCategory(category, false)) {
+        jBottomAlert('カテゴリーグループを保存しました。', {
+          theme: 'success',
+          position: 'top'
         })
-        // 2020/11/09添加类目分组到表单中
-        const _group = category
-        _group.categories = postData.categories
-        _group.name = postData.name
-        _group.id = category.cid
-        window.categoryApp.addGroupByObject(_group)
-        // 刪除待添加類目
-        window.categoryApp.deleteCategory()
-        // 狀態置爲0
-        window.categoryApp.groupSaveStatus = 0
-        // 更新分組
-        ajaxGetCategoryGroups()
-        // 添加這個分組到form
-        if (window.formApp.addCategory(category, false)) {
-          jBottomAlert('カテゴリーグループを保存しました。', {
-            theme: 'success',
-            position: 'top'
-          })
-          const startDateStack = $('#startDate').val()
-          const endDateStack = $('#endDate').val()
-          $('#startDate').myDatePicker('destroy')
-          $('#endDate').myDatePicker('destroy')
-          const options = {
-            view: 1,
-            endDate: datePickArr.maxDate,
-            startDate: datePickArr.minDate,
-            parent: '$(this).parent()'
-          }
-          $('#startDate,#endDate').myDatePicker(options)
-          window.formApp.minDate = datePickArr.minDate
-          window.formApp.maxDate = datePickArr.maxDate
-          $('#startDate').val(startDateStack)
-          $('#endDate').val(endDateStack)
-        } else {
-          jBottomAlert(
-            'ジャンル追加できませんでした。<br>(親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります)',
-            { theme: 'info', duration: 3000, position: 'top' }
-          )
+        const startDateStack = $('#startDate').val()
+        const endDateStack = $('#endDate').val()
+        $('#startDate').myDatePicker('destroy')
+        $('#endDate').myDatePicker('destroy')
+        const options = {
+          view: 1,
+          endDate: datePickArr.maxDate,
+          startDate: datePickArr.minDate,
+          parent: '$(this).parent()'
         }
+        $('#startDate,#endDate').myDatePicker(options)
+        window.formApp.minDate = datePickArr.minDate
+        window.formApp.maxDate = datePickArr.maxDate
+        $('#startDate').val(startDateStack)
+        $('#endDate').val(endDateStack)
       } else {
-        window.updateCatagoryApp({ groupSaveStatus: 0 })
-        // 添加失敗
-        jBottomAlert(data.data.message, { theme: 'danger', position: 'top' })
+        jBottomAlert('ジャンル追加できませんでした。<br>(親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります)', { theme: 'info', duration: 3000, position: 'top' })
       }
     },
     error: function () {
       window.categoryApp.groupSaveStatus = 0
-      jAlert(_params.errorMessage, 'ERROR')
+      if (data.message) {
+        jBottomAlert(data.message, { theme: 'danger', position: 'top' })
+      } else {
+        jAlert(_params.errorMessage, 'ERROR')
+      }
     }
   })
 }
@@ -1973,10 +1809,7 @@ function addCategorySwiperAxis() {
   _container.swiperAxis({
     fixLimit: function () {
       const correctMax = 0,
-        correctMin = Math.min(
-          0,
-          -_container[0].scrollWidth + _container.outerWidth()
-        )
+        correctMin = Math.min(0, -_container[0].scrollWidth + _container.outerWidth())
       return {
         minX: correctMin - 20,
         maxX: correctMax + 20,
@@ -1994,10 +1827,7 @@ function addCategorySwiperAxis() {
       _container[0].swiperTo(0)
     },
     disabled: function () {
-      return (
-        _container.outerWidth() >= _container[0].scrollWidth &&
-        _container[0].getX() == 0
-      )
+      return _container.outerWidth() >= _container[0].scrollWidth && _container[0].getX() == 0
     },
     preventTouchDefault: false // 不阻止touch事件的默認行為
   })
@@ -2068,11 +1898,7 @@ function addCategorySearch() {
     onClick: function (_target) {
       _input.focus()
       const categoryObj = _target.data('category_obj') // $.fn.data自动parse JSON string;
-      window.categoryApp.addCategory(
-        categoryObj,
-        categoryObj.key_chain,
-        categoryObj.market
-      )
+      window.categoryApp.addCategory(categoryObj, categoryObj.key_chain, categoryObj.market)
     }
   })
 
@@ -2162,12 +1988,7 @@ function initMakerSelector() {
         }
       }
       if (count < total) {
-        jBottomAlert(
-          'メーカー ' +
-            count +
-            ' 個追加できました。<br>(メーカーが重複してる場合は自動クリアされる仕様となります)',
-          { theme: 'info', duration: 3000, position: 'top' }
-        )
+        jBottomAlert('メーカー ' + count + ' 個追加できました。<br>(メーカーが重複してる場合は自動クリアされる仕様となります)', { theme: 'info', duration: 3000, position: 'top' })
       } else {
         jBottomAlert('メーカー ' + count + ' 個追加できました。', {
           theme: 'info',
@@ -2221,29 +2042,23 @@ function initMakerSelector() {
             function (data) {
               window.makerApp.groupSaveStatus = 0
               ajaxGetMakerGroups()
-              if (data.success) {
-                jBottomAlert('グループを保存しました。', {
-                  theme: 'success',
-                  position: 'top'
-                })
-                const _group = {
-                  allmaker: _allmaker,
-                  id: parseInt(data.data),
-                  name: postData.name,
-                  makercds: postData.maker,
-                  type: window.makerApp.makerType
-                }
-                window.formApp.addMakerGroupToForm(_group, 'addflag')
-              } else {
-                jBottomAlert(data.data.message, {
-                  theme: 'danger',
-                  position: 'top'
-                })
+
+              jBottomAlert('グループを保存しました。', {
+                theme: 'success',
+                position: 'top'
+              })
+              const _group = {
+                allmaker: _allmaker,
+                id: parseInt(data.data),
+                name: postData.name,
+                makercds: postData.maker,
+                type: window.makerApp.makerType
               }
+              window.formApp.addMakerGroupToForm(_group, 'addflag')
             },
             function (data) {
               window.makerApp.groupSaveStatus = 0
-              jBottomAlert('グループ追加できませんでした。', {
+              jBottomAlert(data.message ? data.message : 'グループ追加できませんでした。', {
                 theme: 'danger',
                 position: 'top'
               })
@@ -2405,21 +2220,9 @@ function addLi3dTransform() {
   if (!_params.isPc) {
     return true
   }
-  $('#report-ul').delegate(
-    '.report-li:not(#add-report-li)',
-    'mouseover',
-    mouseoverHandler
-  )
-  $('#report-ul').delegate(
-    '.report-li:not(#add-report-li)',
-    'mousemove',
-    mousemoveHandler
-  )
-  $('#report-ul').delegate(
-    '.report-li:not(#add-report-li)',
-    'mouseout',
-    mouseoutHandler
-  )
+  $('#report-ul').delegate('.report-li:not(#add-report-li)', 'mouseover', mouseoverHandler)
+  $('#report-ul').delegate('.report-li:not(#add-report-li)', 'mousemove', mousemoveHandler)
+  $('#report-ul').delegate('.report-li:not(#add-report-li)', 'mouseout', mouseoutHandler)
 
   function mouseoverHandler(e) {
     $('.report-li.mouseover').removeClass('mouseover')
@@ -2446,45 +2249,9 @@ function addLi3dTransform() {
     const angleX = (offsetX / maxX) * limitAngleX,
       angleY = (offsetY / maxY) * limitAngleY
     // 初始matrix
-    const matrix = new Matrix3d(
-      'matrix3d(1.06, 0, 0, 0, 0, 1.06, 0, 0, 0, 0, 1.06, -0.002, 0, 0, 0, 1)'
-    )
-    const rMatrixX = new Matrix3d([
-        1,
-        0,
-        0,
-        0,
-        0,
-        Math.cos(angleX),
-        -Math.sin(angleX),
-        0,
-        0,
-        Math.sin(angleX),
-        Math.cos(angleX),
-        0,
-        0,
-        0,
-        0,
-        1
-      ]),
-      rMatrixY = new Matrix3d([
-        Math.cos(angleY),
-        0,
-        -Math.sin(angleY),
-        0,
-        0,
-        1,
-        0,
-        0,
-        Math.sin(angleY),
-        0,
-        Math.cos(angleY),
-        0,
-        0,
-        0,
-        0,
-        1
-      ])
+    const matrix = new Matrix3d('matrix3d(1.06, 0, 0, 0, 0, 1.06, 0, 0, 0, 0, 1.06, -0.002, 0, 0, 0, 1)')
+    const rMatrixX = new Matrix3d([1, 0, 0, 0, 0, Math.cos(angleX), -Math.sin(angleX), 0, 0, Math.sin(angleX), Math.cos(angleX), 0, 0, 0, 0, 1]),
+      rMatrixY = new Matrix3d([Math.cos(angleY), 0, -Math.sin(angleY), 0, 0, 1, 0, 0, Math.sin(angleY), 0, Math.cos(angleY), 0, 0, 0, 0, 1])
     _this.css('transform', matrix.multi(rMatrixY).multi(rMatrixX).toString())
   }
 
@@ -2495,12 +2262,7 @@ function addLi3dTransform() {
     if (e.currentTarget.contains(e.relatedTarget)) {
       return true
     }
-    $(this)
-      .removeClass('mouseover transition-excuting')
-      .css(
-        'transform',
-        'matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.002, 0, 0, 0, 1)'
-      )
+    $(this).removeClass('mouseover transition-excuting').css('transform', 'matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.002, 0, 0, 0, 1)')
   }
 }
 
@@ -2521,23 +2283,19 @@ function initReportFormButtonTip() {
       let html = ''
       switch (dom[0].id) {
         case 'btn-edit-report':
-          html =
-            "<i class='ic ic-info-circle'></i>&nbsp;このレポートの設定をコビーして新レポートを作成する"
+          html = "<i class='ic ic-info-circle'></i>&nbsp;このレポートの設定をコビーして新レポートを作成する"
           break
         case 'btn-update-report':
-          html =
-            "<i class='ic ic-info-circle'></i>&nbsp;レポート編集：対象期間のみ変更できます"
+          html = "<i class='ic ic-info-circle'></i>&nbsp;レポート編集：対象期間のみ変更できます"
           break
         case 'btn-add-category-to-group':
-          html =
-            "<i class='ic ic-info-circle'></i>&nbsp;複数のジャンルを１つにまとめます"
+          html = "<i class='ic ic-info-circle'></i>&nbsp;複数のジャンルを１つにまとめます"
           break
         case 'btn-add-category-to-form':
           html = "<i class='ic ic-info-circle'></i>&nbsp;ジャンルを選択する"
           break
         case 'btn-add-maker-to-group':
-          html =
-            "<i class='ic ic-info-circle'></i>&nbsp;メーカーを保存して選択する"
+          html = "<i class='ic ic-info-circle'></i>&nbsp;メーカーを保存して選択する"
           break
         case 'btn-add-maker-to-form':
           html = "<i class='ic ic-info-circle'></i>&nbsp;メーカーを選択する"
@@ -2560,10 +2318,7 @@ function initReportFormButtonTip() {
 
   // 類目tip
   const _categorySelector = $(window.categoryApp.$el)
-  const _categoryTipParent = _categorySelector
-    .find('#btn-add-category-to-form')
-    .parent()
-    .addClass('position-relative')
+  const _categoryTipParent = _categorySelector.find('#btn-add-category-to-form').parent().addClass('position-relative')
   const categoryConfig = Object.assign(config, { parent: _categoryTipParent })
 
   _categorySelector.find('#btn-add-category-to-form').jTip(tip, categoryConfig)

@@ -10,7 +10,7 @@
 }
 .btn-group-lg.loading::after {
     content: "";
-    background-image: url(/report/images/loading.gif);
+    background-image: url(/images/loading.gif);
     background-repeat: no-repeat;
     background-position: center;
     background-color: rgba(0,0,0,0);
@@ -71,7 +71,7 @@ div.stat-table .aj_addBorderLeft{
 }
 .stat-table.loading:not(.empty)::after{
     content:"";
-    background-image: url(/report/images/loading2.gif);
+    background-image: url(/statPro/images/loading2.gif);
     background-size: 50px;
 }
 .stat-table.empty::after{
@@ -185,7 +185,7 @@ table.table-header-right,table.table-right{
     display: block;
     top: 50px;
     width: 30px;
-    background-image: url(/report/images/cell_grid_gray.png);
+    background-image: url(/images/cell_grid_gray.png);
     height: 12px;
     background-repeat: no-repeat;
     background-size: contain;
@@ -634,8 +634,8 @@ body{
 
 
 /* 图片懒加载 */
-.img-td img:not([src='null']):not([src='']):not([src='/report/images/loading2.gifg']){
-    background-image: url(/report/images/loading2.gif);
+.img-td img:not([src='null']):not([src='']):not([src='/statPro/images/loading2.gifg']){
+    background-image: url(/statPro/images/loading2.gif);
     background-size: 30px 30px;
     background-position: center;;
     background-repeat: no-repeat;
@@ -827,7 +827,7 @@ div.alert-bottom-parent-container{font-family: Hiragino Sans, "ヒラギノ角�
 }
 .my-btn-container button.loading{
     color:transparent;
-    background-image:url(/report/images/loading2.gif);
+    background-image:url(/statPro/images/loading2.gif);
     background-size:2em ;
     background-repeat: no-repeat;
     background-position: center;;

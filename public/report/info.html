@@ -14,33 +14,76 @@
     <script src="/report/js/lib/tinycolor.js?v=201801501729"></script>
     <script src="/report/js/lib/underscore-min.js?v=201801501729"></script>
     <script src="/report/js/lib/bootstrap-datepicker.min.js?v=201801501729"></script>
-    <link href="/report/css/lib/bootstrap-datepicker.min.css?v=201801501729" rel="stylesheet" />
+    <link
+      href="/report/css/lib/bootstrap-datepicker.min.css?v=201801501729"
+      rel="stylesheet"
+    />
 
     <script src="/report/js/lib/scrollreveal.min.js?v=201801501729"></script>
     <script src="/report/js/lib/jquery.autocomplete.min.js?v=201801501729"></script>
     <script src="/report/js/partial/colors.js?v=201801501729"></script>
     <link href="/report/css/bootstrap.custom.css?v=20200507" rel="stylesheet" />
-    <link href="/report/css/lib/jquery.autocomplete.css?v=201801501729" rel="stylesheet" />
-    <link href="/report/css/font-awesome.min.css?v=201801501729" rel="stylesheet" />
+    <link
+      href="/report/css/lib/jquery.autocomplete.css?v=201801501729"
+      rel="stylesheet"
+    />
+    <link
+      href="/report/css/font-awesome.min.css?v=201801501729"
+      rel="stylesheet"
+    />
     <script src="/report/js/research/service.js?v=201801501729"></script>
     <script src="/report/js/main.js?v=201810121547"></script>
     <script src="/report/js/index.js?v=20221125"></script>
     <script src="/report/js/attributeAll/graphBar.js?v=201905"></script>
     <link href="/report/css/main_resrach.css?v=20211103" rel="stylesheet" />
-    <link type="text/css" rel="stylesheet" href="/report/css/print.css?v=201801501729" media="print" />
+    <link
+      type="text/css"
+      rel="stylesheet"
+      href="/report/css/print.css?v=201801501729"
+      media="print"
+    />
     <!-- ReportController 注册 静态资源 -->
-    <link rel="stylesheet" href="/report/css/report/common_sass.css?v=20201116" />
-    <link rel="stylesheet" href="/report/css/report/font/myFont_extend.css?v=20201115" />
-    <link rel="stylesheet" href="/report/css/report/font/myFont.css?v=20201115" />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/common_sass.css?v=20201116"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/font/myFont_extend.css?v=20201115"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/font/myFont.css?v=20201115"
+    />
     <link rel="stylesheet" href="/report/css/report/waves.css" />
-    <link rel="stylesheet" href="/report/css/report/plugins/myAlert.css?v=20201115" />
-    <link rel="stylesheet" href="/report/css/report/plugins/swiperAxis.css?v=20201115" />
-    <link rel="stylesheet" href="/report/css/report/plugins/myScroll.css?v=20201115" />
-    <link rel="stylesheet" href="/report/css/report/plugins/myDatepicker.css?v=20201115" />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/plugins/myAlert.css?v=20201115"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/plugins/swiperAxis.css?v=20201115"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/plugins/myScroll.css?v=20201115"
+    />
+    <link
+      rel="stylesheet"
+      href="/report/css/report/plugins/myDatepicker.css?v=20201115"
+    />
 
     <!-- themes -->
-    <link title="lightTheme" rel="alternate stylesheet" href="/report/css/report/themes/white.css?v=20201115" />
-    <link title="darkTheme" rel="alternate stylesheet" href="/report/css/report/themes/dark.css?v=20201115" />
+    <link
+      title="lightTheme"
+      rel="alternate stylesheet"
+      href="/report/css/report/themes/white.css?v=20201115"
+    />
+    <link
+      title="darkTheme"
+      rel="alternate stylesheet"
+      href="/report/css/report/themes/dark.css?v=20201115"
+    />
     <!-- themes END-->
 
     <script src="/report/js/report/common.js?v=20230228"></script>
@@ -83,44 +126,101 @@
   <body>
     <div id="main">
       <!-- _sideFormList_start -->
-      <div id="side-form-list" class="collapse-horizon" style="visibility: hidden">
+      <div
+        id="side-form-list"
+        class="collapse-horizon"
+        style="visibility: hidden"
+      >
         <!-- _form_start -->
 
-        <div id="info-form" class="col-md-12 col-sm-12 transparent-scroll" style="animation: dateTip 1s">
+        <div
+          id="info-form"
+          class="col-md-12 col-sm-12 transparent-scroll"
+          style="animation: dateTip 1s"
+        >
           <!-- form json -->
           <div hidden>{{makerFormChangeHandler}}</div>
           <div hidden>{{chartFormChangeHandler}}</div>
           <div hidden>{{chartRkCheckHandler}}</div>
           <div class="form-card">
-            <div class="input-title left-border-blue form-card-header">セグメント</div>
+            <div class="input-title left-border-blue form-card-header">
+              セグメント
+            </div>
             <!-- 已選時間 -->
             <div class="input-group flex-container">
-              <input v-model.number="computedForm.salesOrNum" type="radio" id="salesOrNum-0" value="0" hidden />
+              <input
+                v-model.number="computedForm.salesOrNum"
+                type="radio"
+                id="salesOrNum-0"
+                value="0"
+                hidden
+              />
               <label for="salesOrNum-0" class="bar-checkbox">売上</label>
-              <input v-model.number="computedForm.salesOrNum" type="radio" id="salesOrNum-1" value="1" hidden />
+              <input
+                v-model.number="computedForm.salesOrNum"
+                type="radio"
+                id="salesOrNum-1"
+                value="1"
+                hidden
+              />
               <label for="salesOrNum-1" class="bar-checkbox">販売数</label>
             </div>
           </div>
           <div class="myScroll-button-header"></div>
           <div class="form-card">
-            <div class="input-title left-border-blue form-card-header">対象期間</div>
+            <div class="input-title left-border-blue form-card-header">
+              対象期間
+            </div>
             <!-- 已選時間 -->
-            <transition-group @leave="dateLeave" tag="div" :class="{errorAlert: formChecking && checkResult.date == false }" class="position-relative">
-              <div :key="index" :id=" 'form-date-container-' + index " style="display: flex" v-for="(date,index) in computedForm.dates" class="animation-to-top col-md-12 col-sm-12 position-relative form-date-container form-card-content row" style="justify-content: space-around">
+            <transition-group
+              @leave="dateLeave"
+              tag="div"
+              :class="{errorAlert: formChecking && checkResult.date == false }"
+              class="position-relative"
+            >
+              <div
+                :key="index"
+                :id=" 'form-date-container-' + index "
+                style="display: flex"
+                v-for="(date,index) in computedForm.dates"
+                class="animation-to-top col-md-12 col-sm-12 position-relative form-date-container form-card-content row"
+                style="justify-content: space-around"
+              >
                 <div class="col-md-6 col-sm-12 input-group">
-                  <input @focus="dateInputFocus($event)" @blur="dateInputBlur($event)" v-model="date.startDate" type="text" name="startDate" class="input-bottom-border" />
+                  <input
+                    @focus="dateInputFocus($event)"
+                    @blur="dateInputBlur($event)"
+                    v-model="date.startDate"
+                    type="text"
+                    name="startDate"
+                    class="input-bottom-border"
+                  />
                   <i class="input-icon ic ic-calendar"></i>
                 </div>
                 <div class="col-md-6 col-sm-12 input-group">
-                  <input @focus="dateInputFocus($event)" @blur="dateInputBlur($event)" v-model="date.endDate" type="text" name="endDate" class="input-bottom-border" />
+                  <input
+                    @focus="dateInputFocus($event)"
+                    @blur="dateInputBlur($event)"
+                    v-model="date.endDate"
+                    type="text"
+                    name="endDate"
+                    class="input-bottom-border"
+                  />
                   <i class="input-icon ic ic-calendar"></i>
                 </div>
-                <i @click="deleteDate(index)" class="icon-delete-date ic ic-close-circle-fill cursor-pointer text-lg"></i>
+                <i
+                  @click="deleteDate(index)"
+                  class="icon-delete-date ic ic-close-circle-fill cursor-pointer text-lg"
+                ></i>
               </div>
             </transition-group>
 
             <div class="col-md-12 col-sm-12 margin-vertical flex-container">
-              <button v-show=" computedForm.dates.length < datesLimit " @click="addDate" class="btn btn-primary btn-gradient-primary light-hover btn-dashed btn-sm padding-control col-md-10 col-sm-10">
+              <button
+                v-show=" computedForm.dates.length < datesLimit "
+                @click="addDate"
+                class="btn btn-primary btn-gradient-primary light-hover btn-dashed btn-sm padding-control col-md-10 col-sm-10"
+              >
                 比較期間を追加する
                 <i class="ic ic-plus-circle"></i>
               </button>
@@ -128,11 +228,28 @@
           </div>
 
           <div class="form-card">
-            <div class="input-title left-border-blue form-card-header">対象モール</div>
+            <div class="input-title left-border-blue form-card-header">
+              対象モール
+            </div>
             <div class="form-card-content flex-container">
-              <div class="col-md-4 flex-container" v-for="market in markets" style="float: unset">
-                <input :id=" 'market-' + market " :value="market" v-model="computedForm.markets" hidden type="checkbox" name="market" />
-                <label @click="marketClick($event,market)" :for=" 'market-' + market " class="my-checkbox text-sm">
+              <div
+                class="col-md-4 flex-container"
+                v-for="market in markets"
+                style="float: unset"
+              >
+                <input
+                  :id=" 'market-' + market "
+                  :value="market"
+                  v-model="computedForm.markets"
+                  hidden
+                  type="checkbox"
+                  name="market"
+                />
+                <label
+                  @click="marketClick($event,market)"
+                  :for=" 'market-' + market "
+                  class="my-checkbox text-sm"
+                >
                   <i :class=" 'icon-' + marketNames[market] "></i>
                 </label>
               </div>
@@ -140,42 +257,122 @@
           </div>
 
           <div v-show="computedForm.markets.indexOf(2) >=0 " class="form-card">
-            <div class="input-title left-border-blue form-card-header">店舗指定(Amazon用)</div>
-            <div class="form-card-content flex-container mobile-wrap" style="justify-content: space-around">
-              <input v-model.number="computedForm.shopType" type="radio" name="shopType" value="0" hidden id="shopType-0" />
-              <label for="shopType-0" class="my-radio my-radio-align-right margin-horizon col-sm-12 margin-vertical">全部</label>
-              <input v-model.number="computedForm.shopType" type="radio" name="shopType" value="1" hidden id="shopType-1" />
-              <label for="shopType-1" class="my-radio my-radio-align-right margin-horizon col-sm-12 margin-vertical">Amazon</label>
-              <input v-model.number="computedForm.shopType" type="radio" name="shopType" value="2" hidden id="shopType-2" />
-              <label for="shopType-2" class="my-radio my-radio-align-right margin-horizon col-sm-12 margin-vertical">MarketPlace</label>
+            <div class="input-title left-border-blue form-card-header">
+              店舗指定(Amazon用)
+            </div>
+            <div
+              class="form-card-content flex-container mobile-wrap"
+              style="justify-content: space-around"
+            >
+              <input
+                v-model.number="computedForm.shopType"
+                type="radio"
+                name="shopType"
+                value="0"
+                hidden
+                id="shopType-0"
+              />
+              <label
+                for="shopType-0"
+                class="my-radio my-radio-align-right margin-horizon col-sm-12 margin-vertical"
+              >
+                全部
+              </label>
+              <input
+                v-model.number="computedForm.shopType"
+                type="radio"
+                name="shopType"
+                value="1"
+                hidden
+                id="shopType-1"
+              />
+              <label
+                for="shopType-1"
+                class="my-radio my-radio-align-right margin-horizon col-sm-12 margin-vertical"
+              >
+                Amazon
+              </label>
+              <input
+                v-model.number="computedForm.shopType"
+                type="radio"
+                name="shopType"
+                value="2"
+                hidden
+                id="shopType-2"
+              />
+              <label
+                for="shopType-2"
+                class="my-radio my-radio-align-right margin-horizon col-sm-12 margin-vertical"
+              >
+                MarketPlace
+              </label>
             </div>
           </div>
 
           <div class="form-card">
-            <div class="input-title left-border-blue form-card-header cursor-pointer" style="width: 100%" onclick="mySlideUp(this)" data-slide-target="#category-list">
+            <div
+              class="input-title left-border-blue form-card-header cursor-pointer"
+              style="width: 100%"
+              onclick="mySlideUp(this)"
+              data-slide-target="#category-list"
+            >
               ジャンル一覧&nbsp;
               <span class="weight-normal text-sm">
                 (&nbsp;
-                <span class="text-lg text-bold">{{getCheckedCategoriesLength()}}</span>
+                <span class="text-lg text-bold">
+                  {{getCheckedCategoriesLength()}}
+                </span>
                 &nbsp;個選択中)
               </span>
               <div class="absolute-right" style="right: 2em">
-                <a href="###" class="text-500" @click="checkAllCategories(0,$event)">
+                <a
+                  href="###"
+                  class="text-500"
+                  @click="checkAllCategories(0,$event)"
+                >
                   全て選択
                   <i class="ic ic-check-circle"></i>
                 </a>
                 &nbsp;|&nbsp;
-                <a href="###" class="text-500" @click="checkAllCategories(1,$event)">
+                <a
+                  href="###"
+                  class="text-500"
+                  @click="checkAllCategories(1,$event)"
+                >
                   全て外す
                   <i class="fa fa-eraser"></i>
                 </a>
               </div>
               <i class="ic ic-down absolute-right margin-horizon text-bold"></i>
             </div>
-            <div class="form-card-content" id="category-list" :class="{errorAlert: formChecking && checkResult.category == false }">
-              <div v-for="(category,index) in categories" v-show="category.type == 1 || computedForm.markets.indexOf(parseInt(category.market))>=0  " class="category-label-container animation-fade-in">
-                <input :disabled="categoryIsOnly(category)" v-model="checkedCategoryKeys" autocomplete="off" :id="'category-' + category.key" :value=" category.key " type="checkbox" hidden name="category" />
-                <label @mouseover="categoryLabelMouseover(category,$event)" @click="categoryClick(category)" v-html="getCategoryHtml(category,false,true)" :for="'category-'+category.key" :title="category.cname" class="my-checkbox category-label"></label>
+            <div
+              class="form-card-content"
+              id="category-list"
+              :class="{errorAlert: formChecking && checkResult.category == false }"
+            >
+              <div
+                v-for="(category,index) in categories"
+                v-show="category.type == 1 || computedForm.markets.indexOf(parseInt(category.market))>=0  "
+                class="category-label-container animation-fade-in"
+              >
+                <input
+                  :disabled="categoryIsOnly(category)"
+                  v-model="checkedCategoryKeys"
+                  autocomplete="off"
+                  :id="'category-' + category.key"
+                  :value=" category.key "
+                  type="checkbox"
+                  hidden
+                  name="category"
+                />
+                <label
+                  @mouseover="categoryLabelMouseover(category,$event)"
+                  @click="categoryClick(category)"
+                  v-html="getCategoryHtml(category,false,true)"
+                  :for="'category-'+category.key"
+                  :title="category.cname"
+                  class="my-checkbox category-label"
+                ></label>
               </div>
             </div>
           </div>
@@ -187,76 +384,194 @@
                     {{viewingCategory.cname}}
                 </div> -->
                 <div v-if="viewingCategory.type == 1">
-                  <span v-for="category in viewingCategory.groupInfo.categories" class="text-sm my-tag my-tag-white" style="white !important" v-html="getCategoryHtml(category,false)"></span>
+                  <span
+                    v-for="category in viewingCategory.groupInfo.categories"
+                    class="text-sm my-tag my-tag-white"
+                    style="white !important"
+                    v-html="getCategoryHtml(category,false)"
+                  ></span>
                 </div>
-                <div v-if="viewingCategory.type != 1" v-html="getCategoryHtml(viewingCategory,false,false)"></div>
+                <div
+                  v-if="viewingCategory.type != 1"
+                  v-html="getCategoryHtml(viewingCategory,false,false)"
+                ></div>
               </div>
-              <div class="flex-container" v-if="!categoryGroupLoaded && viewingCategory.type == 1">
-                <img src="/report/images/loading2.gif" alt="加载中..." width="20" height="20" />
+              <div
+                class="flex-container"
+                v-if="!categoryGroupLoaded && viewingCategory.type == 1"
+              >
+                <img
+                  src="/report/images/loading2.gif"
+                  alt="加载中..."
+                  width="20"
+                  height="20"
+                />
               </div>
             </div>
           </div>
           <div class="form-card">
-            <div class="input-title left-border-blue form-card-header cursor-pointer" style="width: 100%" onclick="mySlideUp(this)" data-slide-target="#maker-list">
+            <div
+              class="input-title left-border-blue form-card-header cursor-pointer"
+              style="width: 100%"
+              onclick="mySlideUp(this)"
+              data-slide-target="#maker-list"
+            >
               メーカー一覧&nbsp;
               <span class="weight-normal text-sm">
                 (&nbsp;
-                <span class="text-lg text-bold">{{checkedMakercds.length}}</span>
+                <span class="text-lg text-bold">
+                  {{checkedMakercds.length}}
+                </span>
                 &nbsp;個選択中)
               </span>
               <div class="absolute-right" style="right: 2em">
-                <a href="###" class="text-500" @click="checkAllMakers(0,$event)">
+                <a
+                  href="###"
+                  class="text-500"
+                  @click="checkAllMakers(0,$event)"
+                >
                   全て選択
                   <i class="ic ic-check-circle"></i>
                 </a>
                 &nbsp;|&nbsp;
-                <a href="###" class="text-500" @click="checkAllMakers(1,$event)">
+                <a
+                  href="###"
+                  class="text-500"
+                  @click="checkAllMakers(1,$event)"
+                >
                   全て外す
                   <i class="fa fa-eraser"></i>
                 </a>
               </div>
               <i class="ic ic-down absolute-right margin-horizon text-bold"></i>
             </div>
-            <div v-if="computedForm.page == 1" style="padding-left: 10px; color: #aaa">※全て外すを選択するとTOP100メーカーまで閲覧できます。</div>
+            <div
+              v-if="computedForm.page == 1"
+              style="padding-left: 10px; color: #aaa"
+            >
+              ※全て外すを選択するとTOP100メーカーまで閲覧できます。
+            </div>
             <div class="form-card-content" id="maker-list">
-              <div v-if="allMakersFilter.specialMakers.length>0" class="title-span" style="margin-top: 10px">
+              <div
+                v-if="allMakersFilter.specialMakers.length>0"
+                class="title-span"
+                style="margin-top: 10px"
+              >
                 特殊メーカー
                 <i class="ic ic-bulb-fill margin-horizon"></i>
               </div>
-              <div v-for="(maker,index) in allMakersFilter.specialMakers" :class="{ 'top-maker-container' : maker.topRank>0 ,'original-maker-container' : maker.fromReport } " :top-rank="maker.topRank" class="category-label-container animation-fade-in">
-                <input v-model.number="checkedMakercds" :value="maker.makercd" :id=" 'maker-' + maker.makercd " type="checkbox" name="maker" hidden />
-                <label :for="'maker-' + maker.makercd" class="my-checkbox category-label" :title="maker.makernm ? maker.makernm : maker.maker_name">
-                  <div class="bottom-right-container" style="bottom: -3px; right: -3px">
-                    <i v-if="maker.isUserChecked && maker.makercd != 0" @mouseover="reportMakerTip($event)" class="ic ic-star-fill icon-report-maker"></i>
+              <div
+                v-for="(maker,index) in allMakersFilter.specialMakers"
+                :class="{ 'top-maker-container' : maker.topRank>0 ,'original-maker-container' : maker.fromReport } "
+                :top-rank="maker.topRank"
+                class="category-label-container animation-fade-in"
+              >
+                <input
+                  v-model.number="checkedMakercds"
+                  :value="maker.makercd"
+                  :id=" 'maker-' + maker.makercd "
+                  type="checkbox"
+                  name="maker"
+                  hidden
+                />
+                <label
+                  :for="'maker-' + maker.makercd"
+                  class="my-checkbox category-label"
+                  :title="maker.makernm ? maker.makernm : maker.maker_name"
+                >
+                  <div
+                    class="bottom-right-container"
+                    style="bottom: -3px; right: -3px"
+                  >
+                    <i
+                      v-if="maker.isUserChecked && maker.makercd != 0"
+                      @mouseover="reportMakerTip($event)"
+                      class="ic ic-star-fill icon-report-maker"
+                    ></i>
                   </div>
                   {{maker.makernm ? maker.makernm : maker.maker_name}}
                 </label>
               </div>
               <!-- myMakers -->
-              <div v-if="allMakersFilter.myMakers.length>0" class="title-span" style="margin-top: 10px">
+              <div
+                v-if="allMakersFilter.myMakers.length>0"
+                class="title-span"
+                style="margin-top: 10px"
+              >
                 指定メーカー
                 <i class="ic ic-heart-fill margin-horizon"></i>
               </div>
-              <div v-for="(maker,index) in allMakersFilter.myMakers" :class="{ 'top-maker-container' : maker.topRank>0 ,'original-maker-container' : maker.fromReport } " :top-rank="maker.topRank" class="category-label-container animation-fade-in">
-                <input v-model.number="checkedMakercds" :value="maker.makercd" :id=" 'maker-' + maker.makercd " type="checkbox" name="maker" hidden />
-                <label :for="'maker-' + maker.makercd" class="my-checkbox category-label" :title="maker.makernm ? maker.makernm : maker.maker_name">
-                  <div class="bottom-right-container" style="bottom: -3px; right: -3px">
-                    <i v-if="maker.isUserChecked && maker.makercd != 0" @mouseover="reportMakerTip($event)" class="ic ic-star-fill icon-report-maker"></i>
+              <div
+                v-for="(maker,index) in allMakersFilter.myMakers"
+                :class="{ 'top-maker-container' : maker.topRank>0 ,'original-maker-container' : maker.fromReport } "
+                :top-rank="maker.topRank"
+                class="category-label-container animation-fade-in"
+              >
+                <input
+                  v-model.number="checkedMakercds"
+                  :value="maker.makercd"
+                  :id=" 'maker-' + maker.makercd "
+                  type="checkbox"
+                  name="maker"
+                  hidden
+                />
+                <label
+                  :for="'maker-' + maker.makercd"
+                  class="my-checkbox category-label"
+                  :title="maker.makernm ? maker.makernm : maker.maker_name"
+                >
+                  <div
+                    class="bottom-right-container"
+                    style="bottom: -3px; right: -3px"
+                  >
+                    <i
+                      v-if="maker.isUserChecked && maker.makercd != 0"
+                      @mouseover="reportMakerTip($event)"
+                      class="ic ic-star-fill icon-report-maker"
+                    ></i>
                   </div>
                   {{maker.makernm ? maker.makernm : maker.maker_name}}
                 </label>
               </div>
 
               <!-- 競爭maker -->
-              <div v-if="allMakersFilter.competitionMakers.length>0" class="title-span" style="margin-top: 10px">
+              <div
+                v-if="allMakersFilter.competitionMakers.length>0"
+                class="title-span"
+                style="margin-top: 10px"
+              >
                 比較メーカー
-                <i class="icon-competition icon-competition-999 margin-horizon"></i>
+                <i
+                  class="icon-competition icon-competition-999 margin-horizon"
+                ></i>
               </div>
-              <div v-for="(maker,index) in allMakersFilter.competitionMakers" :class="{ 'top-maker-container' : maker.topRank>0 ,'original-maker-container' : maker.fromReport } " :top-rank="maker.topRank" class="category-label-container animation-fade-in">
-                <input v-model.number="checkedMakercds" :value="maker.makercd" :id=" 'maker-' + maker.makercd " type="checkbox" name="maker" hidden />
-                <label :for="'maker-' + maker.makercd" class="my-checkbox category-label" :title="maker.makernm ? maker.makernm : maker.maker_name">
-                  <div class="bottom-right-container" style="bottom: -3px; right: -3px">
-                    <i @mouseover="reportMakerTip($event)" class="ic ic-star-fill icon-report-maker"></i>
+              <div
+                v-for="(maker,index) in allMakersFilter.competitionMakers"
+                :class="{ 'top-maker-container' : maker.topRank>0 ,'original-maker-container' : maker.fromReport } "
+                :top-rank="maker.topRank"
+                class="category-label-container animation-fade-in"
+              >
+                <input
+                  v-model.number="checkedMakercds"
+                  :value="maker.makercd"
+                  :id=" 'maker-' + maker.makercd "
+                  type="checkbox"
+                  name="maker"
+                  hidden
+                />
+                <label
+                  :for="'maker-' + maker.makercd"
+                  class="my-checkbox category-label"
+                  :title="maker.makernm ? maker.makernm : maker.maker_name"
+                >
+                  <div
+                    class="bottom-right-container"
+                    style="bottom: -3px; right: -3px"
+                  >
+                    <i
+                      @mouseover="reportMakerTip($event)"
+                      class="ic ic-star-fill icon-report-maker"
+                    ></i>
                   </div>
                   {{maker.makernm ? maker.makernm : maker.maker_name}}
                 </label>
@@ -267,22 +582,57 @@
                 Topメーカー
                 <i class="ic ic-fire-fill margin-horizon"></i>
               </div>
-              <div v-if=" maker.isUserChecked || topMakerLoaded" v-for="(maker,index) in allMakersFilter.topMakers" :class="{ 'top-maker-container' : maker.topRank>0 ,'original-maker-container' : maker.fromReport } " :top-rank="maker.topRank" class="category-label-container animation-fade-in">
-                <input v-model.number="checkedMakercds" :value="maker.makercd" :id=" 'maker-' + maker.makercd " type="checkbox" name="maker" hidden />
-                <label :for="'maker-' + maker.makercd" class="my-checkbox category-label" :title="maker.makernm ? maker.makernm : maker.maker_name">
-                  <i @mouseover="reportMakerTip($event)" v-if="maker.fromReport" class="ic ic-star-fill icon-report-maker"></i>
-                  {{maker.makernm ? maker.makernm : (maker.maker_name ? maker.maker_name : maker.makercd)}}
+              <div
+                v-if=" maker.isUserChecked || topMakerLoaded"
+                v-for="(maker,index) in allMakersFilter.topMakers"
+                :class="{ 'top-maker-container' : maker.topRank>0 ,'original-maker-container' : maker.fromReport } "
+                :top-rank="maker.topRank"
+                class="category-label-container animation-fade-in"
+              >
+                <input
+                  v-model.number="checkedMakercds"
+                  :value="maker.makercd"
+                  :id=" 'maker-' + maker.makercd "
+                  type="checkbox"
+                  name="maker"
+                  hidden
+                />
+                <label
+                  :for="'maker-' + maker.makercd"
+                  class="my-checkbox category-label"
+                  :title="maker.makernm ? maker.makernm : maker.maker_name"
+                >
+                  <i
+                    @mouseover="reportMakerTip($event)"
+                    v-if="maker.fromReport"
+                    class="ic ic-star-fill icon-report-maker"
+                  ></i>
+                  {{maker.makernm ? maker.makernm : (maker.maker_name ?
+                  maker.maker_name : maker.makercd)}}
                 </label>
               </div>
 
-              <div class="flex-container col-sm-12 col-md-12" v-if="!topMakerLoaded">
-                <img src="/report/images/loading2.gif" alt="Loading..." width="20" height="20" />
+              <div
+                class="flex-container col-sm-12 col-md-12"
+                v-if="!topMakerLoaded"
+              >
+                <img
+                  src="/report/images/loading2.gif"
+                  alt="Loading..."
+                  width="20"
+                  height="20"
+                />
               </div>
             </div>
           </div>
 
           <div class="form-card" v-show="computedForm.page == 2">
-            <div class="input-title left-border-blue form-card-header cursor-pointer" style="width: 100%" onclick="mySlideUp(this)" data-slide-target="#rk-list-form">
+            <div
+              class="input-title left-border-blue form-card-header cursor-pointer"
+              style="width: 100%"
+              onclick="mySlideUp(this)"
+              data-slide-target="#rk-list-form"
+            >
               RK選択&nbsp;
               <span class="weight-normal text-sm">
                 (&nbsp;
@@ -303,11 +653,24 @@
               <i class="ic ic-down absolute-right margin-horizon text-bold"></i>
             </div>
             <div style="padding-left: 10px">
-              <input type="checkbox" id="synchronization" v-model="synchronization" hidden />
-              <label for="synchronization" class="my-switch">すべてのグラフに同期する</label>
+              <input
+                type="checkbox"
+                id="synchronization"
+                v-model="synchronization"
+                hidden
+              />
+              <label for="synchronization" class="my-switch">
+                すべてのグラフに同期する
+              </label>
             </div>
-            <div style="padding-left: 10px; color: #aaa">※データ量が多いため初期設定は全てのグラフを同期しない仕様となります。全てのグラフに適応したい場合は同期するを選択してください。</div>
-            <div class="form-card-content" id="rk-list-form" style="display: flex; flex-wrap: wrap">
+            <div style="padding-left: 10px; color: #aaa">
+              ※データ量が多いため初期設定は全てのグラフを同期しない仕様となります。全てのグラフに適応したい場合は同期するを選択してください。
+            </div>
+            <div
+              class="form-card-content"
+              id="rk-list-form"
+              style="display: flex; flex-wrap: wrap"
+            >
               <!--<div class="title-span" style='margin-top:10px'>
                 商品RK選択 <i class="ic ic-fire-fill margin-horizon"></i>
                 <//!-- <div class='absolute-right' style='right:2em'>
@@ -319,9 +682,22 @@
                 </div> //--//>
             </div> -->
               <div class="my-check-wrap">
-                <div v-for="rkcount in 100" class="category-label-container animation-fade-in" style="width: 10%">
-                  <input v-model.number="checkedRk" :value="rkcount" :id=" 'rk-' + rkcount " type="checkbox" name="rk" hidden />
-                  <label class="category-label" :for="'rk-' + rkcount">{{rkcount}}</label>
+                <div
+                  v-for="rkcount in 100"
+                  class="category-label-container animation-fade-in"
+                  style="width: 10%"
+                >
+                  <input
+                    v-model.number="checkedRk"
+                    :value="rkcount"
+                    :id=" 'rk-' + rkcount "
+                    type="checkbox"
+                    name="rk"
+                    hidden
+                  />
+                  <label class="category-label" :for="'rk-' + rkcount">
+                    {{rkcount}}
+                  </label>
                 </div>
               </div>
               <!-- <div v-show='checkType' class='my-check-wrap'>
@@ -336,8 +712,14 @@
           </div>
         </div>
 
-        <div class="flex-container form-card col-md-12 col-sm-12 flex-wrap" id="side-form-btn-container">
-          <button onclick="window.formApp.formSubmit()" class="margin-vertical btn btn-primary btn-gradient-primary col-md-8 col-sm-10 btn-shadow-bottom light-hover">
+        <div
+          class="flex-container form-card col-md-12 col-sm-12 flex-wrap"
+          id="side-form-btn-container"
+        >
+          <button
+            onclick="window.formApp.formSubmit()"
+            class="margin-vertical btn btn-primary btn-gradient-primary col-md-8 col-sm-10 btn-shadow-bottom light-hover"
+          >
             グラフを更新する
             <i class="ic ic-sync"></i>
           </button>
@@ -346,18 +728,42 @@
               <defs>
                 <!-- gradientTransform='rotate(90)' -->
                 <linearGradient id="linear">
-                  <stop id="stop1" offset="0%" stop-color="#18a2b8" stop-opacity="0.5" />
+                  <stop
+                    id="stop1"
+                    offset="0%"
+                    stop-color="#18a2b8"
+                    stop-opacity="0.5"
+                  />
                   <stop id="stop2" offset="100%" stop-color="#407cc8" />
                 </linearGradient>
               </defs>
             </svg>
             <svg id="svg-circle" width="30px" height="30px" viewBox="0 0 30 30">
               <linearGradient id="linear">
-                <stop id="stop1" offset="0%" x1="0%" y1="0%" x2="100%" y2="0%" stop-color="#05a" stop-opacity="0.5" />
+                <stop
+                  id="stop1"
+                  offset="0%"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                  stop-color="#05a"
+                  stop-opacity="0.5"
+                />
                 <stop id="stop2" offset="100%" stop-color="#0a5" />
               </linearGradient>
-              <circle cx="15" cy="15" r="14" class="svg-line bg-circle"></circle>
-              <circle cx="15" cy="15" r="14" class="svg-line time-circle"></circle>
+              <circle
+                cx="15"
+                cy="15"
+                r="14"
+                class="svg-line bg-circle"
+              ></circle>
+              <circle
+                cx="15"
+                cy="15"
+                r="14"
+                class="svg-line time-circle"
+              ></circle>
               <foreignObject style="width: 30px; height: 30px">
                 <span id="svg-second">
                   <span>3</span>
@@ -369,7 +775,11 @@
             </svg>
             秒後 グラフを自動更新する
             <input id="auto-update-chart" type="checkbox" checked hidden />
-            <label for="auto-update-chart" class="my-switch" style="font-size: 10px; margin-left: 20px"></label>
+            <label
+              for="auto-update-chart"
+              class="my-switch"
+              style="font-size: 10px; margin-left: 20px"
+            ></label>
           </div>
         </div>
         <!-- _form_end -->
@@ -384,38 +794,125 @@
       <svg width="0" height="0" style="position: absolute" hidden>
         <defs>
           <filter id="goo">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"></feGaussianBlur>
-            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo"></feColorMatrix>
-            <feComposite in="SourceGraphic" in2="goo" operator="atop"></feComposite>
+            <feGaussianBlur
+              in="SourceGraphic"
+              stdDeviation="10"
+              result="blur"
+            ></feGaussianBlur>
+            <feColorMatrix
+              in="blur"
+              mode="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9"
+              result="goo"
+            ></feColorMatrix>
+            <feComposite
+              in="SourceGraphic"
+              in2="goo"
+              operator="atop"
+            ></feComposite>
           </filter>
         </defs>
       </svg>
       <!-- _sideFormList_end -->
-      <div id="main-container" class="thick-scroll" style="visibility: hidden; padding-bottom: 200px">
+      <div
+        id="main-container"
+        class="thick-scroll"
+        style="visibility: hidden; padding-bottom: 200px"
+      >
         <!-- 表單信息部分 -->
         <!-- _info_start -->
         <div id="form-info">
           <!-- breadcrumb -->
-          <div class="breadcrumb-container" style="margin: 0px 0px 5px 7px; overflow-y: visible; overflow-x: visible">
-            <a href="/report/index1.html" class="breadcrumb" target="report_list">レポート一覧</a>
-            <a :href=" '/report/info.html?reportid=' + computedForm.reportid " class="breadcrumb">{{computedForm.name}}</a>
-            <a href="###" class="breadcrumb active dropdown-menu-container dark-theme" style="min-width: 8em">
-              <span style="text-decoration: underline">{{['ジャンル分析','メーカー分析','商品分析'][page]}}</span>
+          <div
+            class="breadcrumb-container"
+            style="
+              margin: 0px 0px 5px 7px;
+              overflow-y: visible;
+              overflow-x: visible;
+            "
+          >
+            <a
+              href="/report/index1.html"
+              class="breadcrumb"
+              target="report_list"
+            >
+              レポート一覧
+            </a>
+            <a
+              :href=" '/report/info.html?reportid=' + computedForm.reportid "
+              class="breadcrumb"
+            >
+              {{computedForm.name}}
+            </a>
+            <a
+              href="###"
+              class="breadcrumb active dropdown-menu-container dark-theme"
+              style="min-width: 8em"
+            >
+              <span style="text-decoration: underline">
+                {{['ジャンル分析','メーカー分析','商品分析'][page]}}
+              </span>
               &nbsp;
               <i class="ic ic-caret-down"></i>
-              <div class="dropdown-menu-content animation-to-top" style="width: 15em" id="page-type-selector">
+              <div
+                class="dropdown-menu-content animation-to-top"
+                style="width: 15em"
+                id="page-type-selector"
+              >
                 <ul class="dropdown-menu-content-child">
                   <li>
-                    <input @change="pageChange()" v-model.number="page" id="page-0" value="0" hidden type="radio" name="page" />
-                    <label for="page-0" class="my-radio my-radio-align-right col-sm-12 col-md-12" style="line-height: 0">ジャンル分析</label>
+                    <input
+                      @change="pageChange()"
+                      v-model.number="page"
+                      id="page-0"
+                      value="0"
+                      hidden
+                      type="radio"
+                      name="page"
+                    />
+                    <label
+                      for="page-0"
+                      class="my-radio my-radio-align-right col-sm-12 col-md-12"
+                      style="line-height: 0"
+                    >
+                      ジャンル分析
+                    </label>
                   </li>
                   <li>
-                    <input @change="pageChange()" v-model.number="page" id="page-1" value="1" hidden type="radio" name="page" />
-                    <label for="page-1" class="my-radio my-radio-align-right col-sm-12 col-md-12" style="line-height: 0">メーカー分析</label>
+                    <input
+                      @change="pageChange()"
+                      v-model.number="page"
+                      id="page-1"
+                      value="1"
+                      hidden
+                      type="radio"
+                      name="page"
+                    />
+                    <label
+                      for="page-1"
+                      class="my-radio my-radio-align-right col-sm-12 col-md-12"
+                      style="line-height: 0"
+                    >
+                      メーカー分析
+                    </label>
                   </li>
                   <li>
-                    <input @change="pageChange()" v-model.number="page" id="page-2" value="2" hidden type="radio" name="page" />
-                    <label for="page-2" class="my-radio my-radio-align-right col-sm-12 col-md-12" style="line-height: 0">商品分析</label>
+                    <input
+                      @change="pageChange()"
+                      v-model.number="page"
+                      id="page-2"
+                      value="2"
+                      hidden
+                      type="radio"
+                      name="page"
+                    />
+                    <label
+                      for="page-2"
+                      class="my-radio my-radio-align-right col-sm-12 col-md-12"
+                      style="line-height: 0"
+                    >
+                      商品分析
+                    </label>
                   </li>
                 </ul>
               </div>
@@ -425,44 +922,102 @@
           <div class="panel">
             <div class="panel-body">
               <!-- 條件顯示區域 -->
-              <div :style=" collapseResult?'display:none':'' " :class="{slideUp:collapseResult}" id="form-result-container">
+              <div
+                :style=" collapseResult?'display:none':'' "
+                :class="{slideUp:collapseResult}"
+                id="form-result-container"
+              >
                 <div class="row margin-vertical">
                   <span class="my-tag-container">
                     <span class="tag-title">期間：</span>
-                    <transition-group @leave="categoryLeave" tag="span" name="category-select">
-                      <span :key=' "date-" + index ' v-for=" (date,index) in computedForm.dates ">
-                        <span class="my-tag cursor-default">{{ date.startDate + ' ~ ' + date.endDate }}</span>
+                    <transition-group
+                      @leave="categoryLeave"
+                      tag="span"
+                      name="category-select"
+                    >
+                      <span
+                        :key=' "date-" + index '
+                        v-for=" (date,index) in computedForm.dates "
+                      >
+                        <span class="my-tag cursor-default">
+                          {{ date.startDate + ' ~ ' + date.endDate }}
+                        </span>
                       </span>
                     </transition-group>
                   </span>
 
                   <span class="my-tag-container">
                     <span class="tag-title">店舗：</span>
-                    <transition-group @leave="categoryLeave" tag="span" name="category-select">
-                      <span :key=" 'shopType-' + computedForm.shopType " class="my-tag cursor-default">{{ ['全部','AMAZON','MarketPlace'][computedForm.shopType]}}</span>
+                    <transition-group
+                      @leave="categoryLeave"
+                      tag="span"
+                      name="category-select"
+                    >
+                      <span
+                        :key=" 'shopType-' + computedForm.shopType "
+                        class="my-tag cursor-default"
+                      >
+                        {{
+                        ['全部','AMAZON','MarketPlace'][computedForm.shopType]}}
+                      </span>
                     </transition-group>
                   </span>
 
                   <span class="my-tag-container">
                     <span class="tag-title">モール：</span>
-                    <transition-group @leave="categoryLeave" tag="span" name="category-select">
-                      <span :key=' "market-" + market ' v-for=" market in computedForm.markets " class="my-tag cursor-default">
+                    <transition-group
+                      @leave="categoryLeave"
+                      tag="span"
+                      name="category-select"
+                    >
+                      <span
+                        :key=' "market-" + market '
+                        v-for=" market in computedForm.markets "
+                        class="my-tag cursor-default"
+                      >
                         <i :class=" 'icon-' + marketNames[market] "></i>
                       </span>
                     </transition-group>
                   </span>
 
-                  <span class="my-tag-container" v-show="checkedCategories.length > 0">
+                  <span
+                    class="my-tag-container"
+                    v-show="checkedCategories.length > 0"
+                  >
                     <span class="tag-title">ジャンル：</span>
-                    <transition-group @leave="categoryLeave" tag="span" name="category-select">
-                      <span :key=" 'category' + category.key + '-' + category.type " v-for=" category in visibleCheckedCategories " class="my-tag cursor-default">{{category.cname}}</span>
+                    <transition-group
+                      @leave="categoryLeave"
+                      tag="span"
+                      name="category-select"
+                    >
+                      <span
+                        :key=" 'category' + category.key + '-' + category.type "
+                        v-for=" category in visibleCheckedCategories "
+                        class="my-tag cursor-default"
+                      >
+                        {{category.cname}}
+                      </span>
                     </transition-group>
                   </span>
 
-                  <span class="my-tag-container" v-show="checkedMakers.length > 0">
+                  <span
+                    class="my-tag-container"
+                    v-show="checkedMakers.length > 0"
+                  >
                     <span class="tag-title">メーカー:</span>
-                    <transition-group @leave="categoryLeave" tag="span" name="category-select">
-                      <span :key="maker.makercd" v-for=" maker in checkedMakers " class="my-tag cursor-default">{{maker.makernm ? maker.makernm : (maker.maker_name ? maker.maker_name : maker.makercd )}}</span>
+                    <transition-group
+                      @leave="categoryLeave"
+                      tag="span"
+                      name="category-select"
+                    >
+                      <span
+                        :key="maker.makercd"
+                        v-for=" maker in checkedMakers "
+                        class="my-tag cursor-default"
+                      >
+                        {{maker.makernm ? maker.makernm : (maker.maker_name ?
+                        maker.maker_name : maker.makercd )}}
+                      </span>
                     </transition-group>
                   </span>
                 </div>
@@ -480,29 +1035,56 @@
           <!-- data-vue 對應 vue實例的名稱 -->
           <!-- 要加上sort-target  的 類 -->
 
-          <div id="table-container-1" data-vue="table" class="panel sort-target margin-vertical-2x table-panel">
+          <div
+            id="table-container-1"
+            data-vue="table"
+            class="panel sort-target margin-vertical-2x table-panel"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
                 <i class="ic ic-table ic-scale margin-horizon"></i>
                 Table
               </div>
               <div class="chart-title" style="left: 6em">
-                <i id="caret-table" class="ic text-lg-2x cursor-pointer ic-down-circle" title="展開する"></i>
+                <i
+                  id="caret-table"
+                  class="ic text-lg-2x cursor-pointer ic-down-circle"
+                  title="展開する"
+                ></i>
               </div>
-              <div class="chart-title absolute-right" style="left: initial; right: 5em">
+              <div
+                class="chart-title absolute-right"
+                style="left: initial; right: 5em"
+              >
                 <!-- <a id='table-download' href='' class='light-hover' title='csv'>
                          <i class="ic text-lg-2x cursor-pointer ic-file-text"></i> -->
                 <!-- <i class="ic text-lg-2x cursor-pointer ic-download"></i> -->
                 <!-- </a>
                     <span>/</span> -->
-                <a id="table-xlsx-download" href="javascript:tableXlsxDownload();" class="light-hover" title="DOWNLOAD">
+                <a
+                  id="table-xlsx-download"
+                  href="javascript:tableXlsxDownload();"
+                  class="light-hover"
+                  title="DOWNLOAD"
+                >
                   <!-- <i class="ic text-lg-2x cursor-pointer ic-file-excel"></i> -->
                   <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                 </a>
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="table" id="toggle-table-container-1" hidden checked />
-                <label for="toggle-table-container-1" class="my-switch" title=""></label>
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="table"
+                  id="toggle-table-container-1"
+                  hidden
+                  checked
+                />
+                <label
+                  for="toggle-table-container-1"
+                  class="my-switch"
+                  title=""
+                ></label>
               </div>
             </div>
             <div class="panel-body">
@@ -517,14 +1099,27 @@
       'background': 'white',
   }"
               >
-                <table class="table table-bordered table-hover charts" id="table-1" v-show="dataLoaded && checkResult.flag">
+                <table
+                  class="table table-bordered table-hover charts"
+                  id="table-1"
+                  v-show="dataLoaded && checkResult.flag"
+                >
                   <thead>
                     <tr>
                       <th :colspan="dataAttr.page==2?4:2"></th>
-                      <th :colspan="dates.length" class="text-center">{{salesOrNum}}</th>
-                      <th :colspan="dates.length" class="text-center">平均価格/円</th>
+                      <th :colspan="dates.length" class="text-center">
+                        {{salesOrNum}}
+                      </th>
+                      <th :colspan="dates.length" class="text-center">
+                        平均価格/円
+                      </th>
 
-                      <th v-for="(name,key) in percentName" v-show="key==0 ? dates.length > 1 : true" class="bar-th position-relative" style="padding: 14px 8px">
+                      <th
+                        v-for="(name,key) in percentName"
+                        v-show="key==0 ? dates.length > 1 : true"
+                        class="bar-th position-relative"
+                        style="padding: 14px 8px"
+                      >
                         <!-- 最大值指針 -->
                         <!-- <div v-show=' datalist.length>0 ' @mouseover="listenDragPercent(<?=key?>,$event)" class="max-percent-pointer">
                       <i class="ic ic-left" style='transform:scale(0.8)'></i>
@@ -550,7 +1145,9 @@
                     </tr>
                     <tr>
                       <th>ランク</th>
-                      <th class="item-name-td" style="min-width: 12em">{{theadName}}</th>
+                      <th class="item-name-td" style="min-width: 12em">
+                        {{theadName}}
+                      </th>
                       <th v-if="dataAttr.page == 2">モール</th>
                       <th v-if="dataAttr.page == 2">メーカー</th>
                       <th v-for="(date, index) in dates" class="text-center">
@@ -567,7 +1164,10 @@
                       </th>
 
                       <!-- 选择了至少两个区间才有伸张率 -->
-                      <th v-for="(name,key) in percentName" v-show="key==0 ? dates.length > 1 : true">
+                      <th
+                        v-for="(name,key) in percentName"
+                        v-show="key==0 ? dates.length > 1 : true"
+                      >
                         <div class="my-click-th" @click="sortByPercent(key)">
                           <i class="fa fa-sort sort-table-head"></i>
                           {{name}}
@@ -575,7 +1175,11 @@
                       </th>
 
                       <th class="text-center">
-                        <div :style="{width:dataAttr.page == 2 ? '10em':'8em'}" class="my-click-th" @click="sortBySum()">
+                        <div
+                          :style="{width:dataAttr.page == 2 ? '10em':'8em'}"
+                          class="my-click-th"
+                          @click="sortBySum()"
+                        >
                           <i class="fa fa-sort sort-table-head"></i>
                           総計
                         </div>
@@ -592,14 +1196,28 @@
       'min-width': '100%'
   }"
                 >
-                  <table class="table table-bordered table-hover charts" id="table-1-body" style="overflow-y: auto" v-show="dataLoaded && checkResult.flag">
+                  <table
+                    class="table table-bordered table-hover charts"
+                    id="table-1-body"
+                    style="overflow-y: auto"
+                    v-show="dataLoaded && checkResult.flag"
+                  >
                     <thead style="visibility: hidden">
                       <tr>
                         <th :colspan="dataAttr.page==2?4:2"></th>
-                        <th :colspan="dates.length" class="text-center">{{salesOrNum}}</th>
-                        <th :colspan="dates.length" class="text-center">平均価格/円</th>
+                        <th :colspan="dates.length" class="text-center">
+                          {{salesOrNum}}
+                        </th>
+                        <th :colspan="dates.length" class="text-center">
+                          平均価格/円
+                        </th>
 
-                        <th v-for="(name,key) in percentName" v-show="key==0 ? dates.length > 1 : true" class="bar-th position-relative" style="padding: 14px 8px"></th>
+                        <th
+                          v-for="(name,key) in percentName"
+                          v-show="key==0 ? dates.length > 1 : true"
+                          class="bar-th position-relative"
+                          style="padding: 14px 8px"
+                        ></th>
 
                         <th></th>
                       </tr>
@@ -608,42 +1226,131 @@
                         <th class="item-name-td">{{theadName}}</th>
                         <th v-if="dataAttr.page == 2">モール</th>
                         <th v-if="dataAttr.page == 2">メーカー</th>
-                        <th v-for="date in dates" class="text-center">{{getDateText(date)}}</th>
-                        <th v-for="date in dates" class="text-center">{{getDateText(date)}}</th>
+                        <th v-for="date in dates" class="text-center">
+                          {{getDateText(date)}}
+                        </th>
+                        <th v-for="date in dates" class="text-center">
+                          {{getDateText(date)}}
+                        </th>
 
                         <!-- 选择了至少两个区间才有伸张率 -->
-                        <th v-for="(name,key) in percentName" v-show="key==0 ? dates.length > 1 : true">{{name}}</th>
+                        <th
+                          v-for="(name,key) in percentName"
+                          v-show="key==0 ? dates.length > 1 : true"
+                        >
+                          {{name}}
+                        </th>
 
                         <th class="text-center">総計</th>
                       </tr>
                     </thead>
 
                     <tbody>
-                      <tr v-for="(data,index) in datalist" v-show="trNeedShow(data,index)">
+                      <tr
+                        v-for="(data,index) in datalist"
+                        v-show="trNeedShow(data,index)"
+                      >
                         <td>{{index + 1}}</td>
                         <td class="text-left item-name-td position-relative">
                           <!-- 显示商品图片 -->
-                          <div :key='index + "-" +dataAttr.page' class="item-image-container" v-if="dataAttr.page == 2 && data.info!=undefined">
-                            <img @mouseover="showScaleImage($event)" :src="data.info.img_url" alt="" />
+                          <div
+                            :key='index + "-" +dataAttr.page'
+                            class="item-image-container"
+                            v-if="dataAttr.page == 2 && data.info!=undefined"
+                          >
+                            <img
+                              @mouseover="showScaleImage($event)"
+                              :src="data.info.img_url"
+                              alt=""
+                            />
                           </div>
-                          <div class="item-name-container" v-if="dataAttr.page != 2 || index >= ( datalist.length - dataLimit )" v-html="getDataName(data,index)" @mouseover="showNameTip(data,$event)"></div>
+                          <div
+                            class="item-name-container"
+                            v-if="dataAttr.page != 2 || index >= ( datalist.length - dataLimit )"
+                            v-html="getDataName(data,index)"
+                            @mouseover="showNameTip(data,$event)"
+                          ></div>
                           <!-- 商品鏈接 -->
-                          <a class="item-name-container" :href='data.info ? data.info.item_url : "###" ' v-if="dataAttr.page == 2 && index < (datalist.length - dataLimit)" v-html="getDataName(data,index)" @mouseover="showNameTip(data,$event)" style="color: #337ab7" target="_blank"></a>
+                          <a
+                            class="item-name-container"
+                            :href='data.info ? data.info.item_url : "###" '
+                            v-if="dataAttr.page == 2 && index < (datalist.length - dataLimit)"
+                            v-html="getDataName(data,index)"
+                            @mouseover="showNameTip(data,$event)"
+                            style="color: #337ab7"
+                            target="_blank"
+                          ></a>
                           <!-- maker 标识 -->
-                          <div class="bottom-right-container" style="right: 2px; bottom: 0px; transform: scale(0.9)">
-                            <i v-if="dataTypes.competitionMakers.indexOf(index) >= 0 " class="icon-competition icon-competition-red"></i>
-                            <i v-if="dataTypes.myMakers.indexOf(index) >= 0 " class="ic ic-heart-fill" style="color: #2dda36"></i>
+                          <div
+                            class="bottom-right-container"
+                            style="
+                              right: 2px;
+                              bottom: 0px;
+                              transform: scale(0.9);
+                            "
+                          >
+                            <i
+                              v-if="dataTypes.competitionMakers.indexOf(index) >= 0 "
+                              class="icon-competition icon-competition-red"
+                            ></i>
+                            <i
+                              v-if="dataTypes.myMakers.indexOf(index) >= 0 "
+                              class="ic ic-heart-fill"
+                              style="color: #2dda36"
+                            ></i>
                           </div>
                         </td>
-                        <td style="white-space: normal" v-if="dataAttr.page == 2">{{((index < (dataLength - 3))&&data.info!=undefined)?data.info.shop_type:''}}</td>
-                        <td style="white-space: normal" v-if="dataAttr.page == 2">{{((index < (dataLength - 3))&&data.info!=undefined)?data.info.makernm:''}}</td>
-                        <td v-for="(date,index) in dates" class="text-right">{{data["sales" + index]}}</td>
-                        <td v-for="(date,index) in dates" class="text-right">{{data["price" + index]}}</td>
+                        <td
+                          style="white-space: normal"
+                          v-if="dataAttr.page == 2"
+                        >
+                          {{((index < (dataLength -
+                          3))&&data.info!=undefined)?data.info.shop_type:''}}
+                        </td>
+                        <td
+                          style="white-space: normal"
+                          v-if="dataAttr.page == 2"
+                        >
+                          {{((index < (dataLength -
+                          3))&&data.info!=undefined)?data.info.makernm:''}}
+                        </td>
+                        <td v-for="(date,index) in dates" class="text-right">
+                          {{data["sales" + index]}}
+                        </td>
+                        <td v-for="(date,index) in dates" class="text-right">
+                          {{data["price" + index]}}
+                        </td>
 
-                        <td v-if="data?.['growth_0']?.[0] === '-'" v-show="dates.length > 1" class="bar-td text-right" style="color: red">{{data['growth_0']}}</td>
-                        <td v-else-if="data?.['growth_0']?.[0] === '0'" v-show="dates.length > 1" class="bar-td text-right">{{data['growth_0']}}</td>
-                        <td v-else-if="data?.['growth_0']?.[0]" v-show="dates.length > 1" class="bar-td text-right" style="color: green">+{{data['growth_0']}}</td>
-                        <td v-else v-show="dates.length > 1" class="bar-td text-right">{{data['growth_0']}}</td>
+                        <td
+                          v-if="data?.['growth_0']?.[0] === '-'"
+                          v-show="dates.length > 1"
+                          class="bar-td text-right"
+                          style="color: red"
+                        >
+                          {{data['growth_0']}}
+                        </td>
+                        <td
+                          v-else-if="data?.['growth_0']?.[0] === '0'"
+                          v-show="dates.length > 1"
+                          class="bar-td text-right"
+                        >
+                          {{data['growth_0']}}
+                        </td>
+                        <td
+                          v-else-if="data?.['growth_0']?.[0]"
+                          v-show="dates.length > 1"
+                          class="bar-td text-right"
+                          style="color: green"
+                        >
+                          +{{data['growth_0']}}
+                        </td>
+                        <td
+                          v-else
+                          v-show="dates.length > 1"
+                          class="bar-td text-right"
+                        >
+                          {{data['growth_0']}}
+                        </td>
 
                         <!-- <td v-show='dates.length > 1' class='bar-td text-right' :style="{color :data?.['growth_0']?.[0] === '-' ? 'red' : data?.['growth_0']?.[0] === '0' ? '' : 'green'}">
                       {{data['growth_0']}}
@@ -665,7 +1372,9 @@
                       </div> -->
                           {{data['share']}}
                         </td>
-                        <td class="text-right" style="padding-right: 2em">{{data['sum_sales']}}</td>
+                        <td class="text-right" style="padding-right: 2em">
+                          {{data['sum_sales']}}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -677,7 +1386,11 @@
             </div>
           </div>
 
-          <div id="chart-1" data-vue="pareto" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-1"
+            data-vue="pareto"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
                 <i class="icon-pareto margin-horizon"></i>
@@ -685,22 +1398,52 @@
                 ・累積シェア
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="pareto" id="toggle-chart-1" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="pareto"
+                  id="toggle-chart-1"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-1" class="my-switch" title=""></label>
               </div>
             </div>
             <div id="Amchart-1" class="panel-body">
               <!-- pareto_start -->
               <!-- HTML -->
-              <div id="charts-pareto" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
-                <div class="my-download-set light-hover" v-show="dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+              <div
+                id="charts-pareto"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
+                <div
+                  class="my-download-set light-hover"
+                  v-show="dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div style="height: 600px" id="chartsdiv_pareto" class="charts" ref="chartdiv_pareto" v-show="dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)"></div>
-                <div v-show="checkResult.flag != 0 && checkResult.flag != 2" style="margin">
+                <div
+                  style="height: 600px"
+                  id="chartsdiv_pareto"
+                  class="charts"
+                  ref="chartdiv_pareto"
+                  v-show="dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)"
+                ></div>
+                <div
+                  v-show="checkResult.flag != 0 && checkResult.flag != 2"
+                  style="margin"
+                >
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
               </div>
@@ -709,7 +1452,11 @@
             </div>
           </div>
 
-          <div id="chart-2" data-vue="bubble" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-2"
+            data-vue="bubble"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
                 <i class="icon-bubble ic-scale margin-horizon"></i>
@@ -717,21 +1464,47 @@
                 ・バブルチャート
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="bubble" id="toggle-chart-2" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="bubble"
+                  id="toggle-chart-2"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-2" class="my-switch" title=""></label>
               </div>
             </div>
             <div id="Amchart-2" class="panel-body">
               <!-- bubble_start -->
               <!-- HTML -->
-              <div id="charts-bubble" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
-                <div class="my-download-set light-hover" v-show="dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+              <div
+                id="charts-bubble"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
+                <div
+                  class="my-download-set light-hover"
+                  v-show="dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartdiv_bubble" class="charts" ref="chartdiv_bubble" v-show="dataLoaded && checkResult.flag"></div>
+                <div
+                  id="chartdiv_bubble"
+                  class="charts"
+                  ref="chartdiv_bubble"
+                  v-show="dataLoaded && checkResult.flag"
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -741,7 +1514,11 @@
             </div>
           </div>
 
-          <div id="chart-3" data-vue="pareto2" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-3"
+            data-vue="pareto2"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
                 <i class="icon-pareto margin-horizon"></i>
@@ -749,21 +1526,48 @@
                 ・成長率
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="pareto2" id="toggle-chart-3" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="pareto2"
+                  id="toggle-chart-3"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-3" class="my-switch" title=""></label>
               </div>
             </div>
             <div id="Amchart-3" class="panel-body">
               <!-- pareto2_start -->
               <!-- HTML -->
-              <div id="charts-pareto2" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
-                <div class="my-download-set light-hover" v-show="dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+              <div
+                id="charts-pareto2"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
+                <div
+                  class="my-download-set light-hover"
+                  v-show="dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div style="height: 600px" id="chartsdiv_pareto2" class="charts" ref="chartdiv_pareto" v-show="dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)"></div>
+                <div
+                  style="height: 600px"
+                  id="chartsdiv_pareto2"
+                  class="charts"
+                  ref="chartdiv_pareto"
+                  v-show="dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)"
+                ></div>
                 <div v-show="checkResult.flag != 0" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -772,7 +1576,11 @@
             </div>
           </div>
 
-          <div id="chart-4" data-vue="scatter" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-4"
+            data-vue="scatter"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
                 <i class="icon-scatter margin-horizon"></i>
@@ -780,30 +1588,78 @@
                 ・単価
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="scatter" id="toggle-chart-4" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="scatter"
+                  id="toggle-chart-4"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-4" class="my-switch" title=""></label>
               </div>
             </div>
             <div id="Amchart-4" class="panel-body">
               <!-- scatter_start -->
 
-              <div id="charts-scatter" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
-                <div class="flex-container justify-content-left" style="padding-left: 5px">
+              <div
+                id="charts-scatter"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
+                <div
+                  class="flex-container justify-content-left"
+                  style="padding-left: 5px"
+                >
                   図表切替：
-                  <div class="input-group row" style="margin-top: 5px" v-show="dataLoaded && checkResult.flag">
-                    <input type="radio" id="ori" v-model="type" value="0" checked hidden />
+                  <div
+                    class="input-group row"
+                    style="margin-top: 5px"
+                    v-show="dataLoaded && checkResult.flag"
+                  >
+                    <input
+                      type="radio"
+                      id="ori"
+                      v-model="type"
+                      value="0"
+                      checked
+                      hidden
+                    />
                     <label for="ori" class="bar-checkbox">年比較</label>
-                    <input type="radio" id="pro" v-model="type" value="1" hidden />
-                    <label for="pro" class="bar-checkbox">{{titleName}}比較</label>
+                    <input
+                      type="radio"
+                      id="pro"
+                      v-model="type"
+                      value="1"
+                      hidden
+                    />
+                    <label for="pro" class="bar-checkbox">
+                      {{titleName}}比較
+                    </label>
                   </div>
                 </div>
-                <div class="my-download-set light-hover" v-show="dataLoaded && checkResult.flag ">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+                <div
+                  class="my-download-set light-hover"
+                  v-show="dataLoaded && checkResult.flag "
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartdiv_scatter" class="charts" ref="chartdiv_scatter" v-show="dataLoaded && checkResult.flag"></div>
+                <div
+                  id="chartdiv_scatter"
+                  class="charts"
+                  ref="chartdiv_scatter"
+                  v-show="dataLoaded && checkResult.flag"
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -813,7 +1669,11 @@
             </div>
           </div>
 
-          <div id="chart-5" data-vue="bar" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-5"
+            data-vue="bar"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
                 <i class="icon-bar ic-scale margin-horizon"></i>
@@ -821,7 +1681,14 @@
                 <div class="sales-or-num-text"></div>
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="bar" id="toggle-chart-5" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="bar"
+                  id="toggle-chart-5"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-5" class="my-switch" title=""></label>
               </div>
             </div>
@@ -829,88 +1696,236 @@
             <div id="Amchart-5" class="panel-body">
               <!-- bar_start -->
               <!-- HTML -->
-              <div id="charts-bar" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }" style="overflow: hidden">
+              <div
+                id="charts-bar"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+                style="overflow: hidden"
+              >
                 <div id="price-config-container" v-show="dataLoaded">
-                  <div class="flex-container justify-content-left" style="padding-left: 5px">
+                  <div
+                    class="flex-container justify-content-left"
+                    style="padding-left: 5px"
+                  >
                     分割方法:
                     <div class="input-group row" style="margin-top: 5px">
-                      <input id="price-segment-type-0" type="radio" v-model.number="segmentType" value="0" hidden />
-                      <label for="price-segment-type-0" class="bar-checkbox padding-horizon">標準</label>
-                      <input id="price-segment-type-1" type="radio" v-model.number="segmentType" value="1" hidden />
-                      <label for="price-segment-type-1" class="bar-checkbox padding-horizon">等分</label>
-                      <input id="price-segment-type-2" type="radio" v-model.number="segmentType" value="2" hidden />
-                      <label @click="showSidebar()" for="price-segment-type-2" class="bar-checkbox padding-horizon">カスタム</label>
+                      <input
+                        id="price-segment-type-0"
+                        type="radio"
+                        v-model.number="segmentType"
+                        value="0"
+                        hidden
+                      />
+                      <label
+                        for="price-segment-type-0"
+                        class="bar-checkbox padding-horizon"
+                      >
+                        標準
+                      </label>
+                      <input
+                        id="price-segment-type-1"
+                        type="radio"
+                        v-model.number="segmentType"
+                        value="1"
+                        hidden
+                      />
+                      <label
+                        for="price-segment-type-1"
+                        class="bar-checkbox padding-horizon"
+                      >
+                        等分
+                      </label>
+                      <input
+                        id="price-segment-type-2"
+                        type="radio"
+                        v-model.number="segmentType"
+                        value="2"
+                        hidden
+                      />
+                      <label
+                        @click="showSidebar()"
+                        for="price-segment-type-2"
+                        class="bar-checkbox padding-horizon"
+                      >
+                        カスタム
+                      </label>
                     </div>
                   </div>
-                  <div :style="{display:segmentType == 2 ? 'none !important' : ''}" class="flex-container justify-content-left" style="padding-left: 5px">
+                  <div
+                    :style="{display:segmentType == 2 ? 'none !important' : ''}"
+                    class="flex-container justify-content-left"
+                    style="padding-left: 5px"
+                  >
                     価格範囲:
                     <div class="input-group" style="margin-top: 5px">
-                      <input v-model.number="userConfig.priceRange.min" type="number" name="segment" id="price-range-min" />
+                      <input
+                        v-model.number="userConfig.priceRange.min"
+                        type="number"
+                        name="segment"
+                        id="price-range-min"
+                      />
                     </div>
                     <div class="input-group" style="margin-top: 5px">
-                      <input v-model.number="userConfig.priceRange.max" type="number" name="segment" id="price-range-max" />
+                      <input
+                        v-model.number="userConfig.priceRange.max"
+                        type="number"
+                        name="segment"
+                        id="price-range-max"
+                      />
                     </div>
-                    <div class="input-group" style="margin-top: 5px; min-width: 4em">
-                      <select name="segment" id="" class="text-center" v-model="userConfig.segmentNum">
-                        <option :value="value" v-for="value in segmentList">{{value}}</option>
+                    <div
+                      class="input-group"
+                      style="margin-top: 5px; min-width: 4em"
+                    >
+                      <select
+                        name="segment"
+                        id=""
+                        class="text-center"
+                        v-model="userConfig.segmentNum"
+                      >
+                        <option :value="value" v-for="value in segmentList">
+                          {{value}}
+                        </option>
                       </select>
                     </div>
-                    <div class="input-group flex-container" style="margin-top: 5px" id="price-range-buttons">
-                      <button data-tip="グラフを更新する" @click="chartRedraw()" class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover">
+                    <div
+                      class="input-group flex-container"
+                      style="margin-top: 5px"
+                      id="price-range-buttons"
+                    >
+                      <button
+                        data-tip="グラフを更新する"
+                        @click="chartRedraw()"
+                        class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover"
+                      >
                         <i class="ic ic-sync"></i>
                       </button>
-                      <button :style="{display : userConfig.history.length > 1 ? '' : 'none !important'}" :data-tip="rollbackInfo" @click="rollbackSegment()" class="margin-horizon btn btn-gradient-info btn-info btn-rollback circle-btn btn-shadow-bottom light-hover">
+                      <button
+                        :style="{display : userConfig.history.length > 1 ? '' : 'none !important'}"
+                        :data-tip="rollbackInfo"
+                        @click="rollbackSegment()"
+                        class="margin-horizon btn btn-gradient-info btn-info btn-rollback circle-btn btn-shadow-bottom light-hover"
+                      >
                         <i class="ic ic-rollback ic-scale"></i>
                       </button>
-                      <button data-tip="範囲をリセットする" @click="chartRangeReset()" class="margin-horizon btn btn-gradient-danger btn-danger circle-btn btn-shadow-bottom light-hover">
+                      <button
+                        data-tip="範囲をリセットする"
+                        @click="chartRangeReset()"
+                        class="margin-horizon btn btn-gradient-danger btn-danger circle-btn btn-shadow-bottom light-hover"
+                      >
                         <i class="ic ic-clear"></i>
                       </button>
                     </div>
-                    <div class="input-group cursor-default" style="margin-top: 5px">min : {{priceRange.minFormat}} max : {{priceRange.maxFormat}}</div>
+                    <div
+                      class="input-group cursor-default"
+                      style="margin-top: 5px"
+                    >
+                      min : {{priceRange.minFormat}} max :
+                      {{priceRange.maxFormat}}
+                    </div>
                   </div>
                 </div>
 
                 <!-- 配置側邊欄 -->
                 <div class="hidden">
-                  <div id="price-segment-config" style="max-height: 100%; overflow-y: auto; align-items: flex-start">
-                    <div class="input-title left-border-blue form-card-header">価格帯設定</div>
-                    <div class="col-md-12">min : {{priceRange.minFormat}} max : {{priceRange.maxFormat}}</div>
-                    <transition-group tag="div" name="segment-list" class="padding" :class="{errorAlert:!userConfig.checkResults.segments && userConfig.segments.length > 0}" @leave="rangeLeave" @enter="rangeEnter">
-                      <div :key="value.index" class="col-md-12 flex-container segment-container" v-for="(value,index) in userConfig.segments">
+                  <div
+                    id="price-segment-config"
+                    style="
+                      max-height: 100%;
+                      overflow-y: auto;
+                      align-items: flex-start;
+                    "
+                  >
+                    <div class="input-title left-border-blue form-card-header">
+                      価格帯設定
+                    </div>
+                    <div class="col-md-12">
+                      min : {{priceRange.minFormat}} max :
+                      {{priceRange.maxFormat}}
+                    </div>
+                    <transition-group
+                      tag="div"
+                      name="segment-list"
+                      class="padding"
+                      :class="{errorAlert:!userConfig.checkResults.segments && userConfig.segments.length > 0}"
+                      @leave="rangeLeave"
+                      @enter="rangeEnter"
+                    >
+                      <div
+                        :key="value.index"
+                        class="col-md-12 flex-container segment-container"
+                        v-for="(value,index) in userConfig.segments"
+                      >
                         {{seriesNumbers[index]}}
                         <div class="col-md-5 input-group">
-                          <input type="number" name="segment" v-model.number="userConfig.segments[index]['start_price']" />
+                          <input
+                            type="number"
+                            name="segment"
+                            v-model.number="userConfig.segments[index]['start_price']"
+                          />
                         </div>
                         <div class="col-md-5 input-group">
-                          <input type="number" name="segment" v-model.number="userConfig.segments[index]['end_price']" />
+                          <input
+                            type="number"
+                            name="segment"
+                            v-model.number="userConfig.segments[index]['end_price']"
+                          />
                         </div>
-                        <div class="col-md-1 input-group segment-operation-group">
-                          <i class="ic ic-minus-circle ic-scale cursor-pointer text-red text-bold" @click="deleteSegment(index)"></i>
+                        <div
+                          class="col-md-1 input-group segment-operation-group"
+                        >
+                          <i
+                            class="ic ic-minus-circle ic-scale cursor-pointer text-red text-bold"
+                            @click="deleteSegment(index)"
+                          ></i>
                         </div>
                       </div>
                     </transition-group>
 
                     <div class="col-md-12 flex-container">
-                      <button v-show="userConfig.segments.length < segmentNum" @click="addSegment()" class="btn btn-primary btn-gradient-primary circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical">
+                      <button
+                        v-show="userConfig.segments.length < segmentNum"
+                        @click="addSegment()"
+                        class="btn btn-primary btn-gradient-primary circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical"
+                      >
                         価格帯を追加する
                         <i class="ic ic-plus-circle"></i>
                       </button>
                     </div>
                     <div class="col-md-12 flex-container">
-                      <button v-show="userConfig.segments.length > 0" @click="submitConfig()" class="btn btn-info btn-gradient-info circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical">
+                      <button
+                        v-show="userConfig.segments.length > 0"
+                        @click="submitConfig()"
+                        class="btn btn-info btn-gradient-info circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical"
+                      >
                         グラフを更新する
                         <i class="ic ic-sync"></i>
                       </button>
                     </div>
                   </div>
                 </div>
-                <div class="my-download-set light-hover" v-show="dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+                <div
+                  class="my-download-set light-hover"
+                  v-show="dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartdiv_bar" class="charts" ref="chartdiv_bar" v-show="dataLoaded && checkResult.flag"></div>
+                <div
+                  id="chartdiv_bar"
+                  class="charts"
+                  ref="chartdiv_bar"
+                  v-show="dataLoaded && checkResult.flag"
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -919,14 +1934,25 @@
             </div>
           </div>
 
-          <div id="chart-6" data-vue="gap" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-6"
+            data-vue="gap"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
                 <i class="ic ic-bar-chart ic-scale margin-horizon"></i>
                 比較期間単価差分
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="gap" id="toggle-chart-6" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="gap"
+                  id="toggle-chart-6"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-6" class="my-switch" title=""></label>
               </div>
             </div>
@@ -934,34 +1960,103 @@
             <div id="Amchart-6" class="panel-body">
               <!-- gap_start -->
               <!-- HTML -->
-              <div id="charts-gap" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
-                <div v-show="needDisplay && dataLoaded" class="flex-container justify-content-left" style="padding-left: 5px">
+              <div
+                id="charts-gap"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
+                <div
+                  v-show="needDisplay && dataLoaded"
+                  class="flex-container justify-content-left"
+                  style="padding-left: 5px"
+                >
                   並び替え:
                   <div class="input-group row" style="margin-top: 5px">
-                    <input id="price-sort-type-0" type="radio" v-model.number="sortType" value="2" hidden />
-                    <label for="price-sort-type-0" class="bar-checkbox padding-horizon">価格(前期)</label>
-                    <input v-if="periodNum>1" id="price-sort-type-1" type="radio" v-model.number="sortType" value="3" hidden />
-                    <label v-if="periodNum>1" for="price-sort-type-1" class="bar-checkbox padding-horizon">価格(後期)</label>
-                    <input v-if="periodNum>1" id="price-sort-type-2" type="radio" v-model.number="sortType" value="5" hidden />
-                    <label v-if="periodNum>1" for="price-sort-type-2" class="bar-checkbox padding-horizon">差分</label>
+                    <input
+                      id="price-sort-type-0"
+                      type="radio"
+                      v-model.number="sortType"
+                      value="2"
+                      hidden
+                    />
+                    <label
+                      for="price-sort-type-0"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      価格(前期)
+                    </label>
+                    <input
+                      v-if="periodNum>1"
+                      id="price-sort-type-1"
+                      type="radio"
+                      v-model.number="sortType"
+                      value="3"
+                      hidden
+                    />
+                    <label
+                      v-if="periodNum>1"
+                      for="price-sort-type-1"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      価格(後期)
+                    </label>
+                    <input
+                      v-if="periodNum>1"
+                      id="price-sort-type-2"
+                      type="radio"
+                      v-model.number="sortType"
+                      value="5"
+                      hidden
+                    />
+                    <label
+                      v-if="periodNum>1"
+                      for="price-sort-type-2"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      差分
+                    </label>
                   </div>
-                  <div class="input-group" style="margin-top: 5px; min-width: 8em">
+                  <div
+                    class="input-group"
+                    style="margin-top: 5px; min-width: 8em"
+                  >
                     <select name="" id="" class="" v-model.number="sortOrder">
                       <option value="1">昇順</option>
                       <option value="2">降順</option>
                     </select>
                   </div>
-                  <button id="gap-sort" data-tip="グラフを更新する" @click="sortChart()" class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover">
+                  <button
+                    id="gap-sort"
+                    data-tip="グラフを更新する"
+                    @click="sortChart()"
+                    class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover"
+                  >
                     <i class="ic ic-sync"></i>
                   </button>
                 </div>
-                <div class="my-download-set light-hover" v-show="needDisplay && dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+                <div
+                  class="my-download-set light-hover"
+                  v-show="needDisplay && dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div style="height: 600px" id="chartsdiv_gap" class="charts" ref="chartdiv_gap" v-show="needDisplay && dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)"></div>
+                <div
+                  style="height: 600px"
+                  id="chartsdiv_gap"
+                  class="charts"
+                  ref="chartdiv_gap"
+                  v-show="needDisplay && dataLoaded && (checkResult.flag == 0 || checkResult.flag == 2)"
+                ></div>
                 <div v-show="checkResult.flag != 0" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -970,15 +2065,28 @@
             </div>
           </div>
 
-          <div id="chart-7" data-vue="stack" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-7"
+            data-vue="stack"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
-                <i class="icon-background-control icon-stack-chart margin-horizon"></i>
+                <i
+                  class="icon-background-control icon-stack-chart margin-horizon"
+                ></i>
                 <div class="sales-or-num-text"></div>
                 構成比比較（ジャンル別）
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="stack" id="toggle-chart-7" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="stack"
+                  id="toggle-chart-7"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-7" class="my-switch" title=""></label>
               </div>
             </div>
@@ -986,31 +2094,74 @@
             <div id="Amchart-7" class="panel-body">
               <!-- stack_start -->
               <!-- HTML -->
-              <div id="charts-stack" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
-                <div v-show="needDisplay && dataLoaded" class="flex-container justify-content-left" style="padding-left: 5px">
+              <div
+                id="charts-stack"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
+                <div
+                  v-show="needDisplay && dataLoaded"
+                  class="flex-container justify-content-left"
+                  style="padding-left: 5px"
+                >
                   並び替え:
-                  <div class="input-group" style="margin-top: 5px; min-width: 12em">
-                    <select name="" id="" class="" v-model.number="sortType" style="text-indent: calc(0.5em) !important">
-                      <option :value="index" v-for="(value,index) in makerList">{{value}}</option>
+                  <div
+                    class="input-group"
+                    style="margin-top: 5px; min-width: 12em"
+                  >
+                    <select
+                      name=""
+                      id=""
+                      class=""
+                      v-model.number="sortType"
+                      style="text-indent: calc(0.5em) !important"
+                    >
+                      <option :value="index" v-for="(value,index) in makerList">
+                        {{value}}
+                      </option>
                     </select>
                   </div>
-                  <div class="input-group" style="margin-top: 5px; min-width: 8em">
+                  <div
+                    class="input-group"
+                    style="margin-top: 5px; min-width: 8em"
+                  >
                     <select name="" id="" class="" v-model.number="sortOrder">
                       <option value="1">昇順</option>
                       <option value="2">降順</option>
                     </select>
                   </div>
-                  <button id="stack-sort" data-tip="グラフを更新する" @click="sortChart()" class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover">
+                  <button
+                    id="stack-sort"
+                    data-tip="グラフを更新する"
+                    @click="sortChart()"
+                    class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover"
+                  >
                     <i class="ic ic-sync"></i>
                   </button>
                 </div>
-                <div class="my-download-set light-hover" v-show="needDisplay && dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+                <div
+                  class="my-download-set light-hover"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div style="height: 600px" id="chartsdiv_stack" class="charts" ref="chartdiv_stack" v-show="needDisplay && dataLoaded && checkResult.flag"></div>
+                <div
+                  style="height: 600px"
+                  id="chartsdiv_stack"
+                  class="charts"
+                  ref="chartdiv_stack"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -1019,16 +2170,29 @@
             </div>
           </div>
 
-          <div id="chart-8" data-vue="stack2" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-8"
+            data-vue="stack2"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
-                <i class="icon-background-control icon-stack-chart-2 margin-horizon"></i>
+                <i
+                  class="icon-background-control icon-stack-chart-2 margin-horizon"
+                ></i>
                 比較期間
                 <div class="sales-or-num-text"></div>
                 構成比較（メーカー別）
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="stack2" id="toggle-chart-8" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="stack2"
+                  id="toggle-chart-8"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-8" class="my-switch" title=""></label>
               </div>
             </div>
@@ -1036,40 +2200,131 @@
             <div id="Amchart-8" class="panel-body">
               <!-- stack2_start -->
               <!-- HTML -->
-              <div id="charts-stack2" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering}">
-                <div v-show="needDisplay && dataLoaded" class="flex-container justify-content-left" style="padding-left: 5px">
+              <div
+                id="charts-stack2"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering}"
+              >
+                <div
+                  v-show="needDisplay && dataLoaded"
+                  class="flex-container justify-content-left"
+                  style="padding-left: 5px"
+                >
                   並び替え:
                   <div class="input-group row" style="margin-top: 5px">
-                    <input id="maker-sort-0" type="radio" v-model.number="sortType" value="2" hidden />
-                    <label for="maker-sort-0" class="bar-checkbox padding-horizon">Rakuten</label>
-                    <input id="maker-sort-1" type="radio" v-model.number="sortType" value="3" hidden />
-                    <label for="maker-sort-1" class="bar-checkbox padding-horizon">Yahoo</label>
-                    <input id="maker-sort-2" type="radio" v-model.number="sortType" value="5" hidden />
-                    <label for="maker-sort-2" class="bar-checkbox padding-horizon">Amazon</label>
+                    <input
+                      id="maker-sort-0"
+                      type="radio"
+                      v-model.number="sortType"
+                      value="2"
+                      hidden
+                    />
+                    <label
+                      for="maker-sort-0"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      Rakuten
+                    </label>
+                    <input
+                      id="maker-sort-1"
+                      type="radio"
+                      v-model.number="sortType"
+                      value="3"
+                      hidden
+                    />
+                    <label
+                      for="maker-sort-1"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      Yahoo
+                    </label>
+                    <input
+                      id="maker-sort-2"
+                      type="radio"
+                      v-model.number="sortType"
+                      value="5"
+                      hidden
+                    />
+                    <label
+                      for="maker-sort-2"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      Amazon
+                    </label>
                   </div>
-                  <div class="input-group row" style="margin-top: 5px" v-show="dateslen>1">
-                    <input id="mkdate-sort-1" type="radio" v-model.number="mkDate" value="1" hidden />
-                    <label for="mkdate-sort-1" class="bar-checkbox padding-horizon">前期</label>
-                    <input id="mkdate-sort-2" type="radio" v-model.number="mkDate" value="2" hidden />
-                    <label for="mkdate-sort-2" class="bar-checkbox padding-horizon">後期</label>
+                  <div
+                    class="input-group row"
+                    style="margin-top: 5px"
+                    v-show="dateslen>1"
+                  >
+                    <input
+                      id="mkdate-sort-1"
+                      type="radio"
+                      v-model.number="mkDate"
+                      value="1"
+                      hidden
+                    />
+                    <label
+                      for="mkdate-sort-1"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      前期
+                    </label>
+                    <input
+                      id="mkdate-sort-2"
+                      type="radio"
+                      v-model.number="mkDate"
+                      value="2"
+                      hidden
+                    />
+                    <label
+                      for="mkdate-sort-2"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      後期
+                    </label>
                   </div>
-                  <div class="input-group" style="margin-top: 5px; min-width: 8em">
+                  <div
+                    class="input-group"
+                    style="margin-top: 5px; min-width: 8em"
+                  >
                     <select name="" id="" class="" v-model.number="sortOrder">
                       <option value="1">昇順</option>
                       <option value="2">降順</option>
                     </select>
                   </div>
-                  <button id="stack2-sort" data-tip="グラフを更新する" @click="sortChart()" class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover">
+                  <button
+                    id="stack2-sort"
+                    data-tip="グラフを更新する"
+                    @click="sortChart()"
+                    class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover"
+                  >
                     <i class="ic ic-sync"></i>
                   </button>
                 </div>
-                <div class="my-download-set light-hover" v-show="needDisplay && dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+                <div
+                  class="my-download-set light-hover"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div style="min-height: 500px" id="chartsdiv_stack2" class="charts" ref="chartdiv_stack2" v-show="needDisplay && dataLoaded && checkResult.flag"></div>
+                <div
+                  style="min-height: 500px"
+                  id="chartsdiv_stack2"
+                  class="charts"
+                  ref="chartdiv_stack2"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -1078,15 +2333,28 @@
             </div>
           </div>
 
-          <div id="chart-9" data-vue="monthbar" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-9"
+            data-vue="monthbar"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
-                <i class="icon-background-control icon-stack-chart-2 margin-horizon"></i>
+                <i
+                  class="icon-background-control icon-stack-chart-2 margin-horizon"
+                ></i>
                 <div class="sales-or-num-text"></div>
                 ・単価　月別（累計）
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="monthbar" id="toggle-chart-9" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="monthbar"
+                  id="toggle-chart-9"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-9" class="my-switch" title=""></label>
               </div>
             </div>
@@ -1094,14 +2362,35 @@
             <div id="Amchart-9" class="panel-body">
               <!-- monthbar_start -->
               <!-- HTML -->
-              <div id="charts-monthbar" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
-                <div class="my-download-set light-hover" v-show="needDisplay && dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+              <div
+                id="charts-monthbar"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
+                <div
+                  class="my-download-set light-hover"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartsdiv_monthbar" class="charts" ref="chartdiv_monthbar" v-show="needDisplay && dataLoaded && checkResult.flag">></div>
+                <div
+                  id="chartsdiv_monthbar"
+                  class="charts"
+                  ref="chartdiv_monthbar"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                >
+                  >
+                </div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -1110,14 +2399,27 @@
             </div>
           </div>
 
-          <div id="chart-10" data-vue="monthline" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-10"
+            data-vue="monthline"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
-                <i class="icon-background-control icon-stack-chart-2 margin-horizon"></i>
+                <i
+                  class="icon-background-control icon-stack-chart-2 margin-horizon"
+                ></i>
                 比較期間　成長率（累計）
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="monthline" id="toggle-chart-10" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="monthline"
+                  id="toggle-chart-10"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-10" class="my-switch" title=""></label>
               </div>
             </div>
@@ -1125,14 +2427,33 @@
             <div id="Amchart-10" class="panel-body">
               <!-- monthline_start -->
               <!-- HTML -->
-              <div id="charts-monthline" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
-                <div class="my-download-set light-hover" v-show="needDisplay && dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+              <div
+                id="charts-monthline"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
+                <div
+                  class="my-download-set light-hover"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartsdiv_monthline" class="charts" ref="chartdiv_monthcompare" v-show="needDisplay && dataLoaded && checkResult.flag "></div>
+                <div
+                  id="chartsdiv_monthline"
+                  class="charts"
+                  ref="chartdiv_monthcompare"
+                  v-show="needDisplay && dataLoaded && checkResult.flag "
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -1140,14 +2461,27 @@
               <!-- monthline_end -->
             </div>
           </div>
-          <div id="chart-11" data-vue="monthcompare" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-11"
+            data-vue="monthcompare"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
-                <i class="icon-background-control icon-stack-chart-2 margin-horizon"></i>
+                <i
+                  class="icon-background-control icon-stack-chart-2 margin-horizon"
+                ></i>
                 比較期間　成長率（月別）
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="monthcompare" id="toggle-chart-11" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="monthcompare"
+                  id="toggle-chart-11"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-11" class="my-switch" title=""></label>
               </div>
             </div>
@@ -1155,14 +2489,33 @@
             <div id="Amchart-11" class="panel-body">
               <!-- monthcompare_start -->
               <!-- HTML -->
-              <div id="charts-monthcompare" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
-                <div class="my-download-set light-hover" v-show="needDisplay && dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+              <div
+                id="charts-monthcompare"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
+                <div
+                  class="my-download-set light-hover"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartsdiv_monthcompare" class="charts" ref="chartdiv_monthcompare" v-show="needDisplay && dataLoaded && checkResult.flag"></div>
+                <div
+                  id="chartsdiv_monthcompare"
+                  class="charts"
+                  ref="chartdiv_monthcompare"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -1171,15 +2524,28 @@
             </div>
           </div>
 
-          <div id="chart-12" data-vue="monthdiffsales" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-12"
+            data-vue="monthdiffsales"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
-                <i class="icon-background-control icon-stack-chart-2 margin-horizon"></i>
+                <i
+                  class="icon-background-control icon-stack-chart-2 margin-horizon"
+                ></i>
                 <div class="sales-or-num-text"></div>
                 　月別
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="monthdiffsales" id="toggle-chart-12" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="monthdiffsales"
+                  id="toggle-chart-12"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-12" class="my-switch" title=""></label>
               </div>
             </div>
@@ -1187,61 +2553,136 @@
             <div id="Amchart-12" class="panel-body">
               <!-- monthdiffsales_start -->
               <!-- HTML -->
-              <div id="charts-monthdiffsales" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
+              <div
+                id="charts-monthdiffsales"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
                 <div hidden>
-                  <div id="monthdiffsales-rk-config" style="max-height: 100%; overflow-y: auto; align-items: flex-start">
-                    <div class="input-title left-border-blue form-card-header">商品RK選択</div>
+                  <div
+                    id="monthdiffsales-rk-config"
+                    style="
+                      max-height: 100%;
+                      overflow-y: auto;
+                      align-items: flex-start;
+                    "
+                  >
+                    <div class="input-title left-border-blue form-card-header">
+                      商品RK選択
+                    </div>
                     <div class="col-md-12" style="padding-left: 0px">
-                      <div class="input-title left-border-blue form-card-header cursor-pointer" style="width: 100%" onclick="mySlideUp(this)" data-slide-target="#rk-list-msales">
+                      <div
+                        class="input-title left-border-blue form-card-header cursor-pointer"
+                        style="width: 100%"
+                        onclick="mySlideUp(this)"
+                        data-slide-target="#rk-list-msales"
+                      >
                         RK選択&nbsp;
                         <span class="weight-normal text-sm">
                           (&nbsp;
-                          <span class="text-lg text-bold">{{checkedRk.length}}</span>
+                          <span class="text-lg text-bold">
+                            {{checkedRk.length}}
+                          </span>
                           &nbsp;個選択中)
                         </span>
                         <div class="absolute-right" style="right: 2em">
-                          <a href="###" class="text-500" @click="checkAllRk(0,$event)">
+                          <a
+                            href="###"
+                            class="text-500"
+                            @click="checkAllRk(0,$event)"
+                          >
                             全て選択
                             <i class="ic ic-check-circle"></i>
                           </a>
                           &nbsp;|&nbsp;
-                          <a href="###" class="text-500" @click="checkAllRk(1,$event)">
+                          <a
+                            href="###"
+                            class="text-500"
+                            @click="checkAllRk(1,$event)"
+                          >
                             全て外す
                             <i class="fa fa-eraser"></i>
                           </a>
                         </div>
-                        <i class="ic ic-down absolute-right margin-horizon text-bold"></i>
+                        <i
+                          class="ic ic-down absolute-right margin-horizon text-bold"
+                        ></i>
                       </div>
-                      <div class="form-card-content" id="rk-list-msales" style="display: flex; flex-wrap: wrap">
+                      <div
+                        class="form-card-content"
+                        id="rk-list-msales"
+                        style="display: flex; flex-wrap: wrap"
+                      >
                         <div class="my-check-wrap">
-                          <div v-for="rkcount in 100" class="category-label-container animation-fade-in" style="width: 10%">
-                            <input v-model.number="checkedRk" :value="rkcount" :id=" 'Ark-' + rkcount " type="checkbox" name="rk" hidden />
-                            <label class="category-label" :for="'Ark-' + rkcount">{{rkcount}}</label>
+                          <div
+                            v-for="rkcount in 100"
+                            class="category-label-container animation-fade-in"
+                            style="width: 10%"
+                          >
+                            <input
+                              v-model.number="checkedRk"
+                              :value="rkcount"
+                              :id=" 'Ark-' + rkcount "
+                              type="checkbox"
+                              name="rk"
+                              hidden
+                            />
+                            <label
+                              class="category-label"
+                              :for="'Ark-' + rkcount"
+                            >
+                              {{rkcount}}
+                            </label>
                           </div>
                         </div>
                       </div>
                     </div>
                     <div class="col-md-12 flex-container">
-                      <button @click="chartRedraw()" class="btn btn-info btn-gradient-info circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical">
+                      <button
+                        @click="chartRedraw()"
+                        class="btn btn-info btn-gradient-info circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical"
+                      >
                         グラフを更新する
                         <i class="ic ic-sync"></i>
                       </button>
                     </div>
                   </div>
                 </div>
-                <div v-show="formPage == 2" class="flex-container-inline justify-content-left" style="padding-left: 5px">
+                <div
+                  v-show="formPage == 2"
+                  class="flex-container-inline justify-content-left"
+                  style="padding-left: 5px"
+                >
                   商品RK選択
-                  <button data-tip="商品RK選択" class="sider-button-monthdiffsales jside-bar-remove-btn margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover">
+                  <button
+                    data-tip="商品RK選択"
+                    class="sider-button-monthdiffsales jside-bar-remove-btn margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover"
+                  >
                     <i class="fa fa-cog"></i>
                   </button>
                 </div>
-                <div class="my-download-set light-hover" v-show="needDisplay && dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+                <div
+                  class="my-download-set light-hover"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartsdiv_monthdiffsales" class="charts" ref="chartdiv_monthdiff" v-show="needDisplay && dataLoaded && checkResult.flag"></div>
+                <div
+                  id="chartsdiv_monthdiffsales"
+                  class="charts"
+                  ref="chartdiv_monthdiff"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -1250,76 +2691,164 @@
             </div>
           </div>
 
-          <div id="chart-13" data-vue="monthdiffshare" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-13"
+            data-vue="monthdiffshare"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
-                <i class="icon-background-control icon-stack-chart-2 margin-horizon"></i>
+                <i
+                  class="icon-background-control icon-stack-chart-2 margin-horizon"
+                ></i>
                 <div class="sales-or-num-text"></div>
                 ・シェア率　月別
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="monthdiffshare" id="toggle-chart-13" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="monthdiffshare"
+                  id="toggle-chart-13"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-13" class="my-switch" title=""></label>
               </div>
             </div>
             <div id="Amchart-13" class="panel-body">
               <!-- monthdiffshare_start -->
               <!-- HTML -->
-              <div id="charts-monthdiffshare" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering }">
+              <div
+                id="charts-monthdiffshare"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering }"
+              >
                 <div hidden>
-                  <div id="monthdiffshare-rk-config" style="max-height: 100%; overflow-y: auto; align-items: flex-start">
-                    <div class="input-title left-border-blue form-card-header">商品RK選択</div>
+                  <div
+                    id="monthdiffshare-rk-config"
+                    style="
+                      max-height: 100%;
+                      overflow-y: auto;
+                      align-items: flex-start;
+                    "
+                  >
+                    <div class="input-title left-border-blue form-card-header">
+                      商品RK選択
+                    </div>
                     <div class="col-md-12" style="padding-left: 0px">
-                      <div class="input-title left-border-blue form-card-header cursor-pointer" style="width: 100%" onclick="mySlideUp(this)" data-slide-target="#rk-list-mshare">
+                      <div
+                        class="input-title left-border-blue form-card-header cursor-pointer"
+                        style="width: 100%"
+                        onclick="mySlideUp(this)"
+                        data-slide-target="#rk-list-mshare"
+                      >
                         RK選択&nbsp;
                         <span class="weight-normal text-sm">
                           (&nbsp;
-                          <span class="text-lg text-bold">{{checkedRk.length}}</span>
+                          <span class="text-lg text-bold">
+                            {{checkedRk.length}}
+                          </span>
                           &nbsp;個選択中)
                         </span>
                         <div class="absolute-right" style="right: 2em">
-                          <a href="###" class="text-500" @click="checkAllRk(0,$event)">
+                          <a
+                            href="###"
+                            class="text-500"
+                            @click="checkAllRk(0,$event)"
+                          >
                             全て選択
                             <i class="ic ic-check-circle"></i>
                           </a>
                           &nbsp;|&nbsp;
-                          <a href="###" class="text-500" @click="checkAllRk(1,$event)">
+                          <a
+                            href="###"
+                            class="text-500"
+                            @click="checkAllRk(1,$event)"
+                          >
                             全て外す
                             <i class="fa fa-eraser"></i>
                           </a>
                         </div>
-                        <i class="ic ic-down absolute-right margin-horizon text-bold"></i>
+                        <i
+                          class="ic ic-down absolute-right margin-horizon text-bold"
+                        ></i>
                       </div>
-                      <div class="form-card-content" id="rk-list-mshare" style="display: flex; flex-wrap: wrap">
+                      <div
+                        class="form-card-content"
+                        id="rk-list-mshare"
+                        style="display: flex; flex-wrap: wrap"
+                      >
                         <div class="my-check-wrap">
-                          <div v-for="rkcount in 100" class="category-label-container animation-fade-in" style="width: 10%">
-                            <input v-model.number="checkedRk" :value="rkcount" :id=" 'Srk-' + rkcount " type="checkbox" name="rk" hidden />
-                            <label class="category-label" :for="'Srk-' + rkcount">{{rkcount}}</label>
+                          <div
+                            v-for="rkcount in 100"
+                            class="category-label-container animation-fade-in"
+                            style="width: 10%"
+                          >
+                            <input
+                              v-model.number="checkedRk"
+                              :value="rkcount"
+                              :id=" 'Srk-' + rkcount "
+                              type="checkbox"
+                              name="rk"
+                              hidden
+                            />
+                            <label
+                              class="category-label"
+                              :for="'Srk-' + rkcount"
+                            >
+                              {{rkcount}}
+                            </label>
                           </div>
                         </div>
                       </div>
                     </div>
                     <div class="col-md-12 flex-container">
-                      <button @click="chartRedraw()" class="btn btn-info btn-gradient-info circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical">
+                      <button
+                        @click="chartRedraw()"
+                        class="btn btn-info btn-gradient-info circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical"
+                      >
                         グラフを更新する
                         <i class="ic ic-sync"></i>
                       </button>
                     </div>
                   </div>
                 </div>
-                <div v-show="formPage == 2" class="flex-container-inline justify-content-left" style="padding-left: 5px">
+                <div
+                  v-show="formPage == 2"
+                  class="flex-container-inline justify-content-left"
+                  style="padding-left: 5px"
+                >
                   商品RK選択
-                  <button data-tip="商品RK選択" class="sider-button-monthdiffshare jside-bar-remove-btn margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover">
+                  <button
+                    data-tip="商品RK選択"
+                    class="sider-button-monthdiffshare jside-bar-remove-btn margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover"
+                  >
                     <i class="fa fa-cog"></i>
                   </button>
                 </div>
-                <div class="my-download-set light-hover" v-show="needDisplay && dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target)" title="DOWNLOAD">
+                <div
+                  class="my-download-set light-hover"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target)"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartsdiv_monthdiffshare" class="charts" ref="chartdiv_monthdiff" v-show="needDisplay && dataLoaded && checkResult.flag"></div>
+                <div
+                  id="chartsdiv_monthdiffshare"
+                  class="charts"
+                  ref="chartdiv_monthdiff"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -1328,101 +2857,256 @@
             </div>
           </div>
 
-          <div id="chart-14" data-vue="quaterPrice" class="panel sort-target margin-vertical-2x">
+          <div
+            id="chart-14"
+            data-vue="quaterPrice"
+            class="panel sort-target margin-vertical-2x"
+          >
             <div class="panel-header display-block">
               <div class="chart-title show-after-hide">
-                <i class="icon-background-control icon-stack-chart-2 margin-horizon"></i>
+                <i
+                  class="icon-background-control icon-stack-chart-2 margin-horizon"
+                ></i>
                 単価　比較期間四分割
               </div>
               <div class="right-operation-container">
-                <input type="checkbox" name="toggle-chart" value="quaterPrice" id="toggle-chart-14" hidden checked />
+                <input
+                  type="checkbox"
+                  name="toggle-chart"
+                  value="quaterPrice"
+                  id="toggle-chart-14"
+                  hidden
+                  checked
+                />
                 <label for="toggle-chart-14" class="my-switch" title=""></label>
               </div>
             </div>
             <div id="Amchart-14" class="panel-body">
               <!-- quaterPrice_start -->
               <!-- HTML -->
-              <div id="charts-quaterPrice" class="chart-container" :class="{'chart-loading':!dataLoaded || chartRendering}">
+              <div
+                id="charts-quaterPrice"
+                class="chart-container"
+                :class="{'chart-loading':!dataLoaded || chartRendering}"
+              >
                 <div hidden>
-                  <div id="quaterPrice-rk-config" style="max-height: 100%; overflow-y: auto; align-items: flex-start">
-                    <div class="input-title left-border-blue form-card-header">商品RK選択</div>
+                  <div
+                    id="quaterPrice-rk-config"
+                    style="
+                      max-height: 100%;
+                      overflow-y: auto;
+                      align-items: flex-start;
+                    "
+                  >
+                    <div class="input-title left-border-blue form-card-header">
+                      商品RK選択
+                    </div>
                     <div class="col-md-12" style="padding-left: 0px">
-                      <div class="input-title left-border-blue form-card-header cursor-pointer" style="width: 100%" onclick="mySlideUp(this)" data-slide-target="#rk-list-qp">
+                      <div
+                        class="input-title left-border-blue form-card-header cursor-pointer"
+                        style="width: 100%"
+                        onclick="mySlideUp(this)"
+                        data-slide-target="#rk-list-qp"
+                      >
                         RK選択&nbsp;
                         <span class="weight-normal text-sm">
                           (&nbsp;
-                          <span class="text-lg text-bold">{{checkedRk.length}}</span>
+                          <span class="text-lg text-bold">
+                            {{checkedRk.length}}
+                          </span>
                           &nbsp;個選択中)
                         </span>
                         <div class="absolute-right" style="right: 2em">
-                          <a href="###" class="text-500" @click="checkAllRk(0,$event)">
+                          <a
+                            href="###"
+                            class="text-500"
+                            @click="checkAllRk(0,$event)"
+                          >
                             全て選択
                             <i class="ic ic-check-circle"></i>
                           </a>
                           &nbsp;|&nbsp;
-                          <a href="###" class="text-500" @click="checkAllRk(1,$event)">
+                          <a
+                            href="###"
+                            class="text-500"
+                            @click="checkAllRk(1,$event)"
+                          >
                             全て外す
                             <i class="fa fa-eraser"></i>
                           </a>
                         </div>
-                        <i class="ic ic-down absolute-right margin-horizon text-bold"></i>
+                        <i
+                          class="ic ic-down absolute-right margin-horizon text-bold"
+                        ></i>
                       </div>
-                      <div class="form-card-content" id="rk-list-qp" style="display: flex; flex-wrap: wrap">
+                      <div
+                        class="form-card-content"
+                        id="rk-list-qp"
+                        style="display: flex; flex-wrap: wrap"
+                      >
                         <div class="my-check-wrap">
-                          <div v-for="rkcount in 100" class="category-label-container animation-fade-in" style="width: 10%">
-                            <input v-model.number="checkedRk" :value="rkcount" :id=" 'Prk-' + rkcount " type="checkbox" name="rk" hidden />
-                            <label class="category-label" :for="'Prk-' + rkcount">{{rkcount}}</label>
+                          <div
+                            v-for="rkcount in 100"
+                            class="category-label-container animation-fade-in"
+                            style="width: 10%"
+                          >
+                            <input
+                              v-model.number="checkedRk"
+                              :value="rkcount"
+                              :id=" 'Prk-' + rkcount "
+                              type="checkbox"
+                              name="rk"
+                              hidden
+                            />
+                            <label
+                              class="category-label"
+                              :for="'Prk-' + rkcount"
+                            >
+                              {{rkcount}}
+                            </label>
                           </div>
                         </div>
                       </div>
                     </div>
                     <div class="col-md-12 flex-container">
-                      <button @click="chartRedraw()" class="btn btn-info btn-gradient-info circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical">
+                      <button
+                        @click="chartRedraw()"
+                        class="btn btn-info btn-gradient-info circle-border btn-shadow-bottom btn-sm padding-control light-hover col-md-10 margin-vertical"
+                      >
                         グラフを更新する
                         <i class="ic ic-sync"></i>
                       </button>
                     </div>
                   </div>
                 </div>
-                <div v-show="dataLoaded" class="flex-container justify-content-left" style="padding-left: 5px">
+                <div
+                  v-show="dataLoaded"
+                  class="flex-container justify-content-left"
+                  style="padding-left: 5px"
+                >
                   並び替え:
                   <div class="input-group row" style="margin-top: 5px">
-                    <input id="quater-sort-type-0" type="radio" v-model.number="sortType" value="2" hidden />
-                    <label for="quater-sort-type-0" class="bar-checkbox padding-horizon">平均価格(前期)</label>
-                    <input v-if="periodNum>1" id="quater-sort-type-2" type="radio" v-model.number="sortType" value="5" hidden />
-                    <label v-if="periodNum>1" for="quater-sort-type-2" class="bar-checkbox padding-horizon">平均価格(後期)</label>
-                    <input v-if="periodNum>1" id="quater-sort-type-1" type="radio" v-model.number="sortType" value="3" hidden />
-                    <label v-if="periodNum>1" for="quater-sort-type-1" class="bar-checkbox padding-horizon">平均価格差分</label>
+                    <input
+                      id="quater-sort-type-0"
+                      type="radio"
+                      v-model.number="sortType"
+                      value="2"
+                      hidden
+                    />
+                    <label
+                      for="quater-sort-type-0"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      平均価格(前期)
+                    </label>
+                    <input
+                      v-if="periodNum>1"
+                      id="quater-sort-type-2"
+                      type="radio"
+                      v-model.number="sortType"
+                      value="5"
+                      hidden
+                    />
+                    <label
+                      v-if="periodNum>1"
+                      for="quater-sort-type-2"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      平均価格(後期)
+                    </label>
+                    <input
+                      v-if="periodNum>1"
+                      id="quater-sort-type-1"
+                      type="radio"
+                      v-model.number="sortType"
+                      value="3"
+                      hidden
+                    />
+                    <label
+                      v-if="periodNum>1"
+                      for="quater-sort-type-1"
+                      class="bar-checkbox padding-horizon"
+                    >
+                      平均価格差分
+                    </label>
                   </div>
-                  <div class="input-group" style="margin-top: 5px; min-width: 8em">
+                  <div
+                    class="input-group"
+                    style="margin-top: 5px; min-width: 8em"
+                  >
                     <select name="" id="" class="" v-model.number="sortOrder">
                       <option value="1">昇順</option>
                       <option value="2">降順</option>
                     </select>
                   </div>
-                  <button id="quater-sort" data-tip="グラフを更新する" @click="sortChart()" class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover">
+                  <button
+                    id="quater-sort"
+                    data-tip="グラフを更新する"
+                    @click="sortChart()"
+                    class="margin-horizon btn btn-gradient-primary btn-primary circle-btn btn-shadow-bottom light-hover"
+                  >
                     <i class="ic ic-sync"></i>
                   </button>
-                  <span v-show="formPage == 2" style="padding-left: 20px">商品RK選択</span>
-                  <button v-show="formPage == 2" data-tip="商品RK選択" class="sider-button-quaterPrice jside-bar-remove-btn margin-horizon btn btn-gradient-primary btn-primary circle-btn-low btn-shadow-bottom light-hover">
+                  <span v-show="formPage == 2" style="padding-left: 20px">
+                    商品RK選択
+                  </span>
+                  <button
+                    v-show="formPage == 2"
+                    data-tip="商品RK選択"
+                    class="sider-button-quaterPrice jside-bar-remove-btn margin-horizon btn btn-gradient-primary btn-primary circle-btn-low btn-shadow-bottom light-hover"
+                  >
                     <i class="fa fa-cog"></i>
                   </button>
                 </div>
-                <div v-show="dataLoaded" class="flex-container justify-content-right" style="padding-left: 5px"></div>
-                <div class="my-download-set light-hover" v-show="needDisplay && dataLoaded && checkResult.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target,'quaterPrice')" title="DOWNLOAD">
+                <div
+                  v-show="dataLoaded"
+                  class="flex-container justify-content-right"
+                  style="padding-left: 5px"
+                ></div>
+                <div
+                  class="my-download-set light-hover"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target,'quaterPrice')"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartsdiv_quaterPrice" class="charts" ref="chartdiv_quaterPrice" v-show="needDisplay && dataLoaded && checkResult.flag"></div>
-                <div class="my-download-set light-hover" v-show="dataLoaded && checkResult.flag && checkMaker.flag">
-                  <a href="javascript:;" class="" @click="IMGDownload('png',$event.target,'quaterPriceDiff')" title="DOWNLOAD">
+                <div
+                  id="chartsdiv_quaterPrice"
+                  class="charts"
+                  ref="chartdiv_quaterPrice"
+                  v-show="needDisplay && dataLoaded && checkResult.flag"
+                ></div>
+                <div
+                  class="my-download-set light-hover"
+                  v-show="dataLoaded && checkResult.flag && checkMaker.flag"
+                >
+                  <a
+                    href="javascript:;"
+                    class=""
+                    @click="IMGDownload('png',$event.target,'quaterPriceDiff')"
+                    title="DOWNLOAD"
+                  >
                     <i class="ic text-lg-2x cursor-pointer ic-download"></i>
                   </a>
-                  <span class="visible-switch" style="color: #17a2b8">downloading...</span>
+                  <span class="visible-switch" style="color: #17a2b8">
+                    downloading...
+                  </span>
                 </div>
-                <div id="chartsdiv_quaterPriceDiff" class="charts" ref="chartdiv_quaterPriceDiff" v-show="dataLoaded && checkResult.flag && checkMaker.flag"></div>
+                <div
+                  id="chartsdiv_quaterPriceDiff"
+                  class="charts"
+                  ref="chartdiv_quaterPriceDiff"
+                  v-show="dataLoaded && checkResult.flag && checkMaker.flag"
+                ></div>
                 <div v-show="!checkResult.flag" style="margin">
                   <i class="my-check-msg">{{checkResult.msg}}</i>
                 </div>
@@ -1483,7 +3167,9 @@
           </div>
         </div>
         <div class="config-content transparent-scroll">
-          <div class="flex-container text-bold text-lg padding-2x-vertical cursor-default">
+          <div
+            class="flex-container text-bold text-lg padding-2x-vertical cursor-default"
+          >
             画面設定
             <i class="fa fa-cogs"></i>
           </div>
@@ -1491,13 +3177,26 @@
             <i class="fa fa-toggle-on"></i>
             &nbsp;クリックしてグラフを表示/非表示する；
             <br />
-            <i class="ic ic-swap" style="transform: rotate(90deg); display: inline-flex"></i>
+            <i
+              class="ic ic-swap"
+              style="transform: rotate(90deg); display: inline-flex"
+            ></i>
             &nbsp;ドラッグしてグラフの順番を設定する。
           </div>
           <div id="chart-setting-container">
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="table" id="config-toggle-table-container-1" hidden />
-              <label for="config-toggle-table-container-1" class="my-switch my-switch-wrap chart-config-label">
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="table"
+                id="config-toggle-table-container-1"
+                hidden
+              />
+              <label
+                for="config-toggle-table-container-1"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
                 <i class="margin-horizon ic ic-table ic-scale"></i>
                 統計表
               </label>
@@ -1506,8 +3205,18 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="pareto" id="config-toggle-chart-1" hidden />
-              <label for="config-toggle-chart-1" class="my-switch my-switch-wrap chart-config-label">
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="pareto"
+                id="config-toggle-chart-1"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-1"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
                 <i class="icon-pareto icon-pareto-white margin-horizon"></i>
                 <div class="sales-or-num-text"></div>
                 ・累積シェア
@@ -1517,9 +3226,21 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="bubble" id="config-toggle-chart-2" hidden />
-              <label for="config-toggle-chart-2" class="my-switch my-switch-wrap chart-config-label">
-                <i class="icon-bubble ic-scale icon-bubble-white margin-horizon"></i>
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="bubble"
+                id="config-toggle-chart-2"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-2"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
+                <i
+                  class="icon-bubble ic-scale icon-bubble-white margin-horizon"
+                ></i>
                 <div class="sales-or-num-text"></div>
                 ・バブルチャート
               </label>
@@ -1528,8 +3249,18 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="pareto2" id="config-toggle-chart-3" hidden />
-              <label for="config-toggle-chart-3" class="my-switch my-switch-wrap chart-config-label">
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="pareto2"
+                id="config-toggle-chart-3"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-3"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
                 <i class="icon-pareto icon-pareto-white margin-horizon"></i>
                 <div class="sales-or-num-text"></div>
                 ・成長率
@@ -1539,8 +3270,18 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="scatter" id="config-toggle-chart-4" hidden />
-              <label for="config-toggle-chart-4" class="my-switch my-switch-wrap chart-config-label">
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="scatter"
+                id="config-toggle-chart-4"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-4"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
                 <i class="icon-scatter icon-scatter-white margin-horizon"></i>
                 <div class="sales-or-num-text"></div>
                 ・単価
@@ -1550,8 +3291,18 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="bar" id="config-toggle-chart-5" hidden />
-              <label for="config-toggle-chart-5" class="my-switch my-switch-wrap chart-config-label">
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="bar"
+                id="config-toggle-chart-5"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-5"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
                 <i class="icon-bar ic-scale icon-bar-white margin-horizon"></i>
                 価格帯分布・
                 <div class="sales-or-num-text"></div>
@@ -1561,8 +3312,18 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="gap" id="config-toggle-chart-6" hidden />
-              <label for="config-toggle-chart-6" class="my-switch my-switch-wrap chart-config-label">
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="gap"
+                id="config-toggle-chart-6"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-6"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
                 <i class="ic ic-bar-chart ic-scale margin-horizon"></i>
                 比較期間単価差分
               </label>
@@ -1571,9 +3332,21 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="stack" id="config-toggle-chart-7" hidden />
-              <label for="config-toggle-chart-7" class="my-switch my-switch-wrap chart-config-label">
-                <i class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-white margin-horizon text-sm"></i>
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="stack"
+                id="config-toggle-chart-7"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-7"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
+                <i
+                  class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-white margin-horizon text-sm"
+                ></i>
                 <div class="sales-or-num-text"></div>
                 構成比比較（ジャンル別）
               </label>
@@ -1582,9 +3355,21 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="stack2" id="config-toggle-chart-8" hidden />
-              <label for="config-toggle-chart-8" class="my-switch my-switch-wrap chart-config-label">
-                <i class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"></i>
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="stack2"
+                id="config-toggle-chart-8"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-8"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
+                <i
+                  class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"
+                ></i>
                 比較期間
                 <div class="sales-or-num-text"></div>
                 構成比較（メーカー別）
@@ -1594,9 +3379,21 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="monthbar" id="config-toggle-chart-9" hidden />
-              <label for="config-toggle-chart-9" class="my-switch my-switch-wrap chart-config-label">
-                <i class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"></i>
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="monthbar"
+                id="config-toggle-chart-9"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-9"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
+                <i
+                  class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"
+                ></i>
                 <div class="sales-or-num-text"></div>
                 ・単価　月別（累計）
               </label>
@@ -1605,9 +3402,21 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="monthline" id="config-toggle-chart-10" hidden />
-              <label for="config-toggle-chart-10" class="my-switch my-switch-wrap chart-config-label">
-                <i class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"></i>
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="monthline"
+                id="config-toggle-chart-10"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-10"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
+                <i
+                  class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"
+                ></i>
                 比較期間　成長率（累計）
               </label>
               <div class="chart-config-operations">
@@ -1615,9 +3424,21 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="monthcompare" id="config-toggle-chart-11" hidden />
-              <label for="config-toggle-chart-11" class="my-switch my-switch-wrap chart-config-label">
-                <i class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"></i>
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="monthcompare"
+                id="config-toggle-chart-11"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-11"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
+                <i
+                  class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"
+                ></i>
                 比較期間　成長率（月別）
               </label>
               <div class="chart-config-operations">
@@ -1625,9 +3446,21 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="monthdiffsales" id="config-toggle-chart-12" hidden />
-              <label for="config-toggle-chart-12" class="my-switch my-switch-wrap chart-config-label">
-                <i class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"></i>
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="monthdiffsales"
+                id="config-toggle-chart-12"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-12"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
+                <i
+                  class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"
+                ></i>
                 <div class="sales-or-num-text"></div>
                 　月別
               </label>
@@ -1636,9 +3469,21 @@
               </div>
             </div>
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="monthdiffshare" id="config-toggle-chart-13" hidden />
-              <label for="config-toggle-chart-13" class="my-switch my-switch-wrap chart-config-label">
-                <i class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"></i>
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="monthdiffshare"
+                id="config-toggle-chart-13"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-13"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
+                <i
+                  class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"
+                ></i>
                 <div class="sales-or-num-text"></div>
                 ・シェア率　月別
               </label>
@@ -1648,9 +3493,21 @@
             </div>
 
             <div class="chart-config-list chart-order-li">
-              <input type="checkbox" checked name="toggle-chart" value="quaterPrice" id="config-toggle-chart-14" hidden />
-              <label for="config-toggle-chart-14" class="my-switch my-switch-wrap chart-config-label">
-                <i class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"></i>
+              <input
+                type="checkbox"
+                checked
+                name="toggle-chart"
+                value="quaterPrice"
+                id="config-toggle-chart-14"
+                hidden
+              />
+              <label
+                for="config-toggle-chart-14"
+                class="my-switch my-switch-wrap chart-config-label"
+              >
+                <i
+                  class="icon-background-control icon-stack-chart ic-scale icon-stack-chart-2-white margin-horizon text-sm"
+                ></i>
                 単価　比較期間四分割
               </label>
               <div class="chart-config-operations">
@@ -1679,11 +3536,25 @@
             </div> -->
           </div>
 
-          <span class="margin-vertical title-span short-title-span">システム設定</span>
+          <span class="margin-vertical title-span short-title-span">
+            システム設定
+          </span>
           <div class="chart-config-list">
-            <input id="config-auto-update-chart" type="checkbox" name="auto-update-chart" checked hidden />
-            <label for="config-auto-update-chart" class="my-switch my-switch-wrap chart-config-label">
-              <i class="icon-background-control icon-auto icon-auto-white" style="transform: scale(1.2)"></i>
+            <input
+              id="config-auto-update-chart"
+              type="checkbox"
+              name="auto-update-chart"
+              checked
+              hidden
+            />
+            <label
+              for="config-auto-update-chart"
+              class="my-switch my-switch-wrap chart-config-label"
+            >
+              <i
+                class="icon-background-control icon-auto icon-auto-white"
+                style="transform: scale(1.2)"
+              ></i>
               分析条件変更したらグラフを自動更新する
             </label>
             &nbsp; &nbsp;
@@ -1696,7 +3567,13 @@
     </div>
 
     <!-- post 提交到/info的表单 -->
-    <form action="/report/info.html?reportid=window.formDatas['reportid']" method="post" hidden target="_blank" id="post-form">
+    <form
+      action="/report/info.html?reportid=window.formDatas['reportid']"
+      method="post"
+      hidden
+      target="_blank"
+      id="post-form"
+    >
       <textarea name="json"></textarea>
     </form>
   </body>

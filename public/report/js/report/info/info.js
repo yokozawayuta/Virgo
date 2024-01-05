@@ -780,15 +780,15 @@ function SideFormScrollHandler() {
     const _top = $('body')[0].getBoundingClientRect().top
     requestAnimationFrame(function () {
       if (_top == 0) {
-        $('#side-form-list').css('margin-top', '50px')
+        // $('#side-form-list').css('margin-top', '')
         $('#page-config').css('margin-top', '50px')
       }
       if (_top < 0 && _top > -100) {
-        $('#side-form-list').css('margin-top', 100 + _top + 'px')
+        // $('#side-form-list').css('margin-top', 100 + _top + 'px')
         $('#page-config').css('margin-top', 100 + _top + 'px')
       }
       if (_top <= -100) {
-        $('#side-form-list').css('margin-top', '0px')
+        // $('#side-form-list').css('margin-top', '0px')
         $('#page-config').css('margin-top', '0px')
       }
     })
@@ -1094,14 +1094,12 @@ function ajaxGetCategoryGroups() {
       }
     },
     success: function (data) {
-      if (data != null && data.success) {
-        window.formApp.categoryGroups = data.data
-      } else {
-        jBottomAlert('<i class="text-bold ic-info-circle ic ic-scale"></i>&nbsp;ジャンルデータロード失敗、ページをリロードしてください。', { theme: 'danger', duration: 10000, position: 'top' })
-      }
+      window.formApp.categoryGroups = data.data
+
       window.formApp.categoryGroupLoaded = true
     },
     error: function (data) {
+      jBottomAlert('<i class="text-bold ic-info-circle ic ic-scale"></i>&nbsp;ジャンルデータロード失敗、ページをリロードしてください。', { theme: 'danger', duration: 10000, position: 'top' })
       window.formApp.categoryGroupLoaded = true
     }
   })
@@ -1136,9 +1134,12 @@ function ajaxGetTop20Maker() {
       if (window.getTopMakerCount != count) {
         return true
       }
-      if (data && data.success) {
-        window.formApp.topMakers = data.data
-      } else if (window.hasAlertMakerFail == undefined || window.hasAlertMakerFail < 10) {
+
+      window.formApp.topMakers = data.data
+      window.formApp.topMakerLoaded = true
+    },
+    error: function (data) {
+      if (window.hasAlertMakerFail == undefined || window.hasAlertMakerFail < 10) {
         window.hasAlertMakerFail = window.hasAlertMakerFail == undefined ? 0 : window.hasAlertMakerFail
         jBottomAlert('<i class="text-bold ic-info-circle ic ic-scale"></i>&nbsp;メーカーデータロード失敗、ページをリロードしてください。', { theme: 'danger', position: 'top', duration: 5000 })
         window.hasAlertMakerFail++
@@ -1154,7 +1155,13 @@ function formReset() {
     confirmText: 'リセット',
     onClose: function (r) {
       if (r) {
-        window.location.href = window.location.href.replace('info', 'resetSession')
+        myAjax({
+          url: '/report/resetSession',
+          data: {},
+          success: function (data) {
+            top.location.href = '/v/report/index'
+          }
+        })
       }
     },
     panelCss: {
