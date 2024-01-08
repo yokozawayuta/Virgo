@@ -65,7 +65,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 import { getNoticeInfo, getMarketingNoticeInfo } from 'src/api/shop'
-import { getScaleData } from 'src/api/stat'
+import { getScaleData, _handleParams } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { isAmazonSelfShop } from 'src/util'
@@ -493,7 +493,9 @@ export default {
 
     function getData(downloadType) {
       if (downloadType) {
-        NDownLoad(formatter(downloadType), '/stat/get-scale-data', downloadType)
+        let params = formatter(downloadType)
+        params = _handleParams(params)
+        NDownLoad(params, '/stat/get-scale-data', downloadType)
         return
       }
       state.loading = true

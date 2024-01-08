@@ -477,7 +477,7 @@ export function saveEcReportItem(params) {
 export function getJanInfo(params) {
   return _post(STAT_URL.GETJANINFO, params)
 }
-function _handleParams(params) {
+export function _handleParams(params) {
   const paramscopy = cloneDeep(params)
   if (params.cid_path && params.cid_path.indexOf('self@') > -1) {
     const arr = params.cid_path.split('@')
