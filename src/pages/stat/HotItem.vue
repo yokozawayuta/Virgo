@@ -51,6 +51,7 @@
             :tableName="tableName"
             :tableData="tableData"
             :arraySpanMethod="arraySpanMethod"
+            :cell-style="cellStyle"
             style="height: 100%"
           ></NTable>
         </template>
@@ -104,6 +105,7 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
+      amazonList: 0,
       makerObj: {},
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
@@ -504,8 +506,13 @@ export default {
     }
     function formatterData(data) {
       let arr = []
+      state.amazonList = 0
       if (data?.list?.length > 0) {
         arr = arr.concat(data?.list)
+      }
+      if (state.market === 'amazon' && data?.append_list?.length > 0) {
+        state.amazonList = data?.append_list?.length
+        arr = arr.concat(data?.append_list)
       }
       arr.forEach((item) => {
         const obj = {
@@ -532,6 +539,13 @@ export default {
         })
         state.tableData.push(obj)
       })
+      state.tableData.splice(arr.length - state.amazonList, 0, {
+        index: $t('$asin_no_shop_item', {
+          value: state.amazonList,
+          value1: arr.length
+        })
+      })
+      console.log(state.tableData)
       const TotalArr = []
       if (data.total_data) {
         state.isNeedTotal = true
@@ -685,6 +699,18 @@ export default {
           (getAllAuthEnt('HotItemJanMaker') ? columnIndex > 7 : columnIndex > 5)
         ) {
           if (
+            rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+            columnIndex === 0
+          ) {
+            return [1, state.tableName.length + 1]
+          }
+          if (
+            rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+            columnIndex !== 0
+          ) {
+            return [0, 0]
+          }
+          if (
             state.isNeedTotal &&
             rowIndex >= state.tableData.length - 12 &&
             (rowIndex - (state.tableData.length - 12)) % 3 === 0
@@ -699,6 +725,9 @@ export default {
           }
         }
         if (columnIndex === 1) {
+          if (rowIndex === state.tableData.length - 12 - state.amazonList - 1) {
+            return [0, 0]
+          }
           if (
             rowIndex >= state.tableData.length - 12 &&
             state.isNeedTotal &&
@@ -714,6 +743,9 @@ export default {
           }
         }
         if (columnIndex === 2) {
+          if (rowIndex === state.tableData.length - 12 - state.amazonList - 1) {
+            return [0, 0]
+          }
           if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
             return [0, 0]
           }
@@ -721,22 +753,46 @@ export default {
         if (getAllAuthEnt('HotItemJanMaker')) {
           // 有jan，maker 权限
           if (columnIndex === 4) {
+            if (
+              rowIndex ===
+              state.tableData.length - 12 - state.amazonList - 1
+            ) {
+              return [0, 0]
+            }
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [1, 4]
             }
           }
           if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
+            if (
+              rowIndex ===
+              state.tableData.length - 12 - state.amazonList - 1
+            ) {
+              return [0, 0]
+            }
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
           }
         } else {
           if (columnIndex === 4) {
+            if (
+              rowIndex ===
+              state.tableData.length - 12 - state.amazonList - 1
+            ) {
+              return [0, 0]
+            }
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [1, 2]
             }
           }
           if (columnIndex === 5) {
+            if (
+              rowIndex ===
+              state.tableData.length - 12 - state.amazonList - 1
+            ) {
+              return [0, 0]
+            }
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
@@ -778,6 +834,26 @@ export default {
         }
       }
     }
+    function cellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon' && state.amazonList > 0) {
+        if (rowIndex === state.tableData.length - 12 - state.amazonList - 1) {
+          return {
+            textAlign: 'left',
+            padding: '0 0 0 20px',
+            fontWeight: 'bold',
+            height: '30px'
+          }
+        }
+        if (
+          rowIndex >= state.tableData.length - 12 - state.amazonList &&
+          rowIndex < state.tableData.length - 12 &&
+          state.isNeedTotal
+        ) {
+          return { background: 'rgba(64, 158, 255, 0.2)' }
+        }
+      }
+    }
+
     function getCharts(data) {
       const arr = []
       data.forEach((item, index) => {
@@ -819,7 +895,8 @@ export default {
       makerRef,
       arraySpanMethod,
       getData,
-      searchData
+      searchData,
+      cellStyle
     }
   }
 }

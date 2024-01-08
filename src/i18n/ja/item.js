@@ -227,5 +227,7 @@ export default {
   $textIsInvalid: '形式が正しくありません。',
   $group_asin: 'グループASIN',
   $group_asin_sales: '直近30日売上',
-  $group_asin_last_30_num: '個数'
+  $group_asin_last_30_num: '個数',
+  $asin_no_shop_item:
+    'その他（ショップ不特定商品）売上上位　{value}/{value1}商品を表示'
 }
