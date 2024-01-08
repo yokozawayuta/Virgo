@@ -1,5 +1,6 @@
 import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
+import { cloneDeep } from 'lodash'
 
 import { maxNumber } from 'src/util'
 import { isDateIntervalExceedsOneYear } from 'src/util/date'
@@ -29,6 +30,7 @@ export function getTags(params) {
   return _post(STAT_URL.GETTAGS, params)
 }
 export function getTrendData(params) {
+  const copyparams = _handleParams(params)
   open()
   if (
     ['item', 'jan', 'asin'].includes(params.segment_type) &&
@@ -73,9 +75,14 @@ export function getTrendData(params) {
   return new Promise((resolve, reject) => {
     let timeout = 0
     const func = () => {
-      _post(STAT_URL.GETTRENDDATA, params)
+      _post(STAT_URL.GETTRENDDATA, copyparams)
         .then((res) => {
           if (res.data.code === 20000) {
+            res.data.data.list.forEach((item) => {
+              if (item.info.is_own_category * 1 && item.info.cid_path) {
+                item.info.cid_path += 'self@'
+              }
+            })
             resolve(res)
           } else if (res.data.code === 20001) {
             if (timeout >= 20) {
@@ -109,6 +116,7 @@ export function getTrendData(params) {
 }
 
 export function dlGetTrendData(params, type) {
+  const copyparams = _handleParams(params)
   open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
@@ -137,7 +145,7 @@ export function dlGetTrendData(params, type) {
   let timeout = 0
   const func = async () => {
     try {
-      const result = await NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+      const result = await NDownLoad(copyparams, STAT_URL.GETTRENDDATA, type)
       if (result === 20001) {
         if (timeout >= 20) {
           ElMessage.warning(
@@ -165,6 +173,7 @@ export function getDateRange(params) {
 }
 
 export function getScaleData(params) {
+  const copyparams = _handleParams(params)
   open()
   if (
     ['item'].includes(params.segment_type) &&
@@ -217,9 +226,14 @@ export function getScaleData(params) {
   return new Promise((resolve, reject) => {
     let timeout = 0
     const func = () => {
-      _post(STAT_URL.GETSCALEDATA, params)
+      _post(STAT_URL.GETSCALEDATA, copyparams)
         .then((res) => {
           if (res.data.code === 20000) {
+            res.data.data.list.forEach((item) => {
+              if (item.info.is_own_category * 1 && item.info.cid_path) {
+                item.info.cid_path += 'self@'
+              }
+            })
             resolve(res)
           } else if (res.data.code === 20001) {
             if (timeout >= 20) {
@@ -253,6 +267,7 @@ export function getScaleData(params) {
 }
 
 export function dlGetScaleData(params, type) {
+  const copyparams = _handleParams(params)
   open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
@@ -281,7 +296,7 @@ export function dlGetScaleData(params, type) {
   let timeout = 0
   const func = async () => {
     try {
-      const result = await NDownLoad(params, STAT_URL.GETSCALEDATA, type)
+      const result = await NDownLoad(copyparams, STAT_URL.GETSCALEDATA, type)
       if (result === 20001) {
         if (timeout >= 20) {
           ElMessage.warning(
@@ -307,6 +322,7 @@ export function dlGetScaleData(params, type) {
 }
 
 export function getDefaultMaxPrice(params) {
+  const copyparams = _handleParams(params)
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
@@ -331,9 +347,10 @@ export function getDefaultMaxPrice(params) {
       return Promise.reject('')
     }
   }
-  return _post(STAT_URL.GETDEFAULTMAXPRICE, params)
+  return _post(STAT_URL.GETDEFAULTMAXPRICE, copyparams)
 }
 export function getPriceDifferData(params) {
+  const copyparams = _handleParams(params)
   open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
@@ -362,7 +379,7 @@ export function getPriceDifferData(params) {
   return new Promise((resolve, reject) => {
     let timeout = 0
     const func = () => {
-      _post(STAT_URL.GETPRICEDIFFERDATA, params)
+      _post(STAT_URL.GETPRICEDIFFERDATA, copyparams)
         .then((res) => {
           if (res.data.code === 20000) {
             resolve(res)
@@ -398,6 +415,7 @@ export function getPriceDifferData(params) {
 }
 
 export function dlGetPriceDifferData(params, type) {
+  const copyparams = _handleParams(params)
   open()
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
@@ -426,7 +444,11 @@ export function dlGetPriceDifferData(params, type) {
   let timeout = 0
   const func = async () => {
     try {
-      const result = await NDownLoad(params, STAT_URL.GETPRICEDIFFERDATA, type)
+      const result = await NDownLoad(
+        copyparams,
+        STAT_URL.GETPRICEDIFFERDATA,
+        type
+      )
       if (result === 20001) {
         if (timeout >= 20) {
           ElMessage.warning(
@@ -454,4 +476,14 @@ export function saveEcReportItem(params) {
 }
 export function getJanInfo(params) {
   return _post(STAT_URL.GETJANINFO, params)
+}
+function _handleParams(params) {
+  const paramscopy = cloneDeep(params)
+  if (params.cid_path && params.cid_path.indexOf('self@') > -1) {
+    const arr = params.cid_path.split('@')
+    arr.splice(arr.length - 2, 1)
+    paramscopy.cid_path = arr.join('@')
+    paramscopy.is_own_category = 1
+  }
+  return paramscopy
 }
