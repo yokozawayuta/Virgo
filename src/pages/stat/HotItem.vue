@@ -539,13 +539,14 @@ export default {
         })
         state.tableData.push(obj)
       })
-      state.tableData.splice(arr.length - state.amazonList, 0, {
-        index: $t('$asin_no_shop_item', {
-          value: state.amazonList,
-          value1: arr.length
+      if (state.market === 'amazon' && data?.append_list?.length > 0) {
+        state.tableData.splice(arr.length - state.amazonList, 0, {
+          index: $t('$asin_no_shop_item', {
+            value: state.amazonList,
+            value1: arr.length
+          })
         })
-      })
-      console.log(state.tableData)
+      }
       const TotalArr = []
       if (data.total_data) {
         state.isNeedTotal = true
@@ -700,13 +701,15 @@ export default {
         ) {
           if (
             rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
-            columnIndex === 0
+            columnIndex === 0 &&
+            state.amazonList > 0
           ) {
             return [1, state.tableName.length + 1]
           }
           if (
             rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
-            columnIndex !== 0
+            columnIndex !== 0 &&
+            state.amazonList > 0
           ) {
             return [0, 0]
           }
@@ -725,7 +728,10 @@ export default {
           }
         }
         if (columnIndex === 1) {
-          if (rowIndex === state.tableData.length - 12 - state.amazonList - 1) {
+          if (
+            rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+            state.amazonList > 0
+          ) {
             return [0, 0]
           }
           if (
@@ -743,7 +749,10 @@ export default {
           }
         }
         if (columnIndex === 2) {
-          if (rowIndex === state.tableData.length - 12 - state.amazonList - 1) {
+          if (
+            rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+            state.amazonList > 0
+          ) {
             return [0, 0]
           }
           if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
@@ -754,8 +763,8 @@ export default {
           // 有jan，maker 权限
           if (columnIndex === 4) {
             if (
-              rowIndex ===
-              state.tableData.length - 12 - state.amazonList - 1
+              rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+              state.amazonList > 0
             ) {
               return [0, 0]
             }
@@ -765,8 +774,8 @@ export default {
           }
           if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
             if (
-              rowIndex ===
-              state.tableData.length - 12 - state.amazonList - 1
+              rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+              state.amazonList > 0
             ) {
               return [0, 0]
             }
