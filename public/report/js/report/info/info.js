@@ -781,7 +781,7 @@ function SideFormScrollHandler() {
     requestAnimationFrame(function () {
       if (_top == 0) {
         // $('#side-form-list').css('margin-top', '')
-        $('#page-config').css('margin-top', '50px')
+        $('#page-config').css('margin-top', '0px')
       }
       if (_top < 0 && _top > -100) {
         // $('#side-form-list').css('margin-top', 100 + _top + 'px')
