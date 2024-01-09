@@ -1,14 +1,13 @@
 <template>
   <div style="width: 100%; height: 100%; position: absolute">
-    <iframe
-      :src="'/report/info.html?reportid=' + reportid"
-      style="width: 100%; height: 100%"
-    ></iframe>
+    <iframe :src="'/report/info.html?reportid=' + reportid" style="width: 100%; height: calc(100% - 5px)" id="iframePage"></iframe>
   </div>
 </template>
 <script>
-import { toRefs, reactive } from 'vue'
+import { toRefs, reactive, nextTick, computed, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+
+import store from 'src/store/index.js'
 export default {
   name: 'Info',
   setup() {
@@ -16,6 +15,29 @@ export default {
     const state = reactive({
       reportid: route.query.reportid
     })
+    const reportLayoutVisible = computed(() => {
+      return store.state.example.reportLayoutVisible
+    })
+    nextTick(() => {
+      const page = document.getElementById('iframePage')?.contentWindow
+      page.onscroll = function (e) {
+        const ifm = page.document.documentElement
+        if (ifm.scrollTop === 0) {
+          if (!reportLayoutVisible.value) {
+            store.commit('example/setReportLayoutVisible', true)
+          }
+        } else {
+          if (reportLayoutVisible.value) {
+            store.commit('example/setReportLayoutVisible', false)
+          }
+        }
+      }
+    })
+
+    onUnmounted(() => {
+      store.commit('example/setReportLayoutVisible', true)
+    })
+
     return {
       ...toRefs(state)
     }

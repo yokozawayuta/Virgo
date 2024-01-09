@@ -17,3 +17,7 @@ export function resetError(state) {
 export function setAllAuth(state, auth) {
   state.allAuth = auth
 }
+
+export function setReportLayoutVisible(state, status) {
+  state.reportLayoutVisible = status
+}

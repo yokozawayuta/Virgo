@@ -2,6 +2,7 @@ export default function () {
   return {
     error: '',
     errorMsg: '',
-    allAuth: {}
+    allAuth: {},
+    reportLayoutVisible: true
   }
 }
