@@ -1845,7 +1845,8 @@ function addCategorySearch() {
     return true
   }
   const completeObj = _input.myComplete({
-    url: 'http://www.ecapi.com/report/searchCategories',
+    // if dev,add base url here
+    url: '/api/report/searchCategories',
     minLength: 1, // 最少字符
     useAjax: true,
     ulCss: { borderRadius: '10px' },
@@ -2100,7 +2101,8 @@ function addMakerSearch() {
   const _makerSelector = $('#maker-select')
   // let myWidth = window.formApp.isEnlarged?1000:600;
   const completeObj = _input.myComplete({
-    url: 'http://www.ecapi.com/report/searchMakers',
+    // if dev,add base url here
+    url: '/api/report/searchMakers',
     ajaxData: function () {
       return { data: { name: _input.val(), markets: window.formApp.markets } }
     },
