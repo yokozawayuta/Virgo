@@ -114,7 +114,7 @@ export default {
   $checkboxIsEmpty: '最低一件以上フォルダを選択して下さい。',
   $allFoldersAreSelected: 'フォルダは最低１つは一覧に残す必要があります。',
   $itemCheckboxIsEmpty: '最低一件商品を選択して下さい。',
-  $AdjustDate: '調整日時',
+  $AdjustDate: '調整日',
   $toTop: '先頭へ',
   $upOne: '1つ上へ',
   $toTheEnd: '末尾へ',

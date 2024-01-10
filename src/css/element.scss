@@ -294,3 +294,8 @@
   color: #337ab7;
   cursor: pointer;
 }
+
+.el-table .is-sortable .cell:hover {
+  text-decoration: underline;
+  color: #337ab7 !important;
+}

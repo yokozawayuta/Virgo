@@ -46,9 +46,9 @@ import { $t } from 'src/boot/i18n'
 import { getHtml } from 'src/util/diff'
 
 import NTable from 'src/components/NTable.vue'
+import Tooltip from 'src/components/Tooltip'
 
 import HtmlText from 'src/pages/shop/component/htmlText.vue'
-
 export default {
   components: { NTable },
   props: ['data', 'emptyReport'],
@@ -164,6 +164,14 @@ export default {
       },
       {
         label: $t('$AdjustDate'),
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$AdjustDate')}</span>
+              <Tooltip msg="商品名が変更された日"></Tooltip>
+            </div>
+          )
+        },
         prop: 'update_date',
         width: '160'
       }
