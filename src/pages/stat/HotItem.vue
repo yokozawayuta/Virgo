@@ -192,7 +192,6 @@ export default {
               ? numFormat(res.data.data.summary.avg_price)
               : '-'
             if (res.data.data.list?.length > 0) {
-              getCharts(res.data.data.list)
               formatterData(res.data.data)
             }
             formatterTableName(res.data.data.dates)
@@ -371,19 +370,15 @@ export default {
                           ''
                         )}
                         <div>
-                          {scope.shop_title ? (
-                            <AddShopDialogVue
-                              iconLeft="fas fa-plus-circle"
-                              label={$t('$hotShop_table5')}
-                              checked={[
-                                { platform_shop_code: scope.platform_shop_code }
-                              ]}
-                              key={scope.platform_shop_code}
-                              onAddSuccess={($event) => shopSuccess($event)}
-                            ></AddShopDialogVue>
-                          ) : (
-                            ''
-                          )}
+                          <AddShopDialogVue
+                            iconLeft="fas fa-plus-circle"
+                            label={$t('$hotShop_table5')}
+                            checked={[
+                              { platform_shop_code: scope.platform_shop_code }
+                            ]}
+                            key={scope.platform_shop_code}
+                            onAddSuccess={($event) => shopSuccess($event)}
+                          ></AddShopDialogVue>
                         </div>
                       </div>
                     )
@@ -543,6 +538,7 @@ export default {
         })
         state.tableData.push(obj)
       })
+      getCharts(arr)
       if (state.market === 'amazon' && data?.append_list?.length > 0) {
         state.tableData.splice(arr.length - state.amazonList, 0, {
           index: $t('$asin_no_shop_item', {
@@ -708,7 +704,7 @@ export default {
             columnIndex === 0 &&
             state.amazonList > 0
           ) {
-            return [1, state.tableName.length + 1]
+            return [1, 4]
           }
           if (
             rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
@@ -862,7 +858,9 @@ export default {
           rowIndex < state.tableData.length - 12 &&
           state.isNeedTotal
         ) {
-          return { background: 'rgba(64, 158, 255, 0.2)' }
+          return {
+            background: 'rgb(217,236,255)'
+          }
         }
       }
     }
