@@ -307,7 +307,7 @@ export default {
                       class="shop-hover-underline"
                       v-html={scope.shop_title}
                     ></a>
-                    {state.isShow ? (
+                    {state.isShow && scope.shop_title ? (
                       <span class="add-btn" onClick={() => goToInfo(scope)}>
                         <i
                           class="far fa-chart-bar"
@@ -332,7 +332,7 @@ export default {
                         class="shop-hover-underline"
                         v-html={scope.shop_title}
                       ></a>
-                      {state.isShow ? (
+                      {state.isShow && scope.shop_title ? (
                         <span class="add-btn" onClick={() => goToInfo(scope)}>
                           <i
                             class="far fa-chart-bar"
@@ -355,7 +355,7 @@ export default {
                           class="shop-hover-underline"
                           v-html={scope.shop_title}
                         ></a>
-                        {state.isShow ? (
+                        {state.isShow && scope.shop_title ? (
                           <span
                             class="add-btn"
                             onClick={() => goToInfo(scope)}
@@ -371,15 +371,19 @@ export default {
                           ''
                         )}
                         <div>
-                          <AddShopDialogVue
-                            iconLeft="fas fa-plus-circle"
-                            label={$t('$hotShop_table5')}
-                            checked={[
-                              { platform_shop_code: scope.platform_shop_code }
-                            ]}
-                            key={scope.platform_shop_code}
-                            onAddSuccess={($event) => shopSuccess($event)}
-                          ></AddShopDialogVue>
+                          {scope.shop_title ? (
+                            <AddShopDialogVue
+                              iconLeft="fas fa-plus-circle"
+                              label={$t('$hotShop_table5')}
+                              checked={[
+                                { platform_shop_code: scope.platform_shop_code }
+                              ]}
+                              key={scope.platform_shop_code}
+                              onAddSuccess={($event) => shopSuccess($event)}
+                            ></AddShopDialogVue>
+                          ) : (
+                            ''
+                          )}
                         </div>
                       </div>
                     )

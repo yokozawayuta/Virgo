@@ -219,7 +219,7 @@ export default {
           label: $t('$logDate'),
           minWidth: 50,
           prop: 'date',
-          fitCloumn: true
+          fitColumn: true
         }
       ]
       if (data[0].category_rank.length > 0) {
