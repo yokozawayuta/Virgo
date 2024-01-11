@@ -545,7 +545,7 @@ export default {
         state.tableData.splice(arr.length - state.amazonList, 0, {
           index: $t('$asin_no_shop_item', {
             value: state.amazonList,
-            value1: arr.length
+            value1: state.resultList[4].value - data?.list?.length
           })
         })
       }
