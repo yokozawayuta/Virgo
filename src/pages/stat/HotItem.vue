@@ -113,6 +113,7 @@ export default {
       tableData: [],
       tableName: [],
       categoryNum: [],
+      noShopItemNum: 0,
       loading: false,
       resultList: [],
       isNeedTotal: true,
@@ -164,13 +165,14 @@ export default {
       state.showcharts = false
       state.lineCompareOption = null
       state.categoryNum = []
+      state.noShopItemNum = 0
       initResultList()
       state.loading = true
       getTrendData(formatter(downloadType))
         .then((res) => {
           if (res.data.code === 20000) {
             state.categoryNum = res.data.data.summary?.category_num || []
-
+            state.noShopItemNum = res.data.data.summary?.no_shop_item_num || 0
             state.resultList[0].value =
               prop.condition.show_type === 'sales'
                 ? numFormat(res.data.data.summary.condition_total / 1000)
@@ -545,7 +547,7 @@ export default {
         state.tableData.splice(arr.length - state.amazonList, 0, {
           index: $t('$asin_no_shop_item', {
             value: state.amazonList,
-            value1: state.resultList[4].value - data?.list?.length
+            value1: state.noShopItemNum
           })
         })
       }
