@@ -800,7 +800,7 @@ export default {
             ) {
               return [0, 0]
             }
-            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 13 && state.isNeedTotal) {
               return [1, 2]
             }
           }
@@ -811,7 +811,7 @@ export default {
             ) {
               return [0, 0]
             }
-            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 13 && state.isNeedTotal) {
               return [0, 0]
             }
           }
