@@ -280,14 +280,6 @@ export default {
           },
           {
             label: $t('$AdjustDate'),
-            headerRender(h, scope) {
-              return (
-                <div>
-                  <span>{$t('$AdjustDate')}</span>
-                  <Tooltip msg="価格が変更された日"></Tooltip>
-                </div>
-              )
-            },
             prop: 'update_date',
             minWidth: 100
           }
@@ -374,14 +366,6 @@ export default {
           },
           {
             label: $t('$AdjustDate'),
-            headerRender(h, scope) {
-              return (
-                <div>
-                  <span>{$t('$AdjustDate')}</span>
-                  <Tooltip msg="商品名が変更された日"></Tooltip>
-                </div>
-              )
-            },
             prop: 'update_date',
             width: 100
           }
@@ -477,14 +461,6 @@ export default {
           },
           {
             label: $t('$AdjustDate'),
-            headerRender(h, scope) {
-              return (
-                <div>
-                  <span>{$t('$AdjustDate')}</span>
-                  <Tooltip msg="ポイントが変更された日"></Tooltip>
-                </div>
-              )
-            },
             prop: 'update_date',
             with: 100
           }

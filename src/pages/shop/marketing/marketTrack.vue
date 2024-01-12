@@ -395,14 +395,6 @@ export default {
           },
           {
             label: $t('$AdjustDate'),
-            headerRender(h, scope) {
-              return (
-                <div>
-                  <span>{$t('$AdjustDate')}</span>
-                  <Tooltip msg="価格が変更された日"></Tooltip>
-                </div>
-              )
-            },
             prop: 'update_date',
             width: 200,
             sortable: 'custom'
@@ -505,14 +497,6 @@ export default {
           },
           {
             label: $t('$AdjustDate'),
-            headerRender(h, scope) {
-              return (
-                <div>
-                  <span>{$t('$AdjustDate')}</span>
-                  <Tooltip msg="商品名が変更された日"></Tooltip>
-                </div>
-              )
-            },
             prop: 'update_date',
             width: 200,
             sortable: 'custom'
@@ -637,14 +621,6 @@ export default {
           },
           {
             label: $t('$AdjustDate'),
-            headerRender(h, scope) {
-              return (
-                <div>
-                  <span>{$t('$AdjustDate')}</span>
-                  <Tooltip msg="ポイントが変更された日"></Tooltip>
-                </div>
-              )
-            },
             width: 200,
             prop: 'update_date',
             fitColumn: true,
@@ -723,15 +699,7 @@ export default {
             fitColumn: true
           },
           {
-            label: $t('$logDate'),
-            headerRender(h, scope) {
-              return h(
-                <span>
-                  <span>{$t('$logDate')}</span>
-                  <Tooltip msg={msg}></Tooltip>
-                </span>
-              )
-            },
+            label: msg,
             width: 200,
             prop: 'update_date',
             fitColumn: true,

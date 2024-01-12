@@ -10,8 +10,6 @@ import {
   getHtml
 } from 'src/util'
 
-import Tooltip from 'src/components/Tooltip.vue'
-
 import HtmlText from 'src/pages/shop/component/htmlText.vue'
 // const dmp = new diffMatchPatch.diff_match_patch() // eslint-disable-line new-cap
 
@@ -265,29 +263,14 @@ class TableRow {
   }
 
   _adjustDate(type) {
-    let msg = ''
-    if (type === 'price') {
-      msg = '価格が変更された日'
-    } else if (type === 'title') {
-      msg = '商品名が変更された日'
-    }
     return {
       label: $t('$AdjustDate'),
       headerRender(h, scope) {
-        if (msg) {
-          return (
-            <div>
-              <span>{$t('$AdjustDate')}</span>
-              <Tooltip msg={msg}></Tooltip>
-            </div>
-          )
-        } else {
-          return (
-            <div>
-              <span>{$t('$AdjustDate')}</span>
-            </div>
-          )
-        }
+        return (
+          <div>
+            <span>{$t('$AdjustDate')}</span>
+          </div>
+        )
       },
       width: 'auto',
       render: (h, scope) => dayjs(scope.update_date).format('YYYY-MM-DD')

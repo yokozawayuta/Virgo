@@ -46,7 +46,6 @@ import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
 
 import NTable from 'src/components/NTable.vue'
-import Tooltip from 'src/components/Tooltip'
 
 export default {
   components: { NTable },
@@ -156,14 +155,6 @@ export default {
       },
       {
         label: $t('$AdjustDate'),
-        headerRender(h, scope) {
-          return (
-            <div>
-              <span>{$t('$AdjustDate')}</span>
-              <Tooltip msg="価格が変更された日"></Tooltip>
-            </div>
-          )
-        },
         prop: 'update_date',
         width: '120'
       }

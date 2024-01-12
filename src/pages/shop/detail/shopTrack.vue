@@ -102,7 +102,6 @@ import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 import { ItemNoticePanel } from 'src/components/pages/item/'
@@ -311,14 +310,6 @@ export default {
           },
           {
             label: $t('$AdjustDate'),
-            headerRender(h, scope) {
-              return (
-                <div>
-                  <span>{$t('$AdjustDate')}</span>
-                  <Tooltip msg="価格が変更された日"></Tooltip>
-                </div>
-              )
-            },
             prop: 'update_date',
             width: 120
           }
@@ -419,14 +410,6 @@ export default {
           },
           {
             label: $t('$AdjustDate'),
-            headerRender(h, scope) {
-              return (
-                <div>
-                  <span>{$t('$AdjustDate')}</span>
-                  <Tooltip msg="商品名が変更された日"></Tooltip>
-                </div>
-              )
-            },
             prop: 'update_date',
             width: 100
           }
@@ -504,15 +487,7 @@ export default {
             fitColumn: true
           },
           {
-            label: $t('$logDate'),
-            headerRender(h, scope) {
-              return h(
-                <span>
-                  <span>{$t('$logDate')}</span>
-                  <Tooltip msg={msg}></Tooltip>
-                </span>
-              )
-            },
+            label: msg,
             width: 100,
             prop: 'update_date',
             fitColumn: true

@@ -63,7 +63,6 @@ import store from 'src/store/index.js'
 import { arrayToString, getAddDate, getSmallImg, numFormat } from 'src/util'
 
 import { ChartFrame, NTable } from 'src/components/'
-import Tooltip from 'src/components/Tooltip'
 
 export default defineComponent({
   name: 'Rename',
@@ -185,14 +184,6 @@ export default defineComponent({
       },
       adjustDate: {
         label: $t('$AdjustDate'),
-        headerRender(h, scope) {
-          return (
-            <div>
-              <span>{$t('$AdjustDate')}</span>
-              <Tooltip msg="価格が変更された日"></Tooltip>
-            </div>
-          )
-        },
         prop: 'update_date',
         width: 'auto',
         render: (h, scope) => dayjs(scope.update_date).format('YYYY-MM-DD')
