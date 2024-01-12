@@ -193,8 +193,13 @@ export default {
             state.resultList[5].value = res.data.data.summary.avg_price
               ? numFormat(res.data.data.summary.avg_price)
               : '-'
-            formatterData(res.data.data)
-            formatterTableName(res.data.data.dates)
+            if (
+              res.data.data.list.length > 0 ||
+              res.data.data.append_list.length > 0
+            ) {
+              formatterData(res.data.data)
+              formatterTableName(res.data.data.dates)
+            }
           } else {
             ElMessage.error(res.data.message)
           }
