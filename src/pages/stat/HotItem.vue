@@ -801,23 +801,23 @@ export default {
         } else {
           if (columnIndex === 4) {
             if (
-              rowIndex ===
-              state.tableData.length - 12 - state.amazonList - 1
+              rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+              state.amazonList > 0
             ) {
               return [0, 0]
             }
-            if (rowIndex >= state.tableData.length - 13 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [1, 2]
             }
           }
           if (columnIndex === 5) {
             if (
-              rowIndex ===
-              state.tableData.length - 12 - state.amazonList - 1
+              rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+              state.amazonList > 0
             ) {
               return [0, 0]
             }
-            if (rowIndex >= state.tableData.length - 13 && state.isNeedTotal) {
+            if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
           }
