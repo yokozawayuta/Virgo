@@ -575,34 +575,40 @@ export default {
           index: item.index,
           item_img: '',
           title: item.title,
-          brand_name: '',
+          brand_name:
+            prop.condition.show_type === 'sales'
+              ? $t('$stat_sales_price')
+              : $t('$stat_sales_num_price'),
           maker_title: $t('$stat_all'),
           jan:
             prop.condition.show_type === 'sales'
               ? $t('$stat_sales_price')
               : $t('$stat_sales_num_price'),
           asin: '',
-          first_date: ''
+          first_date:
+            prop.condition.show_type === 'sales'
+              ? $t('$stat_sales_price')
+              : $t('$stat_sales_num_price')
         }
         const obj1 = {
           index: item.index,
           item_img: '',
           title: item.title,
-          brand_name: '',
+          brand_name: $t('$stat_avg_price'),
           maker_title: $t('$stat_all'),
           jan: $t('$stat_avg_price'),
           asin: '',
-          first_date: ''
+          first_date: $t('$stat_avg_price')
         }
         const obj2 = {
           index: item.index,
           item_img: '',
           title: item.title,
-          brand_name: '',
+          brand_name: $t('$stat_sale_share'),
           maker_title: $t('$stat_all'),
           jan: $t('$stat_sale_share'),
           asin: '',
-          first_date: ''
+          first_date: $t('$stat_sale_share')
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
