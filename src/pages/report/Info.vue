@@ -1,6 +1,11 @@
 <template>
   <div style="width: 100%; height: 100%; position: absolute">
-    <iframe :src="'/report/info.html?reportid=' + reportid" style="width: 100%; height: calc(100% - 5px)" id="iframePage"></iframe>
+    <!-- // if dev,add base url here -->
+    <iframe
+      :src="'/report/info.html?reportid=' + reportid"
+      style="width: 100%; height: calc(100% - 5px)"
+      id="iframePage"
+    ></iframe>
   </div>
 </template>
 <script>
