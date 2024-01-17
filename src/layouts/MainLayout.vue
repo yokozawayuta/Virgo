@@ -389,7 +389,7 @@
       <div class="nav" v-else-if="market === 'amazon'">
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
-          :href="url.url2"
+          :href="url.url2_old_amazon"
           v-if="authVisibleMap.amazon.share"
         >
           ランク分析
@@ -602,6 +602,7 @@ export default {
         url1: `${process.env.BASEURL}/site/page?view=rule`,
 
         url2: `${process.env.BASEURL}/v/rank/index?Cpage=${market.value}`,
+        url2_old_amazon: `${process.env.BASEURL}/share?market=2`,
 
         url7: `${process.env.BASEURL}/history`,
         url8: `${process.env.BASEURL}/brand`,
@@ -966,10 +967,10 @@ export default {
             query: { Cpage: 'yahoo' }
           })
         } else if (authVisibleMap.value.yahoo.share) {
-          window.location.href = url.value.url12.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market}`
-          )
+          router.push({
+            name: 'rankIndex',
+            query: { Cpage: 'yahoo' }
+          })
         } else if (authVisibleMap.value.yahoo.analysis) {
           router.push({
             name: 'makerGrowth',
@@ -1011,10 +1012,7 @@ export default {
             query: { Cpage: 'amazon' }
           })
         } else if (authVisibleMap.value.amazon.share) {
-          window.location.href = url.value.url18.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market}`
-          )
+          window.location.href = url.value.url2_old_amazon
         } else if (authVisibleMap.value.amazon.analysis) {
           router.push({
             name: 'makerGrowth',
@@ -1042,7 +1040,11 @@ export default {
         route.path.indexOf('/rank') > -1 &&
         authVisibleMap.value[newMarket].share
       ) {
-        router.push({ name: 'rankIndex', query: { Cpage: newMarket } })
+        if (newMarket === 'amazon') {
+          window.location.href = url.value.url2_old_amazon
+        } else {
+          router.push({ name: 'rankIndex', query: { Cpage: newMarket } })
+        }
       } else if (
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
