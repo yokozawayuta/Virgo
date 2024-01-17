@@ -29,7 +29,7 @@
       >
         <li class="item-list-li b-flex" style="padding: 0px">
           <div class="item-img-container">
-            <a href="#" class="b-img-center">
+            <a class="b-img-center">
               <img :src="data.item_infos.item_image" />
             </a>
           </div>
@@ -113,7 +113,7 @@
     <div
       class=""
       style="margin-bottom: 10px"
-      v-if="Object.keys(topTenSimilar).length > 0"
+      v-if="topTenSimilar?.list?.length > 0"
     >
       <label
         style="margin-left: 10px; margin-right: 10px"
@@ -192,7 +192,7 @@
     <div
       class=""
       style="margin-bottom: 10px"
-      v-if="Object.keys(topTenAll).length > 0"
+      v-if="topTenAll?.list?.length > 0"
     >
       <label
         style="margin-left: 10px; margin-right: 10px"
