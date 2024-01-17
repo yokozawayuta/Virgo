@@ -175,8 +175,12 @@ export default {
         ) {
           window.location.href = `${process.env.BASEURL}/share?market=2`
         }
+      },
+      {
+        immediate: true
       }
     )
+
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
