@@ -1315,6 +1315,7 @@ export default {
             localStorage.setItem(market.value + 'shop-dateRange', params)
           }
         }
+        market.value = newVal
       },
       {
         deep: true

@@ -735,3 +735,8 @@ label {
     text-decoration: underline;
   }
 }
+.b-img-center {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+}
