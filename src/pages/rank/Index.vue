@@ -60,6 +60,8 @@
 import { ref, reactive, toRefs, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import store from 'src/store/index.js'
+
 import Category from './components/Category'
 export default {
   name: 'Index',
@@ -165,8 +167,20 @@ export default {
           condition.value.market = route.query?.Cpage || 'rakuten'
           tab.value = 'index'
         }
+
+        if (
+          newVal === 'amazon' &&
+          (!getAllAuthPro('ServicePackSuperAdmin') ||
+            !getAllAuthPro('ServicePackAdmin'))
+        ) {
+          window.location.href = `${process.env.BASEURL}/share?market=2`
+        }
       }
     )
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
     return {
       ...toRefs(state),
       condition,

@@ -29,7 +29,7 @@
       >
         <li class="item-list-li b-flex" style="padding: 0px">
           <div class="item-img-container">
-            <a href="#">
+            <a href="#" class="b-img-center">
               <img :src="data.item_infos.item_image" />
             </a>
           </div>
@@ -142,13 +142,15 @@
           v-for="item in topTenSimilar.list"
           :key="item.unique_item_code"
         >
-          <div class="item-img-container">
+          <div class="item-img-container b-img-center">
             <a
               class="info-link"
               target="_blank"
               @click="jumpToDetail(item.unique_item_code, condition.cid_path)"
             >
-              <img :src="item['item_image']" />
+              <img :src="item['item_image']" v-if="item['item_image']" />
+
+              <img src="~assets/img/sample_img_4@1x.png" v-else />
             </a>
             <i
               :class="[
@@ -164,9 +166,14 @@
             </i>
           </div>
           <div class="item-info-container item-info-name">
-            <a :href="item['item_url']" class="ec-link b-hover-underline">
+            <a
+              :href="item['item_url']"
+              class="ec-link b-hover-underline"
+              v-if="item['item_title']"
+            >
               {{ item['item_title'] }}
             </a>
+            <span v-else>-</span>
           </div>
           <div class="item-info-container item-info-price">
             <font-awesome-icon :icon="['fas', 'fa-jpy']" class="q-mr-xs" />
@@ -218,13 +225,14 @@
           v-for="item in topTenAll.list"
           :key="item.unique_item_code"
         >
-          <div class="item-img-container">
+          <div class="item-img-container b-img-center">
             <a
               class="info-link"
               target="_blank"
               @click="jumpToDetail(item.unique_item_code, item.cid_path)"
             >
-              <img :src="item['item_image']" />
+              <img :src="item['item_image']" v-if="item['item_image']" />
+              <img src="~assets/img/sample_img_4@1x.png" v-else />
             </a>
             <i
               :class="[
@@ -240,9 +248,14 @@
             </i>
           </div>
           <div class="item-info-container item-info-name">
-            <a :href="item['item_url']" class="ec-link b-hover-underline">
+            <a
+              :href="item['item_url']"
+              class="ec-link b-hover-underline"
+              v-if="item['item_title']"
+            >
               {{ item['item_title'] }}
             </a>
+            <span v-else>-</span>
           </div>
           <div class="item-info-container item-info-price">
             <font-awesome-icon :icon="['fas', 'fa-jpy']" class="q-mr-xs" />
@@ -410,6 +423,9 @@ export default {
     }
 
     function jumpToDetail(uniqueItemCode, cid) {
+      if (!uniqueItemCode || !cid) {
+        return
+      }
       router.push({
         name: 'rankDetail',
         query: {

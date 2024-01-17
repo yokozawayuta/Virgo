@@ -38,13 +38,17 @@
 
           <div class="item-img-container">
             <a
-              class="info-link b-pointer"
+              class="info-link b-pointer b-img-center"
               @click="jumpToDetail(item.unique_item_code, item.cid_path)"
               v-if="type !== 'detail'"
             >
               <img :src="item['item_image']" />
             </a>
-            <span class="info-link b-pointer" style="width: 160px" v-else>
+            <span
+              class="info-link b-pointer b-img-center"
+              style="width: 160px"
+              v-else
+            >
               <img :src="item['item_image']" />
             </span>
           </div>
