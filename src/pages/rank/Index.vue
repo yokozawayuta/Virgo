@@ -170,8 +170,8 @@ export default {
 
         if (
           newVal === 'amazon' &&
-          (!getAllAuthPro('ServicePackSuperAdmin') ||
-            !getAllAuthPro('ServicePackAdmin'))
+          !getAllAuthPro('ServicePackSuperAdmin') &&
+          !getAllAuthPro('ServicePackAdmin')
         ) {
           window.location.href = `${process.env.BASEURL}/share?market=2`
         }
