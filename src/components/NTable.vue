@@ -287,6 +287,7 @@ export default defineComponent({
   display: inline-block;
   overflow: auto;
   white-space: nowrap;
+  vertical-align: top;
   width: auto;
 }
 
