@@ -3,7 +3,7 @@
     <!-- // if dev,add base url here -->
     <iframe
       :src="'/report/info.html?reportid=' + reportid"
-      style="width: 100%; height: calc(100% - 5px)"
+      style="width: 100%; height: calc(100% - 5px); border: none"
       id="iframePage"
     ></iframe>
   </div>
