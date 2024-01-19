@@ -13,3 +13,9 @@ export const setCatalogInfo = (state, payload) => {
 export const setShopDetailDayTime = (state, payload) => {
   state.shopDetailDayTime = payload
 }
+export const setShopCategoryMonthTime = (state, payload) => {
+  state.shopCategoryMonthTime = payload
+}
+export const setSalesTotalTime = (state, payload) => {
+  state.salesTotalTime = payload
+}

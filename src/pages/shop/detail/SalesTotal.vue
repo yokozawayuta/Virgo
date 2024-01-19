@@ -81,6 +81,7 @@ import { cloneDeep, debounce } from 'lodash'
 
 import { getSalesTotal } from 'src/api/shop/shop'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { barBaseOption, PieBaseOption, useChart } from 'src/util/chart.js'
 import { getMonthsInRange } from 'src/util/date'
 import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
@@ -117,6 +118,9 @@ export default {
     })
     if (!state.date) {
       state.date = arr[arr.length - 2]
+    }
+    if (store.getters['item/getSalesTotalTime']) {
+      state.date = store.getters['item/getSalesTotalTime']
     }
     const params = reactive({
       market: state.market,
@@ -243,6 +247,7 @@ export default {
     }
     const getData = debounce(function () {
       params.date = state.date
+      store.commit('item/setSalesTotalTime', state.date)
       getTableData()
     }, 500)
     const {

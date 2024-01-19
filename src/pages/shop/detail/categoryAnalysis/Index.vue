@@ -61,6 +61,7 @@ import { debounce } from 'lodash'
 
 import { getCategorySales, SHOP_URL } from 'src/api/shop'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { dateIsSameOrBefore } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 import { NDownLoad } from 'src/util/download'
@@ -147,10 +148,15 @@ export default {
         }
       ]
     })
+
     const submitForm = debounce(async () => {
       if (state.formRef) {
         try {
           await state.formRef.validate()
+          store.commit('item/setShopCategoryMonthTime', [
+            state.dateStart,
+            state.dateEnd
+          ])
           clickSearch()
         } catch (error) {}
       }
@@ -207,6 +213,10 @@ export default {
     }
 
     onMounted(() => {
+      if (store.getters['item/getShopCategoryMonthTime'].length > 0) {
+        state.dateStart = store.getters['item/getShopCategoryMonthTime'][0]
+        state.dateEnd = store.getters['item/getShopCategoryMonthTime'][1]
+      }
       clickSearch()
     })
 
