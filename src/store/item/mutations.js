@@ -1,4 +1,4 @@
-export const increment = state => {
+export const increment = (state) => {
   state.count++
 }
 export const setNoticeItemLimit = (state, payload) => {
@@ -9,4 +9,7 @@ export const setNoticeItemCount = (state, payload) => {
 }
 export const setCatalogInfo = (state, payload) => {
   state.catalogInfo = payload
+}
+export const setShopDetailDayTime = (state, payload) => {
+  state.shopDetailDayTime = payload
 }

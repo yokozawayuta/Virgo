@@ -86,6 +86,7 @@ import { debounce } from 'lodash'
 import { getTrackData } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import store from 'src/store/index.js'
 import { setShopSession } from 'src/util'
 import {
   getHtml,
@@ -149,6 +150,10 @@ export default {
       },
       formRef: null
     })
+    if (store.getters['item/getShopDetailTime'].length > 0) {
+      state.dateStart = store.getters['item/getShopDetailTime'][0]
+      state.dateEnd = store.getters['item/getShopDetailTime'][1]
+    }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
@@ -610,6 +615,10 @@ export default {
       if (state.formRef) {
         try {
           await state.formRef.validate()
+          store.commit('item/setShopDetailDayTime', [
+            state.dateStart,
+            state.dateEnd
+          ])
           getData('search', '')
         } catch (error) {}
       }
