@@ -106,6 +106,7 @@ import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
+import Tooltip from 'src/components/Tooltip'
 import CategoryCascadeSales from 'src/components/categorySales.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
@@ -627,6 +628,12 @@ export default {
           }
         ]
       } else {
+        let msg = ''
+        if (params.track_type === 'new_item') {
+          msg = '初回取得日'
+        } else if (params.track_type === 'rank') {
+          msg = 'ランク入り日'
+        }
         state.tableName = [
           // img 商品名 category 日期
           {
@@ -692,7 +699,7 @@ export default {
             fitColumn: true
           },
           {
-            label: $t('$logDate'),
+            label: msg,
             width: 200,
             prop: 'update_date',
             fitColumn: true,

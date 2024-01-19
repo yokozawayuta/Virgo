@@ -415,6 +415,12 @@ export default {
           }
         ]
       } else {
+        let msg = ''
+        if (params.track_type === 'new_item') {
+          msg = '初回取得日'
+        } else if (params.track_type === 'rank') {
+          msg = 'ランク入り日'
+        }
         state.tableName = [
           // img 商品名 category 日期
           {
@@ -481,7 +487,7 @@ export default {
             fitColumn: true
           },
           {
-            label: $t('$logDate'),
+            label: msg,
             width: 100,
             prop: 'update_date',
             fitColumn: true
