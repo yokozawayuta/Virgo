@@ -4,6 +4,13 @@
       <span class="split" v-if="index !== 0">></span>
       <span>{{ item }}</span>
     </template>
+    <el-button
+      plain
+      class="allReadButton"
+      @click="store.dispatch('plan/markAllRead')"
+    >
+      全て既読
+    </el-button>
   </div>
   <div class="container">
     <el-container ref="totalBox">
@@ -42,6 +49,9 @@ const pageInit = async () => {
       store.dispatch('plan/fetchDataPlanning'),
       store.dispatch('plan/fetchDataDone')
     ])
+    store.dispatch('plan/initUnreadCount')
+    store.dispatch('plan/initContentBox')
+    store.dispatch('plan/initFBData')
   } catch (e) {
     ElMessage('通信に失敗しました。')
   }
@@ -88,6 +98,12 @@ pageInit()
       padding: 2px 16px 8px;
       width: 100%;
     }
+  }
+}
+
+.breadCrumb {
+  .allReadButton {
+    margin-left: 16px;
   }
 }
 

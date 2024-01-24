@@ -5,7 +5,7 @@ export default () => ({
   planListDone: [],
   contentHeader: { label: '', title: '', date: '' },
   contentBlocks: [],
-  // default: blue, success: green, warning: yellow
-  tagMap: { データ精度: '', 新機能: 'success', 改善: 'warning' },
-  isLoading: false
+  isLoading: false,
+  isUpdating: false,
+  unreadCount: 0
 })

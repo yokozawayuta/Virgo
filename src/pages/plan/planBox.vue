@@ -14,7 +14,15 @@
           @row-click="fetchPlanDetailPlanning"
         >
           <!-- el-table-column width can only be set here-->
-          <el-table-column prop="title" label="タイトル" />
+          <el-table-column prop="title" label="タイトル">
+            <template #default="scope">
+              <span v-if="!scope.row.isRead">
+                <b>{{ scope.row.title }}</b>
+              </span>
+              <span v-else>{{ scope.row.title }}</span>
+            </template>
+          </el-table-column>
+
           <el-table-column
             prop="date"
             label="公開日"
@@ -63,7 +71,14 @@
           @row-click="fetchPlanDetailDone"
         >
           <!-- el-table-column properties width can only be set here-->
-          <el-table-column prop="title" label="タイトル" />
+          <el-table-column prop="title" label="タイトル">
+            <template #default="scope">
+              <span v-if="!scope.row.isRead">
+                <b>{{ scope.row.title }}</b>
+              </span>
+              <span v-else>{{ scope.row.title }}</span>
+            </template>
+          </el-table-column>
           <el-table-column
             prop="date"
             label="公開日"
@@ -126,6 +141,7 @@ const changePageFinish = (pageNum) => {
 }
 
 const fetchPlanDetail = (plan) => {
+  store.dispatch('plan/changePageRead', plan)
   store.dispatch('plan/changeHeader', plan)
   store.dispatch('plan/getData', plan.id)
 }
