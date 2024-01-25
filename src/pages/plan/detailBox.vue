@@ -8,10 +8,7 @@
             <span class="boxTitleText">{{ $t('$planDetail') }}</span>
           </div>
           <div class="cardHeader">
-            <el-tag
-              class="elTag"
-              :type="store.getters['plan/getTagType'][contentHeader.label]"
-            >
+            <el-tag class="elTag" :type="getTagType(contentHeader.label)">
               {{ contentHeader.label }}
             </el-tag>
             <p class="contentTitle">{{ contentHeader.title }}</p>
@@ -41,6 +38,7 @@
 import { computed } from 'vue'
 
 import store from 'src/store/index.js'
+import { getTagType } from 'src/util/plan.js'
 
 const props = defineProps(['autoHeight'])
 
@@ -183,7 +181,7 @@ p {
           }
 
           .notion-table {
-            border-collapse: collapse ;
+            border-collapse: collapse;
             border-left: 1px solid #ccc;
             border-top: 1px solid #ccc;
             margin-bottom: 20px;

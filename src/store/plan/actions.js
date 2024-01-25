@@ -22,7 +22,6 @@ export const fetchDataPlanning = async (context) => {
     }
     const data = await res.json()
     await context.dispatch('parserDataPlanning', data)
-    // context.dispatch('initContentBox')
   } catch (e) {
     throw new Error('planning tasks parser error:' + e)
   }

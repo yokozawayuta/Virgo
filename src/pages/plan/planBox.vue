@@ -38,7 +38,7 @@
             align="center"
           >
             <template #default="scope">
-              <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
+              <el-tag :type="getTagType(scope.row.label)">
                 {{ scope.row.label }}
               </el-tag>
             </template>
@@ -94,7 +94,7 @@
             align="center"
           >
             <template #default="scope">
-              <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
+              <el-tag :type="getTagType(scope.row.label)">
                 {{ scope.row.label }}
               </el-tag>
             </template>
@@ -117,6 +117,7 @@
 import { ref, computed, watch } from 'vue'
 
 import store from 'src/store/index.js'
+import { getTagType } from 'src/util/plan.js'
 
 const planListTablePlaning = ref()
 const planListTableDone = ref()

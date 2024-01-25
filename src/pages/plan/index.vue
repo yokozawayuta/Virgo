@@ -51,7 +51,6 @@ const pageInit = async () => {
     ])
     store.dispatch('plan/initUnreadCount')
     store.dispatch('plan/initContentBox')
-    store.dispatch('plan/initFBData')
   } catch (e) {
     ElMessage('通信に失敗しました。')
   }

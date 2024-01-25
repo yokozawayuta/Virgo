@@ -1279,8 +1279,6 @@ export default {
     }
 
     const checkUnreadCount = async () => {
-      // localStorage.removeItem('unreadCount')
-      // localStorage.removeItem('readList')
       const now = Date.now()
       const expireTime = localStorage.getItem('expireTime')
       const unreadCount = localStorage.getItem('unreadCount')
