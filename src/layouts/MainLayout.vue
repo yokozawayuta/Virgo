@@ -246,9 +246,8 @@
       </q-toolbar>
       <div class="nav" v-if="market === 'rakuten'">
         <a
-          :class="['navItem']"
+          :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url2"
-          target="_blank"
           v-if="authVisibleMap.rakuten.share"
         >
           ランク分析
@@ -357,9 +356,8 @@
 
       <div class="nav" v-else-if="market === 'yahoo'">
         <a
-          :class="['navItem']"
-          :href="url.url12"
-          target="_blank"
+          :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
+          :href="url.url2"
           v-if="authVisibleMap.yahoo.share"
         >
           ランク分析
@@ -433,9 +431,8 @@
 
       <div class="nav" v-else-if="market === 'amazon'">
         <a
-          :class="['navItem']"
-          :href="url.url18"
-          target="_blank"
+          :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
+          :href="url.url2_old_amazon"
           v-if="authVisibleMap.amazon.share"
         >
           ランク分析
@@ -536,12 +533,7 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="page-padding">
-        <router-view
-          v-if="
-            $route.fullPath.includes('stat') ||
-            $route.fullPath.includes('asinTrend')
-          "
-        />
+        <router-view v-if="keepPath($route.fullPath)" />
         <router-view v-else :key="$route.fullPath" />
       </q-page>
     </q-page-container>
@@ -653,16 +645,14 @@ export default {
       return {
         url1: `${process.env.BASEURL}/site/page?view=rule`,
 
-        url2: `${process.env.BASEURL}/share?market=0`,
+        url2: `${process.env.BASEURL}/v/rank/index?Cpage=${market.value}`,
+        url2_old_amazon: `${process.env.BASEURL}/share?market=2`,
 
         url7: `${process.env.BASEURL}/history`,
         url8: `${process.env.BASEURL}/brand`,
         url9: `${process.env.BASEURL}/edc`,
         url10: `${process.env.BASEURL}/rank`,
 
-        url12: `${process.env.BASEURL}/share?market=1`,
-
-        url18: `${process.env.BASEURL}/share?market=2`,
         url19: `${process.env.BASEURL}/top?Cpage=amazon`,
 
         url15: `${process.env.BASEURL}/personal?Cpage=amazon`,
@@ -1001,10 +991,10 @@ export default {
             query: { Cpage: 'rakuten' }
           })
         } else if (authVisibleMap.value.rakuten.share) {
-          window.location.href = url.value.url2.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market}`
-          )
+          router.push({
+            name: 'rankIndex',
+            query: { Cpage: 'rakuten' }
+          })
         } else if (authVisibleMap.value.rakuten.analysis) {
           router.push({
             name: 'makerGrowth',
@@ -1046,10 +1036,10 @@ export default {
             query: { Cpage: 'yahoo' }
           })
         } else if (authVisibleMap.value.yahoo.share) {
-          window.location.href = url.value.url12.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market}`
-          )
+          router.push({
+            name: 'rankIndex',
+            query: { Cpage: 'yahoo' }
+          })
         } else if (authVisibleMap.value.yahoo.analysis) {
           router.push({
             name: 'makerGrowth',
@@ -1091,10 +1081,7 @@ export default {
             query: { Cpage: 'amazon' }
           })
         } else if (authVisibleMap.value.amazon.share) {
-          window.location.href = url.value.url18.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market}`
-          )
+          window.location.href = url.value.url2_old_amazon
         } else if (authVisibleMap.value.amazon.analysis) {
           router.push({
             name: 'makerGrowth',
@@ -1119,6 +1106,15 @@ export default {
     function onItemClick(newMarket) {
       market.value = newMarket
       if (
+        route.path.indexOf('/rank') > -1 &&
+        authVisibleMap.value[newMarket].share
+      ) {
+        if (newMarket === 'amazon') {
+          window.location.href = url.value.url2_old_amazon
+        } else {
+          router.push({ name: 'rankIndex', query: { Cpage: newMarket } })
+        }
+      } else if (
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
@@ -1192,6 +1188,11 @@ export default {
 
     function checkEnterAuth(newMarket) {
       if (
+        route.path.indexOf('/rank') > -1 &&
+        authVisibleMap.value[newMarket].share
+      ) {
+        return true
+      } else if (
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
@@ -1280,7 +1281,9 @@ export default {
     }
 
     function getActiveTab() {
-      if (route.path.indexOf('/dashboard') > -1) {
+      if (route.path.indexOf('/rank') > -1) {
+        tab.value = 'share'
+      } else if (route.path.indexOf('/dashboard') > -1) {
         tab.value = 'dashboard'
       } else if (route.path.indexOf('/shop/') > -1) {
         tab.value = 'shop'
@@ -1350,6 +1353,18 @@ export default {
     setTimeout(function () {
       getGtm(window, document, 'script', 'dataLayer', 'GTM-TJNB8LZ')
     }, 300)
+
+    function keepPath(fullPath) {
+      const list = ['stat', 'rank/index', 'rank/search', 'asinTrend']
+      let result = false
+
+      list.forEach((item) => {
+        if (fullPath.includes(item)) {
+          result = true
+        }
+      })
+      return result
+    }
     watch(
       () => route.query.Cpage,
       async (newVal) => {
@@ -1370,6 +1385,9 @@ export default {
             })
             localStorage.setItem(market.value + 'shop-dateRange', params)
           }
+        }
+        if (newVal) {
+          market.value = newVal
         }
       },
       {
@@ -1404,6 +1422,8 @@ export default {
       noticeMessageUrl,
       calculationMap,
       calculation
+      noticeMessageUrl,
+      keepPath
     }
   }
 }

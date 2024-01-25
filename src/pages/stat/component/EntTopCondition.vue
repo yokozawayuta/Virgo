@@ -1,9 +1,9 @@
 <template>
-  <el-row v-show="tab !== '7'">
+  <el-row v-if="tab !== '7'">
     <el-col
       :span="3"
       style="min-width: 160px"
-      v-show="tab === '1' || tab === '2'"
+      v-if="tab === '1' || tab === '2'"
     >
       <NStatSelect
         v-model="segment_type"
@@ -39,7 +39,7 @@
       :span="3"
       class="stat-rank"
       style="min-width: 150px"
-      v-show="
+      v-if="
         tab === '3' ||
         tab === '5' ||
         tab === '4' ||
@@ -54,7 +54,7 @@
         Id="showSortId"
       ></NStatSelect>
     </el-col>
-    <el-col :span="11" v-show="tab === '3' || tab === '5'">
+    <el-col :span="11" v-if="tab === '3' || tab === '5'">
       <div class="search-condition">
         <span class="title">{{ $t('$stat_search_key') }}</span>
         <div class="keyWord">
@@ -65,7 +65,7 @@
         </div>
       </div>
     </el-col>
-    <el-col :span="4" v-show="tab === '3' || tab === '5'">
+    <el-col :span="4" v-if="tab === '3' || tab === '5'">
       <div class="search-condition">
         <span class="title">&nbsp;</span>
         <span class="search-key" @click="openDialog">
@@ -74,7 +74,7 @@
       </div>
     </el-col>
   </el-row>
-  <el-row v-show="tab === '7'">
+  <el-row v-if="tab === '7'">
     <el-col :span="4">
       <div class="search-condition">
         <span class="title">{{ $t('$stat_min') }}</span>
@@ -385,16 +385,54 @@ export default {
         label: $t('$trend_index9')
       })
     }
-    const showTypeList = [
-      {
-        value: 'sales',
-        label: $t('$trend_index10')
+    const showTypeList = computed(() => {
+      if ([1, 2, 4, 7].includes(props.tab * 1)) {
+        return [
+          {
+            value: 'sales',
+            label: $t('$trend_index10')
+          },
+          {
+            value: 'num',
+            label: $t('$trend_index11')
+          },
+          {
+            value: 's_item_count',
+            label: $t('$sku'),
+            tooltip: $t('$sku_tooltip')
+          }
+        ]
+      } else {
+        return [
+          {
+            value: 'sales',
+            label: $t('$trend_index10')
+          },
+          {
+            value: 'num',
+            label: $t('$trend_index11')
+          }
+        ]
+      }
+    })
+
+    function fixShowType(value) {
+      if ([3, 5].includes(value * 1)) {
+        if (props.condition.show_type === 's_item_count') {
+          state.show_type = 'sales'
+        }
+      }
+    }
+    watch(
+      () => props.tab,
+      (value) => {
+        fixShowType(value)
       },
       {
-        value: 'num',
-        label: $t('$trend_index11')
+        immediate: true
       }
-    ]
+    )
+
     const priceSegment = [
       {
         value: 2,
@@ -730,6 +768,8 @@ export default {
           localStorage.setItem('keyWordList', JSON.stringify(keywordList))
         }
       }
+
+      fixShowType(props.tab)
       emit('searchData', state)
     }
 
@@ -848,6 +888,7 @@ export default {
       state.changePriceDialog = false
       emit('changePrice', state)
     }, 500)
+
     return {
       ...toRefs(state),
       ...toRefs(dialogObj),

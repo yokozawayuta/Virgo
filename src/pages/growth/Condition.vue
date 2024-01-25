@@ -401,8 +401,18 @@ export default defineComponent({
         condition.market === 'amazon' ||
         condition.market === 'amazontree'
       ) {
-        resultArr = calculationMap.get('amazon').list
-        result = calculationMap.get('amazon').default
+        if (getAllAuthEnt('AmazonCalculationBeta')) {
+          resultArr.push({ label: $t('$condition32'), value: 'v3' })
+        }
+        if (getAllAuthEnt('AmazonCalculationV4')) {
+          resultArr.push({ label: 'Beta', value: 'v4' })
+        }
+        if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
+          result = 'v3'
+        }
+        if (getAllAuthEnt('AmazonCalculationV4Default')) {
+          result = 'v4'
+        }
         options.calculationOption = resultArr
       } else {
         resultArr = calculationMap.get('yahoo').list

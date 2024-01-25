@@ -419,11 +419,14 @@ export default {
         name: 'ent',
         query: { type: state.tab, Cpage: state.market }
       })
-      if (state.tab === '7') {
-        state.topConditionRef.searchData(true)
-      } else {
-        state.topConditionRef.searchData()
-      }
+
+      nextTick(() => {
+        if (state.tab === '7') {
+          state.topConditionRef.searchData(true)
+        } else {
+          state.topConditionRef.searchData()
+        }
+      })
     }
     function switchTab1(type, $event) {
       if ($event.ctrlKey || $event.metaKey) {

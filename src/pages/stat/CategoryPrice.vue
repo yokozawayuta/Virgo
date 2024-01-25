@@ -100,12 +100,11 @@ import Oldie from 'highcharts/modules/oldie'
 import Variwide from 'highcharts/modules/variwide'
 import Xrange from 'highcharts/modules/xrange'
 
-import { getPriceDifferData } from 'src/api/stat.js'
+import { getPriceDifferData, dlGetPriceDifferData } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { colorArr } from 'src/util/chart'
-import { NDownLoad } from 'src/util/download'
-import { numFormat } from 'src/util/numFormat'
+import { numFormat, formatSkuUnit } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
@@ -135,11 +134,7 @@ export default {
     })
     function getData(downloadType) {
       if (downloadType) {
-        NDownLoad(
-          formatter(downloadType),
-          '/stat/get-price-differ-data',
-          downloadType
-        )
+        dlGetPriceDifferData(formatter(downloadType), downloadType)
       } else {
         state.loading = true
         getPriceDifferData(formatter())
@@ -155,14 +150,8 @@ export default {
                   }
                   dataColNum = item.data.length
                   item.data.forEach((items, index) => {
-                    obj['data' + index] =
-                      prop.condition.show_type === 'sales'
-                        ? items.sales
-                        : items.num
-                    obj.total +=
-                      prop.condition.show_type === 'sales'
-                        ? items.sales * 1
-                        : items.num * 1
+                    obj['data' + index] = items[prop.condition.show_type]
+                    obj.total += items[prop.condition.show_type] * 1
                   })
                   state.tableData.push(obj)
                 })
@@ -209,6 +198,13 @@ export default {
                 '(' +
                 $t('$stat_thousand_money') +
                 ')'
+              : prop.condition.show_type === 's_item_count'
+              ? $t('$stat_maker') +
+                '/' +
+                $t('$sku') +
+                '(' +
+                $t('$sku_unit') +
+                ')'
               : $t('$stat_maker') +
                 '/' +
                 $t('$stat_sale_num') +
@@ -245,26 +241,29 @@ export default {
             }
           })
         })
-        state.tableName.push({
-          label: $t('$stat_amount_to'),
-          width: 80,
-          align: 'right',
-          fitColumn: true,
-          prop: 'total',
-          render(h, scope) {
-            return (
-              <div>
-                <span>
-                  {numFormat(
-                    prop.condition.show_type === 'sales'
-                      ? scope.total / 1000
-                      : scope.total
-                  )}
-                </span>
-              </div>
-            )
-          }
-        })
+
+        if (prop.condition.show_type !== 's_item_count') {
+          state.tableName.push({
+            label: $t('$stat_amount_to'),
+            width: 80,
+            align: 'right',
+            fitColumn: true,
+            prop: 'total',
+            render(h, scope) {
+              return (
+                <div>
+                  <span>
+                    {numFormat(
+                      prop.condition.show_type === 'sales'
+                        ? scope.total / 1000
+                        : scope.total
+                    )}
+                  </span>
+                </div>
+              )
+            }
+          })
+        }
       }
     }
     function formatter(downloadType) {
@@ -344,14 +343,11 @@ export default {
       const seriesData = []
       const totalArr = []
       data.forEach((item) => {
-        total +=
-          prop.condition.show_type === 'sales' ? item.sales * 1 : item.num * 1
+        total += item[prop.condition.show_type] * 1
         item.data.forEach((items, index) => {
           totalArr[index] =
             (totalArr[index] ? totalArr[index] : 0) +
-            (prop.condition.show_type === 'sales'
-              ? items.sales * 1
-              : items.num * 1)
+            items[prop.condition.show_type] * 1
         })
       })
       if (total > 100000000) {
@@ -359,6 +355,10 @@ export default {
           prop.condition.show_type === 'sales'
             ? $t('$stat_item_million_total', {
                 value: numFormat(total / 1000000, 2)
+              })
+            : prop.condition.show_type === 's_item_count'
+            ? $t('$sku_total', {
+                value: formatSkuUnit(total, 2)
               })
             : $t('$stat_item_million_num', {
                 value: numFormat(total / 1000000, 2)
@@ -369,6 +369,10 @@ export default {
             ? $t('$stat_item_thousand_total', {
                 value: numFormat(total / 1000, 2)
               })
+            : prop.condition.show_type === 's_item_count'
+            ? $t('$sku_total', {
+                value: formatSkuUnit(total, 2)
+              })
             : $t('$stat_item_thousand_num', {
                 value: numFormat(total / 1000, 2)
               })
@@ -376,6 +380,10 @@ export default {
         texts =
           prop.condition.show_type === 'sales'
             ? $t('$stat_item_total', { value: numFormat(total) })
+            : prop.condition.show_type === 's_item_count'
+            ? $t('$sku_total', {
+                value: formatSkuUnit(total, 2)
+              })
             : $t('$stat_item_num_total', { value: numFormat(total) })
       }
 
@@ -390,10 +398,7 @@ export default {
               '%)',
             totalArr[index] > 0
               ? numFormat(
-                  ((prop.condition.show_type === 'sales'
-                    ? items.sales * 1
-                    : items.num * 1) /
-                    totalArr[index]) *
+                  ((items[prop.condition.show_type] * 1) / totalArr[index]) *
                     100,
                   2
                 ) * 1
@@ -472,7 +477,9 @@ export default {
                 const jumpName = e.point.series.name
                 const price = e.point.name.split('-')
                 price[1] = price[1].split('(')[0]
-                openDialog(jumpName, price[0], price[1])
+                if (e.point.series.name !== 'その他メーカー') {
+                  openDialog(jumpName, price[0], price[1])
+                }
               }
             }
           }

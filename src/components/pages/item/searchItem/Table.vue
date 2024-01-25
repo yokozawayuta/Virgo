@@ -95,6 +95,7 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
@@ -297,6 +298,27 @@ export default defineComponent({
         align: 'right',
         render(_, scope) {
           return numFormat(scope.price)
+        }
+      },
+      {
+        label: $t('$price_date'),
+        minWidth: 60,
+        align: 'right',
+        fitColumn: true,
+        render(h, scope) {
+          if (!scope.price_date) {
+            return '--'
+          } else {
+            return dayjs(scope.price_date).format('YYYY-MM-DD')
+          }
+        },
+        headerRender(h) {
+          return (
+            <div>
+              <span> {$t('$price_date')}</span>
+              <Tooltip msg={$t('$price_date_tooltip')}></Tooltip>
+            </div>
+          )
         }
       },
       {
@@ -856,6 +878,7 @@ export default defineComponent({
         'ショップ名',
         'ジャンル',
         '価格',
+        $t('$price_date'),
         '広告出稿',
         '送料',
         '在庫',
@@ -874,7 +897,7 @@ export default defineComponent({
       ]
 
       if (!getAllAuthPro('StatSimpleController')) {
-        header.splice(7, 1)
+        header.splice(8, 1)
       }
 
       if (!getAllAuthPro(dlHasJanAuth[state.market])) {
@@ -897,6 +920,9 @@ export default defineComponent({
           element.shop_title,
           categoryString,
           element.price,
+          element.price_date
+            ? dayjs(element.price_date).format('YYYY-MM-DD')
+            : '--',
           element.has_ads ? '有' : '無',
           element.free_postage ? '込' : '別',
           element.has_inventory ? '有' : '無',
@@ -914,7 +940,7 @@ export default defineComponent({
           state.market === 'rakuten' ? element.tag : ''
         ]
         if (!getAllAuthPro('StatSimpleController')) {
-          result.splice(7, 1)
+          result.splice(8, 1)
         }
         if (!getAllAuthPro(dlHasJanAuth[state.market])) {
           result.splice(0, 1)

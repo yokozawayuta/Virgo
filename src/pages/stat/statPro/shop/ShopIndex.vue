@@ -6,6 +6,8 @@
           :title="
             dataShowType === 'sales'
               ? $t('$hotShop_index8')
+              : dataShowType === 's_item_count'
+              ? $t('$sku_category_total')
               : $t('$hotShop_index16')
           "
           :value="
@@ -25,6 +27,8 @@
           :title="
             dataShowType === 'sales'
               ? $t('$hotShop_index9')
+              : dataShowType === 's_item_count'
+              ? $t('$sku_category_top100')
               : $t('$hotShop_index12')
           "
           :value="
@@ -75,8 +79,7 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getScaleData, STAT_URL } from 'src/api/stat.js'
-import { NDownLoad } from 'src/util/download'
+import { getScaleData, dlGetScaleData } from 'src/api/stat.js'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ResultFrame from 'src/components/ResultFrame'
@@ -132,7 +135,7 @@ export default {
         segment_type: 'shop',
         dl_type: type
       }
-      NDownLoad(params, STAT_URL.GETSCALEDATA, type)
+      dlGetScaleData(params, type)
     }
     return {
       ...toRefs(state),
