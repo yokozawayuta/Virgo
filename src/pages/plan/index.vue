@@ -9,7 +9,7 @@
       class="allReadButton"
       @click="store.dispatch('plan/markAllRead')"
     >
-      全て既読
+      すべて既読にする
     </el-button>
   </div>
   <div class="container">

@@ -1507,6 +1507,16 @@ export default {
   }
 }
 
+:deep(.el-badge__content--danger) {
+  border: 0;
+  font-size: 10px;
+  font-weight: bold;
+  height: 15px;
+  padding: 0 5px;
+  position: relative;
+  top: 2px;
+}
+
 .menu {
   color: white;
   font-size: 14px;
