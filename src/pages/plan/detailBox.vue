@@ -28,6 +28,7 @@
             :key="block"
             v-html="block"
           ></p>
+          <p class="endBlock"></p>
         </el-scrollbar>
       </el-card>
     </el-main>
@@ -102,6 +103,11 @@ p {
 
       .el-scrollbar__wrap {
         padding-top: 16px;
+
+        // set endBlock margin-bottom to make sure all text can be seen
+        .endBlock {
+          margin-bottom: 64px;
+        }
 
         .notionBlock {
           font-size: 16px;

@@ -7,6 +7,7 @@
           <span class="boxTitleText">{{ $t('$planPlanning') }}</span>
         </template>
         <el-table
+          class="tableBody"
           ref="planListTablePlaning"
           highlight-current-row
           empty-text="計画中のタスクはありません。"
@@ -64,6 +65,7 @@
           <span class="boxTitleText">{{ $t('$planDone') }}</span>
         </template>
         <el-table
+          class="tableBody"
           ref="planListTableDone"
           highlight-current-row
           empty-text="完了したタスクはありません。"
@@ -171,6 +173,10 @@ watch(
 </script>
 
 <style lang="scss" scoped>
+.tableBody {
+  min-height: 200px;
+}
+
 .paginationBody {
   margin-top: 8px;
   padding-right: 0;
