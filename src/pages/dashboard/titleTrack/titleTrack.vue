@@ -48,7 +48,6 @@ import { getHtml } from 'src/util/diff'
 import NTable from 'src/components/NTable.vue'
 
 import HtmlText from 'src/pages/shop/component/htmlText.vue'
-
 export default {
   components: { NTable },
   props: ['data', 'emptyReport'],

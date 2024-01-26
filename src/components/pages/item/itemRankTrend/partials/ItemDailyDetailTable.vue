@@ -159,7 +159,15 @@ export default defineComponent({
       table.push({
         label: $t('$price2'),
         prop: 'price',
-        align: 'right'
+        align: 'right',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$price2')}</span>
+              <Tooltip msg={$t('$item_price_tooltip')}></Tooltip>
+            </div>
+          )
+        }
       })
       table.push({
         label: $t('$point'),
