@@ -34,7 +34,6 @@
       :categoryColumns="categoryColumns"
       :result="result"
       :market="condition?.market"
-      :calculation="condition?.calculation"
       @search="handleSearchNext"
       @download="handleDownload"
       @jump="handleJump"
@@ -273,6 +272,13 @@ export default defineComponent({
       NDownLoad(reGenMarketValue(params), MAKERGROWTH_URL.GETDATA, type)
     }
 
+    function getCalculation(market) {
+      if (market === 'amazontree') {
+        market = 'amazon'
+      }
+      return store.state.example.calculation[market]
+    }
+
     function handleJump(type, cid) {
       let typeMap = {
         price: 7,
@@ -298,7 +304,7 @@ export default defineComponent({
         query =
           query +
           '&AttributeForm[amazonCalculation]=' +
-          calMap[state.condition.calculation]
+          calMap[getCalculation('amazon')]
 
         window.open(
           `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
@@ -309,7 +315,7 @@ export default defineComponent({
           date_start: state.condition.after_start_month,
           date_end: state.condition.after_end_month,
           type: typeMap[type],
-          calculation: state.condition.calculation,
+          calculation: getCalculation(state.condition.market),
           reset: 1,
           Cpage:
             state.condition.market === 'amazontree'
@@ -345,8 +351,7 @@ export default defineComponent({
       () =>
         getAllAuthEnt('RakutenPage') ||
         getAllAuthEnt('YahooPage') ||
-        getAllAuthEnt('AmazonCalculationBeta') ||
-        getAllAuthEnt('AmazonCalculationFormal')
+        getAllAuthEnt('AmazonPage')
     )
 
     function clearResult() {

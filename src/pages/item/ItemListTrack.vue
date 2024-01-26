@@ -1,6 +1,11 @@
 <template>
   <div class="item">
     <ItemBreadcrumbOld />
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      classType="save-to-local-type"
+    ></Calculation>
     <div class="b-flex">
       <a
         class="stat-tab"
@@ -122,6 +127,7 @@ import {
   ResultFrame,
   Tooltip
 } from 'src/components/'
+import Calculation from 'src/components/Calculation'
 import {
   ItemBreadcrumbOld,
   ItemSetTrackItemBtn,
@@ -140,7 +146,8 @@ export default {
     ItemCompare,
     ItemBreadcrumbOld,
     ItemCompareDialog,
-    ItemNoticePanel
+    ItemNoticePanel,
+    Calculation
   },
   setup() {
     const router = useRouter()
@@ -174,7 +181,6 @@ export default {
     if (state.market === 'amazon') {
       router.push({ name: 'mainlayout', query: { Cpage: 'amazon' } })
     }
-
     const pickupItems = ref([])
     provide('compareItems', pickupItems)
     // const checkInclude = (code) => {

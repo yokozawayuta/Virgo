@@ -6,6 +6,11 @@
         <p style="margin: 0; padding: 26px 0">Loading...</p>
       </template>
     </Suspense>
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      classType="save-to-local-type"
+    ></Calculation>
     <div class="b-flex">
       <a
         class="stat-tab link"
@@ -104,6 +109,7 @@ import {
   numFormat
 } from 'src/util/'
 
+import Calculation from 'src/components/Calculation'
 import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import AmazonCondition from 'src/components/pages/item/trend/AmazonCondition.vue'
 import AmazonResult from 'src/components/pages/item/trend/AmazonResult.vue'
@@ -119,7 +125,8 @@ export default defineComponent({
     Condition,
     AmazonCondition,
     AmazonResult,
-    Result
+    Result,
+    Calculation
   },
   inheritAttrs: false,
   setup() {
@@ -135,12 +142,12 @@ export default defineComponent({
     const resultState = ref([])
 
     const isLoading = ref(true)
-
     const isOld = true
 
     const OtherPeriod = computed(() =>
       store.getters['example/getAllAuthPro']('OtherPeriod')
     )
+
     const lastMax = () => {
       if (OtherPeriod.value) {
         return 13

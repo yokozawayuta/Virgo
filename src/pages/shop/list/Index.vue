@@ -9,6 +9,11 @@
         </span>
       </template>
     </div>
+    <Calculation
+      :market="condition.market"
+      :syncLocal="true"
+      classType="save-to-local-type"
+    ></Calculation>
 
     <div class="main-box" v-loading2="loading">
       <ConditionFrame icon="fas fa-sliders-h">
@@ -261,6 +266,7 @@ import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
+import Calculation from 'src/components/Calculation'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInputWithBtn from 'src/components/NInputWithBtn'
@@ -269,7 +275,6 @@ import ResultFrame from 'src/components/ResultFrame'
 import MarkeingTable from './MarketingTable'
 import NoticeShopTable from './NoticeShopTable'
 import Compare from './compare/Compare.vue'
-
 export default {
   name: 'Index',
   components: {
@@ -279,7 +284,8 @@ export default {
     ResultFrame,
     Compare,
     NoticeShopTable,
-    MarkeingTable
+    MarkeingTable,
+    Calculation
   },
   setup() {
     const route = useRoute()
@@ -317,6 +323,7 @@ export default {
       shopName: '',
       breadCrumb: []
     })
+
     const dialogState = reactive({
       dialogShow: false,
       apiDialogShow: false,

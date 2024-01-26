@@ -71,17 +71,13 @@
               v-model="category"
               ref="categoryRef"
             />
-            <template v-if="calculationOption.length > 1">
-              <div class="label">{{ $t('$amazonType') }}</div>
-              <el-select v-model="calculation">
-                <el-option
-                  v-for="item in calculationOption"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </template>
+
+            <Calculation
+              v-if="condition.market"
+              :market="condition.market"
+              :syncLocal="true"
+              classType="growth"
+            ></Calculation>
             <template v-if="market === 'amazon'">
               <div class="label" v-if="amazontreeShow">
                 {{ $t('$amazontree') }}
@@ -196,15 +192,14 @@ import {
   getInitCondition as makerGetInitCondition
 } from 'src/api/makerGrowth.js'
 import { getInitCondition as shopGetInitCondition } from 'src/api/shopGrowth.js'
-import { useCalculation } from 'src/util/calculation.js'
 
+import Calculation from 'src/components/Calculation'
 import Category from 'src/components/Category'
 import ConditionFrame from 'src/components/ConditionFrame'
 import DateRange from 'src/components/DateRange'
 import NormalBtn from 'src/components/NormalBtn'
 
 import AddMaker from './AddMaker'
-
 export default defineComponent({
   name: 'Condition',
   components: {
@@ -212,7 +207,8 @@ export default defineComponent({
     NormalBtn,
     DateRange,
     Category,
-    AddMaker
+    AddMaker,
+    Calculation
   },
   emits: ['search'],
   props: {
@@ -231,7 +227,6 @@ export default defineComponent({
       showLevelNum: 2,
       amazontreeShow: '',
       amazontree: '',
-      calculation: '',
       category: {},
       beforeDate: {
         startMonth: '',
@@ -259,7 +254,6 @@ export default defineComponent({
           value: 20
         }
       ],
-      calculationOption: [],
 
       amazontreeOption: [
         {
@@ -310,12 +304,6 @@ export default defineComponent({
         state.validate = false
       }
       if (condition.market === '') {
-        state.validate = false
-      }
-      if (
-        condition.market === 'amazon' &&
-        (condition.amazontree === '' || condition.calculation === '')
-      ) {
         state.validate = false
       }
       if (
@@ -387,73 +375,6 @@ export default defineComponent({
         condition.noticeName = ''
       }
     }
-
-    function geneCalculationOption(auth) {
-      const { getCalculationMapList } = useCalculation()
-      const calculationMap = getCalculationMapList()
-      let resultArr = []
-      let result = 'v1'
-      if (condition.market === 'rakuten') {
-        resultArr = calculationMap.get('rakuten').list
-        result = calculationMap.get('rakuten').default
-        options.calculationOption = resultArr
-      } else if (
-        condition.market === 'amazon' ||
-        condition.market === 'amazontree'
-      ) {
-        if (getAllAuthEnt('AmazonCalculationBeta')) {
-          resultArr.push({ label: $t('$condition32'), value: 'v3' })
-        }
-        if (getAllAuthEnt('AmazonCalculationV4')) {
-          resultArr.push({ label: 'Beta', value: 'v4' })
-        }
-        if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
-          result = 'v3'
-        }
-        if (getAllAuthEnt('AmazonCalculationV4Default')) {
-          result = 'v4'
-        }
-        options.calculationOption = resultArr
-      } else {
-        resultArr = calculationMap.get('yahoo').list
-        result = calculationMap.get('yahoo').default
-        options.calculationOption = resultArr
-      }
-
-      // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
-      if (
-        props.tab === 'shop' &&
-        (condition.market === 'amazon' || condition.market === 'amazontree')
-      ) {
-        if (resultArr.length === 1 && resultArr[0].value === 'v1') {
-          let index = -1
-          options.marketOption.forEach((item, index2) => {
-            if (item.value === 'amazon') {
-              index = index2
-            }
-          })
-          if (index >= 0) {
-            options.marketOption.splice(index, 1)
-          }
-        }
-        let index = -1
-
-        options.calculationOption.forEach((item, index2) => {
-          if (item.value === 'v1') {
-            index = index2
-          }
-        })
-        if (index >= 0) {
-          options.calculationOption.splice(index, 1)
-        }
-        if (result === 'v1') {
-          result = options.calculationOption?.[0]?.value
-        }
-      }
-
-      condition.calculation = result
-    }
-
     function geneAmazontreeOption(auth) {
       if (auth.AmazonCategoryTree) {
         condition.amazontreeShow = true
@@ -558,7 +479,6 @@ export default defineComponent({
               state.limit = res.data.data.limit
               geneMarketOption(res.data.data.market_list)
               geneNoticeOption(res.data.data.notice_list)
-              geneCalculationOption(res.data.data.auth)
               geneAmazontreeOption(res.data.data.auth)
               state.auth = res.data.data.auth
             }
@@ -599,7 +519,6 @@ export default defineComponent({
           after_start_month: condition.afterDate.startMonth,
           after_end_month: condition.afterDate.endMonth,
           market: condition.market,
-          calculation: condition.calculation,
           amazontree: condition.amazontree,
           show_level:
             condition.isShowLevel === false &&
@@ -655,7 +574,6 @@ export default defineComponent({
     function clickMarket() {
       Promise.all([initCondition(true)]).then(() => {
         geneAmazontreeOption(state.auth)
-        geneCalculationOption(state.auth)
         nextTick(() => {
           emitSearch()
         })

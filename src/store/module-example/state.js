@@ -6,7 +6,7 @@ export default function () {
     calculation: {
       rakuten: '',
       yahoo: '',
-      amazon: '',
+      amazon: ''
     }
   }
 }

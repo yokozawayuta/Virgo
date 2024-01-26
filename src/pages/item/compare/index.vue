@@ -1,5 +1,10 @@
 <template>
   <ItemBreadcrumbOld v-if="!isShop" />
+  <Calculation
+    :market="market"
+    :syncLocal="true"
+    classType="save-to-local-type"
+  ></Calculation>
   <div class="b-flex stat-tab-content" v-if="market === 'amazon'">
     <a
       :class="is_asin_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
@@ -57,6 +62,7 @@ import {
 import { $t } from 'src/boot/i18n'
 import { downloadCsv, downloadExcel } from 'src/util'
 
+import Calculation from 'src/components/Calculation'
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import AmazonChart from 'src/components/pages/item/compare/Amazon.vue'
 import Ranking from 'src/components/pages/item/compare/Ranking.vue'
@@ -70,7 +76,8 @@ export default defineComponent({
     Sales,
     Ranking,
     AmazonChart,
-    ItemCompareResultTable
+    ItemCompareResultTable,
+    Calculation
   },
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
   setup(_, { emit }) {
@@ -101,7 +108,6 @@ export default defineComponent({
       url2: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_asin_group=0`,
       tableRef: null
     })
-
     const dateStartRef = ref('')
     provide('dateStart', dateStartRef)
     const dateEndRef = ref('')

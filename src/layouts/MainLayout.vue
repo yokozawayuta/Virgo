@@ -10,7 +10,7 @@
         <div class="vertical-center imgPadding">
           <img
             class="logo b-pointer"
-            src="~assets/img/Nint_EC_color_upper_logo.png"
+            src="~assets/img/logoEC_white_landscape.png"
             alt="Logo"
             @click="
               () => {
@@ -19,17 +19,18 @@
             "
           />
         </div>
-
+        <q-space />
         <!-- 市场 -->
         <a
-          class="b-pointer q-mr-md b-hover-underline notice-link"
+          class="b-pointer q-mr-md b-hover-underline"
+          style="color: red"
           :href="noticeMessageUrl(noticeMessage?.[market]?.notice_id)"
           v-if="noticeMessage?.[market]?.notice_id"
           target="_blank"
         >
           {{ noticeMessage[market].title }}
         </a>
-        <q-space />
+
         <div>
           <q-btn-dropdown
             class="market noMinWidth"
@@ -98,48 +99,6 @@
             </q-list>
           </q-btn-dropdown>
         </div>
-        <div class="splitLine"></div>
-        <template
-          v-if="
-            calculationMap?.get(market)?.list?.length > 1 &&
-            ($route.fullPath.indexOf('/statPro') > -1 ||
-              $route.fullPath.indexOf('/statEnt') > -1)
-          "
-        >
-          <div style="min-width: 130px">
-            <div>
-              <div class="b-flex">
-                <span
-                  style="
-                    color: black;
-                    margin-right: 10px;
-                    font-size: 14px;
-                    font-weight: 700;
-                  "
-                >
-                  {{ $t('$condition25') }}
-                </span>
-                <span style="color: #f47459; font-size: 12px">
-                  {{ calculationMap.get(market).tooltip }}
-                </span>
-              </div>
-              <el-radio-group
-                v-model="calculation"
-                style="height: 20px"
-                class="cal-checkbox"
-              >
-                <el-radio
-                  :label="item.value"
-                  v-for="item in calculationMap.get(market).list"
-                  :key="item.value"
-                >
-                  {{ item.label }}
-                </el-radio>
-              </el-radio-group>
-            </div>
-          </div>
-          <div class="splitLine"></div>
-        </template>
 
         <!-- 使用期限 -->
         <div class="serviceTime">
@@ -615,7 +574,7 @@ import { getAllAuth, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { useCalculation } from 'src/util/calculation.js'
+import { initVuexCalculation } from 'src/util/calculation.js'
 import { clearNintLocalStorage } from 'src/util/localstorage.js'
 
 import Error from 'src/pages/Error'
@@ -640,6 +599,7 @@ export default {
     if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
       router.push({ name: '404' })
     }
+    initVuexCalculation(market.value)
 
     const url = computed(() => {
       return {
@@ -683,29 +643,6 @@ export default {
       }
     })
 
-    // 算法
-    const calculation = computed({
-      get: () => store.state.example.calculation[market.value],
-      set: (newVal) => {
-        store.commit('example/setCalculation', {
-          market: market.value,
-          calculation: newVal
-        })
-      }
-    })
-    const calculationMap = ref(null)
-    const { getCalculationMapList } = useCalculation()
-
-    function initCalculation() {
-      if (route.query?.calculation) {
-        calculation.value = route.query.calculation
-      }
-      if (!calculation.value) {
-        calculation.value = calculationMap.value.get(market.value).default
-      }
-    }
-
-    // 算法end
     function logout() {
       clearNintLocalStorage()
       form.value.submit()
@@ -904,8 +841,6 @@ export default {
           }
         }
       }
-      calculationMap.value = getCalculationMapList()
-      initCalculation()
       allAuthLoaded.value = true
     }
 
@@ -934,8 +869,6 @@ export default {
             localStorage.setItem(market.value + 'shop-dateRange', params)
           }
         }
-        calculationMap.value = getCalculationMapList()
-        initCalculation()
         allAuthLoaded.value = true
       } else {
         clearNintLocalStorage()
@@ -1388,6 +1321,7 @@ export default {
         }
         if (newVal) {
           market.value = newVal
+          initVuexCalculation(market.value)
         }
       },
       {
@@ -1420,9 +1354,6 @@ export default {
       scrollToTop,
       zoom,
       noticeMessageUrl,
-      calculationMap,
-      calculation
-      noticeMessageUrl,
       keepPath
     }
   }
@@ -1434,7 +1365,7 @@ export default {
 }
 
 .header {
-  background: #eff3fa;
+  background: $dark;
 }
 
 .footer,
@@ -1457,14 +1388,14 @@ export default {
 }
 
 .user {
-  color: black;
+  color: #9d9d9d;
   font-size: 14px;
   font-weight: normal;
   margin-right: 10px;
 }
 
 .user:hover {
-  color: black;
+  color: white;
 }
 .user::before {
   box-shadow: unset;
@@ -1495,7 +1426,7 @@ export default {
 }
 
 .serviceTime {
-  color: black;
+  color: #9d9d9d;
   font-size: 13px;
   padding: 15px;
   min-width: 165px;
@@ -1503,7 +1434,7 @@ export default {
 }
 
 .serviceTime:hover {
-  color: black;
+  color: white;
   cursor: pointer;
 }
 
@@ -1538,7 +1469,7 @@ export default {
 }
 
 .menu {
-  color: black;
+  color: white;
   font-size: 14px;
 }
 
@@ -1618,17 +1549,6 @@ export default {
   width: 1px;
   height: 40px;
   margin-left: 10px;
-  margin-right: 10px;
-}
-.notice-link {
-  color: #f47459;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  // min-width: 300px;
-}
-
-:deep(.cal-checkbox .el-radio) {
   margin-right: 10px;
 }
 </style>

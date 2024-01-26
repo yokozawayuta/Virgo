@@ -1,6 +1,11 @@
 <template>
   <div class="item">
     <ItemBreadcrumbOld :filterKeyword="filterKeyword" />
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      classType="save-to-local-type"
+    ></Calculation>
     <div class="b-flex">
       <a
         class="stat-tab stat-tab-active"
@@ -23,6 +28,7 @@
         </span>
       </a>
     </div>
+
     <div class="main-box item">
       <Condition icon="fas fa-sliders-h" @closeRename="closeRename" />
       <ResultTable />
@@ -37,16 +43,17 @@ import { useRouter, useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import { filterParams } from 'src/util'
 
+import Calculation from 'src/components/Calculation'
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/catalogList/Condition.vue'
 import ResultTable from 'src/components/pages/item/catalogList/Table.vue'
-
 export default defineComponent({
   name: 'ItemCatalogListIndex',
   components: {
     ItemBreadcrumbOld,
     Condition,
-    ResultTable
+    ResultTable,
+    Calculation
   },
   setup() {
     const route = useRoute()

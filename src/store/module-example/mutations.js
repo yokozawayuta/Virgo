@@ -23,7 +23,8 @@ export function setCalculation(state, data) {
   const marketKey = {
     rakuten: 'rCalculation',
     yahoo: 'yCalculation',
-    amazon: 'aCalculation'
+    amazon: 'aCalculation',
+    amazontree: 'aCalculation'
   }
   window.localStorage.setItem(marketKey[data.market], data.calculation)
 }

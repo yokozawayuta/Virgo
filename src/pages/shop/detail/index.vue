@@ -12,6 +12,12 @@
           </span>
         </template>
       </div>
+      <Calculation
+        :market="market"
+        :syncLocal="true"
+        classType="save-to-local-type"
+        v-if="tab === '1'"
+      ></Calculation>
       <div class="b-flex stat-tab-content">
         <a
           v-for="item in tabList"
@@ -54,6 +60,8 @@ import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { filterParams, getShopSession } from 'src/util/diff'
 
+import Calculation from 'src/components/Calculation'
+
 import ItemList from './ItemList.vue'
 import SalesTotal from './SalesTotal.vue'
 import ShopAds from './ShopAds'
@@ -72,7 +80,8 @@ export default {
     ShopTrend,
     ShopAds,
     ShopDetail,
-    CategoryAnalysis
+    CategoryAnalysis,
+    Calculation
   },
   setup() {
     const marketingInvisibleAuth = {

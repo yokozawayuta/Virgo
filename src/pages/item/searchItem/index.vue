@@ -1,5 +1,10 @@
 <template>
   <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
+  <Calculation
+    :market="market"
+    :syncLocal="true"
+    classType="save-to-local-type"
+  ></Calculation>
   <div class="b-flex">
     <a
       class="stat-tab link"
@@ -51,12 +56,12 @@ import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 
+import Calculation from 'src/components/Calculation'
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/searchItem/Condition.vue'
 import ConditionAmazon from 'src/components/pages/item/searchItem/ConditionAmazon.vue'
 import ResultTable from 'src/components/pages/item/searchItem/Table.vue'
 import ResultTableAmazon from 'src/components/pages/item/searchItem/TableAmazon.vue'
-
 export default defineComponent({
   name: 'SearchItem',
   components: {
@@ -64,7 +69,8 @@ export default defineComponent({
     Condition,
     ConditionAmazon,
     ResultTable,
-    ResultTableAmazon
+    ResultTableAmazon,
+    Calculation
   },
   provides: [
     'showDialog',

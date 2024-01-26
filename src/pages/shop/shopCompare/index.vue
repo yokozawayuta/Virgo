@@ -16,6 +16,12 @@
           </span>
         </template>
       </div>
+      <Calculation
+        :market="market"
+        :syncLocal="true"
+        classType="save-to-local-type"
+        v-if="tab === '1'"
+      ></Calculation>
       <div class="b-flex stat-tab-content">
         <a
           v-for="item in tabList"
@@ -61,12 +67,20 @@ import { debounce } from 'lodash'
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
 
+import Calculation from 'src/components/Calculation'
+
 import CategoryCompare from './categoryCompare/Index'
 import ShopItems from './shopItems.vue'
 import ShopTrend from './shopTrend/Index'
 import StrategyCompare from './strategyCompare/Index'
 export default {
-  components: { ShopItems, ShopTrend, StrategyCompare, CategoryCompare },
+  components: {
+    ShopItems,
+    ShopTrend,
+    StrategyCompare,
+    CategoryCompare,
+    Calculation
+  },
   name: 'shopCompare',
   setup() {
     const route = useRoute()

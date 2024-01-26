@@ -7,6 +7,11 @@
       </template>
     </Suspense>
 
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      classType="save-to-local-type"
+    ></Calculation>
     <div class="b-flex">
       <a
         class="stat-tab stat-tab-active"
@@ -66,17 +71,18 @@ import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 
+import Calculation from 'src/components/Calculation'
 import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemList/Condition.vue'
 import ResultTable from 'src/components/pages/item/itemList/Table.vue'
 import ResultTableAmazon from 'src/components/pages/item/itemList/TableAmazon.vue'
-
 export default defineComponent({
   components: {
     ItemBreadCrumb,
     Condition,
     ResultTable,
-    ResultTableAmazon
+    ResultTableAmazon,
+    Calculation
   },
   provides: [
     'showDialog',
@@ -112,7 +118,6 @@ export default defineComponent({
       url3: ''
     })
     const filterKeywordRef = ref(history.state?.catalogName)
-
     if (history.state.catalogId) {
       state.catalogId = history.state.catalogId
     } else if (route.query?.catalogId) {
@@ -192,7 +197,6 @@ export default defineComponent({
       search,
       asin,
       ngListRef,
-
       currentBreadCrumb,
       linkTo,
       filterKeywordRef,

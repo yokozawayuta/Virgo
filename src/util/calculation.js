@@ -1,3 +1,5 @@
+import { useRoute } from 'vue-router'
+
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 
@@ -38,6 +40,14 @@ function useCalculation() {
     return new Map([
       [
         'amazon',
+        {
+          list: alist,
+          tooltip: '',
+          default: aDefault
+        }
+      ],
+      [
+        'amazontree',
         {
           list: alist,
           tooltip: '',
@@ -124,4 +134,13 @@ function useCalculation() {
   }
 }
 
-export { useCalculation }
+function initVuexCalculation(market) {
+  const route = useRoute()
+  if (route.query.calculation) {
+    store.commit('example/setCalculation', {
+      market,
+      calculation: route.query.calculation
+    })
+  }
+}
+export { useCalculation, initVuexCalculation }
