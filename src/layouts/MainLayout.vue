@@ -315,6 +315,11 @@
           :href="url.url40"
         >
           改善計画
+          <el-badge
+            v-if="unreadCount > 0"
+            :value="unreadCount"
+            class="item"
+          ></el-badge>
         </a>
       </div>
 
@@ -397,6 +402,11 @@
           :href="url.url40"
         >
           改善計画
+          <el-badge
+            v-if="unreadCount > 0"
+            :value="unreadCount"
+            class="item"
+          ></el-badge>
         </a>
       </div>
 
@@ -480,6 +490,11 @@
           :href="url.url40"
         >
           改善計画
+          <el-badge
+            v-if="unreadCount > 0"
+            :value="unreadCount"
+            class="item"
+          ></el-badge>
         </a>
       </div>
     </q-header>
@@ -1263,6 +1278,29 @@ export default {
       }
     }
 
+    const checkUnreadCount = async () => {
+      const now = Date.now()
+      const expireTime = localStorage.getItem('expireTime')
+      const unreadCount = localStorage.getItem('unreadCount')
+      if (expireTime === null || unreadCount === null || expireTime < now) {
+        if (!window.location.href.match(/plan/)) {
+          await Promise.all([
+            store.dispatch('plan/fetchDataPlanning'),
+            store.dispatch('plan/fetchDataDone')
+          ])
+          await store.dispatch('plan/initUnreadCount')
+        }
+      } else {
+        store.commit('plan/setUnreadCount', unreadCount)
+      }
+    }
+
+    const unreadCount = computed(() => {
+      return store.state.plan.unreadCount
+    })
+
+    checkUnreadCount()
+
     watch(
       [() => allAuthLoaded.value, () => route.fullPath],
       ([new1]) => {
@@ -1345,6 +1383,7 @@ export default {
       route,
       username,
       serviceTime,
+      unreadCount,
 
       load,
       error,
@@ -1464,6 +1503,16 @@ export default {
   span {
     color: #fff;
   }
+}
+
+:deep(.el-badge__content--danger) {
+  border: 0;
+  font-size: 10px;
+  font-weight: bold;
+  height: 15px;
+  padding: 0 5px;
+  position: relative;
+  top: 2px;
 }
 
 .menu {

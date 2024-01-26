@@ -8,10 +8,7 @@
             <span class="boxTitleText">{{ $t('$planDetail') }}</span>
           </div>
           <div class="cardHeader">
-            <el-tag
-              class="elTag"
-              :type="store.getters['plan/getTagType'][contentHeader.label]"
-            >
+            <el-tag class="elTag" :type="getTagType(contentHeader.label)">
               {{ contentHeader.label }}
             </el-tag>
             <p class="contentTitle">{{ contentHeader.title }}</p>
@@ -31,6 +28,7 @@
             :key="block"
             v-html="block"
           ></p>
+          <p class="endBlock"></p>
         </el-scrollbar>
       </el-card>
     </el-main>
@@ -41,6 +39,7 @@
 import { computed } from 'vue'
 
 import store from 'src/store/index.js'
+import { getTagType } from 'src/util/plan.js'
 
 const props = defineProps(['autoHeight'])
 
@@ -104,6 +103,11 @@ p {
 
       .el-scrollbar__wrap {
         padding-top: 16px;
+
+        // set endBlock margin-bottom to make sure all text can be seen
+        .endBlock {
+          margin-bottom: 64px;
+        }
 
         .notionBlock {
           font-size: 16px;
@@ -183,7 +187,7 @@ p {
           }
 
           .notion-table {
-            border-collapse: collapse ;
+            border-collapse: collapse;
             border-left: 1px solid #ccc;
             border-top: 1px solid #ccc;
             margin-bottom: 20px;

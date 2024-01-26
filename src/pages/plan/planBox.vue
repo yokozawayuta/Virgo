@@ -7,6 +7,7 @@
           <span class="boxTitleText">{{ $t('$planPlanning') }}</span>
         </template>
         <el-table
+          class="tableBody"
           ref="planListTablePlaning"
           highlight-current-row
           empty-text="計画中のタスクはありません。"
@@ -14,7 +15,15 @@
           @row-click="fetchPlanDetailPlanning"
         >
           <!-- el-table-column width can only be set here-->
-          <el-table-column prop="title" label="タイトル" />
+          <el-table-column prop="title" label="タイトル">
+            <template #default="scope">
+              <span v-if="!scope.row.isRead">
+                <b>{{ scope.row.title }}</b>
+              </span>
+              <span v-else>{{ scope.row.title }}</span>
+            </template>
+          </el-table-column>
+
           <el-table-column
             prop="date"
             label="公開日"
@@ -30,7 +39,7 @@
             align="center"
           >
             <template #default="scope">
-              <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
+              <el-tag :type="getTagType(scope.row.label)">
                 {{ scope.row.label }}
               </el-tag>
             </template>
@@ -56,6 +65,7 @@
           <span class="boxTitleText">{{ $t('$planDone') }}</span>
         </template>
         <el-table
+          class="tableBody"
           ref="planListTableDone"
           highlight-current-row
           empty-text="完了したタスクはありません。"
@@ -63,7 +73,14 @@
           @row-click="fetchPlanDetailDone"
         >
           <!-- el-table-column properties width can only be set here-->
-          <el-table-column prop="title" label="タイトル" />
+          <el-table-column prop="title" label="タイトル">
+            <template #default="scope">
+              <span v-if="!scope.row.isRead">
+                <b>{{ scope.row.title }}</b>
+              </span>
+              <span v-else>{{ scope.row.title }}</span>
+            </template>
+          </el-table-column>
           <el-table-column
             prop="date"
             label="公開日"
@@ -79,7 +96,7 @@
             align="center"
           >
             <template #default="scope">
-              <el-tag :type="store.getters['plan/getTagType'][scope.row.label]">
+              <el-tag :type="getTagType(scope.row.label)">
                 {{ scope.row.label }}
               </el-tag>
             </template>
@@ -102,6 +119,7 @@
 import { ref, computed, watch } from 'vue'
 
 import store from 'src/store/index.js'
+import { getTagType } from 'src/util/plan.js'
 
 const planListTablePlaning = ref()
 const planListTableDone = ref()
@@ -126,6 +144,7 @@ const changePageFinish = (pageNum) => {
 }
 
 const fetchPlanDetail = (plan) => {
+  store.dispatch('plan/changePageRead', plan)
   store.dispatch('plan/changeHeader', plan)
   store.dispatch('plan/getData', plan.id)
 }
@@ -154,6 +173,10 @@ watch(
 </script>
 
 <style lang="scss" scoped>
+.tableBody {
+  min-height: 200px;
+}
+
 .paginationBody {
   margin-top: 8px;
   padding-right: 0;

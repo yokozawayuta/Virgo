@@ -40,3 +40,11 @@ export const getSliceInfoDone = (state) => {
 export const getLoading = (state) => {
   return state.isLoading
 }
+
+export const getIsUpdating = (state) => {
+  return state.isUpdating
+}
+
+export const getUnreadCount = (state) => {
+  return state.unreadCount
+}
