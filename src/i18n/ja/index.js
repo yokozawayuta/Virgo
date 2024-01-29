@@ -263,5 +263,5 @@ export default {
   $plan: '改善計画',
   $planPlanning: '計画中',
   $planDone: '完了',
-  $planDetail: '改善・改修概要'
+  $planDetail: '内容'
 }
