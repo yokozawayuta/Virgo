@@ -22,7 +22,6 @@
           :style="blockHeight"
           v-loading="store.getters['plan/getLoading']"
         >
-          <base target="_blank" />
           <p
             class="notionBlock"
             v-for="block in contentBlocks"
