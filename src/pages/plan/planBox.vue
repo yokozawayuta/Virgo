@@ -174,7 +174,7 @@ watch(
 
 <style lang="scss" scoped>
 .tableBody {
-  min-height: 200px;
+  min-height: 250px;
 }
 
 .paginationBody {
