@@ -234,6 +234,7 @@ api.interceptors.request.use(
       if (market === 'amazontree') {
         market = 'amazon'
       }
+
       config.headers.Calculation = store.state.example.calculation[market]
     }
     config.data = { data: superLongPublicKeyEncrypt(config.data) }

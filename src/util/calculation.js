@@ -1,5 +1,3 @@
-import { useRoute } from 'vue-router'
-
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 
@@ -14,7 +12,7 @@ function useCalculation() {
       alist.push({ label: $t('$condition32'), value: 'v3' })
     }
     if (getAllAuthEnt('AmazonCalculationV4')) {
-      alist.push({ label: 'Beta', value: 'v4' })
+      alist.push({ label: 'β版', value: 'v4' })
     }
     const aDefault = getADefaultCalculation()
     const rlist = []
@@ -134,13 +132,50 @@ function useCalculation() {
   }
 }
 
-function initVuexCalculation(market) {
-  const route = useRoute()
-  if (route.query.calculation) {
+function initVuexCalculation(market, route) {
+  if (route.query?.calculation) {
     store.commit('example/setCalculation', {
       market,
       calculation: route.query.calculation
     })
   }
 }
-export { useCalculation, initVuexCalculation }
+
+function getCalculationName(market, cal) {
+  const nameMap = {
+    amazon: {
+      v3: $t('$condition32'),
+      v4: 'β版'
+    },
+    amazontree: {
+      v3: $t('$condition32'),
+      v4: 'β版'
+    },
+    yahoo: {
+      v1: $t('$condition35'),
+      v2: $t('$condition36')
+    },
+    rakuten: {
+      v1: $t('$condition31'),
+      v2: $t('$condition32')
+    }
+  }
+
+  return nameMap[market][cal]
+}
+
+function getDashboardDefaultValue(market) {
+  const calMap = {
+    rakuten: 'v2',
+    yahoo: 'v2',
+    amazon: 'v3',
+    amazontree: 'v3'
+  }
+  return calMap[market]
+}
+export {
+  useCalculation,
+  initVuexCalculation,
+  getCalculationName,
+  getDashboardDefaultValue
+}

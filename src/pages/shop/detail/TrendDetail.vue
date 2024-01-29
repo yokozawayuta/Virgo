@@ -10,6 +10,13 @@
       </span>
     </template>
   </div>
+  <Calculation
+    :market="market"
+    :syncLocal="true"
+    classType="save-to-local-type"
+    @change="submitForm"
+    v-if="dateType === 'month'"
+  ></Calculation>
   <ConditionFrame icon="fas fa-sliders-h">
     <div>
       <el-form
@@ -125,6 +132,7 @@ import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat'
 
+import Calculation from 'src/components/Calculation'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -146,7 +154,8 @@ export default {
     NDatePicker,
     CategoryCascade,
     NSelect,
-    ItemCompare
+    ItemCompare,
+    Calculation
   },
   setup() {
     const route = useRouter()

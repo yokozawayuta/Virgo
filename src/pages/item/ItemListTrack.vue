@@ -4,6 +4,7 @@
     <Calculation
       :market="market"
       :syncLocal="true"
+      @change="windowReload"
       classType="save-to-local-type"
     ></Calculation>
     <div class="b-flex">
@@ -765,6 +766,10 @@ export default {
         pickupItems.value = status
       }
     })
+
+    function windowReload($event) {
+      getItemData(1, true)
+    }
     return {
       ...toRefs(state),
       loading,
@@ -780,7 +785,8 @@ export default {
       getNameList,
       linkTo,
       getAllAuthPro,
-      resize
+      resize,
+      windowReload
     }
   }
 }

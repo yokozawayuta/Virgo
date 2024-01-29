@@ -4,6 +4,7 @@
     <Calculation
       :market="market"
       :syncLocal="true"
+      @change="windowReload"
       classType="save-to-local-type"
     ></Calculation>
     <div class="b-flex">
@@ -29,7 +30,7 @@
       </a>
     </div>
 
-    <div class="main-box item">
+    <div class="main-box item" :key="pageKey">
       <Condition icon="fas fa-sliders-h" @closeRename="closeRename" />
       <ResultTable />
     </div>
@@ -113,11 +114,18 @@ export default defineComponent({
         document.title = $t('$asinAnalysis') + '- Nint'
       }
     })
+
+    const pageKey = ref(1)
+    function windowReload() {
+      pageKey.value++
+    }
     return {
       ...toRefs(state),
       filterKeyword,
       linkTo,
-      closeRename
+      closeRename,
+      windowReload,
+      pageKey
     }
   }
 })

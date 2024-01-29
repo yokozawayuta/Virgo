@@ -13,9 +13,10 @@
       :market="condition.market"
       :syncLocal="true"
       classType="save-to-local-type"
+      @change="windowReload"
     ></Calculation>
 
-    <div class="main-box" v-loading2="loading">
+    <div class="main-box" v-loading2="loading" :key="pageKey">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="shop-title-search">
           <div
@@ -246,7 +247,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed } from 'vue'
+import { reactive, toRefs, computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -652,6 +653,12 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
+
+    const pageKey = ref(1)
+    function windowReload() {
+      state.condition.shop_title = ''
+      pageKey.value++
+    }
     return {
       url,
       handlefilterNoticeShop,
@@ -676,7 +683,9 @@ export default {
       linkTo,
       searchAuth,
       marketingInvisibleAuth,
-      marketingSearchAuth
+      marketingSearchAuth,
+      windowReload,
+      pageKey
     }
   }
 }

@@ -10,6 +10,7 @@
     <Calculation
       :market="market"
       :syncLocal="true"
+      @change="windowReload"
       classType="save-to-local-type"
     ></Calculation>
     <div class="b-flex">
@@ -47,7 +48,7 @@
       </a>
     </div>
     <div class="main-box">
-      <Condition @search="search" @asin="asin" />
+      <Condition @search="search" @asin="asin" :key="pageKey" />
       <ResultTable
         v-if="market === 'rakuten' || market === 'yahoo'"
         ref="child"
@@ -192,6 +193,15 @@ export default defineComponent({
       })
     }
 
+    const pageKey = ref(1)
+    function windowReload() {
+      if (state.market === 'rakuten' || state.market === 'yahoo') {
+        search()
+      } else {
+        asin()
+      }
+      pageKey.value++
+    }
     return {
       child,
       search,
@@ -200,7 +210,9 @@ export default defineComponent({
       currentBreadCrumb,
       linkTo,
       filterKeywordRef,
-      ...toRefs(state)
+      ...toRefs(state),
+      windowReload,
+      pageKey
     }
   }
 })

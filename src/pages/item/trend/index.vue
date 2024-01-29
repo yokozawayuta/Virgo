@@ -9,6 +9,7 @@
     <Calculation
       :market="market"
       :syncLocal="true"
+      @change="windowReload"
       classType="save-to-local-type"
     ></Calculation>
     <div class="b-flex">
@@ -54,6 +55,7 @@
         @update-report-type="updateReportType"
         @get-result="getResult"
         :passValidate="passValidate"
+        ref="amazonConditionRef"
       />
       <Condition
         v-else
@@ -66,6 +68,7 @@
         @update-report-type="updateReportType"
         @get-result="getResult"
         :passValidate="passValidate"
+        ref="conditionRef"
       />
       <AmazonResult
         v-if="initialMarket == 'amazon'"
@@ -417,6 +420,16 @@ export default defineComponent({
 
     const currentBreadCrumb = ref([{ linkName: $t('$trendItem') }])
 
+    const conditionRef = ref(null)
+    const amazonConditionRef = ref(null)
+    function windowReload() {
+      if (initialMarket === 'rakuten' || initialMarket === 'yahoo') {
+        conditionRef.value.submitForm()
+      } else {
+        amazonConditionRef.value.submitForm()
+      }
+    }
+
     return {
       validate,
       isOld,
@@ -437,7 +450,10 @@ export default defineComponent({
       handleDownload,
       ...toRefs(conditionState),
       currentBreadCrumb,
-      changeTab
+      changeTab,
+      windowReload,
+      conditionRef,
+      amazonConditionRef
     }
   }
 })

@@ -6,7 +6,12 @@
         {{ item.title }}
       </span>
     </template>
+    <div style="margin-left: 5px; margin-top: 5px">
+      選択アルゴリズム:
+      {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
+    </div>
   </div>
+
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
@@ -52,6 +57,10 @@ import { getCompetitionMonthData, getReportConfig } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import { getDateArray } from 'src/util'
+import {
+  getCalculationName,
+  getDashboardDefaultValue
+} from 'src/util/calculation.js'
 import { NDownLoad } from 'src/util/download'
 
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -98,7 +107,8 @@ export default {
         $t('$shop_detail_50'),
         $t('$shop_detail_51'),
         $t('$shop_detail_52')
-      ]
+      ],
+      market: route.query.reportmarket
     })
     function getData() {
       state.loading = true
@@ -176,7 +186,8 @@ export default {
           cid_path: encodeURIComponent(cidPath),
           shops: encodeURIComponent(JSON.stringify([shopCode])),
           date: state.dateEnd,
-          report_id: route.query.report_id
+          report_id: route.query.report_id,
+          calculation: getDashboardDefaultValue(route.query.reportmarket)
         }
       })
     }
@@ -184,7 +195,9 @@ export default {
       ...toRefs(state),
       getData,
       handleDownload,
-      goToItem
+      goToItem,
+      getDashboardDefaultValue,
+      getCalculationName
     }
   }
 }

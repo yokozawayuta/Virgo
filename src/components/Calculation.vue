@@ -11,6 +11,7 @@
     <el-radio-group
       :modelValue="defaultCalculation"
       @update:modelValue="update"
+      @change="change"
     >
       <el-radio
         :label="item.value"
@@ -75,7 +76,7 @@
   <!-- growth end -->
 </template>
 <script>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, onUnmounted } from 'vue'
 
 import store from 'src/store/index.js'
 import { useCalculation } from 'src/util/calculation.js'
@@ -96,7 +97,7 @@ export default {
       default: 'dashboard'
     }
   },
-  emits: ['update:modelValue'],
+  emits: ['update:modelValue', 'change'],
   setup(props, { emit }) {
     const calculationMap = ref(null)
     const { getCalculationMapList } = useCalculation()
@@ -129,9 +130,31 @@ export default {
       }
     }
 
+    function storageChangeHandle(e) {
+      const keyMap = {
+        rakuten: 'rCalculation',
+        yahoo: 'yCalculation',
+        amazon: 'aCalculation',
+        amazontree: 'aCalculation'
+      }
+      if (e.key && e.key === keyMap[props.market] && e.newValue) {
+        update(e.newValue)
+        change()
+      }
+    }
+
     onMounted(() => {
       calculationMap.value = getCalculationMapList()
       getDefaultCalculation()
+
+      // 监听缓存中指定key的值变化
+
+      window.addEventListener('storage', storageChangeHandle)
+    })
+    onUnmounted(() => {
+      console.log(11111)
+
+      window.removeEventListener('storage', storageChangeHandle)
     })
 
     watch(
@@ -141,10 +164,15 @@ export default {
         getDefaultCalculation()
       }
     )
+
+    function change() {
+      emit('change')
+    }
     return {
       update,
       calculationMap,
-      defaultCalculation
+      defaultCalculation,
+      change
     }
   }
 }

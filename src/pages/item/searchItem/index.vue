@@ -3,6 +3,7 @@
   <Calculation
     :market="market"
     :syncLocal="true"
+    @change="windowReload"
     classType="save-to-local-type"
   ></Calculation>
   <div class="b-flex">
@@ -31,8 +32,13 @@
     <Condition
       v-if="market === 'rakuten' || market === 'yahoo'"
       @search="search"
+      ref="conditionRef"
     />
-    <ConditionAmazon v-else @searchAmazon="searchAmazon" />
+    <ConditionAmazon
+      v-else
+      @searchAmazon="searchAmazon"
+      ref="amazonConditionRef"
+    />
     <ResultTable
       v-if="market === 'rakuten' || market === 'yahoo'"
       :params="params"
@@ -176,13 +182,26 @@ export default defineComponent({
     const searchAmazon = () => {
       childAmazon.value.fetchItemData('search', searchParamsRef.value)
     }
+
+    const conditionRef = ref(null)
+    const amazonConditionRef = ref(null)
+    function windowReload() {
+      if (state.market === 'rakuten' || state.market === 'yahoo') {
+        conditionRef.value.submitForm()
+      } else {
+        amazonConditionRef.value.submitForm()
+      }
+    }
     return {
       child,
       search,
       childAmazon,
       searchAmazon,
       linkTo,
-      ...toRefs(state)
+      ...toRefs(state),
+      windowReload,
+      conditionRef,
+      amazonConditionRef
     }
   }
 })

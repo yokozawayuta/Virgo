@@ -168,5 +168,6 @@ export function getDateRange(params) {
 }
 // 亚马逊店铺商品详细
 export function getAmazonItemTrend(params) {
+  params.market = 'amazon'
   return _post(SHOP_URL.GETAMAZONITEMTREND, params)
 }

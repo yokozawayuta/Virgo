@@ -427,7 +427,7 @@ export default defineComponent({
             condition.beforeDate.endMonth = month[month.length - 2]
             condition.afterDate.startMonth = month[month.length - 1]
             condition.afterDate.endMonth = month[month.length - 1]
-          } else if (month.length >= 12) {
+          } else if (month.length >= 13) {
             condition.beforeDate.startMonth = month[month.length - 13]
             condition.beforeDate.endMonth = month[month.length - 13]
             condition.afterDate.startMonth = month[month.length - 1]

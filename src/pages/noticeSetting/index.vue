@@ -5,6 +5,13 @@
       <span>{{ item }}</span>
     </template>
   </div>
+  <Calculation
+    :market="market"
+    :syncLocal="true"
+    classType="save-to-local-type"
+    @change="itemListSearch"
+    v-if="tab === 'item'"
+  ></Calculation>
   <div class="b-flex">
     <div
       :class="[tab === 'setting' ? 'stat-tab-active' : '', 'stat-tab']"
@@ -31,24 +38,26 @@
   </div>
   <div class="tab-contents" v-if="statSimpleController">
     <NoticeSetting v-if="tab === 'setting'"></NoticeSetting>
-    <notice-item v-if="tab === 'item' && itemAuth"></notice-item>
+    <notice-item v-if="tab === 'item' && itemAuth" ref="itemRef"></notice-item>
     <notice-log v-if="tab === 'log'"></notice-log>
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
+import Calculation from 'src/components/Calculation'
+
 import NoticeItem from './NoticeItem.vue'
 import NoticeLog from './NoticeLog.vue'
 import NoticeSetting from './NoticeSetting.vue'
 
 export default defineComponent({
-  components: { NoticeSetting, NoticeItem, NoticeLog },
+  components: { NoticeSetting, NoticeItem, NoticeLog, Calculation },
   setup() {
     const route = useRouter()
     const authNameMap = new Map([
@@ -114,11 +123,17 @@ export default defineComponent({
       }
     }
 
+    const itemRef = ref(null)
+    function itemListSearch() {
+      itemRef.value.getItemData()
+    }
     return {
       ...toRefs(state),
       switchTab,
       itemAuth,
-      statSimpleController
+      statSimpleController,
+      itemRef,
+      itemListSearch
     }
   }
 })

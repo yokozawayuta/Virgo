@@ -599,7 +599,7 @@ export default {
     if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
       router.push({ name: '404' })
     }
-    initVuexCalculation(market.value)
+    initVuexCalculation(market.value, route)
 
     const url = computed(() => {
       return {
@@ -1321,7 +1321,7 @@ export default {
         }
         if (newVal) {
           market.value = newVal
-          initVuexCalculation(market.value)
+          initVuexCalculation(market.value, route)
         }
       },
       {

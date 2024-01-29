@@ -20,7 +20,7 @@
         :market="market"
         :syncLocal="true"
         classType="save-to-local-type"
-        v-if="tab === '1'"
+        @change="shopTrendRefSearch"
       ></Calculation>
       <div class="b-flex stat-tab-content">
         <a
@@ -42,7 +42,7 @@
           ref="shopItemsRef"
           @changeBreadcrumb="changeBreadcrumb"
         ></ShopItems>
-        <ShopTrend v-if="tab === '1'"></ShopTrend>
+        <ShopTrend v-if="tab === '1'" ref="shopTrendRef"></ShopTrend>
         <StrategyCompare
           v-if="tab === '3'"
           @changeBreadcrumb="changeBreadcrumb"
@@ -256,6 +256,19 @@ export default {
         map[state.tab].value.resetBreadcrumb(item)
       }
     }, 500)
+
+    const shopTrendRef = ref(null)
+    function shopTrendRefSearch() {
+      if (state.tab === '1') {
+        shopTrendRef.value.pageSearch()
+      } else if (state.tab === '2') {
+        categoryCompareRef.value.submitForm()
+      } else if (state.tab === '3') {
+        strategyCompareRef.value.submitForm()
+      } else if (state.tab === '4') {
+        shopItemsRef.value.submitForm()
+      }
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -264,7 +277,9 @@ export default {
       clickBreadcrumb,
       categoryCompareRef,
       strategyCompareRef,
-      shopItemsRef
+      shopItemsRef,
+      shopTrendRef,
+      shopTrendRefSearch
     }
   }
 }

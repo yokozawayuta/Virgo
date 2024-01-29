@@ -3,6 +3,7 @@
   <Calculation
     :market="market"
     :syncLocal="true"
+    @change="windowReload"
     classType="save-to-local-type"
   ></Calculation>
   <div class="b-flex stat-tab-content" v-if="market === 'amazon'">
@@ -22,7 +23,11 @@
     </a>
   </div>
   <div class="main-box item">
-    <AmazonChart v-if="market == 'amazon'" :uniqueItemCodes="uniqueItemCodes" />
+    <AmazonChart
+      v-if="market == 'amazon'"
+      :uniqueItemCodes="uniqueItemCodes"
+      ref="amazonRef"
+    />
     <Sales
       :loading="loading"
       @download="handleDownload"
@@ -334,13 +339,24 @@ export default defineComponent({
         })
       }
     }
+
+    const amazonRef = ref(null)
+    function windowReload() {
+      fetchMonthlyData()
+      fetchDailyData(true)
+      if (state.market === 'amazon') {
+        amazonRef.value.getTrendSales()
+      }
+    }
     return {
       validate,
       handleDownload,
       fetchDailyData,
       fetchMonthlyData,
       changeType,
-      ...toRefs(state)
+      ...toRefs(state),
+      windowReload,
+      amazonRef
     }
   }
 })
