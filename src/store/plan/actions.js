@@ -211,7 +211,8 @@ export const getData = async (context, blockId) => {
     )
     context.commit('loading', false)
     responses.forEach((response) => {
-      context.commit('addBlock', response)
+      const result = response.replace(/<a href=/g, '<a target="_blank" href=')
+      context.commit('addBlock', result)
     })
   } catch (e) {
     throw new Error('handle data blocks error:' + e)
