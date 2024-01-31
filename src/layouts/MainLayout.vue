@@ -605,7 +605,7 @@ import { getAllAuth, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { clearNintLocalStorage } from 'src/util/localstorage.js'
+import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
 
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
@@ -675,7 +675,7 @@ export default {
     })
 
     function logout() {
-      clearNintLocalStorage()
+      clearLocalStorageExceptReadItem()
       form.value.submit()
     }
     const zoom = ref('')
@@ -904,7 +904,7 @@ export default {
 
         allAuthLoaded.value = true
       } else {
-        clearNintLocalStorage()
+        clearLocalStorageExceptReadItem()
         await initAuth()
       }
     }
