@@ -7,7 +7,7 @@ import { BASE_URL } from 'src/api/base.js'
 import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { clearNintLocalStorage } from 'src/util/localstorage.js'
+import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
 
 // elmessage 单例
 let messageInstance = null
@@ -132,7 +132,7 @@ api.interceptors.response.use(
       !response.config.dl_type
     ) {
       authAlertCount++
-      clearNintLocalStorage()
+      clearLocalStorageExceptReadItem()
       window.location.reload(true)
       return
     }
@@ -157,9 +157,7 @@ api.interceptors.response.use(
         !err.response.config.dl_type
       ) {
         authAlertCount++
-
-        clearNintLocalStorage()
-
+        clearLocalStorageExceptReadItem()
         window.location.reload(true)
         return
       }

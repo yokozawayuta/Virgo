@@ -4,7 +4,7 @@
       <el-card class="cardBody" shadow="hover" :style="contentHeight">
         <template #header>
           <div class="boxTitle">
-            <q-icon name="fas fa-sliders-h"></q-icon>
+            <q-icon name="fa fa-file"></q-icon>
             <span class="boxTitleText">{{ $t('$planDetail') }}</span>
           </div>
           <div class="cardHeader">

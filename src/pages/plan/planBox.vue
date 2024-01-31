@@ -3,7 +3,7 @@
     <el-main>
       <el-card class="cardBody" shadow="hover">
         <template #header>
-          <q-icon name="fas fa-sliders-h"></q-icon>
+          <q-icon name="fa fa-list"></q-icon>
           <span class="boxTitleText">{{ $t('$planPlanning') }}</span>
         </template>
         <el-table
@@ -61,7 +61,7 @@
     <el-main>
       <el-card class="cardBody" shadow="hover">
         <template #header>
-          <q-icon name="fas fa-sliders-h"></q-icon>
+          <q-icon name="fa fa-list"></q-icon>
           <span class="boxTitleText">{{ $t('$planDone') }}</span>
         </template>
         <el-table
