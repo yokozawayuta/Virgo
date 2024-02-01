@@ -36,7 +36,7 @@ const handleBlock = (block) => {
 
 const getReadList = () => {
   const readListStr = localStorage.getItem('readList')
-  if (readListStr === null) {
+  if (readListStr === null || readListStr === 'null') {
     localStorage.setItem('readList', JSON.stringify({}))
     return {}
   } else {
@@ -46,7 +46,7 @@ const getReadList = () => {
 
 const addReadList = (pageID) => {
   const readListStr = localStorage.getItem('readList')
-  if (readListStr === null) {
+  if (readListStr === null || readListStr === 'null') {
     localStorage.setItem(
       'readList',
       JSON.stringify({
