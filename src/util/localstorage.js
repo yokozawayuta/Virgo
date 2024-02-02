@@ -22,7 +22,11 @@ function clearLocalStorageExceptReadItem() {
   const readList = localStorage.getItem('readList')
   localStorage.clear()
   localStorage.setItem('keyWordList', keyWordList)
-  localStorage.setItem('readList', readList)
+  if (readList === null || readList === 'null') {
+    localStorage.setItem('readList', JSON.stringify({}))
+  } else {
+    localStorage.setItem('readList', readList)
+  }
 }
 
 export { clearNintLocalStorage, clearLocalStorageExceptReadItem }
