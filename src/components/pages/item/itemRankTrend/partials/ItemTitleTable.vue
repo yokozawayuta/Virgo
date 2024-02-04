@@ -227,8 +227,8 @@ export default defineComponent({
     const emitDownload = (type) => {
       emit('download', type)
     }
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
     const linkTo = (name, state, param) => {
       if (route.path.indexOf('/shop') > -1) {
@@ -291,7 +291,7 @@ export default defineComponent({
       tableData,
       linkTo,
       arraySpanMethod,
-      getAllAuthPro,
+      getAllAuth,
       emitDownload,
       ...toRefs(state)
     }

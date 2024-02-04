@@ -25,7 +25,7 @@
         <span @click.stop="showDialog2 = true" class="compare-item">
           {{ $t('$wayOfCompareItems') }}
         </span>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-xs" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -35,7 +35,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-xs" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -908,13 +908,12 @@ export default defineComponent({
     }
 
     const NormalMember = computed(() => {
-      if (store.getters['example/getAllAuthPro']('NormalMember')) {
+      if (store.getters['example/getAllAuth']('NormalMember')) {
         // 普通用户
         if (
           store.getters['example/getAllAuthInfo']('salesRole') ===
-            'ServicePackSuperAdmin' ||
-          store.getters['example/getAllAuthInfo']('salesRole') ===
-            'ServicePackAdmin'
+            'SuperAdmin' ||
+          store.getters['example/getAllAuthInfo']('salesRole') === 'Admin'
         ) {
           // 管理员模拟登陆
           return true
@@ -1134,8 +1133,8 @@ export default defineComponent({
       return data
     }
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
     const linkTo = (name, state, query) => {
       router.push({ name, state, query })
@@ -1246,7 +1245,7 @@ export default defineComponent({
       itemMoveToFolder,
       setMoveItem,
       fetchItemData,
-      getAllAuthPro,
+      getAllAuth,
       linkTo,
       Tooltip,
       defaultSort,

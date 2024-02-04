@@ -19,7 +19,7 @@
         colorType="white"
         class="btn-margin-left"
         @click="handleDownload('xls')"
-        v-if="!getAllAuthPro('CsvDownloadForbidden')"
+        v-if="getAllAuth('Download')"
       >
         <q-icon name="fas fa-download"></q-icon>
         XLS DL
@@ -28,7 +28,7 @@
         colorType="white"
         class="btn-margin-left"
         @click="handleDownload('csv')"
-        v-if="!getAllAuthPro('CsvDownloadForbidden')"
+        v-if="getAllAuth('Download')"
       >
         <q-icon name="fas fa-download"></q-icon>
         CSV DL
@@ -664,8 +664,8 @@ export default {
       state.checked.splice(index, 1)
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     return {
@@ -682,7 +682,7 @@ export default {
       handleSort,
       addToCompare,
       queryData,
-      getAllAuthPro,
+      getAllAuth,
       setMixParams,
       clearAllCheckbox
     }

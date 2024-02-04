@@ -14,12 +14,12 @@
       {{ $t('$personalInformation') }}
     </div>
   </div>
-  <div class="content" v-if="personalVisible">
+  <div class="content">
     <PersonalInformation v-if="tab === 'information'"></PersonalInformation>
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -31,9 +31,7 @@ export default defineComponent({
   components: { PersonalInformation },
   setup() {
     const route = useRouter()
-    const personalVisible = computed(() =>
-      store.getters['example/getAllAuthPro']('personalVisible')
-    )
+
     const state = reactive({
       breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
@@ -42,10 +40,6 @@ export default defineComponent({
           ? 'information'
           : 'password'
     })
-
-    if (!personalVisible.value) {
-      store.commit('example/setErrorNoAuth')
-    }
 
     if (route.currentRoute.value.fullPath.indexOf('information') > -1) {
       state.tab = 'information'
@@ -76,8 +70,7 @@ export default defineComponent({
 
     return {
       ...toRefs(state),
-      switchTab,
-      personalVisible
+      switchTab
     }
   }
 })

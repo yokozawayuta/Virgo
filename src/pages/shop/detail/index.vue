@@ -76,9 +76,9 @@ export default {
   },
   setup() {
     const marketingInvisibleAuth = {
-      rakuten: 'MarketingInvisible',
-      yahoo: 'YahooMarketingInvisible',
-      amazon: 'AmazonMarketingInvisible'
+      rakuten: 'RakutenMarketingController',
+      yahoo: 'YahooMarketingController',
+      amazon: 'AmazonMarketingController'
     }
     const route = useRoute()
     const state = reactive({
@@ -171,7 +171,7 @@ export default {
       }
     ]
     if (
-      getAllAuthPro(marketingInvisibleAuth[state.market]) ||
+      !getAllAuth(marketingInvisibleAuth[state.market]) ||
       state.market === 'amazon'
     ) {
       state.tabList.splice(6, 2)
@@ -222,13 +222,13 @@ export default {
           state.tab = '6'
           state.breadCrumb.push({ title: $t('$categoryAnalysis') })
         } else if (route.path.indexOf('/marketing/itemList') > -1) {
-          if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
+          if (!getAllAuth(marketingInvisibleAuth[state.market])) {
             store.commit('example/setErrorNoAuth')
           }
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
         } else if (route.path.indexOf('/marketing/adAnalysis') > -1) {
-          if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
+          if (!getAllAuth(marketingInvisibleAuth[state.market])) {
             store.commit('example/setErrorNoAuth')
           }
           state.tab = '8'
@@ -356,8 +356,8 @@ export default {
         })
       }
     }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     function changeBreadCrumb(type, title) {
       if (type === 3) {

@@ -74,7 +74,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthEnt('AllPlatform') &&
+                  getAllAuth('AllPlatform') &&
                   $route.fullPath.indexOf('/statEnt') > -1
                 "
               >
@@ -87,7 +87,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthEnt('ReportVisible') &&
+                  getAllAuth('AdvanceReportController') &&
                   $route.fullPath.indexOf('/statEnt') > -1
                 "
               >
@@ -176,12 +176,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="
-                  (getAllAuthPro('StatSimpleController') &&
-                    !getAllAuthPro('StatSimpleInvisible')) ||
-                  (getAllAuthPro('StatSimpleController') &&
-                    !getAllAuthPro('YahooStatSimpleInvisible'))
-                "
+                v-if="getAllAuth('StatSimple')"
               >
                 <a :href="url.url38" target="_blank" class="noDecoration">
                   自社ショップ確認／変更
@@ -263,14 +258,14 @@
         >
           通知設定
         </a>
-        <a
+        <!-- <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
           :href="url.url7"
           v-if="!getAllAuthPro('HistoryInvisible')"
         >
           過去広告
-        </a>
-        <a
+        </a> -->
+        <!-- <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
           v-if="
@@ -278,8 +273,8 @@
           "
         >
           ブランド分析
-        </a>
-        <a
+        </a> -->
+        <!-- <a
           :class="['navItem', tab === 'H' ? 'navItemActive' : '']"
           :href="url.url9"
           v-if="!getAllAuthPro('EdcInvisible')"
@@ -294,7 +289,7 @@
           "
         >
           SEO分析
-        </a>
+        </a> -->
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url13"
@@ -568,7 +563,7 @@ import { useRoute } from 'vue-router'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAllAuth, getNotices } from 'src/api/base.js'
+import { getAllAuth as getAllAuthApi, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
@@ -672,7 +667,7 @@ export default {
       if (checkSimpleExpired()) {
         return true
       } else {
-        const authRes = await getAllAuth()
+        const authRes = await getAllAuthApi()
         if (authRes?.data?.code !== 20000) {
           store.commit('example/setErrorExpired')
           return false
@@ -708,80 +703,47 @@ export default {
       setGtm(resData.info.userName)
       authVisibleMap.value = {
         rakuten: {
-          dashboard: !getAllAuthPro('TopInvisible'),
-          stat:
-            (!getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('StatInvisible')) ||
-            (getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('StatSimpleInvisible')),
-          ent: getAllAuthEnt('RakutenPage'),
-          shop:
-            getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
-          item:
-            getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible'),
-          person:
-            getAllAuthPro('PersonalController') &&
-            !getAllAuthPro('PersonalInvisible'),
-          share:
-            getAllAuthPro('ShareController') &&
-            !getAllAuthPro('ShareLinkInvisible'),
+          dashboard: getAllAuth('DashboardController'),
+          stat: getAllAuth('RakutenStatProController'),
+          ent: getAllAuth('RakutenStatEntController'),
+          shop: getAllAuth('RakutenShopController'),
+          item: getAllAuth('RakutenItemController'),
+          person: getAllAuth('AccountController'),
+          share: getAllAuth('ShareController'),
           analysis:
-            getAllAuthEnt('RakutenPage') ||
-            getAllAuthEnt('YahooPage') ||
-            getAllAuthEnt('AmazonPage'),
-          notification: getAllAuthPro('StatSimpleController')
+            getAllAuth('RakutenStatEntController') ||
+            getAllAuth('YahooStatEntController') ||
+            getAllAuth('AmazonStatEntController'),
+          notification: getAllAuth('StatSimple')
         },
         yahoo: {
-          dashboard: !getAllAuthPro('TopInvisible'),
-          stat:
-            (!getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('YahooStatInvisible')) ||
-            (getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('YahooStatSimpleInvisible')),
-          ent: getAllAuthEnt('YahooPage'),
-          shop:
-            getAllAuthPro('ShopController') &&
-            !getAllAuthPro('YahooShopInvisible'),
-          item:
-            getAllAuthPro('ItemController') &&
-            !getAllAuthPro('YahooItemInvisible'),
-          person:
-            getAllAuthPro('PersonalController') &&
-            !getAllAuthPro('PersonalInvisible'),
-          share:
-            getAllAuthPro('ShareController') &&
-            !getAllAuthPro('ShareLinkInvisible'),
+          dashboard: getAllAuth('DashboardController'),
+          stat: getAllAuth('YahooStatProController'),
+          ent: getAllAuth('YahooStatEntController'),
+          shop: getAllAuth('YahooShopController'),
+
+          item: getAllAuth('YahooItemController'),
+          person: getAllAuth('AccountController'),
+          share: getAllAuth('ShareController'),
           analysis:
-            getAllAuthEnt('RakutenPage') ||
-            getAllAuthEnt('YahooPage') ||
-            getAllAuthEnt('AmazonPage'),
-          notification: getAllAuthPro('StatSimpleController')
+            getAllAuth('RakutenStatEntController') ||
+            getAllAuth('YahooStatEntController') ||
+            getAllAuth('AmazonStatEntController'),
+          notification: getAllAuth('StatSimple')
         },
         amazon: {
-          dashboard: !getAllAuthPro('TopInvisible'),
-          stat:
-            (!getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('AmazonStatInvisible')) ||
-            (getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('AmazonStatSimpleInvisible')),
-          ent: getAllAuthEnt('AmazonPage'),
-          shop:
-            getAllAuthPro('ShopController') &&
-            !getAllAuthPro('AmazonShopInvisible'),
-          item:
-            getAllAuthPro('ItemController') &&
-            !getAllAuthPro('AmazonItemInvisible'),
-          person:
-            getAllAuthPro('PersonalController') &&
-            !getAllAuthPro('PersonalInvisible'),
-          share:
-            getAllAuthPro('ShareController') &&
-            !getAllAuthPro('ShareLinkInvisible'),
+          dashboard: getAllAuth('DashboardController'),
+          stat: getAllAuth('AmazonStatProController'),
+          ent: getAllAuth('AmazonStatEntController'),
+          shop: getAllAuth('AmazonShopController'),
+          item: getAllAuth('AmazonItemController'),
+          person: getAllAuth('AccountController'),
+          share: getAllAuth('ShareController'),
           analysis:
-            getAllAuthEnt('RakutenPage') ||
-            getAllAuthEnt('YahooPage') ||
-            getAllAuthEnt('AmazonPage'),
-          notification: getAllAuthPro('StatSimpleController')
+            getAllAuth('RakutenStatEntController') ||
+            getAllAuth('YahooStatEntController') ||
+            getAllAuth('AmazonStatEntController'),
+          notification: getAllAuth('StatSimple')
         }
       }
     }
@@ -794,7 +756,7 @@ export default {
       if (authRes1) {
         authRes = authRes1
       } else {
-        authRes = await getAllAuth()
+        authRes = await getAllAuthApi()
       }
 
       if (authRes.data.code === 20000) {
@@ -886,12 +848,8 @@ export default {
       gtm.enable(true)
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
-
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function getAllAuthOther(auth) {
@@ -1140,36 +1098,36 @@ export default {
         authVisibleMap.value[newMarket].shop
       ) {
         const searchAuth = {
-          rakuten: 'NoShopSearch',
-          yahoo: 'NoYahooShopSearch',
-          amazon: 'NoAmazonShopSearch'
+          rakuten: 'RakutenShopSearch',
+          yahoo: 'YahooShopSearch',
+          amazon: 'AmazonShopSearch'
         }
         if (
           route.path.indexOf('/shop/search') > -1 &&
-          getAllAuthPro(searchAuth[newMarket])
+          !getAllAuth(searchAuth[newMarket])
         ) {
           return false
         }
         return true
       } else if (route.path.indexOf('/marketing/') > -1) {
         const searchAuth = {
-          rakuten: 'NoMarketingSearch',
-          yahoo: 'NoYahooMarketingSearch',
-          amazon: 'NoAmazonMarketingSearch'
+          rakuten: 'RakutenMarketingSearch',
+          yahoo: 'YahooMarketingSearch',
+          amazon: 'AmazonMarketingSearch'
         }
         const marketingInvisibleAuth = {
-          rakuten: 'MarketingInvisible',
-          yahoo: 'YahooMarketingInvisible',
-          amazon: 'AmazonMarketingInvisible'
+          rakuten: 'RakutenMarketingController',
+          yahoo: 'YahooMarketingController',
+          amazon: 'AmazonMarketingController'
         }
 
-        if (getAllAuthPro(marketingInvisibleAuth[newMarket])) {
+        if (!getAllAuth(marketingInvisibleAuth[newMarket])) {
           return false
         }
 
         if (
           route.path.indexOf('/marketing/search') > -1 &&
-          getAllAuthPro(searchAuth[newMarket])
+          !getAllAuth(searchAuth[newMarket])
         ) {
           return false
         }
@@ -1341,9 +1299,8 @@ export default {
       load,
       error,
       allAuthLoaded,
-      getAllAuthPro,
+      getAllAuth,
       authVisibleMap,
-      getAllAuthEnt,
       noticeMessage,
       getAllAuthOther,
       getDefaultPage,

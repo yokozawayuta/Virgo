@@ -50,8 +50,8 @@
         <a
           :href="url3"
           v-if="
-            (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
-            (market === 'yahoo' && getAllAuthEnt('YahooProduct')) ||
+            (market === 'rakuten' && getAllAuth('JanOptionRakuten')) ||
+            (market === 'yahoo' && getAllAuth('JanOptionYahoo')) ||
             market === 'amazon'
           "
         >
@@ -65,10 +65,10 @@
           :href="url5"
           v-if="
             market === 'rakuten'
-              ? getAllAuthEnt('RakutenHotItem')
+              ? getAllAuth('StatEntRakutenHotItem')
               : market === 'yahoo'
-              ? getAllAuthEnt('YahooHotItem')
-              : getAllAuthEnt('AmazonHotItem')
+              ? getAllAuth('StatEntYahooHotItem')
+              : getAllAuth('StatEntAmazonHotItem')
           "
         >
           {{ $t('$stat_hotItem') }}
@@ -77,10 +77,10 @@
           :href="url4"
           v-if="
             market === 'rakuten'
-              ? getAllAuthEnt('RakutenShopSearch')
+              ? getAllAuth('StatEntRakutenShopSearch')
               : market === 'yahoo'
-              ? getAllAuthEnt('YahooShopSearch')
-              : getAllAuthEnt('AmazonShopSearch')
+              ? getAllAuth('StatEntYahooShopSearch')
+              : getAllAuth('StatEntAmazonShopSearch')
           "
         >
           {{ $t('$stat_hotShop') }}
@@ -521,15 +521,15 @@ export default {
         })
       })
     }
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     return {
       ...toRefs(state),
       getData,
       getSummaries,
       goTo,
-      getAllAuthEnt
+      getAllAuth
     }
   }
 }

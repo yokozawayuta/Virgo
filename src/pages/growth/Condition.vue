@@ -388,57 +388,47 @@ export default defineComponent({
       }
     }
     const store = useStore()
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     function geneCalculationOption(auth) {
       const resultArr = []
       let result = 'v1'
       if (condition.market === 'rakuten') {
-        if (getAllAuthEnt('RakutenCalculationV1')) {
+        if (getAllAuth('RakutenCalculationV1')) {
           resultArr.push({ label: $t('$condition31'), value: 'v1' })
-        }
-        if (getAllAuthEnt('RakutenCalculationV2')) {
-          resultArr.push({ label: $t('$condition32'), value: 'v2' })
-        }
-        if (getAllAuthEnt('RakutenCalculationV1Default')) {
           result = 'v1'
         }
-        if (getAllAuthEnt('RakutenCalculationV2Default')) {
+        if (getAllAuth('RakutenCalculationV2')) {
+          resultArr.push({ label: $t('$condition32'), value: 'v2' })
           result = 'v2'
         }
+
         options.calculationOption = resultArr
       } else if (
         condition.market === 'amazon' ||
         condition.market === 'amazontree'
       ) {
-        if (getAllAuthEnt('AmazonCalculationBeta')) {
+        if (getAllAuth('AmazonCalculationV3')) {
           resultArr.push({ label: $t('$condition32'), value: 'v3' })
-        }
-        if (getAllAuthEnt('AmazonCalculationV4')) {
-          resultArr.push({ label: 'Beta', value: 'v4' })
-        }
-        if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
           result = 'v3'
         }
-        if (getAllAuthEnt('AmazonCalculationV4Default')) {
+        if (getAllAuth('AmazonCalculationV4')) {
+          resultArr.push({ label: 'Beta', value: 'v4' })
           result = 'v4'
         }
+
         options.calculationOption = resultArr
       } else {
-        if (getAllAuthEnt('YahooCalculationV1')) {
+        if (getAllAuth('YahooCalculationV1')) {
           resultArr.push({ label: $t('$condition35'), value: 'v1' })
-        }
-        if (getAllAuthEnt('YahooCalculationV2')) {
-          resultArr.push({ label: $t('$condition36'), value: 'v2' })
-        }
-        options.calculationOption = resultArr
-        if (getAllAuthEnt('YahooCalculationV1Default')) {
           result = 'v1'
         }
-        if (getAllAuthEnt('YahooCalculationV2Default')) {
+        if (getAllAuth('YahooCalculationV2')) {
+          resultArr.push({ label: $t('$condition36'), value: 'v2' })
           result = 'v2'
         }
+        options.calculationOption = resultArr
       }
 
       // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
@@ -572,8 +562,7 @@ export default defineComponent({
             geneMonthArr(res.data.data.month)
             if (!onlyMonth) {
               state.managerAuth =
-                res.data.data.auth.ServicePackAdmin ||
-                res.data.data.auth.ServicePackSuperAdmin
+                res.data.data.auth.Admin || res.data.data.auth.SuperAdmin
                   ? 'manager'
                   : ''
               state.limit = res.data.data.limit

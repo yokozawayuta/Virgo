@@ -21,7 +21,7 @@
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-xs" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -31,7 +31,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-md" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -190,8 +190,8 @@ export default defineComponent({
     if (getLocal(state.market + 'itemSearchCondition')) {
       state.myCurPage = getLocal(state.market + 'itemSearchCondition').curPage
     }
-    const statSimpleController = computed(() =>
-      store.getters['example/getAllAuthPro']('StatSimpleController')
+    const statSimple = computed(() =>
+      store.getters['example/getAllAuth']('StatSimple')
     )
 
     state.tableName.push(
@@ -359,7 +359,7 @@ export default defineComponent({
         }
       })
     }
-    if (statSimpleController.value) {
+    if (statSimple.value) {
       state.tableName.push({
         label: $t('$inventory'),
         minWidth: 24,
@@ -744,8 +744,8 @@ export default defineComponent({
         ElMessage.error($t('$catchError'))
       }
     }
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
     /**
      * checkbox
@@ -868,9 +868,9 @@ export default defineComponent({
       state.params.pageSize = 20
 
       const dlHasJanAuth = {
-        rakuten: 'DLFileHasJan',
-        yahoo: 'YahooDLFileHasJan',
-        amazon: 'AmazonDLFileHasJan'
+        rakuten: 'JanOptionRakuten',
+        yahoo: 'JanOptionYahoo',
+        amazon: 'JanOptionAmazon'
       }
       const header = [
         'JAN',
@@ -896,11 +896,11 @@ export default defineComponent({
         state.market === 'rakuten' ? 'タグ' : ''
       ]
 
-      if (!getAllAuthPro('StatSimpleController')) {
+      if (!getAllAuth('StatSimple')) {
         header.splice(8, 1)
       }
 
-      if (!getAllAuthPro(dlHasJanAuth[state.market])) {
+      if (!getAllAuth(dlHasJanAuth[state.market])) {
         header.splice(0, 1)
       }
       const contentData = data.data.list.map((element) => {
@@ -939,10 +939,10 @@ export default defineComponent({
           element.item_image,
           state.market === 'rakuten' ? element.tag : ''
         ]
-        if (!getAllAuthPro('StatSimpleController')) {
+        if (!getAllAuth('StatSimple')) {
           result.splice(8, 1)
         }
-        if (!getAllAuthPro(dlHasJanAuth[state.market])) {
+        if (!getAllAuth(dlHasJanAuth[state.market])) {
           result.splice(0, 1)
         }
         return result
@@ -1043,12 +1043,12 @@ export default defineComponent({
       queryData,
       openDialog,
       fetchItemData,
-      getAllAuthPro,
+      getAllAuth,
       defaultSort,
       compare,
       pickupItems,
       clearItems,
-      statSimpleController,
+      statSimple,
       ...toRefs(state),
       scrollIntoView
     }

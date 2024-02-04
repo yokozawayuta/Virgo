@@ -19,10 +19,7 @@
         </el-select>
       </p>
 
-      <h6
-        @click="clickAll"
-        v-if="getAllAuthEnt('AttributeAllCategory') || type === 'pro'"
-      >
+      <h6 @click="clickAll" v-if="getAllAuth('AllCategory') || type === 'pro'">
         {{ $t('$condition5') }}
       </h6>
       <h6 v-else class="unClickAble">
@@ -302,8 +299,8 @@ export default {
           return
         } else if (
           props.market === 'amazon' &&
-          !getAllAuthEnt('AmazonCategoryTree') &&
-          !getAllAuthEnt('AmazonCategory')
+          !getAllAuth('AmazonCategoryTree') &&
+          !getAllAuth('AmazonCategory')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
@@ -311,8 +308,8 @@ export default {
       } else {
         if (
           props.market === 'amazon' &&
-          !getAllAuthEnt('AmazonCategoryTree') &&
-          !getAllAuthEnt('AmazonCategory')
+          !getAllAuth('AmazonCategoryTree') &&
+          !getAllAuth('AmazonCategory')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
@@ -527,7 +524,7 @@ export default {
             correctDate()
           }
 
-          if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
+          if (!getAllAuth('AllCategory') && props.type === 'ent') {
             condition.value.cid_path = data[0].cid_path
             const startDate = new Date(res.data.data.children[0].date_start)
             const endDate = new Date(res.data.data.children[0].date_end)
@@ -560,13 +557,13 @@ export default {
           () =>
             ['ent'].includes(props.type) &&
             (props.market === 'amazon'
-              ? getAllAuthEnt('AmazonCalculationBeta') ||
-                getAllAuthEnt('AmazonCalculationV4')
+              ? getAllAuth('AmazonCalculationV3') ||
+                getAllAuth('AmazonCalculationV4')
               : props.market === 'rakuten'
-              ? getAllAuthEnt('RakutenCalculationV1') ||
-                getAllAuthEnt('RakutenCalculationV2')
-              : getAllAuthEnt('YahooCalculationV1') ||
-                getAllAuthEnt('YahooCalculationV2'))
+              ? getAllAuth('RakutenCalculationV1') ||
+                getAllAuth('RakutenCalculationV2')
+              : getAllAuth('YahooCalculationV1') ||
+                getAllAuth('YahooCalculationV2'))
         )
       ],
       [
@@ -575,7 +572,7 @@ export default {
           () =>
             ['amazon'].includes(props.market) &&
             ['ent'].includes(props.type) &&
-            getAllAuthEnt('AmazonCategoryTree')
+            getAllAuth('AmazonCategoryTree')
         )
       ],
       [
@@ -584,7 +581,7 @@ export default {
           () =>
             ['rakuten'].includes(props.market) &&
             ['ent'].includes(props.type) &&
-            getAllAuthEnt('AttributeGender')
+            getAllAuth('StatEntGender')
         )
       ],
       ['maker', computed(() => ['ent'].includes(props.type))],
@@ -594,17 +591,17 @@ export default {
           () =>
             ['ent'].includes(props.type) &&
             (props.market === 'rakuten'
-              ? getAllAuthEnt('RakutenShopSearch')
+              ? getAllAuth('StatEntRakutenShopSearch')
               : props.market === 'yahoo'
-              ? getAllAuthEnt('YahooShopSearch')
-              : getAllAuthEnt('AmazonShopSearch'))
+              ? getAllAuth('StatEntYahooShopSearch')
+              : getAllAuth('StatEntAmazonShopSearch'))
         )
       ],
       ['date', computed(() => ['ent'].includes(props.type))],
       [
         'price',
         computed(
-          () => ['ent'].includes(props.type) && getAllAuthEnt('AttributePrice')
+          () => ['ent'].includes(props.type) && getAllAuth('StatEntPrice')
         )
       ]
     ])
@@ -615,54 +612,36 @@ export default {
       const alist = []
       let aDefault = ''
 
-      if (getAllAuthEnt('AmazonCalculationBeta')) {
+      if (getAllAuth('AmazonCalculationV3')) {
         alist.push({ label: $t('$condition32'), value: 'v3' })
         aDefault = 'v3'
       }
-      if (getAllAuthEnt('AmazonCalculationV4')) {
+      if (getAllAuth('AmazonCalculationV4')) {
         alist.push({ label: 'Beta', value: 'v4' })
-        aDefault = 'v4'
-      }
-      if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
-        aDefault = 'v3'
-      }
-      if (getAllAuthEnt('AmazonCalculationV4Default')) {
         aDefault = 'v4'
       }
 
       const rlist = []
       let rDefault = ''
 
-      if (getAllAuthEnt('RakutenCalculationV1')) {
+      if (getAllAuth('RakutenCalculationV1')) {
         rlist.push({ label: $t('$condition31'), value: 'v1' })
         rDefault = 'v1'
       }
-      if (getAllAuthEnt('RakutenCalculationV2')) {
+      if (getAllAuth('RakutenCalculationV2')) {
         rlist.push({ label: $t('$condition32'), value: 'v2' })
-        rDefault = 'v2'
-      }
-      if (getAllAuthEnt('RakutenCalculationV1Default')) {
-        rDefault = 'v1'
-      }
-      if (getAllAuthEnt('RakutenCalculationV2Default')) {
         rDefault = 'v2'
       }
 
       const ylist = []
       let yDefault = ''
 
-      if (getAllAuthEnt('YahooCalculationV1')) {
+      if (getAllAuth('YahooCalculationV1')) {
         ylist.push({ label: $t('$condition35'), value: 'v1' })
         yDefault = 'v1'
       }
-      if (getAllAuthEnt('YahooCalculationV2')) {
+      if (getAllAuth('YahooCalculationV2')) {
         ylist.push({ label: $t('$condition36'), value: 'v2' })
-        yDefault = 'v2'
-      }
-      if (getAllAuthEnt('YahooCalculationV1Default')) {
-        yDefault = 'v1'
-      }
-      if (getAllAuthEnt('YahooCalculationV2Default')) {
         yDefault = 'v2'
       }
 
@@ -806,7 +785,7 @@ export default {
         state.parentArr.unshift({
           title: $t('$condition5'),
           cid_path:
-            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+            !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
               : '',
           unique_key: null
@@ -946,7 +925,7 @@ export default {
       if (
         ['amazon', 'amazontree'].includes(condition.value.market) &&
         type === 'ent' &&
-        !getAllAuthEnt('AmazonCategory')
+        !getAllAuth('AmazonCategory')
       ) {
         const res = await getAmazonNetTree()
         if (res.data.code === 20000) {
@@ -1008,7 +987,7 @@ export default {
       state.parentArr.unshift({
         title: $t('$condition5'),
         cid_path:
-          !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+          !getAllAuth('AllCategory') && props.type === 'ent'
             ? state.treeOption[0].cid_path
             : '',
         unique_key: null
@@ -1083,12 +1062,8 @@ export default {
       })
     }
 
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
-    }
-
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     async function initTreeByCid(cidPath) {
@@ -1124,8 +1099,7 @@ export default {
                 state.parentArr.unshift({
                   title: $t('$condition5'),
                   cid_path:
-                    !getAllAuthEnt('AttributeAllCategory') &&
-                    props.type === 'ent'
+                    !getAllAuth('AllCategory') && props.type === 'ent'
                       ? state.treeOption[0].cid_path
                       : '',
                   unique_key: null
@@ -1164,27 +1138,20 @@ export default {
     }
 
     const statMap = {
-      rakuten: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('StatSimpleInvisible')
-        : !getAllAuthPro('StatInvisible'),
-      yahoo: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('YahooStatSimpleInvisible')
-        : !getAllAuthPro('YahooStatInvisible'),
+      rakuten: getAllAuth('RakutenStatProController'),
 
-      amazon: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('AmazonStatSimpleInvisible')
-        : !getAllAuthPro('AmazonStatInvisible'),
+      yahoo: getAllAuth('YahooStatProController'),
 
-      amazontree: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('AmazonStatSimpleInvisible')
-        : !getAllAuthPro('AmazonStatInvisible')
+      amazon: getAllAuth('AmazonStatProController'),
+
+      amazontree: getAllAuth('AmazonStatProController')
     }
 
     const entMap = {
-      rakuten: getAllAuthEnt('RakutenPage'),
-      yahoo: getAllAuthEnt('YahooPage'),
-      amazon: getAllAuthEnt('AmazonPage'),
-      amazontree: getAllAuthEnt('AmazonPage')
+      rakuten: getAllAuth('RakutenStatEntController'),
+      yahoo: getAllAuth('YahooStatEntController'),
+      amazon: getAllAuth('AmazonStatEntController'),
+      amazontree: getAllAuth('AmazonStatEntController')
     }
 
     onMounted(async () => {
@@ -1215,7 +1182,7 @@ export default {
         state.parentArr.unshift({
           title: $t('$condition5'),
           cid_path:
-            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+            !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
               : '',
           unique_key: null
@@ -1286,11 +1253,7 @@ export default {
       let nodeData = getCurrentNodeData()
       let uniqueKey = ''
       let node = null
-      if (
-        !nodeData &&
-        !getAllAuthEnt('AttributeAllCategory') &&
-        props.type === 'ent'
-      ) {
+      if (!nodeData && !getAllAuth('AllCategory') && props.type === 'ent') {
         setCurrentKey(state.treeOption[0].unique_key)
         nodeData = getCurrentNodeData()
       }
@@ -1341,7 +1304,7 @@ export default {
       state.parentArr.unshift({
         title: $t('$condition5'),
         cid_path:
-          !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+          !getAllAuth('AllCategory') && props.type === 'ent'
             ? state.treeOption[0].cid_path
             : '',
         unique_key: null
@@ -1475,7 +1438,7 @@ export default {
       expandAndNodeClick,
       initTreeByCid,
       initOption,
-      getAllAuthEnt,
+      getAllAuth,
       clearOption
     }
   }

@@ -50,7 +50,7 @@
           </template>
           <template #btns>
             <div
-              v-if="!getAllAuthPro('CsvDownloadForbidden')"
+              v-if="getAllAuth('Download')"
               class="margin-right20 b-flex b-align-center"
             >
               <span
@@ -716,8 +716,8 @@ export default {
         })
       }
     }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     function addItem(row) {
       state.compareRef.addItem(row)
@@ -761,7 +761,7 @@ export default {
       getData,
       goToPath,
       headerMethod,
-      getAllAuthPro,
+      getAllAuth,
       goToCompare,
       handleCurrentChange,
       submit

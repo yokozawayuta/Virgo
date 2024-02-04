@@ -139,7 +139,7 @@ export default defineComponent({
     const isOld = true
 
     const OtherPeriod = computed(() =>
-      store.getters['example/getAllAuthPro']('OtherPeriod')
+      store.getters['example/getAllAuth']('OtherPeriod')
     )
     const lastMax = () => {
       if (OtherPeriod.value) {

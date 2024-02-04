@@ -293,14 +293,14 @@ export default {
       return arr
     }
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function linkTo(row) {
       if (
         props.data.info.market === 'rakuten' &&
-        (!getAllAuthPro('ItemController') || getAllAuthPro('ItemInvisible'))
+        !getAllAuth('RakutenItemController')
       ) {
         return ElMessage({
           showClose: true,
@@ -312,8 +312,7 @@ export default {
 
       if (
         props.data.info.market === 'yahoo' &&
-        (!getAllAuthPro('ItemController') ||
-          getAllAuthPro('YahooItemInvisible'))
+        !getAllAuth('YahooItemController')
       ) {
         return ElMessage({
           showClose: true,

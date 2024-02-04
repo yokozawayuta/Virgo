@@ -46,7 +46,7 @@ export default {
   emits: ['download', 'jump'],
   setup(props, { emit }) {
     const categorySearchAuth = {
-      rakuten: 'CategorySearch',
+      rakuten: 'RakutenCategorySearch',
       yahoo: 'YahooCategorySearch',
       amazon: 'AmazonCategorySearch'
     }
@@ -137,8 +137,7 @@ export default {
       state.tableName = cloneDeep(tableNameList)
       if (
         state.market === 'amazon' ||
-        (!getAllAuthPro('Version20150605') &&
-          !getAllAuthPro(categorySearchAuth[state.market]))
+        !getAllAuth(categorySearchAuth[state.market])
       ) {
         state.tableName.splice(2, 2)
       }
@@ -163,8 +162,8 @@ export default {
       emit('jump', date)
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     return {
       ...toRefs(state),

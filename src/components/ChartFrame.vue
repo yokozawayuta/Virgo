@@ -19,7 +19,7 @@
             colorType="white"
             class="btn"
             @click.stop="emitDownload('xls')"
-            v-if="getAllAuthEnt('CsvDownload')"
+            v-if="getAllAuth('Download')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             XLS DL
@@ -29,7 +29,7 @@
             colorType="white"
             class="btn"
             @click.stop="emitDownload('csv')"
-            v-if="getAllAuthEnt('CsvDownload')"
+            v-if="getAllAuth('Download')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             CSV DL
@@ -47,7 +47,6 @@
 </template>
 <script>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
 
 import store from 'src/store/index.js'
 
@@ -70,7 +69,6 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
-    const route = useRouter()
     const observer = ref(null)
     onMounted(() => {
       let dom
@@ -94,19 +92,8 @@ export default {
         observer.value = null
       }
     })
-    function getAllAuthEnt(auth) {
-      if (
-        route.currentRoute.value.fullPath.indexOf('statEnt') > -1 ||
-        route.currentRoute.value.fullPath.indexOf('growth') > -1
-      ) {
-        return store.getters['example/getAllAuthEnt'](auth)
-      } else {
-        if (auth === 'CsvDownload') {
-          return !store.getters['example/getAllAuthPro']('CsvDownloadForbidden')
-        } else {
-          return store.getters['example/getAllAuthPro'](auth)
-        }
-      }
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     const isCollapse = ref(false)
@@ -117,7 +104,7 @@ export default {
       }
     }
     return {
-      getAllAuthEnt,
+      getAllAuth,
       emitDownload,
       handleClick,
       isCollapse

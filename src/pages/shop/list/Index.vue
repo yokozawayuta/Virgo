@@ -15,10 +15,7 @@
         <div class="shop-title-search">
           <div
             class="min-width"
-            v-if="
-              getAllAuthPro('ServicePackAdmin') ||
-              getAllAuthPro('ServicePackSuperAdmin')
-            "
+            v-if="getAllAuth('Admin') || getAllAuth('SuperAdmin')"
           >
             <span class="label">{{ $t('$shop_list_2') }}</span>
             <NInputWithBtn
@@ -46,8 +43,7 @@
             class="btn-margin-right"
             style="width: 149px"
             v-if="
-              !getAllAuthPro(searchAuth[condition.market]) &&
-              activeTab === 'shop'
+              getAllAuth(searchAuth[condition.market]) && activeTab === 'shop'
             "
           >
             <a @click="gotoShopSearch('shop')">
@@ -77,7 +73,7 @@
                 class="btn-margin-right"
                 style="width: 149px"
                 v-if="
-                  !getAllAuthPro(marketingSearchAuth[condition.market]) &&
+                  getAllAuth(marketingSearchAuth[condition.market]) &&
                   condition.market !== 'amazon'
                 "
               >
@@ -110,7 +106,7 @@
             ]"
             v-if="
               condition.market !== 'amazon' &&
-              !getAllAuthPro(marketingInvisibleAuth[condition.market])
+              getAllAuth(marketingInvisibleAuth[condition.market])
             "
             @click.prevent="switchTab('marketing', $event)"
           >
@@ -284,18 +280,18 @@ export default {
   setup() {
     const route = useRoute()
     const searchAuth = {
-      rakuten: 'NoShopSearch',
-      yahoo: 'NoYahooShopSearch',
-      amazon: 'NoAmazonShopSearch'
+      rakuten: 'RakutenShopSearch',
+      yahoo: 'YahooShopSearch',
+      amazon: 'AmazonShopSearch'
     }
     const marketingSearchAuth = {
-      rakuten: 'NoMarketingSearch',
-      yahoo: 'NoYahooMarketingSearch'
+      rakuten: 'RakutenMarketingSearch',
+      yahoo: 'YahooMarketingSearch'
     }
     const marketingInvisibleAuth = {
-      rakuten: 'MarketingInvisible',
-      yahoo: 'YahooMarketingInvisible',
-      amazon: 'AmazonMarketingInvisible'
+      rakuten: 'RakutenMarketingController',
+      yahoo: 'YahooMarketingController',
+      amazon: 'AmazonMarketingController'
     }
 
     const state = reactive({
@@ -642,8 +638,8 @@ export default {
     function linkTo(name) {
       router.push({ name, query: { Cpage: state.condition.market } })
     }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     return {
       url,
@@ -664,7 +660,7 @@ export default {
       goToTrack,
       gotoShopSearch,
       goToCompare,
-      getAllAuthPro,
+      getAllAuth,
       showAddNoticeShopDialog2,
       linkTo,
       searchAuth,

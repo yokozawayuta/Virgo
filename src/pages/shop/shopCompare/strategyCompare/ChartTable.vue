@@ -97,7 +97,7 @@ export default {
       dialogShow: false
     })
     const isSimple = computed(() =>
-      store.getters['example/getAllAuthPro']('StatSimpleController')
+      store.getters['example/getAllAuth']('StatSimple')
     )
 
     const { mergeOption, init, resize, getOption, setOption, getMyChart } =

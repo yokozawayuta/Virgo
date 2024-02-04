@@ -119,11 +119,10 @@ export default {
   setup() {
     const router = useRouter()
     const route = useRoute()
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
-
-    if (getAllAuthPro('TopInvisible') || route.query.Cpage === 'amazon') {
+    if (getAllAuth('DashboardController') || route.query.Cpage === 'amazon') {
       router.push({ name: '404' })
     }
     const reports = ref([])

@@ -337,15 +337,15 @@ export default defineComponent({
       }
     }
 
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     const shopAnalysisVisible = computed(
       () =>
-        getAllAuthEnt('RakutenPage') ||
-        getAllAuthEnt('YahooPage') ||
-        getAllAuthEnt('AmazonCalculationBeta') ||
-        getAllAuthEnt('AmazonCalculationFormal')
+        getAllAuth('RakutenStatEntController') ||
+        getAllAuth('YahooStatEntController') ||
+        getAllAuth('AmazonCalculationV3') ||
+        getAllAuth('AmazonCalculationV4')
     )
 
     function clearResult() {

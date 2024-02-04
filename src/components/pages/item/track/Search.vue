@@ -50,7 +50,7 @@
         {{ tableTitle }}
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-xs" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -60,7 +60,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-md" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -328,8 +328,8 @@ function selectedTrackType() {
 
   return label
 }
-function getAllAuthPro(auth) {
-  return store.getters['example/getAllAuthPro'](auth)
+function getAllAuth(auth) {
+  return store.getters['example/getAllAuth'](auth)
 }
 
 // watch(
