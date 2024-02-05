@@ -592,6 +592,14 @@ const routes = [
         component: () => import('pages/dashboard/myShop.vue')
       },
       {
+        path: '/plan',
+        name: 'plan',
+        meta: {
+          title: $t('$plan')
+        },
+        component: () => import('pages/plan/index.vue')
+      },
+      {
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
         path: '/rank',
         meta: {

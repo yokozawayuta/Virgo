@@ -309,6 +309,17 @@
         >
           ヘルプセンター
         </a>
+        <a
+          :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
+          :href="url.url40"
+        >
+          改善計画
+          <el-badge
+            v-if="unreadCount > 0"
+            :value="unreadCount"
+            class="item"
+          ></el-badge>
+        </a>
       </div>
 
       <div class="nav" v-else-if="market === 'yahoo'">
@@ -383,6 +394,17 @@
           target="_blank"
         >
           ヘルプセンター
+        </a>
+        <a
+          :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
+          :href="url.url40"
+        >
+          改善計画
+          <el-badge
+            v-if="unreadCount > 0"
+            :value="unreadCount"
+            class="item"
+          ></el-badge>
         </a>
       </div>
 
@@ -459,6 +481,17 @@
           target="_blank"
         >
           ヘルプセンター
+        </a>
+        <a
+          :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
+          :href="url.url40"
+        >
+          改善計画
+          <el-badge
+            v-if="unreadCount > 0"
+            :value="unreadCount"
+            class="item"
+          ></el-badge>
         </a>
       </div>
     </q-header>
@@ -572,7 +605,7 @@ import { getAllAuth, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { clearNintLocalStorage } from 'src/util/localstorage.js'
+import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
 
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
@@ -635,12 +668,14 @@ export default {
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
         url38: `${process.env.BASEURL}/v/dashboard/my-shop`,
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
-        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
+
+        url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`
       }
     })
 
     function logout() {
-      clearNintLocalStorage()
+      clearLocalStorageExceptReadItem()
       form.value.submit()
     }
     const zoom = ref('')
@@ -869,7 +904,7 @@ export default {
 
         allAuthLoaded.value = true
       } else {
-        clearNintLocalStorage()
+        clearLocalStorageExceptReadItem()
         await initAuth()
       }
     }
@@ -1111,6 +1146,8 @@ export default {
           name: 'log',
           query: { Cpage: newMarket }
         })
+      } else if (route.path.indexOf('/plan') > -1) {
+        router.push({ name: 'plan', query: { Cpage: newMarket } })
       } else {
         getDefaultPage(newMarket)
       }
@@ -1206,6 +1243,8 @@ export default {
         authVisibleMap.value[newMarket].notification
       ) {
         return true
+      } else if (route.path.indexOf('/plan') > -1) {
+        return true
       } else {
         return false
       }
@@ -1237,8 +1276,33 @@ export default {
         tab.value = 'analysis'
       } else if (route.path.indexOf('/notification/') > -1) {
         tab.value = 'notification'
+      } else if (route.path.indexOf('/plan') > -1) {
+        tab.value = 'plan'
       }
     }
+
+    const checkUnreadCount = async () => {
+      const now = Date.now()
+      const expireTime = localStorage.getItem('expireTime')
+      const unreadCount = localStorage.getItem('unreadCount')
+      if (expireTime === null || unreadCount === null || expireTime < now) {
+        if (!window.location.href.match(/plan/)) {
+          await Promise.all([
+            store.dispatch('plan/fetchDataPlanning'),
+            store.dispatch('plan/fetchDataDone')
+          ])
+          await store.dispatch('plan/initUnreadCount')
+        }
+      } else {
+        store.commit('plan/setUnreadCount', unreadCount)
+      }
+    }
+
+    const unreadCount = computed(() => {
+      return store.state.plan.unreadCount
+    })
+
+    checkUnreadCount()
 
     watch(
       [() => allAuthLoaded.value, () => route.fullPath],
@@ -1337,6 +1401,7 @@ export default {
       route,
       username,
       serviceTime,
+      unreadCount,
 
       load,
       error,
@@ -1457,6 +1522,16 @@ export default {
   span {
     color: #fff;
   }
+}
+
+:deep(.el-badge__content--danger) {
+  border: 0;
+  font-size: 10px;
+  font-weight: bold;
+  height: 15px;
+  padding: 0 5px;
+  position: relative;
+  top: 2px;
 }
 
 .menu {
