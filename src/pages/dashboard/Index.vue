@@ -122,7 +122,7 @@ export default {
     const getAllAuth = (auth) => {
       return store.getters['example/getAllAuth'](auth)
     }
-    if (getAllAuth('DashboardController') || route.query.Cpage === 'amazon') {
+    if (!getAllAuth('DashboardController') || route.query.Cpage === 'amazon') {
       router.push({ name: '404' })
     }
     const reports = ref([])
