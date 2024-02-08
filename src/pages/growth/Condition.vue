@@ -466,12 +466,12 @@ export default defineComponent({
     }
 
     function geneAmazontreeOption(auth) {
-      if (auth.AmazonCategoryTree) {
+      if (auth.StatEntAmazonTree) {
         condition.amazontreeShow = true
       } else {
         condition.amazontreeShow = false
       }
-      condition.amazontree = auth.AmazonCategory
+      condition.amazontree = auth.StatEntAmazonTree
     }
     function initCondition(onlyMonth = false) {
       state.loading = true

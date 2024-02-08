@@ -299,8 +299,8 @@ export default {
           return
         } else if (
           props.market === 'amazon' &&
-          !getAllAuth('AmazonCategoryTree') &&
-          !getAllAuth('AmazonCategory')
+          !getAllAuth('StatEntAmazonTree') &&
+          getAllAuth('StatEntAmazonNet')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
@@ -308,8 +308,8 @@ export default {
       } else {
         if (
           props.market === 'amazon' &&
-          !getAllAuth('AmazonCategoryTree') &&
-          !getAllAuth('AmazonCategory')
+          !getAllAuth('StatEntAmazonTree') &&
+          getAllAuth('StatEntAmazonNet')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
@@ -572,7 +572,7 @@ export default {
           () =>
             ['amazon'].includes(props.market) &&
             ['ent'].includes(props.type) &&
-            getAllAuth('AmazonCategoryTree')
+            getAllAuth('StatEntAmazonTree')
         )
       ],
       [
@@ -925,7 +925,7 @@ export default {
       if (
         ['amazon', 'amazontree'].includes(condition.value.market) &&
         type === 'ent' &&
-        !getAllAuth('AmazonCategory')
+        !getAllAuth('StatEntAmazonTree')
       ) {
         const res = await getAmazonNetTree()
         if (res.data.code === 20000) {
