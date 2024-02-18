@@ -24,8 +24,8 @@
         <a
           style="color: red"
           class="b-pointer q-mr-md b-hover-underline"
-          :href="noticeMessageUrl(noticeMessage?.[market]?.notice_id)"
-          v-if="noticeMessage?.[market]?.notice_id"
+          :href="noticeMessageUrl(noticeMessage?.[market]?.id)"
+          v-if="noticeMessage?.[market]?.id"
           target="_blank"
         >
           {{ noticeMessage[market].title }}
@@ -650,8 +650,8 @@ export default {
     const load = ref(false)
     const allAuthLoaded = ref(false)
     const noticeMessage = ref('')
-    const noticeMessageUrl = (noticeId) =>
-      `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}&notice_id=${noticeId}`
+    const noticeMessageUrl = (id) =>
+      `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}&id=${id}`
     const authVisibleMap = ref({
       rakuten: {},
       yahoo: {},

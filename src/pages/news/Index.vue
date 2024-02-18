@@ -38,11 +38,8 @@
           </div>
           <div class="list">
             <div class="list_body">
-              <div v-for="notice in list" :key="notice.notice_id">
-                <div
-                  v-if="notice.notice_id === result.notice_id"
-                  class="b-flex"
-                >
+              <div v-for="notice in list" :key="notice.id">
+                <div v-if="notice.id === result.id" class="b-flex">
                   <span class="list_title">
                     {{ notice.title }}
                   </span>
@@ -53,7 +50,7 @@
                 </div>
 
                 <div
-                  @click="geneUrl(notice.notice_id)"
+                  @click="geneUrl(notice.id)"
                   class="shop-hover-underline b-flex"
                   v-else
                 >
@@ -108,13 +105,11 @@ export default {
     const route = useRoute()
     const router = useRouter()
     const Cpage = computed(() => route.query.Cpage || 'rakuten')
-    const noticeId = computed(() => route.query.notice_id)
+    const id = computed(() => route.query.id)
     const result = computed(() => {
       if (totalList.value.length > 0) {
-        if (noticeId.value) {
-          const found = totalList.value.find(
-            (notice) => notice.notice_id === noticeId.value
-          )
+        if (id.value) {
+          const found = totalList.value.find((notice) => notice.id === id.value)
           if (found) {
             return found
           } else {
@@ -136,12 +131,12 @@ export default {
       )
     })
 
-    const geneUrl = function (noticeId) {
+    const geneUrl = function (id) {
       router.push({
         name: 'news',
         query: {
           Cpage: Cpage.value,
-          notice_id: noticeId
+          id
         }
       })
     }
@@ -170,7 +165,7 @@ export default {
       })
 
       const foundIndex = totalList.value.findIndex(
-        (notice) => notice.notice_id === noticeId.value
+        (notice) => notice.id === id.value
       )
       if (foundIndex > -1) {
         currentPage.value = parseInt(foundIndex / 8) + 1
