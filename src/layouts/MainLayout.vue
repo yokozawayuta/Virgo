@@ -137,17 +137,6 @@
                   価格シミュレーション
                 </a>
               </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                class="mqitem"
-                v-if="getAllAuthOther('addPriceSimulationVisiable')"
-              >
-                <a :href="url.url28" target="_blank" class="noDecoration">
-                  追加購入
-                </a>
-              </q-item>
               <q-item
                 clickable
                 v-close-popup
@@ -485,7 +474,13 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="page-padding">
-        <router-view v-if="keepPath($route.fullPath)" />
+        <router-view
+          v-if="
+            $route.fullPath.includes('stat') ||
+            $route.fullPath.includes('asinTrend') ||
+            $route.fullPath.includes('news/notice')
+          "
+        />
         <router-view v-else :key="$route.fullPath" />
       </q-page>
     </q-page-container>
@@ -614,10 +609,10 @@ export default {
         url25: `${process.env.BASEURL}/statPro/report/index`,
 
         url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
-        url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
+        url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
-        url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
-        url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
+        url29: `https://www.nint.jp/ec/customers/`,
+        url30: `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}`,
 
         url31: `${process.env.BASEURL}/site/logout`,
 
@@ -656,7 +651,7 @@ export default {
     const allAuthLoaded = ref(false)
     const noticeMessage = ref('')
     const noticeMessageUrl = (noticeId) =>
-      `${process.env.BASEURL}/news/notice?Cpage=${market.value}&notice_id=${noticeId}`
+      `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}&notice_id=${noticeId}`
     const authVisibleMap = ref({
       rakuten: {},
       yahoo: {},
@@ -1046,6 +1041,14 @@ export default {
           `Cpage=${newMarket}`
         )
       } else if (
+        route.path.indexOf('/personal/priceSimulation') > -1 &&
+        getAllAuthOther('priceSimulationVisiable')
+      ) {
+        router.push({
+          name: 'priceSimulation',
+          query: { Cpage: newMarket }
+        })
+      } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap.value[newMarket].person
       ) {
@@ -1067,6 +1070,14 @@ export default {
       ) {
         router.push({
           name: 'log',
+          query: { Cpage: newMarket }
+        })
+      } else if (
+        route.path.indexOf('/news/notice') > -1 &&
+        getAllAuthOther('noticeVisiable')
+      ) {
+        router.push({
+          name: 'news',
           query: { Cpage: newMarket }
         })
       } else {
@@ -1164,6 +1175,16 @@ export default {
         authVisibleMap.value[newMarket].notification
       ) {
         return true
+      } else if (
+        route.path.indexOf('/personal/priceSimulation') > -1 &&
+        getAllAuthOther('priceSimulationVisiable')
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/news/notice') > -1 &&
+        getAllAuthOther('noticeVisiable')
+      ) {
+        return true
       } else {
         return false
       }
@@ -1195,6 +1216,8 @@ export default {
         tab.value = 'analysis'
       } else if (route.path.indexOf('/notification/') > -1) {
         tab.value = 'notification'
+      } else {
+        tab.value = ''
       }
     }
 

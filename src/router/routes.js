@@ -28,6 +28,11 @@ const routes = [
         ]
       },
       {
+        path: '/news/notice',
+        name: 'news',
+        component: () => import('pages/news/Index.vue')
+      },
+      {
         path: '/personal',
         meta: {
           title: $t('$personal')
@@ -58,6 +63,11 @@ const routes = [
             path: 'letter',
             name: 'personalLetter',
             component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'priceSimulation',
+            name: 'priceSimulation',
+            component: () => import('pages/priceSimulation/Index.vue')
           }
         ]
       },
