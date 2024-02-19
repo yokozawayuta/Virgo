@@ -668,7 +668,6 @@ export default {
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        calculation: prop.condition?.calculation, // 算法
         segment_type: 'item',
         show_type: prop.condition.show_type,
         sort_type: prop.condition.sort_type,

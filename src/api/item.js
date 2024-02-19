@@ -104,16 +104,19 @@ export async function noticeItems(params) {
 }
 
 export async function getAmazonShopSales(params) {
+  params.market = 'amazon'
   const res = await _post(ITEM_URL.GET_AMAZON_SHOP_SALES, params)
   return res
 }
 
 export async function getAsinGroupTrendSales(params) {
+  params.market = 'amazon'
   const res = await _post(ITEM_URL.GET_ASIN_GROUP_TREND_SALES, params)
   return res
 }
 
 export async function getRelationAsins(params) {
+  params.market = 'amazon'
   const res = await _post(ITEM_URL.GET_RELATION_ASINS, params)
   return res
 }

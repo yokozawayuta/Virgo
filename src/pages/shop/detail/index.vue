@@ -12,6 +12,13 @@
           </span>
         </template>
       </div>
+      <Calculation
+        :market="market"
+        :syncLocal="true"
+        classType="save-to-local-type"
+        @change="itemListSearch"
+        v-if="tab !== '3'"
+      ></Calculation>
       <div class="b-flex stat-tab-content">
         <a
           v-for="item in tabList"
@@ -27,23 +34,26 @@
         </a>
       </div>
       <div class="tab-contents">
-        <ItemList v-if="tab === '1'"></ItemList>
-        <ShopTrend v-if="tab === '2'"></ShopTrend>
+        <ItemList v-if="tab === '1'" ref="itemListRef"></ItemList>
+        <ShopTrend v-if="tab === '2'" ref="shopTrendRef"></ShopTrend>
         <ShopTrack
           v-if="tab === '3'"
           @changeBreadCrumb="changeBreadCrumb"
         ></ShopTrack>
-        <ShopDetail v-if="tab === '4'"></ShopDetail>
-        <SalesTotal v-if="tab === '5'"></SalesTotal>
-        <CategoryAnalysis v-if="tab === '6'"></CategoryAnalysis>
-        <TopItemList v-if="tab === '7'"></TopItemList>
-        <ShopAds v-if="tab === '8'"></ShopAds>
+        <ShopDetail v-if="tab === '4'" ref="shopDetailRef"></ShopDetail>
+        <SalesTotal v-if="tab === '5'" ref="salesTotalRef"></SalesTotal>
+        <CategoryAnalysis
+          v-if="tab === '6'"
+          ref="categoryAnalysisRef"
+        ></CategoryAnalysis>
+        <TopItemList v-if="tab === '7'" ref="topItemRef"></TopItemList>
+        <ShopAds v-if="tab === '8'" ref="shopAdsRef"></ShopAds>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
@@ -53,6 +63,8 @@ import { getShopDetail, getShopTitle } from 'src/api/shop'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { filterParams, getShopSession } from 'src/util/diff'
+
+import Calculation from 'src/components/Calculation'
 
 import ItemList from './ItemList.vue'
 import SalesTotal from './SalesTotal.vue'
@@ -72,7 +84,8 @@ export default {
     ShopTrend,
     ShopAds,
     ShopDetail,
-    CategoryAnalysis
+    CategoryAnalysis,
+    Calculation
   },
   setup() {
     const marketingInvisibleAuth = {
@@ -365,11 +378,44 @@ export default {
         state.breadCrumb.length = 6
       }
     }
+
+    const itemListRef = ref(null)
+    const shopTrendRef = ref(null)
+    const salesTotalRef = ref(null)
+    const categoryAnalysisRef = ref(null)
+    const topItemRef = ref(null)
+    const shopAdsRef = ref(null)
+    const shopDetailRef = ref(null)
+    function itemListSearch() {
+      if (state.tab === '1') {
+        itemListRef.value.submit()
+      } else if (state.tab === '2') {
+        shopTrendRef.value.initData()
+      } else if (state.tab === '4') {
+        shopDetailRef.value.initData()
+      } else if (state.tab === '5') {
+        salesTotalRef.value.getData()
+      } else if (state.tab === '6') {
+        categoryAnalysisRef.value.clickSearch()
+      } else if (state.tab === '7') {
+        topItemRef.value.submit()
+      } else if (state.tab === '8') {
+        shopAdsRef.value.submitForm()
+      }
+    }
     return {
       ...toRefs(state),
       goToPath,
       switchTab,
-      changeBreadCrumb
+      changeBreadCrumb,
+      itemListRef,
+      itemListSearch,
+      shopTrendRef,
+      salesTotalRef,
+      categoryAnalysisRef,
+      topItemRef,
+      shopAdsRef,
+      shopDetailRef
     }
   }
 }

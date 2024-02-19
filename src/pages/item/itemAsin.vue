@@ -1,7 +1,12 @@
 <template>
   <div v-loading="isLoadingDaily">
     <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-
+    <Calculation
+      market="amazon"
+      :syncLocal="true"
+      classType="save-to-local-type"
+      @change="initData"
+    ></Calculation>
     <ItemPriceTrendTab :listOfAsin="asinTab">
       <template #content>
         <div class="main-box item">
@@ -49,6 +54,7 @@ import {
 import { $t } from 'src/boot/i18n'
 import { downloadCsv, downloadExcel, getMonthsInRange } from 'src/util'
 
+import Calculation from 'src/components/Calculation'
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemPriceTrend/Condition.vue'
 import Result from 'src/components/pages/item/itemPriceTrend/Result.vue'
@@ -63,7 +69,8 @@ export default {
     ItemPriceTrendBreadCrumb,
     ItemPriceTrendTab,
     Condition,
-    Result
+    Result,
+    Calculation
   },
 
   provides: ['trendSalesApiGetDone'],
@@ -478,6 +485,17 @@ export default {
         downloadExcel(outputData)
       }
     }
+
+    function initData() {
+      getItemsAsin()
+      if (isAll.value) {
+        getDailyResult()
+      } else {
+        getItemDetail()
+      }
+      getMonthlyTrendSales()
+      getAmazonSales()
+    }
     return {
       isAll,
       conditionState,
@@ -501,7 +519,8 @@ export default {
       downloadMonth,
       getItemDetail,
       getAmazonSales,
-      isLoadingSeller
+      isLoadingSeller,
+      initData
     }
   }
 }

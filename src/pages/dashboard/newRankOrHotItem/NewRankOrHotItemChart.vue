@@ -20,6 +20,15 @@
           }}
         </span>
       </span>
+      <span v-if="data.info.market">
+        選択アルゴリズム:
+        {{
+          getCalculationName(
+            data.info.market,
+            getDashboardDefaultValue(data.info.market)
+          )
+        }}
+      </span>
     </div>
     <div class="chart-table-content">
       <div class="table-content table-content1">
@@ -64,6 +73,10 @@ import { cloneDeep } from 'lodash'
 import imgURL from 'src/assets/img/sample_img_4@1x.png'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import {
+  getCalculationName,
+  getDashboardDefaultValue
+} from 'src/util/calculation.js'
 import { getSmallImg } from 'src/util/index.js'
 import { numFormat } from 'src/util/numFormat'
 
@@ -320,7 +333,8 @@ export default {
         const params = {
           Cpage: props.data.info.market,
           unique_item_code: row.unique_item_code,
-          platform_shop_code: encodeURIComponent(row.platform_shop_code)
+          platform_shop_code: encodeURIComponent(row.platform_shop_code),
+          calculation: getDashboardDefaultValue(props.data.info.market)
         }
         const routeData = router.resolve({
           query: { ...params },
@@ -331,7 +345,8 @@ export default {
         const params = {
           Cpage: props.data.info.market,
           item_keyword_like: encodeURIComponent(row.item_title),
-          cid_path: encodeURIComponent(row.platform_cid_path)
+          cid_path: encodeURIComponent(row.platform_cid_path),
+          calculation: getDashboardDefaultValue(props.data.info.market)
         }
         const routeData = router.resolve({
           query: { ...params },
@@ -357,7 +372,9 @@ export default {
       defaultSort,
       changeSort,
       scrollIntoView,
-      tableRef
+      tableRef,
+      getCalculationName,
+      getDashboardDefaultValue
     }
   }
 }

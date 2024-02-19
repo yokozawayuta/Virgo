@@ -21,6 +21,10 @@
         {{ $t('$market') }}:
         <span>{{ market.replace(market[0], market[0].toUpperCase()) }}</span>
       </span>
+      <span v-if="market">
+        選択アルゴリズム:
+        {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
+      </span>
     </div>
     <div class="chart-table-content">
       <div
@@ -72,6 +76,10 @@ import { cloneDeep } from 'lodash'
 
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
+import {
+  getCalculationName,
+  getDashboardDefaultValue
+} from 'src/util/calculation.js'
 import { getRotate } from 'src/util/chartsRotate'
 import { barOption, dashboardLineOption } from 'src/util/echartsOption'
 
@@ -170,7 +178,11 @@ export default {
       chart1.on('click', (params) => {
         if (state.date_type === 'month' && !prop.emptyReport && params.name) {
           window.open(
-            `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}`
+            `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${
+              prop.reportId
+            }&date=${params.name}&calculation=${getDashboardDefaultValue(
+              state.market
+            )}&reportmarket=${state.market}`
           )
         } else if (
           state.date_type === 'day' &&
@@ -224,7 +236,9 @@ export default {
     }
     return {
       ...toRefs(state),
-      resize
+      resize,
+      getCalculationName,
+      getDashboardDefaultValue
     }
   }
 }

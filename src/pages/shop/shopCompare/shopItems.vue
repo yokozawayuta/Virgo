@@ -9,6 +9,10 @@
         {{ item.title }}
       </span>
     </template>
+    <div style="margin-left: 5px; margin-top: 5px">
+      選択アルゴリズム:
+      {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
+    </div>
   </div>
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
@@ -112,6 +116,10 @@ import { getCompareShopItems } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import { getDateArray } from 'src/util'
+import {
+  getCalculationName,
+  getDashboardDefaultValue
+} from 'src/util/calculation.js'
 import { getMonthsInRange } from 'src/util/date'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -629,6 +637,7 @@ export default {
     function getCid() {
       return state.cidPath
     }
+
     return {
       ...toRefs(state),
       loading,
@@ -648,7 +657,10 @@ export default {
       changeShops,
       resetBreadcrumb,
       categoryRef,
-      getCid
+      getCid,
+      init,
+      getCalculationName,
+      getDashboardDefaultValue
     }
   }
 }

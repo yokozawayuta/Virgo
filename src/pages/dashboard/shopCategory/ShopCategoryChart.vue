@@ -19,6 +19,10 @@
         {{ $t('$market') }}:
         <span>{{ market.replace(market[0], market[0].toUpperCase()) }}</span>
       </span>
+      <span v-if="market">
+        選択アルゴリズム:
+        {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
+      </span>
     </div>
     <div class="chart-table-content">
       <div class="table-content">
@@ -36,6 +40,10 @@ import { reactive, toRefs, onMounted, ref } from 'vue'
 import { cloneDeep } from 'lodash'
 
 import { $t } from 'src/boot/i18n'
+import {
+  getCalculationName,
+  getDashboardDefaultValue
+} from 'src/util/calculation.js'
 import { useChart } from 'src/util/chart.js'
 import { getShare, numFormat, addPercent } from 'src/util/index.js'
 
@@ -280,7 +288,9 @@ export default {
 
     return {
       ...toRefs(state),
-      resize
+      resize,
+      getCalculationName,
+      getDashboardDefaultValue
     }
   }
 }
