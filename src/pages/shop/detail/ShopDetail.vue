@@ -68,6 +68,9 @@ export default {
       loading: false
     })
     onMounted(() => {
+      initData()
+    })
+    function initData() {
       state.loading = true
       getShopDetail({
         market: state.market,
@@ -81,10 +84,11 @@ export default {
         .finally(() => {
           state.loading = false
         })
-    })
+    }
     return {
       ...toRefs(state),
-      numFormat
+      numFormat,
+      initData
     }
   }
 }

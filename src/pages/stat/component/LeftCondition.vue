@@ -129,7 +129,6 @@
           clearable
           @clear="clearShopValue"
           placeholder=" "
-          :disabled="shopDisabled"
           @visible-change="clearOption('shopOptions')"
         >
           <el-option
@@ -176,25 +175,11 @@
     </div>
 
     <!--  算法权限，后端返回 选项值？ -->
-    <div
-      v-if="
-        authVisibleMap.get('calculation').value &&
-        calculationMap.get(market).list.length > 1
-      "
-      class="q-mt-md"
-    >
-      <p>{{ $t('$condition25') }}</p>
-      <el-radio-group v-model="condition.calculation">
-        <el-radio
-          :label="item.value"
-          v-for="item in calculationMap.get(market).list"
-          :key="item.value"
-        >
-          {{ item.label }}
-        </el-radio>
-      </el-radio-group>
-      <p>{{ calculationMap.get(market).tooltip }}</p>
-    </div>
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      classType="stat"
+    ></Calculation>
   </div>
   <Tag
     :tags="tags"
@@ -239,15 +224,7 @@
   </div>
 </template>
 <script>
-import {
-  toRefs,
-  reactive,
-  computed,
-  onMounted,
-  watch,
-  nextTick,
-  ref
-} from 'vue'
+import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 import {
@@ -263,6 +240,7 @@ import store from 'src/store/index.js'
 import { maxNumber } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
+import Calculation from 'src/components/Calculation'
 import DateRange from 'src/components/DateRange'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 
@@ -273,7 +251,8 @@ export default {
   components: {
     NInputWithBtn,
     DateRange,
-    Tag
+    Tag,
+    Calculation
   },
 
   props: {
@@ -406,6 +385,7 @@ export default {
     }
 
     function initCondition(force = 0) {
+      delete condition.value.calculation
       if (!force) {
         if (authVisibleMap.get('gender').value) {
           condition.value.gender = condition.value.gender || 0
@@ -423,11 +403,6 @@ export default {
           condition.value.date_end =
             condition.value.date_end ||
             state.monthOption[state.monthOption.length - 1]
-        }
-        if (authVisibleMap.get('calculation').value) {
-          condition.value.calculation =
-            condition.value.calculation ||
-            calculationMap.get(props.market).default
         }
       } else {
         Object.keys(condition.value).forEach((key) => {
@@ -448,11 +423,6 @@ export default {
 
           condition.value.date_end =
             state.monthOption[state.monthOption.length - 1]
-        }
-        if (authVisibleMap.get('calculation').value) {
-          condition.value.calculation = calculationMap.get(
-            props.market
-          ).list[0].value
         }
       }
     }
@@ -555,21 +525,6 @@ export default {
 
     const authVisibleMap = new Map([
       [
-        'calculation',
-        computed(
-          () =>
-            ['ent'].includes(props.type) &&
-            (props.market === 'amazon'
-              ? getAllAuthEnt('AmazonCalculationBeta') ||
-                getAllAuthEnt('AmazonCalculationV4')
-              : props.market === 'rakuten'
-              ? getAllAuthEnt('RakutenCalculationV1') ||
-                getAllAuthEnt('RakutenCalculationV2')
-              : getAllAuthEnt('YahooCalculationV1') ||
-                getAllAuthEnt('YahooCalculationV2'))
-        )
-      ],
-      [
         'amazontree',
         computed(
           () =>
@@ -608,92 +563,6 @@ export default {
         )
       ]
     ])
-
-    let calculationMap = null
-
-    function getCalculationMapList() {
-      const alist = []
-      let aDefault = ''
-
-      if (getAllAuthEnt('AmazonCalculationBeta')) {
-        alist.push({ label: $t('$condition32'), value: 'v3' })
-        aDefault = 'v3'
-      }
-      if (getAllAuthEnt('AmazonCalculationV4')) {
-        alist.push({ label: 'Beta', value: 'v4' })
-        aDefault = 'v4'
-      }
-      if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
-        aDefault = 'v3'
-      }
-      if (getAllAuthEnt('AmazonCalculationV4Default')) {
-        aDefault = 'v4'
-      }
-
-      const rlist = []
-      let rDefault = ''
-
-      if (getAllAuthEnt('RakutenCalculationV1')) {
-        rlist.push({ label: $t('$condition31'), value: 'v1' })
-        rDefault = 'v1'
-      }
-      if (getAllAuthEnt('RakutenCalculationV2')) {
-        rlist.push({ label: $t('$condition32'), value: 'v2' })
-        rDefault = 'v2'
-      }
-      if (getAllAuthEnt('RakutenCalculationV1Default')) {
-        rDefault = 'v1'
-      }
-      if (getAllAuthEnt('RakutenCalculationV2Default')) {
-        rDefault = 'v2'
-      }
-
-      const ylist = []
-      let yDefault = ''
-
-      if (getAllAuthEnt('YahooCalculationV1')) {
-        ylist.push({ label: $t('$condition35'), value: 'v1' })
-        yDefault = 'v1'
-      }
-      if (getAllAuthEnt('YahooCalculationV2')) {
-        ylist.push({ label: $t('$condition36'), value: 'v2' })
-        yDefault = 'v2'
-      }
-      if (getAllAuthEnt('YahooCalculationV1Default')) {
-        yDefault = 'v1'
-      }
-      if (getAllAuthEnt('YahooCalculationV2Default')) {
-        yDefault = 'v2'
-      }
-
-      calculationMap = new Map([
-        [
-          'amazon',
-          {
-            list: alist,
-            tooltip: '',
-            default: aDefault
-          }
-        ],
-        [
-          'rakuten',
-          {
-            list: rlist,
-            tooltip: $t('$condition37'),
-            default: rDefault
-          }
-        ],
-        [
-          'yahoo',
-          {
-            list: ylist,
-            tooltip: '',
-            default: yDefault
-          }
-        ]
-      ])
-    }
-    getCalculationMapList()
 
     function getAmazontreeOption() {
       state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
@@ -1422,31 +1291,10 @@ export default {
       return false
     })
 
-    const shopDisabled = ref(false)
-    watch(
-      () => condition.value,
-      () => {
-        if (condition.value.market === 'amazontree' && props.type === 'ent') {
-          if (condition.value.calculation === 'v1') {
-            shopDisabled.value = true
-          } else {
-            shopDisabled.value = false
-          }
-        } else {
-          shopDisabled.value = false
-        }
-      },
-      {
-        immediate: true,
-        deep: true
-      }
-    )
-
     return {
       ...toRefs(state),
       defaultProps,
       expandFunc,
-      calculationMap,
       condition,
       authVisibleMap,
       updateShopValue,
@@ -1470,7 +1318,6 @@ export default {
       setTreeHeightAuto,
       passValidate,
       ageDisabled,
-      shopDisabled,
       customNodeClass,
       expandAndNodeClick,
       initTreeByCid,

@@ -5,6 +5,13 @@
       :itemTitle="itemTitle"
       v-if="!form"
     />
+
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      classType="save-to-local-type"
+      @change="windowReload"
+    ></Calculation>
     <div class="b-flex">
       <a
         class="stat-tab stat-tab-active"
@@ -32,29 +39,30 @@
       </a>
     </div>
     <div class="main-box item">
-      <Monthly :parentState="stateRef" />
-      <Daily :parentState="stateRef" />
+      <Monthly :parentState="stateRef" ref="monthRef" />
+      <Daily :parentState="stateRef" ref="dayRef" />
     </div>
   </div>
 </template>
 
 <script>
-import { defineComponent, toRefs, reactive } from 'vue'
+import { defineComponent, toRefs, reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { getItemInfo, getCatalogs } from 'src/api/item'
 import { filterParams } from 'src/util'
 
+import Calculation from 'src/components/Calculation'
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Daily from 'src/components/pages/item/itemRankTrend/Daily.vue'
 import Monthly from 'src/components/pages/item/itemRankTrend/Monthly.vue'
-
 export default defineComponent({
   name: 'itemRankTrendIndex',
   components: {
     ItemBreadcrumbOld,
     Monthly,
-    Daily
+    Daily,
+    Calculation
   },
   props: ['isShop'],
   setup() {
@@ -207,11 +215,21 @@ export default defineComponent({
         }
       }
     }
+
+    const monthRef = ref(null)
+    const dayRef = ref(null)
+    function windowReload() {
+      monthRef.value.fetchMonthlyData()
+      dayRef.value.fetchDailyData()
+    }
     return {
       stateRef,
       linkTo,
       checkParams,
-      ...toRefs(state)
+      ...toRefs(state),
+      monthRef,
+      dayRef,
+      windowReload
     }
   }
 })
