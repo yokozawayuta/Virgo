@@ -32,7 +32,7 @@ export default {
 
     function initData() {
       dayRef.value.submitForm()
-      monthRef.value.submitForm()
+      monthRef.value.submitForm(false)
     }
     return {
       dayRef,
