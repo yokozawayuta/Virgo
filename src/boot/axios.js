@@ -235,7 +235,7 @@ api.interceptors.request.use(
         market = 'amazon'
       }
 
-      config.headers.Calculation = store.state.example.calculation[market]
+      config.headers.Calculation = store.state.example.calculation[market] || ''
     }
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
     // 在发送请求之前做些什么
