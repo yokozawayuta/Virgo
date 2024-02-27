@@ -33,6 +33,9 @@ function useCalculation() {
     if (getAllAuthEnt('YahooCalculationV2')) {
       ylist.push({ label: $t('$condition36'), value: 'v2' })
     }
+    if (getAllAuthEnt('YahooCalculationV3')) {
+      ylist.push({ label: $t('$v3'), value: 'v3' })
+    }
     const yDefault = getYDefaultCalculation()
 
     return new Map([
