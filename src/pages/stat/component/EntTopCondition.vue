@@ -253,7 +253,6 @@ import { trim, cloneDeep, debounce } from 'lodash'
 
 import { getDefaultMaxPrice } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
 import { numFormat } from 'src/util/numFormat'
 
 import NStatSelect from 'src/components/NStatSelect.vue'
