@@ -579,9 +579,7 @@ export default {
         'gender',
         computed(
           () =>
-            ['rakuten'].includes(props.market) &&
-            ['ent'].includes(props.type) &&
-            getAllAuth('StatEntGender')
+            ['rakuten'].includes(props.market) && ['ent'].includes(props.type)
         )
       ],
       ['maker', computed(() => ['ent'].includes(props.type))],
@@ -598,12 +596,7 @@ export default {
         )
       ],
       ['date', computed(() => ['ent'].includes(props.type))],
-      [
-        'price',
-        computed(
-          () => ['ent'].includes(props.type) && getAllAuth('StatEntPrice')
-        )
-      ]
+      ['price', computed(() => ['ent'].includes(props.type))]
     ])
 
     let calculationMap = null

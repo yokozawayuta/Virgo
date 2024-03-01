@@ -100,7 +100,7 @@
               @switchTab="changeTabFromShopToScale"
             ></HotShop>
             <CategoryPrice
-              v-if="tab === '7' && getAllAuth('StatEntPrice')"
+              v-if="tab === '7'"
               :condition="condition"
               ref="priceRef"
             ></CategoryPrice>
@@ -220,14 +220,14 @@ export default {
     if (consitionlist.value.length > 0) {
       state.condition = consitionlist.value[consitionlist.value.length - 1]
     }
-    if (getAllAuth('StatEntPrice')) {
-      // 价格带权限
-      state.tabList.push({
-        type: '7',
-        name: $t('$stat_shopPrice'),
-        icon: 'fas fa-table'
-      })
-    }
+
+    // 价格带权限
+    state.tabList.push({
+      type: '7',
+      name: $t('$stat_shopPrice'),
+      icon: 'fas fa-table'
+    })
+
     if (state.market === 'amazon' && getAllAuth('JanOptionAmazon')) {
       // AmazonAsin
       state.tabList.push({
@@ -482,14 +482,14 @@ export default {
             icon: 'fas fa-chart-line'
           }
         ]
-        if (getAllAuth('StatEntPrice')) {
-          // 价格带权限
-          state.tabList.push({
-            type: '7',
-            name: $t('$stat_shopPrice'),
-            icon: 'fas fa-table'
-          })
-        }
+
+        // 价格带权限
+        state.tabList.push({
+          type: '7',
+          name: $t('$stat_shopPrice'),
+          icon: 'fas fa-table'
+        })
+
         if (state.market === 'amazon' && getAllAuth('JanOptionAmazon')) {
           // AmazonAsin
           state.tabList.push({
@@ -600,7 +600,7 @@ export default {
         nextTick(() => {
           state.hotItemRef.getData('')
         })
-      } else if (state.tab === '7' && getAllAuth('StatEntPrice')) {
+      } else if (state.tab === '7') {
         nextTick(() => {
           state.priceRef.getData()
         })

@@ -352,9 +352,7 @@ export default {
         label: $t('$trend_index6')
       }
     ])
-    function getAllAuth(auth) {
-      return store.getters['example/getAllAuth'](auth)
-    }
+
     function reset() {
       state.priceStart = 0
       // state.priceEnd = state.defaultPrice
@@ -370,18 +368,18 @@ export default {
       state.other_maker = 0
       emit('changeCondition', state)
     }
-    if (props.condition.market === 'rakuten' && getAllAuth('StatEntGender')) {
+    if (props.condition.market === 'rakuten') {
       segment.value.push({
         value: 'gender',
         label: $t('$trend_index8')
       })
     }
-    if (getAllAuth('StatEntPrice')) {
-      segment.value.push({
-        value: 'price_segment',
-        label: $t('$trend_index9')
-      })
-    }
+
+    segment.value.push({
+      value: 'price_segment',
+      label: $t('$trend_index9')
+    })
+
     const showTypeList = computed(() => {
       if ([1, 2, 4, 7].includes(props.tab * 1)) {
         return [
