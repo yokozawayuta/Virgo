@@ -533,7 +533,8 @@ export default defineComponent({
         'グループASIN最近30日販売量（個数）',
         'データ更新日時',
         '追加日時',
-        '画像URL'
+        '画像URL',
+        'Remark'
       ]
       const contentData = data.data.list.map((element) => {
         let categoryString = ''
@@ -568,7 +569,8 @@ export default defineComponent({
           element.group_last_30_num,
           element.updated_at === '0000-00-00' ? '--' : element.updated_at,
           element.notice_date,
-          element.item_image
+          element.item_image,
+          element.content
         ]
       })
       return [header, ...contentData]
@@ -736,6 +738,7 @@ export default defineComponent({
         label: $t('$itemName'),
         minWidth: 180,
         prop: 'item_title',
+        sortable: 'custom',
         render(h, scope) {
           const trimmed =
             scope?.item_title?.length > 70
@@ -762,7 +765,8 @@ export default defineComponent({
       {
         label: $t('$category'),
         minWidth: 115,
-        prop: 'index',
+        prop: 'cid_path',
+        sortable: 'custom',
         render(h, scope) {
           const html = () => {
             if (scope.category) {

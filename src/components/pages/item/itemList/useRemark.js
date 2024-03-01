@@ -46,20 +46,20 @@ const useRemark = (options = {}) => {
     row[target] = false
   }
 
-  function handleInputConfirm(row) {
-    if (!row.tags) {
-      row.tags = []
-    }
-    if (
-      state.inputValue.trim() !== '' &&
-      !row.tags.includes(state.inputValue.trim())
-    ) {
-      row.tags.push(state.inputValue.trim())
-    }
+  // function handleInputConfirm(row) {
+  //   if (!row.tags) {
+  //     row.tags = []
+  //   }
+  //   if (
+  //     state.inputValue.trim() !== '' &&
+  //     !row.tags.includes(state.inputValue.trim())
+  //   ) {
+  //     row.tags.push(state.inputValue.trim())
+  //   }
 
-    state.inputValue = ''
-    row.tagsVisible = false
-  }
+  //   state.inputValue = ''
+  //   row.tagsVisible = false
+  // }
 
   function handleClose(row, key) {
     row.tags = row.tags.filter((item) => item !== key)
@@ -70,7 +70,7 @@ const useRemark = (options = {}) => {
       if (!state.editRemarkStatus) {
         return (
           <div>
-            <span>remark</span>
+            <span>Remark</span>
             <div style="margin-right:10px">
               <QIcon name="far fa-edit" onClick={changeRemarkStatus}></QIcon>
             </div>
@@ -79,7 +79,7 @@ const useRemark = (options = {}) => {
       } else {
         return (
           <div>
-            <span>remark</span>
+            <span>Remark</span>
             <div style="margin-right:10px">
               <QIcon name="far fa-save" onClick={changeRemarkStatus}></QIcon>
             </div>
@@ -121,18 +121,18 @@ const useRemark = (options = {}) => {
           </div>
         )
       } else {
-        let tagAdd = null
+        // let tagAdd = null
         let remarkAdd = null
         if (!row.tagsVisible && !row.remarkVisible) {
-          tagAdd = (
-            <el-button
-              class="button-new-tag"
-              size="small"
-              onClick={() => showInput('tagsVisible', row)}
-            >
-              New Tag
-            </el-button>
-          )
+          // tagAdd = (
+          //   <el-button
+          //     class="button-new-tag"
+          //     size="small"
+          //     onClick={() => showInput('tagsVisible', row)}
+          //   >
+          //     New Tag
+          //   </el-button>
+          // )
           remarkAdd = (
             <el-button
               class="button-new-tag"
@@ -143,18 +143,18 @@ const useRemark = (options = {}) => {
             </el-button>
           )
         } else if (row.tagsVisible) {
-          tagAdd = (
-            <el-input
-              ref="InputRef"
-              v-model={state.inputValue}
-              class="w-20"
-              size="small"
-              onKeyup={(e) =>
-                e.key === 'enter' ? () => handleInputConfirm(row) : null
-              }
-              onBlur={() => handleInputConfirm(row)}
-            />
-          )
+          // tagAdd = (
+          //   <el-input
+          //     ref="InputRef"
+          //     v-model={state.inputValue}
+          //     class="w-20"
+          //     size="small"
+          //     onKeyup={(e) =>
+          //       e.key === 'enter' ? () => handleInputConfirm(row) : null
+          //     }
+          //     onBlur={() => handleInputConfirm(row)}
+          //   />
+          // )
         } else if (row.remarkVisible) {
           remarkAdd = (
             <el-input
@@ -174,9 +174,9 @@ const useRemark = (options = {}) => {
         return (
           <div>
             <div style="margin-bottom:3px"> {row.remark}</div>
-            <div style="margin-bottom:3px"> {tags}</div>
+            {/* <div style="margin-bottom:3px"> {tags}</div> */}
             {remarkAdd}
-            {tagAdd}
+            {/* {tagAdd} */}
           </div>
         )
       }

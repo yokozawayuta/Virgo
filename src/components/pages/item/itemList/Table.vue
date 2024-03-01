@@ -530,7 +530,8 @@ export default defineComponent({
         '最近30日販売量（個数）',
         'レビュー数',
         '商品評価',
-        '画像URL'
+        '画像URL',
+        'Remark'
       ]
       const contentData = data.data.list.map((element) => {
         let categoryString = ''
@@ -565,7 +566,8 @@ export default defineComponent({
           element.last_30_num,
           element.review_num,
           element.review_rate,
-          element.item_image
+          element.item_image,
+          element.content
         ]
 
         return result
@@ -698,6 +700,7 @@ export default defineComponent({
         minWidth: 140,
         fixed: 'left',
         prop: 'item_title',
+        sortable: 'custom',
         render(h, scope) {
           const trimmed =
             scope?.item_title?.length > 70
@@ -724,7 +727,8 @@ export default defineComponent({
       {
         label: $t('$category'),
         minWidth: 80,
-        prop: 'index',
+        prop: 'cid_path',
+        sortable: 'custom',
         render(h, scope) {
           const html = () => {
             if (scope.category) {
