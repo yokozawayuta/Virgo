@@ -236,7 +236,7 @@ export default {
 
     function geneHeader() {
       let label
-      if (getAllAuth('RateVisible')) {
+      if (getAllAuth('StatEntRateVisible')) {
         label =
           props.showType === 'sales'
             ? $t('$hotShop_table9')
@@ -260,7 +260,7 @@ export default {
           fitColumn: true,
           render(h, row) {
             let shareRow = ''
-            if (getAllAuth('RateVisible')) {
+            if (getAllAuth('StatEntRateVisible')) {
               shareRow = (
                 <div style="border-top:1px solid #eee; width: 138px">
                   {' '}
@@ -287,7 +287,7 @@ export default {
           fitColumn: true,
           render(h, row) {
             let shareRow = ''
-            if (getAllAuth('RateVisible')) {
+            if (getAllAuth('StatEntRateVisible')) {
               shareRow = (
                 <div style="border-top:1px solid #eee; min-width: 138px">
                   {row['total_' + props.showType + '_share']}

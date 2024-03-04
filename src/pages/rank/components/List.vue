@@ -96,9 +96,7 @@
               </span>
               <!-- 查看商品价格详情 没有单价不提供销售额查看-->
 
-              <template
-                v-if="item['price'] > 0 && getAllAuth('ShareSalesVisible')"
-              >
+              <template v-if="item['price'] > 0 && false">
                 <button
                   v-if="item.sales_show_type * 1 === 0"
                   class="btn btn-primary btn-ec btn-sm overflow-hidden hover-lighting b-pointer"

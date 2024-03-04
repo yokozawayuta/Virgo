@@ -257,10 +257,12 @@ export default {
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
-                  <span class={getAllAuth('RateVisible') ? '' : 'no-bottom'}>
+                  <span
+                    class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                  >
                     {$t('$stat_avg_price')}
                   </span>
-                  <span class={getAllAuth('RateVisible') ? '' : 'none'}>
+                  <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                     {$t('$stat_sale_share')}
                   </span>
                 </div>
@@ -297,10 +299,10 @@ export default {
         {
           label:
             prop.condition.show_type === 'sales'
-              ? getAllAuth('RateVisible')
+              ? getAllAuth('StatEntRateVisible')
                 ? $t('$stat_jan_sales_table')
                 : $t('$stat_jan_sales_table1')
-              : getAllAuth('RateVisible')
+              : getAllAuth('StatEntRateVisible')
               ? $t('$stat_jan_salesNum_table')
               : $t('$stat_jan_salesNum_table1'),
           width: 320,
@@ -375,10 +377,12 @@ export default {
                     ? numFormat(scope['date' + index]?.sales / 1000)
                     : numFormat(scope['date' + index]?.num)}
                 </span>
-                <span class={getAllAuth('RateVisible') ? '' : 'no-bottom'}>
+                <span
+                  class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                >
                   {numFormat(scope['date' + index]?.price)}
                 </span>
-                <span class={getAllAuth('RateVisible') ? '' : 'none'}>
+                <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                   {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales_share * 100, 2) +
                       '%'
@@ -403,10 +407,10 @@ export default {
                   ? numFormat(scope['date' + dates.length]?.sales / 1000)
                   : numFormat(scope['date' + dates.length]?.num)}
               </span>
-              <span class={getAllAuth('RateVisible') ? '' : 'no-bottom'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}>
                 {numFormat(scope['date' + dates.length]?.price)}
               </span>
-              <span class={getAllAuth('RateVisible') ? '' : 'none'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                 {prop.condition.show_type === 'sales'
                   ? numFormat(
                       (scope['date' + dates.length]?.sales_share || 0) * 100,
