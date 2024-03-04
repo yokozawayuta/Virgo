@@ -1,0 +1,181 @@
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+
+function useCalculation() {
+  function getAllAuthEnt(auth) {
+    return store.getters['example/getAllAuthEnt'](auth)
+  }
+  function getCalculationMapList() {
+    const alist = []
+
+    if (getAllAuthEnt('AmazonCalculationBeta')) {
+      alist.push({ label: $t('$condition32'), value: 'v3' })
+    }
+    if (getAllAuthEnt('AmazonCalculationV4')) {
+      alist.push({ label: 'β版', value: 'v4' })
+    }
+    const aDefault = getADefaultCalculation()
+    const rlist = []
+
+    if (getAllAuthEnt('RakutenCalculationV1')) {
+      rlist.push({ label: $t('$condition31'), value: 'v1' })
+    }
+    if (getAllAuthEnt('RakutenCalculationV2')) {
+      rlist.push({ label: $t('$condition32'), value: 'v2' })
+    }
+    const rDefault = getRDefaultCalculation()
+
+    const ylist = []
+
+    if (getAllAuthEnt('YahooCalculationV1')) {
+      ylist.push({ label: $t('$condition35'), value: 'v1' })
+    }
+    if (getAllAuthEnt('YahooCalculationV2')) {
+      ylist.push({ label: $t('$condition36'), value: 'v2' })
+    }
+    const yDefault = getYDefaultCalculation()
+
+    return new Map([
+      [
+        'amazon',
+        {
+          list: alist,
+          tooltip: '',
+          default: aDefault
+        }
+      ],
+      [
+        'amazontree',
+        {
+          list: alist,
+          tooltip: '',
+          default: aDefault
+        }
+      ],
+      [
+        'rakuten',
+        {
+          list: rlist,
+          tooltip: $t('$condition37'),
+          default: rDefault
+        }
+      ],
+      [
+        'yahoo',
+        {
+          list: ylist,
+          tooltip: '',
+          default: yDefault
+        }
+      ]
+    ])
+  }
+  function getRDefaultCalculation() {
+    const value = localStorage.getItem('rCalculation')
+    const arr = []
+
+    if (getAllAuthEnt('RakutenCalculationV2')) {
+      arr.push('v2')
+    }
+    if (getAllAuthEnt('RakutenCalculationV1')) {
+      arr.push('v1')
+    }
+    if (arr.length > 0) {
+      if (arr.includes(value)) {
+        return value
+      } else {
+        return arr[0]
+      }
+    }
+  }
+
+  function getYDefaultCalculation() {
+    const value = localStorage.getItem('yCalculation')
+    const arr = []
+    if (getAllAuthEnt('YahooCalculationV2')) {
+      arr.push('v2')
+    }
+    if (getAllAuthEnt('YahooCalculationV1')) {
+      arr.push('v1')
+    }
+    if (arr.length > 0) {
+      if (arr.includes(value)) {
+        return value
+      } else {
+        return arr[0]
+      }
+    }
+  }
+
+  function getADefaultCalculation() {
+    const value = localStorage.getItem('aCalculation')
+    const arr = []
+    if (getAllAuthEnt('AmazonCalculationBeta')) {
+      arr.push('v3')
+    }
+    if (getAllAuthEnt('AmazonCalculationV4')) {
+      arr.push('v4')
+    }
+    if (arr.length > 0) {
+      if (arr.includes(value)) {
+        return value
+      } else {
+        return arr[0]
+      }
+    }
+  }
+  return {
+    getADefaultCalculation,
+    getYDefaultCalculation,
+    getRDefaultCalculation,
+    getCalculationMapList
+  }
+}
+
+function initVuexCalculation(market, route) {
+  if (route.query?.calculation) {
+    store.commit('example/setCalculation', {
+      market,
+      calculation: route.query.calculation
+    })
+  }
+}
+
+function getCalculationName(market, cal) {
+  const nameMap = {
+    amazon: {
+      v3: $t('$condition32'),
+      v4: 'β版'
+    },
+    amazontree: {
+      v3: $t('$condition32'),
+      v4: 'β版'
+    },
+    yahoo: {
+      v1: $t('$condition35'),
+      v2: $t('$condition36')
+    },
+    rakuten: {
+      v1: $t('$condition31'),
+      v2: $t('$condition32')
+    }
+  }
+
+  return nameMap[market][cal]
+}
+
+function getDashboardDefaultValue(market) {
+  const calMap = {
+    rakuten: 'v2',
+    yahoo: 'v2',
+    amazon: 'v3',
+    amazontree: 'v3'
+  }
+  return calMap[market]
+}
+export {
+  useCalculation,
+  initVuexCalculation,
+  getCalculationName,
+  getDashboardDefaultValue
+}

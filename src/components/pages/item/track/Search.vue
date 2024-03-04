@@ -352,6 +352,7 @@ const submitForm = debounce(async () => {
     } catch (error) {}
   }
 }, 500)
+defineExpose({ submitForm })
 </script>
 
 <style scoped lang="scss">

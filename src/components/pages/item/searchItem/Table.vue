@@ -863,8 +863,9 @@ export default defineComponent({
     }
 
     const getDownloadData = async () => {
-      state.params.page_size = totalNum
-      const { data } = await searchItem(state.params)
+      const params = cloneDeep(state.params)
+      params.page_size = totalNum.value
+      const { data } = await searchItem(params)
       state.params.pageSize = 20
 
       const dlHasJanAuth = {

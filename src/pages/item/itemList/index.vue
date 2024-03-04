@@ -7,6 +7,12 @@
       </template>
     </Suspense>
 
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      @change="windowReload"
+      classType="save-to-local-type"
+    ></Calculation>
     <div class="b-flex">
       <a
         class="stat-tab stat-tab-active"
@@ -42,7 +48,7 @@
       </a>
     </div>
     <div class="main-box">
-      <Condition @search="search" @asin="asin" />
+      <Condition @search="search" @asin="asin" :key="pageKey" />
       <ResultTable
         v-if="market === 'rakuten' || market === 'yahoo'"
         ref="child"
@@ -66,17 +72,18 @@ import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 
+import Calculation from 'src/components/Calculation'
 import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemList/Condition.vue'
 import ResultTable from 'src/components/pages/item/itemList/Table.vue'
 import ResultTableAmazon from 'src/components/pages/item/itemList/TableAmazon.vue'
-
 export default defineComponent({
   components: {
     ItemBreadCrumb,
     Condition,
     ResultTable,
-    ResultTableAmazon
+    ResultTableAmazon,
+    Calculation
   },
   provides: [
     'showDialog',
@@ -112,7 +119,6 @@ export default defineComponent({
       url3: ''
     })
     const filterKeywordRef = ref(history.state?.catalogName)
-
     if (history.state.catalogId) {
       state.catalogId = history.state.catalogId
     } else if (route.query?.catalogId) {
@@ -187,16 +193,26 @@ export default defineComponent({
       })
     }
 
+    const pageKey = ref(1)
+    function windowReload() {
+      if (state.market === 'rakuten' || state.market === 'yahoo') {
+        search()
+      } else {
+        asin()
+      }
+      pageKey.value++
+    }
     return {
       child,
       search,
       asin,
       ngListRef,
-
       currentBreadCrumb,
       linkTo,
       filterKeywordRef,
-      ...toRefs(state)
+      ...toRefs(state),
+      windowReload,
+      pageKey
     }
   }
 })

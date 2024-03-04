@@ -16,6 +16,12 @@
           </span>
         </template>
       </div>
+      <Calculation
+        :market="condition.market"
+        :syncLocal="true"
+        @change="submitForm"
+        classType="save-to-local-type"
+      ></Calculation>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
           <el-form
@@ -257,6 +263,7 @@ import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
 
+import Calculation from 'src/components/Calculation'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
@@ -273,7 +280,8 @@ export default {
     NButton,
     ResultFrame,
     ChartFrame,
-    NTable
+    NTable,
+    Calculation
   },
   setup() {
     const route = useRoute()

@@ -22,3 +22,7 @@ export function getAllAuthInfo(state) {
     return state.allAuth.info[auth]
   }
 }
+
+export function getCalculation(state, market) {
+  return state.calculation[market]
+}

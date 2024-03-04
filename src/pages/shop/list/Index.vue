@@ -9,8 +9,14 @@
         </span>
       </template>
     </div>
+    <Calculation
+      :market="condition.market"
+      :syncLocal="true"
+      classType="save-to-local-type"
+      @change="windowReload"
+    ></Calculation>
 
-    <div class="main-box" v-loading2="loading">
+    <div class="main-box" v-loading2="loading" :key="pageKey">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="shop-title-search">
           <div
@@ -237,7 +243,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed } from 'vue'
+import { reactive, toRefs, computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -257,6 +263,7 @@ import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
+import Calculation from 'src/components/Calculation'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInputWithBtn from 'src/components/NInputWithBtn'
@@ -265,7 +272,6 @@ import ResultFrame from 'src/components/ResultFrame'
 import MarkeingTable from './MarketingTable'
 import NoticeShopTable from './NoticeShopTable'
 import Compare from './compare/Compare.vue'
-
 export default {
   name: 'Index',
   components: {
@@ -275,7 +281,8 @@ export default {
     ResultFrame,
     Compare,
     NoticeShopTable,
-    MarkeingTable
+    MarkeingTable,
+    Calculation
   },
   setup() {
     const route = useRoute()
@@ -313,6 +320,7 @@ export default {
       shopName: '',
       breadCrumb: []
     })
+
     const dialogState = reactive({
       dialogShow: false,
       apiDialogShow: false,
@@ -641,6 +649,12 @@ export default {
     function getAllAuth(auth) {
       return store.getters['example/getAllAuth'](auth)
     }
+
+    const pageKey = ref(1)
+    function windowReload() {
+      state.condition.shop_title = ''
+      pageKey.value++
+    }
     return {
       url,
       handlefilterNoticeShop,
@@ -665,7 +679,9 @@ export default {
       linkTo,
       searchAuth,
       marketingInvisibleAuth,
-      marketingSearchAuth
+      marketingSearchAuth,
+      windowReload,
+      pageKey
     }
   }
 }

@@ -20,6 +20,15 @@
           }}
         </span>
       </span>
+      <span v-if="data.info.market">
+        選択アルゴリズム:
+        {{
+          getCalculationName(
+            data.info.market,
+            getDashboardDefaultValue(data.info.market)
+          )
+        }}
+      </span>
     </div>
     <div class="chart-table-content">
       <div class="table-content table-content1">
@@ -62,6 +71,10 @@ import { cloneDeep } from 'lodash'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import {
+  getCalculationName,
+  getDashboardDefaultValue
+} from 'src/util/calculation.js'
 import { numFormat, addPercent } from 'src/util/numFormat'
 
 import NTable from 'src/components/NTable.vue'
@@ -215,7 +228,8 @@ export default {
         cid_path: encodeURIComponent(row.cid_path),
         date_start: props.data.info.date_range,
         date_end: props.data.info.date_range,
-        type: '5'
+        type: '5',
+        calculation: getDashboardDefaultValue(props.data.info.market)
       }
       const routeData = router.resolve({
         query: { ...params },
@@ -233,7 +247,9 @@ export default {
       defaultSort,
       changeSort,
       scrollIntoView,
-      tableRef
+      tableRef,
+      getCalculationName,
+      getDashboardDefaultValue
     }
   }
 }

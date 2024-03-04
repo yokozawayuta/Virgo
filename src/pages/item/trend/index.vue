@@ -6,6 +6,12 @@
         <p style="margin: 0; padding: 26px 0">Loading...</p>
       </template>
     </Suspense>
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      @change="windowReload"
+      classType="save-to-local-type"
+    ></Calculation>
     <div class="b-flex">
       <a
         class="stat-tab link"
@@ -49,6 +55,7 @@
         @update-report-type="updateReportType"
         @get-result="getResult"
         :passValidate="passValidate"
+        ref="amazonConditionRef"
       />
       <Condition
         v-else
@@ -61,6 +68,7 @@
         @update-report-type="updateReportType"
         @get-result="getResult"
         :passValidate="passValidate"
+        ref="conditionRef"
       />
       <AmazonResult
         v-if="initialMarket == 'amazon'"
@@ -104,6 +112,7 @@ import {
   numFormat
 } from 'src/util/'
 
+import Calculation from 'src/components/Calculation'
 import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import AmazonCondition from 'src/components/pages/item/trend/AmazonCondition.vue'
 import AmazonResult from 'src/components/pages/item/trend/AmazonResult.vue'
@@ -119,7 +128,8 @@ export default defineComponent({
     Condition,
     AmazonCondition,
     AmazonResult,
-    Result
+    Result,
+    Calculation
   },
   inheritAttrs: false,
   setup() {
@@ -135,12 +145,12 @@ export default defineComponent({
     const resultState = ref([])
 
     const isLoading = ref(true)
-
     const isOld = true
 
     const OtherPeriod = computed(() =>
       store.getters['example/getAllAuth']('OtherPeriod')
     )
+
     const lastMax = () => {
       if (OtherPeriod.value) {
         return 13
@@ -410,6 +420,16 @@ export default defineComponent({
 
     const currentBreadCrumb = ref([{ linkName: $t('$trendItem') }])
 
+    const conditionRef = ref(null)
+    const amazonConditionRef = ref(null)
+    function windowReload() {
+      if (initialMarket === 'rakuten' || initialMarket === 'yahoo') {
+        conditionRef.value.submitForm()
+      } else {
+        amazonConditionRef.value.submitForm()
+      }
+    }
+
     return {
       validate,
       isOld,
@@ -430,7 +450,10 @@ export default defineComponent({
       handleDownload,
       ...toRefs(conditionState),
       currentBreadCrumb,
-      changeTab
+      changeTab,
+      windowReload,
+      conditionRef,
+      amazonConditionRef
     }
   }
 })

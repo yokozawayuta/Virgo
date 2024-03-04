@@ -16,4 +16,17 @@ function clearNintLocalStorage() {
   localStorage.clear()
   localStorage.setItem('keyWordList', keyWordList)
 }
-export { clearNintLocalStorage }
+
+function clearLocalStorageExceptReadItem() {
+  const keyWordList = localStorage.getItem('keyWordList')
+  const readList = localStorage.getItem('readList')
+  localStorage.clear()
+  localStorage.setItem('keyWordList', keyWordList)
+  if (readList === null || readList === 'null') {
+    localStorage.setItem('readList', JSON.stringify({}))
+  } else {
+    localStorage.setItem('readList', readList)
+  }
+}
+
+export { clearNintLocalStorage, clearLocalStorageExceptReadItem }

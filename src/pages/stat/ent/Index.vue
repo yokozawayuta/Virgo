@@ -146,7 +146,7 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, watch, ref, computed } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { isEqual } from 'lodash'
@@ -302,10 +302,6 @@ export default {
     }
     if (route.query?.date_end) {
       state.condition.date_end = route.query.date_end
-    }
-
-    if (route.query?.calculation) {
-      state.condition.calculation = route.query.calculation
     }
 
     if (route.query?.market) {
@@ -467,97 +463,7 @@ export default {
         state.scaleRef.getData()
       }
     }
-    watch(
-      () => state.condition.calculation,
-      (newVal, oldval) => {
-        state.tabList = [
-          {
-            type: '1',
-            name: $t('$stat_shopScale'),
-            icon: 'fas fa-chart-bar'
-          },
-          {
-            type: '2',
-            name: $t('$stat_shopSituation'),
-            icon: 'fas fa-chart-line'
-          }
-        ]
 
-        // 价格带权限
-        state.tabList.push({
-          type: '7',
-          name: $t('$stat_shopPrice'),
-          icon: 'fas fa-table'
-        })
-
-        if (state.market === 'amazon' && getAllAuth('JanOptionAmazon')) {
-          // AmazonAsin
-          state.tabList.push({
-            type: '3',
-            name: $t('$stat_asinHotItem'),
-            icon: ' fa fa-fw fa-barcode',
-            tooltip: true,
-            msg: $t('$stat_asinHotItem_tooltip')
-          })
-        }
-        if (
-          (state.market === 'rakuten' && getAllAuth('JanOptionRakuten')) ||
-          (state.market === 'yahoo' && getAllAuth('JanOptionYahoo'))
-        ) {
-          // RakutenJAN别人气商品 || 可以访问YahooJAN别人气商品
-          state.tabList.push({
-            type: '3',
-            name: $t('$stat_janHotItem'),
-            icon: ' fa fa-fw fa-barcode',
-            tooltip: true,
-            msg: $t('$stat_janHotItem_tooltip')
-          })
-        }
-        if (
-          (state.market === 'rakuten' && getAllAuth('StatEntRakutenHotItem')) ||
-          (state.market === 'yahoo' && getAllAuth('StatEntYahooHotItem')) ||
-          (state.market === 'amazon' && getAllAuth('StatEntAmazonHotItem'))
-        ) {
-          // 人气商品
-          state.tabList.push({
-            type: '5',
-            name: $t('$stat_hotItem'),
-            icon: 'fas fa-shopping-cart',
-            tooltip: true,
-            msg: $t('$stat_hotItem_tooltip')
-          })
-        }
-        if (
-          (state.market === 'rakuten' &&
-            getAllAuth('StatEntRakutenShopSearch')) ||
-          (state.market === 'yahoo' && getAllAuth('StatEntYahooShopSearch')) ||
-          (state.market === 'amazon' && getAllAuth('StatEntAmazonShopSearch'))
-        ) {
-          // 人气店铺
-          state.tabList.push({
-            type: '4',
-            name: $t('$stat_hotShop'),
-            icon: 'fas fa-store'
-          })
-        }
-        if (state.condition.calculation === 'v1' && state.market === 'amazon') {
-          for (let i = 0; i < state.tabList.length; i++) {
-            if (state.tabList[i].type === '5') {
-              state.tabList.splice(i, 1)
-              i--
-            }
-            if (state.tabList[i].type === '4') {
-              state.tabList.splice(i, 1)
-              i--
-            }
-          }
-        }
-      },
-      {
-        deep: true,
-        immediate: true
-      }
-    )
     function searchData(categoryArr) {
       const conditionList = localStorage.getItem(
         state.market + 'entSearchCondition'
