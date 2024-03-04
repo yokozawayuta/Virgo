@@ -58,11 +58,20 @@ export const fetchDataDone = async (context) => {
 
 export const parserDataPlanning = (context, data) => {
   const planListPlanning = data.results.map((page) => {
+    let parsedDate
+    try {
+      const rawDate = new Date(page.properties.publishAt.date.start)
+      parsedDate = `${rawDate.getFullYear()}-${
+        rawDate.getMonth() + 1
+      }-${rawDate.getDate()}`
+    } catch (e) {
+      throw new Error('Error parsing date info:' + e)
+    }
     const currentPage = {
       id: page.id,
       title: page.properties.title.title[0].plain_text,
-      date: page.properties.publishAt.date.start,
-      label: page.properties.label.select.name,
+      date: parsedDate,
+      label: page.properties.label.select?.name,
       goodCount: 0,
       badCount: 0,
       currentFB: 'default',
@@ -75,11 +84,20 @@ export const parserDataPlanning = (context, data) => {
 
 export const parserDataDone = (context, data) => {
   const planListDone = data.results.map((page) => {
+    let parsedDate
+    try {
+      const rawDate = new Date(page.properties.publishAt.date.start)
+      parsedDate = `${rawDate.getFullYear()}-${
+        rawDate.getMonth() + 1
+      }-${rawDate.getDate()}`
+    } catch (e) {
+      throw new Error('Error parsing date info:' + e)
+    }
     const currentPage = {
       id: page.id,
       title: page.properties.title.title[0].plain_text,
-      date: page.properties.publishAt.date.start,
-      label: page.properties.label.select.name,
+      date: parsedDate,
+      label: page.properties.label.select?.name,
       goodCount: 0,
       badCount: 0,
       currentFB: 'default',
