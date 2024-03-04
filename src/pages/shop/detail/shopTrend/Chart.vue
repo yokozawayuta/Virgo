@@ -19,16 +19,13 @@
             :id="chartId + 'bar1'"
             :style="{ height: height + 'px', minHeight: '400px' }"
           ></div>
-          <div
-            class="chart-title"
-            v-if="market !== 'amazon' && getAllAuth(categorySearchAuth[market])"
-          >
+          <div class="chart-title" v-if="market !== 'amazon'">
             {{ $t('$shop_detail_33') }}
           </div>
           <div
             :id="chartId + 'bar2'"
             :style="{ height: height + 'px', minHeight: '400px' }"
-            v-if="market !== 'amazon' && getAllAuth(categorySearchAuth[market])"
+            v-if="market !== 'amazon'"
           ></div>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -57,11 +54,6 @@ export default {
   },
   emits: ['download', 'jump'],
   setup(props, { emit }) {
-    const categorySearchAuth = {
-      rakuten: 'RakutenCategorySearch',
-      yahoo: 'YahooCategorySearch',
-      amazon: 'AmazonCategorySearch'
-    }
     const route = useRoute()
     const state = reactive({
       showNoData: false,
@@ -264,8 +256,7 @@ export default {
       ...toRefs(state),
       resize,
       emitDownload,
-      getAllAuth,
-      categorySearchAuth
+      getAllAuth
     }
   }
 }

@@ -388,20 +388,9 @@ export default {
           }
         }
       ]
-      if (state.market === 'amazon' && !getAllAuth('AmazonCategorySearch')) {
-        state.tableName.splice(8, 2)
-      }
+
       if (state.market !== 'amazon') {
         state.tableName.splice(1, 1)
-        if (
-          state.market === 'rakuten' &&
-          !getAllAuth('RakutenCategorySearch')
-        ) {
-          state.tableName.splice(7, 2)
-        }
-        if (state.market === 'yahoo' && !getAllAuth('YahooCategorySearch')) {
-          state.tableName.splice(7, 2)
-        }
       }
     }
     function getDate() {

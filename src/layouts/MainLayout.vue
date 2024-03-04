@@ -157,7 +157,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('noticeVisiable')"
+                v-if="getAllAuth('NewsController')"
               >
                 <a :href="url.url30" target="_blank" class="noDecoration">
                   お知らせ
@@ -743,7 +743,7 @@ export default {
           shop: getAllAuth('RakutenShopController'),
           item: getAllAuth('RakutenItemController'),
           person: getAllAuth('AccountController'),
-          share: getAllAuth('ShareController'),
+          share: getAllAuth('RankController'),
           analysis:
             getAllAuth('RakutenStatEntController') ||
             getAllAuth('YahooStatEntController') ||
@@ -758,7 +758,7 @@ export default {
 
           item: getAllAuth('YahooItemController'),
           person: getAllAuth('AccountController'),
-          share: getAllAuth('ShareController'),
+          share: getAllAuth('RankController'),
           analysis:
             getAllAuth('RakutenStatEntController') ||
             getAllAuth('YahooStatEntController') ||
@@ -772,7 +772,7 @@ export default {
           shop: getAllAuth('AmazonShopController'),
           item: getAllAuth('AmazonItemController'),
           person: getAllAuth('AccountController'),
-          share: getAllAuth('ShareController'),
+          share: getAllAuth('RankController'),
           analysis:
             getAllAuth('RakutenStatEntController') ||
             getAllAuth('YahooStatEntController') ||
@@ -1113,7 +1113,7 @@ export default {
         router.push({ name: 'plan', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/news/notice') > -1 &&
-        getAllAuthOther('noticeVisiable')
+        getAllAuth('NewsController')
       ) {
         router.push({
           name: 'news',
@@ -1223,7 +1223,7 @@ export default {
         return true
       } else if (
         route.path.indexOf('/news/notice') > -1 &&
-        getAllAuthOther('noticeVisiable')
+        getAllAuth('NewsController')
       ) {
         return true
       } else {

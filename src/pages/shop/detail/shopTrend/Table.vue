@@ -26,7 +26,6 @@ import { useRoute } from 'vue-router'
 import { cloneDeep } from 'lodash'
 
 import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -45,11 +44,6 @@ export default {
   },
   emits: ['download', 'jump'],
   setup(props, { emit }) {
-    const categorySearchAuth = {
-      rakuten: 'RakutenCategorySearch',
-      yahoo: 'YahooCategorySearch',
-      amazon: 'AmazonCategorySearch'
-    }
     const route = useRoute()
     const state = reactive({
       result: [],
@@ -135,10 +129,7 @@ export default {
 
     function geneHeader() {
       state.tableName = cloneDeep(tableNameList)
-      if (
-        state.market === 'amazon' ||
-        !getAllAuth(categorySearchAuth[state.market])
-      ) {
+      if (state.market === 'amazon') {
         state.tableName.splice(2, 2)
       }
     }
@@ -162,9 +153,6 @@ export default {
       emit('jump', date)
     }
 
-    function getAllAuth(auth) {
-      return store.getters['example/getAllAuth'](auth)
-    }
     return {
       ...toRefs(state),
       emitDownload
