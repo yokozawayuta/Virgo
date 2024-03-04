@@ -105,21 +105,13 @@
               ref="priceRef"
             ></CategoryPrice>
             <JanHotItem
-              v-if="
-                tab === '3' &&
-                ((market === 'rakuten' && getAllAuth('JanOptionRakuten')) ||
-                  (market === 'yahoo' && getAllAuth('JanOptionYahoo')))
-              "
+              v-if="tab === '3' && (market === 'rakuten' || market === 'yahoo')"
               :condition="condition"
               ref="janItemRef"
               @refresh="refresh($event)"
             ></JanHotItem>
             <AsinHotItem
-              v-if="
-                tab === '3' &&
-                market === 'amazon' &&
-                getAllAuth('JanOptionAmazon')
-              "
+              v-if="tab === '3' && market === 'amazon'"
               :condition="condition"
               ref="asinItemRef"
               @refresh="refresh($event)"
@@ -228,7 +220,7 @@ export default {
       icon: 'fas fa-table'
     })
 
-    if (state.market === 'amazon' && getAllAuth('JanOptionAmazon')) {
+    if (state.market === 'amazon') {
       // AmazonAsin
       state.tabList.push({
         type: '3',
@@ -238,10 +230,7 @@ export default {
         msg: $t('$stat_asinHotItem_tooltip')
       })
     }
-    if (
-      (state.market === 'rakuten' && getAllAuth('JanOptionRakuten')) ||
-      (state.market === 'yahoo' && getAllAuth('JanOptionYahoo'))
-    ) {
+    if (state.market === 'rakuten' || state.market === 'yahoo') {
       // RakutenJAN别人气商品 || 可以访问YahooJAN别人气商品
       state.tabList.push({
         type: '3',
@@ -510,18 +499,13 @@ export default {
         nextTick(() => {
           state.priceRef.getData()
         })
-      } else if (
-        state.tab === '3' &&
-        state.market === 'amazon' &&
-        getAllAuth('JanOptionAmazon')
-      ) {
+      } else if (state.tab === '3' && state.market === 'amazon') {
         nextTick(() => {
           state.asinItemRef.getData('')
         })
       } else if (
         state.tab === '3' &&
-        ((state.market === 'rakuten' && getAllAuth('JanOptionRakuten')) ||
-          (state.market === 'yahoo' && getAllAuth('JanOptionYahoo')))
+        (state.market === 'rakuten' || state.market === 'yahoo')
       ) {
         nextTick(() => {
           state.janItemRef.getData('')

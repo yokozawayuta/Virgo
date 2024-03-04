@@ -50,9 +50,7 @@
         <a
           :href="url3"
           v-if="
-            (market === 'rakuten' && getAllAuth('JanOptionRakuten')) ||
-            (market === 'yahoo' && getAllAuth('JanOptionYahoo')) ||
-            market === 'amazon'
+            market === 'rakuten' || market === 'yahoo' || market === 'amazon'
           "
         >
           {{
