@@ -118,23 +118,13 @@
               <span class="menu">&nbsp;メニュー</span>
             </template>
             <q-list class="mlist">
-              <q-item
-                clickable
-                v-close-popup
-                class="mqitem"
-                v-if="getAllAuthOther('recommandVisiable')"
-              >
+              <q-item clickable v-close-popup class="mqitem">
                 <a :href="url.url26" target="_blank" class="noDecoration">
                   お薦め購入内容
                 </a>
               </q-item>
 
-              <q-item
-                clickable
-                v-close-popup
-                class="mqitem"
-                v-if="getAllAuthOther('priceSimulationVisiable')"
-              >
+              <q-item clickable v-close-popup class="mqitem">
                 <a :href="url.url27" target="_blank" class="noDecoration">
                   価格シミュレーション
                 </a>
@@ -144,9 +134,8 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthOther('casestudyVisiable') &&
-                  ($route.fullPath.indexOf('/growth') > -1 ||
-                    $route.fullPath.indexOf('/statEnt') > -1)
+                  $route.fullPath.indexOf('/growth') > -1 ||
+                  $route.fullPath.indexOf('/statEnt') > -1
                 "
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">
@@ -1077,10 +1066,7 @@ export default {
           /Cpage=[a-zA-Z]+/g,
           `Cpage=${newMarket}`
         )
-      } else if (
-        route.path.indexOf('/personal/priceSimulation') > -1 &&
-        getAllAuthOther('priceSimulationVisiable')
-      ) {
+      } else if (route.path.indexOf('/personal/priceSimulation') > -1) {
         router.push({
           name: 'priceSimulation',
           query: { Cpage: newMarket }
@@ -1216,10 +1202,7 @@ export default {
         return true
       } else if (route.path.indexOf('/plan') > -1) {
         return true
-      } else if (
-        route.path.indexOf('/personal/priceSimulation') > -1 &&
-        getAllAuthOther('priceSimulationVisiable')
-      ) {
+      } else if (route.path.indexOf('/personal/priceSimulation') > -1) {
         return true
       } else if (
         route.path.indexOf('/news/notice') > -1 &&

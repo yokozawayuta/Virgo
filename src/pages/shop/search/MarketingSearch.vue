@@ -716,10 +716,10 @@ export default {
       promiseArr.push(promise1)
 
       const startDate = new Date()
-      let times = 13
-      if (getAllAuth('Check2YearsData')) {
-        times = 23
-      }
+      const times = 13
+      // if (getAllAuth('Check2YearsData')) {
+      //   times = 23
+      // }
       for (let i = 1; i <= times; i++) {
         startDate.setMonth(startDate.getMonth() - 1)
       }
