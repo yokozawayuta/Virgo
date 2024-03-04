@@ -74,10 +74,11 @@
 
             <Calculation
               v-if="condition.market"
-              :market="condition.market"
+              :market="calculationMarket"
               :syncLocal="true"
               classType="growth"
             ></Calculation>
+
             <template v-if="market === 'amazon'">
               <div class="label" v-if="amazontreeShow">
                 {{ $t('$amazontree') }}
@@ -376,7 +377,7 @@ export default defineComponent({
       }
     }
     function geneAmazontreeOption(auth) {
-      if (auth.StatEntAmazonTree) {
+      if (auth.StatEntAmazonTree && auth.StatEntAmazonNet) {
         condition.amazontreeShow = true
       } else {
         condition.amazontreeShow = false
@@ -590,6 +591,14 @@ export default defineComponent({
       })
     }
 
+    const calculationMarket = computed(() => {
+      if (condition.market === 'amazon' && !condition.amazontree) {
+        return 'amazonNet'
+      } else {
+        return condition.market
+      }
+    })
+
     return {
       condition,
       options,
@@ -606,7 +615,8 @@ export default defineComponent({
       initCondition,
       marketMap,
       clickMarket,
-      clickAmazontreeShow
+      clickAmazontreeShow,
+      calculationMarket
     }
   }
 })
