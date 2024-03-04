@@ -486,7 +486,7 @@ export default {
       ]
       if (state.market === 'amazon') {
         const arr1 = cloneDeep(arr)
-        if (!getJanOptionAuth()) {
+        if (!getHotItemJanMakerAuth()) {
           // 有jan，maker 权限
           arr1.splice(4, 2)
         }
@@ -495,7 +495,7 @@ export default {
         const arr1 = cloneDeep(arr)
         arr1.splice(1, 1)
         arr1.splice(5, 1)
-        if (!getJanOptionAuth()) {
+        if (!getHotItemJanMakerAuth()) {
           // 有jan，maker 权限
           arr1.splice(3, 2)
         }
@@ -681,7 +681,7 @@ export default {
         if (
           columnIndex === 0 ||
           columnIndex === 3 ||
-          (getJanOptionAuth() ? columnIndex > 7 : columnIndex > 5)
+          (getHotItemJanMakerAuth() ? columnIndex > 7 : columnIndex > 5)
         ) {
           if (
             state.isNeedTotal &&
@@ -717,7 +717,7 @@ export default {
             return [0, 0]
           }
         }
-        if (getJanOptionAuth()) {
+        if (getHotItemJanMakerAuth()) {
           // 有jan，maker 权限
           if (columnIndex === 4) {
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
@@ -746,7 +746,7 @@ export default {
           columnIndex === 0 ||
           columnIndex === 1 ||
           columnIndex === 2 ||
-          (getJanOptionAuth() ? columnIndex > 5 : columnIndex > 3)
+          (getHotItemJanMakerAuth() ? columnIndex > 5 : columnIndex > 3)
         ) {
           if (
             state.isNeedTotal &&
@@ -762,7 +762,7 @@ export default {
             return [0, 0]
           }
         }
-        if (getJanOptionAuth()) {
+        if (getHotItemJanMakerAuth()) {
           // 有jan，maker 权限
           if (columnIndex === 3) {
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
@@ -813,14 +813,8 @@ export default {
       emit('refresh', params)
     }
 
-    function getJanOptionAuth() {
-      const authMap = {
-        rakuten: 'JanOptionRakuten',
-        yahoo: 'JanOptionYahoo',
-        amazon: 'JanOptionAmazon',
-        amazontree: 'JanOptionAmazon'
-      }
-      return store.getters['example/getAllAuth'](authMap[state.market])
+    function getHotItemJanMakerAuth() {
+      return true
     }
     return {
       ...toRefs(state),
@@ -829,7 +823,7 @@ export default {
       arraySpanMethod,
       getData,
       searchData,
-      getJanOptionAuth
+      getHotItemJanMakerAuth
     }
   }
 }
