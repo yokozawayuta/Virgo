@@ -75,7 +75,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuth('AllPlatform') &&
+                  getAllAuth('StatEntAllPlatform') &&
                   $route.fullPath.indexOf('/statEnt') > -1
                 "
               >
@@ -88,7 +88,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuth('AdvanceReportController') &&
+                  getAllAuth('StatEntReport') &&
                   $route.fullPath.indexOf('/statEnt') > -1
                 "
               >

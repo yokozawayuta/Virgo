@@ -87,14 +87,7 @@
               ref="trendRef"
             ></Trend>
             <HotShop
-              v-if="
-                tab === '4' &&
-                (market === 'rakuten'
-                  ? getAllAuth('StatEntRakutenShopSearch')
-                  : market === 'yahoo'
-                  ? getAllAuth('StatEntYahooShopSearch')
-                  : getAllAuth('StatEntAmazonShopSearch'))
-              "
+              v-if="tab === '4'"
               :condition="condition"
               ref="hotShopRef"
               @switchTab="changeTabFromShopToScale"
@@ -117,14 +110,7 @@
               @refresh="refresh($event)"
             ></AsinHotItem>
             <HotItem
-              v-if="
-                tab === '5' &&
-                (market === 'rakuten'
-                  ? getAllAuth('StatEntRakutenHotItem')
-                  : market === 'yahoo'
-                  ? getAllAuth('StatEntYahooHotItem')
-                  : getAllAuth('StatEntAmazonHotItem'))
-              "
+              v-if="tab === '5'"
               :condition="condition"
               system="ent"
               ref="hotItemRef"
@@ -240,32 +226,23 @@ export default {
         msg: $t('$stat_janHotItem_tooltip')
       })
     }
-    if (
-      (state.market === 'rakuten' && getAllAuth('StatEntRakutenHotItem')) ||
-      (state.market === 'yahoo' && getAllAuth('StatEntYahooHotItem')) ||
-      (state.market === 'amazon' && getAllAuth('StatEntAmazonHotItem'))
-    ) {
-      // 人气商品
-      state.tabList.push({
-        type: '5',
-        name: $t('$stat_hotItem'),
-        icon: 'fas fa-shopping-cart',
-        tooltip: true,
-        msg: $t('$stat_hotItem_tooltip')
-      })
-    }
-    if (
-      (state.market === 'rakuten' && getAllAuth('StatEntRakutenShopSearch')) ||
-      (state.market === 'yahoo' && getAllAuth('StatEntYahooShopSearch')) ||
-      (state.market === 'amazon' && getAllAuth('StatEntAmazonShopSearch'))
-    ) {
-      // 人气店铺
-      state.tabList.push({
-        type: '4',
-        name: $t('$stat_hotShop'),
-        icon: 'fas fa-store'
-      })
-    }
+
+    // 人气商品
+    state.tabList.push({
+      type: '5',
+      name: $t('$stat_hotItem'),
+      icon: 'fas fa-shopping-cart',
+      tooltip: true,
+      msg: $t('$stat_hotItem_tooltip')
+    })
+
+    // 人气店铺
+    state.tabList.push({
+      type: '4',
+      name: $t('$stat_hotShop'),
+      icon: 'fas fa-store'
+    })
+
     if (route.query?.reset) {
       state.condition = {}
     }
@@ -486,12 +463,7 @@ export default {
         JSON.stringify(conditionList)
       )
       getCategoryListArr(categoryArr)
-      if (
-        state.tab === '5' &&
-        ((state.market === 'rakuten' && getAllAuth('StatEntRakutenHotItem')) ||
-          (state.market === 'yahoo' && getAllAuth('StatEntYahooHotItem')) ||
-          (state.market === 'amazon' && getAllAuth('StatEntAmazonHotItem')))
-      ) {
+      if (state.tab === '5') {
         nextTick(() => {
           state.hotItemRef.getData('')
         })
@@ -518,13 +490,7 @@ export default {
         nextTick(() => {
           state.trendRef.getData('')
         })
-      } else if (
-        state.tab === '4' &&
-        ((state.market === 'rakuten' &&
-          getAllAuth('StatEntRakutenShopSearch')) ||
-          (state.market === 'yahoo' && getAllAuth('StatEntYahooShopSearch')) ||
-          (state.market === 'amazon' && getAllAuth('StatEntAmazonShopSearch')))
-      ) {
+      } else if (state.tab === '4') {
         nextTick(() => {
           state.hotShopRef.getData('')
         })

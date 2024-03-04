@@ -59,28 +59,10 @@
               : $t('$stat_janHotItem')
           }}
         </a>
-        <a
-          :href="url5"
-          v-if="
-            market === 'rakuten'
-              ? getAllAuth('StatEntRakutenHotItem')
-              : market === 'yahoo'
-              ? getAllAuth('StatEntYahooHotItem')
-              : getAllAuth('StatEntAmazonHotItem')
-          "
-        >
+        <a :href="url5">
           {{ $t('$stat_hotItem') }}
         </a>
-        <a
-          :href="url4"
-          v-if="
-            market === 'rakuten'
-              ? getAllAuth('StatEntRakutenShopSearch')
-              : market === 'yahoo'
-              ? getAllAuth('StatEntYahooShopSearch')
-              : getAllAuth('StatEntAmazonShopSearch')
-          "
-        >
+        <a :href="url4">
           {{ $t('$stat_hotShop') }}
         </a>
       </div>

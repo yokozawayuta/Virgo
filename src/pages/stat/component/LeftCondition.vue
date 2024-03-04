@@ -538,18 +538,7 @@ export default {
         )
       ],
       ['maker', computed(() => ['ent'].includes(props.type))],
-      [
-        'shop',
-        computed(
-          () =>
-            ['ent'].includes(props.type) &&
-            (props.market === 'rakuten'
-              ? getAllAuth('StatEntRakutenShopSearch')
-              : props.market === 'yahoo'
-              ? getAllAuth('StatEntYahooShopSearch')
-              : getAllAuth('StatEntAmazonShopSearch'))
-        )
-      ],
+      ['shop', computed(() => ['ent'].includes(props.type))],
       ['date', computed(() => ['ent'].includes(props.type))],
       ['price', computed(() => ['ent'].includes(props.type))]
     ])

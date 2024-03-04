@@ -114,12 +114,7 @@ export default {
       loading: false,
       resultList: [],
       isNeedTotal: true,
-      isShow:
-        route.currentRoute.value.query?.Cpage === 'rakuten'
-          ? getAllAuth('StatEntRakutenShopSearch')
-          : route.currentRoute.value.query?.Cpage === 'yahoo'
-          ? getAllAuth('StatEntYahooShopSearch')
-          : getAllAuth('StatEntAmazonShopSearch')
+      isShow: true
     })
 
     function initResultList() {

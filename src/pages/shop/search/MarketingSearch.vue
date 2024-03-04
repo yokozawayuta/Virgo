@@ -38,7 +38,7 @@
               </el-form-item>
             </el-row>
 
-            <el-row v-if="getAllAuth('SearchPlan')">
+            <el-row v-if="getAllAuth('SearchRakutenPlan')">
               <el-form-item :label="$t('$shop_search_2')">
                 <el-select v-model="mainType">
                   <el-option
@@ -69,7 +69,10 @@
             </el-row>
 
             <el-row
-              v-if="condition.market === 'rakuten' && getAllAuth('SearchPlan')"
+              v-if="
+                condition.market === 'rakuten' &&
+                getAllAuth('SearchRakutenPlan')
+              "
             >
               <el-form-item :label="$t('$shop_search_3')">
                 <el-select
