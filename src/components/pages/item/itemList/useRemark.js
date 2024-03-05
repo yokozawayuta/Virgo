@@ -61,9 +61,9 @@ const useRemark = (options = {}) => {
   //   row.tagsVisible = false
   // }
 
-  function handleClose(row, key) {
-    row.tags = row.tags.filter((item) => item !== key)
-  }
+  // function handleClose(row, key) {
+  //   row.tags = row.tags.filter((item) => item !== key)
+  // }
 
   const remarkCol = {
     headerRender(h) {
@@ -93,25 +93,25 @@ const useRemark = (options = {}) => {
       if (!row.tags) {
         row.tags = []
       }
-      let tags = null
-      if (state.editRemarkStatus) {
-        tags = row.tags.map((tag, index) => {
-          return (
-            <el-tag
-              key={tag}
-              closable
-              disable-transitions={false}
-              onClose={() => handleClose(row, tag)}
-            >
-              {tag}
-            </el-tag>
-          )
-        })
-      } else {
-        tags = row.tags.map((tag, index) => {
-          return <el-tag key={tag}>{tag}</el-tag>
-        })
-      }
+      // let tags = null
+      // if (state.editRemarkStatus) {
+      //   tags = row.tags.map((tag, index) => {
+      //     return (
+      //       <el-tag
+      //         key={tag}
+      //         closable
+      //         disable-transitions={false}
+      //         onClose={() => handleClose(row, tag)}
+      //       >
+      //         {tag}
+      //       </el-tag>
+      //     )
+      //   })
+      // } else {
+      //   tags = row.tags.map((tag, index) => {
+      //     return <el-tag key={tag}>{tag}</el-tag>
+      //   })
+      // }
 
       if (!state.editRemarkStatus) {
         return (
