@@ -183,23 +183,23 @@ const useRemark = (options = {}) => {
     }
   }
 
-  function str2Tags(content) {
-    const regex = /<el-tag>(.*?)<\/el-tag>/g
-    const matches = [...content.matchAll(regex)]
+  // function str2Tags(content) {
+  //   const regex = /<el-tag>(.*?)<\/el-tag>/g
+  //   const matches = [...content.matchAll(regex)]
 
-    const contents = matches.map((match) => match[1])
-    return contents
-  }
+  //   const contents = matches.map((match) => match[1])
+  //   return contents
+  // }
 
-  function str2Remark(content) {
-    const regex = /<el-tag>.*?<\/el-tag>/g
-    return content.replace(regex, '')
-  }
+  // function str2Remark(content) {
+  //   const regex = /<el-tag>.*?<\/el-tag>/g
+  //   return content.replace(regex, '')
+  // }
   return {
     ...toRefs(state),
-    remarkCol,
-    str2Remark,
-    str2Tags
+    remarkCol
+    // str2Remark,
+    // str2Tags
   }
 }
 

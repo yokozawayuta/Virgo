@@ -595,8 +595,9 @@ export default defineComponent({
       nextTick(() => {
         generateNgList(data)
         data.forEach((item) => {
-          item.tags = str2Tags(item.content)
-          item.remark = str2Remark(item.content)
+          // item.tags = str2Tags(item.content)
+          // item.remark = str2Remark(item.content)
+          item.remark = item.content
         })
       })
       const lvCid = ['lv5cid', 'lv4cid', 'lv3cid', 'lv2cid', 'lv1cid']
@@ -693,7 +694,7 @@ export default defineComponent({
       cancelMountedQuery: isCancel()
     })
 
-    const { remarkCol, str2Tags, str2Remark } = useRemark({
+    const { remarkCol } = useRemark({
       market: state.market,
       catalogId: state.catalogId,
       tableData,

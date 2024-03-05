@@ -594,8 +594,9 @@ export default defineComponent({
       nextTick(() => {
         generateNgList(data)
         data.forEach((item) => {
-          item.tags = str2Tags(item.content)
-          item.remark = str2Remark(item.content)
+          // item.tags = str2Tags(item.content)
+          // item.remark = str2Remark(item.content)
+          item.remark = item.content
         })
       })
       return data
@@ -668,7 +669,7 @@ export default defineComponent({
       resultFunc: resultFunction
     })
 
-    const { remarkCol, str2Tags, str2Remark } = useRemark({
+    const { remarkCol } = useRemark({
       market: state.market,
       catalogId: state.catalogId,
       tableData,
