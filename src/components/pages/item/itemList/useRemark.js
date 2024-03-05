@@ -117,7 +117,7 @@ const useRemark = (options = {}) => {
         return (
           <div>
             <div> {row.remark}</div>
-            <div> {tags}</div>
+            {/* <div> {tags}</div> */}
           </div>
         )
       } else {
