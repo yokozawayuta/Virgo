@@ -5,7 +5,7 @@
       &nbsp;&nbsp;{{ $t('$personalList') }}
     </span>
   </div>
-  <div class="mainBox" v-loading2="loading">
+  <div class="main" v-loading="loading">
     <table>
       <thead>
         <tr>
@@ -19,49 +19,73 @@
         <tr>
           <td>■</td>
           <td>会員ID (ショップID)</td>
-          <td>{{ shopIdCopy[0] }}</td>
+          <td>{{ data?.name }}</td>
           <td></td>
         </tr>
-        <tr>
+        <!-- <tr>
           <td>■</td>
           <td>ショップ名</td>
           <td>{{ shopNameCopy[0] }}</td>
           <td></td>
-        </tr>
+        </tr> -->
         <tr>
           <td>■</td>
           <td>会社名</td>
-          <td>{{ companyNameCopy[0] }}</td>
+          <td>{{ data?.company }}</td>
           <td></td>
         </tr>
         <tr>
           <td>■</td>
           <td>Email</td>
-          <td>{{ emailCopy[0] }}</td>
+          <td>{{ data?.email }}</td>
           <td></td>
         </tr>
         <tr>
           <td>■</td>
           <td>利用中の機能</td>
-          <td>メンバー</td>
+          <td>{{ data?.role }}</td>
           <td></td>
         </tr>
-        <tr v-for="item in itemsCopy" :key="item.name">
+        <tr v-for="item in rakutenItems" :key="item.name">
           <td></td>
           <td></td>
-          <td>{{ item.name }}</td>
-          <td>{{ item.limit }}</td>
+          <td>{{ item.title }}</td>
+          <td>{{ item.value }}{{ item.unit }}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td><div class="divide"></div></td>
+          <td><div class="divide"></div></td>
+        </tr>
+        <tr v-for="item in yahooItems" :key="item.name">
+          <td></td>
+          <td></td>
+          <td>{{ item.title }}</td>
+          <td>{{ item.value }}{{ item.unit }}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td><div class="divide"></div></td>
+          <td><div class="divide"></div></td>
+        </tr>
+        <tr v-for="item in amazonItems" :key="item.name">
+          <td></td>
+          <td></td>
+          <td>{{ item.title }}</td>
+          <td>{{ item.value }}{{ item.unit }}</td>
         </tr>
         <tr>
           <td>■</td>
           <td>利用開始日</td>
-          <td>{{ startDateCopy[0] }}</td>
+          <td>{{ data?.created }}</td>
           <td></td>
         </tr>
         <tr>
           <td>■</td>
           <td>利用終了日</td>
-          <td>{{ endDateCopy[0] }}</td>
+          <td>{{ data?.expire_time }}</td>
           <td></td>
         </tr>
       </tbody>
@@ -80,69 +104,130 @@ export default {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      activeNames: undefined
+      activeNames: undefined,
+      data: {},
+      rakutenItems: [],
+      yahooItems: [],
+      amazonItems: []
     })
 
-    const shopIdConst = []
-    const shopIdCopy = reactive(shopIdConst)
-    const shopNameConst = []
-    const shopNameCopy = reactive(shopNameConst)
-    const companyNameConst = []
-    const companyNameCopy = reactive(companyNameConst)
-    const emailConst = []
-    const emailCopy = reactive(emailConst)
-    const itemsConst = []
-    const startDateConst = []
-    const startDateCopy = reactive(startDateConst)
-    const endDateConst = []
-    const endDateCopy = reactive(endDateConst)
-
-    const itemsCopy = reactive(itemsConst)
     const loading = ref(true)
 
     getInformation().then((res) => {
       if (res.data.code === 20000) {
-        shopIdCopy.splice(0, itemsCopy.length, ...res.data.data.shopId)
-        shopNameCopy.splice(0, itemsCopy.length, ...res.data.data.shopName)
-        companyNameCopy.splice(
-          0,
-          itemsCopy.length,
-          ...res.data.data.companyName
+        state.data = res.data.data
+        state.rakutenItems.push(
+          {
+            title: '楽天業種分析(Professional版)',
+            value: state.data.rakuten_pro_category,
+            unit: '本'
+          },
+          {
+            title: '楽天業種分析(Enterprise版)',
+            value: state.data.rakuten_ent_category,
+            unit: '本'
+          },
+          {
+            title: 'ショップ分析',
+            value: state.data.rakuten_shop,
+            unit: 'アイテム'
+          },
+          {
+            title: '商品分析',
+            value: state.data.rakuten_item,
+            unit: '本'
+          },
+          {
+            title: '広告分析',
+            value: state.data.rakuten_marketing,
+            unit: '本'
+          }
         )
-        emailCopy.splice(0, itemsCopy.length, ...res.data.data.email)
-        itemsCopy.splice(0, itemsCopy.length, ...res.data.data.item)
-        startDateCopy.splice(0, itemsCopy.length, ...res.data.data.startDate)
-        endDateCopy.splice(0, itemsCopy.length, ...res.data.data.endDate)
+
+        state.yahooItems.push(
+          {
+            title: 'Yahoo業種分析(Professional版)',
+            value: state.data.yahoo_pro_category,
+            unit: '本'
+          },
+          {
+            title: 'Yahoo業種分析(Enterprise版)',
+            value: state.data.yahoo_ent_category,
+            unit: '本'
+          },
+          {
+            title: 'Yahooショップ分析',
+            value: state.data.yahoo_shop,
+            unit: 'アイテム'
+          },
+          {
+            title: 'Yahoo商品分析',
+            value: state.data.yahoo_item,
+            unit: '本'
+          },
+          {
+            title: 'Yahoo広告分析',
+            value: state.data.yahoo_marketing,
+            unit: '本'
+          }
+        )
+
+        state.amazonItems.push(
+          {
+            title: 'Amazon業種分析(Professional版)',
+            value: state.data.amazon_pro_category,
+            unit: '本'
+          },
+          {
+            title: 'Amazon業種分析(Enterprise版)',
+            value: state.data.amazon_ent_category,
+            unit: '本'
+          },
+          {
+            title: 'Amazonショップ分析',
+            value: state.data.amazon_shop,
+            unit: 'アイテム'
+          },
+          {
+            title: 'Amazon商品分析',
+            value: state.data.amazon_item,
+            unit: '本'
+          },
+          {
+            title: 'Amazon広告分析',
+            value: state.data.amazon_marketing,
+            unit: '本'
+          }
+        )
       }
       loading.value = false
     })
 
     return {
-      shopIdCopy,
-      shopNameCopy,
-      companyNameCopy,
-      emailCopy,
-      itemsCopy,
-      startDateCopy,
-      endDateCopy,
+      loading,
       ...toRefs(state)
     }
   }
 }
 </script>
 <style lang="scss" scoped>
-.mainBox {
+.main {
   background-color: #fafafa;
-  border: 1px solid #ccc;
-  font-family: 'Noto Sans';
-  font-size: 13px;
-  line-height: 1.4286;
+  border: solid 1px #eee;
+  border-radius: 4px;
+  box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
+  margin: 0 10px;
+  // width: 100%;
   padding: 15px;
 }
-
 .title {
   color: #777;
   font-size: 18px;
-  margin-bottom: 20px;
+  margin: 20px 0;
+}
+.divide {
+  border-top: 1px dashed #d9e5ed;
+  padding-top: 5px;
+  height: 1px;
 }
 </style>

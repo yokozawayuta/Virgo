@@ -272,7 +272,7 @@
         </a> -->
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url13"
+          :href="url.url23"
           v-if="authVisibleMap.rakuten.person"
         >
           アカウント
@@ -358,7 +358,7 @@
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url14"
+          :href="url.url23"
           v-if="authVisibleMap.yahoo.person"
         >
           アカウント
@@ -445,7 +445,7 @@
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url15"
+          :href="url.url23"
           v-if="authVisibleMap.amazon.person"
         >
           アカウント
@@ -644,7 +644,7 @@ export default {
 
         url32: `${process.env.BASEURL}/v/growth/maker?Cpage=${market.value}`,
         url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
-        url23: `${process.env.BASEURL}/v/personal?Cpage==${market.value}`,
+        url23: `${process.env.BASEURL}/v/personal?Cpage=${market.value}`,
         url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
         url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
@@ -1209,6 +1209,11 @@ export default {
         getAllAuth('NewsController')
       ) {
         return true
+      } else if (
+        route.path.indexOf('/personal') > -1 &&
+        authVisibleMap.value[newMarket].person
+      ) {
+        return true
       } else {
         return false
       }
@@ -1242,6 +1247,8 @@ export default {
         tab.value = 'notification'
       } else if (route.path.indexOf('/plan') > -1) {
         tab.value = 'plan'
+      } else if (route.path.indexOf('/v/personal') > -1) {
+        tab.value = 'person'
       } else {
         tab.value = ''
       }
