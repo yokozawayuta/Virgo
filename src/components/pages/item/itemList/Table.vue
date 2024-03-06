@@ -45,10 +45,22 @@
             CSV DL
           </NButton>
         </div>
-        <div class="q-mr-md">
+        <div class="q-mr-xs">
           <NButton colorType="white" @click.stop="openDialog()">
             <q-icon name="fas fa-minus-circle"></q-icon>
             {{ $t('$delete3') }}
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-if="!editRemarkStatus">
+          <NButton colorType="white" @Click="changeRemarkStatus">
+            <q-icon name="far fa-edit "></q-icon>
+            编辑
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-else>
+          <NButton colorType="white" @Click="changeRemarkStatus">
+            <q-icon name="fas fa-save"></q-icon>
+            保存
           </NButton>
         </div>
       </template>
@@ -669,7 +681,7 @@ export default defineComponent({
       resultFunc: resultFunction
     })
 
-    const { remarkCol } = useRemark({
+    const { remarkCol, changeRemarkStatus, editRemarkStatus } = useRemark({
       market: state.market,
       catalogId: state.catalogId,
       tableData,
@@ -1186,6 +1198,7 @@ export default defineComponent({
           ])
         }
       },
+      remarkCol,
       {
         headerRender(h) {
           const vnode = h('div', [
@@ -1260,8 +1273,7 @@ export default defineComponent({
             return vnode
           }
         }
-      },
-      remarkCol
+      }
     )
 
     watch(
@@ -1301,7 +1313,9 @@ export default defineComponent({
       pickupItems,
       clearItems,
       ...toRefs(params),
-      ...toRefs(state)
+      ...toRefs(state),
+      changeRemarkStatus,
+      editRemarkStatus
     }
   }
 })
