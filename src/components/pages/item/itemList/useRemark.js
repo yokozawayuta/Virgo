@@ -61,13 +61,13 @@ const useRemark = (options = {}) => {
       if (!state.editRemarkStatus) {
         return (
           <div>
-            <span>Remark</span>
+            <span>コメント</span>
           </div>
         )
       } else {
         return (
           <div>
-            <span>Remark</span>
+            <span>コメント</span>
           </div>
         )
       }

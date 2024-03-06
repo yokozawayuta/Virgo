@@ -54,7 +54,7 @@
         <div class="q-mr-md" v-if="!editRemarkStatus">
           <NButton colorType="white" @Click="changeRemarkStatus">
             <q-icon name="far fa-edit "></q-icon>
-            编辑
+            編集
           </NButton>
         </div>
         <div class="q-mr-md" v-else>
