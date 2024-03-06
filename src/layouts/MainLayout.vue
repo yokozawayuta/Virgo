@@ -119,12 +119,6 @@
             </template>
             <q-list class="mlist">
               <q-item clickable v-close-popup class="mqitem">
-                <a :href="url.url26" target="_blank" class="noDecoration">
-                  お薦め購入内容
-                </a>
-              </q-item>
-
-              <q-item clickable v-close-popup class="mqitem">
                 <a :href="url.url27" target="_blank" class="noDecoration">
                   価格シミュレーション
                 </a>
@@ -634,7 +628,6 @@ export default {
         url24: `${process.env.BASEURL}/statPro/attributeAll/index`,
         url25: `${process.env.BASEURL}/statPro/report/index`,
 
-        url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
         url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
         url29: `https://www.nint.jp/ec/customers/`,
