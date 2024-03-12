@@ -167,6 +167,7 @@ import LeftCondition from '../component/LeftCondition.vue'
 import ScaleIndex from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
+
 export default {
   components: {
     Tooltip,
@@ -217,9 +218,11 @@ export default {
         ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
         : []
     )
+
     if (consitionlist.value.length > 0) {
       state.condition = consitionlist.value[consitionlist.value.length - 1]
     }
+
     if (getAllAuthEnt('AttributePrice')) {
       // 价格带权限
       state.tabList.push({
@@ -228,6 +231,7 @@ export default {
         icon: 'fas fa-table'
       })
     }
+
     if (state.market === 'amazon' && getAllAuthEnt('AmazonProduct')) {
       // AmazonAsin
       state.tabList.push({
@@ -238,6 +242,7 @@ export default {
         msg: $t('$stat_asinHotItem_tooltip')
       })
     }
+
     if (
       (state.market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
       (state.market === 'yahoo' && getAllAuthEnt('YahooProduct'))
@@ -251,6 +256,7 @@ export default {
         msg: $t('$stat_janHotItem_tooltip')
       })
     }
+
     if (
       (state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) ||
       (state.market === 'yahoo' && getAllAuthEnt('YahooHotItem')) ||
@@ -265,6 +271,7 @@ export default {
         msg: $t('$stat_hotItem_tooltip')
       })
     }
+
     if (
       (state.market === 'rakuten' && getAllAuthEnt('RakutenShopSearch')) ||
       (state.market === 'yahoo' && getAllAuthEnt('YahooShopSearch')) ||
@@ -277,29 +284,37 @@ export default {
         icon: 'fas fa-store'
       })
     }
+
     if (route.query?.reset) {
       state.condition = {}
     }
+
     if (route.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.query.cid_path)
     }
+
     if (route.query?.maker_title) {
       state.condition.maker_title = decodeURIComponent(route.query.maker_title)
     }
+
     if (route.query?.price_start) {
       state.condition.price_start = route.query.price_start
     }
+
     if (route.query?.price_end) {
       state.condition.price_end = route.query.price_end
     }
+
     if (route.query?.unique_shop_code) {
       state.condition.unique_shop_code = decodeURIComponent(
         route.query.unique_shop_code
       )
     }
+
     if (route.query?.date_start) {
       state.condition.date_start = route.query.date_start
     }
+
     if (route.query?.date_end) {
       state.condition.date_end = route.query.date_end
     }
@@ -314,7 +329,9 @@ export default {
         ...JSON.parse(decodeURIComponent(route.query.condition))
       }
     }
+
     state.condition.product_type = 'ent'
+
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
         state.breadCrumb = []
@@ -350,6 +367,7 @@ export default {
         })
       }
     }
+
     function changeCondition(type, params) {
       state.condition = {
         ...state.condition,
@@ -388,6 +406,7 @@ export default {
         searchData()
       }
     }
+
     let a = 0
     async function getReload($event) {
       if (a === 0) {
@@ -403,10 +422,12 @@ export default {
       a++
       searchData($event)
     }
+
     function refresh(param) {
       state.condition.cid_path = param.cid_path
       state.conditionRef.nextCid(state.condition.cid_path)
     }
+
     function switchTab(type, param) {
       state.tab = type
       if (param) {
@@ -428,6 +449,7 @@ export default {
         }
       })
     }
+
     function switchTab1(type, $event) {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(
@@ -440,6 +462,7 @@ export default {
         switchTab(type)
       }
     }
+
     async function handleResearch(params) {
       if (params.segmentType === 'category') {
         await state.conditionRef.nextCid(params.info.cid_path)
@@ -545,9 +568,11 @@ export default {
         })
       }
     }
+
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
+
     function changeCid(param, flag = true) {
       if (!param.unique_key) {
         state.condition.cid_path = param.cid_path
@@ -565,6 +590,7 @@ export default {
         )
       }
     }
+
     function changeTab(param) {
       state.condition.maker_title = param.maker_title
       state.condition.price_start = param.minPrice
@@ -616,6 +642,7 @@ export default {
         return 2
       }
     })
+
     return {
       ...toRefs(state),
       switchTab,
@@ -638,37 +665,38 @@ export default {
   }
 }
 </script>
+
 <style scoped lang="scss">
-.tab-content {
-  background: #fff;
-  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
-  min-height: 666px;
-  padding: 20px 10px 60px;
-}
+  .tab-content {
+    background: #fff;
+    box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+    min-height: 666px;
+    padding: 20px 10px 60px;
+  }
 
-.blue {
-  color: #337ab7;
-  cursor: pointer;
-  text-decoration: none;
-}
+  .blue {
+    color: #337ab7;
+    cursor: pointer;
+    text-decoration: none;
+  }
 
-.blue:hover {
-  text-decoration: underline;
-}
-.condition-history {
-  position: absolute;
-  top: 30px;
-  right: 20px;
-  i {
-    font-size: 20px;
+  .blue:hover {
+    text-decoration: underline;
+  }
+  .condition-history {
+    position: absolute;
+    top: 30px;
+    right: 20px;
+    i {
+      font-size: 20px;
+      cursor: pointer;
+    }
+    i:hover {
+      color: #337ab7;
+    }
+  }
+  .condition-content {
+    color: #337ab7;
     cursor: pointer;
   }
-  i:hover {
-    color: #337ab7;
-  }
-}
-.condition-content {
-  color: #337ab7;
-  cursor: pointer;
-}
 </style>
