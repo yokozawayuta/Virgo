@@ -152,8 +152,6 @@ export default {
       window.addEventListener('storage', storageChangeHandle)
     })
     onUnmounted(() => {
-      console.log(11111)
-
       window.removeEventListener('storage', storageChangeHandle)
     })
 
