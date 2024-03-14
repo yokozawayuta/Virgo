@@ -42,6 +42,9 @@ function useCalculation() {
     if (getAllAuth('YahooCalculationV2')) {
       ylist.push({ label: $t('$condition36'), value: 'v2' })
     }
+    if (getAllAuth('YahooCalculationV3')) {
+      ylist.push({ label: 'β版', value: 'v3' })
+    }
     const yDefault = getYDefaultCalculation()
 
     return new Map([
@@ -111,6 +114,9 @@ function useCalculation() {
     const arr = []
     if (getAllAuth('YahooCalculationV2')) {
       arr.push('v2')
+    }
+    if (getAllAuth('YahooCalculationV3')) {
+      arr.push('v3')
     }
     if (getAllAuth('YahooCalculationV1')) {
       arr.push('v1')
@@ -189,7 +195,8 @@ function getCalculationName(market, cal) {
     },
     yahoo: {
       v1: $t('$condition35'),
-      v2: $t('$condition36')
+      v2: $t('$condition36'),
+      v3: 'β版'
     },
     rakuten: {
       v1: $t('$condition31'),
