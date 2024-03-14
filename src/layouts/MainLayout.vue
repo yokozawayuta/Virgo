@@ -1240,7 +1240,7 @@ export default {
         tab.value = 'notification'
       } else if (route.path.indexOf('/plan') > -1) {
         tab.value = 'plan'
-      } else if (route.path.indexOf('/v/personal') > -1) {
+      } else if (route.path.indexOf('/personal') > -1) {
         tab.value = 'person'
       } else {
         tab.value = ''
