@@ -876,7 +876,7 @@ export default {
         state.monthOption = getMonthsInRange(startDate, endDate)
         correctDate()
       }
-      if (props.market === 'rakuten' && props.type === 'pro') {
+      if (props.market === 'rakuten') {
         getTags({ cid_path: node.cid_path })
           .then((res) => {
             if (res.data.code === 20000) {
@@ -1076,7 +1076,7 @@ export default {
       if (condition.value.cid_path) {
         setTreeHeightAuto()
         await initTreeByCid(condition.value.cid_path)
-        if (props.market === 'rakuten' && props.type === 'pro') {
+        if (props.market === 'rakuten') {
           getTags({ cid_path: condition.value.cid_path })
             .then((res) => {
               if (res.data.code === 20000) {
