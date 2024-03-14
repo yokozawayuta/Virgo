@@ -45,10 +45,22 @@
             CSV DL
           </NButton>
         </div>
-        <div class="q-mr-md">
+        <div class="q-mr-xs">
           <NButton colorType="white" @click.stop="openDialog()">
             <q-icon name="fas fa-minus-circle"></q-icon>
             {{ $t('$delete3') }}
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-if="!editRemarkStatus">
+          <NButton colorType="white" @Click="changeRemarkStatus">
+            <q-icon name="far fa-edit "></q-icon>
+            編集
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-else>
+          <NButton colorType="white" @Click="changeRemarkStatus">
+            <q-icon name="fas fa-save"></q-icon>
+            保存
           </NButton>
         </div>
       </template>
@@ -161,6 +173,8 @@ import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/It
 
 import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
 import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
+
+import { useRemark } from './useRemark.js'
 export default defineComponent({
   name: 'ItemList',
   components: {
@@ -217,6 +231,464 @@ export default defineComponent({
       compareRef: null
     })
 
+    const clearItems = () => {
+      pickupItems.value = []
+    }
+    const compare = () => {
+      const uic = pickupItems.value.map((el) => el.unique_item_code)
+      router.push({
+        name: 'itemCompareItem',
+        state: { uniqueItemCodes: uic },
+        query: {
+          Cpage: route.query?.Cpage || 'rakuten'
+        }
+      })
+    }
+
+    const itemLimit = ref(store.state.item.limit)
+    if (itemLimit.value === 0) {
+      getCatalogList({
+        market: state.market,
+        catalog_id: 0,
+        initPageSize: 20,
+        initPage: 1
+      })
+        .then((res) => {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
+            store.commit(
+              'item/setNoticeItemLimit',
+              res.data.data.notice_item_limit
+            )
+            itemLimit.value = store.state.item.limit
+          }
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
+    }
+
+    if (state.catalogList.length === 0) {
+      getCatalogs({ market: state.market })
+        .then((res) => {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
+            const resData = res.data.data
+            state.catalogList = []
+            for (const item of resData.list) {
+              state.catalogList.push({
+                value: item.catalog_id,
+                label: item.catalog_title
+              })
+            }
+            state.catalogList.reverse()
+            state.catalog = state.catalogList[0].value
+          }
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
+    }
+
+    const itemMoveToFolder = () => {
+      if (state.checkedName.length > 0) {
+        if (
+          (route.query?.catalogId ? route.query?.catalogId * 1 : 0) ===
+          state.catalog * 1
+        ) {
+          ElMessage.warning($t('$movedFailed'))
+        } else {
+          state.showMoveDialog = true
+        }
+      } else {
+        ElMessage.warning($t('$itemCheckboxIsEmpty'))
+      }
+    }
+    function messageFor30days(date) {
+      return dayjs(new Date(date).getTime() + 31 * 3600 * 24 * 1000).format(
+        'YYYY-MM-DD' + 'より削除可'
+      )
+    }
+    const setMoveItem = () => {
+      state.showMoveDialog = false
+      const params = {
+        market: state.market,
+        unique_item_codes: cloneDeep(state.unique_item_codes),
+        from_catalog_id: route.query?.catalogId
+          ? String(route.query?.catalogId)
+          : '0',
+        to_catalog_id: String(state.catalog)
+      }
+      moveItem(params)
+        .then((res) => {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
+            if (res.data.data.failure === 0) {
+              ElMessage.success($t('$moved'))
+            } else {
+              ElMessage.error(
+                $t('$movedFailed1', {
+                  value: res.data.data.success,
+                  value1: res.data.data.failure
+                })
+              )
+            }
+          }
+          queryData(curPage.value, true)
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
+      clearAllCheckboxStyle()
+    }
+
+    const selectAllCheckBox = (checked) => {
+      // 全选
+      state.unique_item_codes = []
+      state.checkedName = []
+      if (checked) {
+        tableData.value.forEach((item) => {
+          state.unique_item_codes.push(item.unique_item_code)
+          state.checkedName.push(item.item_title)
+        })
+        const el = document.getElementsByClassName('each-check')
+        for (const element of el) {
+          element.checked = true
+        }
+      } else {
+        const el = document.getElementsByClassName('each-check')
+        for (const element of el) {
+          element.checked = false
+        }
+      }
+    }
+    const selectEachCheckBox = (name, uniqueItemCode, checked) => {
+      if (checked) {
+        state.unique_item_codes.push(uniqueItemCode)
+        state.checkedName.push(name)
+        if (state.unique_item_codes.length === tableData.value.length) {
+          const el2 = document.getElementsByClassName('all-check')
+          for (const element2 of el2) {
+            element2.checked = true
+          }
+        }
+      } else {
+        const el2 = document.getElementsByClassName('all-check')
+        for (const element2 of el2) {
+          element2.checked = false
+        }
+        state.unique_item_codes.splice(
+          state.unique_item_codes.indexOf(uniqueItemCode),
+          1
+        )
+        state.checkedName.splice(state.checkedName.indexOf(name), 1)
+      }
+    }
+    // 清空全选
+    function clearAllCheckboxStyle() {
+      state.checkedName = []
+      state.unique_item_codes = []
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = false
+      }
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
+      }
+    }
+
+    const NormalMember = computed(() => {
+      if (store.getters['example/getAllAuthPro']('NormalMember')) {
+        // 普通用户
+        if (
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackSuperAdmin' ||
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackAdmin'
+        ) {
+          // 管理员模拟登陆
+          return true
+        } else {
+          return false
+        }
+      } else {
+        return true
+      }
+    })
+
+    const openDialog = () => {
+      if (state.unique_item_codes.length > 0) {
+        const raw = toRaw(tableData)
+        let count = 0
+        state.unique_item_codes.forEach((item, index) => {
+          raw.value.forEach((item2, index2) => {
+            if (item2?.unique_item_code === item) {
+              if (item2.can_delete * 1 < 1) {
+                count++
+              }
+            }
+          })
+        })
+        if (!NormalMember.value && count > 0) {
+          const title = state.catalogTitle ? state.catalogTitle : 'ALL'
+          ElMessage.error(
+            $t('$deleteCatalogError', {
+              catalog: title,
+              count
+            })
+          )
+          clearAllCheckboxStyle()
+        } else {
+          state.showDialog = true
+        }
+      } else {
+        ElMessage.warning($t('$itemCheckboxIsEmpty'))
+      }
+    }
+    const delItem = () => {
+      const arr = []
+      const raw = toRaw(tableData)
+      state.unique_item_codes.forEach((item, index) => {
+        raw.value.forEach((item2, index2) => {
+          if (item2?.unique_item_code === item) {
+            if (item2.can_delete * 1 > 0) {
+              arr.push(item)
+            }
+          }
+        })
+      })
+      const delParams = {
+        market: state.market,
+        unique_item_codes: arr,
+        catalog_id: 0
+      }
+      deleteItems(delParams)
+        .then((res) => {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
+            queryData(curPage.value, true)
+            if (res.data.data.failure > 0) {
+              ElMessage.warning(
+                $t('$deleteItemComplete1', {
+                  value: res.data.data.success,
+                  value1: res.data.data.failure
+                })
+              )
+            } else {
+              ElMessage.success($t('$deleteItemComplete'))
+            }
+          } else {
+            ElMessage.error($t('$deleteItemFailed'))
+          }
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
+      state.showDialog = false
+      clearAllCheckboxStyle()
+    }
+
+    const params = reactive({
+      market: route.query?.Cpage || 'rakuten',
+      catalog_id: route.query?.catalogId,
+      track_type: route.query?.type ? route.query?.type : '',
+      sort_type: 'last_30_sales',
+      order_type: 'desc',
+      cid_path: state.cid_path,
+      title: undefined
+    })
+
+    const fetchItemData = async (type, info) => {
+      if (type === 'order') {
+        params.sort_type = info.prop
+        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+      } else if (type === 'category') {
+        params.cid_path = info
+      } else if (type === 'download') {
+        const outputData = await getItemListData()
+        download(outputData, info)
+      } else if (type === 'search') {
+        params.title = info
+      }
+      queryData(1, true)
+      clearAllCheckboxStyle()
+    }
+
+    const getItemListData = async () => {
+      params.page_size = totalNum.value
+      const { data } = await getItemList(params)
+      params.page_size = 20
+      const header = [
+        'item_code',
+        '商品名',
+        'URL',
+        'ショップ名',
+        'ジャンル',
+        '価格',
+        $t('$price_date'),
+        '広告出稿',
+        '送料',
+        '在庫',
+        'ポイント',
+        '最近7日売上指数（千円）',
+        '最近7日販売量（個数）',
+        '最近14日売上指数（千円）',
+        '最近14日販売量（個数）',
+        '最近30日売上指数（千円）',
+        '最近30日販売量（個数）',
+        'レビュー数',
+        '商品評価',
+        '画像URL',
+        'Remark'
+      ]
+      const contentData = data.data.list.map((element) => {
+        let categoryString = ''
+        let categoryIndex = 0
+        Object.values(element.category).forEach(function (value) {
+          categoryString += value
+          categoryIndex += 1
+          if (categoryIndex === Object.values(element.category).length - 1) {
+            categoryString += ' » '
+          }
+        })
+
+        const result = [
+          element.item_code,
+          element.item_title,
+          element.item_url,
+          element.shop_title,
+          categoryString,
+          element.price,
+          element.price_date
+            ? dayjs(element.price_date).format('YYYY-MM-DD')
+            : '--',
+          element.has_ads ? '有' : '無',
+          element.free_postage ? '込' : '別',
+          element.has_inventory ? '有' : '無',
+          `${element.point}倍`,
+          Math.round(element.last_7_sales / 1000),
+          element.last_7_num,
+          Math.round(element.last_14_sales / 1000),
+          element.last_14_num,
+          Math.round(element.last_30_sales / 1000),
+          element.last_30_num,
+          element.review_num,
+          element.review_rate,
+          element.item_image,
+          element.content
+        ]
+
+        return result
+      })
+      return [header, ...contentData]
+    }
+
+    const download = (data, info) => {
+      if (info === 'csv') {
+        downloadCsv(data)
+      } else {
+        downloadExcel(data)
+      }
+    }
+
+    const generateNgList = (data) => {
+      state.ngList = []
+      data.forEach((item) => {
+        state.ngList.push(item.item_url)
+      })
+    }
+    const resultFunction = (data) => {
+      state.myCurPage = curPage.value
+      nextTick(() => {
+        generateNgList(data)
+        data.forEach((item) => {
+          // item.tags = str2Tags(item.content)
+          // item.remark = str2Remark(item.content)
+          item.remark = item.content
+        })
+      })
+      return data
+    }
+
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
+    }
+
+    watch(
+      () => state.refresh,
+      (newVal) => {
+        if (newVal) {
+          queryData(curPage.value, true)
+        }
+      }
+    )
+    watch(
+      () => state.myCurPage,
+      () => {
+        clearAllCheckboxStyle()
+      }
+    )
+
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: tableData,
+      totalNum,
+      resData,
+      queryData
+    } = useMixPagination({
+      step: 1,
+      apiFunc: getItemList,
+      params,
+      resultFunc: resultFunction
+    })
+
+    const { remarkCol, changeRemarkStatus, editRemarkStatus } = useRemark({
+      market: state.market,
+      catalogId: state.catalogId,
+      tableData,
+      queryData,
+      curPage
+    })
+
     state.tableName.push(
       {
         width: 80,
@@ -241,6 +713,7 @@ export default defineComponent({
         minWidth: 140,
         fixed: 'left',
         prop: 'item_title',
+        sortable: 'custom',
         render(h, scope) {
           const trimmed =
             scope?.item_title?.length > 70
@@ -267,7 +740,8 @@ export default defineComponent({
       {
         label: $t('$category'),
         minWidth: 80,
-        prop: 'index',
+        prop: 'cid_path',
+        sortable: 'custom',
         render(h, scope) {
           const html = () => {
             if (scope.category) {
@@ -724,6 +1198,7 @@ export default defineComponent({
           ])
         }
       },
+      remarkCol,
       {
         headerRender(h) {
           const vnode = h('div', [
@@ -800,448 +1275,7 @@ export default defineComponent({
         }
       }
     )
-    const clearItems = () => {
-      pickupItems.value = []
-    }
-    const compare = () => {
-      const uic = pickupItems.value.map((el) => el.unique_item_code)
-      router.push({
-        name: 'itemCompareItem',
-        state: { uniqueItemCodes: uic },
-        query: {
-          Cpage: route.query?.Cpage || 'rakuten'
-        }
-      })
-    }
 
-    const itemLimit = ref(store.state.item.limit)
-    if (itemLimit.value === 0) {
-      getCatalogList({
-        market: state.market,
-        catalog_id: 0,
-        initPageSize: 20,
-        initPage: 1
-      })
-        .then((res) => {
-          if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            store.commit(
-              'item/setNoticeItemLimit',
-              res.data.data.notice_item_limit
-            )
-            itemLimit.value = store.state.item.limit
-          }
-        })
-        .catch((res) => {
-          errorHandler(res)
-        })
-    }
-    const errorHandler = (res) => {
-      if (!res) {
-        ElMessage.error($t('$catchError'))
-      }
-    }
-
-    if (state.catalogList.length === 0) {
-      getCatalogs({ market: state.market })
-        .then((res) => {
-          if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            const resData = res.data.data
-            state.catalogList = []
-            for (const item of resData.list) {
-              state.catalogList.push({
-                value: item.catalog_id,
-                label: item.catalog_title
-              })
-            }
-            state.catalogList.reverse()
-            state.catalog = state.catalogList[0].value
-          }
-        })
-        .catch((res) => {
-          errorHandler(res)
-        })
-    }
-
-    const itemMoveToFolder = () => {
-      if (state.checkedName.length > 0) {
-        if (
-          (route.query?.catalogId ? route.query?.catalogId * 1 : 0) ===
-          state.catalog * 1
-        ) {
-          ElMessage.warning($t('$movedFailed'))
-        } else {
-          state.showMoveDialog = true
-        }
-      } else {
-        ElMessage.warning($t('$itemCheckboxIsEmpty'))
-      }
-    }
-    function messageFor30days(date) {
-      return dayjs(new Date(date).getTime() + 31 * 3600 * 24 * 1000).format(
-        'YYYY-MM-DD' + 'より削除可'
-      )
-    }
-    const setMoveItem = () => {
-      state.showMoveDialog = false
-      const params = {
-        market: state.market,
-        unique_item_codes: cloneDeep(state.unique_item_codes),
-        from_catalog_id: route.query?.catalogId
-          ? String(route.query?.catalogId)
-          : '0',
-        to_catalog_id: String(state.catalog)
-      }
-      moveItem(params)
-        .then((res) => {
-          if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            if (res.data.data.failure === 0) {
-              ElMessage.success($t('$moved'))
-            } else {
-              ElMessage.error(
-                $t('$movedFailed1', {
-                  value: res.data.data.success,
-                  value1: res.data.data.failure
-                })
-              )
-            }
-          }
-          queryData(curPage.value, true)
-        })
-        .catch((res) => {
-          errorHandler(res)
-        })
-      clearAllCheckboxStyle()
-    }
-
-    const selectAllCheckBox = (checked) => {
-      // 全选
-      state.unique_item_codes = []
-      state.checkedName = []
-      if (checked) {
-        tableData.value.forEach((item) => {
-          state.unique_item_codes.push(item.unique_item_code)
-          state.checkedName.push(item.item_title)
-        })
-        const el = document.getElementsByClassName('each-check')
-        for (const element of el) {
-          element.checked = true
-        }
-      } else {
-        const el = document.getElementsByClassName('each-check')
-        for (const element of el) {
-          element.checked = false
-        }
-      }
-    }
-    const selectEachCheckBox = (name, uniqueItemCode, checked) => {
-      if (checked) {
-        state.unique_item_codes.push(uniqueItemCode)
-        state.checkedName.push(name)
-        if (state.unique_item_codes.length === tableData.value.length) {
-          const el2 = document.getElementsByClassName('all-check')
-          for (const element2 of el2) {
-            element2.checked = true
-          }
-        }
-      } else {
-        const el2 = document.getElementsByClassName('all-check')
-        for (const element2 of el2) {
-          element2.checked = false
-        }
-        state.unique_item_codes.splice(
-          state.unique_item_codes.indexOf(uniqueItemCode),
-          1
-        )
-        state.checkedName.splice(state.checkedName.indexOf(name), 1)
-      }
-    }
-    // 清空全选
-    function clearAllCheckboxStyle() {
-      state.checkedName = []
-      state.unique_item_codes = []
-      const el = document.getElementsByClassName('each-check')
-      for (const element of el) {
-        element.checked = false
-      }
-      const el2 = document.getElementsByClassName('all-check')
-      for (const element2 of el2) {
-        element2.checked = false
-      }
-    }
-
-    const NormalMember = computed(() => {
-      if (store.getters['example/getAllAuthPro']('NormalMember')) {
-        // 普通用户
-        if (
-          store.getters['example/getAllAuthInfo']('salesRole') ===
-            'ServicePackSuperAdmin' ||
-          store.getters['example/getAllAuthInfo']('salesRole') ===
-            'ServicePackAdmin'
-        ) {
-          // 管理员模拟登陆
-          return true
-        } else {
-          return false
-        }
-      } else {
-        return true
-      }
-    })
-
-    const openDialog = () => {
-      if (state.unique_item_codes.length > 0) {
-        const raw = toRaw(tableData)
-        let count = 0
-        state.unique_item_codes.forEach((item, index) => {
-          raw.value.forEach((item2, index2) => {
-            if (item2?.unique_item_code === item) {
-              if (item2.can_delete * 1 < 1) {
-                count++
-              }
-            }
-          })
-        })
-        if (!NormalMember.value && count > 0) {
-          const title = state.catalogTitle ? state.catalogTitle : 'ALL'
-          ElMessage.error(
-            $t('$deleteCatalogError', {
-              catalog: title,
-              count
-            })
-          )
-          clearAllCheckboxStyle()
-        } else {
-          state.showDialog = true
-        }
-      } else {
-        ElMessage.warning($t('$itemCheckboxIsEmpty'))
-      }
-    }
-    const delItem = () => {
-      const arr = []
-      const raw = toRaw(tableData)
-      state.unique_item_codes.forEach((item, index) => {
-        raw.value.forEach((item2, index2) => {
-          if (item2?.unique_item_code === item) {
-            if (item2.can_delete * 1 > 0) {
-              arr.push(item)
-            }
-          }
-        })
-      })
-      const delParams = {
-        market: state.market,
-        unique_item_codes: arr,
-        catalog_id: 0
-      }
-      deleteItems(delParams)
-        .then((res) => {
-          if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            queryData(curPage.value, true)
-            if (res.data.data.failure > 0) {
-              ElMessage.warning(
-                $t('$deleteItemComplete1', {
-                  value: res.data.data.success,
-                  value1: res.data.data.failure
-                })
-              )
-            } else {
-              ElMessage.success($t('$deleteItemComplete'))
-            }
-          } else {
-            ElMessage.error($t('$deleteItemFailed'))
-          }
-        })
-        .catch((res) => {
-          errorHandler(res)
-        })
-      state.showDialog = false
-      clearAllCheckboxStyle()
-    }
-
-    const params = reactive({
-      market: route.query?.Cpage || 'rakuten',
-      catalog_id: route.query?.catalogId,
-      track_type: route.query?.type ? route.query?.type : '',
-      sort_type: 'last_30_sales',
-      order_type: 'desc',
-      cid_path: state.cid_path,
-      title: undefined
-    })
-
-    const fetchItemData = async (type, info) => {
-      if (type === 'order') {
-        params.sort_type = info.prop
-        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
-        defaultSort.value.prop = info.prop
-        defaultSort.value.order = info.order
-      } else if (type === 'category') {
-        params.cid_path = info
-      } else if (type === 'download') {
-        const outputData = await getItemListData()
-        download(outputData, info)
-      } else if (type === 'search') {
-        params.title = info
-      }
-      queryData(1, true)
-      clearAllCheckboxStyle()
-    }
-
-    const getItemListData = async () => {
-      params.page_size = totalNum.value
-      const { data } = await getItemList(params)
-      params.page_size = 20
-      const header = [
-        'item_code',
-        '商品名',
-        'URL',
-        'ショップ名',
-        'ジャンル',
-        '価格',
-        $t('$price_date'),
-        '広告出稿',
-        '送料',
-        '在庫',
-        'ポイント',
-        '最近7日売上指数（千円）',
-        '最近7日販売量（個数）',
-        '最近14日売上指数（千円）',
-        '最近14日販売量（個数）',
-        '最近30日売上指数（千円）',
-        '最近30日販売量（個数）',
-        'レビュー数',
-        '商品評価',
-        '画像URL'
-      ]
-      const contentData = data.data.list.map((element) => {
-        let categoryString = ''
-        let categoryIndex = 0
-        Object.values(element.category).forEach(function (value) {
-          categoryString += value
-          categoryIndex += 1
-          if (categoryIndex === Object.values(element.category).length - 1) {
-            categoryString += ' » '
-          }
-        })
-
-        const result = [
-          element.item_code,
-          element.item_title,
-          element.item_url,
-          element.shop_title,
-          categoryString,
-          element.price,
-          element.price_date
-            ? dayjs(element.price_date).format('YYYY-MM-DD')
-            : '--',
-          element.has_ads ? '有' : '無',
-          element.free_postage ? '込' : '別',
-          element.has_inventory ? '有' : '無',
-          `${element.point}倍`,
-          Math.round(element.last_7_sales / 1000),
-          element.last_7_num,
-          Math.round(element.last_14_sales / 1000),
-          element.last_14_num,
-          Math.round(element.last_30_sales / 1000),
-          element.last_30_num,
-          element.review_num,
-          element.review_rate,
-          element.item_image
-        ]
-
-        return result
-      })
-      return [header, ...contentData]
-    }
-
-    const download = (data, info) => {
-      if (info === 'csv') {
-        downloadCsv(data)
-      } else {
-        downloadExcel(data)
-      }
-    }
-
-    const generateNgList = (data) => {
-      state.ngList = []
-      data.forEach((item) => {
-        state.ngList.push(item.item_url)
-      })
-    }
-    const resultFunction = (data) => {
-      state.myCurPage = curPage.value
-      nextTick(() => {
-        generateNgList(data)
-      })
-      return data
-    }
-
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
-    const linkTo = (name, state, query) => {
-      router.push({ name, state, query })
-    }
-
-    watch(
-      () => state.refresh,
-      (newVal) => {
-        if (newVal) {
-          queryData(curPage.value, true)
-        }
-      }
-    )
-    watch(
-      () => state.myCurPage,
-      () => {
-        clearAllCheckboxStyle()
-      }
-    )
-
-    const unescapeHtml = (str) => {
-      if (typeof str !== 'string') return str
-
-      const patterns = {
-        '&lt;': '<',
-        '&gt;': '>',
-        '&amp;': '&',
-        '&quot;': '"',
-        '&#x27;': "'",
-        '&#x60;': '`',
-        '&times;': '×',
-        '&plusmn;': '±',
-        '&copy;': '©',
-        '&reg;': '®',
-        '&yen;': '¥',
-        '&deg;': '°',
-        '&larr;': '←',
-        '&uarr;': '↑',
-        '&rarr;': '→',
-        '&darr;': '↓',
-        '&hellip;': '…'
-      }
-      return str.replace(
-        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
-        function (match) {
-          return patterns[match]
-        }
-      )
-    }
-
-    const {
-      loading,
-      curPage,
-      pageSize,
-      result: tableData,
-      totalNum,
-      resData,
-      queryData
-    } = useMixPagination({
-      step: 1,
-      apiFunc: getItemList,
-      params,
-      resultFunc: resultFunction
-    })
     watch(
       () => curPage,
       (newVal) => {
@@ -1279,7 +1313,9 @@ export default defineComponent({
       pickupItems,
       clearItems,
       ...toRefs(params),
-      ...toRefs(state)
+      ...toRefs(state),
+      changeRemarkStatus,
+      editRemarkStatus
     }
   }
 })
@@ -1354,5 +1390,11 @@ export default defineComponent({
   color: #fff;
   display: inline-block;
   padding: 0 2px;
+}
+</style>
+<style lang="scss">
+.button-new-tag {
+  height: 28px !important;
+  padding: 7px !important;
 }
 </style>
