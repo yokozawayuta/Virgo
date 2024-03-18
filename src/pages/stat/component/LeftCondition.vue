@@ -544,9 +544,12 @@ export default {
     ])
 
     function getAmazontreeOption() {
-      state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
-
-      state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
+      if (getAllAuth('StatEntAmazonNet')) {
+        state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
+      }
+      if (getAllAuth('StatEntAmazonTree')) {
+        state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
+      }
 
       if (props.market === 'amazon') {
         condition.value.market = 'amazontree'
