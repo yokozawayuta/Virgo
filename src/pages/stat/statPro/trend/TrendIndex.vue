@@ -54,10 +54,10 @@ import { getTrendData, STAT_URL } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
-import Line3 from 'src/components/pages/trend/Line3'
-import Line4 from 'src/components/pages/trend/Line4'
-import Pie from 'src/components/pages/trend/Pie'
-import Table2 from 'src/components/pages/trend/Table2'
+import Line3 from 'src/components/pages/stat/trend/Line3'
+import Line4 from 'src/components/pages/stat/trend/Line4'
+import Pie from 'src/components/pages/stat/trend/Pie'
+import Table2 from 'src/components/pages/stat/trend/Table2'
 
 export default {
   name: 'TrendIndex',

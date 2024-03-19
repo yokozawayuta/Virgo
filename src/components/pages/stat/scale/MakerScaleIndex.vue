@@ -1,57 +1,61 @@
 <template>
   <ResultFrame>
-    <Line3
-      v-if="isSimple && finish && !loading"
+    <Bar1
+      v-if="!isSimple && finish && !loading"
+      :data="data"
+      :showType="dataShowType"
+      @download="handleDownload"
+      @research="handleResearch"
+      :isTg="true"
+      class="q-mt-md"
+    ></Bar1>
+    <Pie1
+      v-if="finish && !loading"
       :data="data"
       :showType="dataShowType"
       @download="handleDownload"
       :isTg="true"
+      :isSimple="isSimple"
       class="q-mt-md"
-    ></Line3>
-    <Line4
+    ></Pie1>
+    <Table1
       v-if="!isSimple && finish && !loading"
       :data="data"
       :showType="dataShowType"
       @download="handleDownload"
       :isTg="true"
+      :title="title"
+      :market="condition.market"
       class="q-mt-md"
-    ></Line4>
-    <Table2
-      v-if="!isSimple && finish && !loading"
-      :data="data"
-      :isTg="true"
-      :showType="dataShowType"
-      @download="handleDownload"
-      class="q-mt-md"
-    ></Table2>
+    ></Table1>
   </ResultFrame>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, computed } from 'vue'
 
-import { getTrendData, STAT_URL } from 'src/api/stat.js'
+import { getScaleData, STAT_URL } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
-import Line3 from 'src/components/pages/trend/Line3'
-import Line4 from 'src/components/pages/trend/Line4'
-import Table2 from 'src/components/pages/trend/Table2'
+import Bar1 from 'src/components/pages/stat/scale/Bar1'
+import Pie1 from 'src/components/pages/stat/scale/Pie1'
+import Table1 from 'src/components/pages/stat/scale/Table1'
 
 export default {
   name: 'TrendIndex',
   components: {
     ResultFrame,
-    Line3,
-    Line4,
-    Table2
+    Bar1,
+    Pie1,
+    Table1
   },
   props: { condition: {}, isSimple: {} },
-  setup(props) {
+  emits: ['research'],
+  setup(props, { emit }) {
     const state = reactive({
       loading: false,
       finish: false,
       conditionFinish: false,
-
       data: {},
       dataShowType: ''
     })
@@ -59,14 +63,14 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
+        segment_type: 'tag',
         show_type: 'sales'
       }
-      params.segment_type = 'tag'
       state.data = {}
       state.dataShowType = 'sales'
       state.loading = true
       state.finish = false
-      getTrendData(params)
+      getScaleData(params)
         .then((res) => {
           if (res.data.code === 20000) {
             state.data = res.data.data
@@ -81,18 +85,29 @@ export default {
     function handleDownload(type) {
       const params = {
         ...props.condition,
+        segment_type: 'tag',
         show_type:
           props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
         dl_type: type
       }
-      params.segment_type = 'tag'
-      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+
+      NDownLoad(params, STAT_URL.GETSCALEDATA, type)
     }
+
+    function handleResearch(params) {
+      params.segmentType = 'category'
+      emit('research', params)
+    }
+    const title = computed(() => {
+      return props.condition.cid_path ? '' : 'all'
+    })
 
     return {
       ...toRefs(state),
       getData,
-      handleDownload
+      handleDownload,
+      handleResearch,
+      title
     }
   }
 }
@@ -106,5 +121,9 @@ export default {
   font-weight: 700;
   justify-content: center;
   margin-bottom: 0;
+}
+
+.el-col {
+  padding: 0 15px;
 }
 </style>
