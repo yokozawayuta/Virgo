@@ -130,12 +130,12 @@ export default {
           {
             title: 'ショップ分析',
             value: state.data.rakuten_shop,
-            unit: 'アイテム'
+            unit: '本'
           },
           {
             title: '商品分析',
             value: state.data.rakuten_item,
-            unit: '本'
+            unit: 'アイテム'
           },
           {
             title: '広告分析',
@@ -158,12 +158,12 @@ export default {
           {
             title: 'Yahooショップ分析',
             value: state.data.yahoo_shop,
-            unit: 'アイテム'
+            unit: '本'
           },
           {
             title: 'Yahoo商品分析',
             value: state.data.yahoo_item,
-            unit: '本'
+            unit: 'アイテム'
           },
           {
             title: 'Yahoo広告分析',
@@ -186,12 +186,12 @@ export default {
           {
             title: 'Amazonショップ分析',
             value: state.data.amazon_shop,
-            unit: 'アイテム'
+            unit: '本'
           },
           {
             title: 'Amazon商品分析',
             value: state.data.amazon_item,
-            unit: '本'
+            unit: 'アイテム'
           },
           {
             title: 'Amazon広告分析',
