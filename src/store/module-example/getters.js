@@ -6,9 +6,14 @@ export function getErrorMsg(state) {
   return state.errorMsg
 }
 
+// ent pro 兼容版本修改是出现的错误，新api不会有这俩个key
 export function getAllAuth(state) {
   return (auth) => {
-    return state.allAuth.auth.includes(auth)
+    return (
+      state.allAuth.auth?.includes(auth) ||
+      state.allAuth.ent?.includes(auth) ||
+      state.allAuth.pro?.includes(auth)
+    )
   }
 }
 
