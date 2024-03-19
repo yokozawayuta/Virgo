@@ -877,7 +877,10 @@ export default {
         correctDate()
       }
       if (props.market === 'rakuten') {
-        getTags({ cid_path: node.cid_path })
+        getTags({
+          cid_path: node.cid_path,
+          product_type: props.type
+        })
           .then((res) => {
             if (res.data.code === 20000) {
               state.tags = res.data.data.list
@@ -1077,7 +1080,10 @@ export default {
         setTreeHeightAuto()
         await initTreeByCid(condition.value.cid_path)
         if (props.market === 'rakuten') {
-          getTags({ cid_path: condition.value.cid_path })
+          getTags({
+            cid_path: condition.value.cid_path,
+            product_type: props.type
+          })
             .then((res) => {
               if (res.data.code === 20000) {
                 state.tags = res.data.data.list
