@@ -37,7 +37,7 @@ function clearLocalStorageExceptAdmin() {
     localStorage.setItem('-htua-nimda', adminAuth)
   }
   if (adminVersion) {
-    localStorage.setItem('-adminauthVersion', adminAuth)
+    localStorage.setItem('-adminauthVersion', adminVersion)
   }
 }
 
