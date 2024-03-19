@@ -791,7 +791,7 @@ export default {
             authData: authRes.data.data,
             noticeMessage: res.data.data.data
           })
-          const key = '-htua'
+          const key = '-htuaV2'
 
           localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
 
@@ -819,9 +819,9 @@ export default {
     }
 
     async function getBaseAuth() {
-      if (localStorage.getItem('-htua') != null) {
+      if (localStorage.getItem('-htuaV2') != null) {
         const localStorageAuth = decodeURIComponent(
-          escape(atob(localStorage.getItem('-htua')))
+          escape(atob(localStorage.getItem('-htuaV2')))
         )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
