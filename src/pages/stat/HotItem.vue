@@ -672,7 +672,8 @@ export default {
         show_type: prop.condition.show_type,
         sort_type: prop.condition.sort_type,
         item_keyword: prop.condition?.keyword?.key,
-        dl_type: download // 下载方式
+        dl_type: download, // 下载方式
+        tagInfo: prop.condition?.tagInfo // タグ情報
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
