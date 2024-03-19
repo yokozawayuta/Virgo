@@ -36,10 +36,9 @@ import { getScaleData, STAT_URL } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
-
-import Bar1 from './Bar1'
-import Pie1 from './Pie1'
-import Table1 from './Table1'
+import Bar1 from 'src/components/pages/scale/Bar1'
+import Pie1 from 'src/components/pages/scale/Pie1'
+import Table1 from 'src/components/pages/scale/Table1'
 
 export default {
   name: 'TrendIndex',

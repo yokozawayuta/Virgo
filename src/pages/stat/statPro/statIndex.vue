@@ -127,11 +127,11 @@ import { getMonthsInRange } from 'src/util/date.js'
 
 import ConditionFrame from 'src/components/ConditionFrame.vue'
 import Tooltip from 'src/components/Tooltip.vue'
+import MakerScale from 'src/components/pages/scale/MakerScaleIndex'
 
 import LeftCondition from '../component/LeftCondition.vue'
 import ProTopCondition from '../component/ProTopCondition.vue'
 import SimpleHotItem from '../simpleHotItem.vue'
-import MakerScale from './scale/MakerScaleIndex'
 import Scale from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import MakerTrend from './trend/MakerTrendIndex'
