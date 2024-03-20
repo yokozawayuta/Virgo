@@ -41,7 +41,7 @@
       </template>
       <template #btns>
         <div
-          v-if="!getAllAuthPro('CsvDownloadForbidden')"
+          v-if="getAllAuth('Download')"
           class="margin-right20 b-flex b-align-center"
         >
           <span
@@ -642,8 +642,8 @@ export default {
       }
     }
     getTableName()
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     const {
       loading,
@@ -809,7 +809,7 @@ export default {
     }, 500)
     return {
       ...toRefs(state),
-      getAllAuthPro,
+      getAllAuth,
       loading,
       curPage,
       pageSize,

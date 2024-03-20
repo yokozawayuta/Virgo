@@ -13,7 +13,7 @@
         </div>
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-xs" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -23,7 +23,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-md" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -249,8 +249,8 @@ export default defineComponent({
       emit('download', type)
     }
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     const { mergeOption, init, resize, getOption, setOption, getMyChart } =
@@ -370,7 +370,7 @@ export default defineComponent({
       lineBaseOption,
       mResize,
       emitDownload,
-      getAllAuthPro,
+      getAllAuth,
       ...toRefs(state)
     }
   }

@@ -36,7 +36,7 @@
       {{ $t('$noticeLog') }}
     </div>
   </div>
-  <div class="tab-contents" v-if="statSimpleController">
+  <div class="tab-contents" v-if="statSimple">
     <NoticeSetting v-if="tab === 'setting'"></NoticeSetting>
     <notice-item v-if="tab === 'item' && itemAuth" ref="itemRef"></notice-item>
     <notice-log v-if="tab === 'log'"></notice-log>
@@ -61,18 +61,17 @@ export default defineComponent({
   setup() {
     const route = useRouter()
     const authNameMap = new Map([
-      ['rakuten', 'ItemInvisible'],
-      ['yahoo', 'YahooItemInvisible'],
-      ['amazon', 'AmazonItemInvisible']
+      ['rakuten', 'RakutenItemController'],
+      ['yahoo', 'YahooItemController'],
+      ['amazon', 'AmazonItemController']
     ])
-    const itemAuth = computed(
-      () =>
-        !store.getters['example/getAllAuthPro'](
-          authNameMap.get(state.market.toLowerCase())
-        )
+    const itemAuth = computed(() =>
+      store.getters['example/getAllAuth'](
+        authNameMap.get(state.market.toLowerCase())
+      )
     )
-    const statSimpleController = computed(() =>
-      store.getters['example/getAllAuthPro']('StatSimpleController')
+    const statSimple = computed(() =>
+      store.getters['example/getAllAuth']('StatSimple')
     )
     const state = reactive({
       breadCrumb: [],
@@ -80,7 +79,7 @@ export default defineComponent({
       tab: ''
     })
 
-    if (!statSimpleController.value) {
+    if (!statSimple.value) {
       store.commit('example/setErrorNoAuth')
     }
 
@@ -131,7 +130,7 @@ export default defineComponent({
       ...toRefs(state),
       switchTab,
       itemAuth,
-      statSimpleController,
+      statSimple,
       itemRef,
       itemListSearch
     }

@@ -10,7 +10,7 @@
         {{ $t('$scale_bar4') }}
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-xs" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -20,7 +20,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-md" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -54,7 +54,7 @@
           {{ $t('$trend_table6') }}
         </template>
         <template #btns>
-          <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+          <div class="q-mr-xs" v-if="getAllAuth('Download')">
             <NButton
               colorType="white"
               class="btn"
@@ -64,7 +64,7 @@
               XLS DL
             </NButton>
           </div>
-          <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+          <div class="q-mr-md" v-if="getAllAuth('Download')">
             <NButton
               colorType="white"
               class="btn"
@@ -145,14 +145,14 @@ export default defineComponent({
       emit('download', type)
     }
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     return {
       resize,
       mainChartId,
-      getAllAuthPro,
+      getAllAuth,
       emitDownload,
       chartResize,
       initialMarket,

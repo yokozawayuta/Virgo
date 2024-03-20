@@ -19,10 +19,7 @@
         </el-select>
       </p>
 
-      <h6
-        @click="clickAll"
-        v-if="getAllAuthEnt('AttributeAllCategory') || type === 'pro'"
-      >
+      <h6 @click="clickAll" v-if="getAllAuth('AllCategory') || type === 'pro'">
         {{ $t('$condition5') }}
       </h6>
       <h6 v-else class="unClickAble">
@@ -281,8 +278,8 @@ export default {
           return
         } else if (
           props.market === 'amazon' &&
-          !getAllAuthEnt('AmazonCategoryTree') &&
-          !getAllAuthEnt('AmazonCategory')
+          !getAllAuth('StatEntAmazonTree') &&
+          getAllAuth('StatEntAmazonNet')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
@@ -290,8 +287,8 @@ export default {
       } else {
         if (
           props.market === 'amazon' &&
-          !getAllAuthEnt('AmazonCategoryTree') &&
-          !getAllAuthEnt('AmazonCategory')
+          !getAllAuth('StatEntAmazonTree') &&
+          getAllAuth('StatEntAmazonNet')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
@@ -497,7 +494,7 @@ export default {
             correctDate()
           }
 
-          if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
+          if (!getAllAuth('AllCategory') && props.type === 'ent') {
             condition.value.cid_path = data[0].cid_path
             const startDate = new Date(res.data.data.children[0].date_start)
             const endDate = new Date(res.data.data.children[0].date_end)
@@ -530,44 +527,29 @@ export default {
           () =>
             ['amazon'].includes(props.market) &&
             ['ent'].includes(props.type) &&
-            getAllAuthEnt('AmazonCategoryTree')
+            getAllAuth('StatEntAmazonTree')
         )
       ],
       [
         'gender',
         computed(
           () =>
-            ['rakuten'].includes(props.market) &&
-            ['ent'].includes(props.type) &&
-            getAllAuthEnt('AttributeGender')
+            ['rakuten'].includes(props.market) && ['ent'].includes(props.type)
         )
       ],
       ['maker', computed(() => ['ent'].includes(props.type))],
-      [
-        'shop',
-        computed(
-          () =>
-            ['ent'].includes(props.type) &&
-            (props.market === 'rakuten'
-              ? getAllAuthEnt('RakutenShopSearch')
-              : props.market === 'yahoo'
-              ? getAllAuthEnt('YahooShopSearch')
-              : getAllAuthEnt('AmazonShopSearch'))
-        )
-      ],
+      ['shop', computed(() => ['ent'].includes(props.type))],
       ['date', computed(() => ['ent'].includes(props.type))],
-      [
-        'price',
-        computed(
-          () => ['ent'].includes(props.type) && getAllAuthEnt('AttributePrice')
-        )
-      ]
+      ['price', computed(() => ['ent'].includes(props.type))]
     ])
 
     function getAmazontreeOption() {
-      state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
-
-      state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
+      if (getAllAuth('StatEntAmazonNet')) {
+        state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
+      }
+      if (getAllAuth('StatEntAmazonTree')) {
+        state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
+      }
 
       if (props.market === 'amazon') {
         condition.value.market = 'amazontree'
@@ -675,7 +657,7 @@ export default {
         state.parentArr.unshift({
           title: $t('$condition5'),
           cid_path:
-            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+            !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
               : '',
           unique_key: null
@@ -815,7 +797,7 @@ export default {
       if (
         ['amazon', 'amazontree'].includes(condition.value.market) &&
         type === 'ent' &&
-        !getAllAuthEnt('AmazonCategory')
+        !getAllAuth('StatEntAmazonTree')
       ) {
         const res = await getAmazonNetTree()
         if (res.data.code === 20000) {
@@ -877,7 +859,7 @@ export default {
       state.parentArr.unshift({
         title: $t('$condition5'),
         cid_path:
-          !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+          !getAllAuth('AllCategory') && props.type === 'ent'
             ? state.treeOption[0].cid_path
             : '',
         unique_key: null
@@ -952,12 +934,8 @@ export default {
       })
     }
 
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
-    }
-
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     async function initTreeByCid(cidPath) {
@@ -993,8 +971,7 @@ export default {
                 state.parentArr.unshift({
                   title: $t('$condition5'),
                   cid_path:
-                    !getAllAuthEnt('AttributeAllCategory') &&
-                    props.type === 'ent'
+                    !getAllAuth('AllCategory') && props.type === 'ent'
                       ? state.treeOption[0].cid_path
                       : '',
                   unique_key: null
@@ -1033,27 +1010,20 @@ export default {
     }
 
     const statMap = {
-      rakuten: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('StatSimpleInvisible')
-        : !getAllAuthPro('StatInvisible'),
-      yahoo: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('YahooStatSimpleInvisible')
-        : !getAllAuthPro('YahooStatInvisible'),
+      rakuten: getAllAuth('RakutenStatProController'),
 
-      amazon: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('AmazonStatSimpleInvisible')
-        : !getAllAuthPro('AmazonStatInvisible'),
+      yahoo: getAllAuth('YahooStatProController'),
 
-      amazontree: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('AmazonStatSimpleInvisible')
-        : !getAllAuthPro('AmazonStatInvisible')
+      amazon: getAllAuth('AmazonStatProController'),
+
+      amazontree: getAllAuth('AmazonStatProController')
     }
 
     const entMap = {
-      rakuten: getAllAuthEnt('RakutenPage'),
-      yahoo: getAllAuthEnt('YahooPage'),
-      amazon: getAllAuthEnt('AmazonPage'),
-      amazontree: getAllAuthEnt('AmazonPage')
+      rakuten: getAllAuth('RakutenStatEntController'),
+      yahoo: getAllAuth('YahooStatEntController'),
+      amazon: getAllAuth('AmazonStatEntController'),
+      amazontree: getAllAuth('AmazonStatEntController')
     }
 
     onMounted(async () => {
@@ -1084,7 +1054,7 @@ export default {
         state.parentArr.unshift({
           title: $t('$condition5'),
           cid_path:
-            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+            !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
               : '',
           unique_key: null
@@ -1155,11 +1125,7 @@ export default {
       let nodeData = getCurrentNodeData()
       let uniqueKey = ''
       let node = null
-      if (
-        !nodeData &&
-        !getAllAuthEnt('AttributeAllCategory') &&
-        props.type === 'ent'
-      ) {
+      if (!nodeData && !getAllAuth('AllCategory') && props.type === 'ent') {
         setCurrentKey(state.treeOption[0].unique_key)
         nodeData = getCurrentNodeData()
       }
@@ -1210,7 +1176,7 @@ export default {
       state.parentArr.unshift({
         title: $t('$condition5'),
         cid_path:
-          !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+          !getAllAuth('AllCategory') && props.type === 'ent'
             ? state.treeOption[0].cid_path
             : '',
         unique_key: null
@@ -1322,7 +1288,7 @@ export default {
       expandAndNodeClick,
       initTreeByCid,
       initOption,
-      getAllAuthEnt,
+      getAllAuth,
       clearOption
     }
   }

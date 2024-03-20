@@ -760,8 +760,8 @@ export default {
         }
       }
     }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     const {
       loading,
@@ -886,7 +886,7 @@ export default {
     }
     return {
       ...toRefs(state),
-      getAllAuthPro,
+      getAllAuth,
       defaultSort,
       loading,
       curPage,

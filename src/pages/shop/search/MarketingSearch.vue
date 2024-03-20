@@ -38,7 +38,7 @@
               </el-form-item>
             </el-row>
 
-            <el-row v-if="getAllAuthPro('SearchPlan')">
+            <el-row v-if="getAllAuth('SearchRakutenPlan')">
               <el-form-item :label="$t('$shop_search_2')">
                 <el-select v-model="mainType">
                   <el-option
@@ -70,7 +70,8 @@
 
             <el-row
               v-if="
-                condition.market === 'rakuten' && getAllAuthPro('SearchPlan')
+                condition.market === 'rakuten' &&
+                getAllAuth('SearchRakutenPlan')
               "
             >
               <el-form-item :label="$t('$shop_search_3')">
@@ -177,7 +178,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="handleDownload('xls')"
-                v-if="!getAllAuthPro('CsvDownloadForbidden')"
+                v-if="getAllAuth('Download')"
               >
                 <q-icon name="fas fa-download"></q-icon>
                 XLS DL
@@ -186,7 +187,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="handleDownload('csv')"
-                v-if="!getAllAuthPro('CsvDownloadForbidden')"
+                v-if="getAllAuth('Download')"
               >
                 <q-icon name="fas fa-download"></q-icon>
                 CSV DL
@@ -715,10 +716,10 @@ export default {
       promiseArr.push(promise1)
 
       const startDate = new Date()
-      let times = 13
-      if (getAllAuthPro('Check2YearsData')) {
-        times = 23
-      }
+      const times = 13
+      // if (getAllAuth('Check2YearsData')) {
+      //   times = 23
+      // }
       for (let i = 1; i <= times; i++) {
         startDate.setMonth(startDate.getMonth() - 1)
       }
@@ -1172,8 +1173,8 @@ export default {
       NDownLoad(param, MARKETING_URL.SEARCHSHOP, type)
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function scrollIntoView() {
@@ -1205,7 +1206,7 @@ export default {
       rules,
       goToPath,
       handleDownload,
-      getAllAuthPro,
+      getAllAuth,
       scrollIntoView,
       submitForm
     }

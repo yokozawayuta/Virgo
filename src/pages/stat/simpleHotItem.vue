@@ -19,10 +19,7 @@
           {{ tableTitle }}
         </template>
         <template #btns>
-          <div
-            v-if="!getAllAuthPro('CsvDownloadForbidden')"
-            class="margin-right20 down-right"
-          >
+          <div v-if="getAllAuth('Download')" class="margin-right20 down-right">
             <NButton colorType="white" class="btn" @click.stop="getData('xls')">
               <q-icon class="fas fa-download q-mr-xs"></q-icon>
               XLS DL
@@ -140,12 +137,11 @@ export default {
     }
 
     if (
-      getAllAuthPro('ShopController') &&
-      (state.market === 'rakuten'
-        ? !getAllAuthPro('ShopInvisible')
+      state.market === 'rakuten'
+        ? getAllAuth('RakutenShopController')
         : state.market === 'yahoo'
-        ? !getAllAuthPro('YahooShopInvisible')
-        : !getAllAuthPro('AmazonShopInvisible'))
+        ? getAllAuth('YahooShopController')
+        : getAllAuth('AmazonShopController')
     ) {
       getNum()
     }
@@ -392,32 +388,9 @@ export default {
           }
         }
       ]
-      if (
-        state.market === 'amazon' &&
-        !(
-          getAllAuthPro('Version20150605') ||
-          getAllAuthPro('AmazonCategorySearch')
-        )
-      ) {
-        state.tableName.splice(8, 2)
-      }
+
       if (state.market !== 'amazon') {
         state.tableName.splice(1, 1)
-        if (
-          state.market === 'rakuten' &&
-          !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))
-        ) {
-          state.tableName.splice(7, 2)
-        }
-        if (
-          state.market === 'yahoo' &&
-          !(
-            getAllAuthPro('Version20150605') ||
-            getAllAuthPro('YahooCategorySearch')
-          )
-        ) {
-          state.tableName.splice(7, 2)
-        }
       }
     }
     function getDate() {
@@ -425,7 +398,7 @@ export default {
       getData()
     }
     const tableTitle = computed(() => {
-      if (getAllAuthPro('StatSimpleController')) {
+      if (getAllAuth('StatSimple')) {
         return $t('$stat_item_table_simple')
       } else {
         if (state.market === 'amazon' || state.market === 'amazontree') {
@@ -454,7 +427,7 @@ export default {
     }
 
     function initResultList() {
-      if (getAllAuthPro('StatSimpleController')) {
+      if (getAllAuth('StatSimple')) {
         // 判断权限
         state.resultList = [
           {
@@ -509,7 +482,7 @@ export default {
                 getTableName()
               })
             }
-            if (getAllAuthPro('StatSimpleController')) {
+            if (getAllAuth('StatSimple')) {
               // 判断权限
 
               state.resultList[0].value =
@@ -544,8 +517,8 @@ export default {
           state.loading = false
         })
     }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     function formatter(download) {
       return {
@@ -649,7 +622,7 @@ export default {
       getData,
       getDate,
       checkSelect,
-      getAllAuthPro,
+      getAllAuth,
       tableTitle
     }
   }

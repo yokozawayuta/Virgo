@@ -170,8 +170,8 @@ export default {
 
         if (
           newVal === 'amazon' &&
-          !getAllAuthPro('ServicePackSuperAdmin') &&
-          !getAllAuthPro('ServicePackAdmin')
+          !getAllAuth('SuperAdmin') &&
+          !getAllAuth('Admin')
         ) {
           window.location.href = `${process.env.BASEURL}/share?market=2`
         }
@@ -181,8 +181,8 @@ export default {
       }
     )
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     return {

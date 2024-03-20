@@ -96,9 +96,7 @@
               </span>
               <!-- 查看商品价格详情 没有单价不提供销售额查看-->
 
-              <template
-                v-if="item['price'] > 0 && getAllAuthPro('ShareSalesVisible')"
-              >
+              <template v-if="item['price'] > 0 && false">
                 <button
                   v-if="item.sales_show_type * 1 === 0"
                   class="btn btn-primary btn-ec btn-sm overflow-hidden hover-lighting b-pointer"
@@ -303,8 +301,8 @@ export default {
       amazon: 'Amazon'
     }
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
     function calcRate(num) {
       return Math.floor(num)
@@ -421,7 +419,7 @@ export default {
       platFormIcons,
       platFormNames,
       numFormat,
-      getAllAuthPro,
+      getAllAuth,
       calcRate,
       curPage,
       pageSize,
