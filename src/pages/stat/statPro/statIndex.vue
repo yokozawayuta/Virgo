@@ -431,9 +431,6 @@ export default {
           state.hotItemRef.getDate('')
         })
       } else if (state.tab === '1') {
-        console.log(state.tab)
-        console.log(isTag.value)
-        console.log(state.tabList)
         nextTick(() => {
           state.scaleRef.getData()
         })

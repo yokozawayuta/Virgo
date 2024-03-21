@@ -139,6 +139,19 @@
               @callback="switchTab(TabType.SCALE, $event)"
               @refresh="refresh($event)"
             ></HotItem>
+            <template v-if="isTagGroup">
+              <MakerScale
+              v-if="tab === TabType.MAKER_SCALE && !isTag"
+                :condition="condition"
+                @research="handleResearch"
+                ref="makerScaleRef"
+              ></MakerScale>
+              <MakerTrend
+                v-if="tab === TabType.MAKER_TREND && !isTag"
+                :condition="condition"
+                ref="makerTrendRef"
+              ></MakerTrend>
+            </template>
           </div>
         </div>
       </div>
@@ -146,7 +159,7 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, watch, toRefs, ref, computed } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { isEqual } from 'lodash'
@@ -157,6 +170,8 @@ import store from 'src/store/index.js'
 
 import ConditionFrame from 'src/components/ConditionFrame.vue'
 import Tooltip from 'src/components/Tooltip.vue'
+import MakerScale from 'src/components/pages/stat/scale/MakerScaleIndex'
+import MakerTrend from 'src/components/pages/stat/trend/MakerTrendIndex'
 
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
@@ -180,7 +195,9 @@ export default {
     HotItem,
     ScaleIndex,
     ConditionFrame,
-    EntTopCondition
+    EntTopCondition,
+    MakerScale,
+    MakerTrend
   },
   setup() {
     const TabType = {
@@ -195,7 +212,11 @@ export default {
       // 人気商品
       HOT_ITEM: '5',
       // ジャンル価格分布
-      CATEGORY_PRICE: '7'
+      CATEGORY_PRICE: '7',
+      // タグシェア
+      MAKER_SCALE: '8',
+      // タグ情勢
+      MAKER_TREND: '9'
     }
     Object.freeze(TabType);
     const route = useRoute()
@@ -207,6 +228,8 @@ export default {
       hotShopRef: null,
       hotItemRef: null,
       janItemRef: null,
+      makerScaleRef: null,
+      makerTrendRef: null,
       asinItemRef: null,
       priceRef: null,
       topConditionRef: null,
@@ -234,54 +257,14 @@ export default {
         : []
     )
 
-    const isTagSearch = computed(() => {
-      return state.condition.tag_id || state.condition.tag_group_id
-    });
+    const isTag = computed(() => {
+      return state.condition.tag_id
+    })
 
-    watch(isTagSearch, (newVal) => {
-      if (newVal) {
-        // タグ検索時に人気商品、人気ショップタブを表示する
-        state.tabList = state.tabList.filter(item => ![TabType.SCALE, TabType.TREND, TabType.JAN_HOT_ITEM, TabType.CATEGORY_PRICE].includes(item.type));
-        switchTab(TabType.HOT_ITEM)
-      } else {
-        // タグ検索解除時にジャンル規模、ジャンル情勢、ジャンル価格分布、JAN別人気商品 | AmazonAsin、人気商品、人気ショップタブを表示する
-        state.tabList = [
-          {
-            type: TabType.SCALE,
-            name: $t('$stat_shopScale'),
-            icon: 'fas fa-chart-bar'
-          },
-          {
-            type: TabType.TREND,
-            name: $t('$stat_shopSituation'),
-            icon: 'fas fa-chart-line'
-          },
-          state.market === 'amazon' && getAllAuthEnt('AmazonProduct')
-            ?
-              {
-                type: TabType.JAN_HOT_ITEM,
-                name: $t('$stat_asinHotItem'),
-                icon: 'fa fa-fw fa-barcode',
-                tooltip: true,
-                msg: $t('$stat_asinHotItem_tooltip')
-              }
-            :
-              {
-                type: TabType.JAN_HOT_ITEM,
-                name: $t('$stat_janHotItem'),
-                icon: ' fa fa-fw fa-barcode',
-                tooltip: true,
-                msg: $t('$stat_janHotItem_tooltip')
-              },
-          {
-            type: TabType.CATEGORY_PRICE,
-            name: $t('$stat_shopPrice'),
-            icon: 'fas fa-table'
-          },
-          ...state.tabList
-        ];
-      }
-    });
+    const isTagGroup = computed(() => {
+      return state.condition.tag_group_id
+    })
+
 
     if (consitionlist.value.length > 0) {
       state.condition = consitionlist.value[consitionlist.value.length - 1]
@@ -551,39 +534,89 @@ export default {
       }
     }
 
-    function searchData(categoryArr) {
-      const conditionList = localStorage.getItem(
-        state.market + 'entSearchCondition'
-      )
-        ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
-        : []
-      if (conditionList.length < 1) {
-        conditionList.push(state.condition)
-      } else {
-        let flag = true
-        conditionList.forEach((item, index) => {
-          if (isEqual(item, state.condition)) {
-            const obj = conditionList[conditionList.length - 1]
-            flag = false
-            conditionList[conditionList.length - 1] = item
-            conditionList[index] = obj
-          }
-        })
-        if (flag) {
-          if (conditionList.length > 4) {
-            conditionList.splice(0, 1)
-            conditionList.push(state.condition)
-          } else {
-            conditionList.push(state.condition)
-          }
-        }
-      }
+    // タブ名を取得する
+    function getTabName() {
+      const commonTabsForTagSearch = [{
+        type: TabType.HOT_ITEM,
+        name: $t('$stat_hotItem'),
+        icon: 'fas fa-shopping-cart'
+      },
+      {
+        type: TabType.SHOP,
+        name: $t('$stat_hotShop'),
+        icon: 'fas fa-store'
+      }]
 
-      localStorage.setItem(
-        state.market + 'entSearchCondition',
-        JSON.stringify(conditionList)
-      )
-      getCategoryListArr(categoryArr)
+      if (isTagGroup.value) {
+        state.tabList = [
+          {
+            type: TabType.MAKER_SCALE,
+            name: $t('$maker6'),
+            icon: 'fas fa-chart-bar'
+          },
+          {
+            type: TabType.MAKER_TREND,
+            name: $t('$maker7'),
+            icon: 'fas fa-chart-line'
+          },
+          ...commonTabsForTagSearch
+        ]
+      } else if (isTag.value) {
+        state.tabList = [
+          {
+            type: TabType.HOT_ITEM,
+            name: $t('$stat_hotItem'),
+            icon: 'fas fa-shopping-cart',
+            tooltip: true,
+            msg: $t('$stat_hotItem_tooltip')
+          },
+          {
+            type: TabType.SHOP,
+            name: $t('$stat_hotShop'),
+            icon: 'fas fa-store'
+          }
+        ]
+      } else {
+        state.tabList = [
+          {
+            type: TabType.SCALE,
+            name: $t('$stat_shopScale'),
+            icon: 'fas fa-chart-bar'
+          },
+          {
+            type: TabType.TREND,
+            name: $t('$stat_shopSituation'),
+            icon: 'fas fa-chart-line'
+          },
+          state.market === 'amazon' && getAllAuthEnt('AmazonProduct')
+            ?
+              {
+                type: TabType.JAN_HOT_ITEM,
+                name: $t('$stat_asinHotItem'),
+                icon: 'fa fa-fw fa-barcode',
+                tooltip: true,
+                msg: $t('$stat_asinHotItem_tooltip')
+              }
+            :
+              {
+                type: TabType.JAN_HOT_ITEM,
+                name: $t('$stat_janHotItem'),
+                icon: ' fa fa-fw fa-barcode',
+                tooltip: true,
+                msg: $t('$stat_janHotItem_tooltip')
+              },
+          {
+            type: TabType.CATEGORY_PRICE,
+            name: $t('$stat_shopPrice'),
+            icon: 'fas fa-table'
+          },
+          ...commonTabsForTagSearch
+        ]
+      }
+    }
+
+    // タブのデータを取得する
+    function geTabData() {
       if (
         state.tab === TabType.HOT_ITEM &&
         ((state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) ||
@@ -633,7 +666,54 @@ export default {
         nextTick(() => {
           state.hotShopRef.getData('')
         })
+      } else if (state.tab === TabType.MAKER_SCALE) {
+        nextTick(() => {
+          state.makerScaleRef.getData('')
+        })
+      } else if (state.tab === TabType.MAKER_TREND) {
+        nextTick(() => {
+          state.makerTrendRef.getData('')
+        })
       }
+    }
+
+    function searchData(categoryArr) {
+      const conditionList = localStorage.getItem(
+        state.market + 'entSearchCondition'
+      )
+        ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
+        : []
+
+      if (conditionList.length < 1) {
+        conditionList.push(state.condition)
+      } else {
+        let flag = true
+        conditionList.forEach((item, index) => {
+          if (isEqual(item, state.condition)) {
+            const obj = conditionList[conditionList.length - 1]
+            flag = false
+            conditionList[conditionList.length - 1] = item
+            conditionList[index] = obj
+          }
+        })
+        if (flag) {
+          if (conditionList.length > 4) {
+            conditionList.splice(0, 1)
+            conditionList.push(state.condition)
+          } else {
+            conditionList.push(state.condition)
+          }
+        }
+      }
+
+      localStorage.setItem(
+        state.market + 'entSearchCondition',
+        JSON.stringify(conditionList)
+      )
+
+      getTabName()
+      getCategoryListArr(categoryArr)
+      geTabData()
     }
 
     function getAllAuthEnt(auth) {
@@ -713,6 +793,8 @@ export default {
     return {
       ...toRefs(state),
       TabType,
+      isTag,
+      isTagGroup,
       switchTab,
       switchTab1,
       handleResearch,
