@@ -218,7 +218,7 @@ export default {
       // タグ情勢
       MAKER_TREND: '9'
     }
-    Object.freeze(TabType);
+    Object.freeze(TabType)
     const route = useRoute()
     const state = reactive({
       isFinished: false,
@@ -454,8 +454,30 @@ export default {
       }
     }
 
+    // タグID、タググループIDのどちらかありの場合は、人気商品に遷移させる
+    // タグID、タググループIDどちらもなしの場合かつタグ情勢とタグシェアの場合は、ジャンル規模に遷移させる
+    function switchTabForTagSearch() {
+      const nextTabType = (isTagGroup.value || isTag.value)
+        ? TabType.HOT_ITEM
+        : (state.tab === TabType.MAKER_SCALE || state.tab === TabType.MAKER_TREND)
+          ? TabType.SCALE
+          : state.tab
+
+      if (state.tab !== nextTabType) {
+        state.tab = nextTabType
+        router.push({
+          name: 'ent',
+          query: {
+            type: nextTabType
+          }
+        })
+      }
+    }
+
     let a = 0
     async function getReload($event) {
+      switchTabForTagSearch()
+
       if (a === 0) {
         state.isFinished = true
         getCategoryListArr($event)
@@ -536,7 +558,7 @@ export default {
 
     // タブ名を取得する
     function getTabName() {
-      const commonTabsForTagSearch = [{
+      const commonTabs = [{
         type: TabType.HOT_ITEM,
         name: $t('$stat_hotItem'),
         icon: 'fas fa-shopping-cart'
@@ -559,7 +581,7 @@ export default {
             name: $t('$maker7'),
             icon: 'fas fa-chart-line'
           },
-          ...commonTabsForTagSearch
+          ...commonTabs
         ]
       } else if (isTag.value) {
         state.tabList = [
@@ -610,7 +632,7 @@ export default {
             name: $t('$stat_shopPrice'),
             icon: 'fas fa-table'
           },
-          ...commonTabsForTagSearch
+          ...commonTabs
         ]
       }
     }
