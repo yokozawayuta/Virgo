@@ -104,7 +104,7 @@ export default {
 
     function initResultList() {
       let isDouble = false
-      if (getAllAuthEnt('HotProductDouble')) {
+      if (getAllAuth('HotItemDouble')) {
         isDouble = true
       }
       state.resultList = [
@@ -257,16 +257,18 @@ export default {
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+                  <span
+                    class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                  >
                     {$t('$stat_avg_price')}
                   </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+                  <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                     {$t('$stat_sale_share')}
                   </span>
                 </div>
               )
             } else {
-              if (scope.jan === '--' || !getAllAuthEnt('JanChange')) {
+              if (scope.jan === '--' || !getAllAuth('StatEntJanTitleChange')) {
                 return (
                   <div>
                     <span>{scope.jan}</span>
@@ -297,10 +299,10 @@ export default {
         {
           label:
             prop.condition.show_type === 'sales'
-              ? getAllAuthEnt('RateVisible')
+              ? getAllAuth('StatEntRateVisible')
                 ? $t('$stat_jan_sales_table')
                 : $t('$stat_jan_sales_table1')
-              : getAllAuthEnt('RateVisible')
+              : getAllAuth('StatEntRateVisible')
               ? $t('$stat_jan_salesNum_table')
               : $t('$stat_jan_salesNum_table1'),
           width: 320,
@@ -375,10 +377,12 @@ export default {
                     ? numFormat(scope['date' + index]?.sales / 1000)
                     : numFormat(scope['date' + index]?.num)}
                 </span>
-                <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+                <span
+                  class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                >
                   {numFormat(scope['date' + index]?.price)}
                 </span>
-                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+                <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                   {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales_share * 100, 2) +
                       '%'
@@ -403,10 +407,10 @@ export default {
                   ? numFormat(scope['date' + dates.length]?.sales / 1000)
                   : numFormat(scope['date' + dates.length]?.num)}
               </span>
-              <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}>
                 {numFormat(scope['date' + dates.length]?.price)}
               </span>
-              <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                 {prop.condition.show_type === 'sales'
                   ? numFormat(
                       (scope['date' + dates.length]?.sales_share || 0) * 100,
@@ -436,7 +440,6 @@ export default {
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        calculation: prop.condition?.calculation, // 算法
         segment_type: 'jan',
         show_type: prop.condition.show_type,
         sort_type: prop.condition.sort_type,
@@ -472,9 +475,10 @@ export default {
     //   state.makerObj = marketObj
     //   makerRef.value.openDialog()
     // }
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
+
     return {
       ...toRefs(state),
       janRef,

@@ -118,11 +118,11 @@ export default {
         }
       ]
     })
-    const submitForm = debounce(async () => {
+    const submitForm = debounce(async (needScroll = true) => {
       if (state.formRef) {
         try {
           await state.formRef.validate()
-          getData(true)
+          getData(needScroll)
         } catch (error) {}
       }
     }, 1000)

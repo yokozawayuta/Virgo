@@ -10,7 +10,6 @@
       <DetailTable
         :categoryColumns="categoryColumns"
         :market="market"
-        :calculation="calculation"
         :result="result.tableData"
         @download="emitDownload"
         @search="emitSearch"
@@ -40,7 +39,6 @@ export default defineComponent({
     result: {},
     categoryColumns: {},
     market: {},
-    calculation: {},
     tab: {}
   },
   emits: ['download', 'search', 'jump', 'chartSearch'],

@@ -37,7 +37,7 @@ class TableRow {
       this._categoryName(),
       this._oldPrice(),
       this._newPrice(),
-      this._adjustDate()
+      this._adjustDate('price')
     ]
   }
 
@@ -50,7 +50,7 @@ class TableRow {
       this._confirmItem(),
       this._categoryName(),
       this._oldItemName(),
-      this._adjustDate()
+      this._adjustDate('title')
     ]
   }
 
@@ -262,9 +262,16 @@ class TableRow {
     }
   }
 
-  _adjustDate() {
+  _adjustDate(type) {
     return {
       label: $t('$AdjustDate'),
+      headerRender(h, scope) {
+        return (
+          <div>
+            <span>{$t('$AdjustDate')}</span>
+          </div>
+        )
+      },
       width: 'auto',
       render: (h, scope) => dayjs(scope.update_date).format('YYYY-MM-DD')
     }

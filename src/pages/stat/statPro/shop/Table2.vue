@@ -17,7 +17,7 @@
           colorType="white"
           class="q-mr-xs"
           @click="emitDownload('xls')"
-          v-if="!getAllAuthPro('CsvDownloadForbidden')"
+          v-if="getAllAuth('Download')"
         >
           <q-icon name="fas fa-download"></q-icon>
           XLS DL
@@ -26,7 +26,7 @@
           colorType="white"
           class="q-mr-xs"
           @click="emitDownload('csv')"
-          v-if="!getAllAuthPro('CsvDownloadForbidden')"
+          v-if="getAllAuth('Download')"
         >
           <q-icon name="fas fa-download"></q-icon>
           CSV DL
@@ -428,8 +428,8 @@ export default {
       emit('download', type)
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function emitRefresh() {
@@ -438,7 +438,7 @@ export default {
     return {
       ...toRefs(state),
       emitDownload,
-      getAllAuthPro,
+      getAllAuth,
       emitRefresh
     }
   }

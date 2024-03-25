@@ -5,6 +5,7 @@
     @changeDataShowType="changeDataShowType"
   ></DayTrend>
   <MonthTrend
+    ref="monthRef"
     :dataShowType="dataShowType"
     @changeDataShowType="changeDataShowType"
   ></MonthTrend>
@@ -22,15 +23,23 @@ export default {
   },
   setup() {
     const dayRef = ref(null)
+    const monthRef = ref(null)
     const dataShowType = ref('chart')
 
     function changeDataShowType() {
       dataShowType.value = dayRef.value.showType
     }
+
+    function initData() {
+      dayRef.value.submitForm()
+      monthRef.value.submitForm(false)
+    }
     return {
       dayRef,
+      monthRef,
       dataShowType,
-      changeDataShowType
+      changeDataShowType,
+      initData
     }
   }
 }

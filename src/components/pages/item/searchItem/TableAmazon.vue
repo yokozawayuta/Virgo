@@ -21,7 +21,7 @@
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-xs" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -31,7 +31,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-md" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -741,8 +741,8 @@ export default defineComponent({
         ElMessage.error($t('$catchError'))
       }
     }
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     /**
@@ -934,7 +934,7 @@ export default defineComponent({
       queryData,
       openDialog,
       fetchItemData,
-      getAllAuthPro,
+      getAllAuth,
       defaultSort,
       compare,
       pickupItems,

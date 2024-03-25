@@ -12,6 +12,7 @@
         </span>
       </template>
     </div>
+
     <itemRankTrend :isShop="true"></itemRankTrend>
   </div>
 </template>
@@ -141,6 +142,7 @@ export default {
         })
       }
     }
+
     return {
       ...toRefs(state),
       goToPath

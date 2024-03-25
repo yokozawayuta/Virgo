@@ -21,7 +21,7 @@
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-xs" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -31,7 +31,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-md" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -95,6 +95,7 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
@@ -189,8 +190,8 @@ export default defineComponent({
     if (getLocal(state.market + 'itemSearchCondition')) {
       state.myCurPage = getLocal(state.market + 'itemSearchCondition').curPage
     }
-    const statSimpleController = computed(() =>
-      store.getters['example/getAllAuthPro']('StatSimpleController')
+    const statSimple = computed(() =>
+      store.getters['example/getAllAuth']('StatSimple')
     )
 
     state.tableName.push(
@@ -300,6 +301,27 @@ export default defineComponent({
         }
       },
       {
+        label: $t('$price_date'),
+        minWidth: 60,
+        align: 'right',
+        fitColumn: true,
+        render(h, scope) {
+          if (!scope.price_date) {
+            return '--'
+          } else {
+            return dayjs(scope.price_date).format('YYYY-MM-DD')
+          }
+        },
+        headerRender(h) {
+          return (
+            <div>
+              <span> {$t('$price_date')}</span>
+              <Tooltip msg={$t('$price_date_tooltip')}></Tooltip>
+            </div>
+          )
+        }
+      },
+      {
         label: $t('$advertise'),
         minWidth: 24,
         prop: 'has_ads',
@@ -337,7 +359,7 @@ export default defineComponent({
         }
       })
     }
-    if (statSimpleController.value) {
+    if (statSimple.value) {
       state.tableName.push({
         label: $t('$inventory'),
         minWidth: 24,
@@ -722,8 +744,8 @@ export default defineComponent({
         ElMessage.error($t('$catchError'))
       }
     }
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
     /**
      * checkbox
@@ -841,14 +863,15 @@ export default defineComponent({
     }
 
     const getDownloadData = async () => {
-      state.params.page_size = totalNum
-      const { data } = await searchItem(state.params)
+      const params = cloneDeep(state.params)
+      params.page_size = totalNum.value
+      const { data } = await searchItem(params)
       state.params.pageSize = 20
 
       const dlHasJanAuth = {
-        rakuten: 'DLFileHasJan',
-        yahoo: 'YahooDLFileHasJan',
-        amazon: 'AmazonDLFileHasJan'
+        rakuten: 'JanOptionRakuten',
+        yahoo: 'JanOptionYahoo',
+        amazon: 'JanOptionAmazon'
       }
       const header = [
         'JAN',
@@ -856,6 +879,7 @@ export default defineComponent({
         'ショップ名',
         'ジャンル',
         '価格',
+        $t('$price_date'),
         '広告出稿',
         '送料',
         '在庫',
@@ -873,11 +897,11 @@ export default defineComponent({
         state.market === 'rakuten' ? 'タグ' : ''
       ]
 
-      if (!getAllAuthPro('StatSimpleController')) {
-        header.splice(7, 1)
+      if (!getAllAuth('StatSimple')) {
+        header.splice(8, 1)
       }
 
-      if (!getAllAuthPro(dlHasJanAuth[state.market])) {
+      if (!getAllAuth(dlHasJanAuth[state.market])) {
         header.splice(0, 1)
       }
       const contentData = data.data.list.map((element) => {
@@ -897,6 +921,9 @@ export default defineComponent({
           element.shop_title,
           categoryString,
           element.price,
+          element.price_date
+            ? dayjs(element.price_date).format('YYYY-MM-DD')
+            : '--',
           element.has_ads ? '有' : '無',
           element.free_postage ? '込' : '別',
           element.has_inventory ? '有' : '無',
@@ -913,10 +940,10 @@ export default defineComponent({
           element.item_image,
           state.market === 'rakuten' ? element.tag : ''
         ]
-        if (!getAllAuthPro('StatSimpleController')) {
-          result.splice(7, 1)
+        if (!getAllAuth('StatSimple')) {
+          result.splice(8, 1)
         }
-        if (!getAllAuthPro(dlHasJanAuth[state.market])) {
+        if (!getAllAuth(dlHasJanAuth[state.market])) {
           result.splice(0, 1)
         }
         return result
@@ -1017,12 +1044,12 @@ export default defineComponent({
       queryData,
       openDialog,
       fetchItemData,
-      getAllAuthPro,
+      getAllAuth,
       defaultSort,
       compare,
       pickupItems,
       clearItems,
-      statSimpleController,
+      statSimple,
       ...toRefs(state),
       scrollIntoView
     }
