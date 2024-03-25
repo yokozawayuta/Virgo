@@ -1,92 +1,117 @@
 <template>
-  <div class="breadCrumb">
+  <div class="shop-breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
       <span class="split" v-if="index !== 0">></span>
-      <span>{{ item }}</span>
+      <span
+        :class="item.path ? 'shop-hover-underline' : ''"
+        @click="item.path ? goToPath(item.path) : ''"
+      >
+        {{ item.title }}
+      </span>
     </template>
   </div>
-  <div class="b-flex">
-    <div
-      :class="[tab === 'information' ? 'active' : '', 'tab']"
-      @click="switchTab('information')"
+  <div class="b-flex stat-tab-content">
+    <a
+      v-for="item in tabList"
+      :key="item.type"
+      @click.prevent="switchTab(item, $event)"
+      :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+      :href="item.href"
     >
-      <i class="fa fa-fw fa-cubes"></i>
-      {{ $t('$personalInformation') }}
-    </div>
+      <font-awesome-icon :icon="item.icon" class="b-mr-5" />
+      <a>{{ item.name }}</a>
+
+      <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+    </a>
   </div>
-  <div class="content" v-if="personalVisible">
+  <div class="tab-contents">
     <PersonalInformation v-if="tab === 'information'"></PersonalInformation>
+    <ResetPassword v-else-if="tab === 'password'"></ResetPassword>
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { defineComponent, reactive, toRefs, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
-import store from 'src/store/index.js'
 
 import PersonalInformation from './PersonalInformation.vue'
+import ResetPassword from './ResetPassword.vue'
 export default defineComponent({
-  components: { PersonalInformation },
+  components: { PersonalInformation, ResetPassword },
   setup() {
-    const route = useRouter()
-    const personalVisible = computed(() =>
-      store.getters['example/getAllAuthPro']('personalVisible')
-    )
+    const route = useRoute()
+
     const state = reactive({
       breadCrumb: [],
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      tab:
-        route.currentRoute.value.name === 'personalInformation'
-          ? 'information'
-          : 'password'
+      market: route.query?.Cpage || 'rakuten',
+      tab: ''
     })
 
-    if (!personalVisible.value) {
-      store.commit('example/setErrorNoAuth')
-    }
-
-    if (route.currentRoute.value.fullPath.indexOf('information') > -1) {
-      state.tab = 'information'
-      state.breadCrumb.push(
-        state.market.replace(state.market[0], state.market[0].toUpperCase()),
-        $t('$personal'),
-        $t('$personalInformation')
-      )
-    } else if (route.currentRoute.value.fullPath.indexOf('password') > -1) {
-      state.tab = 'password'
-      state.breadCrumb.push(
-        state.market.replace(state.market[0], state.market[0].toUpperCase()),
-        $t('$personal'),
-        $t('$personalPassword')
-      )
-    } else {
-      store.commit('example/setErrorNoAuth')
-    }
-
-    function switchTab(newTab) {
-      if (newTab === 'information') {
+    function switchTab(item, $event) {
+      if ($event.ctrlKey || $event.metaKey) {
+        window.open(item.href)
+      } else {
         router.push({
-          name: 'personalInformation',
-          query: { Cpage: state.market }
+          name: item.path,
+          query: {
+            Cpage: state.market
+          }
         })
       }
     }
 
+    const tabList = [
+      {
+        type: 'information',
+        name: '会員情報',
+        icon: ['fas', 'fa-cubes'],
+        path: 'personalInformation',
+        href: `${process.env.BASEURL}/v/personal/information?Cpage=${state.market}`
+      },
+      {
+        type: 'password',
+        name: 'パスワード変更',
+        icon: ['fas', 'fa-cubes'],
+        path: 'personalPassword',
+        href: `${process.env.BASEURL}/v/personal/password?Cpage=${state.market}`
+      }
+    ]
+
+    watch(
+      () => route.path,
+      (newVal, oldval) => {
+        state.breadCrumb = []
+        state.breadCrumb.push(
+          {
+            title: state.market.replace(
+              state.market[0],
+              state.market[0].toUpperCase()
+            )
+          },
+          { title: $t('$personal') }
+        )
+        if (route.path.indexOf('/personal/information') > -1) {
+          state.tab = 'information'
+          state.breadCrumb.push({ title: '会員情報' })
+        } else if (route.path.indexOf('/personal/password') > -1) {
+          state.tab = 'password'
+          state.breadCrumb.push({ title: 'パスワード変更' })
+        }
+      },
+      {
+        deep: true,
+        immediate: true
+      }
+    )
+
     return {
       ...toRefs(state),
       switchTab,
-      personalVisible
+      tabList
     }
   }
 })
 </script>
-<style scoped lang="scss">
-.content {
-  background: #fff;
-  border: 1px solid #ccc;
-  min-height: 500px;
-  padding: 20px;
-}
-</style>
+<style scoped lang="scss"></style>

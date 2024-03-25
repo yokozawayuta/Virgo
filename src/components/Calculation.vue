@@ -119,6 +119,12 @@ export default {
     function getDefaultCalculation() {
       if (!defaultCalculation.value) {
         let market = props.market
+
+        if (market === 'amazonNet') {
+          update(calculationMap.value.get(props.market).default)
+          return
+        }
+
         if (market === 'amazontree') {
           market = 'amazon'
         }
@@ -135,7 +141,8 @@ export default {
         rakuten: 'rCalculation',
         yahoo: 'yCalculation',
         amazon: 'aCalculation',
-        amazontree: 'aCalculation'
+        amazontree: 'aCalculation',
+        amazonNet: 'aCalculation'
       }
       if (e.key && e.key === keyMap[props.market] && e.newValue) {
         update(e.newValue)

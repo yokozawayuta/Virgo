@@ -167,13 +167,13 @@ export default {
       }
     ]
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function getTableName() {
       state.tableName = cloneDeep(tableNameList)
-      if (getAllAuthPro('StatSimpleController')) {
+      if (getAllAuth('StatSimple')) {
         state.tableName.splice(2, 1)
       }
     }

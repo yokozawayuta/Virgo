@@ -74,10 +74,11 @@
 
             <Calculation
               v-if="condition.market"
-              :market="condition.market"
+              :market="calculationMarket"
               :syncLocal="true"
               classType="growth"
             ></Calculation>
+
             <template v-if="market === 'amazon'">
               <div class="label" v-if="amazontreeShow">
                 {{ $t('$amazontree') }}
@@ -376,12 +377,12 @@ export default defineComponent({
       }
     }
     function geneAmazontreeOption(auth) {
-      if (auth.AmazonCategoryTree) {
+      if (auth.StatEntAmazonTree && auth.StatEntAmazonNet) {
         condition.amazontreeShow = true
       } else {
         condition.amazontreeShow = false
       }
-      condition.amazontree = auth.AmazonCategory
+      condition.amazontree = auth.StatEntAmazonTree
     }
     function initCondition(onlyMonth = false) {
       state.loading = true
@@ -472,8 +473,7 @@ export default defineComponent({
             geneMonthArr(res.data.data.month)
             if (!onlyMonth) {
               state.managerAuth =
-                res.data.data.auth.ServicePackAdmin ||
-                res.data.data.auth.ServicePackSuperAdmin
+                res.data.data.auth.Admin || res.data.data.auth.SuperAdmin
                   ? 'manager'
                   : ''
               state.limit = res.data.data.limit
@@ -591,6 +591,14 @@ export default defineComponent({
       })
     }
 
+    const calculationMarket = computed(() => {
+      if (condition.market === 'amazon' && !condition.amazontree) {
+        return 'amazonNet'
+      } else {
+        return condition.market
+      }
+    })
+
     return {
       condition,
       options,
@@ -607,7 +615,8 @@ export default defineComponent({
       initCondition,
       marketMap,
       clickMarket,
-      clickAmazontreeShow
+      clickAmazontreeShow,
+      calculationMarket
     }
   }
 })

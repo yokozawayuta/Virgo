@@ -253,7 +253,6 @@ import { trim, cloneDeep, debounce } from 'lodash'
 
 import { getDefaultMaxPrice } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
 import { numFormat } from 'src/util/numFormat'
 
 import NStatSelect from 'src/components/NStatSelect.vue'
@@ -352,9 +351,7 @@ export default {
         label: $t('$trend_index6')
       }
     ])
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
-    }
+
     function reset() {
       state.priceStart = 0
       // state.priceEnd = state.defaultPrice
@@ -370,21 +367,18 @@ export default {
       state.other_maker = 0
       emit('changeCondition', state)
     }
-    if (
-      props.condition.market === 'rakuten' &&
-      getAllAuthEnt('AttributeGender')
-    ) {
+    if (props.condition.market === 'rakuten') {
       segment.value.push({
         value: 'gender',
         label: $t('$trend_index8')
       })
     }
-    if (getAllAuthEnt('AttributePrice')) {
-      segment.value.push({
-        value: 'price_segment',
-        label: $t('$trend_index9')
-      })
-    }
+
+    segment.value.push({
+      value: 'price_segment',
+      label: $t('$trend_index9')
+    })
+
     const showTypeList = computed(() => {
       if ([1, 2, 4, 7].includes(props.tab * 1)) {
         return [

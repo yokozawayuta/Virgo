@@ -184,9 +184,7 @@ export default {
         route.currentRoute.value.query?.date_end
       )
     }
-    const isSimple = store.getters['example/getAllAuthPro'](
-      'StatSimpleController'
-    )
+    const isSimple = store.getters['example/getAllAuth']('StatSimple')
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
       if (

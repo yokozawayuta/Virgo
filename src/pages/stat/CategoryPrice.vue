@@ -50,9 +50,7 @@
         <a
           :href="url3"
           v-if="
-            (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
-            (market === 'yahoo' && getAllAuthEnt('YahooProduct')) ||
-            market === 'amazon'
+            market === 'rakuten' || market === 'yahoo' || market === 'amazon'
           "
         >
           {{
@@ -61,28 +59,10 @@
               : $t('$stat_janHotItem')
           }}
         </a>
-        <a
-          :href="url5"
-          v-if="
-            market === 'rakuten'
-              ? getAllAuthEnt('RakutenHotItem')
-              : market === 'yahoo'
-              ? getAllAuthEnt('YahooHotItem')
-              : getAllAuthEnt('AmazonHotItem')
-          "
-        >
+        <a :href="url5">
           {{ $t('$stat_hotItem') }}
         </a>
-        <a
-          :href="url4"
-          v-if="
-            market === 'rakuten'
-              ? getAllAuthEnt('RakutenShopSearch')
-              : market === 'yahoo'
-              ? getAllAuthEnt('YahooShopSearch')
-              : getAllAuthEnt('AmazonShopSearch')
-          "
-        >
+        <a :href="url4">
           {{ $t('$stat_hotShop') }}
         </a>
       </div>
@@ -520,15 +500,15 @@ export default {
         })
       })
     }
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     return {
       ...toRefs(state),
       getData,
       getSummaries,
       goTo,
-      getAllAuthEnt
+      getAllAuth
     }
   }
 }

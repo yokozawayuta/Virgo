@@ -24,7 +24,8 @@ export function setCalculation(state, data) {
     rakuten: 'rCalculation',
     yahoo: 'yCalculation',
     amazon: 'aCalculation',
-    amazontree: 'aCalculation'
+    amazontree: 'aCalculation',
+    amazonNet: 'aCalculation'
   }
   window.localStorage.setItem(marketKey[data.market], data.calculation)
 }

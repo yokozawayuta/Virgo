@@ -24,7 +24,8 @@ export const ITEM_URL = {
   GETITEMSTRENDRANK: 'item/get-items-trend-rank',
   GETITEMTRENDDETAIL: 'item/get-item-trend-detail',
   CATALOGTREND: 'item/get-catalog-trend',
-  GETITEMSTRENDADCOUNT: 'item/get-items-trend-ad-count'
+  GETITEMSTRENDADCOUNT: 'item/get-items-trend-ad-count',
+  SETITEMCONTENT: 'item/set-item-content'
 }
 export const RESPONSE_CODE_SUCCESS = 20000
 
@@ -147,5 +148,10 @@ export async function getCatalogTrend(params) {
 }
 export async function getItemsTrendAdCount(params) {
   const res = await _post(ITEM_URL.GETITEMSTRENDADCOUNT, params)
+  return res
+}
+
+export function setItemContent(params) {
+  const res = _post(ITEM_URL.SETITEMCONTENT, params)
   return res
 }
