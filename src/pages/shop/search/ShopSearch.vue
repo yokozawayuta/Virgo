@@ -16,6 +16,12 @@
           </span>
         </template>
       </div>
+      <Calculation
+        :market="condition.market"
+        :syncLocal="true"
+        @change="submitForm"
+        classType="save-to-local-type"
+      ></Calculation>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
           <el-form
@@ -111,7 +117,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="handleDownload('xls')"
-                v-if="!getAllAuthPro('CsvDownloadForbidden')"
+                v-if="getAllAuth('Download')"
               >
                 <q-icon name="fas fa-download"></q-icon>
                 XLS DL
@@ -120,7 +126,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="handleDownload('csv')"
-                v-if="!getAllAuthPro('CsvDownloadForbidden')"
+                v-if="getAllAuth('Download')"
               >
                 <q-icon name="fas fa-download"></q-icon>
                 CSV DL
@@ -257,6 +263,7 @@ import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
 
+import Calculation from 'src/components/Calculation'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
@@ -273,7 +280,8 @@ export default {
     NButton,
     ResultFrame,
     ChartFrame,
-    NTable
+    NTable,
+    Calculation
   },
   setup() {
     const route = useRoute()
@@ -821,8 +829,8 @@ export default {
         })
     })
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function scrollIntoView() {
@@ -858,7 +866,7 @@ export default {
       rules,
       handleDownload,
       goToPath,
-      getAllAuthPro,
+      getAllAuth,
       scrollIntoView,
 
       formatterNum,

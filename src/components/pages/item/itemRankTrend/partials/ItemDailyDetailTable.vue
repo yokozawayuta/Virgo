@@ -8,7 +8,7 @@
         </div>
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-xs" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -18,7 +18,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+        <div class="q-mr-md" v-if="getAllAuth('Download')">
           <NButton
             colorType="white"
             class="btn"
@@ -159,7 +159,15 @@ export default defineComponent({
       table.push({
         label: $t('$price2'),
         prop: 'price',
-        align: 'right'
+        align: 'right',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$price2')}</span>
+              <Tooltip msg={$t('$item_price_tooltip')}></Tooltip>
+            </div>
+          )
+        }
       })
       table.push({
         label: $t('$point'),
@@ -184,8 +192,8 @@ export default defineComponent({
     const emitDownload = (type) => {
       emit('download', type)
     }
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     watch(
@@ -202,7 +210,7 @@ export default defineComponent({
 
     return {
       tableData,
-      getAllAuthPro,
+      getAllAuth,
       defaultSort,
       emitDownload,
       ...toRefs(state)

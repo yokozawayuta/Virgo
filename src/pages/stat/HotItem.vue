@@ -114,17 +114,12 @@ export default {
       loading: false,
       resultList: [],
       isNeedTotal: true,
-      isShow:
-        route.currentRoute.value.query?.Cpage === 'rakuten'
-          ? getAllAuthEnt('RakutenShopSearch')
-          : route.currentRoute.value.query?.Cpage === 'yahoo'
-          ? getAllAuthEnt('YahooShopSearch')
-          : getAllAuthEnt('AmazonShopSearch')
+      isShow: true
     })
 
     function initResultList() {
       let isDouble = false
-      if (getAllAuthEnt('HotItemDouble')) {
+      if (getAllAuth('HotItemDouble')) {
         isDouble = true
       }
       state.resultList = [
@@ -475,10 +470,10 @@ export default {
         {
           label:
             prop.condition.show_type === 'sales'
-              ? getAllAuthEnt('RateVisible')
+              ? getAllAuth('StatEntRateVisible')
                 ? $t('$stat_jan_sales_table')
                 : $t('$stat_jan_sales_table1')
-              : getAllAuthEnt('RateVisible')
+              : getAllAuth('StatEntRateVisible')
               ? $t('$stat_jan_salesNum_table')
               : $t('$stat_jan_salesNum_table1'),
           width: 320,
@@ -488,7 +483,7 @@ export default {
       ]
       if (state.market === 'amazon') {
         const arr1 = cloneDeep(arr)
-        if (!getAllAuthEnt('HotItemJanMaker')) {
+        if (!getHotItemJanMakerAuth()) {
           // 有jan，maker 权限
           arr1.splice(4, 2)
         }
@@ -497,7 +492,7 @@ export default {
         const arr1 = cloneDeep(arr)
         arr1.splice(1, 1)
         arr1.splice(5, 1)
-        if (!getAllAuthEnt('HotItemJanMaker')) {
+        if (!getHotItemJanMakerAuth()) {
           // 有jan，maker 权限
           arr1.splice(3, 2)
         }
@@ -608,10 +603,12 @@ export default {
                     ? numFormat(scope['date' + index]?.sales / 1000)
                     : numFormat(scope['date' + index]?.num)}
                 </span>
-                <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+                <span
+                  class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                >
                   {numFormat(scope['date' + index]?.price)}
                 </span>
-                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+                <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                   {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales_share * 100, 2) +
                       '%'
@@ -636,10 +633,10 @@ export default {
                   ? numFormat(scope['date' + dates.length]?.sales / 1000)
                   : numFormat(scope['date' + dates.length]?.num)}
               </span>
-              <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}>
                 {numFormat(scope['date' + dates.length]?.price)}
               </span>
-              <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                 {prop.condition.show_type === 'sales'
                   ? numFormat(
                       scope['date' + dates.length]?.sales_share * 100,
@@ -670,7 +667,6 @@ export default {
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        calculation: prop.condition?.calculation, // 算法
         segment_type: 'item',
         show_type: prop.condition.show_type,
         sort_type: prop.condition.sort_type,
@@ -684,7 +680,7 @@ export default {
         if (
           columnIndex === 0 ||
           columnIndex === 3 ||
-          (getAllAuthEnt('HotItemJanMaker') ? columnIndex > 7 : columnIndex > 5)
+          (getHotItemJanMakerAuth() ? columnIndex > 7 : columnIndex > 5)
         ) {
           if (
             state.isNeedTotal &&
@@ -720,7 +716,7 @@ export default {
             return [0, 0]
           }
         }
-        if (getAllAuthEnt('HotItemJanMaker')) {
+        if (getHotItemJanMakerAuth()) {
           // 有jan，maker 权限
           if (columnIndex === 4) {
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
@@ -749,7 +745,7 @@ export default {
           columnIndex === 0 ||
           columnIndex === 1 ||
           columnIndex === 2 ||
-          (getAllAuthEnt('HotItemJanMaker') ? columnIndex > 5 : columnIndex > 3)
+          (getHotItemJanMakerAuth() ? columnIndex > 5 : columnIndex > 3)
         ) {
           if (
             state.isNeedTotal &&
@@ -765,7 +761,7 @@ export default {
             return [0, 0]
           }
         }
-        if (getAllAuthEnt('HotItemJanMaker')) {
+        if (getHotItemJanMakerAuth()) {
           // 有jan，maker 权限
           if (columnIndex === 3) {
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
@@ -799,8 +795,8 @@ export default {
       }
       emit('callback', params)
     }
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     function shopSuccess(checked) {
       state.tableData.forEach((item) => {
@@ -815,13 +811,18 @@ export default {
       }
       emit('refresh', params)
     }
+
+    function getHotItemJanMakerAuth() {
+      return true
+    }
     return {
       ...toRefs(state),
       janRef,
       makerRef,
       arraySpanMethod,
       getData,
-      searchData
+      searchData,
+      getHotItemJanMakerAuth
     }
   }
 }

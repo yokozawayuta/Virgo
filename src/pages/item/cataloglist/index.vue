@@ -1,6 +1,12 @@
 <template>
   <div class="item">
     <ItemBreadcrumbOld :filterKeyword="filterKeyword" />
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      @change="windowReload"
+      classType="save-to-local-type"
+    ></Calculation>
     <div class="b-flex">
       <a
         class="stat-tab stat-tab-active"
@@ -23,7 +29,8 @@
         </span>
       </a>
     </div>
-    <div class="main-box item">
+
+    <div class="main-box item" :key="pageKey">
       <Condition icon="fas fa-sliders-h" @closeRename="closeRename" />
       <ResultTable />
     </div>
@@ -37,16 +44,17 @@ import { useRouter, useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import { filterParams } from 'src/util'
 
+import Calculation from 'src/components/Calculation'
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/catalogList/Condition.vue'
 import ResultTable from 'src/components/pages/item/catalogList/Table.vue'
-
 export default defineComponent({
   name: 'ItemCatalogListIndex',
   components: {
     ItemBreadcrumbOld,
     Condition,
-    ResultTable
+    ResultTable,
+    Calculation
   },
   setup() {
     const route = useRoute()
@@ -106,11 +114,18 @@ export default defineComponent({
         document.title = $t('$asinAnalysis') + '- Nint'
       }
     })
+
+    const pageKey = ref(1)
+    function windowReload() {
+      pageKey.value++
+    }
     return {
       ...toRefs(state),
       filterKeyword,
       linkTo,
-      closeRename
+      closeRename,
+      windowReload,
+      pageKey
     }
   }
 })

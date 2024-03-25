@@ -1,6 +1,12 @@
 <template>
   <div class="item">
     <ItemBreadcrumbOld />
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      @change="windowReload"
+      classType="save-to-local-type"
+    ></Calculation>
     <div class="b-flex">
       <a
         class="stat-tab"
@@ -43,7 +49,7 @@
             <span @click.stop="showDialog2 = true" class="compare-item">
               {{ $t('$wayOfCompareItems') }}
             </span>
-            <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+            <div class="q-mr-xs" v-if="getAllAuth('Download')">
               <NButton
                 colorType="white"
                 class="btn"
@@ -53,7 +59,7 @@
                 XLS DL
               </NButton>
             </div>
-            <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+            <div class="q-mr-md" v-if="getAllAuth('Download')">
               <NButton
                 colorType="white"
                 class="btn"
@@ -122,6 +128,7 @@ import {
   ResultFrame,
   Tooltip
 } from 'src/components/'
+import Calculation from 'src/components/Calculation'
 import {
   ItemBreadcrumbOld,
   ItemSetTrackItemBtn,
@@ -140,7 +147,8 @@ export default {
     ItemCompare,
     ItemBreadcrumbOld,
     ItemCompareDialog,
-    ItemNoticePanel
+    ItemNoticePanel,
+    Calculation
   },
   setup() {
     const router = useRouter()
@@ -174,7 +182,6 @@ export default {
     if (state.market === 'amazon') {
       router.push({ name: 'mainlayout', query: { Cpage: 'amazon' } })
     }
-
     const pickupItems = ref([])
     provide('compareItems', pickupItems)
     // const checkInclude = (code) => {
@@ -738,8 +745,8 @@ export default {
       }
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     watch(
@@ -759,6 +766,10 @@ export default {
         pickupItems.value = status
       }
     })
+
+    function windowReload($event) {
+      getItemData(1, true)
+    }
     return {
       ...toRefs(state),
       loading,
@@ -773,8 +784,9 @@ export default {
       getItemData,
       getNameList,
       linkTo,
-      getAllAuthPro,
-      resize
+      getAllAuth,
+      resize,
+      windowReload
     }
   }
 }

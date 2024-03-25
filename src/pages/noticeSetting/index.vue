@@ -5,6 +5,13 @@
       <span>{{ item }}</span>
     </template>
   </div>
+  <Calculation
+    :market="market"
+    :syncLocal="true"
+    classType="save-to-local-type"
+    @change="itemListSearch"
+    v-if="tab === 'item'"
+  ></Calculation>
   <div class="b-flex">
     <div
       :class="[tab === 'setting' ? 'stat-tab-active' : '', 'stat-tab']"
@@ -29,41 +36,42 @@
       {{ $t('$noticeLog') }}
     </div>
   </div>
-  <div class="tab-contents" v-if="statSimpleController">
+  <div class="tab-contents" v-if="statSimple">
     <NoticeSetting v-if="tab === 'setting'"></NoticeSetting>
-    <notice-item v-if="tab === 'item' && itemAuth"></notice-item>
+    <notice-item v-if="tab === 'item' && itemAuth" ref="itemRef"></notice-item>
     <notice-log v-if="tab === 'log'"></notice-log>
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
+import Calculation from 'src/components/Calculation'
+
 import NoticeItem from './NoticeItem.vue'
 import NoticeLog from './NoticeLog.vue'
 import NoticeSetting from './NoticeSetting.vue'
 
 export default defineComponent({
-  components: { NoticeSetting, NoticeItem, NoticeLog },
+  components: { NoticeSetting, NoticeItem, NoticeLog, Calculation },
   setup() {
     const route = useRouter()
     const authNameMap = new Map([
-      ['rakuten', 'ItemInvisible'],
-      ['yahoo', 'YahooItemInvisible'],
-      ['amazon', 'AmazonItemInvisible']
+      ['rakuten', 'RakutenItemController'],
+      ['yahoo', 'YahooItemController'],
+      ['amazon', 'AmazonItemController']
     ])
-    const itemAuth = computed(
-      () =>
-        !store.getters['example/getAllAuthPro'](
-          authNameMap.get(state.market.toLowerCase())
-        )
+    const itemAuth = computed(() =>
+      store.getters['example/getAllAuth'](
+        authNameMap.get(state.market.toLowerCase())
+      )
     )
-    const statSimpleController = computed(() =>
-      store.getters['example/getAllAuthPro']('StatSimpleController')
+    const statSimple = computed(() =>
+      store.getters['example/getAllAuth']('StatSimple')
     )
     const state = reactive({
       breadCrumb: [],
@@ -71,7 +79,7 @@ export default defineComponent({
       tab: ''
     })
 
-    if (!statSimpleController.value) {
+    if (!statSimple.value) {
       store.commit('example/setErrorNoAuth')
     }
 
@@ -114,11 +122,17 @@ export default defineComponent({
       }
     }
 
+    const itemRef = ref(null)
+    function itemListSearch() {
+      itemRef.value.getItemData()
+    }
     return {
       ...toRefs(state),
       switchTab,
       itemAuth,
-      statSimpleController
+      statSimple,
+      itemRef,
+      itemListSearch
     }
   }
 })

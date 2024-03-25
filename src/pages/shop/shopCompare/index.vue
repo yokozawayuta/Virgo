@@ -16,6 +16,12 @@
           </span>
         </template>
       </div>
+      <Calculation
+        :market="market"
+        :syncLocal="true"
+        classType="save-to-local-type"
+        @change="shopTrendRefSearch"
+      ></Calculation>
       <div class="b-flex stat-tab-content">
         <a
           v-for="item in tabList"
@@ -36,7 +42,7 @@
           ref="shopItemsRef"
           @changeBreadcrumb="changeBreadcrumb"
         ></ShopItems>
-        <ShopTrend v-if="tab === '1'"></ShopTrend>
+        <ShopTrend v-if="tab === '1'" ref="shopTrendRef"></ShopTrend>
         <StrategyCompare
           v-if="tab === '3'"
           @changeBreadcrumb="changeBreadcrumb"
@@ -61,12 +67,20 @@ import { debounce } from 'lodash'
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
 
+import Calculation from 'src/components/Calculation'
+
 import CategoryCompare from './categoryCompare/Index'
 import ShopItems from './shopItems.vue'
 import ShopTrend from './shopTrend/Index'
 import StrategyCompare from './strategyCompare/Index'
 export default {
-  components: { ShopItems, ShopTrend, StrategyCompare, CategoryCompare },
+  components: {
+    ShopItems,
+    ShopTrend,
+    StrategyCompare,
+    CategoryCompare,
+    Calculation
+  },
   name: 'shopCompare',
   setup() {
     const route = useRoute()
@@ -242,6 +256,19 @@ export default {
         map[state.tab].value.resetBreadcrumb(item)
       }
     }, 500)
+
+    const shopTrendRef = ref(null)
+    function shopTrendRefSearch() {
+      if (state.tab === '1') {
+        shopTrendRef.value.pageSearch()
+      } else if (state.tab === '2') {
+        categoryCompareRef.value.submitForm()
+      } else if (state.tab === '3') {
+        strategyCompareRef.value.submitForm()
+      } else if (state.tab === '4') {
+        shopItemsRef.value.submitForm()
+      }
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -250,7 +277,9 @@ export default {
       clickBreadcrumb,
       categoryCompareRef,
       strategyCompareRef,
-      shopItemsRef
+      shopItemsRef,
+      shopTrendRef,
+      shopTrendRefSearch
     }
   }
 }

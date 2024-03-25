@@ -1,4 +1,10 @@
 <template>
+  <Calculation
+    market="amazon"
+    :syncLocal="true"
+    @change="fetchMonthlyData"
+    classType="save-to-local-type"
+  ></Calculation>
   <Sales
     :loading="loading"
     @download="handleDownload"
@@ -18,10 +24,11 @@ import { reactive, provide, ref, toRefs, nextTick } from 'vue'
 import { RESPONSE_CODE_SUCCESS, getItemsTrendSales } from 'src/api/item.js'
 import { downloadCsv, downloadExcel } from 'src/util'
 
+import Calculation from 'src/components/Calculation'
 import Sales from 'src/components/pages/item/compare/Sales.vue'
 import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
 export default {
-  components: { Sales, ItemCompareResultTable },
+  components: { Sales, ItemCompareResultTable, Calculation },
   setup() {
     const state = reactive({
       passValidate: true,

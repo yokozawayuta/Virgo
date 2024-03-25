@@ -48,17 +48,16 @@ import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
 import { Report } from './dashboard.js'
-
 // import titleTrackCondition from './titleTrack/titleTrackCondition.vue'
 export default {
   components: { Report },
   setup() {
     const route = useRoute()
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
 
-    if (getAllAuthPro('TopInvisible') || route.query.Cpage === 'amazon') {
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
+    }
+    if (!getAllAuth('DashboardController') || route.query.Cpage === 'amazon') {
       router.push({ name: '404' })
     }
     const state = reactive({

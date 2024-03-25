@@ -49,16 +49,13 @@
       </template>
       <template
         #btns
-        v-if="
-          !$store.getters['example/getAllAuthPro']('CsvDownloadForbidden') &&
-          showDlall
-        "
+        v-if="$store.getters['example/getAllAuth']('Download') && showDlall"
       >
         <NButton
           colorType="white"
           class="btn"
           @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
+          v-if="getAllAuth('Download')"
         >
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
           XLS ALL
@@ -154,7 +151,7 @@ export default {
     function geneData() {
       const seriesData = []
       let list = cloneDeep(props.data.list)
-      if (props.isTg && !getAllAuthPro('StatSimpleController')) {
+      if (props.isTg && !getAllAuth('StatSimple')) {
         list = list.slice(0, 20)
       }
       const data = []
@@ -191,12 +188,9 @@ export default {
       init()
     })
     const store = useStore()
-    const getAllAuthEnt = (auth) => {
-      return store.getters['example/getAllAuthEnt'](auth)
-    }
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     return {
@@ -206,7 +200,7 @@ export default {
       formatSalesUnit,
       formatNumUnit,
       numFormat,
-      getAllAuthEnt
+      getAllAuth
     }
   }
 }
