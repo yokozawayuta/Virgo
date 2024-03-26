@@ -12,19 +12,22 @@
       :key="tagGroup.tg_id"
       class="tagGroup"
     >
-      <p
-        class="groupTitle"
-        @click="
-          emitTag({
-            type: 'tag_group_id',
-            value: tagGroup.tg_id,
-            tgId: tagGroup.tg_id,
-            tgLabel: tagGroup.tg_title
-          })
-        "
-      >
-        {{ tagGroup.tg_title }}
-      </p>
+      <div class="groupTitleContainer">
+        <q-icon name="fas fa-caret-right"></q-icon>
+        <p
+          class="groupTitle"
+          @click="
+            emitTag({
+              type: 'tag_group_id',
+              value: tagGroup.tg_id,
+              tgId: tagGroup.tg_id,
+              tgLabel: tagGroup.tg_title
+            })
+          "
+        >
+          {{ tagGroup.tg_title }}
+        </p>
+      </div>
 
       <div v-for="i in 5" :key="i" class="list">
         <div
@@ -228,8 +231,13 @@ p {
   padding: 5px;
 }
 
+.groupTitleContainer {
+  color: #337ab7;
+  display: flex;
+  align-items: center;
+}
+
 .groupTitle {
-  color: #000;
   cursor: pointer;
   font-size: 14px;
   font-weight: 700;
