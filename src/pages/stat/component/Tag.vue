@@ -218,7 +218,7 @@ p {
 }
 
 .title {
-  color: #337ab7;
+  color: #333;
   font-size: 15px;
   font-weight: bold;
   margin-bottom: 8px;
