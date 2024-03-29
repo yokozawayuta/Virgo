@@ -63,11 +63,10 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-        segment_type: 'tag',
-        show_type: 'sales'
+        segment_type: 'tag'
       }
       state.data = {}
-      state.dataShowType = 'sales'
+      state.dataShowType = params.show_type
       state.loading = true
       state.finish = false
       getScaleData(params)

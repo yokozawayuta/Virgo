@@ -59,11 +59,11 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-        show_type: 'sales'
+        segment_type: 'tag',
+        show_type: props.condition.show_type
       }
-      params.segment_type = 'tag'
       state.data = {}
-      state.dataShowType = 'sales'
+      state.dataShowType = params.show_type
       state.loading = true
       state.finish = false
       getTrendData(params)
