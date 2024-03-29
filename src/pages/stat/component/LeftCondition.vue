@@ -182,6 +182,7 @@
     :tags="tags"
     v-if="tags.length > 0"
     @getTags="handleGetTag"
+    @resetTags="handleResetTags"
     ref="tagRef"
   ></Tag>
 
@@ -884,6 +885,16 @@ export default {
       handleNodeClick(node, e)
     }
 
+    function handleResetTags() {
+      condition.value = {
+        ...condition.value,
+        tag_group_id: null,
+        tag_id: null,
+        tagInfo: {}
+      }
+      emit('search')
+    }
+
     function handleGetTag(params) {
       let breadCrumbParams = {}
       if (params.type === 'tag_group_id') {
@@ -1283,6 +1294,7 @@ export default {
       searchCategory,
       loadChildTree,
       handleNodeClick,
+      handleResetTags,
       handleGetTag,
       jumpToEnt,
       jumpToPro,

@@ -1,10 +1,16 @@
 <template>
   <div class="tags">
-    <div>
+    <div class="titleContainer">
       <p class="title">
         <q-icon name="fas fa-caret-down"></q-icon>
         {{ $t('$condition1') }}
       </p>
+      <button
+        class="resetTagButton"
+        @click="emitResetTags()"
+      >
+        {{ $t('$condition38') }}
+      </button>
     </div>
 
     <div
@@ -106,7 +112,7 @@ export default {
       }
     }
   },
-  emits: ['emitTag'],
+  emits: ['emitTag', 'resetTags'],
   setup(props, { emit }) {
     const state = reactive({
       dialogVisible: false,
@@ -153,9 +159,14 @@ export default {
       state.dialogVisible = false
     }
 
+    function emitResetTags() {
+      emit('resetTags')
+    }
+
     function emitTag(params) {
       emit('getTags', params)
     }
+
     function selectTag(id, title) {
       const arr = props.tags.filter((item) => item.tg_id === state.checkedGroup)
       closeDialog()
@@ -193,6 +204,7 @@ export default {
       search,
       closeDialog,
       emitTag,
+      emitResetTags,
       showDialog,
       selectTag,
       filterTop5Tags,
@@ -217,6 +229,11 @@ p {
   margin-bottom: 0;
 }
 
+.titleContainer {
+  display: flex;
+  justify-content: space-between
+}
+
 .title {
   color: #337ab7;
   font-size: 15px;
@@ -224,6 +241,16 @@ p {
   margin-bottom: 8px;
   padding-bottom: 4px;
   padding-top: 4px;
+}
+
+.resetTagButton {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid #888;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
 }
 
 .tagGroup {
