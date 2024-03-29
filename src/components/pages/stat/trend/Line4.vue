@@ -125,7 +125,7 @@ export default {
         const trendArr = []
         trend.forEach((trendData) => {
           trendArr.push({
-            value: trendData.sales,
+            value:  props.showType === 'sales' ? trendData.sales : trendData.num,
             sales_yoy: addPercent(numFormat(getXox(trendData.sales_yoy, '-'))),
             sales_dod: addPercent(numFormat(getXox(trendData.sales_dod, '-')))
           })
