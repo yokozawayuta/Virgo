@@ -77,6 +77,7 @@ export default {
     isTg: {},
     title: {},
     market: {},
+    isEnt: {},
     showDlall: { default: false }
   },
   emits: ['download'],
@@ -142,12 +143,20 @@ export default {
                       </div>
                     )
                   } else {
-                    return (
-                      <div>
-                        {$t('$trend_table8')}
-                        <Tooltip msg={$t('$scale_table5')}></Tooltip>
-                      </div>
-                    )
+                    if(props.isEnt) {
+                      return (
+                        <div>
+                          {$t('$trend_table11')}
+                        </div>
+                      )
+                    } else {
+                      return (
+                        <div>
+                          {$t('$trend_table8')}
+                          <Tooltip msg={$t('$scale_table5')}></Tooltip>
+                        </div>
+                      )
+                    }
                   }
                 } else {
                   if (props.showType === 'sales') {
@@ -183,7 +192,7 @@ export default {
         }
       ]
       if (props.isTg) {
-        state.tableName[0].label = $t('$maker2')
+        state.tableName[0].label = props.showType !== 'sales' && props.isEnt ? $t('$maker9') : $t('$maker2')
       }
       geneData()
     })

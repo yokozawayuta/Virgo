@@ -55,11 +55,13 @@ const trend = {
   $trend_line11: '曲線グラフ',
   $trend_line12: '売上推移図',
   $trend_line13: '商品ランク入り数推移図',
+  $trend_line14: '販売量推移図',
   $trend_table6: 'リスト',
   $trend_table7: 'ジャンル名',
   $trend_table8: '商品ランク入り数',
   $trend_table9: '先月比',
   $trend_table10: '全ジャンル情勢',
+  $trend_table11: '販売量（個）',
 
   $trend_index16: '期間選択',
   $trend_index17: '表示内容'
@@ -154,7 +156,8 @@ const scale = {
   $scale_table8: '全ジャンル規模 [商品ランク入り数]',
   $scale_bar6: '売上指数(合計{value})',
   $scale_bar7: '販売指数(合計{value})',
-  $scale_table9: 'データが見つかりません'
+  $scale_table9: 'データが見つかりません',
+  $scale_table10: 'ジャンル内階層規模 [販売指数（個）]',
 }
 
 const condition = {
@@ -207,7 +210,10 @@ const maker = {
   $maker4: 'トレンド推移(TOP20)',
   $maker5: '売上推移図(TOP20)',
   $maker6: 'タグシェア',
-  $maker7: 'タグ情勢'
+  $maker7: 'タグ情勢',
+  $maker8: '販売指数(合計{value}個)',
+  $maker9: 'ジャンル内階層規模 [販売指数（個）]',
+  $maker10: '販売量（個）'
 }
 export default {
   $stat_shopSituation: 'ジャンル情勢',

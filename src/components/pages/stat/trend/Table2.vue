@@ -54,7 +54,8 @@ export default {
       default: 'sales'
     },
     isSimple: {},
-    isTg: {}
+    isTg: {},
+    isEnt: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -175,7 +176,12 @@ export default {
 
     function geneHeader() {
       const label =
-        props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table8')
+        props.showType === 'sales'
+          ? $t('$trend_table4')
+          : props.isEnt
+            ? $t('$trend_table11')
+            : $t('$trend_table8')
+
       geneDate.forEach((date, index) => {
         let header = {}
 

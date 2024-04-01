@@ -14,12 +14,14 @@
       :showType="dataShowType"
       @download="handleDownload"
       :isTg="true"
+      :isEnt="true"
       class="q-mt-md"
     ></Line4>
     <Table2
       v-if="!isSimple && finish && !loading"
       :data="data"
       :isTg="true"
+      :isEnt="true"
       :showType="dataShowType"
       @download="handleDownload"
       class="q-mt-md"
