@@ -14,7 +14,13 @@
       </template>
       <template #content>
         <div class="total" v-if="!isTg">
-          {{ showType === 'sales' ? $t('$trend_line12') : $t('$trend_line13') }}
+            {{
+              showType === 'sales'
+                ? $t('$trend_line12')
+                : isEnt
+                  ? $t('$trend_line14')
+                  : $t('$trend_line13')
+            }}
         </div>
         <div class="total" v-else>
           {{ $t('$maker5') }}
@@ -46,7 +52,8 @@ export default {
   },
   props: {
     data: {},
-    showType: {}
+    showType: {},
+    isEnt: {}
   },
   emits: ['download'],
   setup(props, { emit }) {

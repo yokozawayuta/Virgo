@@ -125,14 +125,16 @@
             ></HotItem>
             <template v-if="isTagGroup">
               <MakerScale
-              v-if="tab === TabType.MAKER_SCALE && !isTag"
+                v-if="tab === TabType.MAKER_SCALE && !isTag"
                 :condition="condition"
+                :isEnt="true"
                 @research="handleResearch"
                 ref="makerScaleRef"
               ></MakerScale>
               <MakerTrend
                 v-if="tab === TabType.MAKER_TREND && !isTag"
                 :condition="condition"
+                :isEnt="true"
                 ref="makerTrendRef"
               ></MakerTrend>
             </template>

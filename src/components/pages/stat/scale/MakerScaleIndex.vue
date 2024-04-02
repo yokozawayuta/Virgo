@@ -26,6 +26,7 @@
       :isTg="true"
       :title="title"
       :market="condition.market"
+      :isEnt="true"
       class="q-mt-md"
     ></Table1>
   </ResultFrame>

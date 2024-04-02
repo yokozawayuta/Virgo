@@ -231,7 +231,9 @@ p {
 
 .titleContainer {
   display: flex;
-  justify-content: space-between
+  justify-content: space-between;
+  flex-direction: column;
+  margin-bottom: 8px;
 }
 
 .title {
