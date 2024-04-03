@@ -78,6 +78,7 @@
   </ResultFrame>
 </template>
 <script>
+// ショップ分析詳細 => ショップ追跡
 import { computed, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 

@@ -49,6 +49,7 @@
   </div>
 </template>
 <script>
+// ショップ分析詳細 => 広告解析
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 

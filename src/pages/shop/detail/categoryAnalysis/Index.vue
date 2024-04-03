@@ -54,6 +54,7 @@
   </div>
 </template>
 <script>
+// ショップ分析詳細 => ジャンル分析
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 

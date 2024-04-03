@@ -72,6 +72,7 @@
   </div>
 </template>
 <script>
+// ショップ分析詳細 => 構造分析
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
