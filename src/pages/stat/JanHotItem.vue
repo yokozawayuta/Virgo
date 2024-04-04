@@ -60,7 +60,7 @@ import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { getTrendData } from 'src/api/stat'
+import { getTrendData, _handleParams } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
@@ -135,7 +135,9 @@ export default {
     }
     function getData(downloadType) {
       if (downloadType) {
-        NDownLoad(formatter(downloadType), '/stat/get-trend-data', downloadType)
+        let params = formatter(downloadType)
+        params = _handleParams(params)
+        NDownLoad(params, '/stat/get-trend-data', downloadType)
         return
       }
       state.tableData = []
