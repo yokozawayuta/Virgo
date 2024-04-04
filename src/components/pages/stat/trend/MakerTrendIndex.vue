@@ -62,7 +62,9 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'tag',
-        show_type: props.condition.show_type
+        show_type: props.condition.show_type === 'sales'
+          ? 'sales'
+          : 'num'
       }
       state.data = {}
       state.dataShowType = params.show_type
@@ -83,8 +85,9 @@ export default {
     function handleDownload(type) {
       const params = {
         ...props.condition,
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
+        show_type: props.condition.show_type === 'sales'
+          ? 'sales'
+          : 'num',
         dl_type: type
       }
       params.segment_type = 'tag'
