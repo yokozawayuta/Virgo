@@ -50,7 +50,7 @@
 <script>
 import { reactive, toRefs, computed } from 'vue'
 
-import { getTrendData, STAT_URL } from 'src/api/stat.js'
+import { getTrendData, STAT_URL, _handleParams } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
@@ -102,7 +102,7 @@ export default {
     }
 
     function handleDownload(type, dlShowType) {
-      const params = {
+      let params = {
         ...props.condition,
         show_type: props.condition.show_type,
         dl_type: type
@@ -110,6 +110,7 @@ export default {
       if (props.isSimple) {
         params.dl_show_type = dlShowType
       }
+      params = _handleParams(params)
       NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
 
