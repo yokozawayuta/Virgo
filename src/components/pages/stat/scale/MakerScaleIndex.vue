@@ -64,6 +64,9 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
+        show_type: props.condition.sales === 'sales'
+          ? 'sales'
+          : 'num',
         segment_type: 'tag'
       }
       state.data = {}
@@ -86,8 +89,9 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'tag',
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
+        show_type: props.condition.show_type === 'sales'
+          ? 'sales'
+          : 'num',
         dl_type: type
       }
 
