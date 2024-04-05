@@ -55,7 +55,7 @@
   </div>
 </template>
 <script>
-// ショップ分析詳細 => ショップ情勢
+// ショップ分析詳細 => ショップ情勢 => 日次
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 

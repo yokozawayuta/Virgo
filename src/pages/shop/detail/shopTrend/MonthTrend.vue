@@ -49,6 +49,7 @@
   </div>
 </template>
 <script>
+// ショップ分析詳細 => ショップ情勢 => 月次
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -56,6 +57,7 @@ import { debounce } from 'lodash'
 
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
 import { $t } from 'src/boot/i18n.js'
+import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import { dateIsSameOrBefore } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
@@ -98,6 +100,10 @@ export default {
       },
       formRef: null
     })
+    if (store.getters['item/getShopCategoryMonthTime'].length > 0) {
+      state.dateStart = store.getters['item/getShopCategoryMonthTime'][0]
+      state.dateEnd = store.getters['item/getShopCategoryMonthTime'][1]
+    }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
@@ -122,6 +128,10 @@ export default {
       if (state.formRef) {
         try {
           await state.formRef.validate()
+          store.commit('item/setShopCategoryMonthTime', [
+            state.dateStart,
+            state.dateEnd
+          ])
           getData(needScroll)
         } catch (error) {}
       }
@@ -203,12 +213,17 @@ export default {
       // const last14Month = new Date()
       // last14Month.setMonth(last14Month.getMonth() - 13)
       // state.monthOption = getMonthsInRange(last14Month, now)
-      const monthRange = getLocal(
-        (route.query?.Cpage || 'rakuten') + 'shop-dateRange'
-      ).monthRange
-      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
-      state.dateStart = state.monthOption[0]
-      state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')
+      if (store.getters['item/getShopCategoryMonthTime'].length > 0) {
+        state.dateStart = store.getters['item/getShopCategoryMonthTime'][0]
+        state.dateEnd = store.getters['item/getShopCategoryMonthTime'][1]
+      } else {
+        const monthRange = getLocal(
+          (route.query?.Cpage || 'rakuten') + 'shop-dateRange'
+        ).monthRange
+        state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
+        state.dateStart = state.monthOption[0]
+        state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')
+      }
     }
     geneMonthOption()
 
