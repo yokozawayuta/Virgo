@@ -39,7 +39,7 @@
             "
             @click="
               index > allCategoryClickAble && index < breadCrumb.length - 2
-                ? changeCid(item)
+                ? clickBreadcrumb(item)
                 : ''
             "
           >
@@ -660,6 +660,59 @@ export default {
       }
     }
 
+    // パンくずリストにタグ情報を追加する
+    function addTagBreadcrumb(arr) {
+      state.breadCrumb = state.breadCrumb.filter((item) => {
+        return !['tagGroup', 'tag'].includes(item.type)
+      })
+
+      const index = state.breadCrumb.length - 1
+      const tmpArr = []
+      arr.forEach((item) => {
+        if (item.type === 'tagGroup') {
+          tmpArr.push({ ...item, title: item.tgLabel })
+        } else {
+          tmpArr.push({ ...item, title: item.tLabel })
+        }
+      })
+      state.breadCrumb.splice(index, 0, ...tmpArr)
+    }
+
+    function getTagBreadcrumb() {
+      if (state.condition.tag_group_id) {
+        const breadCrumbParams = [
+          {
+            type: 'tagGroup',
+            value: state.condition?.tagInfo?.tgId,
+            tgId: state.condition?.tagInfo?.tgId,
+            tgLabel: state.condition?.tagInfo?.tgLabel,
+            tLabel: '',
+            tId: ''
+          }
+        ]
+        addTagBreadcrumb(breadCrumbParams)
+      } else if (state.condition.tag_id) {
+        const breadCrumbParams = [
+          {
+            type: 'tagGroup',
+            value: state.condition?.tagInfo?.tgId,
+            tgId: state.condition?.tagInfo?.tgId,
+            tgLabel: state.condition?.tagInfo?.tgLabel,
+            tLabel: '',
+            tId: '',
+            title: state.condition?.tagInfo?.tgLabel
+          },
+          {
+            type: 'tag',
+            tId: state.condition?.tagInfo?.tId,
+            tLabel: state.condition?.tagInfo?.tLabel,
+            title: state.condition?.tagInfo?.tLabel
+          }
+        ]
+        addTagBreadcrumb(breadCrumbParams)
+      }
+    }
+
     function searchData(categoryArr) {
       const conditionList = localStorage.getItem(
         state.market + 'entSearchCondition'
@@ -696,6 +749,7 @@ export default {
 
       getTabName()
       getCategoryListArr(categoryArr)
+      getTagBreadcrumb()
       geTabData()
     }
 
@@ -718,6 +772,26 @@ export default {
           state.conditionRef.getCurrentNode(param.unique_key).data,
           state.conditionRef.getCurrentNode(param.unique_key)
         )
+      }
+    }
+
+    function clickBreadcrumbTag(param) {
+      if (param.type !== 'tag') {
+        state.condition.tag_group_id = param.tgId
+        delete state.condition.tag_id
+        searchData()
+        const index = state.breadCrumb.length - 2
+        if (state.breadCrumb[index].type === 'tag') {
+          state.breadCrumb.splice(index, 1)
+        }
+      }
+    }
+
+    function clickBreadcrumb(param) {
+      if (['tag', 'tagGroup'].includes(param.type)) {
+        clickBreadcrumbTag(param)
+      } else {
+        changeCid(param)
       }
     }
 
@@ -786,6 +860,7 @@ export default {
       changeCid,
       changeTab,
       changeTabFromShopToScale,
+      clickBreadcrumb,
       changeBreadcrumb,
       changeCondition,
       getReload,
