@@ -121,7 +121,7 @@ export default {
               : $t('$scale_table3'),
           children: [
             {
-              label: $t('$trend_table7'),
+              label: props.isTg ? $t('$trend_table12') : $t('$trend_table7'),
               width: 'auto',
               minWidth: '40%',
               prop: 'title',

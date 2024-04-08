@@ -62,6 +62,7 @@ const trend = {
   $trend_table9: '先月比',
   $trend_table10: '全ジャンル情勢',
   $trend_table11: '販売量（個）',
+  $trend_table12: 'タグ名',
 
   $trend_index16: '期間選択',
   $trend_index17: '表示内容'
