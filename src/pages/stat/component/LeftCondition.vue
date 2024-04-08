@@ -877,10 +877,6 @@ export default {
     }
 
     async function expandAndNodeClick(node, e) {
-      if (condition.value.cid_path === node.cid_path && !state.isTreeByName) {
-        return
-      }
-
       await loadChildTree(node, e)
       handleNodeClick(node, e)
     }
