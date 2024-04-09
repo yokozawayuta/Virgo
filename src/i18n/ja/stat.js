@@ -158,7 +158,7 @@ const scale = {
   $scale_bar6: '売上指数(合計{value})',
   $scale_bar7: '販売指数(合計{value})',
   $scale_table9: 'データが見つかりません',
-  $scale_table10: 'ジャンル内階層規模 [販売指数（個）]',
+  $scale_table10: 'ジャンル内階層規模 [販売指数（個）]'
 }
 
 const condition = {
@@ -201,7 +201,7 @@ const condition = {
   $condition35: '旧',
   $condition36: 'ver4.0',
   $condition37: '※ver2018は2024/11/15 廃止予定',
-  $condition38: 'タグ情報をリセット'
+  $condition38: 'タグ情報を解除'
 }
 
 const maker = {
