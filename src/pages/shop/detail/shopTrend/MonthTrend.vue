@@ -100,10 +100,6 @@ export default {
       },
       formRef: null
     })
-    if (store.getters['item/getShopCategoryMonthTime'].length > 0) {
-      state.dateStart = store.getters['item/getShopCategoryMonthTime'][0]
-      state.dateEnd = store.getters['item/getShopCategoryMonthTime'][1]
-    }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
@@ -173,6 +169,12 @@ export default {
     }
 
     onMounted(() => {
+      if (store.getters['item/getShopCategoryMonthTime'].length > 0) {
+        const [startMonth, endMonth] =
+          store.getters['item/getShopCategoryMonthTime']
+        state.dateStart = startMonth
+        state.dateEnd = endMonth
+      }
       getData()
     })
 
@@ -213,17 +215,12 @@ export default {
       // const last14Month = new Date()
       // last14Month.setMonth(last14Month.getMonth() - 13)
       // state.monthOption = getMonthsInRange(last14Month, now)
-      if (store.getters['item/getShopCategoryMonthTime'].length > 0) {
-        state.dateStart = store.getters['item/getShopCategoryMonthTime'][0]
-        state.dateEnd = store.getters['item/getShopCategoryMonthTime'][1]
-      } else {
-        const monthRange = getLocal(
-          (route.query?.Cpage || 'rakuten') + 'shop-dateRange'
-        ).monthRange
-        state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
-        state.dateStart = state.monthOption[0]
-        state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')
-      }
+      const monthRange = getLocal(
+        (route.query?.Cpage || 'rakuten') + 'shop-dateRange'
+      ).monthRange
+      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
+      state.dateStart = state.monthOption[0]
+      state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')
     }
     geneMonthOption()
 

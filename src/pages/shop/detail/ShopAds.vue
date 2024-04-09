@@ -79,6 +79,7 @@ import { colorExplosive } from '../commonJs/colorExplosive.js'
 import { disabledDate, initDate } from '../commonJs/date.js'
 import AdIcon from '../component/adIcon/AdIcon.vue'
 import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
+
 export default {
   name: 'ShopAds',
   components: {
@@ -110,8 +111,9 @@ export default {
       formRef: null
     })
     if (store.getters['item/getShopDetailTime'].length > 0) {
-      state.dateStart = store.getters['item/getShopDetailTime'][0]
-      state.dateEnd = store.getters['item/getShopDetailTime'][1]
+      const [startTime, endTime] = store.getters['item/getShopDetailTime']
+      state.dateStart = startTime
+      state.dateEnd = endTime
     }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {

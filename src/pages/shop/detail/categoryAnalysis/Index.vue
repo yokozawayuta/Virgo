@@ -215,8 +215,10 @@ export default {
 
     onMounted(() => {
       if (store.getters['item/getShopCategoryMonthTime'].length > 0) {
-        state.dateStart = store.getters['item/getShopCategoryMonthTime'][0]
-        state.dateEnd = store.getters['item/getShopCategoryMonthTime'][1]
+        const [startMonth, endMonth] =
+          store.getters['item/getShopCategoryMonthTime']
+        state.dateStart = startMonth
+        state.dateEnd = endMonth
       }
       clickSearch()
     })
