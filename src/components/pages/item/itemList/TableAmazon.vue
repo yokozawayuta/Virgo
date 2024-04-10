@@ -401,25 +401,14 @@ export default defineComponent({
       }
     }
 
-    const NormalMember = computed(() => {
-      if (store.getters['example/getAllAuth']('NormalMember')) {
-        // 普通用户
-        if (
-          store.getters['example/getAllAuthInfo']('salesRole') ===
-            'SuperAdmin' ||
-          store.getters['example/getAllAuthInfo']('salesRole') === 'Admin'
-        ) {
-          // 管理员模拟登陆
-          return true
-        } else {
-          return false
-        }
-      } else {
-        return true
-      }
+    // 店舗・商品追跡後30日以内でも削除可能, 「DeleteTrack」を持っている
+    const isDeleteTrack = computed(() => {
+      return store.getters['example/getAllAuth']('DeleteTrack')
     })
+
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
+        // 30日以上経っていない商品数をカウントしている
         const today = dayjs()
         const thirtyDaysAgo = today.subtract(31, 'day')
         const raw = toRaw(tableData)
@@ -434,7 +423,8 @@ export default defineComponent({
             }
           })
         })
-        if (!NormalMember.value && count > 0) {
+        // DeleteTrackの権限を所持していなく、30日以上経過していない消費品を保持している場合
+        if (!isDeleteTrack.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
