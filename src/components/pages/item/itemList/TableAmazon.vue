@@ -404,8 +404,8 @@ export default defineComponent({
     // 店舗・商品追跡後30日以内でも削除可能, 「DeleteTrack」を持っている
     const isAdminMember = computed(() => {
       return (
-        store.getters['example/getAllAuthInfo']('salesRole') === 'SuperAdmin' ||
-        store.getters['example/getAllAuthInfo']('salesRole') === 'Admin'
+        store.getters['example/getAllAuth']('Admin') ||
+        store.getters['example/getAllAuth']('SuperAdmin')
       )
     })
 
@@ -426,6 +426,8 @@ export default defineComponent({
             }
           })
         })
+        console.log(count, 'cont')
+        console.log(isAdminMember.value, 'admin')
         // DeleteTrackの権限を所持していなく、30日以上経過していない消費品を保持している場合
         if (!isAdminMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
