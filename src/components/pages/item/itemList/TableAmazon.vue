@@ -402,11 +402,30 @@ export default defineComponent({
     }
 
     // 店舗・商品追跡後30日以内でも削除可能, 「DeleteTrack」を持っている
-    const isAdminMember = computed(() => {
-      return (
-        store.getters['example/getAllAuth']('Admin') ||
-        store.getters['example/getAllAuth']('SuperAdmin')
-      )
+    // const isAdminMember = computed(() => {
+    //   return (
+    //     store.getters['example/getAllAuth']('AdminMember') ||
+    //     store.getters['example/getAllAuth']('SuperAdmin')
+    //   )
+    // })
+
+    const NormalMember = computed(() => {
+      if (store.getters['example/getAllAuth']('NormalMember')) {
+        // 普通用户
+        if (
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackSuperAdmin' ||
+          store.getters['example/getAllAuthInfo']('salesRole') ===
+            'ServicePackAdmin'
+        ) {
+          // 管理员模拟登陆
+          return true
+        } else {
+          return false
+        }
+      } else {
+        return true
+      }
     })
 
     const openDialog = () => {
@@ -427,9 +446,9 @@ export default defineComponent({
           })
         })
         console.log(count, 'cont')
-        console.log(isAdminMember.value, 'admin')
+        console.log(NormalMember.value, 'admin')
         // DeleteTrackの権限を所持していなく、30日以上経過していない消費品を保持している場合
-        if (!isAdminMember.value && count > 0) {
+        if (!NormalMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
