@@ -64,7 +64,7 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-        show_type: props.condition.sales === 'sales'
+        show_type: props.condition.show_type === 'sales'
           ? 'sales'
           : 'num',
         segment_type: 'tag'

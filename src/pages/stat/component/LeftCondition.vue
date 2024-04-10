@@ -889,6 +889,7 @@ export default {
         tagInfo: {}
       }
       emit('search')
+      emit('changeBreadcrumb', state.parentArr)
     }
 
     function handleGetTag(params) {
@@ -1317,232 +1318,232 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-  .condition {
-    background: white;
-    border: 0 solid transparent;
-    border-radius: 4px;
-    box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
-    box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
-    margin-bottom: 20px;
-    padding: 15px;
-    width: 100%;
+.condition {
+  background: white;
+  border: 0 solid transparent;
+  border-radius: 4px;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  margin-bottom: 20px;
+  padding: 15px;
+  width: 100%;
 
-    h6 {
-      color: #337ab7;
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0;
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
-
-    div p {
-      align-items: center;
-      display: flex;
-    }
-
-    p {
-      color: #333;
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 0;
-    }
-
-    :deep(.el-select) {
-      width: 100%;
-    }
-
-    :deep(.el-input__wrapper) {
-      border-radius: 4px;
-    }
-
-    :deep(.el-radio) {
-      color: #333;
-      font-size: 14px;
-      font-weight: bold;
-      margin-right: 5px;
-    }
-
-    :deep(.el-tree-node__label) {
-      color: #0d54ac;
-      font-size: 12px;
-    }
-
-    :deep(.el-tree-node) {
-      padding-left: 16px;
-      position: relative;
-    }
-
-    :deep(.el-tree-node__children) {
-      // padding-left: 16px;
-    }
-
-    :deep(.el-tree-node :last-child::before) {
-      height: 38px;
-    }
-
-    :deep(.el-tree > .el-tree-node::before) {
-      border-left: none;
-    }
-
-    :deep(.el-tree > .el-tree-node::after) {
-      border-top: none;
-    }
-
-    :deep(.el-tree-node::before) {
-      border-width: 1px;
-      content: '';
-      left: 10px;
-      position: absolute;
-      right: auto;
-    }
-
-    :deep(.el-tree-node::after) {
-      border-width: 1px;
-      content: '';
-      left: 10px;
-      position: absolute;
-      right: auto;
-    }
-
-    :deep(.el-tree-node::before) {
-      border-left: 1px dashed #ddd;
-      bottom: 0;
-      height: 100%;
-      top: -26px;
-      width: 1px;
-    }
-
-    :deep(.el-tree-node::after) {
-      border-top: 1px dashed #ddd;
-      height: 20px;
-      top: 12px;
-      width: 10px;
-    }
-
-    :deep(.el-tree-node__content) {
-      padding-left: 0 !important;
-    }
-
-    :deep(.el-tree) {
-      margin-left: -14px;
-    }
-
-    // :deep(.el-tree-node__expand-icon:before) {
-    //   content: '+';
-    //   font-size: 15px;
-    //   font-style: normal;
-    //   font-weight: bold;
-    //   color: #0d54ac;
-    // }
-    // :deep(.expanded:before) {
-    //   content: '-';
-    //   font-size: 15px;
-    //   font-style: normal;
-    //   font-weight: bold;
-    //   color: #0d54ac;
-    // }
-    :deep(.is-leaf) {
-      padding: 0 3px;
-      visibility: hidden;
-      width: 0;
-    }
-
-    // :deep(.el-tree-node__expand-icon.expanded) {
-    //   transform: unset;
-    // }
-
-    :deep(.el-tree-node__expand-icon) {
-      // svg {
-      //   display: none;
-      // }
-      // padding-top: 3px;
-      color: #0d54ac;
-      padding: 2px 4px;
-    }
-
-    :deep(
-        .el-tree--highlight-current
-          .el-tree-node.is-current
-          > .el-tree-node__content
-      ) {
-      background: #f0f0f0;
-
-      span {
-        color: black;
-      }
-    }
-
-    :deep(.btnInput .el-button) {
-      background-color: #5bc0de;
-      border: none;
-    }
-
-    :deep(.btnInput .el-input__wrapper) {
-      border-bottom-right-radius: 0;
-      border-top-right-radius: 0;
-    }
-
-    :deep(.tree) {
-      // 26*5 = 130
-      max-height: 130px;
-      overflow: hidden;
-      transition: height 1s;
-    }
-
-    .expand {
-      align-items: center;
-      color: #23527c;
-      cursor: pointer;
-      display: flex;
-      font-size: 12px;
-
-      img {
-        width: 15px;
-      }
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
-
-    :deep(.el-tree-node) {
-      white-space: normal;
-    }
-
-    :deep(.el-tree-node__content) {
-      align-items: flex-start;
-      height: unset;
-    }
-  }
-
-  .item {
-    color: #0d54ac;
+  h6 {
+    color: #337ab7;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
 
     &:hover {
       text-decoration: underline;
     }
   }
 
-  .errorMsg {
-    text-align: center;
+  div p {
+    align-items: center;
+    display: flex;
   }
 
-  :deep(.needHidden .is-hidden) {
-    display: none;
+  p {
+    color: #333;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 0;
   }
 
-  .unClickAble {
-    color: black !important;
-    &:hover {
-      text-decoration: none !important;
-      color: black !important;
-      cursor: unset !important;
+  :deep(.el-select) {
+    width: 100%;
+  }
+
+  :deep(.el-input__wrapper) {
+    border-radius: 4px;
+  }
+
+  :deep(.el-radio) {
+    color: #333;
+    font-size: 14px;
+    font-weight: bold;
+    margin-right: 5px;
+  }
+
+  :deep(.el-tree-node__label) {
+    color: #0d54ac;
+    font-size: 12px;
+  }
+
+  :deep(.el-tree-node) {
+    padding-left: 16px;
+    position: relative;
+  }
+
+  :deep(.el-tree-node__children) {
+    // padding-left: 16px;
+  }
+
+  :deep(.el-tree-node :last-child::before) {
+    height: 38px;
+  }
+
+  :deep(.el-tree > .el-tree-node::before) {
+    border-left: none;
+  }
+
+  :deep(.el-tree > .el-tree-node::after) {
+    border-top: none;
+  }
+
+  :deep(.el-tree-node::before) {
+    border-width: 1px;
+    content: '';
+    left: 10px;
+    position: absolute;
+    right: auto;
+  }
+
+  :deep(.el-tree-node::after) {
+    border-width: 1px;
+    content: '';
+    left: 10px;
+    position: absolute;
+    right: auto;
+  }
+
+  :deep(.el-tree-node::before) {
+    border-left: 1px dashed #ddd;
+    bottom: 0;
+    height: 100%;
+    top: -26px;
+    width: 1px;
+  }
+
+  :deep(.el-tree-node::after) {
+    border-top: 1px dashed #ddd;
+    height: 20px;
+    top: 12px;
+    width: 10px;
+  }
+
+  :deep(.el-tree-node__content) {
+    padding-left: 0 !important;
+  }
+
+  :deep(.el-tree) {
+    margin-left: -14px;
+  }
+
+  // :deep(.el-tree-node__expand-icon:before) {
+  //   content: '+';
+  //   font-size: 15px;
+  //   font-style: normal;
+  //   font-weight: bold;
+  //   color: #0d54ac;
+  // }
+  // :deep(.expanded:before) {
+  //   content: '-';
+  //   font-size: 15px;
+  //   font-style: normal;
+  //   font-weight: bold;
+  //   color: #0d54ac;
+  // }
+  :deep(.is-leaf) {
+    padding: 0 3px;
+    visibility: hidden;
+    width: 0;
+  }
+
+  // :deep(.el-tree-node__expand-icon.expanded) {
+  //   transform: unset;
+  // }
+
+  :deep(.el-tree-node__expand-icon) {
+    // svg {
+    //   display: none;
+    // }
+    // padding-top: 3px;
+    color: #0d54ac;
+    padding: 2px 4px;
+  }
+
+  :deep(
+      .el-tree--highlight-current
+        .el-tree-node.is-current
+        > .el-tree-node__content
+    ) {
+    background: #f0f0f0;
+
+    span {
+      color: black;
     }
   }
+
+  :deep(.btnInput .el-button) {
+    background-color: #5bc0de;
+    border: none;
+  }
+
+  :deep(.btnInput .el-input__wrapper) {
+    border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  :deep(.tree) {
+    // 26*5 = 130
+    max-height: 130px;
+    overflow: hidden;
+    transition: height 1s;
+  }
+
+  .expand {
+    align-items: center;
+    color: #23527c;
+    cursor: pointer;
+    display: flex;
+    font-size: 12px;
+
+    img {
+      width: 15px;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  :deep(.el-tree-node) {
+    white-space: normal;
+  }
+
+  :deep(.el-tree-node__content) {
+    align-items: flex-start;
+    height: unset;
+  }
+}
+
+.item {
+  color: #0d54ac;
+  cursor: pointer;
+  font-size: 12px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.errorMsg {
+  text-align: center;
+}
+
+:deep(.needHidden .is-hidden) {
+  display: none;
+}
+
+.unClickAble {
+  color: black !important;
+  &:hover {
+    text-decoration: none !important;
+    color: black !important;
+    cursor: unset !important;
+  }
+}
 </style>
