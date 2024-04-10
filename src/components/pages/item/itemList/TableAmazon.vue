@@ -402,12 +402,16 @@ export default defineComponent({
     }
 
     // 店舗・商品追跡後30日以内でも削除可能, 「DeleteTrack」を持っている
-    // const isAdminMember = computed(() => {
-    //   return (
-    //     store.getters['example/getAllAuth']('AdminMember') ||
-    //     store.getters['example/getAllAuth']('SuperAdmin')
-    //   )
-    // })
+    const isAdminMember = computed(() => {
+      return (
+        store.getters['example/getAllAuth']('AdminMember') ||
+        store.getters['example/getAllAuth']('SuperAdmin')
+      )
+    })
+
+    const isDeleteTrackMember = computed(() => {
+      return store.getters['example/getAllAuth']('DeleteTrack')
+    })
 
     const NormalMember = computed(() => {
       if (store.getters['example/getAllAuth']('NormalMember')) {
@@ -446,7 +450,9 @@ export default defineComponent({
           })
         })
         console.log(count, 'cont')
-        console.log(NormalMember.value, 'admin')
+        console.log(NormalMember.value, 'nomal')
+        console.log(isAdminMember.value, 'admin')
+        console.log(isDeleteTrackMember.value, 'isDeleteTrackMember')
         // DeleteTrackの権限を所持していなく、30日以上経過していない消費品を保持している場合
         if (!NormalMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
