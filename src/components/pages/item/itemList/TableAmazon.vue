@@ -402,8 +402,11 @@ export default defineComponent({
     }
 
     // 店舗・商品追跡後30日以内でも削除可能, 「DeleteTrack」を持っている
-    const isDeleteTrack = computed(() => {
-      return store.getters['example/getAllAuth']('DeleteTrack')
+    const isAdminMember = computed(() => {
+      return (
+        store.getters['example/getAllAuthInfo']('salesRole') === 'SuperAdmin' ||
+        store.getters['example/getAllAuthInfo']('salesRole') === 'Admin'
+      )
     })
 
     const openDialog = () => {
@@ -424,7 +427,7 @@ export default defineComponent({
           })
         })
         // DeleteTrackの権限を所持していなく、30日以上経過していない消費品を保持している場合
-        if (!isDeleteTrack.value && count > 0) {
+        if (!isAdminMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
