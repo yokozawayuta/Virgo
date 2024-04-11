@@ -401,18 +401,6 @@ export default defineComponent({
       }
     }
 
-    // 店舗・商品追跡後30日以内でも削除可能, 「DeleteTrack」を持っている
-    const isAdminMember = computed(() => {
-      return (
-        store.getters['example/getAllAuth']('AdminMember') ||
-        store.getters['example/getAllAuth']('SuperAdmin')
-      )
-    })
-
-    const isDeleteTrackMember = computed(() => {
-      return store.getters['example/getAllAuth']('DeleteTrack')
-    })
-
     const NormalMember = computed(() => {
       if (store.getters['example/getAllAuth']('NormalMember')) {
         // 普通用户
@@ -434,26 +422,17 @@ export default defineComponent({
 
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
-        // 30日以上経っていない商品数をカウントしている
-        const today = dayjs()
-        const thirtyDaysAgo = today.subtract(31, 'day')
         const raw = toRaw(tableData)
         let count = 0
         state.unique_item_codes.forEach((item, index) => {
           raw.value.forEach((item2, index2) => {
             if (item2?.unique_item_code === item) {
-              const noticeDate = new Date(item2.notice_date)
-              if (thirtyDaysAgo < noticeDate) {
+              if (item2.can_delete * 1 < 1) {
                 count++
               }
             }
           })
         })
-        console.log(count, 'cont')
-        console.log(NormalMember.value, 'nomal')
-        console.log(isAdminMember.value, 'admin')
-        console.log(isDeleteTrackMember.value, 'isDeleteTrackMember')
-        // DeleteTrackの権限を所持していなく、30日以上経過していない消費品を保持している場合
         if (!NormalMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
@@ -467,7 +446,7 @@ export default defineComponent({
           state.showDialog = true
         }
       } else {
-        ElMessage.error($t('$itemCheckboxIsEmpty'))
+        ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
     }
 
