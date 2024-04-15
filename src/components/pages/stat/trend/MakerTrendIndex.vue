@@ -14,12 +14,14 @@
       :showType="dataShowType"
       @download="handleDownload"
       :isTg="true"
+      :isEnt="true"
       class="q-mt-md"
     ></Line4>
     <Table2
       v-if="!isSimple && finish && !loading"
       :data="data"
       :isTg="true"
+      :isEnt="true"
       :showType="dataShowType"
       @download="handleDownload"
       class="q-mt-md"
@@ -33,10 +35,9 @@ import { getTrendData, STAT_URL, _handleParams } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
-
-import Line3 from './Line3'
-import Line4 from './Line4'
-import Table2 from './Table2'
+import Line3 from 'src/components/pages/stat/trend/Line3'
+import Line4 from 'src/components/pages/stat/trend/Line4'
+import Table2 from 'src/components/pages/stat/trend/Table2'
 
 export default {
   name: 'TrendIndex',
@@ -60,11 +61,13 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-        show_type: 'sales'
+        segment_type: 'tag',
+        show_type: props.condition.show_type === 'sales'
+          ? 'sales'
+          : 'num'
       }
-      params.segment_type = 'tag'
       state.data = {}
-      state.dataShowType = 'sales'
+      state.dataShowType = params.show_type
       state.loading = true
       state.finish = false
       getTrendData(params)
@@ -82,8 +85,9 @@ export default {
     function handleDownload(type) {
       let params = {
         ...props.condition,
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
+        show_type: props.condition.show_type === 'sales'
+          ? 'sales'
+          : 'num',
         dl_type: type
       }
       params.segment_type = 'tag'

@@ -1,10 +1,16 @@
 <template>
   <div class="tags">
-    <div>
+    <div class="titleContainer">
       <p class="title">
         <q-icon name="fas fa-caret-down"></q-icon>
         {{ $t('$condition1') }}
       </p>
+      <button
+        class="resetTagButton"
+        @click="emitResetTags()"
+      >
+        {{ $t('$condition38') }}
+      </button>
     </div>
 
     <div
@@ -12,19 +18,22 @@
       :key="tagGroup.tg_id"
       class="tagGroup"
     >
-      <p
-        class="groupTitle"
-        @click="
-          emitTag({
-            type: 'tag_group_id',
-            value: tagGroup.tg_id,
-            tgId: tagGroup.tg_id,
-            tgLabel: tagGroup.tg_title
-          })
-        "
-      >
-        {{ tagGroup.tg_title }}
-      </p>
+      <div class="groupTitleContainer">
+        <q-icon name="fas fa-caret-right"></q-icon>
+        <p
+          class="groupTitle"
+          @click="
+            emitTag({
+              type: 'tag_group_id',
+              value: tagGroup.tg_id,
+              tgId: tagGroup.tg_id,
+              tgLabel: tagGroup.tg_title
+            })
+          "
+        >
+          {{ tagGroup.tg_title }}
+        </p>
+      </div>
 
       <div v-for="i in 5" :key="i" class="list">
         <div
@@ -103,7 +112,7 @@ export default {
       }
     }
   },
-  emits: ['emitTag'],
+  emits: ['emitTag', 'resetTags'],
   setup(props, { emit }) {
     const state = reactive({
       dialogVisible: false,
@@ -150,9 +159,14 @@ export default {
       state.dialogVisible = false
     }
 
+    function emitResetTags() {
+      emit('resetTags')
+    }
+
     function emitTag(params) {
       emit('getTags', params)
     }
+
     function selectTag(id, title) {
       const arr = props.tags.filter((item) => item.tg_id === state.checkedGroup)
       closeDialog()
@@ -190,6 +204,7 @@ export default {
       search,
       closeDialog,
       emitTag,
+      emitResetTags,
       showDialog,
       selectTag,
       filterTop5Tags,
@@ -214,8 +229,15 @@ p {
   margin-bottom: 0;
 }
 
+.titleContainer {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
 .title {
-  color: #337ab7;
+  color: #333;
   font-size: 15px;
   font-weight: bold;
   margin-bottom: 8px;
@@ -223,13 +245,28 @@ p {
   padding-top: 4px;
 }
 
+.resetTagButton {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid #888;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+}
+
 .tagGroup {
   border-top: 2px solid #eee;
   padding: 5px;
 }
 
+.groupTitleContainer {
+  color: #337ab7;
+  display: flex;
+  align-items: center;
+}
+
 .groupTitle {
-  color: #000;
   cursor: pointer;
   font-size: 14px;
   font-weight: 700;

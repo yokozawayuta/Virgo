@@ -14,7 +14,13 @@
       </template>
       <template #content>
         <div class="total" v-if="!isTg">
-          {{ showType === 'sales' ? $t('$trend_line12') : $t('$trend_line13') }}
+            {{
+              showType === 'sales'
+                ? $t('$trend_line12')
+                : isEnt
+                  ? $t('$trend_line14')
+                  : $t('$trend_line13')
+            }}
         </div>
         <div class="total" v-else>
           {{ $t('$maker5') }}
@@ -38,7 +44,7 @@ import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
 
-import { symbolList } from '../../component/lineSymbol.js'
+import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
 export default {
   name: 'Line4',
   components: {
@@ -46,7 +52,8 @@ export default {
   },
   props: {
     data: {},
-    showType: {}
+    showType: {},
+    isEnt: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -125,7 +132,7 @@ export default {
         const trendArr = []
         trend.forEach((trendData) => {
           trendArr.push({
-            value: trendData.sales,
+            value:  props.showType === 'sales' ? trendData.sales : trendData.num,
             sales_yoy: addPercent(numFormat(getXox(trendData.sales_yoy, '-'))),
             sales_dod: addPercent(numFormat(getXox(trendData.sales_dod, '-')))
           })
