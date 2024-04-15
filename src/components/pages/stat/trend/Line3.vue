@@ -33,7 +33,7 @@ import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
 
-import { symbolList } from '../../component/lineSymbol.js'
+import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
 
 export default {
   name: 'Line3',

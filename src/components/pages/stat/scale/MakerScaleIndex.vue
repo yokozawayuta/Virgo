@@ -26,6 +26,7 @@
       :isTg="true"
       :title="title"
       :market="condition.market"
+      :isEnt="true"
       class="q-mt-md"
     ></Table1>
   </ResultFrame>
@@ -37,10 +38,9 @@ import { getScaleData, STAT_URL, _handleParams } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
-
-import Bar1 from './Bar1'
-import Pie1 from './Pie1'
-import Table1 from './Table1'
+import Bar1 from 'src/components/pages/stat/scale/Bar1'
+import Pie1 from 'src/components/pages/stat/scale/Pie1'
+import Table1 from 'src/components/pages/stat/scale/Table1'
 
 export default {
   name: 'TrendIndex',
@@ -64,11 +64,13 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-        segment_type: 'tag',
-        show_type: 'sales'
+        show_type: props.condition.show_type === 'sales'
+          ? 'sales'
+          : 'num',
+        segment_type: 'tag'
       }
       state.data = {}
-      state.dataShowType = 'sales'
+      state.dataShowType = params.show_type
       state.loading = true
       state.finish = false
       getScaleData(params)
@@ -87,8 +89,9 @@ export default {
       let params = {
         ...props.condition,
         segment_type: 'tag',
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
+        show_type: props.condition.show_type === 'sales'
+          ? 'sales'
+          : 'num',
         dl_type: type
       }
 

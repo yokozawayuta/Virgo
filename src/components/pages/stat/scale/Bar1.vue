@@ -39,6 +39,13 @@
               })
             }}
           </div>
+          <div class="total" v-else>
+            {{
+              $t('$maker8', {
+                value: numFormat(data.summary.condition_total)
+              })
+            }}
+          </div>
         </template>
         <div
           :id="chartId + 'bar'"
