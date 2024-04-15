@@ -34,7 +34,7 @@
 <script>
 import { reactive, toRefs, computed } from 'vue'
 
-import { getScaleData, STAT_URL } from 'src/api/stat.js'
+import { getScaleData, STAT_URL, _handleParams } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
@@ -86,7 +86,7 @@ export default {
     }
 
     function handleDownload(type) {
-      const params = {
+      let params = {
         ...props.condition,
         segment_type: 'tag',
         show_type: props.condition.show_type === 'sales'
@@ -95,6 +95,7 @@ export default {
         dl_type: type
       }
 
+      params = _handleParams(params)
       NDownLoad(params, STAT_URL.GETSCALEDATA, type)
     }
 

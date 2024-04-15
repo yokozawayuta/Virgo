@@ -763,6 +763,9 @@ export default {
       if (!params.cid_path) {
         return
       }
+      if (data1.is_parent * 1 === 0) {
+        return
+      }
       state.treeLoading = true
 
       if (state.isTreeByName) {
@@ -771,7 +774,7 @@ export default {
         state.InputBtnRef.clear()
         initTreeByCid(params.cid_path)
       } else {
-        getChildrenList(params, data1.unique_key)
+        getChildrenList(params, data1, data1.unique_key)
           .then((res) => {
             if (res.data.code === 20000) {
               const data = res.data.data.children
@@ -1021,6 +1024,7 @@ export default {
 
         state.InputBtnRef.clear()
       } catch (e) {
+        console.log(e)
       } finally {
         state.treeLoading = false
       }
