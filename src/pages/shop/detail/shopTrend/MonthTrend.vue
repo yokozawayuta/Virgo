@@ -49,6 +49,7 @@
   </div>
 </template>
 <script>
+// ショップ分析詳細 => ショップ情勢 => 月次
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -56,6 +57,7 @@ import { debounce } from 'lodash'
 
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
 import { $t } from 'src/boot/i18n.js'
+import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import { dateIsSameOrBefore } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
@@ -122,6 +124,10 @@ export default {
       if (state.formRef) {
         try {
           await state.formRef.validate()
+          store.commit('item/setShopCategoryMonthTime', [
+            state.dateStart,
+            state.dateEnd
+          ])
           getData(needScroll)
         } catch (error) {}
       }
@@ -163,6 +169,12 @@ export default {
     }
 
     onMounted(() => {
+      if (store.getters['item/getShopCategoryMonthTime'].length > 0) {
+        const [startMonth, endMonth] =
+          store.getters['item/getShopCategoryMonthTime']
+        state.dateStart = startMonth
+        state.dateEnd = endMonth
+      }
       getData()
     })
 
