@@ -182,6 +182,7 @@
     :tags="tags"
     v-if="tags.length > 0"
     @getTags="handleGetTag"
+    @resetTags="handleResetTags"
     ref="tagRef"
   ></Tag>
 
@@ -328,6 +329,7 @@ export default {
       }
       return null
     }
+
     const defaultProps = {
       children: 'children',
       label: 'label',
@@ -368,6 +370,7 @@ export default {
         emit('update:modelValue', newVal)
       }
     })
+
     function getAllParent(obj) {
       if (obj.data.cid_path && obj.data.title) {
         state.parentArr.unshift({
@@ -561,6 +564,7 @@ export default {
         condition.value.market = 'amazontree'
       }
     }
+
     getAmazontreeOption()
 
     function updateShopValue(val) {
@@ -728,6 +732,7 @@ export default {
         expandNode(node.parent)
       }
     }
+
     function loadChildTree(data1, node) {
       setTreeHeightAuto()
       setCurrentKey(data1.unique_key)
@@ -834,6 +839,7 @@ export default {
         }
       }
     }
+
     function handleNodeClick(node, e) {
       state.parentArr = []
       getAllParent(e)
@@ -846,8 +852,11 @@ export default {
         state.monthOption = getMonthsInRange(startDate, endDate)
         correctDate()
       }
-      if (props.market === 'rakuten' && props.type === 'pro') {
-        getTags({ cid_path: node.cid_path })
+      if (props.market === 'rakuten') {
+        getTags({
+          cid_path: node.cid_path,
+          product_type: props.type
+        })
           .then((res) => {
             if (res.data.code === 20000) {
               state.tags = res.data.data.list
@@ -871,12 +880,19 @@ export default {
     }
 
     async function expandAndNodeClick(node, e) {
-      if (condition.value.cid_path === node.cid_path && !state.isTreeByName) {
-        return
-      }
-
       await loadChildTree(node, e)
       handleNodeClick(node, e)
+    }
+
+    function handleResetTags() {
+      condition.value = {
+        ...condition.value,
+        tag_group_id: null,
+        tag_id: null,
+        tagInfo: {}
+      }
+      emit('search')
+      emit('changeBreadcrumb', state.parentArr)
     }
 
     function handleGetTag(params) {
@@ -930,6 +946,7 @@ export default {
         })
       }
     }
+
     function jumpToPro(cid) {
       router.push({
         name: 'stat',
@@ -1034,8 +1051,11 @@ export default {
       if (condition.value.cid_path) {
         setTreeHeightAuto()
         await initTreeByCid(condition.value.cid_path)
-        if (props.market === 'rakuten' && props.type === 'pro') {
-          getTags({ cid_path: condition.value.cid_path })
+        if (props.market === 'rakuten') {
+          getTags({
+            cid_path: condition.value.cid_path,
+            product_type: props.type
+          })
             .then((res) => {
               if (res.data.code === 20000) {
                 state.tags = res.data.data.list
@@ -1106,6 +1126,7 @@ export default {
     function getCurrentNodeData() {
       return state.treeRef.getCurrentNode()
     }
+
     function getCurrentNode(params) {
       return state.treeRef.getNode(params)
     }
@@ -1274,6 +1295,7 @@ export default {
       searchCategory,
       loadChildTree,
       handleNodeClick,
+      handleResetTags,
       handleGetTag,
       jumpToEnt,
       jumpToPro,
@@ -1298,6 +1320,7 @@ export default {
   }
 }
 </script>
+
 <style lang="scss" scoped>
 .condition {
   background: white;
