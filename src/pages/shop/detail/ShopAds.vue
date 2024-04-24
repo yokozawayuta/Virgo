@@ -49,6 +49,7 @@
   </div>
 </template>
 <script>
+// ショップ分析詳細 => 広告解析
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -57,6 +58,7 @@ import { cloneDeep, debounce } from 'lodash'
 import { shopAdsAnalysis, MARKETING_URL } from 'src/api/marketing.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import store from 'src/store/index.js'
 import {
   dateIsSameOrBefore,
   dayRangInMonth,
@@ -108,6 +110,11 @@ export default {
       },
       formRef: null
     })
+    if (store.getters['item/getShopDetailTime'].length > 0) {
+      const [startTime, endTime] = store.getters['item/getShopDetailTime']
+      state.dateStart = startTime
+      state.dateEnd = endTime
+    }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
@@ -137,6 +144,10 @@ export default {
       if (state.formRef) {
         try {
           await state.formRef.validate()
+          store.commit('item/setShopDetailDayTime', [
+            state.dateStart,
+            state.dateEnd
+          ])
           getData()
         } catch (error) {}
       }
