@@ -113,6 +113,48 @@
         </div>
       </div>
     </div>
+
+    <div v-if="authVisibleMap.get('brand').value" class="brand-container q-mt-md">
+      <div
+        class="overlay"
+        v-if="
+          condition.market === 'rakuten' && !getAllAuth('StatEntRakutenBrandAnalysis')
+          || condition.market === 'yahoo' && !getAllAuth('StatEntYahooBrandAnalysis')
+          || condition.market === 'amazon' && !getAllAuth('StatEntAmazonBrandAnalysis')
+        "
+      >
+        <font-awesome-icon :icon="['fas', 'lock']" class="b-mr-10" />
+      </div>
+      <p>{{ $t('$condition39') }}</p>
+      <div class="b-flex b-align-center">
+        <el-select
+          v-model="condition.brand_title"
+          filterable
+          remote
+          :remote-method="remoteBrand"
+          :loading="brandLoading"
+          clearable
+          @clear="clearBrandValue"
+          placeholder=" "
+          @visible-change="clearOption('brandOptions')"
+        >
+          <el-option
+            v-for="item in brandOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          >
+            <div v-html="item.inner"></div>
+          </el-option>
+        </el-select>
+        <div v-if="brandLoading" class="b-flex b-align-center">
+          <div class="loaderWrapper-inline">
+            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div v-if="authVisibleMap.get('shop').value" class="q-mt-md">
       <p>{{ $t('$condition11') }}</p>
       <div class="b-flex b-align-center">
@@ -231,7 +273,7 @@ import {
   getAllList,
   getAmazonNetTree
 } from 'src/api/genre.js'
-import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
+import { searchShop, searchMaker, searchBrand, getTags } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
@@ -301,6 +343,8 @@ export default {
       monthOption: [],
       shopLoading: false,
       shopOptions: [],
+      brandLoading: false,
+      brandOptions: [],
       makerLoading: false,
       makerOptions: [],
       treeLoading: false,
@@ -540,6 +584,7 @@ export default {
             ['rakuten'].includes(props.market) && ['ent'].includes(props.type)
         )
       ],
+      ['brand', computed(() => ['ent'].includes(props.type))],
       ['maker', computed(() => ['ent'].includes(props.type))],
       ['shop', computed(() => ['ent'].includes(props.type))],
       ['date', computed(() => ['ent'].includes(props.type))],
@@ -579,6 +624,10 @@ export default {
     function clearShopValue() {
       delete condition.value.shop_title
       delete condition.value.unique_shop_code
+    }
+
+    function clearBrandValue() {
+      delete condition.value.brand_title
     }
 
     function clearMakerValue() {
@@ -624,6 +673,37 @@ export default {
 
     function clearOption(target) {
       state[target] = []
+    }
+
+    async function remoteBrand(value) {
+      if (value.length < 2) {
+        return
+      };
+
+      state.brandLoading = true;
+
+      const params = {
+        keyword: value.trim(),
+        market: props.market === 'amazon' ? 'amazontree' : props.market,
+      };
+
+      state.brandOptions = []
+
+      try {
+        const res = await searchBrand(params);
+        if (res.data.code === 20000) {
+          const list = res.data.data.list;
+          state.brandOptions = list.map(item => {
+            return {
+              label: item.name,
+              value: item.name,
+              inner: setHightLight(item.name, value.trim())
+            }
+          });
+        }
+      } finally {
+        state.brandLoading = false;
+      }
     }
 
     function remoteMaker(value) {
@@ -1290,6 +1370,7 @@ export default {
       authVisibleMap,
       updateShopValue,
       remoteShop,
+      remoteBrand,
       remoteMaker,
       initTreeAndDate,
       searchCategory,
@@ -1305,6 +1386,7 @@ export default {
       setCurrentKey,
       clickAll,
       clearShopValue,
+      clearBrandValue,
       clearMakerValue,
       clearPrice,
       setTreeHeightAuto,
@@ -1512,6 +1594,23 @@ export default {
     &:hover {
       text-decoration: underline;
     }
+  }
+
+  .brand-container {
+    position: relative;
+  }
+
+  .overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    height:100%;
+    width: 100%;
+    background-color: #A9A9A9;
+    z-index: 100;
+    opacity: 0.5;
+    cursor: pointer;
   }
 
   :deep(.el-tree-node) {
