@@ -51,6 +51,7 @@
             :tableName="tableName"
             :tableData="tableData"
             :arraySpanMethod="arraySpanMethod"
+            :cell-style="cellStyle"
             style="height: 100%"
           ></NTable>
         </template>
@@ -104,6 +105,7 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
+      amazonList: 0,
       makerObj: {},
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
@@ -111,6 +113,7 @@ export default {
       tableData: [],
       tableName: [],
       categoryNum: [],
+      noShopItemNum: 0,
       loading: false,
       resultList: [],
       isNeedTotal: true,
@@ -159,13 +162,14 @@ export default {
       state.showcharts = false
       state.lineCompareOption = null
       state.categoryNum = []
+      state.noShopItemNum = 0
       initResultList()
       state.loading = true
       getTrendData(formatter(downloadType))
         .then((res) => {
           if (res.data.code === 20000) {
             state.categoryNum = res.data.data.summary?.category_num || []
-
+            state.noShopItemNum = res.data.data.summary?.no_shop_item_num || 0
             state.resultList[0].value =
               prop.condition.show_type === 'sales'
                 ? numFormat(res.data.data.summary.condition_total / 1000)
@@ -186,11 +190,13 @@ export default {
             state.resultList[5].value = res.data.data.summary.avg_price
               ? numFormat(res.data.data.summary.avg_price)
               : '-'
-            if (res.data.data.list?.length > 0) {
-              getCharts(res.data.data.list)
+            if (
+              res.data.data.list.length > 0 ||
+              res.data.data.append_list.length > 0
+            ) {
               formatterData(res.data.data)
+              formatterTableName(res.data.data.dates)
             }
-            formatterTableName(res.data.data.dates)
           } else {
             ElMessage.error(res.data.message)
           }
@@ -302,7 +308,7 @@ export default {
                       class="shop-hover-underline"
                       v-html={scope.shop_title}
                     ></a>
-                    {state.isShow ? (
+                    {state.isShow && scope.shop_title ? (
                       <span class="add-btn" onClick={() => goToInfo(scope)}>
                         <i
                           class="far fa-chart-bar"
@@ -327,7 +333,7 @@ export default {
                         class="shop-hover-underline"
                         v-html={scope.shop_title}
                       ></a>
-                      {state.isShow ? (
+                      {state.isShow && scope.shop_title ? (
                         <span class="add-btn" onClick={() => goToInfo(scope)}>
                           <i
                             class="far fa-chart-bar"
@@ -350,7 +356,7 @@ export default {
                           class="shop-hover-underline"
                           v-html={scope.shop_title}
                         ></a>
-                        {state.isShow ? (
+                        {state.isShow && scope.shop_title ? (
                           <span
                             class="add-btn"
                             onClick={() => goToInfo(scope)}
@@ -366,15 +372,19 @@ export default {
                           ''
                         )}
                         <div>
-                          <AddShopDialogVue
-                            iconLeft="fas fa-plus-circle"
-                            label={$t('$hotShop_table5')}
-                            checked={[
-                              { platform_shop_code: scope.platform_shop_code }
-                            ]}
-                            key={scope.platform_shop_code}
-                            onAddSuccess={($event) => shopSuccess($event)}
-                          ></AddShopDialogVue>
+                          {scope.shop_title ? (
+                            <AddShopDialogVue
+                              iconLeft="fas fa-plus-circle"
+                              label={$t('$hotShop_table5')}
+                              checked={[
+                                { platform_shop_code: scope.platform_shop_code }
+                              ]}
+                              key={scope.platform_shop_code}
+                              onAddSuccess={($event) => shopSuccess($event)}
+                            ></AddShopDialogVue>
+                          ) : (
+                            ''
+                          )}
                         </div>
                       </div>
                     )
@@ -501,8 +511,13 @@ export default {
     }
     function formatterData(data) {
       let arr = []
+      state.amazonList = 0
       if (data?.list?.length > 0) {
         arr = arr.concat(data?.list)
+      }
+      if (state.market === 'amazon' && data?.append_list?.length > 0) {
+        state.amazonList = data?.append_list?.length
+        arr = arr.concat(data?.append_list)
       }
       arr.forEach((item) => {
         const obj = {
@@ -529,6 +544,15 @@ export default {
         })
         state.tableData.push(obj)
       })
+      getCharts(arr)
+      if (state.market === 'amazon' && data?.append_list?.length > 0) {
+        state.tableData.splice(arr.length - state.amazonList, 0, {
+          index: $t('$asin_no_shop_item', {
+            value: state.amazonList,
+            value1: state.noShopItemNum
+          })
+        })
+      }
       const TotalArr = []
       if (data.total_data) {
         state.isNeedTotal = true
@@ -548,34 +572,40 @@ export default {
           index: item.index,
           item_img: '',
           title: item.title,
-          brand_name: '',
+          brand_name:
+            prop.condition.show_type === 'sales'
+              ? $t('$stat_sales_price')
+              : $t('$stat_sales_num_price'),
           maker_title: $t('$stat_all'),
           jan:
             prop.condition.show_type === 'sales'
               ? $t('$stat_sales_price')
               : $t('$stat_sales_num_price'),
           asin: '',
-          first_date: ''
+          first_date:
+            prop.condition.show_type === 'sales'
+              ? $t('$stat_sales_price')
+              : $t('$stat_sales_num_price')
         }
         const obj1 = {
           index: item.index,
           item_img: '',
           title: item.title,
-          brand_name: '',
+          brand_name: $t('$stat_avg_price'),
           maker_title: $t('$stat_all'),
           jan: $t('$stat_avg_price'),
           asin: '',
-          first_date: ''
+          first_date: $t('$stat_avg_price')
         }
         const obj2 = {
           index: item.index,
           item_img: '',
           title: item.title,
-          brand_name: '',
+          brand_name: $t('$stat_sale_share'),
           maker_title: $t('$stat_all'),
           jan: $t('$stat_sale_share'),
           asin: '',
-          first_date: ''
+          first_date: $t('$stat_sale_share')
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
@@ -686,6 +716,20 @@ export default {
           (getHotItemJanMakerAuth() ? columnIndex > 7 : columnIndex > 5)
         ) {
           if (
+            rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+            columnIndex === 0 &&
+            state.amazonList > 0
+          ) {
+            return [1, 4]
+          }
+          if (
+            rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+            columnIndex !== 0 &&
+            state.amazonList > 0
+          ) {
+            return [0, 0]
+          }
+          if (
             state.isNeedTotal &&
             rowIndex >= state.tableData.length - 12 &&
             (rowIndex - (state.tableData.length - 12)) % 3 === 0
@@ -701,6 +745,12 @@ export default {
         }
         if (columnIndex === 1) {
           if (
+            rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+            state.amazonList > 0
+          ) {
+            return [0, 0]
+          }
+          if (
             rowIndex >= state.tableData.length - 12 &&
             state.isNeedTotal &&
             (rowIndex - (state.tableData.length - 12)) % 3 === 0
@@ -715,6 +765,12 @@ export default {
           }
         }
         if (columnIndex === 2) {
+          if (
+            rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+            state.amazonList > 0
+          ) {
+            return [0, 0]
+          }
           if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
             return [0, 0]
           }
@@ -722,22 +778,46 @@ export default {
         if (getHotItemJanMakerAuth()) {
           // 有jan，maker 权限
           if (columnIndex === 4) {
+            if (
+              rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+              state.amazonList > 0
+            ) {
+              return [0, 0]
+            }
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [1, 4]
             }
           }
           if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
+            if (
+              rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+              state.amazonList > 0
+            ) {
+              return [0, 0]
+            }
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
           }
         } else {
           if (columnIndex === 4) {
+            if (
+              rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+              state.amazonList > 0
+            ) {
+              return [0, 0]
+            }
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [1, 2]
             }
           }
           if (columnIndex === 5) {
+            if (
+              rowIndex === state.tableData.length - 12 - state.amazonList - 1 &&
+              state.amazonList > 0
+            ) {
+              return [0, 0]
+            }
             if (rowIndex >= state.tableData.length - 12 && state.isNeedTotal) {
               return [0, 0]
             }
@@ -779,6 +859,28 @@ export default {
         }
       }
     }
+    function cellStyle({ row, column, rowIndex, columnIndex }) {
+      if (state.market === 'amazon' && state.amazonList > 0) {
+        if (rowIndex === state.tableData.length - 12 - state.amazonList - 1) {
+          return {
+            textAlign: 'left',
+            padding: '0 0 0 20px',
+            fontWeight: 'bold',
+            height: '30px'
+          }
+        }
+        if (
+          rowIndex >= state.tableData.length - 12 - state.amazonList &&
+          rowIndex < state.tableData.length - 12 &&
+          state.isNeedTotal
+        ) {
+          return {
+            background: 'rgb(217,236,255)'
+          }
+        }
+      }
+    }
+
     function getCharts(data) {
       const arr = []
       data.forEach((item, index) => {
@@ -825,6 +927,7 @@ export default {
       arraySpanMethod,
       getData,
       searchData,
+      cellStyle,
       getHotItemJanMakerAuth
     }
   }
