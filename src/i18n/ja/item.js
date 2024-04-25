@@ -228,6 +228,8 @@ export default {
   $group_asin: 'グループASIN',
   $group_asin_sales: '直近30日売上',
   $group_asin_last_30_num: '個数',
+  $asin_no_shop_item:
+    'その他（ショップ不特定商品）売上上位　{value}/{value1}商品を表示',
   $price_date: '価格の取得日',
   $price_date_tooltip:
     'ランキング掲載や複数の情報を元にNintが価格を取得できた最新日',
