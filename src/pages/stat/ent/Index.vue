@@ -25,6 +25,7 @@
         v-model="condition"
         @search="getReload"
         @changeBreadcrumb="changeBreadcrumb"
+        @handleOpenDialog="handleOpenDialog"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -142,6 +143,7 @@
         </div>
       </div>
     </div>
+    <BrandAnalysisDialog ref="dialogRef" />
   </div>
 </template>
 <script>
@@ -154,6 +156,7 @@ import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
+import BrandAnalysisDialog from 'src/components/BrandAnalysisDialog'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import MakerScale from 'src/components/pages/stat/scale/MakerScaleIndex'
@@ -183,7 +186,8 @@ export default {
     ConditionFrame,
     EntTopCondition,
     MakerScale,
-    MakerTrend
+    MakerTrend,
+    BrandAnalysisDialog
   },
   setup() {
     const TabType = {
@@ -216,6 +220,7 @@ export default {
       janItemRef: null,
       makerScaleRef: null,
       makerTrendRef: null,
+      dialogRef:null,
       asinItemRef: null,
       priceRef: null,
       topConditionRef: null,
@@ -237,6 +242,7 @@ export default {
         }
       ]
     })
+
     const consitionlist = ref(
       localStorage.getItem(state.market + 'entSearchCondition')
         ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
@@ -347,6 +353,10 @@ export default {
     }
 
     state.condition.product_type = 'ent'
+
+    function handleOpenDialog() {
+      state.dialogRef.openDialog()
+    }
 
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
@@ -867,7 +877,8 @@ export default {
       // selectCondition,
       consitionlist,
       allCategoryClickAble,
-      refresh
+      refresh,
+      handleOpenDialog
       // openDialog
     }
   }
