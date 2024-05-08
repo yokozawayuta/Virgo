@@ -120,8 +120,9 @@
         v-if="
           condition.market === 'rakuten' && !getAllAuth('StatEntRakutenBrandAnalysis')
           || condition.market === 'yahoo' && !getAllAuth('StatEntYahooBrandAnalysis')
-          || condition.market === 'amazon' && !getAllAuth('StatEntAmazonBrandAnalysis')
+          || condition.market === 'amazontree' && !getAllAuth('StatEntAmazonBrandAnalysis')
         "
+        @click="handleOpenDialog"
       >
         <font-awesome-icon :icon="['fas', 'lock']" class="b-mr-10" />
       </div>
@@ -590,6 +591,10 @@ export default {
       ['date', computed(() => ['ent'].includes(props.type))],
       ['price', computed(() => ['ent'].includes(props.type))]
     ])
+
+    function handleOpenDialog() {
+      emit('handleOpenDialog')
+    }
 
     function getAmazontreeOption() {
       if (getAllAuth('StatEntAmazonNet')) {
@@ -1397,7 +1402,8 @@ export default {
       initTreeByCid,
       initOption,
       getAllAuth,
-      clearOption
+      clearOption,
+      handleOpenDialog
     }
   }
 }
