@@ -589,6 +589,11 @@ export default {
             name: $t('$stat_shopSituation'),
             icon: 'fas fa-chart-line'
           },
+          {
+            type: TabType.CATEGORY_PRICE,
+            name: $t('$stat_shopPrice'),
+            icon: 'fas fa-table'
+          },
           state.market === 'amazon'
             ?
               {
@@ -606,11 +611,6 @@ export default {
                 tooltip: true,
                 msg: $t('$stat_janHotItem_tooltip')
               },
-          {
-            type: TabType.CATEGORY_PRICE,
-            name: $t('$stat_shopPrice'),
-            icon: 'fas fa-table'
-          },
           ...commonTabs
         ]
       }

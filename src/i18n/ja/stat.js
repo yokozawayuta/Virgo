@@ -333,6 +333,7 @@ export default {
   $stat_add_shop_num: '追加可能な店舗数',
   $stat_add_shop_analysis_num: '[ショップ分析を：XX 店舗]',
   $stat_brand: 'ブランド',
+  $stat_brand_amazon: 'アマゾン登録ブランド名',
   $stat_brand_title: 'ブランド名',
   $stat_brand_placholder:
     'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',

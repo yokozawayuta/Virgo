@@ -312,7 +312,27 @@ export default {
           children: getChildren(dates)
         }
       ]
+
+      if (
+        state.market === 'rakuten' && getAllAuth('StatEntRakutenBrandAnalysis')
+        || state.market === 'yahoo' && getAllAuth('StatEntYahooBrandAnalysis')
+        || state.market === 'amazontree' && getAllAuth('StatEntAmazonBrandAnalysis')
+      ) {
+        state.tableName.splice(4, 0, {
+          label: $t('$stat_brand_title'),
+          width: 180,
+          fixed: true,
+          render(h, scope) {
+            return (
+              <div>
+                <span>{scope.brand_name}</span>
+              </div>
+            )
+          }
+        })
+      }
     }
+
     function formatterData(data) {
       let arr = []
       if (data?.list?.length > 0) {
@@ -325,7 +345,8 @@ export default {
           title: item.title ? item.title.substring(0, 200) : '',
           maker_title: item.info.maker_title,
           jan: item.info.jan && item.info.jan !== '0' ? item.info.jan : '--',
-          first_log_month: item.info.first_date
+          first_log_month: item.info.first_date,
+          brand_name: item.info.brand_name
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
