@@ -313,15 +313,16 @@ export default {
         }
       ]
 
+      // ブランド分析の権限がある場合にカラムを表示
       if (
         state.market === 'rakuten' && getAllAuth('StatEntRakutenBrandAnalysis')
         || state.market === 'yahoo' && getAllAuth('StatEntYahooBrandAnalysis')
+        || state.market === 'amazon' && getAllAuth('StatEntAmazonBrandAnalysis')
         || state.market === 'amazontree' && getAllAuth('StatEntAmazonBrandAnalysis')
       ) {
         state.tableName.splice(4, 0, {
           label: $t('$stat_brand_title'),
           width: 180,
-          fixed: true,
           render(h, scope) {
             return (
               <div>
