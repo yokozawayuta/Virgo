@@ -515,7 +515,7 @@ export default {
           asin:
             item.info.asin && item.info.asin !== '0' ? item.info.asin : '--',
           brand_name: item.info.brand_name,
-          brand_name_amazon: item.info.brand_name,
+          brand_name_amazon: item.info.brand_name_amazon,
           first_date: item.info.first_date
         }
         item.trend.push(item.total)
