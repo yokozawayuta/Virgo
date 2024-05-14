@@ -349,6 +349,10 @@ export default {
       {
         value: 'maker',
         label: $t('$trend_index6')
+      },
+      {
+        value: 'brand',
+        label: $t('$trend_index18')
       }
     ])
 

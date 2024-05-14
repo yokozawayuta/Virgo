@@ -130,6 +130,7 @@
       <div class="b-flex b-align-center">
         <el-select
           v-model="condition.brand_title"
+          @change="updateBrandValue"
           filterable
           remote
           :remote-method="remoteBrand"
@@ -626,6 +627,15 @@ export default {
       condition.value.unique_shop_code = val
     }
 
+    function updateBrandValue(val) {
+      state.brandOptions.forEach((item) => {
+        if (item.value === val) {
+          condition.value.brand_title = item.label
+        }
+      })
+      condition.value.brand_id = val
+    }
+
     function clearShopValue() {
       delete condition.value.shop_title
       delete condition.value.unique_shop_code
@@ -701,7 +711,7 @@ export default {
           state.brandOptions = list.map(item => {
             return {
               label: item.name,
-              value: item.name,
+              value: item.id,
               inner: setHightLight(item.name, value.trim())
             }
           });
@@ -1374,6 +1384,7 @@ export default {
       condition,
       authVisibleMap,
       updateShopValue,
+      updateBrandValue,
       remoteShop,
       remoteBrand,
       remoteMaker,
