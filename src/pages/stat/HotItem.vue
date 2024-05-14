@@ -669,7 +669,8 @@ export default {
         dl_type: download, // 下载方式
         tagInfo: prop.condition?.tagInfo, // タグ情報
         tag_id: prop.condition?.tag_id, // タグID
-        tag_group_id: prop.condition?.tag_group_id // タググループID
+        tag_group_id: prop.condition?.tag_group_id, // タググループID
+        bran_id: prop.condition?.brand_id // ブランドID
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {

@@ -261,6 +261,7 @@ export default {
   props: ['tab', 'condition'],
   setup(props, { emit }) {
     const state = reactive({
+      brand_id: cloneDeep(props.condition.brand_id) || '',
       segment_type: cloneDeep(props.condition.segment_type) || 'category',
       price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
       show_type: cloneDeep(props.condition.show_type) || 'sales',

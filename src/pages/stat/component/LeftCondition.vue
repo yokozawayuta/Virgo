@@ -643,6 +643,7 @@ export default {
 
     function clearBrandValue() {
       delete condition.value.brand_title
+      delete condition.value.brand_id
     }
 
     function clearMakerValue() {
