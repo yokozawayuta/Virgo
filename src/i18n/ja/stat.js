@@ -25,6 +25,7 @@ const trend = {
   $trend_tablep5: 'Top20メーカー別',
   $trend_tablep6: '性別別',
   $trend_tablep7: '価格別',
+  $trend_tablep8: 'Top20ブランド別',
 
   $trend_table2: '総計',
   $trend_table3: 'シェア',
@@ -48,6 +49,10 @@ const trend = {
   $trend_index13: '最後の一ヶ月',
   $trend_index14: '総計',
   $trend_index15: '価格比較{num}分割',
+  $trend_index16: '期間選択',
+  $trend_index17: '表示内容',
+  $trend_index18: 'Top20ブランド',
+
 
   $trend_line8: '流通額推移',
   $trend_line9: '前月比',
@@ -63,9 +68,6 @@ const trend = {
   $trend_table10: '全ジャンル情勢',
   $trend_table11: '販売量（個）',
   $trend_table12: 'タグ名',
-
-  $trend_index16: '期間選択',
-  $trend_index17: '表示内容'
 }
 
 const hotShop = {
