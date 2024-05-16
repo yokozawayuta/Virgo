@@ -57,7 +57,8 @@ export default {
         category: $t('$trend_tablep4'),
         maker: $t('$trend_tablep5'),
         gender: $t('$trend_tablep6'),
-        price_segment: $t('$trend_tablep7')
+        price_segment: $t('$trend_tablep7'),
+        brand: $t('$trend_tablep8')
       }
     })
 
