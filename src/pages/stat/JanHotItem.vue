@@ -469,7 +469,8 @@ export default {
         sort_type: prop.condition.sort_type,
         item_keyword: prop.condition?.keyword?.key,
         dl_type: download, // 下载方式
-        brand_id: prop.condition?.brand_id // ブランドID
+        brand_id: prop.condition?.brand_id, // ブランドID
+        brand_title: prop.condition?.brand_title, // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {

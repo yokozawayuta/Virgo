@@ -670,7 +670,8 @@ export default {
         tagInfo: prop.condition?.tagInfo, // タグ情報
         tag_id: prop.condition?.tag_id, // タグID
         tag_group_id: prop.condition?.tag_group_id, // タググループID
-        brand_id: prop.condition?.brand_id // ブランドID
+        brand_id: prop.condition?.brand_id, // ブランドID
+        brand_title: prop.condition?.brand_title, // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
