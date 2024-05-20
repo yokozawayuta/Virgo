@@ -518,6 +518,11 @@ export default {
         state.condition.maker_title = params.info.maker_title
         state.topConditionRef.segment_type = 'category'
         state.condition.segment_type = 'category'
+      } else if (params.segmentType === 'brand'){
+        state.condition.brand_title = params.info.brand_name
+        state.condition.brand_id = params.info.brand_id
+        state.topConditionRef.segment_type = 'category'
+        state.condition.segment_type = 'category'
       } else if (params.segmentType === 'age') {
         state.condition.age = params.info.age_key
         state.topConditionRef.segment_type = 'category'
