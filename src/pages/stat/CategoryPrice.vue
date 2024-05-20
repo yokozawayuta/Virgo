@@ -268,7 +268,9 @@ export default {
         differ_price: prop.condition.differ_price,
         other_price: prop.condition.other_price,
         other_maker: prop.condition.other_maker,
-        dl_type: downloadType // 下载方式
+        dl_type: downloadType, // 下载方式
+        brand_id: prop.condition?.brand_id, // ブランドID
+        brand_title: prop.condition?.brand_title, // ブランド名
       }
       return obj
     }
