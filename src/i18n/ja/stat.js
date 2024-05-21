@@ -204,7 +204,7 @@ const condition = {
   $condition36: 'ver4.0',
   $condition37: '※ver2018は2024/11/15 廃止予定',
   $condition38: 'タグ情報を解除',
-  $condition39: 'ブランド'
+  $condition39: 'ブランド(β版)'
 }
 
 const maker = {
@@ -336,7 +336,7 @@ export default {
   $stat_add_shop_analysis_num: '[ショップ分析を：XX 店舗]',
   $stat_brand: 'ブランド',
   $stat_brand_amazon: 'アマゾン登録ブランド名',
-  $stat_brand_title: 'ブランド名',
+  $stat_brand_title: 'ブランド名(β版)',
   $stat_brand_placholder:
     'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
   $stat_item_number: '商品数',
