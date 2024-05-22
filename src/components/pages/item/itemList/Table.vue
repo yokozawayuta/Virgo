@@ -882,27 +882,26 @@ export default defineComponent({
         }
       }
     )
-    if (state.market === 'rakuten') {
-      state.tableName.push({
-        label: $t('$freePostage'),
-        minWidth: 30,
-        prop: 'free_postage',
-        render(h, scope) {
-          return h('div', {}, [
-            h(
-              'span',
-              {
-                class:
-                  scope.free_postage === true ? 'postage-red' : 'postage-blue'
-              },
-              scope.free_postage === true
-                ? $t('$isFreePostage')
-                : $t('$notFreePostage')
-            )
-          ])
-        }
-      })
-    }
+    state.tableName.push({
+      label: $t('$freePostage'),
+      minWidth: 30,
+      prop: 'free_postage',
+      render(h, scope) {
+        return h('div', {}, [
+          h(
+            'span',
+            {
+              class:
+                scope.free_postage === true ? 'postage-red' : 'postage-blue'
+            },
+            scope.free_postage === true
+              ? $t('$isFreePostage')
+              : $t('$notFreePostage')
+          )
+        ])
+      }
+    })
+
     state.tableName.push(
       {
         label: $t('$inventory'),

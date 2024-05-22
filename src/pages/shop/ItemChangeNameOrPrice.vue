@@ -592,7 +592,7 @@ export default {
         }
       ]
       if (state.market === 'yahoo') {
-        state.tableName.splice(5, 2)
+        state.tableName.splice(6, 1)
       }
     }
     getTableName()
@@ -782,6 +782,7 @@ export default {
   left: 109px !important;
   top: 596px !important;
 }
+
 .btn {
   margin-left: 3px;
 }
