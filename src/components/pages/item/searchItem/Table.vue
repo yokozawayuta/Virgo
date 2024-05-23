@@ -338,27 +338,25 @@ export default defineComponent({
         }
       }
     )
-    if (state.market === 'rakuten') {
-      state.tableName.push({
-        label: $t('$freePostage'),
-        minWidth: 24,
-        prop: 'free_postage',
-        render(h, scope) {
-          return h('div', {}, [
-            h(
-              'span',
-              {
-                class:
-                  scope.free_postage === true ? 'postage-red' : 'postage-blue'
-              },
-              scope.free_postage === true
-                ? $t('$isFreePostage')
-                : $t('$notFreePostage')
-            )
-          ])
-        }
-      })
-    }
+    state.tableName.push({
+      label: $t('$freePostage'),
+      minWidth: 24,
+      prop: 'free_postage',
+      render(h, scope) {
+        return h('div', {}, [
+          h(
+            'span',
+            {
+              class:
+                scope.free_postage === true ? 'postage-red' : 'postage-blue'
+            },
+            scope.free_postage === true
+              ? $t('$isFreePostage')
+              : $t('$notFreePostage')
+          )
+        ])
+      }
+    })
     if (statSimple.value) {
       state.tableName.push({
         label: $t('$inventory'),
@@ -1102,8 +1100,8 @@ export default defineComponent({
 
 :deep(.search-image) {
   height: 60px !important;
-  width: 60px;
   vertical-align: middle;
+  width: 60px;
   width: auto;
 }
 

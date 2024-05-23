@@ -633,7 +633,7 @@ export default {
       }
       if (state.market === 'yahoo') {
         state.tableName.splice(2, 1)
-        state.tableName.splice(5, 2)
+        state.tableName.splice(6, 1)
         state.tableName.splice(9, 2)
       }
       if (state.market === 'amazon') {
@@ -833,10 +833,12 @@ export default {
   left: 11px !important;
   top: 600px !important;
 }
+
 .notice-track2 {
   left: 11px !important;
   top: 560px !important;
 }
+
 .btn {
   margin-left: 3px;
 }
