@@ -7,7 +7,7 @@
     >
       <NStatSelect
         v-model="segment_type"
-        :dataList="segment"
+        :dataList="filteredSegments"
         :size="5"
         :title="$t('$trend_index1')"
         Id="segment_type"
@@ -253,6 +253,7 @@ import { trim, cloneDeep, debounce } from 'lodash'
 
 import { getDefaultMaxPrice } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { numFormat } from 'src/util/numFormat'
 
 import NStatSelect from 'src/components/NStatSelect.vue'
@@ -261,6 +262,8 @@ export default {
   props: ['tab', 'condition'],
   setup(props, { emit }) {
     const state = reactive({
+      brand_id: cloneDeep(props.condition.brand_id) || '',
+      brand_title: cloneDeep(props.condition.brand_title) || '',
       segment_type: cloneDeep(props.condition.segment_type) || 'category',
       price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
       show_type: cloneDeep(props.condition.show_type) || 'sales',
@@ -349,8 +352,37 @@ export default {
       {
         value: 'maker',
         label: $t('$trend_index6')
+      },
+      {
+        value: 'brand',
+        label: $t('$trend_index18')
       }
     ])
+
+    const filteredSegments = computed(() => {
+      // ブランド権限でセグメントをフィルター
+      const filteredSegmentsByBrandAuth = (
+        (props.condition.market === 'rakuten' && !getAllAuth('StatEntRakutenBrandAnalysis'))
+        || (props.condition.market === 'yahoo' && !getAllAuth('StatEntYahooBrandAnalysis'))
+        || (props.condition.market === 'amazon' && !getAllAuth('StatEntAmazonBrandAnalysis'))
+        || (props.condition.market === 'amazontree' && !getAllAuth('StatEntAmazonBrandAnalysis'))
+      )
+        ? segment.value.filter(item => item.value !== 'brand')
+        : segment.value;
+
+       const updatedSegments = [
+        ...filteredSegmentsByBrandAuth,
+        // 楽天の場合は、性別を選択可能にする
+        ...(props.condition.market === 'rakuten' ? [{ value: 'gender', label: $t('$trend_index8') }] : []),
+        { value: 'price_segment', label: $t('$trend_index9') }
+      ];
+
+      return updatedSegments
+    })
+
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
+    }
 
     function reset() {
       state.priceStart = 0
@@ -367,17 +399,6 @@ export default {
       state.other_maker = 0
       emit('changeCondition', state)
     }
-    if (props.condition.market === 'rakuten') {
-      segment.value.push({
-        value: 'gender',
-        label: $t('$trend_index8')
-      })
-    }
-
-    segment.value.push({
-      value: 'price_segment',
-      label: $t('$trend_index9')
-    })
 
     const showTypeList = computed(() => {
       if ([1, 2, 4, 7].includes(props.tab * 1)) {
@@ -886,7 +907,7 @@ export default {
     return {
       ...toRefs(state),
       ...toRefs(dialogObj),
-      segment,
+      filteredSegments,
       priceSegment,
       showTypeList,
       searchData,
