@@ -9,6 +9,7 @@ import { close, open } from 'src/util/loading'
 export const STAT_URL = {
   SEARCHSHOP: '/stat/search-shop',
   SEARCHMAKER: '/stat/search-maker',
+  SEARCHBRAND: '/stat/search-brands',
   GETTAGS: '/stat/get-tags',
   GETTRENDDATA: '/stat/get-trend-data',
   GETDATERANGE: '/stat/get-date-range',
@@ -26,9 +27,15 @@ export function searchShop(params) {
 export function searchMaker(params) {
   return _post(STAT_URL.SEARCHMAKER, params)
 }
+
+export function searchBrand(params) {
+  return _post(STAT_URL.SEARCHBRAND, params)
+}
+
 export function getTags(params) {
   return _post(STAT_URL.GETTAGS, params)
 }
+
 export function getTrendData(params) {
   const copyparams = _handleParams(params)
   open()
@@ -168,6 +175,7 @@ export function dlGetTrendData(params, type) {
   }
   func()
 }
+
 export function getDateRange(params) {
   return _post(STAT_URL.GETDATERANGE, params)
 }
@@ -349,6 +357,7 @@ export function getDefaultMaxPrice(params) {
   }
   return _post(STAT_URL.GETDEFAULTMAXPRICE, copyparams)
 }
+
 export function getPriceDifferData(params) {
   const copyparams = _handleParams(params)
   open()
@@ -471,9 +480,11 @@ export function dlGetPriceDifferData(params, type) {
   }
   func()
 }
+
 export function saveEcReportItem(params) {
   return _post(STAT_URL.SAVEECREPORTITEM, params)
 }
+
 export function getJanInfo(params) {
   return _post(STAT_URL.GETJANINFO, params)
 }

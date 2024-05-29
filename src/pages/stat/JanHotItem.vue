@@ -312,7 +312,28 @@ export default {
           children: getChildren(dates)
         }
       ]
+
+      // ブランド分析の権限がある場合にカラムを表示
+      if (
+        state.market === 'rakuten' && getAllAuth('StatEntRakutenBrandAnalysis')
+        || state.market === 'yahoo' && getAllAuth('StatEntYahooBrandAnalysis')
+        || state.market === 'amazon' && getAllAuth('StatEntAmazonBrandAnalysis')
+        || state.market === 'amazontree' && getAllAuth('StatEntAmazonBrandAnalysis')
+      ) {
+        state.tableName.splice(4, 0, {
+          label: $t('$stat_brand_title'),
+          width: 180,
+          render(h, scope) {
+            return (
+              <div>
+                <span>{scope.brand_name}</span>
+              </div>
+            )
+          }
+        })
+      }
     }
+
     function formatterData(data) {
       let arr = []
       if (data?.list?.length > 0) {
@@ -325,7 +346,8 @@ export default {
           title: item.title ? item.title.substring(0, 200) : '',
           maker_title: item.info.maker_title,
           jan: item.info.jan && item.info.jan !== '0' ? item.info.jan : '--',
-          first_log_month: item.info.first_date
+          first_log_month: item.info.first_date,
+          brand_name: item.info.brand_name
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
@@ -446,7 +468,9 @@ export default {
         show_type: prop.condition.show_type,
         sort_type: prop.condition.sort_type,
         item_keyword: prop.condition?.keyword?.key,
-        dl_type: download // 下载方式
+        dl_type: download, // 下载方式
+        brand_id: prop.condition?.brand_id, // ブランドID
+        brand_title: prop.condition?.brand_title, // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
