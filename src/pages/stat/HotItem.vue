@@ -207,6 +207,7 @@ export default {
     }
     const janRef = ref(null)
     const makerRef = ref(null)
+
     function formatterTableName(dates) {
       const arr = [
         // 顺位，asin，商品名，店铺名，jan，maker，brand，初回売上計上月， 相同
@@ -454,19 +455,16 @@ export default {
           }
         },
         {
-          label: $t('$stat_brand'),
-          width: 180,
-          prop: 'brand_name',
+          label: $t('$stat_brand_amazon'),
+          width: 200,
+          prop: 'brand_name_amazon',
           headerRender(h, scope) {
             return (
               <div>
-                <span>{$t('$stat_brand')}</span>
+                 <span>{$t('$stat_brand_amazon')}</span>
                 <Tooltip msg={$t('$stat_brand_tooltip')}></Tooltip>
               </div>
             )
-          },
-          render(h, scope) {
-            return <div>{scope.brand_name}</div>
           }
         },
         {
@@ -493,22 +491,18 @@ export default {
       ]
       if (state.market === 'amazon') {
         const arr1 = cloneDeep(arr)
-        if (!getHotItemJanMakerAuth()) {
-          // 有jan，maker 权限
-          arr1.splice(4, 2)
-        }
+        addBrandAnalysisColumn(arr1)
         state.tableName = arr1
       } else {
         const arr1 = cloneDeep(arr)
         arr1.splice(1, 1)
         arr1.splice(5, 1)
-        if (!getHotItemJanMakerAuth()) {
-          // 有jan，maker 权限
-          arr1.splice(3, 2)
-        }
+        addBrandAnalysisColumn(arr1)
+
         state.tableName = arr1
       }
     }
+
     function formatterData(data) {
       let arr = []
       state.amazonList = 0
@@ -536,6 +530,7 @@ export default {
           asin:
             item.info.asin && item.info.asin !== '0' ? item.info.asin : '--',
           brand_name: item.info.brand_name,
+          brand_name_amazon: item.info.brand_name_amazon,
           first_date: item.info.first_date
         }
         item.trend.push(item.total)
@@ -704,7 +699,9 @@ export default {
         dl_type: download, // 下载方式
         tagInfo: prop.condition?.tagInfo, // タグ情報
         tag_id: prop.condition?.tag_id, // タグID
-        tag_group_id: prop.condition?.tag_group_id // タググループID
+        tag_group_id: prop.condition?.tag_group_id, // タググループID
+        brand_id: prop.condition?.brand_id, // ブランドID
+        brand_title: prop.condition?.brand_title, // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
@@ -920,6 +917,30 @@ export default {
     function getHotItemJanMakerAuth() {
       return true
     }
+
+    // ブランド分析の権限がある場合にカラムを表示
+    function addBrandAnalysisColumn(arr) {
+      const spliceIndex = (state.market === 'amazon' || state.market === 'amazontree') ? 7 : 5
+      if (
+        state.market === 'rakuten' && getAllAuth('StatEntRakutenBrandAnalysis')
+        || state.market === 'yahoo' && getAllAuth('StatEntYahooBrandAnalysis')
+        || state.market === 'amazon' && getAllAuth('StatEntAmazonBrandAnalysis')
+        || state.market === 'amazontree' && getAllAuth('StatEntAmazonBrandAnalysis')
+      ) {
+        arr.splice(spliceIndex, 0, {
+          label: $t('$stat_brand_title'),
+          width: 180,
+          render(h, scope) {
+            return (
+              <div>
+                <span>{scope.brand_name}</span>
+              </div>
+            )
+          }
+        })
+      }
+    }
+
     return {
       ...toRefs(state),
       janRef,

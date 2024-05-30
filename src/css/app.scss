@@ -604,6 +604,8 @@ label {
 
 .nint-dialog {
   .el-overlay-dialog {
+    background-color: var(--el-overlay-color-lighter);
+
     .el-dialog {
       width: var(--el-dialog-width);
       border-radius: 5px;

@@ -190,6 +190,7 @@ export default {
     }
     const janRef = ref(null)
     const makerRef = ref(null)
+
     function formatterTableName(dates) {
       state.tableName = [
         {
@@ -257,13 +258,13 @@ export default {
           }
         },
         {
-          label: $t('$stat_brand'),
-          width: 180,
-          prop: 'brand_name',
+          label: $t('$stat_brand_amazon'),
+          width: 200,
+          prop: 'brand_name_amazon',
           headerRender(h, scope) {
             return (
               <div>
-                <span>{$t('$stat_brand')}</span>
+                 <span>{$t('$stat_brand_amazon')}</span>
                 <Tooltip msg={$t('$stat_brand_tooltip')}></Tooltip>
               </div>
             )
@@ -368,10 +369,28 @@ export default {
           children: getChildren(dates)
         }
       ]
+
+      if (
+        (state.market === 'amazon' || state.market === 'amazontree')
+        && getAllAuth('StatEntAmazonBrandAnalysis')
+      ) {
+        state.tableName.splice(4, 0, {
+          label: $t('$stat_brand'),
+          width: 200,
+          render(h, scope) {
+            return (
+              <div>
+                <span>{scope.brand_name}</span>
+              </div>
+            )
+          }
+        })
+      }
       // if (!getAllAuthEnt('AsinVisble')) {
       //   state.tableName.splice(4, 1)
       // }
     }
+
     function formatterData(data) {
       let arr = []
       if (data?.list?.length > 0) {
@@ -388,6 +407,7 @@ export default {
           asin:
             item.info.asin && item.info.asin !== '0' ? item.info.asin : '--',
           brand_name: item.info.brand_name,
+          brand_name_amazon: item.info.brand_name_amazon,
           first_date: item.info.first_date
         }
         item.trend.push(item.total)
@@ -515,7 +535,9 @@ export default {
         show_type: prop.condition.show_type,
         sort_type: prop.condition.sort_type,
         item_keyword: prop.condition?.keyword?.key,
-        dl_type: download // 下载方式
+        dl_type: download, // 下载方式
+        brand_id: prop.condition?.brand_id, // ブランドID
+        brand_title: prop.condition?.brand_title, // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
