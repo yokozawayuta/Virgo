@@ -650,14 +650,15 @@ export default defineComponent({
       store.commit('item/setNoticeItemCount', resData.value.notice_item_count)
       store.commit('item/setNoticeItemLimit', resData.value.notice_item_limit)
 
-      if (route.query.catalogName) {
-        const result = data.filter((data) =>
-          data.catalog_title.includes(route.query.catalogName)
-        )
-        return result
-      } else {
-        return data
-      }
+      // if (route.query.catalogName) {
+      //   const result = data.filter((data) =>
+      //     data.catalog_title.includes(route.query.catalogName)
+      //   )
+      //   return result
+      // } else {
+      //   return data
+      // }
+      return data
     }
     const count = computed(() => {
       return store.state.item.count
@@ -686,7 +687,8 @@ export default defineComponent({
     )
     const params = {
       market: state.market,
-      catalog_id: 0
+      catalog_id: 0,
+      keyword: route.query.catalogName
     }
     const {
       loading,
