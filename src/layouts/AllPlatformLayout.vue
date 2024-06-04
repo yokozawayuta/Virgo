@@ -49,7 +49,7 @@
                 v-close-popup
                 :class="['mqitem', 'marketActive']"
                 v-if="
-                  getAllAuthEnt('AllPlatform') &&
+                  getAllAuth('AllPlatform') &&
                   $route.fullPath.indexOf('/attributeAll') > -1
                 "
               >
@@ -62,7 +62,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthEnt('ReportVisible') &&
+                  getAllAuth('ReportVisible') &&
                   ($route.fullPath.indexOf('/statEnt') > -1 ||
                     $route.fullPath.indexOf('/attributeAll') > -1)
                 "
@@ -288,7 +288,7 @@ import { ref, computed, watch } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
-import { getAllAuth, getNotices } from 'src/api/base.js'
+import { getAllAuth as getAllAuthApi, getNotices } from 'src/api/base.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { clearNintLocalStorage } from 'src/util/localstorage.js'
@@ -357,7 +357,7 @@ export default {
       if (checkSimpleExpired()) {
         return true
       } else {
-        const authRes = await getAllAuth()
+        const authRes = await getAllAuthApi()
         if (authRes?.data?.code !== 20000) {
           store.commit('example/setErrorExpired')
           return false
@@ -393,84 +393,84 @@ export default {
 
       authVisibleMap.value = {
         rakuten: {
-          dashboard: !getAllAuthPro('TopInvisible'),
+          dashboard: !getAllAuth('TopInvisible'),
           stat:
-            (!getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('StatInvisible')) ||
-            (getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('StatSimpleInvisible')),
-          ent: getAllAuthEnt('RakutenPage'),
+            (!getAllAuth('StatSimpleController') &&
+              !getAllAuth('StatInvisible')) ||
+            (getAllAuth('StatSimpleController') &&
+              !getAllAuth('StatSimpleInvisible')),
+          ent: getAllAuth('RakutenPage'),
           shop:
-            getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
+            getAllAuth('ShopController') && !getAllAuth('ShopInvisible'),
           item:
-            getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible'),
+            getAllAuth('ItemController') && !getAllAuth('ItemInvisible'),
           person:
-            getAllAuthPro('PersonalController') &&
-            !getAllAuthPro('PersonalInvisible'),
+            getAllAuth('PersonalController') &&
+            !getAllAuth('PersonalInvisible'),
           share:
-            getAllAuthPro('ShareController') &&
-            !getAllAuthPro('ShareLinkInvisible'),
+            getAllAuth('ShareController') &&
+            !getAllAuth('ShareLinkInvisible'),
           analysis:
-            getAllAuthEnt('RakutenPage') ||
-            getAllAuthEnt('YahooPage') ||
-            getAllAuthEnt('AmazonPage'),
-          notification: getAllAuthPro('StatSimpleController')
+            getAllAuth('RakutenPage') ||
+            getAllAuth('YahooPage') ||
+            getAllAuth('AmazonPage'),
+          notification: getAllAuth('StatSimpleController')
         },
         yahoo: {
-          dashboard: !getAllAuthPro('TopInvisible'),
+          dashboard: !getAllAuth('TopInvisible'),
           stat:
-            (!getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('YahooStatInvisible')) ||
-            (getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('YahooStatSimpleInvisible')),
-          ent: getAllAuthEnt('YahooPage'),
+            (!getAllAuth('StatSimpleController') &&
+              !getAllAuth('YahooStatInvisible')) ||
+            (getAllAuth('StatSimpleController') &&
+              !getAllAuth('YahooStatSimpleInvisible')),
+          ent: getAllAuth('YahooPage'),
           shop:
-            getAllAuthPro('ShopController') &&
-            !getAllAuthPro('YahooShopInvisible'),
+            getAllAuth('ShopController') &&
+            !getAllAuth('YahooShopInvisible'),
           item:
-            getAllAuthPro('ItemController') &&
-            !getAllAuthPro('YahooItemInvisible'),
+            getAllAuth('ItemController') &&
+            !getAllAuth('YahooItemInvisible'),
           person:
-            getAllAuthPro('PersonalController') &&
-            !getAllAuthPro('PersonalInvisible'),
+            getAllAuth('PersonalController') &&
+            !getAllAuth('PersonalInvisible'),
           share:
-            getAllAuthPro('ShareController') &&
-            !getAllAuthPro('ShareLinkInvisible'),
+            getAllAuth('ShareController') &&
+            !getAllAuth('ShareLinkInvisible'),
           analysis:
-            getAllAuthEnt('RakutenPage') ||
-            getAllAuthEnt('YahooPage') ||
-            getAllAuthEnt('AmazonPage'),
-          notification: getAllAuthPro('StatSimpleController')
+            getAllAuth('RakutenPage') ||
+            getAllAuth('YahooPage') ||
+            getAllAuth('AmazonPage'),
+          notification: getAllAuth('StatSimpleController')
         },
         amazon: {
-          dashboard: !getAllAuthPro('TopInvisible'),
+          dashboard: !getAllAuth('TopInvisible'),
           stat:
-            (!getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('AmazonStatInvisible')) ||
-            (getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('AmazonStatSimpleInvisible')),
-          ent: getAllAuthEnt('AmazonPage'),
+            (!getAllAuth('StatSimpleController') &&
+              !getAllAuth('AmazonStatInvisible')) ||
+            (getAllAuth('StatSimpleController') &&
+              !getAllAuth('AmazonStatSimpleInvisible')),
+          ent: getAllAuth('AmazonPage'),
           shop:
-            getAllAuthPro('ShopController') &&
-            !getAllAuthPro('AmazonShopInvisible'),
+            getAllAuth('ShopController') &&
+            !getAllAuth('AmazonShopInvisible'),
           item:
-            getAllAuthPro('ItemController') &&
-            !getAllAuthPro('AmazonItemInvisible'),
+            getAllAuth('ItemController') &&
+            !getAllAuth('AmazonItemInvisible'),
           person:
-            getAllAuthPro('PersonalController') &&
-            !getAllAuthPro('PersonalInvisible'),
+            getAllAuth('PersonalController') &&
+            !getAllAuth('PersonalInvisible'),
           share:
-            getAllAuthPro('ShareController') &&
-            !getAllAuthPro('ShareLinkInvisible'),
+            getAllAuth('ShareController') &&
+            !getAllAuth('ShareLinkInvisible'),
           analysis:
-            getAllAuthEnt('RakutenPage') ||
-            getAllAuthEnt('YahooPage') ||
-            getAllAuthEnt('AmazonPage'),
-          notification: getAllAuthPro('StatSimpleController')
+            getAllAuth('RakutenPage') ||
+            getAllAuth('YahooPage') ||
+            getAllAuth('AmazonPage'),
+          notification: getAllAuth('StatSimpleController')
         },
         allPlatform: {
-          allPlatform: getAllAuthEnt('AllPlatform'),
-          dashboard: getAllAuthEnt('TopVisible')
+          allPlatform: getAllAuth('AllPlatform'),
+          dashboard: getAllAuth('TopVisible')
         }
       }
     }
@@ -483,7 +483,7 @@ export default {
       if (authRes1) {
         authRes = authRes1
       } else {
-        authRes = await getAllAuth()
+        authRes = await getAllAuthApi()
       }
 
       if (authRes.data.code === 20000) {
@@ -522,12 +522,8 @@ export default {
 
     const error = computed(() => store.getters['example/getError'])
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
-
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function getAllAuthOther(auth) {
@@ -760,9 +756,8 @@ export default {
       load,
       error,
       allAuthLoaded,
-      getAllAuthPro,
+      getAllAuth,
       authVisibleMap,
-      getAllAuthEnt,
       getAllAuthOther,
       scrollToTop,
       allPlatform
