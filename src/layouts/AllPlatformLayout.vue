@@ -49,7 +49,7 @@
                 v-close-popup
                 :class="['mqitem', 'marketActive']"
                 v-if="
-                  getAllAuth('AllPlatform') &&
+                  getAllAuth('StatEntAllPlatform') &&
                   $route.fullPath.indexOf('/attributeAll') > -1
                 "
               >
@@ -393,84 +393,51 @@ export default {
 
       authVisibleMap.value = {
         rakuten: {
-          dashboard: !getAllAuth('TopInvisible'),
-          stat:
-            (!getAllAuth('StatSimpleController') &&
-              !getAllAuth('StatInvisible')) ||
-            (getAllAuth('StatSimpleController') &&
-              !getAllAuth('StatSimpleInvisible')),
-          ent: getAllAuth('RakutenPage'),
-          shop:
-            getAllAuth('ShopController') && !getAllAuth('ShopInvisible'),
-          item:
-            getAllAuth('ItemController') && !getAllAuth('ItemInvisible'),
-          person:
-            getAllAuth('PersonalController') &&
-            !getAllAuth('PersonalInvisible'),
-          share:
-            getAllAuth('ShareController') &&
-            !getAllAuth('ShareLinkInvisible'),
+          dashboard: getAllAuth('DashboardController'),
+          stat: getAllAuth('RakutenStatProController'),
+          ent: getAllAuth('RakutenStatEntController'),
+          shop: getAllAuth('RakutenShopController'),
+          item: getAllAuth('RakutenItemController'),
+          person: getAllAuth('AccountController'),
+          share: getAllAuth('RankController'),
           analysis:
-            getAllAuth('RakutenPage') ||
-            getAllAuth('YahooPage') ||
-            getAllAuth('AmazonPage'),
-          notification: getAllAuth('StatSimpleController')
+            getAllAuth('RakutenStatEntController') ||
+            getAllAuth('YahooStatEntController') ||
+            getAllAuth('AmazonStatEntController'),
+          notification: getAllAuth('StatSimple')
         },
         yahoo: {
-          dashboard: !getAllAuth('TopInvisible'),
-          stat:
-            (!getAllAuth('StatSimpleController') &&
-              !getAllAuth('YahooStatInvisible')) ||
-            (getAllAuth('StatSimpleController') &&
-              !getAllAuth('YahooStatSimpleInvisible')),
-          ent: getAllAuth('YahooPage'),
-          shop:
-            getAllAuth('ShopController') &&
-            !getAllAuth('YahooShopInvisible'),
-          item:
-            getAllAuth('ItemController') &&
-            !getAllAuth('YahooItemInvisible'),
-          person:
-            getAllAuth('PersonalController') &&
-            !getAllAuth('PersonalInvisible'),
-          share:
-            getAllAuth('ShareController') &&
-            !getAllAuth('ShareLinkInvisible'),
+          dashboard: getAllAuth('DashboardController'),
+          stat: getAllAuth('YahooStatProController'),
+          ent: getAllAuth('YahooStatEntController'),
+          shop: getAllAuth('YahooShopController'),
+
+          item: getAllAuth('YahooItemController'),
+          person: getAllAuth('AccountController'),
+          share: getAllAuth('RankController'),
           analysis:
-            getAllAuth('RakutenPage') ||
-            getAllAuth('YahooPage') ||
-            getAllAuth('AmazonPage'),
-          notification: getAllAuth('StatSimpleController')
+            getAllAuth('RakutenStatEntController') ||
+            getAllAuth('YahooStatEntController') ||
+            getAllAuth('AmazonStatEntController'),
+          notification: getAllAuth('StatSimple')
         },
         amazon: {
-          dashboard: !getAllAuth('TopInvisible'),
-          stat:
-            (!getAllAuth('StatSimpleController') &&
-              !getAllAuth('AmazonStatInvisible')) ||
-            (getAllAuth('StatSimpleController') &&
-              !getAllAuth('AmazonStatSimpleInvisible')),
-          ent: getAllAuth('AmazonPage'),
-          shop:
-            getAllAuth('ShopController') &&
-            !getAllAuth('AmazonShopInvisible'),
-          item:
-            getAllAuth('ItemController') &&
-            !getAllAuth('AmazonItemInvisible'),
-          person:
-            getAllAuth('PersonalController') &&
-            !getAllAuth('PersonalInvisible'),
-          share:
-            getAllAuth('ShareController') &&
-            !getAllAuth('ShareLinkInvisible'),
+          dashboard: getAllAuth('DashboardController'),
+          stat: getAllAuth('AmazonStatProController'),
+          ent: getAllAuth('AmazonStatEntController'),
+          shop: getAllAuth('AmazonShopController'),
+          item: getAllAuth('AmazonItemController'),
+          person: getAllAuth('AccountController'),
+          share: getAllAuth('RankController'),
           analysis:
-            getAllAuth('RakutenPage') ||
-            getAllAuth('YahooPage') ||
-            getAllAuth('AmazonPage'),
-          notification: getAllAuth('StatSimpleController')
+            getAllAuth('RakutenStatEntController') ||
+            getAllAuth('YahooStatEntController') ||
+            getAllAuth('AmazonStatEntController'),
+          notification: getAllAuth('StatSimple')
         },
         allPlatform: {
-          allPlatform: getAllAuth('AllPlatform'),
-          dashboard: getAllAuth('TopVisible')
+          allPlatform: getAllAuth('StatEntAllPlatform'),
+          dashboard: getAllAuth('DashboardController')
         }
       }
     }
