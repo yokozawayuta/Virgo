@@ -4,8 +4,8 @@ import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 
 function useCalculation(condition) {
-  function getAllAuthEnt(auth) {
-    return store.getters['example/getAllAuthEnt'](auth)
+  function getAllAuth(auth) {
+    return store.getters['example/getAllAuth'](auth)
   }
   const state = reactive({
     calculationOptions: []
@@ -17,37 +17,37 @@ function useCalculation(condition) {
 
     const rlist = []
     let rDefault = ''
-    if (getAllAuthEnt('RakutenCalculationV1')) {
+    if (getAllAuth('RakutenCalculationV1')) {
       rlist.push({ label: $t('$condition31'), value: 'v1' })
       rDefault = 'v1'
     }
-    if (getAllAuthEnt('RakutenCalculationV2')) {
+    if (getAllAuth('RakutenCalculationV2')) {
       rlist.push({ label: $t('$condition32'), value: 'v2' })
       rDefault = 'v2'
     }
 
-    if (getAllAuthEnt('RakutenCalculationV1Default')) {
+    if (getAllAuth('RakutenCalculationV1Default')) {
       rDefault = 'v1'
     }
-    if (getAllAuthEnt('RakutenCalculationV2Default')) {
+    if (getAllAuth('RakutenCalculationV2Default')) {
       rDefault = 'v2'
     }
 
     const ylist = []
     let yDefault = ''
 
-    if (getAllAuthEnt('YahooCalculationV1')) {
+    if (getAllAuth('YahooCalculationV1')) {
       ylist.push({ label: $t('$condition35'), value: 'v1' })
       yDefault = 'v1'
     }
-    if (getAllAuthEnt('YahooCalculationV2')) {
+    if (getAllAuth('YahooCalculationV2')) {
       ylist.push({ label: $t('$condition36'), value: 'v2' })
       yDefault = 'v2'
     }
-    if (getAllAuthEnt('YahooCalculationV1Default')) {
+    if (getAllAuth('YahooCalculationV1Default')) {
       yDefault = 'v1'
     }
-    if (getAllAuthEnt('YahooCalculationV2Default')) {
+    if (getAllAuth('YahooCalculationV2Default')) {
       yDefault = 'v2'
     }
 

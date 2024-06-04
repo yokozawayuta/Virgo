@@ -109,8 +109,8 @@ export default {
 
     const MARKETARR = ['rakuten', 'yahoo', 'amazon']
 
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     const { calculationOptions } = useCalculation(condition)
@@ -172,7 +172,7 @@ export default {
       ...toRefs(state),
       condition,
       calculationOptions,
-      getAllAuthEnt,
+      getAllAuth,
       showCategoryDialog,
       getNoticeCategoryFunc,
       MARKETARR,
