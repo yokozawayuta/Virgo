@@ -1,7 +1,7 @@
 <template>
   <ResultFrame>
     <el-row v-if="finish && !loading">
-      <el-col :span="5">
+      <el-col :span="5" v-if="dataShowType !== 's_item_count'">
         <Total
           :title="
             dataShowType === 'sales'
@@ -21,7 +21,7 @@
         ></Total>
       </el-col>
 
-      <el-col :span="6">
+      <el-col :span="6" v-if="dataShowType !== 's_item_count'">
         <template v-if="dataShowType === 'sales'">
           <Total
             :title="$t('$hotShop_index3')"
@@ -32,7 +32,7 @@
                   : data?.summary?.top_total / 1000
               )
             "
-            v-if="getAllAuthEnt('HotShopDouble')"
+            v-if="getAllAuth('HotShopDouble')"
           ></Total>
           <Total
             :title="$t('$hotShop_index9')"
@@ -46,11 +46,12 @@
             v-else
           ></Total>
         </template>
+
         <template v-else>
           <Total
             :title="$t('$hotShop_index14')"
             :value="numFormat(data?.summary?.top_total)"
-            v-if="getAllAuthEnt('HotShopDouble')"
+            v-if="getAllAuth('HotShopDouble')"
           ></Total>
           <Total
             :title="$t('$hotShop_index15')"
@@ -60,7 +61,7 @@
         </template>
       </el-col>
 
-      <el-col :span="3">
+      <el-col :span="3" v-if="dataShowType !== 's_item_count'">
         <Total
           :title="$t('$hotShop_index4')"
           :value="
@@ -101,9 +102,8 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getTrendData, STAT_URL } from 'src/api/stat.js'
+import { getTrendData, dlGetTrendData } from 'src/api/stat.js'
 import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/download'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
 import ResultFrame from 'src/components/ResultFrame'
@@ -157,11 +157,11 @@ export default {
         dl_type: type
       }
 
-      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+      dlGetTrendData(params, type)
     }
 
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     function jumpToScale(shop) {
       emit('switchTab', shop)
@@ -173,7 +173,7 @@ export default {
       handleDownload,
       numFormat,
       getShare,
-      getAllAuthEnt,
+      getAllAuth,
       jumpToScale
     }
   }

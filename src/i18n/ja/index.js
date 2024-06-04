@@ -258,5 +258,16 @@ export default {
   $personalInformation: '会員情報',
   $personalPassword: 'パスワード変更',
   $personalList: '会員情報',
-  $personal: 'アカウント'
+  $personal: 'アカウント',
+  // plan
+  $plan: '改善計画',
+  $planPlanning: '計画中',
+  $planDone: '完了',
+  $planDetail: '内容',
+  // ブランド分析
+  $brandAnalysisUpgrade: 'アップグレード確認',
+  $brandAnalysisText: 'ブランドオプションをご契約いただくとブランド軸での分析が可能になります。',
+  $brandAnalysisText2: '※ご購入に関しましては、営業担当までお問い合わせください。',
+  $brandAnalysisText3: 'ブランド別の市場規模、売上トレンドの確認が可能になります。',
+  $brandAnalysisText4: 'ブランド毎の売上の高い商品及びショップの確認が可能になります。',
 }

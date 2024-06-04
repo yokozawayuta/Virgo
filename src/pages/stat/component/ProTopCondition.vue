@@ -54,7 +54,37 @@ export default {
       showList: []
     })
     state.showList = computed(() => {
-      if (props.tab === '5' || props.tab === '4') {
+      if (props.tab === '4') {
+        if (props.isSimple) {
+          return [
+            {
+              value: 'sales',
+              label: $t('$trend_index10')
+            },
+            {
+              value: 'num',
+              label: $t('$trend_index11')
+            },
+            {
+              value: 's_item_count',
+              label: $t('$sku'),
+              tooltip: $t('$sku_tooltip')
+            }
+          ]
+        } else {
+          return [
+            {
+              value: 'sales',
+              label: $t('$trend_index10')
+            },
+            {
+              value: 'num',
+              label: $t('$trend_index11')
+            }
+          ]
+        }
+      }
+      if (props.tab === '5') {
         return [
           {
             value: 'sales',
@@ -82,8 +112,13 @@ export default {
       state.show_type = props.condition.show_type === 'sales' ? 'sales' : 'num'
       emit('fixShowType', state.show_type)
     } else {
-      state.show_type =
-        props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+      if (props.isSimple) {
+        state.show_type = 'sales'
+      } else {
+        state.show_type =
+          props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+      }
+
       emit('fixShowType', state.show_type)
     }
     watch(
@@ -94,8 +129,12 @@ export default {
             props.condition.show_type === 'sales' ? 'sales' : 'num'
           emit('fixShowType', state.show_type)
         } else {
-          state.show_type =
-            props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+          if (props.isSimple) {
+            state.show_type = 'sales'
+          } else {
+            state.show_type =
+              props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+          }
           emit('fixShowType', state.show_type)
         }
       },

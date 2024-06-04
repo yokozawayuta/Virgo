@@ -1,41 +1,107 @@
 <template>
-  <div class="select-content">
-    <span class="title">{{ title }}</span>
-    <select
-      class="select"
-      name="makerAmount"
-      v-bind="$attrs"
-      :value="modelValue"
-      :disabled="disabled"
-      @change="changeSelect"
-      :id="Id"
-    >
-      <option
-        v-for="item in dataList"
-        :value="item.value"
-        :key="item.value"
-        @update:modelValue="changeSelect"
-        :disabled="item.disabled"
+  <div class="b-flex">
+    <div class="select-content" style="position: relative">
+      <span class="title" :id="'title' + Id">
+        {{ title }}
+      </span>
+      <select
+        class="select"
+        name="makerAmount"
+        v-bind="$attrs"
+        :value="modelValue"
+        :disabled="disabled"
+        @change="changeSelect"
+        :id="Id"
       >
-        {{ item.label }}
-      </option>
-    </select>
+        <option
+          v-for="item in dataList"
+          :value="item.value"
+          :key="item.value"
+          @update:modelValue="changeSelect"
+          :disabled="item.disabled"
+        >
+          {{ item.label }}
+        </option>
+      </select>
+
+      <div
+        :style="{
+          position: 'absolute',
+          top: titleHeight,
+          right: '-25px',
+          height,
+          'overflow-y': 'hidden'
+        }"
+        class="tooltip"
+        :id="'select-tooltip' + Id"
+      >
+        <div v-for="item in dataList" :key="item.value">
+          <div :style="{ height: optionHeight }" class="b-flex">
+            <Tooltip :msg="item.tooltip" v-if="item.tooltip"></Tooltip>
+            <div v-else></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, onMounted, onUnmounted, ref } from 'vue'
 
+import { debounce } from 'lodash'
+
+import Tooltip from 'src/components/Tooltip.vue'
 export default defineComponent({
   name: 'NStatSelect',
-  props: ['modelValue', 'dataList', 'title', 'Id', 'disabled'],
+  props: ['modelValue', 'dataList', 'title', 'Id', 'disabled', 'tooltip'],
+  components: { Tooltip },
   setup(prop, { emit }) {
     function changeSelect(value) {
       const myselect = document.getElementById(prop.Id)
       const index = myselect.selectedIndex
       emit('update:modelValue', myselect.options[index].value)
     }
+
+    const height = ref(0)
+    const optionHeight = ref(0)
+    const titleHeight = ref(0)
+    function move() {
+      const myselect = document.getElementById(prop.Id)
+      const scrollTop = myselect.scrollTop
+      const myselect2 = document.getElementById('select-tooltip' + prop.Id)
+      myselect2.scrollTop = scrollTop
+    }
+
+    const debounceMove = debounce(function () {
+      move()
+    }, 50)
+    onMounted(() => {
+      const myselect = document.getElementById(prop.Id)
+      if (myselect) {
+        myselect.addEventListener('scroll', debounceMove)
+        height.value = myselect.getBoundingClientRect().height + 'px'
+        const children = myselect.getElementsByTagName('option')
+        if (children.length > 0) {
+          optionHeight.value = children[0].getBoundingClientRect().height + 'px'
+        }
+      }
+      const title = document.getElementById('title' + prop.Id)
+      if (title.getBoundingClientRect().width > 0) {
+        titleHeight.value = title.getBoundingClientRect().height + 2 + 'px'
+      }
+    })
+    onUnmounted(() => {
+      const myselect = document.getElementById(prop.Id)
+
+      if (myselect) {
+        myselect.removeEventListener('scroll', debounceMove)
+      }
+    })
     return {
-      changeSelect
+      changeSelect,
+      height,
+      optionHeight,
+      titleHeight
     }
   }
 })
@@ -96,4 +162,12 @@ select::-webkit-scrollbar-thumb {
 ::-webkit-scrollbar-track {
   background: #f5f5f5;
 }
+
+.tooltip::-webkit-scrollbar {
+  display: none; /* Chrome Safari */
+}
+.tooltip {
+  -ms-overflow-style: none;
+  scrollbar-width: none; /* Firefox */
+} /* IE 10+ */
 </style>

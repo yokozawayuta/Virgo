@@ -28,6 +28,15 @@
     color: #ccc;
     margin: 0 5px;
   }
+  .active {
+    color: #337ab7;
+    text-decoration: none;
+  }
+
+  .active:hover {
+    cursor: pointer;
+    text-decoration: underline;
+  }
 }
 
 .category-search {

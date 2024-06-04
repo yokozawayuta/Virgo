@@ -25,6 +25,7 @@ const trend = {
   $trend_tablep5: 'Top20メーカー別',
   $trend_tablep6: '性別別',
   $trend_tablep7: '価格別',
+  $trend_tablep8: 'Top20ブランド別',
 
   $trend_table2: '総計',
   $trend_table3: 'シェア',
@@ -48,6 +49,10 @@ const trend = {
   $trend_index13: '最後の一ヶ月',
   $trend_index14: '総計',
   $trend_index15: '価格比較{num}分割',
+  $trend_index16: '期間選択',
+  $trend_index17: '表示内容',
+  $trend_index18: 'Top20ブランド',
+
 
   $trend_line8: '流通額推移',
   $trend_line9: '前月比',
@@ -55,14 +60,14 @@ const trend = {
   $trend_line11: '曲線グラフ',
   $trend_line12: '売上推移図',
   $trend_line13: '商品ランク入り数推移図',
+  $trend_line14: '販売量推移図',
   $trend_table6: 'リスト',
   $trend_table7: 'ジャンル名',
   $trend_table8: '商品ランク入り数',
   $trend_table9: '先月比',
   $trend_table10: '全ジャンル情勢',
-
-  $trend_index16: '期間選択',
-  $trend_index17: '表示内容'
+  $trend_table11: '販売量（個）',
+  $trend_table12: 'タグ名',
 }
 
 const hotShop = {
@@ -75,14 +80,14 @@ const hotShop = {
   $hotShop_index7: '平均価格(円)',
   $hotShop_index13: '指定条件累計(個)',
   $hotShop_index14: 'ショップ(Top200)累計(個)',
-  $hotShop_index15: 'ショップ(Top200)累計(個)',
+  $hotShop_index15: 'ショップ(Top100)累計(個)',
   $hotShop_table1: 'ショップ',
   $hotShop_table2: '順位',
   $hotShop_table3: 'ショップ名',
   $hotShop_table4: '詳細',
   $hotShop_table5: 'ショップ分析に登録',
   $hotShop_table6: '地域',
-  $hotShop_table7: '全体 売上(千円)',
+  $hotShop_table7: '全体 ',
   $hotShop_table8: 'シェア',
   $hotShop_table9: '売上指数(千円)/シェア',
   $hotShop_table10: '販売指数(個)/シェア',
@@ -101,7 +106,7 @@ const hotShop = {
   $hotShop_table14: '売上指数（千円）',
   $hotShop_table14P1: '売上指数',
   $hotShop_table14P2: '（千円）',
-  hotShop_table15: '販売量（個）',
+  $hotShop_table15: '販売量（個）',
   $hotShop_table15P1: '販売量',
   $hotShop_table15P2: '（個）',
 
@@ -154,7 +159,8 @@ const scale = {
   $scale_table8: '全ジャンル規模 [商品ランク入り数]',
   $scale_bar6: '売上指数(合計{value})',
   $scale_bar7: '販売指数(合計{value})',
-  $scale_table9: 'データが見つかりません'
+  $scale_table9: 'データが見つかりません',
+  $scale_table10: 'ジャンル内階層規模 [販売指数（個）]'
 }
 
 const condition = {
@@ -196,7 +202,9 @@ const condition = {
   $condition34: '価格フォーマットエラー',
   $condition35: '旧',
   $condition36: 'ver4.0',
-  $condition37: '※ver2018は2024/11/15 廃止予定'
+  $condition37: '※ver2018は2024/11/15 廃止予定',
+  $condition38: 'タグ情報を解除',
+  $condition39: 'ブランド(β版)'
 }
 
 const maker = {
@@ -206,7 +214,10 @@ const maker = {
   $maker4: 'トレンド推移(TOP20)',
   $maker5: '売上推移図(TOP20)',
   $maker6: 'タグシェア',
-  $maker7: 'タグ情勢'
+  $maker7: 'タグ情勢',
+  $maker8: '販売指数(合計{value}個)',
+  $maker9: 'ジャンル内階層規模 [販売指数（個）]',
+  $maker10: '販売量（個）'
 }
 export default {
   $stat_shopSituation: 'ジャンル情勢',
@@ -324,7 +335,8 @@ export default {
   $stat_add_shop_num: '追加可能な店舗数',
   $stat_add_shop_analysis_num: '[ショップ分析を：XX 店舗]',
   $stat_brand: 'ブランド',
-  $stat_brand_title: 'ブランド名',
+  $stat_brand_amazon: 'アマゾン登録ブランド名',
+  $stat_brand_title: 'ブランド名(β版)',
   $stat_brand_placholder:
     'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
   $stat_item_number: '商品数',
@@ -437,5 +449,22 @@ export default {
   ...hotShop,
   ...scale,
   ...condition,
-  ...maker
+  ...maker,
+
+  $sku: '商品点数',
+  $total_sku: '総計商品点数',
+  $sku_unit: '点',
+  $sku_total: '商品点数(合計{value})',
+  $sku_total2: '商品点数({value}点)',
+  $sku_order: '商品点数順',
+  $sku_table1: '商品点数(点)/シェア',
+  $sku_condition_total: '指定条件累計(点)',
+  $sku_category_top200: 'ショップ(Top200)累計(点)',
+  $sku_category_top100: 'ショップ(Top100)累計(点)',
+  $sku_category_total: 'ジャンル累計(点)',
+  $sku_category_compare: '競合ジャンル 商品点数(点)',
+  $sku_compare_avg: '比較店舗売上平均値',
+  $sku_diff: '商品点数差分',
+  $sku_diff_tooltip: '最大値に対する商品点数差分',
+  $sku_tooltip: '商品点数は商品のURLでカウントしています。'
 }

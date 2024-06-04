@@ -5,13 +5,13 @@
       {{ $t('$detail') }}
     </template>
     <template #btns>
-      <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+      <div class="q-mr-xs" v-if="getAllAuth('Download')">
         <NButton colorType="white" class="btn" @click.stop="download('xls')">
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
           XLS DL
         </NButton>
       </div>
-      <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+      <div class="q-mr-md" v-if="getAllAuth('Download')">
         <NButton colorType="white" class="btn" @click.stop="download('csv')">
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
           CSV DL
@@ -211,14 +211,14 @@ export default defineComponent({
         deep: true
       }
     )
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     return {
       ...toRefs(state),
       download,
-      getAllAuthPro
+      getAllAuth
     }
   }
 })

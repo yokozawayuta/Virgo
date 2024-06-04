@@ -1,5 +1,11 @@
 <template>
   <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
+  <Calculation
+    :market="market"
+    :syncLocal="true"
+    @change="windowReload"
+    classType="save-to-local-type"
+  ></Calculation>
   <div class="b-flex">
     <a
       class="stat-tab link"
@@ -26,8 +32,13 @@
     <Condition
       v-if="market === 'rakuten' || market === 'yahoo'"
       @search="search"
+      ref="conditionRef"
     />
-    <ConditionAmazon v-else @searchAmazon="searchAmazon" />
+    <ConditionAmazon
+      v-else
+      @searchAmazon="searchAmazon"
+      ref="amazonConditionRef"
+    />
     <ResultTable
       v-if="market === 'rakuten' || market === 'yahoo'"
       :params="params"
@@ -51,12 +62,12 @@ import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 
+import Calculation from 'src/components/Calculation'
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/searchItem/Condition.vue'
 import ConditionAmazon from 'src/components/pages/item/searchItem/ConditionAmazon.vue'
 import ResultTable from 'src/components/pages/item/searchItem/Table.vue'
 import ResultTableAmazon from 'src/components/pages/item/searchItem/TableAmazon.vue'
-
 export default defineComponent({
   name: 'SearchItem',
   components: {
@@ -64,7 +75,8 @@ export default defineComponent({
     Condition,
     ConditionAmazon,
     ResultTable,
-    ResultTableAmazon
+    ResultTableAmazon,
+    Calculation
   },
   provides: [
     'showDialog',
@@ -170,13 +182,26 @@ export default defineComponent({
     const searchAmazon = () => {
       childAmazon.value.fetchItemData('search', searchParamsRef.value)
     }
+
+    const conditionRef = ref(null)
+    const amazonConditionRef = ref(null)
+    function windowReload() {
+      if (state.market === 'rakuten' || state.market === 'yahoo') {
+        conditionRef.value.submitForm()
+      } else {
+        amazonConditionRef.value.submitForm()
+      }
+    }
     return {
       child,
       search,
       childAmazon,
       searchAmazon,
       linkTo,
-      ...toRefs(state)
+      ...toRefs(state),
+      windowReload,
+      conditionRef,
+      amazonConditionRef
     }
   }
 })

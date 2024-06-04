@@ -57,9 +57,7 @@
               となりました
             </p>
             <p>
-              ・当該ジャンルで{{
-                item.competition_item.shop_title
-              }}を除く上位売上商品は
+              ・当該ジャンルで{{ result.info.shop_title }}を除く上位売上商品は
               <el-link
                 type="primary"
                 @click="
@@ -133,26 +131,18 @@ const state = reactive({
   ...props
 })
 
-const getAllAuthPro = (auth) => {
-  return store.getters['example/getAllAuthPro'](auth)
+const getAllAuth = (auth) => {
+  return store.getters['example/getAllAuth'](auth)
 }
-const isStatTrendValid =
-  (getAllAuthPro('StatSimpleController') &&
-    !getAllAuthPro('StatSimpleInvisible')) ||
-  (getAllAuthPro('StatSimpleController') &&
-    !getAllAuthPro('YahooStatSimpleInvisible'))
+const isStatTrendValid = getAllAuth('StatSimple')
 
-const isRakutenShopValid =
-  getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible')
+const isRakutenShopValid = getAllAuth('RakutenShopController')
 
-const isRakutenItemValid =
-  getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible')
+const isRakutenItemValid = getAllAuth('RakutenItemController')
 
-const isYahooShopValid =
-  getAllAuthPro('ShopController') && !getAllAuthPro('YahooShopInvisible')
+const isYahooShopValid = getAllAuth('YahooShopController')
 
-const isYahooItemValid =
-  getAllAuthPro('ItemController') && !getAllAuthPro('YahooItemInvisible')
+const isYahooItemValid = getAllAuth('YahooItemController')
 
 const pushItemPage = (itemTitle, categoryPathTitle) => {
   const encodeItemTitle = encodeURIComponent(itemTitle)

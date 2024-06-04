@@ -65,7 +65,7 @@ import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { getTrendData } from 'src/api/stat'
+import { getTrendData, _handleParams } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
@@ -112,7 +112,9 @@ export default {
     })
     function getData(downloadType) {
       if (downloadType) {
-        NDownLoad(formatter(downloadType), '/stat/get-trend-data', downloadType)
+        let params = formatter(downloadType)
+        params = _handleParams(params)
+        NDownLoad(params, '/stat/get-trend-data', downloadType)
         return
       }
       state.tableData = []
@@ -125,7 +127,7 @@ export default {
           if (res.data.code === 20000) {
             state.categoryNum = res.data.data.summary?.category_num || []
             let isDouble = false
-            if (getAllAuthEnt('HotProductDouble')) {
+            if (getAllAuth('HotItemDouble')) {
               isDouble = true
             }
             state.resultList = [
@@ -188,6 +190,7 @@ export default {
     }
     const janRef = ref(null)
     const makerRef = ref(null)
+
     function formatterTableName(dates) {
       state.tableName = [
         {
@@ -255,13 +258,13 @@ export default {
           }
         },
         {
-          label: $t('$stat_brand'),
-          width: 180,
-          prop: 'brand_name',
+          label: $t('$stat_brand_amazon'),
+          width: 200,
+          prop: 'brand_name_amazon',
           headerRender(h, scope) {
             return (
               <div>
-                <span>{$t('$stat_brand')}</span>
+                 <span>{$t('$stat_brand_amazon')}</span>
                 <Tooltip msg={$t('$stat_brand_tooltip')}></Tooltip>
               </div>
             )
@@ -280,10 +283,12 @@ export default {
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+                  <span
+                    class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                  >
                     {$t('$stat_avg_price')}
                   </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+                  <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                     {$t('$stat_sale_share')}
                   </span>
                 </div>
@@ -311,16 +316,18 @@ export default {
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+                  <span
+                    class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                  >
                     {$t('$stat_avg_price')}
                   </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+                  <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                     {$t('$stat_sale_share')}
                   </span>
                 </div>
               )
             } else {
-              if (scope.jan === '--' || !getAllAuthEnt('JanChange')) {
+              if (scope.jan === '--' || !getAllAuth('StatEntJanTitleChange')) {
                 return (
                   <div>
                     <span>{scope.jan}</span>
@@ -351,10 +358,10 @@ export default {
         {
           label:
             prop.condition.show_type === 'sales'
-              ? getAllAuthEnt('RateVisible')
+              ? getAllAuth('StatEntRateVisible')
                 ? $t('$stat_jan_sales_table')
                 : $t('$stat_jan_sales_table1')
-              : getAllAuthEnt('RateVisible')
+              : getAllAuth('StatEntRateVisible')
               ? $t('$stat_jan_salesNum_table')
               : $t('$stat_jan_salesNum_table1'),
           width: 320,
@@ -362,10 +369,28 @@ export default {
           children: getChildren(dates)
         }
       ]
-      if (!getAllAuthEnt('AsinVisble')) {
-        state.tableName.splice(4, 1)
+
+      if (
+        (state.market === 'amazon' || state.market === 'amazontree')
+        && getAllAuth('StatEntAmazonBrandAnalysis')
+      ) {
+        state.tableName.splice(4, 0, {
+          label: $t('$stat_brand'),
+          width: 200,
+          render(h, scope) {
+            return (
+              <div>
+                <span>{scope.brand_name}</span>
+              </div>
+            )
+          }
+        })
       }
+      // if (!getAllAuthEnt('AsinVisble')) {
+      //   state.tableName.splice(4, 1)
+      // }
     }
+
     function formatterData(data) {
       let arr = []
       if (data?.list?.length > 0) {
@@ -382,6 +407,7 @@ export default {
           asin:
             item.info.asin && item.info.asin !== '0' ? item.info.asin : '--',
           brand_name: item.info.brand_name,
+          brand_name_amazon: item.info.brand_name_amazon,
           first_date: item.info.first_date
         }
         item.trend.push(item.total)
@@ -438,10 +464,12 @@ export default {
                     ? numFormat(scope['date' + index]?.sales / 1000)
                     : numFormat(scope['date' + index]?.num)}
                 </span>
-                <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+                <span
+                  class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                >
                   {numFormat(scope['date' + index]?.price)}
                 </span>
-                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+                <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                   {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales_share * 100, 2) +
                       '%'
@@ -466,10 +494,10 @@ export default {
                   ? numFormat(scope['date' + dates.length]?.sales / 1000)
                   : numFormat(scope['date' + dates.length]?.num)}
               </span>
-              <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}>
                 {numFormat(scope['date' + dates.length]?.price)}
               </span>
-              <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                 {prop.condition.show_type === 'sales'
                   ? numFormat(
                       scope['date' + dates.length]?.sales_share * 100,
@@ -486,8 +514,8 @@ export default {
       })
       return arr
     }
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     function formatter(download) {
       return {
@@ -503,38 +531,39 @@ export default {
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        calculation: prop.condition?.calculation, // 算法
         segment_type: 'asin',
         show_type: prop.condition.show_type,
         sort_type: prop.condition.sort_type,
         item_keyword: prop.condition?.keyword?.key,
-        dl_type: download // 下载方式
+        dl_type: download, // 下载方式
+        brand_id: prop.condition?.brand_id, // ブランドID
+        brand_title: prop.condition?.brand_title, // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
-      if (getAllAuthEnt('AsinVisble')) {
-        if (columnIndex === 4) {
-          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
-            return [1, 3]
-          }
-        }
-        if (columnIndex === 6 || columnIndex === 5) {
-          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
-            return [0, 0]
-          }
-        }
-      } else {
-        if (columnIndex === 4) {
-          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
-            return [1, 2]
-          }
-        }
-        if (columnIndex === 5) {
-          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
-            return [0, 0]
-          }
+      // if (getAllAuthEnt('AsinVisble')) {
+      if (columnIndex === 4) {
+        if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+          return [1, 3]
         }
       }
+      if (columnIndex === 6 || columnIndex === 5) {
+        if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+          return [0, 0]
+        }
+      }
+      // } else {
+      //   if (columnIndex === 4) {
+      //     if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+      //       return [1, 2]
+      //     }
+      //   }
+      //   if (columnIndex === 5) {
+      //     if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
+      //       return [0, 0]
+      //     }
+      //   }
+      // }
     }
     function getCharts(data) {
       const arr = []
@@ -548,6 +577,7 @@ export default {
       state.lineCompareOption = statScatterOption(arr)
       state.showcharts = true
     }
+
     return {
       ...toRefs(state),
       janRef,

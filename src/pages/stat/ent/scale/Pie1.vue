@@ -22,15 +22,13 @@
       </template>
       <template
         #btns
-        v-if="
-          $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
-        "
+        v-if="$store.getters['example/getAllAuth']('Download') && showDlall"
       >
         <NButton
           colorType="white"
           class="btn"
           @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
+          v-if="getAllAuth('Download')"
         >
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
           XLS ALL
@@ -115,13 +113,7 @@ export default {
                            <td style="color: ${params.color}">${
             params.name
           }:</td>
-                            <td>${
-                              props.showType === 'sales'
-                                ? numFormat(params.data.value / 1000) +
-                                  $t('$trend_bar4')
-                                : numFormat(params.data.value) +
-                                  $t('$trend_bar5')
-                            }</td>
+                            <td>${getTooltipText(params.data.value)}</td>
                             </tr>
                             </tbody>
                         </table>
@@ -172,14 +164,24 @@ export default {
     })
 
     const store = useStore()
-    const getAllAuthEnt = (auth) => {
-      return store.getters['example/getAllAuthEnt'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
+    }
+
+    function getTooltipText(value) {
+      if (props.showType === 'sales') {
+        return numFormat(value / 1000) + $t('$trend_bar4')
+      } else if (props.showType === 's_item_count') {
+        return numFormat(value) + $t('$sku_unit')
+      } else {
+        return numFormat(value) + $t('$trend_bar5')
+      }
     }
     return {
       ...toRefs(state),
       resize,
       emitDownload,
-      getAllAuthEnt
+      getAllAuth
     }
   }
 }

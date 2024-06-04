@@ -28,6 +28,11 @@ const routes = [
         ]
       },
       {
+        path: '/news/notice',
+        name: 'news',
+        component: () => import('pages/news/Index.vue')
+      },
+      {
         path: '/personal',
         meta: {
           title: $t('$personal')
@@ -58,6 +63,11 @@ const routes = [
             path: 'letter',
             name: 'personalLetter',
             component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'priceSimulation',
+            name: 'priceSimulation',
+            component: () => import('pages/priceSimulation/Index.vue')
           }
         ]
       },
@@ -591,11 +601,44 @@ const routes = [
         name: 'myShop',
         component: () => import('pages/dashboard/myShop.vue')
       },
-      // {
-      //   path: 'test',
-      //   component: () => import('pages/allPlatform/LeftCondition.vue')
-      //   // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
-      // },
+      {
+        path: '/plan',
+        name: 'plan',
+        meta: {
+          title: $t('$plan')
+        },
+        component: () => import('pages/plan/index.vue')
+      },
+      {
+        // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
+        path: '/rank',
+        meta: {
+          title: 'ランキング分析'
+        },
+        component: () => import('pages/rank/Index.vue'),
+        redirect: { name: 'rankIndex' },
+        children: [
+          {
+            path: 'index',
+            name: 'rankIndex',
+            component: () => import('pages/rank/index/Index.vue')
+          },
+          {
+            path: 'search',
+            name: 'rankSearch',
+            component: () => import('pages/rank/search/Index.vue')
+          }
+        ]
+      },
+      {
+        path: '/rank/detail',
+        meta: {
+          title: 'ランキング分析'
+        },
+        name: 'rankDetail',
+        component: () => import('pages/rank/detail/Index.vue')
+      },
+
       {
         path: 'error',
         beforeEnter: (to, from, next) => {

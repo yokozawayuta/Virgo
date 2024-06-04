@@ -11,7 +11,9 @@
       class="q-mt-md"
     ></Bar1>
     <Pie1
-      v-if="finish && !loading && dataSegmentType === 'maker'"
+      v-if="
+        finish && !loading && (dataSegmentType === 'maker' || dataSegmentType === 'brand')
+      "
       :title="segmentTypeMap[dataSegmentType] + $t('$scale_pie1')"
       :containOther="true"
       :data="data"
@@ -25,7 +27,11 @@
       v-if="finish && !loading"
       :title="
         segmentTypeMap[dataSegmentType] +
-        (dataSegmentType === 'maker' ? $t('$scale_index1') : $t('$scale_pie1'))
+        (
+          (dataSegmentType === 'maker' || dataSegmentType === 'brand')
+            ? $t('$scale_index1')
+            : $t('$scale_pie1')
+        )
       "
       :data="data"
       :segmentType="dataSegmentType"
@@ -48,9 +54,8 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getScaleData, STAT_URL } from 'src/api/stat.js'
+import { getScaleData, dlGetScaleData } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
 
@@ -79,7 +84,8 @@ export default {
         category: $t('$trend_tablep4'),
         maker: $t('$trend_tablep5'),
         gender: $t('$trend_tablep6'),
-        price_segment: $t('$trend_tablep7')
+        price_segment: $t('$trend_tablep7'),
+        brand: $t('$trend_tablep8'),
       }
     })
 
@@ -111,7 +117,7 @@ export default {
         dl_type: type
       }
 
-      NDownLoad(params, STAT_URL.GETSCALEDATA, type)
+      dlGetScaleData(params, type)
     }
 
     function handleResearch(params) {

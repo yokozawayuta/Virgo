@@ -55,6 +55,7 @@
   </div>
 </template>
 <script>
+// ショップ分析詳細 => ショップ情勢 => 日次
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -62,6 +63,7 @@ import { debounce } from 'lodash'
 
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { dateIsSameOrBefore, dayRangInMonth } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 
@@ -101,6 +103,11 @@ export default {
       },
       formRef: null
     })
+    if (store.getters['item/getShopDetailTime'].length > 0) {
+      const [startTime, endTime] = store.getters['item/getShopDetailTime']
+      state.dateStart = startTime
+      state.dateEnd = endTime
+    }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
@@ -158,6 +165,10 @@ export default {
       if (state.formRef) {
         try {
           await state.formRef.validate()
+          store.commit('item/setShopDetailDayTime', [
+            state.dateStart,
+            state.dateEnd
+          ])
           getData()
         } catch (error) {}
       }

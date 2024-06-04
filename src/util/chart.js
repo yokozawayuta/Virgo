@@ -6,7 +6,7 @@ import tinycolor from 'tinycolor2'
 
 import { getRotate } from 'src/util/chartsRotate.js'
 
-import { formatSalesUnit, formatNumUnit } from './numFormat'
+import { formatSalesUnit, formatNumUnit, formatSkuUnit } from './numFormat'
 /* eslint-disable camelcase */
 /*
     options = {
@@ -312,6 +312,15 @@ function useChart(options) {
         return ''
       }
       let data = formatNumUnit(value, 2, true)
+      data = data.replace('.00', '')
+      return data
+    }
+  } else if (options.unitType === 's_item_count') {
+    baseOption[axis].axisLabel.formatter = function (value) {
+      if (value < 5 && value > 0) {
+        return ''
+      }
+      let data = formatSkuUnit(value, 2, true)
       data = data.replace('.00', '')
       return data
     }

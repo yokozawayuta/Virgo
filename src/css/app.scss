@@ -604,6 +604,8 @@ label {
 
 .nint-dialog {
   .el-overlay-dialog {
+    background-color: var(--el-overlay-color-lighter);
+
     .el-dialog {
       width: var(--el-dialog-width);
       border-radius: 5px;
@@ -623,10 +625,8 @@ label {
       }
       .el-dialog__header {
         margin-right: 0px;
-        padding-top: 16px;
-        padding-bottom: 16px;
         font-size: 18px;
-        height: 56px;
+        padding: 16px 37px 16px 20px;
         color: white;
         background-image: linear-gradient(
           to right bottom,
@@ -734,4 +734,9 @@ label {
   &:hover {
     text-decoration: underline;
   }
+}
+.b-img-center {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
 }

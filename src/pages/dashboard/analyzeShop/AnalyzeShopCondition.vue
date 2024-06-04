@@ -79,14 +79,10 @@ const condition = reactive({
 const rakutenShops = ref([])
 const yahooShops = ref([])
 
-const getAllAuthPro = (auth) => {
-  return store.getters['example/getAllAuthPro'](auth)
+const getAllAuth = (auth) => {
+  return store.getters['example/getAllAuth'](auth)
 }
-const isStatTrendValid =
-  (getAllAuthPro('StatSimpleController') &&
-    !getAllAuthPro('StatSimpleInvisible')) ||
-  (getAllAuthPro('StatSimpleController') &&
-    !getAllAuthPro('YahooStatSimpleInvisible'))
+const isStatTrendValid = getAllAuth('StatSimple')
 
 const ruleForm = reactive({
   report_title: '',
@@ -148,10 +144,14 @@ const getMyShops = async () => {
     const { data } = await getMyShop()
     rakutenShops.value = data.data.rakuten
     yahooShops.value = data.data.yahoo
-    if (condition.market === 'rakuten' && rakutenShops.value.length > 0) {
-      condition.platform_shop_code = rakutenShops.value[0].platform_shop_code
-    } else if (condition.market === 'yahoo' && yahooShops.value.length > 0) {
-      condition.platform_shop_code = yahooShops.value[0].platform_shop_code
+    if (props.defaultCondition.platform_shop_code) {
+      condition.platform_shop_code = props.defaultCondition.platform_shop_code
+    } else {
+      if (condition.market === 'rakuten' && rakutenShops.value.length > 0) {
+        condition.platform_shop_code = rakutenShops.value[0].platform_shop_code
+      } else if (condition.market === 'yahoo' && yahooShops.value.length > 0) {
+        condition.platform_shop_code = yahooShops.value[0].platform_shop_code
+      }
     }
   } catch (e) {
     ElMessage('通信に失敗しました。')

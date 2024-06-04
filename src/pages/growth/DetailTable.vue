@@ -283,12 +283,6 @@
                   )
                 "
                 @click="jump('hotShop', scoped.row)"
-                v-if="
-                  !(
-                    ['amazon', 'amazontree'].includes(market) &&
-                    calculation === 'v1'
-                  )
-                "
               ></NormalBtn>
               <NormalBtn
                 :label="
@@ -461,7 +455,6 @@ export default defineComponent({
       }
     },
     market: {},
-    calculation: {},
     auth: {},
     tab: {}
   },

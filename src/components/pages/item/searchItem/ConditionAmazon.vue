@@ -457,11 +457,11 @@ export default defineComponent({
     const hasJANController = computed(() => {
       let result
       if (state.market === 'rakuten') {
-        result = store.getters['example/getAllAuthPro']('DLFileHasJan')
+        result = store.getters['example/getAllAuth']('JanOptionRakuten')
       } else if (state.market === 'yahoo') {
-        result = store.getters['example/getAllAuthPro']('YahooDLFileHasJan')
+        result = store.getters['example/getAllAuth']('JanOptionYahoo')
       } else {
-        result = store.getters['example/getAllAuthPro']('AmazonDLFileHasJan')
+        result = store.getters['example/getAllAuth']('JanOptionAmazon')
       }
       return result
     })

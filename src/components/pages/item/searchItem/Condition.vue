@@ -115,7 +115,7 @@
               <NInput v-model="tag" name="tag"></NInput>
             </el-form-item>
 
-            <el-form-item v-if="statSimpleController">
+            <el-form-item v-if="statSimple">
               <template #label>
                 {{ $t('$inventory') }}
                 <Tooltip :msg="$t('$itemTooltipRakuten2')" />
@@ -378,8 +378,8 @@ export default defineComponent({
     }, 500)
 
     // stat(Old) or statSimple(New)
-    const statSimpleController = computed(() =>
-      store.getters['example/getAllAuthPro']('StatSimpleController')
+    const statSimple = computed(() =>
+      store.getters['example/getAllAuth']('StatSimple')
     )
     onMounted(() => {
       if (route.query.cid_path) {
@@ -404,11 +404,11 @@ export default defineComponent({
     const hasJANController = computed(() => {
       let result
       if (state.market === 'rakuten') {
-        result = store.getters['example/getAllAuthPro']('DLFileHasJan')
+        result = store.getters['example/getAllAuth']('JanOptionRakuten')
       } else if (state.market === 'yahoo') {
-        result = store.getters['example/getAllAuthPro']('YahooDLFileHasJan')
+        result = store.getters['example/getAllAuth']('JanOptionYahoo')
       } else {
-        result = store.getters['example/getAllAuthPro']('AmazonDLFileHasJan')
+        result = store.getters['example/getAllAuth']('JanOptionAmazon')
       }
       return result
     })
@@ -417,7 +417,7 @@ export default defineComponent({
     }
     return {
       hasJANController,
-      statSimpleController,
+      statSimple,
       formatterNum,
       getCategory,
       ...toRefs(state),

@@ -3,12 +3,7 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-        {{
-          $t('$hotShop_table1') +
-          (showType === 'sales'
-            ? $t('$hotShop_table26')
-            : $t('$hotShop_table27'))
-        }}
+        {{ getTableLabelText() }}
       </template>
       <template #content>
         <NTable :tableName="tableName" :tableData="result">
@@ -162,7 +157,14 @@ export default {
           } else {
             return (
               <div>
-                <div>{$t('$hotShop_table7')}</div>
+                <div>
+                  {$t('$hotShop_table7')}{' '}
+                  {props.showType === 'sales'
+                    ? $t('$stat_sales_price')
+                    : props.showType === 's_item_count'
+                    ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+                    : $t('$hotShop_table15')}
+                </div>
                 <div style="border-top:1px solid #eee">
                   {$t('$hotShop_table8')}
                 </div>
@@ -234,15 +236,19 @@ export default {
 
     function geneHeader() {
       let label
-      if (getAllAuthEnt('RateVisible')) {
+      if (getAllAuth('StatEntRateVisible')) {
         label =
           props.showType === 'sales'
             ? $t('$hotShop_table9')
+            : props.showType === 's_item_count'
+            ? $t('$sku_table1')
             : $t('$hotShop_table10')
       } else {
         label =
           props.showType === 'sales'
             ? $t('$hotShop_table23')
+            : props.showType === 's_item_count'
+            ? $t('$sku') + '(' + $t('$sku_unit') + ')'
             : $t('$hotShop_table24')
       }
 
@@ -254,7 +260,7 @@ export default {
           fitColumn: true,
           render(h, row) {
             let shareRow = ''
-            if (getAllAuthEnt('RateVisible')) {
+            if (getAllAuth('StatEntRateVisible')) {
               shareRow = (
                 <div style="border-top:1px solid #eee; width: 138px">
                   {' '}
@@ -273,28 +279,31 @@ export default {
         tableName2.push(header)
       })
 
-      tableName2.push({
-        label: $t('$hotShop_table11'),
-        width: 150,
-        align: 'right',
-        fitColumn: true,
-        render(h, row) {
-          let shareRow = ''
-          if (getAllAuthEnt('RateVisible')) {
-            shareRow = (
-              <div style="border-top:1px solid #eee; min-width: 138px">
-                {row['total_' + props.showType + '_share']}
+      if (props.showType !== 's_item_count') {
+        tableName2.push({
+          label: $t('$hotShop_table11'),
+          width: 150,
+          align: 'right',
+          fitColumn: true,
+          render(h, row) {
+            let shareRow = ''
+            if (getAllAuth('StatEntRateVisible')) {
+              shareRow = (
+                <div style="border-top:1px solid #eee; min-width: 138px">
+                  {row['total_' + props.showType + '_share']}
+                </div>
+              )
+            }
+            return (
+              <div>
+                <div> {row['total_' + props.showType]}</div>
+                {shareRow}
               </div>
             )
           }
-          return (
-            <div>
-              <div> {row['total_' + props.showType]}</div>
-              {shareRow}
-            </div>
-          )
-        }
-      })
+        })
+      }
+
       const tableName2Tmp = [{ label, children: tableName2, align: 'left' }]
 
       state.tableName = [...tableName1, ...tableName2Tmp]
@@ -313,16 +322,29 @@ export default {
       emit('switchTab', shop)
     }
 
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
-    }
     function emitRefresh() {
       emit('refresh')
+    }
+
+    function getTableLabelText() {
+      let p1 = ''
+      if (props.showType === 'sales') {
+        p1 = $t('$hotShop_table26')
+      } else if (props.showType === 's_item_count') {
+        p1 = $t('$sku_order')
+      } else {
+        p1 = $t('$hotShop_table27')
+      }
+      return $t('$hotShop_table1') + p1
+    }
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     return {
       ...toRefs(state),
       emitDownload,
-      emitRefresh
+      emitRefresh,
+      getTableLabelText
     }
   }
 }

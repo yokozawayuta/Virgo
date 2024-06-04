@@ -12,6 +12,13 @@
           </span>
         </template>
       </div>
+      <Calculation
+        :market="market"
+        :syncLocal="true"
+        classType="save-to-local-type"
+        @change="windowReload"
+        v-if="tab === '2'"
+      ></Calculation>
       <div class="b-flex stat-tab-content">
         <a
           v-for="item in tabList"
@@ -28,7 +35,11 @@
       </div>
       <div class="tab-contents">
         <AnalysisItemList v-if="tab === '1'"></AnalysisItemList>
-        <ShopAds v-if="tab === '2'" @addBreadCrumb="addBreadCrumb"></ShopAds>
+        <ShopAds
+          v-if="tab === '2'"
+          @addBreadCrumb="addBreadCrumb"
+          ref="shopAdsRef"
+        ></ShopAds>
         <ItemAds v-if="tab === '3'" @addBreadCrumb="addBreadCrumb"></ItemAds>
         <MarketTrack
           v-if="['4', '5', '7', '6', '8'].indexOf(tab) > -1"
@@ -48,12 +59,14 @@ import { getShopTitle } from 'src/api/shop'
 import router from 'src/router/index.js'
 import { filterParams, getShopSession } from 'src/util/diff'
 
+import Calculation from 'src/components/Calculation'
+
 import AnalysisItemList from './AnalysisItemList.vue'
 import ItemAds from './ItemAds/Index'
 import MarketTrack from './marketTrack.vue'
 import ShopAds from './shopAds/Index'
 export default {
-  components: { AnalysisItemList, MarketTrack, ShopAds, ItemAds },
+  components: { AnalysisItemList, MarketTrack, ShopAds, ItemAds, Calculation },
   setup() {
     const route = useRoute()
     const state = reactive({
@@ -288,11 +301,18 @@ export default {
       }
       state.breadCrumb.push({ title: label })
     }
+
+    const shopAdsRef = ref(null)
+    function windowReload() {
+      shopAdsRef.value.submitForm()
+    }
     return {
       ...toRefs(state),
       goToPath,
       switchTab,
-      addBreadCrumb
+      addBreadCrumb,
+      windowReload,
+      shopAdsRef
     }
   }
 }

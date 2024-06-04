@@ -54,7 +54,7 @@
               class="mqitem"
               v-if="
                 !authError &&
-                !getAllAuthPro('CsvDownloadForbidden') &&
+                getAllAuth('Download') &&
                 reportType != 9 &&
                 reportType != 10 &&
                 reportType != 11
@@ -72,7 +72,7 @@
               class="mqitem"
               v-if="
                 !authError &&
-                !getAllAuthPro('CsvDownloadForbidden') &&
+                getAllAuth('Download') &&
                 reportType != 9 &&
                 reportType != 10 &&
                 reportType != 11
@@ -830,8 +830,8 @@ export default {
       })
     })
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     return {
@@ -846,7 +846,7 @@ export default {
       fetchCondition,
       resize,
       debounceSetReport,
-      getAllAuthPro
+      getAllAuth
     }
   }
 }

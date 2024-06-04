@@ -7,7 +7,7 @@ import { BASE_URL } from 'src/api/base.js'
 import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { clearNintLocalStorage } from 'src/util/localstorage.js'
+import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
 
 // elmessage 单例
 let messageInstance = null
@@ -117,6 +117,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
     'Accept-Language': 'ja'
+
     // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
@@ -132,7 +133,7 @@ api.interceptors.response.use(
       !response.config.dl_type
     ) {
       authAlertCount++
-      clearNintLocalStorage()
+      clearLocalStorageExceptReadItem()
       window.location.reload(true)
       return
     }
@@ -157,9 +158,7 @@ api.interceptors.response.use(
         !err.response.config.dl_type
       ) {
         authAlertCount++
-
-        clearNintLocalStorage()
-
+        clearLocalStorageExceptReadItem()
         window.location.reload(true)
         return
       }
@@ -226,6 +225,16 @@ api.interceptors.response.use(
 api.interceptors.request.use(
   function (config) {
     config.dl_type = config.data?.dl_type
+
+    const queryData = config.data
+    if (queryData.market) {
+      let market = queryData.market
+      if (market === 'amazontree') {
+        market = 'amazon'
+      }
+
+      config.headers.Calculation = store.state.example.calculation[market] || ''
+    }
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
     // 在发送请求之前做些什么
     return config

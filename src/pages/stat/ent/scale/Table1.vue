@@ -3,11 +3,7 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-        {{
-          segmentTypeMap[segmentType] +
-          (showType === 'sales' ? $t('$scale_tablep2') : $t('$scale_tablep3')) +
-          $t('$scale_tablep1')
-        }}
+        {{ getTableLabelText() }}
       </template>
 
       <template #content>
@@ -26,15 +22,13 @@
       </template>
       <template
         #btns
-        v-if="
-          $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
-        "
+        v-if="$store.getters['example/getAllAuth']('Download') && showDlall"
       >
         <NButton
           colorType="white"
           class="btn"
           @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
+          v-if="getAllAuth('Download')"
         >
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
           XLS ALL
@@ -99,7 +93,8 @@ export default {
         category: $t('$trend_tablep4'),
         maker: $t('$trend_tablep5'),
         gender: $t('$trend_tablep6'),
-        price_segment: $t('$trend_tablep7')
+        price_segment: $t('$trend_tablep7'),
+        brand: $t('$trend_tablep8'),
       }
     })
 
@@ -148,6 +143,8 @@ export default {
           label:
             props.showType === 'sales'
               ? $t('$trend_table4')
+              : props.showType === 's_item_count'
+              ? $t('$sku') + '(' + $t('$sku_unit') + ')'
               : $t('$trend_table5'),
           minWidth: '30%',
           align: 'right',
@@ -170,13 +167,26 @@ export default {
     }
 
     const store = useStore()
-    const getAllAuthEnt = (auth) => {
-      return store.getters['example/getAllAuthEnt'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
+    }
+
+    function getTableLabelText() {
+      let p1 = ''
+      if (props.showType === 'sales') {
+        p1 = $t('$scale_tablep2')
+      } else if (props.showType === 's_item_count') {
+        p1 = $t('$sku')
+      } else {
+        p1 = $t('$scale_tablep3')
+      }
+      return state.segmentTypeMap[props.segmentType] + p1 + $t('$scale_tablep1')
     }
     return {
       ...toRefs(state),
       emitDownload,
-      getAllAuthEnt
+      getAllAuth,
+      getTableLabelText
     }
   }
 }

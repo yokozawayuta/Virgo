@@ -13,20 +13,10 @@
         </div>
       </template>
       <template #content>
-        <div class="total" v-if="showType === 'num'">
-          {{
-            $t('$scale_bar7', {
-              value: formatNumUnit(data.summary.condition_total, 2)
-            })
-          }}
+        <div class="total">
+          {{ getSummaryText(data.summary.condition_total) }}
         </div>
-        <div class="total" v-else>
-          {{
-            $t('$scale_bar6', {
-              value: formatSalesUnit(data.summary.condition_total, 2)
-            })
-          }}
-        </div>
+
         <div
           :id="chartId + 'bar'"
           :style="{ height: height + 'px', minHeight: '400px' }"
@@ -42,15 +32,13 @@
       </template>
       <template
         #btns
-        v-if="
-          $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
-        "
+        v-if="$store.getters['example/getAllAuth']('Download') && showDlall"
       >
         <NButton
           colorType="white"
           class="btn"
           @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
+          v-if="getAllAuth('Download')"
         >
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
           XLS ALL
@@ -83,7 +71,11 @@ import { useStore } from 'vuex'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
-import { formatNumUnit, formatSalesUnit } from 'src/util/numFormat.js'
+import {
+  formatNumUnit,
+  formatSalesUnit,
+  formatSkuUnit
+} from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
 import NButton from 'src/components/NButton'
@@ -116,7 +108,8 @@ export default {
         category: $t('$trend_tablep4'),
         maker: $t('$trend_tablep5'),
         gender: $t('$trend_tablep6'),
-        price_segment: $t('$trend_tablep7')
+        price_segment: $t('$trend_tablep7'),
+        brand: $t('$trend_tablep8')
       }
     })
 
@@ -137,11 +130,7 @@ export default {
                           <tbody>
                            <tr>
                            <td>${params.name}:</td>
-                            <td>${
-                              props.showType === 'sales'
-                                ? formatSalesUnit(params.data.value, 2)
-                                : formatNumUnit(params.data.value, 2)
-                            }</td>
+                            <td>${formatValue(params.data.value)}</td>
                             </tr>
                             </tbody>
                         </table>`
@@ -161,7 +150,11 @@ export default {
       const list = props.data.list
 
       const label =
-        props.showType === 'sales' ? $t('$scale_bar2') : $t('$scale_bar3')
+        props.showType === 'sales'
+          ? $t('$scale_bar2')
+          : props.showType === 's_item_count'
+          ? $t('$sku')
+          : $t('$scale_bar3')
       legend.push({
         title: label,
         name: label,
@@ -207,9 +200,42 @@ export default {
     })
 
     const store = useStore()
-    const getAllAuthEnt = (auth) => {
-      return store.getters['example/getAllAuthEnt'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
+
+    function getSummaryText(value) {
+      if (props.showType === 'num') {
+        return $t('$scale_bar7', {
+          value: formatValue(value)
+        })
+      } else if (props.showType === 's_item_count') {
+        if (props.segmentType === 'category') {
+          return ''
+        } else {
+          return $t('$sku_total', {
+            value: formatValue(value)
+          })
+        }
+      } else {
+        return $t('$scale_bar6', {
+          value: formatValue(value)
+        })
+      }
+    }
+
+    function formatValue(value) {
+      let result = ''
+      if (props.showType === 'num') {
+        result = formatNumUnit(value, 2)
+      } else if (props.showType === 's_item_count') {
+        result = formatSkuUnit(value, 2)
+      } else {
+        result = formatSalesUnit(value, 2)
+      }
+      return result
+    }
+
     return {
       ...toRefs(state),
       legendToggleSelect,
@@ -217,7 +243,8 @@ export default {
       formatSalesUnit,
       formatNumUnit,
       emitDownload,
-      getAllAuthEnt
+      getAllAuth,
+      getSummaryText
     }
   }
 }

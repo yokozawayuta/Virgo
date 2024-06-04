@@ -13,20 +13,10 @@
         </div>
       </template>
       <template #content>
-        <div class="total" v-if="showType === 'num'">
-          {{
-            $t('$trend_bar2', {
-              value: numFormat(data.summary.condition_total)
-            })
-          }}
+        <div class="total" v-if="showType !== 's_item_count'">
+          {{ getSummaryText(data.summary.condition_total) }}
         </div>
-        <div class="total" v-else>
-          {{
-            $t('$trend_bar3', {
-              value: numFormat(data.summary.condition_total / 1000)
-            })
-          }}
-        </div>
+
         <div
           :id="chartId + 'bar'"
           :style="{ height: height + 'px', minHeight: '400px' }"
@@ -88,12 +78,7 @@ export default {
                           <tbody>
                            <tr>
                             <td >${params.name}:</td>
-                            <td>${
-                              props.showType === 'sales'
-                                ? numFormat(params.data / 1000) +
-                                  $t('$trend_bar4')
-                                : numFormat(params.data) + $t('$trend_bar5')
-                            }</td>
+                            <td>${getTooltipText(params.data)}</td>
                             </tr>
                             </tbody>
                         </table>`
@@ -111,7 +96,11 @@ export default {
       const yAxisData = []
       const trend = props.data.total_data?.condition_sum?.trend || []
       const label =
-        props.showType === 'sales' ? $t('$trend_bar6') : $t('$trend_bar7')
+        props.showType === 'sales'
+          ? $t('$trend_bar6')
+          : props.showType === 's_item_count'
+          ? $t('$total_sku')
+          : $t('$trend_bar7')
       legend.push({
         title: label,
         name: label,
@@ -146,12 +135,39 @@ export default {
       mergeOption(option)
       init()
     })
+
+    function getSummaryText(value) {
+      if (props.showType === 'num') {
+        return $t('$trend_bar2', {
+          value: numFormat(value)
+        })
+      } else if (props.showType === 's_item_count') {
+        return $t('$sku_total', {
+          value: numFormat(value) + $t('$sku_unit')
+        })
+      } else {
+        return $t('$trend_bar3', {
+          value: numFormat(value / 1000)
+        })
+      }
+    }
+
+    function getTooltipText(value) {
+      if (props.showType === 'sales') {
+        return numFormat(value / 1000) + $t('$trend_bar4')
+      } else if (props.showType === 's_item_count') {
+        return numFormat(value) + $t('$sku_unit')
+      } else {
+        return numFormat(value) + $t('$trend_bar5')
+      }
+    }
     return {
       ...toRefs(state),
       legendToggleSelect,
       resize,
       numFormat,
-      emitDownload
+      emitDownload,
+      getSummaryText
     }
   }
 }

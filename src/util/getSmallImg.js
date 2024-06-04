@@ -67,4 +67,60 @@ function getSmallImg(market, img) {
   return img
 }
 
-export { getSmallImg }
+/**
+ * @param string itemImage
+ * @return string
+ */
+function getRakutenSmallImg2(itemImage, size) {
+  if (itemImage.includes('?')) {
+    if (itemImage.includes('fitin')) {
+      itemImage = itemImage.replace(
+        /fitin=d+?:d+/g,
+        'fitin=' + size + ':' + size
+      )
+    } else {
+      itemImage += '&fitin=' + size + ':' + size
+    }
+    itemImage = itemImage + '&_ex=' + size + 'x' + size
+  } else {
+    itemImage =
+      itemImage + '?_ex=' + size + 'x' + size + '&fitin=' + size + ':' + size
+  }
+  itemImage = itemImage.replace(/\/\/shop\./g, '//tshop.')
+  return itemImage
+}
+
+/**
+ * size 为 /i/c/ 中的 c
+ * @param string itemImage
+ * @return string
+ */
+function getYahooSmallImg2(itemImage, size) {
+  if (itemImage.search(/\/i\/[a-zA-Z]\//g) !== -1) {
+    itemImage = itemImage.replace(/\/i\/[a-zA-Z]\//g, '/i/' + size + '/')
+  } else {
+    itemImage = itemImage.replace(/size=w/, 'size=' + size)
+  }
+  return itemImage
+}
+
+/**
+ * size 为 US60 中的 60
+ * @param string itemImage
+ * @return string
+ */
+function getAmazonSmallImg2(itemImage, size) {
+  itemImage = itemImage.replace(/_AC_USd+_da./g, '')
+  itemImage = itemImage.replace(/.jpg/g, '._AC_UL' + size + '_da.jpg')
+  itemImage = itemImage.replace(/.png/g, '._AC_UL' + size + '_da.png')
+  itemImage = itemImage.replace(/.gif/g, '._AC_UL' + size + '_da.gif')
+
+  return itemImage
+}
+
+export {
+  getSmallImg,
+  getRakutenSmallImg2,
+  getYahooSmallImg2,
+  getAmazonSmallImg2
+}

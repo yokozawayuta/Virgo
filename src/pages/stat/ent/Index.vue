@@ -25,6 +25,7 @@
         v-model="condition"
         @search="getReload"
         @changeBreadcrumb="changeBreadcrumb"
+        @handleOpenDialog="handleOpenDialog"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -39,7 +40,7 @@
             "
             @click="
               index > allCategoryClickAble && index < breadCrumb.length - 2
-                ? changeCid(item)
+                ? clickBreadcrumb(item)
                 : ''
             "
           >
@@ -76,39 +77,31 @@
           </div>
           <div>
             <ScaleIndex
-              v-if="tab === '1'"
+              v-if="tab === TabType.SCALE"
               :condition="condition"
               @research="handleResearch"
               ref="scaleRef"
             ></ScaleIndex>
             <Trend
-              v-if="tab === '2'"
+              v-if="tab === TabType.TREND"
               :condition="condition"
               ref="trendRef"
             ></Trend>
             <HotShop
-              v-if="
-                tab === '4' &&
-                (market === 'rakuten'
-                  ? getAllAuthEnt('RakutenShopSearch')
-                  : market === 'yahoo'
-                  ? getAllAuthEnt('YahooShopSearch')
-                  : getAllAuthEnt('AmazonShopSearch'))
-              "
+              v-if="tab === TabType.SHOP"
               :condition="condition"
               ref="hotShopRef"
               @switchTab="changeTabFromShopToScale"
             ></HotShop>
             <CategoryPrice
-              v-if="tab === '7' && getAllAuthEnt('AttributePrice')"
+              v-if="tab === TabType.CATEGORY_PRICE"
               :condition="condition"
               ref="priceRef"
             ></CategoryPrice>
             <JanHotItem
               v-if="
-                tab === '3' &&
-                ((market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
-                  (market === 'yahoo' && getAllAuthEnt('YahooProduct')))
+                tab === TabType.JAN_HOT_ITEM
+                && (market === 'rakuten' || market === 'yahoo')
               "
               :condition="condition"
               ref="janItemRef"
@@ -116,37 +109,45 @@
             ></JanHotItem>
             <AsinHotItem
               v-if="
-                tab === '3' &&
-                market === 'amazon' &&
-                getAllAuthEnt('AmazonProduct')
+                tab === TabType.JAN_HOT_ITEM  &&
+                market === 'amazon'
               "
               :condition="condition"
               ref="asinItemRef"
               @refresh="refresh($event)"
             ></AsinHotItem>
             <HotItem
-              v-if="
-                tab === '5' &&
-                (market === 'rakuten'
-                  ? getAllAuthEnt('RakutenHotItem')
-                  : market === 'yahoo'
-                  ? getAllAuthEnt('YahooHotItem')
-                  : getAllAuthEnt('AmazonHotItem'))
-              "
+              v-if="tab === TabType.HOT_ITEM"
               :condition="condition"
               system="ent"
               ref="hotItemRef"
-              @callback="switchTab('1', $event)"
+              @callback="switchTab(TabType.SCALE, $event)"
               @refresh="refresh($event)"
             ></HotItem>
+            <template v-if="isTagGroup">
+              <MakerScale
+                v-if="tab === TabType.MAKER_SCALE && !isTag"
+                :condition="condition"
+                :isEnt="true"
+                @research="handleResearch"
+                ref="makerScaleRef"
+              ></MakerScale>
+              <MakerTrend
+                v-if="tab === TabType.MAKER_TREND && !isTag"
+                :condition="condition"
+                :isEnt="true"
+                ref="makerTrendRef"
+              ></MakerTrend>
+            </template>
           </div>
         </div>
       </div>
     </div>
+    <BrandAnalysisDialog ref="dialogRef" />
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, watch, ref, computed } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { isEqual } from 'lodash'
@@ -155,8 +156,11 @@ import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
+import BrandAnalysisDialog from 'src/components/BrandAnalysisDialog'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
 import Tooltip from 'src/components/Tooltip.vue'
+import MakerScale from 'src/components/pages/stat/scale/MakerScaleIndex'
+import MakerTrend from 'src/components/pages/stat/trend/MakerTrendIndex'
 
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
@@ -167,6 +171,7 @@ import LeftCondition from '../component/LeftCondition.vue'
 import ScaleIndex from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
+
 export default {
   components: {
     Tooltip,
@@ -179,9 +184,31 @@ export default {
     HotItem,
     ScaleIndex,
     ConditionFrame,
-    EntTopCondition
+    EntTopCondition,
+    MakerScale,
+    MakerTrend,
+    BrandAnalysisDialog
   },
   setup() {
+    const TabType = {
+      // ジャンル規模
+      SCALE: '1',
+      // ジャンル情勢
+      TREND: '2',
+      // JAN別人気商品 | AmazonAsin
+      JAN_HOT_ITEM: '3',
+      // 人気ショップ
+      SHOP: '4',
+      // 人気商品
+      HOT_ITEM: '5',
+      // ジャンル価格分布
+      CATEGORY_PRICE: '7',
+      // タグシェア
+      MAKER_SCALE: '8',
+      // タグ情勢
+      MAKER_TREND: '9'
+    }
+    Object.freeze(TabType)
     const route = useRoute()
     const state = reactive({
       isFinished: false,
@@ -191,6 +218,9 @@ export default {
       hotShopRef: null,
       hotItemRef: null,
       janItemRef: null,
+      makerScaleRef: null,
+      makerTrendRef: null,
+      dialogRef:null,
       asinItemRef: null,
       priceRef: null,
       topConditionRef: null,
@@ -198,114 +228,117 @@ export default {
       breadCrumb: [],
       condition: {},
       market: route.query?.Cpage || 'rakuten',
-      tab: route.query?.type || '1',
+      tab: route.query?.type || TabType.SCALE,
       tabList: [
         {
-          type: '1',
+          type: TabType.SCALE,
           name: $t('$stat_shopScale'),
           icon: 'fas fa-chart-bar'
         },
         {
-          type: '2',
+          type: TabType.TREND,
           name: $t('$stat_shopSituation'),
           icon: 'fas fa-chart-line'
         }
       ]
     })
+
     const consitionlist = ref(
       localStorage.getItem(state.market + 'entSearchCondition')
         ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
         : []
     )
+
+    const isTag = computed(() => {
+      return state.condition.tag_id
+    })
+
+    const isTagGroup = computed(() => {
+      return state.condition.tag_group_id
+    })
+
+
     if (consitionlist.value.length > 0) {
       state.condition = consitionlist.value[consitionlist.value.length - 1]
     }
-    if (getAllAuthEnt('AttributePrice')) {
-      // 价格带权限
-      state.tabList.push({
-        type: '7',
-        name: $t('$stat_shopPrice'),
-        icon: 'fas fa-table'
-      })
-    }
-    if (state.market === 'amazon' && getAllAuthEnt('AmazonProduct')) {
+
+    // ジャンル価格分布
+    state.tabList.push({
+      type: TabType.CATEGORY_PRICE,
+      name: $t('$stat_shopPrice'),
+      icon: 'fas fa-table'
+    })
+
+    if (state.market === 'amazon') {
       // AmazonAsin
       state.tabList.push({
-        type: '3',
+        type: TabType.JAN_HOT_ITEM,
         name: $t('$stat_asinHotItem'),
         icon: 'fa fa-fw fa-barcode',
         tooltip: true,
         msg: $t('$stat_asinHotItem_tooltip')
       })
     }
-    if (
-      (state.market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
-      (state.market === 'yahoo' && getAllAuthEnt('YahooProduct'))
-    ) {
-      // RakutenJAN别人气商品 || 可以访问YahooJAN别人气商品
+
+    if (state.market === 'rakuten' || state.market === 'yahoo') {
+      // RakutenJAN別人気商品 || YahooJAN別人気商品
       state.tabList.push({
-        type: '3',
+        type: TabType.JAN_HOT_ITEM,
         name: $t('$stat_janHotItem'),
         icon: ' fa fa-fw fa-barcode',
         tooltip: true,
         msg: $t('$stat_janHotItem_tooltip')
       })
     }
-    if (
-      (state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) ||
-      (state.market === 'yahoo' && getAllAuthEnt('YahooHotItem')) ||
-      (state.market === 'amazon' && getAllAuthEnt('AmazonHotItem'))
-    ) {
-      // 人气商品
-      state.tabList.push({
-        type: '5',
-        name: $t('$stat_hotItem'),
-        icon: 'fas fa-shopping-cart',
-        tooltip: true,
-        msg: $t('$stat_hotItem_tooltip')
-      })
-    }
-    if (
-      (state.market === 'rakuten' && getAllAuthEnt('RakutenShopSearch')) ||
-      (state.market === 'yahoo' && getAllAuthEnt('YahooShopSearch')) ||
-      (state.market === 'amazon' && getAllAuthEnt('AmazonShopSearch'))
-    ) {
-      // 人气店铺
-      state.tabList.push({
-        type: '4',
-        name: $t('$stat_hotShop'),
-        icon: 'fas fa-store'
-      })
-    }
+
+    // 人気商品
+    state.tabList.push({
+      type: TabType.HOT_ITEM,
+      name: $t('$stat_hotItem'),
+      icon: 'fas fa-shopping-cart',
+      tooltip: true,
+      msg: $t('$stat_hotItem_tooltip')
+    })
+
+    // 人気ショップ
+    state.tabList.push({
+      type: TabType.SHOP,
+      name: $t('$stat_hotShop'),
+      icon: 'fas fa-store'
+    })
+
     if (route.query?.reset) {
       state.condition = {}
     }
+
     if (route.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.query.cid_path)
     }
+
     if (route.query?.maker_title) {
       state.condition.maker_title = decodeURIComponent(route.query.maker_title)
     }
+
     if (route.query?.price_start) {
       state.condition.price_start = route.query.price_start
     }
+
     if (route.query?.price_end) {
       state.condition.price_end = route.query.price_end
     }
+
     if (route.query?.unique_shop_code) {
       state.condition.unique_shop_code = decodeURIComponent(
         route.query.unique_shop_code
       )
     }
+
     if (route.query?.date_start) {
       state.condition.date_start = route.query.date_start
     }
+
     if (route.query?.date_end) {
       state.condition.date_end = route.query.date_end
-    }
-
-    if (route.query?.calculation) {
-      state.condition.calculation = route.query.calculation
     }
 
     if (route.query?.market) {
@@ -318,7 +351,13 @@ export default {
         ...JSON.parse(decodeURIComponent(route.query.condition))
       }
     }
+
     state.condition.product_type = 'ent'
+
+    function handleOpenDialog() {
+      state.dialogRef.openDialog()
+    }
+
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
         state.breadCrumb = []
@@ -333,7 +372,7 @@ export default {
         )
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
-            if (state.tab === '3') {
+            if (state.tab === TabType.JAN_HOT_ITEM) {
               state.breadCrumb.push({ title: $t('$stat_hot_item') })
             } else {
               state.breadCrumb.push({ title: item.name })
@@ -344,7 +383,7 @@ export default {
       } else {
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
-            if (state.tab === '3') {
+            if (state.tab === TabType.JAN_HOT_ITEM) {
               state.breadCrumb[state.breadCrumb.length - 1].title =
                 $t('$stat_hot_item')
             } else {
@@ -354,6 +393,7 @@ export default {
         })
       }
     }
+
     function changeCondition(type, params) {
       state.condition = {
         ...state.condition,
@@ -392,13 +432,36 @@ export default {
         searchData()
       }
     }
+
+    // タグID、タググループIDのどちらかありの場合は、人気商品に遷移させる
+    // タグID、タググループIDどちらもなしの場合かつタグ情勢とタグシェアの場合は、ジャンル規模に遷移させる
+    function switchTabForTagSearch() {
+      const nextTabType = (isTagGroup.value || isTag.value)
+        ? TabType.HOT_ITEM
+        : (state.tab === TabType.MAKER_SCALE || state.tab === TabType.MAKER_TREND)
+          ? TabType.SCALE
+          : state.tab
+
+      if (state.tab !== nextTabType) {
+        state.tab = nextTabType
+        router.push({
+          name: 'ent',
+          query: {
+            type: nextTabType
+          }
+        })
+      }
+    }
+
     let a = 0
     async function getReload($event) {
+      switchTabForTagSearch()
+
       if (a === 0) {
         state.isFinished = true
         getCategoryListArr($event)
       }
-      if (state.tab === '7') {
+      if (state.tab === TabType.CATEGORY_PRICE) {
         nextTick(() => {
           state.topConditionRef.searchData(true)
         })
@@ -407,10 +470,12 @@ export default {
       a++
       searchData($event)
     }
+
     function refresh(param) {
       state.condition.cid_path = param.cid_path
       state.conditionRef.nextCid(state.condition.cid_path)
     }
+
     function switchTab(type, param) {
       state.tab = type
       if (param) {
@@ -423,12 +488,16 @@ export default {
         name: 'ent',
         query: { type: state.tab, Cpage: state.market }
       })
-      if (state.tab === '7') {
-        state.topConditionRef.searchData(true)
-      } else {
-        state.topConditionRef.searchData()
-      }
+
+      nextTick(() => {
+        if (state.tab === TabType.CATEGORY_PRICE) {
+          state.topConditionRef.searchData(true)
+        } else {
+          state.topConditionRef.searchData()
+        }
+      })
     }
+
     function switchTab1(type, $event) {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(
@@ -441,11 +510,17 @@ export default {
         switchTab(type)
       }
     }
+
     async function handleResearch(params) {
       if (params.segmentType === 'category') {
         await state.conditionRef.nextCid(params.info.cid_path)
       } else if (params.segmentType === 'maker') {
         state.condition.maker_title = params.info.maker_title
+        state.topConditionRef.segment_type = 'category'
+        state.condition.segment_type = 'category'
+      } else if (params.segmentType === 'brand'){
+        state.condition.brand_title = params.info.brand_name
+        state.condition.brand_id = params.info.brand_id
         state.topConditionRef.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'age') {
@@ -464,102 +539,202 @@ export default {
         state.scaleRef.getData()
       }
     }
-    watch(
-      () => state.condition.calculation,
-      (newVal, oldval) => {
+
+    // タブ名を取得する
+    function getTabName() {
+      const commonTabs = [{
+        type: TabType.HOT_ITEM,
+        name: $t('$stat_hotItem'),
+        icon: 'fas fa-shopping-cart'
+      },
+      {
+        type: TabType.SHOP,
+        name: $t('$stat_hotShop'),
+        icon: 'fas fa-store'
+      }]
+
+      if (isTagGroup.value) {
         state.tabList = [
           {
-            type: '1',
-            name: $t('$stat_shopScale'),
+            type: TabType.MAKER_SCALE,
+            name: $t('$maker6'),
             icon: 'fas fa-chart-bar'
           },
           {
-            type: '2',
-            name: $t('$stat_shopSituation'),
+            type: TabType.MAKER_TREND,
+            name: $t('$maker7'),
             icon: 'fas fa-chart-line'
-          }
+          },
+          ...commonTabs
         ]
-        if (getAllAuthEnt('AttributePrice')) {
-          // 价格带权限
-          state.tabList.push({
-            type: '7',
-            name: $t('$stat_shopPrice'),
-            icon: 'fas fa-table'
-          })
-        }
-        if (state.market === 'amazon' && getAllAuthEnt('AmazonProduct')) {
-          // AmazonAsin
-          state.tabList.push({
-            type: '3',
-            name: $t('$stat_asinHotItem'),
-            icon: ' fa fa-fw fa-barcode',
-            tooltip: true,
-            msg: $t('$stat_asinHotItem_tooltip')
-          })
-        }
-        if (
-          (state.market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
-          (state.market === 'yahoo' && getAllAuthEnt('YahooProduct'))
-        ) {
-          // RakutenJAN别人气商品 || 可以访问YahooJAN别人气商品
-          state.tabList.push({
-            type: '3',
-            name: $t('$stat_janHotItem'),
-            icon: ' fa fa-fw fa-barcode',
-            tooltip: true,
-            msg: $t('$stat_janHotItem_tooltip')
-          })
-        }
-        if (
-          (state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) ||
-          (state.market === 'yahoo' && getAllAuthEnt('YahooHotItem')) ||
-          (state.market === 'amazon' && getAllAuthEnt('AmazonHotItem'))
-        ) {
-          // 人气商品
-          state.tabList.push({
-            type: '5',
+      } else if (isTag.value) {
+        state.tabList = [
+          {
+            type: TabType.HOT_ITEM,
             name: $t('$stat_hotItem'),
             icon: 'fas fa-shopping-cart',
             tooltip: true,
             msg: $t('$stat_hotItem_tooltip')
-          })
-        }
-        if (
-          (state.market === 'rakuten' && getAllAuthEnt('RakutenShopSearch')) ||
-          (state.market === 'yahoo' && getAllAuthEnt('YahooShopSearch')) ||
-          (state.market === 'amazon' && getAllAuthEnt('AmazonShopSearch'))
-        ) {
-          // 人气店铺
-          state.tabList.push({
-            type: '4',
+          },
+          {
+            type: TabType.SHOP,
             name: $t('$stat_hotShop'),
             icon: 'fas fa-store'
-          })
-        }
-        if (state.condition.calculation === 'v1' && state.market === 'amazon') {
-          for (let i = 0; i < state.tabList.length; i++) {
-            if (state.tabList[i].type === '5') {
-              state.tabList.splice(i, 1)
-              i--
-            }
-            if (state.tabList[i].type === '4') {
-              state.tabList.splice(i, 1)
-              i--
-            }
           }
-        }
-      },
-      {
-        deep: true,
-        immediate: true
+        ]
+      } else {
+        state.tabList = [
+          {
+            type: TabType.SCALE,
+            name: $t('$stat_shopScale'),
+            icon: 'fas fa-chart-bar'
+          },
+          {
+            type: TabType.TREND,
+            name: $t('$stat_shopSituation'),
+            icon: 'fas fa-chart-line'
+          },
+          {
+            type: TabType.CATEGORY_PRICE,
+            name: $t('$stat_shopPrice'),
+            icon: 'fas fa-table'
+          },
+          state.market === 'amazon'
+            ?
+              {
+                type: TabType.JAN_HOT_ITEM,
+                name: $t('$stat_asinHotItem'),
+                icon: 'fa fa-fw fa-barcode',
+                tooltip: true,
+                msg: $t('$stat_asinHotItem_tooltip')
+              }
+            :
+              {
+                type: TabType.JAN_HOT_ITEM,
+                name: $t('$stat_janHotItem'),
+                icon: ' fa fa-fw fa-barcode',
+                tooltip: true,
+                msg: $t('$stat_janHotItem_tooltip')
+              },
+          ...commonTabs
+        ]
       }
-    )
+    }
+
+    // タブのデータを取得する
+    function geTabData() {
+      if (state.tab === TabType.HOT_ITEM) {
+        nextTick(() => {
+          state.hotItemRef.getData('')
+        })
+      } else if (state.tab === TabType.CATEGORY_PRICE) {
+        nextTick(() => {
+          state.priceRef.getData()
+        })
+      } else if (
+        state.tab === TabType.JAN_HOT_ITEM
+        && state.market === 'amazon'
+      ) {
+        nextTick(() => {
+          state.asinItemRef.getData('')
+        })
+      } else if (
+        state.tab === TabType.JAN_HOT_ITEM
+        && (state.market === 'rakuten' || state.market === 'yahoo')
+      ) {
+        nextTick(() => {
+          state.janItemRef.getData('')
+        })
+      } else if (state.tab === TabType.SCALE) {
+        nextTick(() => {
+          state.scaleRef.getData('')
+        })
+      } else if (state.tab === TabType.TREND) {
+        nextTick(() => {
+          state.trendRef.getData('')
+        })
+      } else if (
+        state.tab === TabType.SHOP
+        && (
+          state.market === 'rakuten'
+          || state.market === 'yahoo'
+          || state.market === 'amazon'
+        )
+      ) {
+        nextTick(() => {
+          state.hotShopRef.getData('')
+        })
+      } else if (state.tab === TabType.MAKER_SCALE) {
+        nextTick(() => {
+          state.makerScaleRef.getData('')
+        })
+      } else if (state.tab === TabType.MAKER_TREND) {
+        nextTick(() => {
+          state.makerTrendRef.getData('')
+        })
+      }
+    }
+
+    // パンくずリストにタグ情報を追加する
+    function addTagBreadcrumb(arr) {
+      state.breadCrumb = state.breadCrumb.filter((item) => {
+        return !['tagGroup', 'tag'].includes(item.type)
+      })
+
+      const index = state.breadCrumb.length - 1
+      const tmpArr = []
+      arr.forEach((item) => {
+        if (item.type === 'tagGroup') {
+          tmpArr.push({ ...item, title: item.tgLabel })
+        } else {
+          tmpArr.push({ ...item, title: item.tLabel })
+        }
+      })
+      state.breadCrumb.splice(index, 0, ...tmpArr)
+    }
+
+    function getTagBreadcrumb() {
+      if (state.condition.tag_group_id) {
+        const breadCrumbParams = [
+          {
+            type: 'tagGroup',
+            value: state.condition?.tagInfo?.tgId,
+            tgId: state.condition?.tagInfo?.tgId,
+            tgLabel: state.condition?.tagInfo?.tgLabel,
+            tLabel: '',
+            tId: ''
+          }
+        ]
+        addTagBreadcrumb(breadCrumbParams)
+      } else if (state.condition.tag_id) {
+        const breadCrumbParams = [
+          {
+            type: 'tagGroup',
+            value: state.condition?.tagInfo?.tgId,
+            tgId: state.condition?.tagInfo?.tgId,
+            tgLabel: state.condition?.tagInfo?.tgLabel,
+            tLabel: '',
+            tId: '',
+            title: state.condition?.tagInfo?.tgLabel
+          },
+          {
+            type: 'tag',
+            tId: state.condition?.tagInfo?.tId,
+            tLabel: state.condition?.tagInfo?.tLabel,
+            title: state.condition?.tagInfo?.tLabel
+          }
+        ]
+        addTagBreadcrumb(breadCrumbParams)
+      }
+    }
+
     function searchData(categoryArr) {
       const conditionList = localStorage.getItem(
         state.market + 'entSearchCondition'
       )
         ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
         : []
+
       if (conditionList.length < 1) {
         conditionList.push(state.condition)
       } else {
@@ -586,58 +761,17 @@ export default {
         state.market + 'entSearchCondition',
         JSON.stringify(conditionList)
       )
+
+      getTabName()
       getCategoryListArr(categoryArr)
-      if (
-        state.tab === '5' &&
-        ((state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) ||
-          (state.market === 'yahoo' && getAllAuthEnt('YahooHotItem')) ||
-          (state.market === 'amazon' && getAllAuthEnt('AmazonHotItem')))
-      ) {
-        nextTick(() => {
-          state.hotItemRef.getData('')
-        })
-      } else if (state.tab === '7' && getAllAuthEnt('AttributePrice')) {
-        nextTick(() => {
-          state.priceRef.getData()
-        })
-      } else if (
-        state.tab === '3' &&
-        state.market === 'amazon' &&
-        getAllAuthEnt('AmazonProduct')
-      ) {
-        nextTick(() => {
-          state.asinItemRef.getData('')
-        })
-      } else if (
-        state.tab === '3' &&
-        ((state.market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
-          (state.market === 'yahoo' && getAllAuthEnt('YahooProduct')))
-      ) {
-        nextTick(() => {
-          state.janItemRef.getData('')
-        })
-      } else if (state.tab === '1') {
-        nextTick(() => {
-          state.scaleRef.getData('')
-        })
-      } else if (state.tab === '2') {
-        nextTick(() => {
-          state.trendRef.getData('')
-        })
-      } else if (
-        state.tab === '4' &&
-        ((state.market === 'rakuten' && getAllAuthEnt('RakutenShopSearch')) ||
-          (state.market === 'yahoo' && getAllAuthEnt('YahooShopSearch')) ||
-          (state.market === 'amazon' && getAllAuthEnt('AmazonShopSearch')))
-      ) {
-        nextTick(() => {
-          state.hotShopRef.getData('')
-        })
-      }
+      getTagBreadcrumb()
+      geTabData()
     }
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
+
     function changeCid(param, flag = true) {
       if (!param.unique_key) {
         state.condition.cid_path = param.cid_path
@@ -655,6 +789,27 @@ export default {
         )
       }
     }
+
+    function clickBreadcrumbTag(param) {
+      if (param.type !== 'tag') {
+        state.condition.tag_group_id = param.tgId
+        delete state.condition.tag_id
+        searchData()
+        const index = state.breadCrumb.length - 2
+        if (state.breadCrumb[index].type === 'tag') {
+          state.breadCrumb.splice(index, 1)
+        }
+      }
+    }
+
+    function clickBreadcrumb(param) {
+      if (['tag', 'tagGroup'].includes(param.type)) {
+        clickBreadcrumbTag(param)
+      } else {
+        changeCid(param)
+      }
+    }
+
     function changeTab(param) {
       state.condition.maker_title = param.maker_title
       state.condition.price_start = param.minPrice
@@ -670,7 +825,7 @@ export default {
     function changeTabFromShopToScale(shopInfo) {
       state.condition.shop_title = shopInfo.shop_title
       state.condition.unique_shop_code = shopInfo.unique_shop_code
-      switchTab('1')
+      switchTab(TabType.SCALE)
     }
 
     function changeBreadcrumb(categoryArr) {
@@ -700,65 +855,72 @@ export default {
     // }
 
     const allCategoryClickAble = computed(() => {
-      if (getAllAuthEnt('AttributeAllCategory')) {
+      if (getAllAuth('AllCategory')) {
         return 1
       } else {
         return 2
       }
     })
+
     return {
       ...toRefs(state),
+      TabType,
+      isTag,
+      isTagGroup,
       switchTab,
       switchTab1,
       handleResearch,
       searchData,
-      getAllAuthEnt,
+      getAllAuth,
       changeCid,
       changeTab,
       changeTabFromShopToScale,
+      clickBreadcrumb,
       changeBreadcrumb,
       changeCondition,
       getReload,
       // selectCondition,
       consitionlist,
       allCategoryClickAble,
-      refresh
+      refresh,
+      handleOpenDialog
       // openDialog
     }
   }
 }
 </script>
+
 <style scoped lang="scss">
-.tab-content {
-  background: #fff;
-  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
-  min-height: 666px;
-  padding: 20px 10px 60px;
-}
+  .tab-content {
+    background: #fff;
+    box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+    min-height: 666px;
+    padding: 20px 10px 60px;
+  }
 
-.blue {
-  color: #337ab7;
-  cursor: pointer;
-  text-decoration: none;
-}
+  .blue {
+    color: #337ab7;
+    cursor: pointer;
+    text-decoration: none;
+  }
 
-.blue:hover {
-  text-decoration: underline;
-}
-.condition-history {
-  position: absolute;
-  top: 30px;
-  right: 20px;
-  i {
-    font-size: 20px;
+  .blue:hover {
+    text-decoration: underline;
+  }
+  .condition-history {
+    position: absolute;
+    top: 30px;
+    right: 20px;
+    i {
+      font-size: 20px;
+      cursor: pointer;
+    }
+    i:hover {
+      color: #337ab7;
+    }
+  }
+  .condition-content {
+    color: #337ab7;
     cursor: pointer;
   }
-  i:hover {
-    color: #337ab7;
-  }
-}
-.condition-content {
-  color: #337ab7;
-  cursor: pointer;
-}
 </style>

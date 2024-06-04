@@ -78,6 +78,7 @@
   </ResultFrame>
 </template>
 <script>
+// ショップ分析詳細 => ショップ追跡
 import { computed, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -86,6 +87,7 @@ import { debounce } from 'lodash'
 import { getTrackData } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import store from 'src/store/index.js'
 import { setShopSession } from 'src/util'
 import {
   getHtml,
@@ -149,6 +151,11 @@ export default {
       },
       formRef: null
     })
+    if (store.getters['item/getShopDetailTime'].length > 0) {
+      const [startTime, endTime] = store.getters['item/getShopDetailTime']
+      state.dateStart = startTime
+      state.dateEnd = endTime
+    }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
@@ -415,6 +422,12 @@ export default {
           }
         ]
       } else {
+        let msg = ''
+        if (params.track_type === 'new_item') {
+          msg = '初回取得日'
+        } else if (params.track_type === 'rank') {
+          msg = 'ランク入り日'
+        }
         state.tableName = [
           // img 商品名 category 日期
           {
@@ -481,7 +494,7 @@ export default {
             fitColumn: true
           },
           {
-            label: $t('$logDate'),
+            label: msg,
             width: 100,
             prop: 'update_date',
             fitColumn: true
@@ -604,6 +617,10 @@ export default {
       if (state.formRef) {
         try {
           await state.formRef.validate()
+          store.commit('item/setShopDetailDayTime', [
+            state.dateStart,
+            state.dateEnd
+          ])
           getData('search', '')
         } catch (error) {}
       }

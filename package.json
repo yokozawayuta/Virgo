@@ -18,6 +18,8 @@
     "build:testb": "cross-env NODE_ENV=testb quasar build",
     "build:testb2": "cross-env NODE_ENV=testb2 quasar build",
     "build:testb3": "cross-env NODE_ENV=testb3 quasar build",
+    "build:testb4": "cross-env NODE_ENV=testb4 quasar build",
+    "build:testb5": "cross-env NODE_ENV=testb5 quasar build",
     "build:pre": "cross-env NODE_ENV=pre quasar build",
     "build:prod": "cross-env NODE_ENV=prod quasar build"
   },
@@ -28,6 +30,7 @@
     "@fortawesome/free-solid-svg-icons": "^6.4.2",
     "@fortawesome/vue-fontawesome": "^3.0.3",
     "@gtm-support/vue-gtm": "^2.0.0",
+    "@notion-render/client": "^0.0.2",
     "@quasar/extras": "^1.0.0",
     "axios": "^0.21.1",
     "core-js": "^3.6.5",

@@ -8,7 +8,7 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js
 
-const { config } = require('@fortawesome/fontawesome-svg-core')
+// const { config } = require('@fortawesome/fontawesome-svg-core')
 const ESLintPlugin = require('eslint-webpack-plugin')
 const { configure } = require('quasar/wrappers')
 module.exports = configure(function (ctx) {
@@ -58,6 +58,10 @@ module.exports = configure(function (ctx) {
             return require('./config/.env.testb2.json')
           case 'testb3':
             return require('./config/.env.testb3.json')
+          case 'testb4':
+            return require('./config/.env.testb4.json')
+          case 'testb5':
+            return require('./config/.env.testb5.json')
           case 'pre':
             return require('./config/.env.pre.json')
           case 'prod':
@@ -124,7 +128,7 @@ module.exports = configure(function (ctx) {
       proxy: {
         '/api': {
           // '/api'是代理标识，用于告诉node，url前面是/api的就是使用代理的
-          target: 'https://ec-test.nint.jp/api',
+          target: 'https://ec-test4.nint.jp/api',
           // target: 'http://ec.tnint.jp/api',
           changeOrigin: true, // 是否跨域
           pathRewrite: {

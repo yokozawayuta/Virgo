@@ -101,7 +101,7 @@ export default defineComponent({
     const toDay = new Date()
 
     const OtherPeriod = computed(() =>
-      store.getters['example/getAllAuthPro']('OtherPeriod')
+      store.getters['example/getAllAuth']('OtherPeriod')
     )
     const lastMaxMonth = () => {
       if (OtherPeriod.value) {

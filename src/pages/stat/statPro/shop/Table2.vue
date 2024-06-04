@@ -7,6 +7,8 @@
           $t('$hotShop_table12') +
           (showType === 'sales'
             ? $t('$hotShop_table26')
+            : showType === 's_item_count'
+            ? $t('$sku_order')
             : $t('$hotShop_table27'))
         }}
       </template>
@@ -15,7 +17,7 @@
           colorType="white"
           class="q-mr-xs"
           @click="emitDownload('xls')"
-          v-if="!getAllAuthPro('CsvDownloadForbidden')"
+          v-if="getAllAuth('Download')"
         >
           <q-icon name="fas fa-download"></q-icon>
           XLS DL
@@ -24,7 +26,7 @@
           colorType="white"
           class="q-mr-xs"
           @click="emitDownload('csv')"
-          v-if="!getAllAuthPro('CsvDownloadForbidden')"
+          v-if="getAllAuth('Download')"
         >
           <q-icon name="fas fa-download"></q-icon>
           CSV DL
@@ -115,8 +117,10 @@ export default {
           price: numFormat(item.price),
           sales: numFormat(item.sales / 1000),
           num: numFormat(item.num),
+          s_item_count: numFormat(item.s_item_count),
           sales_share: getShare(item.sales_share, '-'),
           num_share: getShare(item.num_share, '-'),
+          s_item_count_share: getShare(item.s_item_count_share, '-'),
           hot_item_num: numFormat(item.hot_item_num),
           shop_noticeable: item.info.shop_noticeable,
           shop_noticed: item.info.shop_noticed,
@@ -197,6 +201,7 @@ export default {
           fitColumn: true,
           prop: 'num'
         },
+
         {
           label: $t('$hotShop_table16'),
           headerRender() {
@@ -229,6 +234,7 @@ export default {
           fitColumn: true,
           prop: 'num_share'
         },
+
         {
           width: 120,
           fitColumn: true,
@@ -315,6 +321,40 @@ export default {
           prop: 'hot_item_num'
         })
       }
+
+      if (props.showType === 's_item_count') {
+        state.tableName.splice(6, 0, {
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$sku')}</span>
+                <br />
+                <span>({$t('$sku_unit')})</span>
+              </div>
+            )
+          },
+          minWidth: 80,
+          align: 'right',
+          fitColumn: true,
+          prop: 's_item_count'
+        })
+        state.tableName.splice(9, 0, {
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$sku')}</span>
+                <br />
+                <span>{$t('$hotShop_table16P2')}</span>
+              </div>
+            )
+          },
+          minWidth: 80,
+          align: 'right',
+          fitColumn: true,
+          prop: 's_item_count_share'
+        })
+      }
+
       geneData()
     })
 
@@ -388,8 +428,8 @@ export default {
       emit('download', type)
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function emitRefresh() {
@@ -398,7 +438,7 @@ export default {
     return {
       ...toRefs(state),
       emitDownload,
-      getAllAuthPro,
+      getAllAuth,
       emitRefresh
     }
   }

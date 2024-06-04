@@ -1,5 +1,9 @@
 import { _post } from 'boot/axios'
+import { ElMessage } from 'element-plus'
 
+import { isDateIntervalExceedsOneYear } from 'src/util/date'
+import { NDownLoad } from 'src/util/download'
+import { open, close } from 'src/util/loading.js'
 export const SHOP_URL = {
   GETITEMLISTTRACK: '/shop/get-item-list-track',
   GETITEMLIST: '/shop/get-item-list',
@@ -17,6 +21,7 @@ export const SHOP_URL = {
   GETDATERANGE: '/auth/get-date-range',
   GETAMAZONITEMTREND: '/shop/get-amazon-item-trend'
 }
+
 //  改名追击， 价格追击列表
 export function getItemListTrack(params) {
   return _post(SHOP_URL.GETITEMLISTTRACK, params)
@@ -63,7 +68,95 @@ export function getTrendDetail(params) {
 }
 // 获取比较店铺类目
 export function getShopScaleSales(params) {
-  return _post(SHOP_URL.GETSHOPSCALESALES, params)
+  if (!params.show_type) {
+    params.show_type = 'sales'
+  }
+  if (params.show_type === 's_item_count') {
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage({
+        message: `
+        商品点数の選択は、期間は1年間以内にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
+
+      return Promise.reject('')
+    }
+  }
+
+  return new Promise((resolve, reject) => {
+    let timeout = 0
+    const func = () => {
+      _post(SHOP_URL.GETSHOPSCALESALES, params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            resolve(res)
+          } else if (res.data.code === 20001) {
+            if (timeout >= 20) {
+              ElMessage.warning(
+                'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+              )
+              reject('')
+            } else {
+              setTimeout(() => {
+                // 在2秒后执行
+                timeout++
+                func()
+              }, 3000)
+            }
+          } else {
+            resolve(res)
+          }
+        })
+        .catch((res) => {
+          reject(res)
+        })
+    }
+    func()
+  })
+}
+
+export function dlGetShopScaleSales(params, type) {
+  open()
+  if (params.show_type === 's_item_count') {
+    if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
+      ElMessage({
+        message: `
+        商品点数の選択は、期間は1年間以内にしてください。
+        `,
+        dangerouslyUseHTMLString: true,
+        type: 'warning'
+      })
+      close()
+      return
+    }
+  }
+  let timeout = 0
+  const func = async () => {
+    try {
+      const result = await NDownLoad(params, SHOP_URL.GETSHOPSCALESALES, type)
+      if (result === 20001) {
+        if (timeout >= 20) {
+          ElMessage.warning(
+            'リクエストがタイムアウトしました。後でもう一度お試しください。!'
+          )
+          close()
+        } else {
+          setTimeout(() => {
+            // 在2秒后执行
+            timeout++
+            func()
+          }, 3000)
+        }
+      } else {
+        close()
+      }
+    } catch (error) {
+      close()
+    }
+  }
+  func()
 }
 // 关注\取消关注商品接口
 export function noticeShopItem(params) {
@@ -75,5 +168,6 @@ export function getDateRange(params) {
 }
 // 亚马逊店铺商品详细
 export function getAmazonItemTrend(params) {
+  params.market = 'amazon'
   return _post(SHOP_URL.GETAMAZONITEMTREND, params)
 }
