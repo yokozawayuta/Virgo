@@ -104,6 +104,7 @@ export default {
       tableName: [],
       loading: true,
       makerName: '',
+      brandName: '',
       minPrice: '',
       maxPrice: '',
       showDialog: false,
@@ -460,8 +461,17 @@ export default {
                 const jumpName = e.point.series.name
                 const price = e.point.name.split('-')
                 price[1] = price[1].split('(')[0]
-                if (e.point.series.name !== 'その他メーカー') {
-                  openDialog(jumpName, price[0], price[1])
+                if (
+                  e.point.series.name !== 'その他メーカー'
+                  && e.point.series.name !== 'その他ブランド'
+                ) {
+                  if(prop.condition?.group_type === 'brand') {
+                    console.log(11111,jumpName)
+                    openDialogWithBrand(jumpName, price[0], price[1])
+                  } else {
+                    console.log(22222,jumpName)
+                    openDialogWithMaker(jumpName, price[0], price[1])
+                  }
                 }
               }
             }
@@ -470,7 +480,31 @@ export default {
         series: seriesData
       })
     }
-    function openDialog(name, price1, price2) {
+
+    function openDialogWithBrand(name, price1, price2) {
+      state.brandName = name
+      state.minPrice = price1
+      price2 = price2 * 1
+      state.maxPrice = isNaN(price2) ? '' : price2
+      state.showDialog = true
+      state.url3 = `${process.env.BASEURL}/v/statEnt?type=3&Cpage=${
+        state.market
+      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
+        state.minPrice
+      }&price_end=${state.maxPrice}`
+      state.url5 = `${process.env.BASEURL}/v/statEnt?type=5&Cpage=${
+        state.market
+      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
+        state.minPrice
+      }&price_end=${state.maxPrice}`
+      state.url4 = `${process.env.BASEURL}/v/statEnt?type=4&Cpage=${
+        state.market
+      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
+        state.minPrice
+      }&price_end=${state.maxPrice}`
+    }
+
+    function openDialogWithMaker(name, price1, price2) {
       state.makerName = name
       state.minPrice = price1
       price2 = price2 * 1
@@ -492,12 +526,14 @@ export default {
         state.minPrice
       }&price_end=${state.maxPrice}`
     }
+
     function goTo(type) {
       state.showDialog = false
       nextTick(() => {
         emit('changeTab', {
           tab: type,
           maker_title: decodeURIComponent(state.makerName),
+          brand_title: decodeURIComponent(state.brandName),
           minPrice: state.minPrice,
           maxPrice: state.maxPrice
         })
