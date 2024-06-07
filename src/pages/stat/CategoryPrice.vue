@@ -125,7 +125,7 @@ export default {
                 let dataColNum = 0
                 res.data.data.list.forEach((item) => {
                   const obj = {
-                    maker_name: item.maker_name,
+                    maker_name: item.name,
                     total: 0
                   }
                   dataColNum = item.data.length
@@ -262,12 +262,13 @@ export default {
         gender: prop.condition?.gender, // 性别
         price_start: prop.condition.priceStart,
         price_end: prop.condition.priceEnd,
-        maker_num: prop.condition.maker_num,
+        show_num: prop.condition.show_num,
         show_type: prop.condition.show_type,
         differ_num: prop.condition.differ_num,
         differ_price: prop.condition.differ_price,
         other_price: prop.condition.other_price,
-        other_maker: prop.condition.other_maker,
+        is_include_others: prop.condition.is_include_others,
+        group_type: prop.condition.group_type,
         dl_type: downloadType, // 下载方式
         brand_id: prop.condition?.brand_id, // ブランドID
         brand_title: prop.condition?.brand_title, // ブランド名
@@ -389,7 +390,7 @@ export default {
           ])
         })
         seriesData.unshift({
-          name: item.maker_name,
+          name: item.name,
           data: mayData,
           dataLabels: {
             enabled: true,
@@ -400,7 +401,7 @@ export default {
               "<tr><td style='color:" +
               colorArr[index1] +
               "'>" +
-              item.maker_name +
+              item.name +
               '：</td> <td>{point.y:.2f}%</td></tr>'
           },
           color: colorArr[index1]

@@ -97,7 +97,7 @@
         :title="$t('$stat_maker_num')"
         :disabled="disabled"
         size="4"
-        v-model="maker_num"
+        v-model="show_num"
         :dataList="makerList"
         Id="makerListId"
       ></NStatSelect>
@@ -152,9 +152,18 @@
       <NStatSelect
         :title="$t('$stat_other')"
         size="2"
-        v-model="other_maker"
+        v-model="is_include_others"
         :dataList="priceList"
         Id="priceListId1"
+      ></NStatSelect>
+    </el-col>
+    <el-col :span="4">
+      <NStatSelect
+        :title="$t('$stat_segment')"
+        size="2"
+        v-model="group_type"
+        :dataList="groupTypeList"
+        Id="groupType"
       ></NStatSelect>
     </el-col>
   </el-row>
@@ -272,7 +281,7 @@ export default {
       priceStart: cloneDeep(props.condition.priceStart) || 0,
       priceEnd: cloneDeep(props.condition.priceEnd) || null,
       defaultPrice: cloneDeep(props.condition.defaultPrice) || null,
-      maker_num: cloneDeep(props.condition.maker_num) || 10,
+      show_num: cloneDeep(props.condition.show_num) || 10,
       makerList: [],
       cutType: cloneDeep(props.condition.cutType) || 0,
       cutList: [
@@ -289,7 +298,12 @@ export default {
         { label: $t('$stat_include'), value: 1 },
         { label: $t('$stat_not_include'), value: 0 }
       ],
-      other_maker: cloneDeep(props.condition.other_maker) || 0,
+      is_include_others: cloneDeep(props.condition.is_include_others) || 0,
+      group_type: cloneDeep(props.condition.group_Type) || 'maker',
+      groupTypeList: [
+        { label: 'メーカー', value: 'maker' },
+        { label: 'ブランド', value: 'brand' }
+      ],
       priceMaxDisabled: false,
       differNumDisabled: false,
       differPriceDisabled: false,
@@ -307,11 +321,14 @@ export default {
     watch(
       () => props.condition.maker_title,
       (newVal, oldVal) => {
-        if (props.condition.maker_title) {
-          state.maker_num = 1
+        if (
+          props.condition.maker_title
+          && props.condition.segment_type === 'maker'
+        ) {
+          state.show_num = 1
           state.disabled = true
         } else {
-          state.maker_num = cloneDeep(props.condition.maker_num) || 10
+          state.show_num = cloneDeep(props.condition.show_num) || 10
           state.disabled = false
         }
       },
@@ -387,7 +404,7 @@ export default {
     function reset() {
       state.priceStart = 0
       // state.priceEnd = state.defaultPrice
-      state.maker_num = 10
+      state.show_num = 10
       state.show_type = 'sales'
       state.cutType = '0'
       state.differ_num = 10
@@ -396,7 +413,7 @@ export default {
           state.priceEnd ? numFormat(state.priceEnd / 1000).replace(',', '') : 0
         ) * 100
       state.other_price = 0
-      state.other_maker = 0
+      state.is_include_others = 0
       emit('changeCondition', state)
     }
 

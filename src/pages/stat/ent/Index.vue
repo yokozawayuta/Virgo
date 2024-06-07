@@ -402,16 +402,18 @@ export default {
         show_type: params.show_type,
         priceStart: params.priceStart,
         priceEnd: params.priceEnd,
-        maker_num: params.maker_num,
+        show_num: params.show_num,
         differ_num: params.differ_num,
         differ_price: params.differ_price,
         other_price: params.other_price,
-        other_maker: params.other_maker,
+        is_include_others: params.is_include_others,
+        group_type: params.group_type,
         sort_type: params.sort_type,
         keyword: params.keyword,
         cutType: params.cutType,
-        defaultPrice: params.defaultPrice
+        defaultPrice: params.defaultPrice,
       }
+
       if (type === 'changePrice') {
         if (
           state.condition.price_start &&
