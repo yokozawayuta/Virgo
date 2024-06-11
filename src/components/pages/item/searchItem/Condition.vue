@@ -331,6 +331,10 @@ export default defineComponent({
       state.inventory = ''
       state.advertise = ''
       state.jancode = ''
+      
+      // Clear specific local storage items
+      localStorage.removeItem(state.market + 'itemSearchCondition')
+
       nextTick(() => {
         state.showCategory = true
       })
