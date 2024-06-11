@@ -76,25 +76,21 @@
   </el-row>
   <el-row v-if="tab === '7'">
     <el-col :span="4">
-      <div class="search-condition">
-        <span class="title">{{ $t('$stat_min') }}</span>
-        <el-input
-          v-model="priceStart"
-          @input="changePriceMin"
-          :placeholder="$t('$stat_priceStart_placeholder')"
-        ></el-input>
-        <span class="title">{{ $t('$stat_max') }}</span>
-        <el-input
-          v-model="priceEnd"
-          :disabled="priceMaxDisabled"
-          @input="changePriceMax"
-          :placeholder="$t('$stat_priceEnd_placeholder')"
-        ></el-input>
-      </div>
+      <NStatSelect
+        :title="$t('$stat_segment')"
+        size="2"
+        v-model="group_type"
+        :dataList="groupTypeList"
+        Id="groupType"
+      ></NStatSelect>
     </el-col>
     <el-col :span="4">
       <NStatSelect
-        :title="$t('$stat_maker_num')"
+        :title="
+          group_type === 'maker'
+            ? $t('$stat_maker_num')
+            : $t('$stat_brand_num')
+          "
         :disabled="disabled"
         size="4"
         v-model="show_num"
@@ -150,7 +146,11 @@
     </el-col>
     <el-col :span="4">
       <NStatSelect
-        :title="$t('$stat_other')"
+        :title="
+          group_type === 'maker'
+            ? $t('$stat_other_maker')
+            : $t('$stat_other_brand')
+          "
         size="2"
         v-model="is_include_others"
         :dataList="priceList"
@@ -158,13 +158,21 @@
       ></NStatSelect>
     </el-col>
     <el-col :span="4">
-      <NStatSelect
-        :title="$t('$stat_segment')"
-        size="2"
-        v-model="group_type"
-        :dataList="groupTypeList"
-        Id="groupType"
-      ></NStatSelect>
+      <div class="search-condition">
+        <span class="title">{{ $t('$stat_min') }}</span>
+        <el-input
+          v-model="priceStart"
+          @input="changePriceMin"
+          :placeholder="$t('$stat_priceStart_placeholder')"
+        ></el-input>
+        <span class="title">{{ $t('$stat_max') }}</span>
+        <el-input
+          v-model="priceEnd"
+          :disabled="priceMaxDisabled"
+          @input="changePriceMax"
+          :placeholder="$t('$stat_priceEnd_placeholder')"
+        ></el-input>
+      </div>
     </el-col>
   </el-row>
   <div class="search-btn">
@@ -299,7 +307,7 @@ export default {
         { label: $t('$stat_not_include'), value: 0 }
       ],
       is_include_others: cloneDeep(props.condition.is_include_others) || 0,
-      group_type: cloneDeep(props.condition.group_Type) || 'maker',
+      group_type: cloneDeep(props.condition.group_type) || 'maker',
       groupTypeList: [
         { label: 'メーカー', value: 'maker' },
         { label: 'ブランド', value: 'brand' }
