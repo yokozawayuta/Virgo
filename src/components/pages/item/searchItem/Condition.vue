@@ -374,7 +374,8 @@ export default defineComponent({
       }
       if (route?.query?.cid_path) {
         const cidPath = decodeURIComponent(route.query.cid_path)
-        const res = await checkCidPath(paramsForCheck,cidPath); // 使用 await 等待结果
+        //cidPathの権限をチェックする
+        const res = await checkCidPath(paramsForCheck,cidPath);
         if (res) {
           state.cidPath = cidPath
           const params = {
@@ -399,7 +400,8 @@ export default defineComponent({
       } else {
         if (getLocal(state.market + 'itemSearchCondition')) {
           const obj = getLocal(state.market + 'itemSearchCondition')
-          const res = await checkCidPath(paramsForCheck,obj.cid_path); // 使用 await 等待结果
+          //cidPathの権限をチェックする
+          const res = await checkCidPath(paramsForCheck,obj.cid_path);
           if (res) {
             state.cidPath = obj.cid_path
             state.shopName = obj.shop_keyword_like
