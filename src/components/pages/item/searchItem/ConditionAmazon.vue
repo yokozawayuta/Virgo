@@ -449,9 +449,6 @@ export default defineComponent({
       state.jancode = ''
       state.asin = ''
       state.excludeAmazonRetail = ''
-
-      // Clear specific local storage items
-      localStorage.removeItem(state.market + 'itemSearchCondition')
       
       nextTick(() => {
         state.showCategory = true

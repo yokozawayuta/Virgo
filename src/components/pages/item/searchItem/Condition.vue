@@ -187,6 +187,8 @@ import CategoryCascade from 'src/components/CategoryCascade.vue'
 import { NSelect } from 'src/components/form/'
 
 import { getLocal } from 'src/pages/shop/list/compare/compare'
+import { getChildrenList } from 'src/api/genre.js'
+
 export default defineComponent({
   name: 'FolderCondition',
   components: {
@@ -244,37 +246,6 @@ export default defineComponent({
       cidPath: '',
       curPage: 1
     })
-    if (route?.query?.cid_path) {
-      state.cidPath = decodeURIComponent(route.query.cid_path)
-      state.itemIncludeKeyword = decodeURIComponent(
-        route?.query?.item_keyword_like || ''
-      )
-      state.shopName = decodeURIComponent(route?.query?.shop_title || '')
-    } else {
-      if (getLocal(state.market + 'itemSearchCondition')) {
-        const obj = getLocal(state.market + 'itemSearchCondition')
-        state.cidPath = obj.cid_path
-        state.shopName = obj.shop_keyword_like
-        state.shopNameExcludeKeyword = obj.shop_keyword_cut
-        state.itemIncludeKeyword = obj.item_keyword_like
-        state.itemExcludeKeyword = obj.item_keyword_cut
-        state.price1 = obj.price_start || ''
-        state.price2 = obj.price_end || ''
-        state.sale1 = obj.last_30_sales_start
-          ? parseInt(obj.last_30_sales_start / 1000) + ''
-          : ''
-        state.sale2 = obj.last_30_sales_end
-          ? parseInt(obj.last_30_sales_end / 1000) + ''
-          : ''
-        state.review1 = obj.review_num_start || ''
-        state.review2 = obj.review_num_end || ''
-        state.inventory = obj.has_inventory || ''
-        state.advertise = obj.has_ads || ''
-        state.jancode = obj.jan
-        state.tag = obj.tag_keyword_like
-        state.curPage = obj.curPage
-      }
-    }
 
     state.showCategory = true
     const geneValidatePass = (type) => {
@@ -331,9 +302,6 @@ export default defineComponent({
       state.inventory = ''
       state.advertise = ''
       state.jancode = ''
-      
-      // Clear specific local storage items
-      localStorage.removeItem(state.market + 'itemSearchCondition')
 
       nextTick(() => {
         state.showCategory = true
@@ -385,22 +353,78 @@ export default defineComponent({
     const statSimple = computed(() =>
       store.getters['example/getAllAuth']('StatSimple')
     )
-    onMounted(() => {
-      if (route.query.cid_path) {
-        const params = {
-          item_keyword_like: state.itemIncludeKeyword,
-          cid_path: state.cidPath,
-          shop_keyword_like: state.shopName,
-          curPage: 1
-        }
-        localStorage.setItem(
-          state.market + 'itemSearchCondition',
-          JSON.stringify(params)
-        )
-        router.push({ name: 'searchItem', query: { Cpage: state.market } })
+
+    async function checkCidPath(params,cidPath)  {
+      const res = await getChildrenList(params)
+      if (res.data.code === 20000) {
+        const result = res.data.data.children.filter((item) => {
+          return (item.status.type === 0) && (cidPath.indexOf(item.cid_path) > -1)
+        })
+        return result.length > 0
       } else {
-        if (state.cidPath) {
-          submitForm(state.curPage)
+        return false
+      }
+    }
+    
+    onMounted(async () => {
+      const paramsForCheck = {
+          product_type: "all",
+          cid_path: "",
+          market: state.market
+      }
+      if (route?.query?.cid_path) {
+        const cidPath = decodeURIComponent(route.query.cid_path)
+        const res = await checkCidPath(paramsForCheck,cidPath); // 使用 await 等待结果
+        if (res) {
+          state.cidPath = cidPath
+          const params = {
+            item_keyword_like: state.itemIncludeKeyword,
+            cid_path: state.cidPath,
+            shop_keyword_like: state.shopName,
+            curPage: 1
+          };
+          localStorage.setItem(
+            state.market + 'itemSearchCondition',
+            JSON.stringify(params)
+          );
+          state.showCategory = true;
+        } else {
+          state.cidPath = '';
+        }
+        state.itemIncludeKeyword = decodeURIComponent(
+          route?.query?.item_keyword_like || ''
+        )
+        state.shopName = decodeURIComponent(route?.query?.shop_title || '')
+        router.push({ name: 'searchItem', query: { Cpage: state.market } });
+      } else {
+        if (getLocal(state.market + 'itemSearchCondition')) {
+          const obj = getLocal(state.market + 'itemSearchCondition')
+          const res = await checkCidPath(paramsForCheck,obj.cid_path); // 使用 await 等待结果
+          if (res) {
+            state.cidPath = obj.cid_path
+            state.shopName = obj.shop_keyword_like
+            state.shopNameExcludeKeyword = obj.shop_keyword_cut
+            state.itemIncludeKeyword = obj.item_keyword_like
+            state.itemExcludeKeyword = obj.item_keyword_cut
+            state.price1 = obj.price_start || ''
+            state.price2 = obj.price_end || ''
+            state.sale1 = obj.last_30_sales_start
+              ? parseInt(obj.last_30_sales_start / 1000) + ''
+              : ''
+            state.sale2 = obj.last_30_sales_end
+              ? parseInt(obj.last_30_sales_end / 1000) + ''
+              : ''
+            state.review1 = obj.review_num_start || ''
+            state.review2 = obj.review_num_end || ''
+            state.inventory = obj.has_inventory || ''
+            state.advertise = obj.has_ads || ''
+            state.jancode = obj.jan
+            state.tag = obj.tag_keyword_like
+            state.curPage = obj.curPage
+            submitForm(state.curPage)
+          } else {
+            state.cidPath = '';
+          }
         }
       }
     })
