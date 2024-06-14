@@ -16,12 +16,12 @@ function useCalculation(condition) {
     let aDefault = ''
 
     if (getAllAuth('AmazonCalculationV3')) {
-      alist.push({ label: $t('$condition31'), value: 'v1' })
+      alist.push({ label: $t('$condition31'), value: 'v3' })
       aDefault = 'v3'
     }
 
     if (getAllAuth('AmazonCalculationV4')) {
-      alist.push({ label: $t('$condition40'), value: 'v2' })
+      alist.push({ label: $t('$condition40'), value: 'v4' })
       aDefault = 'v4'
     }
 
