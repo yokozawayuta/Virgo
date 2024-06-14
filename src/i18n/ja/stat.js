@@ -204,7 +204,8 @@ const condition = {
   $condition36: 'ver4.0',
   $condition37: '※ver2018は2024/11/15 廃止予定',
   $condition38: 'タグ情報を解除',
-  $condition39: 'ブランド(β版)'
+  $condition39: 'ブランド(β版)',
+  $condition40: 'β版'
 }
 
 const maker = {

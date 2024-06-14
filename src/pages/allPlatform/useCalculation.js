@@ -13,7 +13,25 @@ function useCalculation(condition) {
   let calculationMap = null
   function getCalculationMapList() {
     const alist = []
-    const aDefault = ''
+    let aDefault = ''
+
+    if (getAllAuth('AmazonCalculationV3')) {
+      alist.push({ label: $t('$condition31'), value: 'v1' })
+      aDefault = 'v3'
+    }
+
+    if (getAllAuth('AmazonCalculationV4')) {
+      alist.push({ label: $t('$condition40'), value: 'v2' })
+      aDefault = 'v4'
+    }
+
+    if (getAllAuth('AmazonCalculationV3Default')) {
+      aDefault = 'v3'
+    }
+
+    if (getAllAuth('AmazonCalculationV4Default')) {
+      aDefault = 'v4'
+    }
 
     const rlist = []
     let rDefault = ''
