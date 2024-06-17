@@ -374,7 +374,7 @@ export default defineComponent({
       }
       if (route?.query?.cid_path) {
         const cidPath = decodeURIComponent(route.query.cid_path)
-        //cidPathの権限をチェックする
+        // cidPathの権限をチェックする
         const res = await checkCidPath(paramsForCheck,cidPath);
         if (res) {
           state.cidPath = cidPath
@@ -400,34 +400,42 @@ export default defineComponent({
       } else {
         if (getLocal(state.market + 'itemSearchCondition')) {
           const obj = getLocal(state.market + 'itemSearchCondition')
-          //cidPathの権限をチェックする
-          const res = await checkCidPath(paramsForCheck,obj.cid_path);
-          if (res) {
-            state.cidPath = obj.cid_path
-            state.shopName = obj.shop_keyword_like
-            state.shopNameExcludeKeyword = obj.shop_keyword_cut
-            state.itemIncludeKeyword = obj.item_keyword_like
-            state.itemExcludeKeyword = obj.item_keyword_cut
-            state.price1 = obj.price_start || ''
-            state.price2 = obj.price_end || ''
-            state.sale1 = obj.last_30_sales_start
-              ? parseInt(obj.last_30_sales_start / 1000) + ''
-              : ''
-            state.sale2 = obj.last_30_sales_end
-              ? parseInt(obj.last_30_sales_end / 1000) + ''
-              : ''
-            state.review1 = obj.review_num_start || ''
-            state.review2 = obj.review_num_end || ''
-            state.inventory = obj.has_inventory || ''
-            state.advertise = obj.has_ads || ''
-            state.jancode = obj.jan
-            state.tag = obj.tag_keyword_like
-            state.curPage = obj.curPage
-            submitForm(state.curPage)
-          } else {
+          if (obj.cid_path !== ''){
+            // cidPathの権限をチェックする
+            const res = await checkCidPath(paramsForCheck,obj.cid_path);
+            console.log(res)
+            if (res) {
+              state.cidPath = obj.cid_path
+              state.shopName = obj.shop_keyword_like
+              state.shopNameExcludeKeyword = obj.shop_keyword_cut
+              state.itemIncludeKeyword = obj.item_keyword_like
+              state.itemExcludeKeyword = obj.item_keyword_cut
+              state.price1 = obj.price_start || ''
+              state.price2 = obj.price_end || ''
+              state.sale1 = obj.last_30_sales_start
+                ? parseInt(obj.last_30_sales_start / 1000) + ''
+                : ''
+              state.sale2 = obj.last_30_sales_end
+                ? parseInt(obj.last_30_sales_end / 1000) + ''
+                : ''
+              state.review1 = obj.review_num_start || ''
+              state.review2 = obj.review_num_end || ''
+              state.inventory = obj.has_inventory || ''
+              state.advertise = obj.has_ads || ''
+              state.jancode = obj.jan
+              state.tag = obj.tag_keyword_like
+              state.curPage = obj.curPage
+              // submitForm(state.curPage)
+            } else {
+              state.cidPath = '';
+              state.curPage = 1;
+            }
+          }else{
             state.cidPath = '';
+            state.curPage = 1;
           }
         }
+        submitForm(state.curPage)
       }
     })
     // JANCODE
