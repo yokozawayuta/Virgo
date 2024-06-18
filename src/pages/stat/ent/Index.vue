@@ -796,6 +796,9 @@ export default {
           }
         }
       }
+      if(conditionList.length !== 0) {
+        localStorage.removeItem(state.market + 'entSearchCondition')
+      }
       const adjustedConditionList = deleteBlankParams(conditionList)
       localStorage.setItem(
         state.market + 'entSearchCondition',
