@@ -6,7 +6,7 @@
   <!-- <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="true">
     <p
       @click="selectCondition(item)"
-      v-for="(item, index) in conditionListRef"
+      v-for="(item, index) in persistReloadRef"
       :key="index"
       class="condition-content"
     >
@@ -261,7 +261,7 @@ export default {
       }
     }
 
-    const conditionListRef = ref(isSet(key) ? loadPrevious(key) : [])
+    const persistReloadRef = ref(isSet(key) ? loadPrevious(key) : [])
 
     const isTag = computed(() => {
       return state.condition.tag_id
@@ -271,8 +271,8 @@ export default {
       return state.condition.tag_group_id
     })
 
-    if (conditionListRef.value.length > 0) {
-      state.condition = conditionListRef.value[conditionListRef.value.length - 1]
+    if (persistReloadRef.value.length > 0) {
+      state.condition = persistReloadRef.value[persistReloadRef.value.length - 1]
     }
 
     // ジャンル価格分布
@@ -822,7 +822,7 @@ export default {
     // FIXME: Can I delete?
     // function openDialog() {
     //   state.showDialog = true
-    //   conditionListRef.value = localStorage.getItem(
+    //   persistReloadRef.value = localStorage.getItem(
     //     key
     //   )
     //     ? JSON.parse(localStorage.getItem(key))
@@ -869,7 +869,7 @@ export default {
       changeCondition,
       getReload,
       // selectCondition,
-      conditionListRef,
+      persistReloadRef,
       allCategoryClickAble,
       refresh,
       handleOpenDialog
