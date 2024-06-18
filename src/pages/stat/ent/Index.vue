@@ -337,7 +337,7 @@ export default {
     }
 
     if (route.query?.price_start && route.query.price_start !== '') {
-        state.condition.price_start = route.query.price_start
+      state.condition.price_start = route.query.price_start
     }
 
     if (route.query?.price_end && route.query?.price_end !== '') {
