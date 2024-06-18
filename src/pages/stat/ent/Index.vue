@@ -243,9 +243,43 @@ export default {
       ]
     })
 
+    /**
+     * LocalStorageから取得して処理
+     * @returns {Object} 検索条件オブジェクト
+     */
+    const getLocalSearchCondition = () => {
+      const keyName = state.market + 'entSearchCondition'
+      const string = localStorage.getItem(keyName) ?? []
+      const json = JSON.parse(string)
+      const result = deleteBlankParams(json)
+      return result
+    }
+
+    /**
+     * 価格の空白を削除する関数
+     * @param {Array} json - 配列
+     * @returns {Array} - 空白が削除された配列
+     */
+    const deleteBlankParams = (json) => {
+      if (json.length === 0) {
+        return
+      }
+      if(json.priceStart === '') {
+        json.forEach((obj) => {
+          delete obj.priceStart
+        })
+      }
+      if(json.priceEnd === '') {
+        json.forEach((obj) => {
+          delete obj.priceEnd
+        })
+      }
+      return json
+    }
+
     const consitionlist = ref(
       localStorage.getItem(state.market + 'entSearchCondition')
-        ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
+        ? getLocalSearchCondition()
         : []
     )
 
@@ -738,7 +772,7 @@ export default {
       const conditionList = localStorage.getItem(
         state.market + 'entSearchCondition'
       )
-        ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
+        ? getLocalSearchCondition()
         : []
 
       if (conditionList.length < 1) {
@@ -762,10 +796,10 @@ export default {
           }
         }
       }
-
+      const adjustedConditionList = deleteBlankParams(conditionList)
       localStorage.setItem(
         state.market + 'entSearchCondition',
-        JSON.stringify(conditionList)
+        JSON.stringify(adjustedConditionList)
       )
 
       getTabName()

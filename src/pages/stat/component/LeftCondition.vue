@@ -61,11 +61,11 @@
       <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
         <template v-if="!expand">
           {{ $t('$condition7') }}
-          <img src="../../../assets/img/down-circle.png" />
+          <img src="../../../assets/img/down-circle.png" alt="down" />
         </template>
         <template v-else>
           {{ $t('$condition8') }}
-          <img src="../../../assets/img/up-circle.png" />
+          <img src="../../../assets/img/up-circle.png" alt="up" />
         </template>
       </div>
     </div>
@@ -108,7 +108,7 @@
         </el-select>
         <div v-if="makerLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+            <div class="loader-inline" style="height: 15px; width: 15px;"></div>
           </div>
         </div>
       </div>
@@ -151,7 +151,7 @@
         </el-select>
         <div v-if="brandLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+            <div class="loader-inline" style="height: 15px; width: 15px; "></div>
           </div>
         </div>
       </div>
@@ -184,7 +184,7 @@
 
         <div v-if="shopLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+            <div class="loader-inline" style="height: 15px; width: 15px;"></div>
           </div>
         </div>
       </div>
@@ -1427,7 +1427,6 @@ export default {
   border: 0 solid transparent;
   border-radius: 4px;
   box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
-  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   margin-bottom: 20px;
   padding: 15px;
   width: 100%;
@@ -1444,16 +1443,16 @@ export default {
     }
   }
 
-  div p {
-    align-items: center;
-    display: flex;
-  }
-
   p {
     color: #333;
     font-size: 14px;
     font-weight: bold;
     margin-bottom: 0;
+  }
+
+  div p {
+    align-items: center;
+    display: flex;
   }
 
   :deep(.el-select) {
