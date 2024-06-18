@@ -1,11 +1,12 @@
 <template>
+  <!--// FIXME: Can I delete? -->
   <!-- <div class="condition-history" @click="openDialog">
     <i class="fas fa-history"></i>
   </div> -->
   <!-- <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="true">
     <p
       @click="selectCondition(item)"
-      v-for="(item, index) in consitionlist"
+      v-for="(item, index) in conditionListRef"
       :key="index"
       class="condition-content"
     >
@@ -244,44 +245,129 @@ export default {
     })
 
     /**
-     * LocalStorageから取得して処理
+     * LocalStorage に保存される条件名
+     */
+    const key = state.market + 'entSearchCondition'
+
+    /**
+     * LocalStorage key 存在チェック
+     * @return {boolean}
+     */
+    const isSet = (key) => {
+      return !!(localStorage.getItem(key));
+    }
+
+    /**
+     * 価格指定の空白を削除する関数
+     * @param {Object} json
+     * @return {Object}
+     */
+     const deleteBlank = (json) => {
+      if (json.length !== 0) {
+        json.forEach((condition) => {
+          if (condition.price_start === '') {
+            delete condition.price_start
+          }
+          if (condition.price_end === '') {
+            delete condition.price_end
+          }
+        })
+        return json
+      } else {
+        return json
+      }
+    }
+
+    /**
+     * LocalStorageから前回検索を取得
      * @returns {Object} 検索条件オブジェクト
      */
-    const getLocalSearchCondition = () => {
-      const keyName = state.market + 'entSearchCondition'
-      const string = localStorage.getItem(keyName) ?? []
+    const loadPrevious = () => {
+      const string = isSet(key) ? localStorage.getItem(key) : []
       const json = JSON.parse(string)
-      const result = deleteBlankParams(json)
+      const result = deleteBlank(json)
       return result
     }
 
     /**
-     * 価格の空白を削除する関数
-     * @param {Array} json - 配列
-     * @returns {Array} - 空白が削除された配列
+     * 不正な価格指定を削除する関数
+     * @return {void}
      */
-    const deleteBlankParams = (json) => {
-      if (json.length === 0) {
-        return
+    const adjustCondition = () => {
+      if (state.condition.price_start === "") {
+        delete state.condition.price_start
       }
-      if(json.priceStart === '') {
-        json.forEach((obj) => {
-          delete obj.priceStart
-        })
+      if (state.condition.price_end === "") {
+        delete state.condition.price_end
       }
-      if(json.priceEnd === '') {
-        json.forEach((obj) => {
-          delete obj.priceEnd
-        })
-      }
-      return json
     }
 
-    const consitionlist = ref(
-      localStorage.getItem(state.market + 'entSearchCondition')
-        ? getLocalSearchCondition()
-        : []
-    )
+    /**
+     * 重複チェックする。重複インデックス or 見つからない時は -1 を返す。
+     * @param {Object} condition - 現在の条件
+     * @param {Object} list - LocalStorageにある過去の条件
+     * @returns {number}
+     */
+    const isDuplicate = (condition, list) => {
+      let duplicateIndex = -1
+      if(list > 2) {
+        return duplicateIndex
+      }
+      list.some((item, index) => {
+        if (isEqual(item, condition)) {
+          duplicateIndex = index
+          return true
+        }
+        return false
+      })
+      return duplicateIndex
+    }
+
+    /**
+     * （重複ある場合）最後の要素と交換
+     * @param {number} index - 重複しているインデックス
+     * @param {Object} list - LocalStorageにある過去の条件
+     */
+    const swap = (index, list) => {
+      const last = list[list.length - 1]
+      list[list.length - 1] = list[index]
+      list[index] = last
+      return list
+    }
+
+    /**
+     * （重複ない場合）5個未満なら追加
+     * @param {Object} condition - 現在の条件
+     * @param {Object} conditionList - LocalStorageにある過去の条件
+     */
+    const add = (condition, conditionList) => {
+      const MAX = 5
+      const list = conditionList
+      if (list.length >= MAX) {
+        list.shift()
+      }
+      list.push(condition)
+      return list
+    }
+
+    /**
+     * 検索条件を保存
+     * @return {void}
+     */
+    const saveConditionList = () => {
+      let list = loadPrevious()
+      const duplicateIndex = isDuplicate(state.condition, list)
+      if (duplicateIndex === -1) {
+        list = add(state.condition, list)
+      } else {
+        list = swap(duplicateIndex,list)
+      }
+      const adjusted = deleteBlank(list)
+      localStorage.setItem(key, JSON.stringify(adjusted))
+    }
+
+    // FIXME: Can I delete?
+    const conditionListRef = ref(isSet(key) ? loadPrevious() : [])
 
     const isTag = computed(() => {
       return state.condition.tag_id
@@ -291,9 +377,9 @@ export default {
       return state.condition.tag_group_id
     })
 
-
-    if (consitionlist.value.length > 0) {
-      state.condition = consitionlist.value[consitionlist.value.length - 1]
+    // FIXME: Can I delete?
+    if (conditionListRef.value.length > 0) {
+      state.condition = conditionListRef.value[conditionListRef.value.length - 1]
     }
 
     // ジャンル価格分布
@@ -357,11 +443,11 @@ export default {
       state.condition.brand_title = decodeURIComponent(route.query.brand_title)
     }
 
-    if (route.query?.price_start) {
-      state.condition.price_start = route.query.price_start
+    if (route.query?.price_start && route.query.price_start !== '') {
+        state.condition.price_start = route.query.price_start
     }
 
-    if (route.query?.price_end) {
+    if (route.query?.price_end && route.query?.price_end !== '') {
       state.condition.price_end = route.query.price_end
     }
 
@@ -451,6 +537,7 @@ export default {
         cutType: params.cutType,
         defaultPrice: params.defaultPrice,
       }
+      adjustCondition()
 
       if (type === 'changePrice') {
         if (
@@ -769,42 +856,7 @@ export default {
     }
 
     function searchData(categoryArr) {
-      const conditionList = localStorage.getItem(
-        state.market + 'entSearchCondition'
-      )
-        ? getLocalSearchCondition()
-        : []
-
-      if (conditionList.length < 1) {
-        conditionList.push(state.condition)
-      } else {
-        let flag = true
-        conditionList.forEach((item, index) => {
-          if (isEqual(item, state.condition)) {
-            const obj = conditionList[conditionList.length - 1]
-            flag = false
-            conditionList[conditionList.length - 1] = item
-            conditionList[index] = obj
-          }
-        })
-        if (flag) {
-          if (conditionList.length > 4) {
-            conditionList.splice(0, 1)
-            conditionList.push(state.condition)
-          } else {
-            conditionList.push(state.condition)
-          }
-        }
-      }
-      if(conditionList.length !== 0) {
-        localStorage.removeItem(state.market + 'entSearchCondition')
-      }
-      const adjustedConditionList = deleteBlankParams(conditionList)
-      localStorage.setItem(
-        state.market + 'entSearchCondition',
-        JSON.stringify(adjustedConditionList)
-      )
-
+      saveConditionList()
       getTabName()
       getCategoryListArr(categoryArr)
       getTagBreadcrumb()
@@ -874,12 +926,13 @@ export default {
     function changeBreadcrumb(categoryArr) {
       getCategoryListArr(categoryArr)
     }
+    // FIXME: Can I delete?
     // function openDialog() {
     //   state.showDialog = true
-    //   consitionlist.value = localStorage.getItem(
-    //     state.market + 'entSearchCondition'
+    //   conditionListRef.value = localStorage.getItem(
+    //     key
     //   )
-    //     ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
+    //     ? JSON.parse(localStorage.getItem(key))
     //     : []
     // }
     // function selectCondition(params) {
@@ -923,7 +976,7 @@ export default {
       changeCondition,
       getReload,
       // selectCondition,
-      consitionlist,
+      conditionListRef, // FIXME: Can I delete 'conditionListRef'?
       allCategoryClickAble,
       refresh,
       handleOpenDialog
@@ -950,18 +1003,22 @@ export default {
   .blue:hover {
     text-decoration: underline;
   }
+
   .condition-history {
     position: absolute;
-    top: 30px;
     right: 20px;
+    top: 30px;
+
     i {
-      font-size: 20px;
       cursor: pointer;
+      font-size: 20px;
     }
+
     i:hover {
       color: #337ab7;
     }
   }
+
   .condition-content {
     color: #337ab7;
     cursor: pointer;
