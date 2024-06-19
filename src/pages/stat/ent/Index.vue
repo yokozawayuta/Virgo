@@ -1,11 +1,12 @@
 <template>
+  <!--// FIXME: Can I delete? -->
   <!-- <div class="condition-history" @click="openDialog">
     <i class="fas fa-history"></i>
   </div> -->
   <!-- <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="true">
     <p
       @click="selectCondition(item)"
-      v-for="(item, index) in consitionlist"
+      v-for="(item, index) in persistReloadRef"
       :key="index"
       class="condition-content"
     >
@@ -150,11 +151,10 @@
 import { nextTick, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { isEqual } from 'lodash'
-
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { saveConditionList, isSet, loadPrevious } from 'src/util/entStat'
 
 import BrandAnalysisDialog from 'src/components/BrandAnalysisDialog'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
@@ -243,11 +243,25 @@ export default {
       ]
     })
 
-    const consitionlist = ref(
-      localStorage.getItem(state.market + 'entSearchCondition')
-        ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
-        : []
-    )
+    /**
+     * LocalStorage に保存される条件名
+     */
+    const key = state.market + 'entSearchCondition'
+
+    /**
+     * 不正な価格指定を削除する関数
+     * @return {void}
+     */
+     const adjustCondition = () => {
+      if (state.condition.price_start === "") {
+        delete state.condition.price_start
+      }
+      if (state.condition.price_end === "") {
+        delete state.condition.price_end
+      }
+    }
+
+    const persistReloadRef = ref(isSet(key) ? loadPrevious(key) : [])
 
     const isTag = computed(() => {
       return state.condition.tag_id
@@ -257,9 +271,8 @@ export default {
       return state.condition.tag_group_id
     })
 
-
-    if (consitionlist.value.length > 0) {
-      state.condition = consitionlist.value[consitionlist.value.length - 1]
+    if (persistReloadRef.value.length > 0) {
+      state.condition = persistReloadRef.value[persistReloadRef.value.length - 1]
     }
 
     // ジャンル価格分布
@@ -323,11 +336,11 @@ export default {
       state.condition.brand_title = decodeURIComponent(route.query.brand_title)
     }
 
-    if (route.query?.price_start) {
+    if (route.query?.price_start && route.query.price_start !== '') {
       state.condition.price_start = route.query.price_start
     }
 
-    if (route.query?.price_end) {
+    if (route.query?.price_end && route.query?.price_end !== '') {
       state.condition.price_end = route.query.price_end
     }
 
@@ -417,6 +430,7 @@ export default {
         cutType: params.cutType,
         defaultPrice: params.defaultPrice,
       }
+      adjustCondition()
 
       if (type === 'changePrice') {
         if (
@@ -735,39 +749,7 @@ export default {
     }
 
     function searchData(categoryArr) {
-      const conditionList = localStorage.getItem(
-        state.market + 'entSearchCondition'
-      )
-        ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
-        : []
-
-      if (conditionList.length < 1) {
-        conditionList.push(state.condition)
-      } else {
-        let flag = true
-        conditionList.forEach((item, index) => {
-          if (isEqual(item, state.condition)) {
-            const obj = conditionList[conditionList.length - 1]
-            flag = false
-            conditionList[conditionList.length - 1] = item
-            conditionList[index] = obj
-          }
-        })
-        if (flag) {
-          if (conditionList.length > 4) {
-            conditionList.splice(0, 1)
-            conditionList.push(state.condition)
-          } else {
-            conditionList.push(state.condition)
-          }
-        }
-      }
-
-      localStorage.setItem(
-        state.market + 'entSearchCondition',
-        JSON.stringify(conditionList)
-      )
-
+      saveConditionList(state.condition, key)
       getTabName()
       getCategoryListArr(categoryArr)
       getTagBreadcrumb()
@@ -837,12 +819,13 @@ export default {
     function changeBreadcrumb(categoryArr) {
       getCategoryListArr(categoryArr)
     }
+    // FIXME: Can I delete?
     // function openDialog() {
     //   state.showDialog = true
-    //   consitionlist.value = localStorage.getItem(
-    //     state.market + 'entSearchCondition'
+    //   persistReloadRef.value = localStorage.getItem(
+    //     key
     //   )
-    //     ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
+    //     ? JSON.parse(localStorage.getItem(key))
     //     : []
     // }
     // function selectCondition(params) {
@@ -886,7 +869,7 @@ export default {
       changeCondition,
       getReload,
       // selectCondition,
-      consitionlist,
+      persistReloadRef,
       allCategoryClickAble,
       refresh,
       handleOpenDialog
@@ -913,18 +896,22 @@ export default {
   .blue:hover {
     text-decoration: underline;
   }
+
   .condition-history {
     position: absolute;
-    top: 30px;
     right: 20px;
+    top: 30px;
+
     i {
-      font-size: 20px;
       cursor: pointer;
+      font-size: 20px;
     }
+
     i:hover {
       color: #337ab7;
     }
   }
+
   .condition-content {
     color: #337ab7;
     cursor: pointer;
