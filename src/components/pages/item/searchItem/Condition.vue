@@ -303,6 +303,7 @@ export default defineComponent({
       state.advertise = ''
       state.jancode = ''
 
+      localStorage.removeItem(state.market + 'itemSearchCondition')
       nextTick(() => {
         state.showCategory = true
       })
@@ -406,6 +407,7 @@ export default defineComponent({
             console.log(res)
             if (res) {
               state.cidPath = obj.cid_path
+              // state.showCategory = true;
               state.shopName = obj.shop_keyword_like
               state.shopNameExcludeKeyword = obj.shop_keyword_cut
               state.itemIncludeKeyword = obj.item_keyword_like
