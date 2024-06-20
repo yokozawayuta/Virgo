@@ -172,7 +172,6 @@ import {
   reactive,
   toRefs,
   computed,
-  onMounted,
   nextTick
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -247,7 +246,6 @@ export default defineComponent({
       curPage: 1
     })
 
-    state.showCategory = true
     const geneValidatePass = (type) => {
       const validatePass = (rule, value, callback) => {
         if (
@@ -367,7 +365,7 @@ export default defineComponent({
       }
     }
     
-    onMounted(async () => {
+    async function initialize() {
       const paramsForCheck = {
           product_type: "all",
           cid_path: "",
@@ -391,7 +389,7 @@ export default defineComponent({
           );
           state.showCategory = true;
         } else {
-          state.cidPath = '';
+          reset()
         }
         state.itemIncludeKeyword = decodeURIComponent(
           route?.query?.item_keyword_like || ''
@@ -404,7 +402,6 @@ export default defineComponent({
           if (obj.cid_path !== ''){
             // cidPathの権限をチェックする
             const res = await checkCidPath(paramsForCheck,obj.cid_path);
-            console.log(res)
             if (res) {
               state.cidPath = obj.cid_path
               // state.showCategory = true;
@@ -427,7 +424,6 @@ export default defineComponent({
               state.jancode = obj.jan
               state.tag = obj.tag_keyword_like
               state.curPage = obj.curPage
-              // submitForm(state.curPage)
             } else {
               state.cidPath = '';
               state.curPage = 1;
@@ -437,9 +433,12 @@ export default defineComponent({
             state.curPage = 1;
           }
         }
+        state.showCategory = true;
         submitForm(state.curPage)
       }
-    })
+    }
+    initialize();
+
     // JANCODE
     const hasJANController = computed(() => {
       let result
