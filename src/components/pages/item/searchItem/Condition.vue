@@ -172,6 +172,7 @@ import {
   reactive,
   toRefs,
   computed,
+  onMounted,
   nextTick
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -365,7 +366,7 @@ export default defineComponent({
       }
     }
     
-    async function initialize() {
+    onMounted(async () => {
       const paramsForCheck = {
           product_type: "all",
           cid_path: "",
@@ -436,8 +437,7 @@ export default defineComponent({
         state.showCategory = true;
         submitForm(state.curPage)
       }
-    }
-    initialize();
+    })
 
     // JANCODE
     const hasJANController = computed(() => {
