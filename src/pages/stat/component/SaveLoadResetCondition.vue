@@ -1,13 +1,212 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
-import { MoreFilled } from '@element-plus/icons-vue'
+import { MoreFilled, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import { ClickOutside as vClickOutside, ElMessage } from 'element-plus'
+
+import { $t } from 'src/boot/i18n'
+
+import RenameCondition from '../component/RenameCondition.vue'
 
 const buttonRef = ref()
 const button2Ref = ref()
 const popoverRef = ref()
 const popover2Ref = ref()
+const showDialogRef =ref(false)
+
+const items = ref([
+        {
+          title: "新規条件1",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件2",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件3",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件4",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件5",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件6",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別あああああああああああああああ",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件7",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件8",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件9",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件10",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        },
+        {
+          title: "新規条件11",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            genre: "",
+            date_start: "",
+            date_end: "",
+            maker: "",
+            brand: "",
+            shop: "",
+            price_start: "",
+            price_end: "",
+            gender: "",
+            algorism: ""
+          }
+        }
+      ])
+
+const limited = computed(() => {
+  return Object.values(items.value).slice(0, 10);
+})
 
 const hidePopover = () => {
   if (popoverRef.value) {
@@ -21,34 +220,63 @@ const hidePopover2 = () => {
   }
 }
 
-const load = () => {
-  console.log('load')
-
+const load = (index) => {
+  console.log('load' + index)
+  if (showDialogRef.value) {
+    showDialogRef.value = false
+  }
 }
 
 const save = () => {
-  const a = "新規条件１"
+  const name = "新規条件１"
   ElMessage({
-    message: `検索条件を「 ${a} 」として保存しました`,
+    message: $t('$saveSearchCondition', { name }),
     duration: 3000,
     type: 'success',
   })
+}
+
+const deleteData = (index) => {
+  items.value.splice(index, 1);
+  console.log('delete' + index)
 }
 
 const publish = () => {
   hidePopover2()
   ElMessage({
-    message: 'URLをクリップボードにコピーしました',
+    message: $t('$copiedUrlToClipboard'),
     duration: 3000,
     type: 'success',
   })
 }
 
+const openDialog = () => {
+  hidePopover()
+  showDialogRef.value = true
+}
+
+const up = (index) => {
+  console.log('up' + index)
+}
+
+const down = (index) => {
+  console.log('down' + index)
+}
+
+const trim = (text) => {
+  const MAX = 38
+  if(text.length > MAX){
+    const result = text.slice(0, MAX) +'...'
+    return result
+  } else {
+    return text
+  }
+}
 </script>
 <template>
   <el-button-group size="small" class="button-group">
-    <el-button size="small" @click="save()">保存</el-button>
-    <el-button size="small" ref="buttonRef" v-click-outside="hidePopover">読込</el-button>
+    <el-button size="small" @click="save()">{{ $t('$save') }}</el-button>
+    <el-button size="small" ref="buttonRef" v-click-outside="hidePopover">{{ $t('$load') }}</el-button>
     <el-button size="small" ref="button2Ref" v-click-outside="hidePopover2" :icon="MoreFilled"/>
   </el-button-group>
   <el-popover
@@ -60,62 +288,19 @@ const publish = () => {
     :offset="1"
   >
     <ul class="popover">
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
-        </a>
-      </li>
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
-        </a>
-      </li>
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
-        </a>
-      </li>
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
-        </a>
-      </li>
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
-        </a>
-      </li>
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
-        </a>
-      </li>
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
-        </a>
-      </li>
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
-        </a>
-      </li>
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
-        </a>
-      </li>
-      <li class="popover__list">
-        <a href="#" @click.prevent="load()" class="popover__list__link">
-          <span class="popover__list__link__text"> Some content aaaaaaaaa</span>
+      <li v-for="(item, index) in limited" :key="index" class="popover__list">
+        <a href="#" @click.prevent="load(index)" class="popover__list__link">
+          <span class="popover__list__link__text">
+            {{ item.title }}
+          </span>
         </a>
       </li>
     </ul>
     <el-divider class="divider"></el-divider>
     <ul class="popover">
       <li class="popover__list--more">
-        <a href="#" @click.prevent="hidePopover()" class="popover__list__link">
-          <span class="popover__list__link__text"> もっと見る・編集</span>
+        <a href="#" @click.prevent="openDialog()" class="popover__list__link">
+          <span class="popover__list__link__text"> {{ $t('$moreEdit') }}</span>
         </a>
       </li>
     </ul>
@@ -132,11 +317,62 @@ const publish = () => {
     <ul class="popover">
       <li class="popover__list--more">
         <a href="#" @click.prevent="publish()" class="popover__list__link">
-          <span class="popover__list__link__text">URLで共有</span>
+          <span class="popover__list__link__text">{{ $t('$publishSharedUrl') }}</span>
         </a>
       </li>
     </ul>
   </el-popover>
+
+  <el-dialog-v2
+    v-model="showDialogRef"
+    style="width: 80%"
+    :title="title"
+    top="20vh"
+    :append-to-body="true"
+    modal-class="nint-dialog"
+    :modal="false"
+    v-bind="$attrs"
+  >
+    <template #header>
+      <div class="dialog-title">
+        保存された検索条件
+      </div>
+    </template>
+    <div class="dialogCotent">
+      <el-table
+        :data="items"
+        style="width: 100%"
+      >
+        <el-table-column prop="index" label="順番" width="40">
+          <template #default="scope">
+            <el-button size="small" @click="up(scope.$index)" :icon="ArrowUp"/>
+            <el-button size="small" @click="down(scope.$index)" :icon="ArrowDown"/>
+          </template>
+
+        </el-table-column>
+        <el-table-column prop="title" label="名前" width="80">
+          <template  #default="scope">
+            <div style="display: flex; justify-content: space-between;">
+              <a href="#" @click.prevent="load(scope.$index)"><span >{{ scope.row.title }}</span></a>
+              <RenameCondition :scope="scope"/>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="description" label="説明" width="200">
+          <template  #default="scope">
+            <div>
+              <span>{{ trim(scope.row.description) }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="index" label="順番" width="25">
+          <template #default="scope">
+            <el-button size="small" @click="deleteData(scope.$index)">{{ $t('$delete') }}</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+  </el-dialog-v2>
 </template>
 
 <style scoped lang="scss">
@@ -191,6 +427,15 @@ const publish = () => {
 
   --el-button-size: 24px!important;
 
-  padding: 7px 6px 6px!important;
+  padding: 7px 6px 5px!important;
+}
+
+.dialogCotent {
+  height: 60vh;
+  overflow-y: scroll;
+}
+
+.all-saved-condition {
+  width: 1000px;
 }
 </style>

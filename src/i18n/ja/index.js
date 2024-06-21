@@ -270,4 +270,10 @@ export default {
   $brandAnalysisText2: '※ご購入に関しましては、営業担当までお問い合わせください。',
   $brandAnalysisText3: 'ブランド別の市場規模、売上トレンドの確認が可能になります。',
   $brandAnalysisText4: 'ブランド毎の売上の高い商品及びショップの確認が可能になります。',
+  $savedSearchCondition: '保存された検索条件',
+  $load: '読込',
+  $moreEdit: 'もっと見る・編集',
+  $publishSharedUrl: '共有用URLを発行',
+  $copiedUrlToClipboard: 'URLをクリップボードにコピーしました',
+  $saveSearchCondition: '検索条件を「 {name} 」として保存しました'
 }
