@@ -15,10 +15,14 @@
   </el-dialog-v2> -->
   <div class="main-content">
     <div class="left-content">
-      <p class="category-search">
-        <i class="fa fa-fw fa-search"></i>
-        {{ $t('$stat_show_category') }}
-      </p>
+      <div class="left-content__title">
+        <p class="category-search">
+          <i class="fa fa-fw fa-search"></i>
+          {{ $t('$stat_show_category') }}
+        </p>
+        <SaveLoadResetCondition>
+        </SaveLoadResetCondition>
+      </div>
       <LeftCondition
         ref="conditionRef"
         type="ent"
@@ -168,6 +172,7 @@ import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
 import EntTopCondition from '../component/EntTopCondition.vue'
 import LeftCondition from '../component/LeftCondition.vue'
+import SaveLoadResetCondition from '../component/SaveLoadResetCondition.vue'
 import ScaleIndex from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
@@ -177,6 +182,7 @@ export default {
     Tooltip,
     CategoryPrice,
     LeftCondition,
+    SaveLoadResetCondition,
     JanHotItem,
     AsinHotItem,
     Trend,
