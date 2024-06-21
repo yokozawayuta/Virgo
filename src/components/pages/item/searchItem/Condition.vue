@@ -378,6 +378,10 @@ export default defineComponent({
         const res = await checkCidPath(paramsForCheck,cidPath);
         if (res) {
           state.cidPath = cidPath
+          state.itemIncludeKeyword = decodeURIComponent(
+            route?.query?.item_keyword_like || ''
+          )
+          state.shopName = decodeURIComponent(route?.query?.shop_title || '')
           const params = {
             item_keyword_like: state.itemIncludeKeyword,
             cid_path: state.cidPath,
@@ -392,10 +396,6 @@ export default defineComponent({
         } else {
           reset()
         }
-        state.itemIncludeKeyword = decodeURIComponent(
-          route?.query?.item_keyword_like || ''
-        )
-        state.shopName = decodeURIComponent(route?.query?.shop_title || '')
         router.push({ name: 'searchItem', query: { Cpage: state.market } });
       } else {
         if (getLocal(state.market + 'itemSearchCondition')) {
