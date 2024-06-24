@@ -1,6 +1,18 @@
 <script setup>
 import { ref, provide } from 'vue'
 
+import { getNewestMonth } from 'src/util'
+import {
+  isMarketValid,
+  isEnt,
+  isNotEmpty,
+  isNewestOrEmpty,
+  isCidPath,
+  isShopCode,
+  isNumeric,
+  alwaysFalse
+} from 'src/util/stringCheck'
+
 import ButtonGroup from 'src/components/pages/stat/ent/partials/ButtonGroup.vue'
 import SavedDialog from 'src/components/pages/stat/ent/partials/SavedDialog.vue'
 
@@ -272,10 +284,59 @@ const hidePopover2 = () => {
 }
 
 const load = (index) => {
-  emits('updateCondition', items.value[index].saveData)
+  const data = items.value[index].saveData
+  checkLoadData(data)
+  emits('updateCondition', data)
   if (showDialogRef.value) {
     showDialogRef.value = false
   }
+}
+
+const checkLoadData = (data) => {
+  const DEL_FLAG = 'delete'
+  const NEWEST = 'newest'
+
+  const checkCondition = (check, data, item) => {
+    if (!check(data[item])) {
+      data[item] = DEL_FLAG
+    }
+  }
+
+  const items = [
+    { item: 'market',           check: isMarketValid },
+    { item: 'product_type',     check: isEnt },
+    { item: 'cid_path',         check: isCidPath },
+    { item: 'date_start',       check: isNewestOrEmpty },
+    { item: 'date_end',         check: isNewestOrEmpty },
+    { item: 'price_start',      check: isNumeric },
+    { item: 'price_end',        check: isNumeric },
+    { item: 'maker_title',      check: isNotEmpty },
+    { item: 'shop_title',       check: isNotEmpty },
+    { item: 'unique_shop_code', check: isShopCode },
+    { item: 'brand_title',      check: isNotEmpty },
+    { item: 'brand_id',         check: isNotEmpty },
+    { item: 'gender',           check: isNotEmpty },
+    { item: 'calculation',      check: alwaysFalse },
+    { item: 'genre_name',       check: isNotEmpty },
+  ]
+
+  items.forEach(({ item, check }) => {
+    checkCondition(check, data, item)
+  })
+
+  if (data.date_start === NEWEST) {
+    data.date_start = getNewestMonth();
+  } else if (data.date_start === '') {
+    data.date_start = DEL_FLAG
+  }
+
+  if (data.date_end === NEWEST) {
+    data.date_end = getNewestMonth();
+  } else if (data.date_end === '') {
+    data.date_end = DEL_FLAG
+  }
+
+  return data
 }
 
 const deleteData = (index) => {
@@ -297,7 +358,6 @@ const updateItems = (newData) => {
 provide('updateItems', updateItems)
 </script>
 <template>
-  <!-- {{ condition }} -->
   <ButtonGroup
     :items="items"
     @load="load"

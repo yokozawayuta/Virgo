@@ -209,9 +209,12 @@
     <div v-if="authVisibleMap.get('gender').value" class="q-mt-md">
       <p>{{ $t('$condition21') }}</p>
       <el-select v-model="condition.gender" placeholder=" ">
-        <el-option :label="$t('$condition22')" :value="0" />
-        <el-option :label="$t('$condition23')" :value="1" />
-        <el-option :label="$t('$condition24')" :value="2" />
+        <el-option
+          v-for="option in options"
+          :key="option.value"
+          :label="option.label"
+          :value="option.value"
+        />
       </el-select>
     </div>
 
@@ -313,6 +316,12 @@ export default {
     // 如果是亚马逊amazon 网状结构，跳回老的ec
     const route = useRouter()
 
+    const options = [
+      { label: $t('$condition22'), value: "0" },
+      { label: $t('$condition23'), value: "1" },
+      { label: $t('$condition24'), value: "2" }
+    ]
+
     if (props.type === 'ent') {
       if (route.currentRoute.value.query.amazontree !== undefined) {
         if (
@@ -366,6 +375,7 @@ export default {
       filterTreeLabel: false,
       tagRef: null
     })
+
     const customNodeClass = (data, node) => {
       if (
         data.label.includes($t('$condition26')) ||
@@ -418,6 +428,7 @@ export default {
     })
 
     function getAllParent(obj) {
+      console.log(obj.data)
       if (obj.data.cid_path && obj.data.title) {
         state.parentArr.unshift({
           cid_path: obj.data.cid_path,
@@ -1377,7 +1388,6 @@ export default {
 
       return false
     })
-
     return {
       ...toRefs(state),
       defaultProps,
@@ -1415,7 +1425,8 @@ export default {
       initOption,
       getAllAuth,
       clearOption,
-      handleOpenDialog
+      handleOpenDialog,
+      options
     }
   }
 }

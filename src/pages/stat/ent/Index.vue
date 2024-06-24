@@ -860,21 +860,42 @@ export default {
       }
     })
 
+    const updateField = (item, saveData) => {
+      const DEL_FLAG = 'delete'
+      if (saveData[item] === DEL_FLAG) {
+        console.log('state.conditon'+ item)
+        delete state.condition[item]
+      } else {
+        state.condition[item] = saveData[item]
+      }
+    }
+
     const updateCondition = (saveData) => {
-      state.condition.market = saveData.market
-      state.condition.product_type = saveData.product_type
-      state.condition.cid_path = saveData.cid_path
-      state.condition.date_start = saveData.date_start
-      state.condition.date_end = saveData.date_end
-      state.condition.price_start = saveData.price_start
-      state.condition.price_end = saveData.price_end
-      state.condition.maker_title = saveData.maker_title
-      state.condition.shop_title = saveData.shop_title
-      state.condition.unique_shop_code = saveData.unique_shop_code
-      state.condition.brand_title = saveData.brand_title
-      state.condition.brand_id = saveData.brand_id
-      state.condition.gender = saveData.gender
-      state.condition.calculation = saveData.calculation
+      const items = [
+        'market',
+        'product_type',
+        'cid_path',
+        'date_start',
+        'date_end',
+        'price_start',
+        'price_end',
+        'maker_title',
+        'shop_title',
+        'unique_shop_code',
+        'brand_title',
+        'brand_id',
+        'gender',
+        'calculation'
+      ]
+
+      items.forEach((item) => {
+        updateField(item, saveData)
+      })
+
+      if(state.condition.cid_path){
+        state.conditionRef.initTreeByCid(state.condition.cid_path)
+        searchData()
+      }
     }
 
     return {

@@ -132,10 +132,20 @@ function isDateIntervalExceedsOneYear(date1, date2) {
 
   return diffMonths >= oneYearInMonths
 }
+
+const getNewestMonth = () => {
+  const now = new Date()
+  const dateFormat = 'YYYY-MM'
+  const dayOfMonth = now.getDate()
+  const CurrentOrLastMonth = dayOfMonth <= 10 ? -1 : 0
+  return dayjs(getAddDate(now, 'month', CurrentOrLastMonth)).format(dateFormat)
+}
+
 export {
   getAddDate,
   getMonthsInRange,
   getDateArray,
   getLastMonth,
-  isDateIntervalExceedsOneYear
+  isDateIntervalExceedsOneYear,
+  getNewestMonth
 }
