@@ -22,6 +22,7 @@
         </p>
         <SaveLoadResetCondition
           :condition="condition"
+          @updateCondition="updateCondition"
         >
         </SaveLoadResetCondition>
       </div>
@@ -859,6 +860,23 @@ export default {
       }
     })
 
+    const updateCondition = (saveData) => {
+      state.condition.market = saveData.market
+      state.condition.product_type = saveData.product_type
+      state.condition.cid_path = saveData.cid_path
+      state.condition.date_start = saveData.date_start
+      state.condition.date_end = saveData.date_end
+      state.condition.price_start = saveData.price_start
+      state.condition.price_end = saveData.price_end
+      state.condition.maker_title = saveData.maker_title
+      state.condition.shop_title = saveData.shop_title
+      state.condition.unique_shop_code = saveData.unique_shop_code
+      state.condition.brand_title = saveData.brand_title
+      state.condition.brand_id = saveData.brand_id
+      state.condition.gender = saveData.gender
+      state.condition.calculation = saveData.calculation
+    }
+
     return {
       ...toRefs(state),
       TabType,
@@ -880,8 +898,9 @@ export default {
       persistReloadRef,
       allCategoryClickAble,
       refresh,
-      handleOpenDialog
+      handleOpenDialog,
       // openDialog
+      updateCondition
     }
   }
 }

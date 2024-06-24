@@ -1,21 +1,15 @@
 <script setup>
-import { ref, computed, provide } from 'vue'
+import { ref, provide } from 'vue'
 
-import { MoreFilled } from '@element-plus/icons-vue'
-import { ClickOutside as vClickOutside, ElMessage } from 'element-plus'
-
-import { $t } from 'src/boot/i18n'
-
-import DescriptionCondition from 'src/components/pages/stat/ent/partials/DescriptionCondition.vue'
-import RenameCondition from 'src/components/pages/stat/ent/partials/RenameCondition.vue'
-import UpDown from 'src/components/pages/stat/ent/partials/UpDown.vue'
+import ButtonGroup from 'src/components/pages/stat/ent/partials/ButtonGroup.vue'
+import SavedDialog from 'src/components/pages/stat/ent/partials/SavedDialog.vue'
 
 defineProps({
   condition: {}
 })
 
-const buttonRef = ref()
-const button2Ref = ref()
+const emits = defineEmits(['updateCondition'])
+
 const popoverRef = ref()
 const popover2Ref = ref()
 const showDialogRef =ref(false)
@@ -26,16 +20,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
-            date_start: "",
-            date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
-            price_start: "",
-            price_end: "",
-            gender: "",
-            algorism: ""
+            market: "rakuten",
+            product_type: "ent",
+            cid_path: "1#0@1#100371@",
+            date_start: "2024-01",
+            date_end: "2024-01",
+            price_start: "1",
+            price_end: "200000",
+            maker_title: "ユナイテッドアローズ/UNITED ARROWS",
+            shop_title: "Rakuten Fashion",
+            unique_shop_code: "1#:@stylife",
+            brand_title: "",
+            brand_id: "",
+            gender: "0",
+            calculation: "v3",
+            genre_name: "レディースファッション",
           }
         },
         {
@@ -43,16 +42,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         },
         {
@@ -60,16 +64,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         },
         {
@@ -77,16 +86,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         },
         {
@@ -94,16 +108,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         },
         {
@@ -111,16 +130,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別あああああああああああああああ",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         },
         {
@@ -128,16 +152,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         },
         {
@@ -145,16 +174,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         },
         {
@@ -162,16 +196,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         },
         {
@@ -179,16 +218,21 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         },
         {
@@ -196,23 +240,24 @@ const items = ref([
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
           createdAt: "2024-06-20",
           saveData: {
-            genre: "",
+            market: "",
+            product_type: "",
+            cid_path: "",
             date_start: "",
             date_end: "",
-            maker: "",
-            brand: "",
-            shop: "",
             price_start: "",
             price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
             gender: "",
-            algorism: ""
+            calculation: "",
+            genre_name: "",
           }
         }
       ])
-
-const limited = computed(() => {
-  return Object.values(items.value).slice(0, 10);
-})
 
 const hidePopover = () => {
   if (popoverRef.value) {
@@ -227,38 +272,23 @@ const hidePopover2 = () => {
 }
 
 const load = (index) => {
-  console.log('load' + index)
+  emits('updateCondition', items.value[index].saveData)
   if (showDialogRef.value) {
     showDialogRef.value = false
   }
 }
 
-const save = () => {
-  const name = "新規条件１"
-  ElMessage({
-    message: $t('$saveSearchCondition', { name }),
-    duration: 3000,
-    type: 'success',
-  })
-}
-
 const deleteData = (index) => {
-  items.value.splice(index, 1);
-  console.log('delete' + index)
-}
-
-const publish = () => {
-  hidePopover2()
-  ElMessage({
-    message: $t('$copiedUrlToClipboard'),
-    duration: 3000,
-    type: 'success',
-  })
+  items.value.splice(index, 1)
 }
 
 const openDialog = () => {
   hidePopover()
   showDialogRef.value = true
+}
+
+const closeDialog = () => {
+  showDialogRef.value = false
 }
 
 const updateItems = (newData) => {
@@ -267,163 +297,19 @@ const updateItems = (newData) => {
 provide('updateItems', updateItems)
 </script>
 <template>
-  {{ condition }}
-  <el-button-group size="small" class="button-group">
-    <el-button size="small" @click="save()">{{ $t('$save') }}</el-button>
-    <el-button size="small" ref="buttonRef" v-click-outside="hidePopover">{{ $t('$load') }}</el-button>
-    <el-button size="small" ref="button2Ref" v-click-outside="hidePopover2" :icon="MoreFilled"/>
-  </el-button-group>
-  <el-popover
-    ref="popoverRef"
-    :virtual-ref="buttonRef"
-    trigger="hover"
-    virtual-triggering
-    :width="200"
-    :offset="1"
+  <!-- {{ condition }} -->
+  <ButtonGroup
+    :items="items"
+    @load="load"
+    @hidePopover="hidePopover"
+    @hidePopover2="hidePopover2"
+    @openDialog="openDialog"
+  ></ButtonGroup>
+  <SavedDialog
+    @deleteData="deleteData"
+    @closeDialog="closeDialog"
+    :items="items"
+    :showDialogRef="showDialogRef"
   >
-    <ul class="popover">
-      <li v-for="(item, index) in limited" :key="index" class="popover__list">
-        <a href="#" @click.prevent="load(index)" class="popover__list__link">
-          <span class="popover__list__link__text">
-            {{ item.title }}
-          </span>
-        </a>
-      </li>
-    </ul>
-    <el-divider class="divider"></el-divider>
-    <ul class="popover">
-      <li class="popover__list--more">
-        <a href="#" @click.prevent="openDialog()" class="popover__list__link">
-          <span class="popover__list__link__text"> {{ $t('$moreEdit') }}</span>
-        </a>
-      </li>
-    </ul>
-  </el-popover>
-  <el-popover
-    ref="popover2Ref"
-    :virtual-ref="button2Ref"
-    trigger="hover"
-    virtual-triggering
-    :width="150"
-    :offset="1"
-    transition="fade-in-linear"
-  >
-    <ul class="popover">
-      <li class="popover__list--more">
-        <a href="#" @click.prevent="publish()" class="popover__list__link">
-          <span class="popover__list__link__text">{{ $t('$publishSharedUrl') }}</span>
-        </a>
-      </li>
-    </ul>
-  </el-popover>
-
-  <el-dialog-v2
-    v-model="showDialogRef"
-    style="width: 80%"
-    :title="title"
-    top="20vh"
-    :append-to-body="true"
-    modal-class="nint-dialog"
-    :modal="false"
-    v-bind="$attrs"
-  >
-    <template #header>
-      <div class="dialog-title">
-        保存された検索条件
-      </div>
-    </template>
-    <div class="dialogCotent">
-      <el-table
-        :data="items"
-        style="width: 100%"
-      >
-        <el-table-column prop="index" label="順番" width="40">
-          <template #default="scope">
-            <UpDown :scope="scope" :items="items" @up="up" @down="down"/>
-          </template>
-
-        </el-table-column>
-        <el-table-column prop="title" label="名前" width="80">
-          <template  #default="scope">
-            <RenameCondition :scope="scope" :items="items"/>
-          </template>
-        </el-table-column>
-        <el-table-column prop="description" label="説明" width="200">
-          <template  #default="scope">
-            <DescriptionCondition :scope="scope"/>
-          </template>
-        </el-table-column>
-        <el-table-column prop="index" label="順番" width="25">
-          <template #default="scope">
-            <el-button size="small" @click="deleteData(scope.$index)">{{ $t('$delete') }}</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </div>
-  </el-dialog-v2>
+  </SavedDialog>
 </template>
-
-<style scoped lang="scss">
-.button-group {
-  display: flex;
-  justify-content: flex-end;
-  width: 102px;
-}
-
-.popover {
-  margin: 0;
-  padding: 0;
-
-  &__list {
-    line-height: 200%;
-    list-style: none;
-
-    &--more{
-          text-align: center;
-        }
-
-    &__link{
-      &__text {
-        text-wrap: nowrap;
-
-        &--more{
-          text-align: center;
-        }
-      }
-    }
-  }
-
-}
-
-.divider {
-  margin: 12px 0;
-}
-
-:deep(.el-popper.is-light.el-popover){
-  width: auto!important;
-}
-
-.fade-in-linear {
-  transition: opacity 0.1s ease;
-}
-
-:deep(.el-button--small) {
-  border-radius: calc(var(--el-border-radius-base) - 1px)!important;
-  color: #333;
-  font-size: 12px!important;
-  height: var(--el-button-size)!important;
-
-  --el-button-size: 24px!important;
-
-  padding: 7px 6px 5px!important;
-}
-
-.dialogCotent {
-  height: 60vh;
-  overflow-y: scroll;
-}
-
-.all-saved-condition {
-  width: 1000px;
-}
-</style>
