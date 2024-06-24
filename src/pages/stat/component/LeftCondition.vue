@@ -428,7 +428,6 @@ export default {
     })
 
     function getAllParent(obj) {
-      console.log(obj.data)
       if (obj.data.cid_path && obj.data.title) {
         state.parentArr.unshift({
           cid_path: obj.data.cid_path,

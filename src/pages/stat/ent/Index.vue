@@ -863,7 +863,6 @@ export default {
     const updateField = (item, saveData) => {
       const DEL_FLAG = 'delete'
       if (saveData[item] === DEL_FLAG) {
-        console.log('state.conditon'+ item)
         delete state.condition[item]
       } else {
         state.condition[item] = saveData[item]
