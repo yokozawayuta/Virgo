@@ -20,7 +20,9 @@
           <i class="fa fa-fw fa-search"></i>
           {{ $t('$stat_show_category') }}
         </p>
-        <SaveLoadResetCondition>
+        <SaveLoadResetCondition
+          :condition="condition"
+        >
         </SaveLoadResetCondition>
       </div>
       <LeftCondition
@@ -163,6 +165,7 @@ import { saveConditionList, isSet, loadPrevious } from 'src/util/entStat'
 import BrandAnalysisDialog from 'src/components/BrandAnalysisDialog'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
 import Tooltip from 'src/components/Tooltip.vue'
+import SaveLoadResetCondition from 'src/components/pages/stat/ent/SaveLoadResetCondition.vue'
 import MakerScale from 'src/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from 'src/components/pages/stat/trend/MakerTrendIndex'
 
@@ -172,7 +175,6 @@ import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
 import EntTopCondition from '../component/EntTopCondition.vue'
 import LeftCondition from '../component/LeftCondition.vue'
-import SaveLoadResetCondition from '../component/SaveLoadResetCondition.vue'
 import ScaleIndex from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'

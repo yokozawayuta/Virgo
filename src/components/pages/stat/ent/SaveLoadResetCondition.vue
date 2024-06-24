@@ -1,12 +1,18 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, provide } from 'vue'
 
-import { MoreFilled, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
+import { MoreFilled } from '@element-plus/icons-vue'
 import { ClickOutside as vClickOutside, ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 
-import RenameCondition from '../component/RenameCondition.vue'
+import DescriptionCondition from 'src/components/pages/stat/ent/partials/DescriptionCondition.vue'
+import RenameCondition from 'src/components/pages/stat/ent/partials/RenameCondition.vue'
+import UpDown from 'src/components/pages/stat/ent/partials/UpDown.vue'
+
+defineProps({
+  condition: {}
+})
 
 const buttonRef = ref()
 const button2Ref = ref()
@@ -255,25 +261,13 @@ const openDialog = () => {
   showDialogRef.value = true
 }
 
-const up = (index) => {
-  console.log('up' + index)
+const updateItems = (newData) => {
+  items.value = newData
 }
-
-const down = (index) => {
-  console.log('down' + index)
-}
-
-const trim = (text) => {
-  const MAX = 38
-  if(text.length > MAX){
-    const result = text.slice(0, MAX) +'...'
-    return result
-  } else {
-    return text
-  }
-}
+provide('updateItems', updateItems)
 </script>
 <template>
+  {{ condition }}
   <el-button-group size="small" class="button-group">
     <el-button size="small" @click="save()">{{ $t('$save') }}</el-button>
     <el-button size="small" ref="buttonRef" v-click-outside="hidePopover">{{ $t('$load') }}</el-button>
@@ -345,24 +339,18 @@ const trim = (text) => {
       >
         <el-table-column prop="index" label="順番" width="40">
           <template #default="scope">
-            <el-button size="small" @click="up(scope.$index)" :icon="ArrowUp"/>
-            <el-button size="small" @click="down(scope.$index)" :icon="ArrowDown"/>
+            <UpDown :scope="scope" :items="items" @up="up" @down="down"/>
           </template>
 
         </el-table-column>
         <el-table-column prop="title" label="名前" width="80">
           <template  #default="scope">
-            <div style="display: flex; justify-content: space-between;">
-              <a href="#" @click.prevent="load(scope.$index)"><span >{{ scope.row.title }}</span></a>
-              <RenameCondition :scope="scope"/>
-            </div>
+            <RenameCondition :scope="scope" :items="items"/>
           </template>
         </el-table-column>
         <el-table-column prop="description" label="説明" width="200">
           <template  #default="scope">
-            <div>
-              <span>{{ trim(scope.row.description) }}</span>
-            </div>
+            <DescriptionCondition :scope="scope"/>
           </template>
         </el-table-column>
         <el-table-column prop="index" label="順番" width="25">
