@@ -255,6 +255,8 @@ import NInput from 'src/components/NInput'
 import NSelect from 'src/components/form/NSelect.vue'
 
 import { getLocal } from 'src/pages/shop/list/compare/compare'
+import { getChildrenList } from 'src/api/genre.js'
+
 export default defineComponent({
   name: 'FolderCondition',
   components: {
@@ -316,44 +318,7 @@ export default defineComponent({
       conditionLoading: false,
       curPage: 1
     })
-    if (route?.query?.cid_path) {
-      state.cidPath = decodeURIComponent(route.query.cid_path)
-      state.itemIncludeKeyword = decodeURIComponent(
-        route?.query?.item_keyword_like || ''
-      )
-      state.shopName = decodeURIComponent(route?.query?.shop_title || '')
-    } else {
-      if (getLocal(state.market + 'itemSearchCondition')) {
-        const obj = getLocal(state.market + 'itemSearchCondition')
-        state.cidPath = obj.cid_path
-        state.brand = obj.tag_keyword_like
-        state.itemIncludeKeyword = obj.item_keyword_like
-        state.itemExcludeKeyword = obj.item_keyword_cut
-        state.price1 = obj.price_start ? obj.price_start * 1 : ''
-        state.price2 = obj.price_end ? obj.price_end * 1 : ''
-        state.sale1 = obj.last_30_sales_start
-          ? parseInt(obj.last_30_sales_start / 1000) + ''
-          : ''
-        state.sale2 = obj.last_30_sales_end
-          ? parseInt(obj.last_30_sales_end / 1000) + ''
-          : ''
-        state.review1 = obj.review_num_start || ''
-        state.review2 = obj.review_num_end || ''
-        state.inventory = obj.has_inventory || ''
-        state.advertise = obj.has_ads || ''
-        state.jancode = obj.jan || ''
-        state.asin = obj.asin || ''
-        state.curPage = obj.curPage || 1
-        state.reviewRate1 = obj.review_rate_start || ''
-        state.reviewRate2 = obj.review_rate_end || ''
-        state.shopCount1 = obj.shop_count_start || ''
-        state.shopCount2 = obj.shop_count_end || ''
-        state.shopFbaCount1 = obj.shop_fba_count_start || ''
-        state.shopFbaCount2 = obj.shop_fba_count_end || ''
-        state.excludeAmazonRetail = obj.amazon_self
-      }
-    }
-    state.showCategory = true
+
     const params = computed(() => {
       return {
         market: state.market,
@@ -449,6 +414,8 @@ export default defineComponent({
       state.jancode = ''
       state.asin = ''
       state.excludeAmazonRetail = ''
+      
+      localStorage.removeItem(state.market + 'itemSearchCondition')
       nextTick(() => {
         state.showCategory = true
       })
@@ -466,23 +433,93 @@ export default defineComponent({
       return result
     })
 
-    onMounted(() => {
-      if (route.query.cid_path) {
-        const params = {
-          item_keyword_like: state.itemIncludeKeyword,
-          cid_path: state.cidPath,
-          shop_keyword_like: state.shopName,
-          curPage: 1
+    async function checkCidPath(params,cidPath)  {
+      const res = await getChildrenList(params)
+      if (res.data.code === 20000) {
+        const result = res.data.data.children.filter((item) => {
+          return (item.status.type === 0) && (cidPath.indexOf(item.cid_path) > -1)
+        })
+        return result.length > 0
+      } else {
+        return false
+      }
+    }
+
+    onMounted(async () => {
+      const paramsForCheck = {
+          product_type: "all",
+          cid_path: "",
+          market: "amazontree"
+      }
+      if (route?.query?.cid_path) {
+        const cidPath = decodeURIComponent(route.query.cid_path)
+        // cidPathの権限をチェックする
+        const res = await checkCidPath(paramsForCheck,cidPath);
+        if (res) {
+          state.cidPath = cidPath
+          state.itemIncludeKeyword = decodeURIComponent(
+            route?.query?.item_keyword_like || ''
+          )
+          state.shopName = decodeURIComponent(route?.query?.shop_title || '')
+          const params = {
+            item_keyword_like: state.itemIncludeKeyword,
+            cid_path: state.cidPath,
+            shop_keyword_like: state.shopName,
+            curPage: 1
+          };
+          localStorage.setItem(
+            state.market + 'itemSearchCondition',
+            JSON.stringify(params)
+          );
+          state.showCategory = true;
+        } else {
+          reset()
         }
-        localStorage.setItem(
-          state.market + 'itemSearchCondition',
-          JSON.stringify(params)
-        )
         router.push({ name: 'searchItem', query: { Cpage: state.market } })
       } else {
-        if (state.cidPath) {
-          submitForm(state.curPage)
+        if (getLocal(state.market + 'itemSearchCondition')) {
+          const obj = getLocal(state.market + 'itemSearchCondition')
+          if (obj.cid_path !== ''){
+            // cidPathの権限をチェックする
+            const res = await checkCidPath(paramsForCheck,obj.cid_path);
+            if (res) {
+              state.cidPath = obj.cid_path
+              state.brand = obj.tag_keyword_like
+              state.itemIncludeKeyword = obj.item_keyword_like
+              state.itemExcludeKeyword = obj.item_keyword_cut
+              state.price1 = obj.price_start ? obj.price_start * 1 : ''
+              state.price2 = obj.price_end ? obj.price_end * 1 : ''
+              state.sale1 = obj.last_30_sales_start
+                ? parseInt(obj.last_30_sales_start / 1000) + ''
+                : ''
+              state.sale2 = obj.last_30_sales_end
+                ? parseInt(obj.last_30_sales_end / 1000) + ''
+                : ''
+              state.review1 = obj.review_num_start || ''
+              state.review2 = obj.review_num_end || ''
+              state.inventory = obj.has_inventory || ''
+              state.advertise = obj.has_ads || ''
+              state.jancode = obj.jan || ''
+              state.asin = obj.asin || ''
+              state.curPage = obj.curPage || 1
+              state.reviewRate1 = obj.review_rate_start || ''
+              state.reviewRate2 = obj.review_rate_end || ''
+              state.shopCount1 = obj.shop_count_start || ''
+              state.shopCount2 = obj.shop_count_end || ''
+              state.shopFbaCount1 = obj.shop_fba_count_start || ''
+              state.shopFbaCount2 = obj.shop_fba_count_end || ''
+              state.excludeAmazonRetail = obj.amazon_self
+            } else {
+              state.cidPath = '';
+              state.curPage = 1;
+            }
+          }else{
+            state.cidPath = '';
+            state.curPage = 1;
+          }
         }
+        state.showCategory = true;
+        submitForm(state.curPage)
       }
     })
     function formatterNum(key) {
