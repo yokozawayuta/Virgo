@@ -1,5 +1,5 @@
 <template>
-  <span v-html="msg"></span>
+  <span v-text="msg"></span>
 </template>
 <script>
 import { defineComponent } from 'vue'
