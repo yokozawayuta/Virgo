@@ -230,7 +230,7 @@ export default {
                   target="_blank"
                   title={scope.item_title}
                   href={scope.item_url}
-                  v-html={scope.item_title}
+                  v-text={scope.item_title}
                 ></a>
               </div>
             )
