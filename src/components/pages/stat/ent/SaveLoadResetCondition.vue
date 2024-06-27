@@ -293,47 +293,45 @@ const load = (index) => {
 }
 
 const checkLoadData = (data) => {
-  const DEL_FLAG = 'delete'
-  const NEWEST = 'newest'
-
-  const checkCondition = (check, data, item) => {
-    if (!check(data[item])) {
-      data[item] = DEL_FLAG
-    }
+  const FLAGS = {
+    DEL_FLAG: 'delete',
+    NEWEST: 'newest'
   }
 
-  const items = [
-    { item: 'market',           check: isMarketValid },
-    { item: 'product_type',     check: isEnt },
-    { item: 'cid_path',         check: isCidPath },
-    { item: 'date_start',       check: isNewestOrEmpty },
-    { item: 'date_end',         check: isNewestOrEmpty },
-    { item: 'price_start',      check: isNumeric },
-    { item: 'price_end',        check: isNumeric },
-    { item: 'maker_title',      check: isNotEmpty },
-    { item: 'shop_title',       check: isNotEmpty },
-    { item: 'unique_shop_code', check: isShopCode },
-    { item: 'brand_title',      check: isNotEmpty },
-    { item: 'brand_id',         check: isNotEmpty },
-    { item: 'gender',           check: isNotEmpty },
-    { item: 'calculation',      check: alwaysFalse },
-    { item: 'genre_name',       check: isNotEmpty },
+  const names = [
+    { name: 'market',           func: isMarketValid },
+    { name: 'product_type',     func: isEnt },
+    { name: 'cid_path',         func: isCidPath },
+    { name: 'date_start',       func: isNewestOrEmpty },
+    { name: 'date_end',         func: isNewestOrEmpty },
+    { name: 'price_start',      func: isNumeric },
+    { name: 'price_end',        func: isNumeric },
+    { name: 'maker_title',      func: isNotEmpty },
+    { name: 'shop_title',       func: isNotEmpty },
+    { name: 'unique_shop_code', func: isShopCode },
+    { name: 'brand_title',      func: isNotEmpty },
+    { name: 'brand_id',         func: isNotEmpty },
+    { name: 'gender',           func: isNotEmpty },
+    { name: 'calculation',      func: alwaysFalse },
+    { name: 'genre_name',       func: isNotEmpty },
   ]
 
-  items.forEach(({ item, check }) => {
-    checkCondition(check, data, item)
+  names.forEach(({ name, func }) => {
+    if (!func(data[name])) {
+      data[name] = FLAGS.DEL_FLAG
+    }
   })
 
-  if (data.date_start === NEWEST) {
+  if (data.date_start === FLAGS.NEWEST) {
     data.date_start = getNewestMonth();
   } else if (data.date_start === '') {
-    data.date_start = DEL_FLAG
+    data.date_start = FLAGS.DEL_FLAG
   }
 
-  if (data.date_end === NEWEST) {
+  if (data.date_end === FLAGS.NEWEST) {
     data.date_end = getNewestMonth();
   } else if (data.date_end === '') {
-    data.date_end = DEL_FLAG
+    data.date_end = FLAGS.DEL_FLAG
   }
 
   return data

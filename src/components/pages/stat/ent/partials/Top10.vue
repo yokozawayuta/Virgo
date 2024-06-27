@@ -25,7 +25,7 @@ const openDialog = () => {
   <el-popover
     ref="props.popoverRef"
     :virtual-ref="props.buttonRef"
-    trigger="hover"
+    trigger="click"
     virtual-triggering
     :width="200"
     :offset="1"

@@ -208,7 +208,10 @@
 
     <div v-if="authVisibleMap.get('gender').value" class="q-mt-md">
       <p>{{ $t('$condition21') }}</p>
-      <el-select v-model="condition.gender" placeholder=" ">
+      <el-select
+        v-model="condition.gender"
+        placeholder=""
+      >
         <el-option
           v-for="option in options"
           :key="option.value"
@@ -267,6 +270,7 @@
       </div>
     </div>
   </div>
+  <button id="dummy-btn" style="position: absolute; top: -9999px;">Dummy Button</button>
 </template>
 <script>
 import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'

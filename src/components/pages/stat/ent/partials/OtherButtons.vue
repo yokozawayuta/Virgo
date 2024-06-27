@@ -15,7 +15,7 @@ const publish = () => {
 <el-popover
     ref="props.popover2Ref"
     :virtual-ref="props.button2Ref"
-    trigger="hover"
+    trigger="click"
     virtual-triggering
     :width="150"
     :offset="1"
