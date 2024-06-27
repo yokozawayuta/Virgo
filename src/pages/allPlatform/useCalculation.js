@@ -16,13 +16,13 @@ function useCalculation(condition) {
     let aDefault = ''
 
     if (getAllAuth('AmazonCalculationV3')) {
-      alist.push({ label: $t('$condition31'), value: 'v3' })
+      alist.push({ label: $t('$condition32'), value: 'v3' })
       aDefault = 'v3'
     }
 
     if (getAllAuth('AmazonCalculationV4')) {
       alist.push({ label: $t('$condition40'), value: 'v4' })
-      aDefault = 'v4'
+      aDefault = 'v3'
     }
 
     if (getAllAuth('AmazonCalculationV3Default')) {
@@ -54,19 +54,20 @@ function useCalculation(condition) {
     const ylist = []
     let yDefault = ''
 
-    if (getAllAuth('YahooCalculationV1')) {
-      ylist.push({ label: $t('$condition35'), value: 'v1' })
-      yDefault = 'v1'
-    }
     if (getAllAuth('YahooCalculationV2')) {
       ylist.push({ label: $t('$condition36'), value: 'v2' })
       yDefault = 'v2'
     }
-    if (getAllAuth('YahooCalculationV1Default')) {
-      yDefault = 'v1'
+    if (getAllAuth('YahooCalculationV3')) {
+      ylist.push({ label: $t('$condition40'), value: 'v3' })
+      yDefault = 'v2'
     }
+
     if (getAllAuth('YahooCalculationV2Default')) {
       yDefault = 'v2'
+    }
+    if (getAllAuth('YahooCalculationV3Default')) {
+      yDefault = 'v3'
     }
 
     calculationMap = new Map([
