@@ -1,11 +1,11 @@
 <script setup>
-import { reactive, toRefs, inject } from 'vue'
+import { reactive, toRefs } from 'vue'
 
 const prop = defineProps({
   scope: {},
   items: {}
 })
-const updateItems = inject('updateItems')
+const emits = defineEmits(['updateSaveData'])
 
 const state = reactive({
   isToggle: true,
@@ -32,7 +32,7 @@ const open = (text) => {
 const rename = (index) => {
   const items = prop.items
   items[index].title = name.value
-  updateItems(items)
+  emits('updateSaveData' , items)
   toggle()
 }
 

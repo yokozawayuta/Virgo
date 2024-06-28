@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 
 import { MoreFilled } from '@element-plus/icons-vue'
-import { ClickOutside as vClickOutside, ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 
@@ -13,63 +12,57 @@ const props = defineProps({
   items: {},
 })
 
-const emits = defineEmits(['load', 'hidePopover', 'hidePopover2', 'openDialog'])
+const emits = defineEmits([
+  'saveCondition',
+  'loadSaveData',
+  'hidePopover',
+  'hidePopover2',
+  'openDialog',
+  'publishSharedUrl'
+])
 
 const buttonRef = ref()
 const button2Ref = ref()
 
-const save = () => {
-  const name = "新規条件１"
-  ElMessage({
-    message: $t('$saveSearchCondition', { name }),
-    duration: 3000,
-    type: 'success',
-  })
+const saveCondition = () => {
+  const name = createName()
+  emits('saveCondition', name)
 }
 
-const hidePopover = () => {
-  emits('hidePopover')
-}
-
-const hidePopover2 = () => {
-  emits('hidePopover2')
+const createName = () => {
+  // TODO: 名前の生成
+  return "新規条件１"
 }
 
 const openDialog = () => {
   emits('openDialog')
 }
 
-const load = (index) => {
-  emits('load', index)
+const loadSaveData = (index) => {
+  emits('loadSaveData', index)
 }
 
-const publish = () => {
-  hidePopover2()
-  ElMessage({
-    message: $t('$copiedUrlToClipboard'),
-    duration: 3000,
-    type: 'success',
-  })
+const publishSharedUrl = () => {
+  emits('publishSharedUrl')
 }
 </script>
 <template>
   <div>
     <el-button-group size="small" class="button-group">
-      <el-button size="small" @click="save()">{{ $t('$save') }}</el-button>
-      <el-button size="small" ref="buttonRef" v-click-outside="hidePopover">{{ $t('$load') }}</el-button>
-      <el-button size="small" ref="button2Ref" v-click-outside="hidePopover2" :icon="MoreFilled"/>
+      <el-button size="small" @click="saveCondition()">{{ $t('$save') }}</el-button>
+      <el-button size="small" ref="buttonRef">{{ $t('$load') }}</el-button>
+      <el-button size="small" ref="button2Ref" :icon="MoreFilled"/>
     </el-button-group>
     <Top10
       :items="props.items"
       :buttonRef="buttonRef"
-      :popoverRef="popoverRef"
-      @load="load"
+      @loadSaveData="loadSaveData"
       @openDialog="openDialog"
     ></Top10>
     <OtherButtons
       :button2Ref="button2Ref"
       :popover2Ref="popover2Ref"
-      @publish="publish"
+      @publishSharedUrl="publishSharedUrl"
     >
     </OtherButtons>
   </div>

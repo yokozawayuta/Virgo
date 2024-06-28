@@ -12,7 +12,11 @@ const props = defineProps({
   items: {}
 })
 
-const emits = defineEmits(['deleteData', 'closeDialog'])
+const emits = defineEmits([
+  'deleteData',
+  'closeDialog',
+  'updateSaveData'
+])
 
 const local = ref(props.showDialogRef)
 
@@ -22,6 +26,11 @@ const deleteData = () => {
 
 const closeDialog = () => {
   emits('closeDialog')
+}
+
+// UpDown と Rename からの emits
+const updateSaveData = (newData) => {
+  emits('updateSaveData', newData)
 }
 
 watch(
@@ -55,12 +64,22 @@ watch(
       >
         <el-table-column prop="index" label="順番" width="40">
           <template #default="scope">
-            <UpDown :scope="scope" :items="items" @up="up" @down="down"/>
+            <UpDown
+              :scope="scope"
+              :items="items"
+              @up="up"
+              @down="down"
+              @updateSaveData="updateSaveData"
+            />
           </template>
         </el-table-column>
         <el-table-column prop="title" label="名前" width="80">
           <template  #default="scope">
-            <RenameCondition :scope="scope" :items="items"/>
+            <RenameCondition
+              :scope="scope"
+              :items="items"
+              @updateSaveData="updateSaveData"
+            />
           </template>
         </el-table-column>
         <el-table-column prop="description" label="説明" width="200">

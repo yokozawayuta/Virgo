@@ -1,14 +1,11 @@
 <script setup>
-import { inject } from 'vue';
-
 import { ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 
 const prop = defineProps({
   scope: {},
   items: {}
 })
-
-const updateItems = inject('updateItems');
+const emits = defineEmits(['updateSaveData'])
 
 const up = (index) => {
   const items = prop.items
@@ -16,7 +13,7 @@ const up = (index) => {
     const temp = items[index]
     items[index] = items[index - 1]
     items[index - 1] = temp
-    updateItems(items)
+    emits('updateSaveData' , items)
   }
 }
 
@@ -26,7 +23,7 @@ const down = (index) => {
     const temp = items[index]
     items[index] = items[index + 1]
     items[index + 1] = temp
-    updateItems(items)
+    emits('updateSaveData' , items)
   }
 }
 </script>

@@ -22,7 +22,13 @@
         </p>
         <SaveLoadResetCondition
           :condition="condition"
+          :saveData="saveData"
+          @saveCondition="saveCondition"
           @updateCondition="updateCondition"
+          @updateSaveData="updateSaveData"
+          @deleteSaveData="deleteSaveData"
+          @loadSaveData="loadSaveData"
+          @publishSharedUrl="publishSharedUrl"
         >
         </SaveLoadResetCondition>
       </div>
@@ -162,6 +168,13 @@ import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { saveConditionList, isSet, loadPrevious } from 'src/util/entStat'
+import {
+  checkLoadDataUtil,
+  updateConditionUtil,
+  publishSharedUrlUtil,
+  saveSearchCondition,
+  syncLocalStorage
+} from 'src/util/saveLoadResetCondition'
 
 import BrandAnalysisDialog from 'src/components/BrandAnalysisDialog'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
@@ -248,6 +261,251 @@ export default {
           type: TabType.TREND,
           name: $t('$stat_shopSituation'),
           icon: 'fas fa-chart-line'
+        }
+      ],
+      // TODO: セーブが完成したら、この mock データを削除します。
+      saveData: [
+        {
+          title: "新規条件1",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "rakuten",
+            product_type: "ent",
+            cid_path: "1#0@1#100371@",
+            date_start: "2024-01",
+            date_end: "2024-01",
+            price_start: "1",
+            price_end: "200000",
+            maker_title: "ユナイテッドアローズ/UNITED ARROWS",
+            shop_title: "Rakuten Fashion",
+            unique_shop_code: "1#:@stylife",
+            brand_title: "",
+            brand_id: "",
+            gender: "0",
+            calculation: "v3",
+            genre_name: "レディースファッション",
+          }
+        },
+        {
+          title: "新規条件2",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
+        },
+        {
+          title: "新規条件3",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
+        },
+        {
+          title: "新規条件4",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
+        },
+        {
+          title: "新規条件5",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
+        },
+        {
+          title: "新規条件6",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別あああああああああああああああ",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
+        },
+        {
+          title: "新規条件7",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
+        },
+        {
+          title: "新規条件8",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
+        },
+        {
+          title: "新規条件9",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
+        },
+        {
+          title: "新規条件10",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
+        },
+        {
+          title: "新規条件11",
+          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
+          createdAt: "2024-06-20",
+          saveData: {
+            market: "",
+            product_type: "",
+            cid_path: "",
+            date_start: "",
+            date_end: "",
+            price_start: "",
+            price_end: "",
+            maker_title: "",
+            shop_title: "",
+            unique_shop_code: "",
+            brand_title: "",
+            brand_id: "",
+            gender: "",
+            calculation: "",
+            genre_name: "",
+          }
         }
       ]
     })
@@ -860,41 +1118,37 @@ export default {
       }
     })
 
-    const updateField = (item, saveData) => {
-      const DEL_FLAG = 'delete'
-      if (saveData[item] === DEL_FLAG) {
-        delete state.condition[item]
-      } else {
-        state.condition[item] = saveData[item]
-      }
+    // SaveLoadReset からの emit
+    const updateCondition = (saveData) => {
+      updateConditionUtil(state, saveData, searchData)
     }
 
-    const updateCondition = (saveData) => {
-      const items = [
-        'market',
-        'product_type',
-        'cid_path',
-        'date_start',
-        'date_end',
-        'price_start',
-        'price_end',
-        'maker_title',
-        'shop_title',
-        'unique_shop_code',
-        'brand_title',
-        'brand_id',
-        'gender',
-        'calculation'
-      ]
+    // SaveLoadReset からの emit
+    const updateSaveData = (newData) => {
+      state.saveData = newData
+    }
 
-      items.forEach((item) => {
-        updateField(item, saveData)
-      })
+    // SaveLoadReset からの emit
+    const deleteSaveData = (index) => {
+      state.saveData.splice(index, 1)
+    }
 
-      if(state.condition.cid_path){
-        state.conditionRef.initTreeByCid(state.condition.cid_path)
-        searchData()
-      }
+    // SaveLoadReset からの emit
+    const loadSaveData = (index) => {
+      const data = state.saveData[index].saveData
+      checkLoadDataUtil(data)
+      updateCondition(data)
+    }
+
+    // SaveLoadReset からの emit
+    const publishSharedUrl = () => {
+      publishSharedUrlUtil(state.saveData, state.market)
+    }
+
+    // SaveLoadReset からの emit
+    const saveCondition = (name) => {
+      state.condition.saveData = saveSearchCondition(name, state.condition, state.condition.saveData)
+      syncLocalStorage(state.condition.saveData)
     }
 
     return {
@@ -920,7 +1174,12 @@ export default {
       refresh,
       handleOpenDialog,
       // openDialog
-      updateCondition
+      updateCondition,
+      updateSaveData,
+      deleteSaveData,
+      saveCondition,
+      loadSaveData,
+      publishSharedUrl
     }
   }
 }

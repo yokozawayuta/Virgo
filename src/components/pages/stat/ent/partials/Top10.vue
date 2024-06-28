@@ -1,19 +1,23 @@
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 const props = defineProps({
   items: {},
-  buttonRef: null,
-  popoverRef: null
+  buttonRef: null
 })
 
-const emits = defineEmits(['load', 'openDialog'])
+const emits = defineEmits(['loadSaveData', 'openDialog'])
+
+const popoverRef = ref(null)
 
 const limited = computed(() => {
   return Object.values(props.items).slice(0, 10);
 })
 
-const load = (index) => {
-  emits('load', index)
+const loadSaveData = (index) => {
+  if (popoverRef.value) {
+    popoverRef.value.hide()
+  }
+  emits('loadSaveData', index)
 }
 
 const openDialog = () => {
@@ -23,7 +27,7 @@ const openDialog = () => {
 </script>
 <template>
   <el-popover
-    ref="props.popoverRef"
+    ref="popoverRef"
     :virtual-ref="props.buttonRef"
     trigger="click"
     virtual-triggering
@@ -32,7 +36,7 @@ const openDialog = () => {
   >
     <ul class="popover">
       <li v-for="(item, index) in limited" :key="index" class="popover__list">
-        <a href="#" @click.prevent="load(index)" class="popover__list__link">
+        <a href="#" @click.prevent="loadSaveData(index)" class="popover__list__link">
           <span class="popover__list__link__text">
             {{ item.title }}
           </span>
