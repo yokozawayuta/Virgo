@@ -11,7 +11,7 @@ import SavedDialog from 'src/components/pages/stat/ent/partials/SavedDialog.vue'
 
 defineProps({
   condition: {},
-  saveData: {}
+  saveDatas: {}
 })
 
 const emits = defineEmits([
@@ -69,7 +69,7 @@ const publishSharedUrl = () => {
 </script>
 <template>
   <ButtonGroup
-    :items="saveData"
+    :items="saveDatas"
     @saveCondition="saveCondition"
     @loadSaveData="loadSaveData"
     @openDialog="openDialog"
@@ -79,7 +79,7 @@ const publishSharedUrl = () => {
     @deleteData="deleteData"
     @closeDialog="closeDialog"
     @updateSaveData="updateSaveData"
-    :items="saveData"
+    :items="saveDatas"
     :showDialogRef="showDialogRef"
   ></SavedDialog>
 </template>

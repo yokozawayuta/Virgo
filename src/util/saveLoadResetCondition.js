@@ -86,7 +86,7 @@ export const checkLoadDataUtil = (data) => {
   return data
 }
 
-export const updateConditionUtil = (state, saveData, searchData) => {
+export const updateConditionUtil = (condition, saveData) => {
   const items = [
     'market',
     'product_type',
@@ -103,19 +103,16 @@ export const updateConditionUtil = (state, saveData, searchData) => {
     'gender',
     'calculation'
   ]
-
+  const data = condition
   items.forEach((item) => {
     if (saveData[item] === FLAGS.DEL_FLAG) {
-      delete state.condition[item]
+      delete data[item]
     } else {
-      state.condition[item] = saveData[item]
+      data[item] = saveData[item]
     }
   })
 
-  if (state.condition.cid_path) {
-    state.conditionRef.initTreeByCid(state.condition.cid_path)
-    searchData()
-  }
+  return data
 }
 
 export const publishSharedUrlUtil = (saveData, market) => {
@@ -127,10 +124,10 @@ export const publishSharedUrlUtil = (saveData, market) => {
   console.log(`publishSharedURL=${domain}${path}${query}`)
 }
 
-export const saveSearchCondition = (name, condition, saveData) => {
+export const saveSearchCondition = (name, condition, saveDatas) => {
   // TODO: 追加処理
   console.log('saveCondition' + name)
-  return saveData
+  return saveDatas
 }
 
 export const syncLocalStorage = (saveData) => {

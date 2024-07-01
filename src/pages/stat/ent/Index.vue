@@ -22,7 +22,7 @@
         </p>
         <SaveLoadResetCondition
           :condition="condition"
-          :saveData="saveData"
+          :saveDatas="saveDatas"
           @saveCondition="saveCondition"
           @updateCondition="updateCondition"
           @updateSaveData="updateSaveData"
@@ -264,7 +264,7 @@ export default {
         }
       ],
       // TODO: セーブが完成したら、この mock データを削除します。
-      saveData: [
+      saveDatas: [
         {
           title: "新規条件1",
           description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
@@ -1120,35 +1120,40 @@ export default {
 
     // SaveLoadReset からの emit
     const updateCondition = (saveData) => {
-      updateConditionUtil(state, saveData, searchData)
+      state.condition = updateConditionUtil(state.condition, saveData)
+
+      if (state.condition.cid_path) {
+        state.conditionRef.initTreeByCid(state.condition.cid_path)
+        searchData()
+      }
     }
 
     // SaveLoadReset からの emit
     const updateSaveData = (newData) => {
-      state.saveData = newData
+      state.saveDatas = newData
     }
 
     // SaveLoadReset からの emit
     const deleteSaveData = (index) => {
-      state.saveData.splice(index, 1)
+      state.saveDatas.splice(index, 1)
     }
 
     // SaveLoadReset からの emit
     const loadSaveData = (index) => {
-      const data = state.saveData[index].saveData
-      checkLoadDataUtil(data)
-      updateCondition(data)
+      const data = state.saveDatas[index].saveData
+      const checkedData = checkLoadDataUtil(data)
+      updateCondition(checkedData)
     }
 
     // SaveLoadReset からの emit
     const publishSharedUrl = () => {
-      publishSharedUrlUtil(state.saveData, state.market)
+      publishSharedUrlUtil(state.saveDatas, state.market)
     }
 
     // SaveLoadReset からの emit
     const saveCondition = (name) => {
-      state.condition.saveData = saveSearchCondition(name, state.condition, state.condition.saveData)
-      syncLocalStorage(state.condition.saveData)
+      state.condition.saveDatas = saveSearchCondition(name, state.condition, state.condition.saveDatas)
+      syncLocalStorage(state.condition.saveDatas)
     }
 
     return {
