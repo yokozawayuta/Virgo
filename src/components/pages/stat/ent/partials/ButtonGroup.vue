@@ -4,9 +4,11 @@ import { ref } from 'vue'
 import { MoreFilled } from '@element-plus/icons-vue'
 
 import { $t } from 'src/boot/i18n'
+import { generateName } from 'src/util/saveLoadResetCondition'
 
 import OtherButtons from 'src/components/pages/stat/ent/partials/OtherButtons.vue'
 import Top10 from 'src/components/pages/stat/ent/partials/Top10.vue'
+
 
 const props = defineProps({
   items: {},
@@ -31,7 +33,8 @@ const saveCondition = () => {
 
 const createName = () => {
   // TODO: 名前の生成
-  return "新規条件１"
+  const name = generateName(props.items, null)
+  return name
 }
 
 const openDialog = () => {

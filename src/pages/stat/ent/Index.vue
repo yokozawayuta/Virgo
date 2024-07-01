@@ -1152,8 +1152,8 @@ export default {
 
     // SaveLoadReset からの emit
     const saveCondition = (name) => {
-      state.condition.saveDatas = saveSearchCondition(name, state.condition, state.condition.saveDatas)
-      syncLocalStorage(state.condition.saveDatas)
+      state.saveDatas = saveSearchCondition(name, state.condition, state.saveDatas)
+      syncLocalStorage(state.saveDatas)
     }
 
     return {

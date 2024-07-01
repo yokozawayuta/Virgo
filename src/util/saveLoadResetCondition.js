@@ -1,4 +1,4 @@
-import { getNewestMonth } from 'src/util'
+import { getNewestMonth, today } from 'src/util'
 
 const ENT = 'ent'
 const MALL = {
@@ -125,12 +125,50 @@ export const publishSharedUrlUtil = (saveData, market) => {
 }
 
 export const saveSearchCondition = (name, condition, saveDatas) => {
-  // TODO: 追加処理
-  console.log('saveCondition' + name)
-  return saveDatas
+  delete condition.cutType
+  delete condition.defaultPrice
+  delete condition.differ_num
+  delete condition.differ_price
+  delete condition.group_type
+  delete condition.is_include_others
+  delete condition.keyword
+  delete condition.other_price
+  delete condition.priceEnd
+  delete condition.priceStart
+  delete condition.price_segment_num
+  delete condition.segment_type
+  delete condition.show_num
+  delete condition.show_type
+  delete condition.sort_type
+
+  const newData = {
+    title: name,
+    description: 'test',
+    createdAt: today(),
+    saveData: condition
+  }
+  const updatedData = [...saveDatas, newData]
+  return updatedData
 }
 
 export const syncLocalStorage = (saveData) => {
   const name = 'test'
   localStorage.setItem(name, JSON.stringify(saveData))
+}
+
+export const generateName = (items, inputName) => {
+  const name = inputName ?? '新規条件'
+  let number = 2
+  let newName = name
+
+  while (
+    // 重複している場合
+    items.some((item) => item.title === newName)
+  ) {
+    // 新しい名前を生成
+    number ++
+    newName = `${name}${number}`
+  }
+
+  return newName
 }
