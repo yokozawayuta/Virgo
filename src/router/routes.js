@@ -650,21 +650,31 @@ const routes = [
       }
     ]
   },
-  // {
-  //   path: '/test',
-  //   component: () => import('pages/rank/search/Index.vue')
-  //   // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
-  // },
-  // {
-  //   path: '/test2',
-  //   component: () => import('pages/rank/index/Index.vue')
-  //   // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
-  // },
-  // {
-  //   path: '/test3',
-  //   component: () => import('pages/rank/detail/Index.vue')
-  //   // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
-  // },
+  {
+    path: '/attributeAll',
+    component: () => import('layouts/AllPlatformLayout.vue'),
+    name: '',
+    redirect: { name: 'attributeAll' },
+    children: [
+      {
+        path: 'top',
+        name: 'attributeAllDahsboard',
+        meta: {
+          title: 'ダッシュボード'
+        },
+        component: () => import('pages/allPlatform/dashboard/Index.vue')
+      },
+
+      {
+        path: 'index',
+        name: 'attributeAll',
+        meta: {
+          title: $t('$stat_stat')
+        },
+        component: () => import('pages/allPlatform/Index.vue')
+      }
+    ]
+  },
   // Always leave this as last one,
   // but you can also remove it
   {
@@ -672,6 +682,7 @@ const routes = [
     name: '404',
     component: () => import('pages/ErrorNotFound.vue')
   },
+
   {
     path: '/:catchAll(.*)*',
     name: 'error',
