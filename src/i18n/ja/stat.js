@@ -204,7 +204,7 @@ const condition = {
   $condition36: 'ver4.0',
   $condition37: '※ver2018は2024/11/15 廃止予定',
   $condition38: 'タグ情報を解除',
-  $condition39: 'ブランド(β版)',
+  $condition39: 'ブランド',
   $condition40: 'β版'
 }
 
@@ -238,6 +238,7 @@ export default {
   $stat_min: '最小値',
   $stat_max: '最大値',
   $stat_maker_num: '表示メーカー数',
+  $stat_brand_num: '表示ブランド数',
   $stat_show_unit: '表示単位',
   $stat_sale: '売上',
   $stat_sale_num: '販売量',
@@ -252,7 +253,9 @@ export default {
   $stat_statistics_value: 'しきい値外の統計',
   $stat_include: '含む',
   $stat_not_include: '含まない',
-  $stat_other: 'その他メーカーを表示 ',
+  $stat_other_maker: 'その他メーカーを表示',
+  $stat_other_brand: 'その他ブランドを表示',
+  $stat_segment: 'セグメント',
   $stat_reset: '初期値に戻す ',
   $stat_search_data: 'チャートを更新 ',
   $stat_result: '結果',
@@ -305,6 +308,7 @@ export default {
   $stat_sale_top: '売上上位商品',
   $stat_sale_top_num: '販売量上位商品',
   $stat_maker: 'メーカー名',
+  $stat_brand_name: 'ブランド名',
   $stat_JAN: 'JAN',
   $stat_ASIN: 'ASIN',
   $stat_sale_first_month: '初回売上計上月',
@@ -337,7 +341,7 @@ export default {
   $stat_add_shop_analysis_num: '[ショップ分析を：XX 店舗]',
   $stat_brand: 'ブランド',
   $stat_brand_amazon: 'アマゾン登録ブランド名',
-  $stat_brand_title: 'ブランド名(β版)',
+  $stat_brand_title: 'ブランド名',
   $stat_brand_placholder:
     'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
   $stat_item_number: '商品数',
