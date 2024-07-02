@@ -4,7 +4,6 @@
   display: flex;
   flex-flow: row nowrap;
   justify-content: center;
-  min-width: 1200px;
   padding-top: 20px;
   width: 100%;
 }
@@ -13,6 +12,7 @@
   margin: 0 15px;
   max-width: 285px;
   width: 17%;
+  min-width: 250px;
 }
 
 .right-content {
