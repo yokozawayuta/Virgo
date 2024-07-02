@@ -32,7 +32,7 @@
                   : data?.summary?.top_total / 1000
               )
             "
-            v-if="getAllAuthEnt('HotShopDouble')"
+            v-if="getAllAuth('HotShopDouble')"
           ></Total>
           <Total
             :title="$t('$hotShop_index9')"
@@ -51,7 +51,7 @@
           <Total
             :title="$t('$hotShop_index14')"
             :value="numFormat(data?.summary?.top_total)"
-            v-if="getAllAuthEnt('HotShopDouble')"
+            v-if="getAllAuth('HotShopDouble')"
           ></Total>
           <Total
             :title="$t('$hotShop_index15')"
@@ -160,8 +160,8 @@ export default {
       dlGetTrendData(params, type)
     }
 
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     function jumpToScale(shop) {
       emit('switchTab', shop)
@@ -173,7 +173,7 @@ export default {
       handleDownload,
       numFormat,
       getShare,
-      getAllAuthEnt,
+      getAllAuth,
       jumpToScale
     }
   }

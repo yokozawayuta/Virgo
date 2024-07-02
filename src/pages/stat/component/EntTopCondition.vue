@@ -7,7 +7,7 @@
     >
       <NStatSelect
         v-model="segment_type"
-        :dataList="segment"
+        :dataList="filteredSegments"
         :size="5"
         :title="$t('$trend_index1')"
         Id="segment_type"
@@ -76,28 +76,24 @@
   </el-row>
   <el-row v-if="tab === '7'">
     <el-col :span="4">
-      <div class="search-condition">
-        <span class="title">{{ $t('$stat_min') }}</span>
-        <el-input
-          v-model="priceStart"
-          @input="changePriceMin"
-          :placeholder="$t('$stat_priceStart_placeholder')"
-        ></el-input>
-        <span class="title">{{ $t('$stat_max') }}</span>
-        <el-input
-          v-model="priceEnd"
-          :disabled="priceMaxDisabled"
-          @input="changePriceMax"
-          :placeholder="$t('$stat_priceEnd_placeholder')"
-        ></el-input>
-      </div>
+      <NStatSelect
+        :title="$t('$stat_segment')"
+        size="2"
+        v-model="group_type"
+        :dataList="groupTypeList"
+        Id="groupType"
+      ></NStatSelect>
     </el-col>
     <el-col :span="4">
       <NStatSelect
-        :title="$t('$stat_maker_num')"
+        :title="
+          group_type === 'maker'
+            ? $t('$stat_maker_num')
+            : $t('$stat_brand_num')
+          "
         :disabled="disabled"
         size="4"
-        v-model="maker_num"
+        v-model="show_num"
         :dataList="makerList"
         Id="makerListId"
       ></NStatSelect>
@@ -150,12 +146,33 @@
     </el-col>
     <el-col :span="4">
       <NStatSelect
-        :title="$t('$stat_other')"
+        :title="
+          group_type === 'maker'
+            ? $t('$stat_other_maker')
+            : $t('$stat_other_brand')
+          "
         size="2"
-        v-model="other_maker"
+        v-model="is_include_others"
         :dataList="priceList"
         Id="priceListId1"
       ></NStatSelect>
+    </el-col>
+    <el-col :span="4">
+      <div class="search-condition">
+        <span class="title">{{ $t('$stat_min') }}</span>
+        <el-input
+          v-model="priceStart"
+          @input="changePriceMin"
+          :placeholder="$t('$stat_priceStart_placeholder')"
+        ></el-input>
+        <span class="title">{{ $t('$stat_max') }}</span>
+        <el-input
+          v-model="priceEnd"
+          :disabled="priceMaxDisabled"
+          @input="changePriceMax"
+          :placeholder="$t('$stat_priceEnd_placeholder')"
+        ></el-input>
+      </div>
     </el-col>
   </el-row>
   <div class="search-btn">
@@ -262,6 +279,8 @@ export default {
   props: ['tab', 'condition'],
   setup(props, { emit }) {
     const state = reactive({
+      brand_id: cloneDeep(props.condition.brand_id) || '',
+      brand_title: cloneDeep(props.condition.brand_title) || '',
       segment_type: cloneDeep(props.condition.segment_type) || 'category',
       price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
       show_type: cloneDeep(props.condition.show_type) || 'sales',
@@ -270,7 +289,7 @@ export default {
       priceStart: cloneDeep(props.condition.priceStart) || 0,
       priceEnd: cloneDeep(props.condition.priceEnd) || null,
       defaultPrice: cloneDeep(props.condition.defaultPrice) || null,
-      maker_num: cloneDeep(props.condition.maker_num) || 10,
+      show_num: cloneDeep(props.condition.show_num) || 10,
       makerList: [],
       cutType: cloneDeep(props.condition.cutType) || 0,
       cutList: [
@@ -287,7 +306,12 @@ export default {
         { label: $t('$stat_include'), value: 1 },
         { label: $t('$stat_not_include'), value: 0 }
       ],
-      other_maker: cloneDeep(props.condition.other_maker) || 0,
+      is_include_others: cloneDeep(props.condition.is_include_others) || 0,
+      group_type: cloneDeep(props.condition.group_type) || 'maker',
+      groupTypeList: [
+        { label: 'メーカー', value: 'maker' },
+        { label: 'ブランド', value: 'brand' }
+      ],
       priceMaxDisabled: false,
       differNumDisabled: false,
       differPriceDisabled: false,
@@ -305,11 +329,14 @@ export default {
     watch(
       () => props.condition.maker_title,
       (newVal, oldVal) => {
-        if (props.condition.maker_title) {
-          state.maker_num = 1
+        if (
+          props.condition.maker_title
+          && props.condition.segment_type === 'maker'
+        ) {
+          state.show_num = 1
           state.disabled = true
         } else {
-          state.maker_num = cloneDeep(props.condition.maker_num) || 10
+          state.show_num = cloneDeep(props.condition.show_num) || 10
           state.disabled = false
         }
       },
@@ -350,15 +377,42 @@ export default {
       {
         value: 'maker',
         label: $t('$trend_index6')
+      },
+      {
+        value: 'brand',
+        label: $t('$trend_index18')
       }
     ])
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+
+    const filteredSegments = computed(() => {
+      // ブランド権限でセグメントをフィルター
+      const filteredSegmentsByBrandAuth = (
+        (props.condition.market === 'rakuten' && !getAllAuth('StatEntRakutenBrandAnalysis'))
+        || (props.condition.market === 'yahoo' && !getAllAuth('StatEntYahooBrandAnalysis'))
+        || (props.condition.market === 'amazon' && !getAllAuth('StatEntAmazonBrandAnalysis'))
+        || (props.condition.market === 'amazontree' && !getAllAuth('StatEntAmazonBrandAnalysis'))
+      )
+        ? segment.value.filter(item => item.value !== 'brand')
+        : segment.value;
+
+       const updatedSegments = [
+        ...filteredSegmentsByBrandAuth,
+        // 楽天の場合は、性別を選択可能にする
+        ...(props.condition.market === 'rakuten' ? [{ value: 'gender', label: $t('$trend_index8') }] : []),
+        { value: 'price_segment', label: $t('$trend_index9') }
+      ];
+
+      return updatedSegments
+    })
+
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
+
     function reset() {
       state.priceStart = 0
       // state.priceEnd = state.defaultPrice
-      state.maker_num = 10
+      state.show_num = 10
       state.show_type = 'sales'
       state.cutType = '0'
       state.differ_num = 10
@@ -367,24 +421,10 @@ export default {
           state.priceEnd ? numFormat(state.priceEnd / 1000).replace(',', '') : 0
         ) * 100
       state.other_price = 0
-      state.other_maker = 0
+      state.is_include_others = 0
       emit('changeCondition', state)
     }
-    if (
-      props.condition.market === 'rakuten' &&
-      getAllAuthEnt('AttributeGender')
-    ) {
-      segment.value.push({
-        value: 'gender',
-        label: $t('$trend_index8')
-      })
-    }
-    if (getAllAuthEnt('AttributePrice')) {
-      segment.value.push({
-        value: 'price_segment',
-        label: $t('$trend_index9')
-      })
-    }
+
     const showTypeList = computed(() => {
       if ([1, 2, 4, 7].includes(props.tab * 1)) {
         return [
@@ -892,7 +932,7 @@ export default {
     return {
       ...toRefs(state),
       ...toRefs(dialogObj),
-      segment,
+      filteredSegments,
       priceSegment,
       showTypeList,
       searchData,

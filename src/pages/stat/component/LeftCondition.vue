@@ -19,10 +19,7 @@
         </el-select>
       </p>
 
-      <h6
-        @click="clickAll"
-        v-if="getAllAuthEnt('AttributeAllCategory') || type === 'pro'"
-      >
+      <h6 @click="clickAll" v-if="getAllAuth('AllCategory') || type === 'pro'">
         {{ $t('$condition5') }}
       </h6>
       <h6 v-else class="unClickAble">
@@ -64,11 +61,11 @@
       <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
         <template v-if="!expand">
           {{ $t('$condition7') }}
-          <img src="../../../assets/img/down-circle.png" />
+          <img src="../../../assets/img/down-circle.png" alt="down" />
         </template>
         <template v-else>
           {{ $t('$condition8') }}
-          <img src="../../../assets/img/up-circle.png" />
+          <img src="../../../assets/img/up-circle.png" alt="up" />
         </template>
       </div>
     </div>
@@ -111,11 +108,55 @@
         </el-select>
         <div v-if="makerLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+            <div class="loader-inline" style="height: 15px; width: 15px;"></div>
           </div>
         </div>
       </div>
     </div>
+
+    <div v-if="authVisibleMap.get('brand').value" class="brand-container q-mt-md">
+      <div
+        class="overlay"
+        v-if="
+          condition.market === 'rakuten' && !getAllAuth('StatEntRakutenBrandAnalysis')
+          || condition.market === 'yahoo' && !getAllAuth('StatEntYahooBrandAnalysis')
+          || condition.market === 'amazontree' && !getAllAuth('StatEntAmazonBrandAnalysis')
+        "
+        @click="handleOpenDialog"
+      >
+        <font-awesome-icon :icon="['fas', 'lock']" class="b-mr-10" />
+      </div>
+      <p>{{ $t('$condition39') }}</p>
+      <div class="b-flex b-align-center">
+        <el-select
+          v-model="condition.brand_title"
+          @change="updateBrandValue"
+          filterable
+          remote
+          :remote-method="remoteBrand"
+          :loading="brandLoading"
+          clearable
+          @clear="clearBrandValue"
+          placeholder=" "
+          @visible-change="clearOption('brandOptions')"
+        >
+          <el-option
+            v-for="item in brandOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          >
+            <div v-html="item.inner"></div>
+          </el-option>
+        </el-select>
+        <div v-if="brandLoading" class="b-flex b-align-center">
+          <div class="loaderWrapper-inline">
+            <div class="loader-inline" style="height: 15px; width: 15px; "></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div v-if="authVisibleMap.get('shop').value" class="q-mt-md">
       <p>{{ $t('$condition11') }}</p>
       <div class="b-flex b-align-center">
@@ -129,7 +170,6 @@
           clearable
           @clear="clearShopValue"
           placeholder=" "
-          :disabled="shopDisabled"
           @visible-change="clearOption('shopOptions')"
         >
           <el-option
@@ -144,7 +184,7 @@
 
         <div v-if="shopLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+            <div class="loader-inline" style="height: 15px; width: 15px;"></div>
           </div>
         </div>
       </div>
@@ -176,30 +216,17 @@
     </div>
 
     <!--  算法权限，后端返回 选项值？ -->
-    <div
-      v-if="
-        authVisibleMap.get('calculation').value &&
-        calculationMap.get(market).list.length > 1
-      "
-      class="q-mt-md"
-    >
-      <p>{{ $t('$condition25') }}</p>
-      <el-radio-group v-model="condition.calculation">
-        <el-radio
-          :label="item.value"
-          v-for="item in calculationMap.get(market).list"
-          :key="item.value"
-        >
-          {{ item.label }}
-        </el-radio>
-      </el-radio-group>
-      <p>{{ calculationMap.get(market).tooltip }}</p>
-    </div>
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      classType="stat"
+    ></Calculation>
   </div>
   <Tag
     :tags="tags"
     v-if="tags.length > 0"
     @getTags="handleGetTag"
+    @resetTags="handleResetTags"
     ref="tagRef"
   ></Tag>
 
@@ -239,15 +266,7 @@
   </div>
 </template>
 <script>
-import {
-  toRefs,
-  reactive,
-  computed,
-  onMounted,
-  watch,
-  nextTick,
-  ref
-} from 'vue'
+import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 import {
@@ -256,13 +275,14 @@ import {
   getAllList,
   getAmazonNetTree
 } from 'src/api/genre.js'
-import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
+import { searchShop, searchMaker, searchBrand, getTags } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { maxNumber } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
+import Calculation from 'src/components/Calculation'
 import DateRange from 'src/components/DateRange'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 
@@ -273,7 +293,8 @@ export default {
   components: {
     NInputWithBtn,
     DateRange,
-    Tag
+    Tag,
+    Calculation
   },
 
   props: {
@@ -302,8 +323,8 @@ export default {
           return
         } else if (
           props.market === 'amazon' &&
-          !getAllAuthEnt('AmazonCategoryTree') &&
-          !getAllAuthEnt('AmazonCategory')
+          !getAllAuth('StatEntAmazonTree') &&
+          getAllAuth('StatEntAmazonNet')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
@@ -311,8 +332,8 @@ export default {
       } else {
         if (
           props.market === 'amazon' &&
-          !getAllAuthEnt('AmazonCategoryTree') &&
-          !getAllAuthEnt('AmazonCategory')
+          !getAllAuth('StatEntAmazonTree') &&
+          getAllAuth('StatEntAmazonNet')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
@@ -324,6 +345,8 @@ export default {
       monthOption: [],
       shopLoading: false,
       shopOptions: [],
+      brandLoading: false,
+      brandOptions: [],
       makerLoading: false,
       makerOptions: [],
       treeLoading: false,
@@ -352,6 +375,7 @@ export default {
       }
       return null
     }
+
     const defaultProps = {
       children: 'children',
       label: 'label',
@@ -392,6 +416,7 @@ export default {
         emit('update:modelValue', newVal)
       }
     })
+
     function getAllParent(obj) {
       if (obj.data.cid_path && obj.data.title) {
         state.parentArr.unshift({
@@ -406,6 +431,7 @@ export default {
     }
 
     function initCondition(force = 0) {
+      delete condition.value.calculation
       if (!force) {
         if (authVisibleMap.get('gender').value) {
           condition.value.gender = condition.value.gender || 0
@@ -423,11 +449,6 @@ export default {
           condition.value.date_end =
             condition.value.date_end ||
             state.monthOption[state.monthOption.length - 1]
-        }
-        if (authVisibleMap.get('calculation').value) {
-          condition.value.calculation =
-            condition.value.calculation ||
-            calculationMap.get(props.market).default
         }
       } else {
         Object.keys(condition.value).forEach((key) => {
@@ -448,11 +469,6 @@ export default {
 
           condition.value.date_end =
             state.monthOption[state.monthOption.length - 1]
-        }
-        if (authVisibleMap.get('calculation').value) {
-          condition.value.calculation = calculationMap.get(
-            props.market
-          ).list[0].value
         }
       }
     }
@@ -527,7 +543,7 @@ export default {
             correctDate()
           }
 
-          if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
+          if (!getAllAuth('AllCategory') && props.type === 'ent') {
             condition.value.cid_path = data[0].cid_path
             const startDate = new Date(res.data.data.children[0].date_start)
             const endDate = new Date(res.data.data.children[0].date_end)
@@ -555,150 +571,39 @@ export default {
 
     const authVisibleMap = new Map([
       [
-        'calculation',
-        computed(
-          () =>
-            ['ent'].includes(props.type) &&
-            (props.market === 'amazon'
-              ? getAllAuthEnt('AmazonCalculationBeta') ||
-                getAllAuthEnt('AmazonCalculationV4')
-              : props.market === 'rakuten'
-              ? getAllAuthEnt('RakutenCalculationV1') ||
-                getAllAuthEnt('RakutenCalculationV2')
-              : getAllAuthEnt('YahooCalculationV1') ||
-                getAllAuthEnt('YahooCalculationV2'))
-        )
-      ],
-      [
         'amazontree',
         computed(
           () =>
             ['amazon'].includes(props.market) &&
             ['ent'].includes(props.type) &&
-            getAllAuthEnt('AmazonCategoryTree')
+            getAllAuth('StatEntAmazonTree')
         )
       ],
       [
         'gender',
         computed(
           () =>
-            ['rakuten'].includes(props.market) &&
-            ['ent'].includes(props.type) &&
-            getAllAuthEnt('AttributeGender')
+            ['rakuten'].includes(props.market) && ['ent'].includes(props.type)
         )
       ],
+      ['brand', computed(() => ['ent'].includes(props.type))],
       ['maker', computed(() => ['ent'].includes(props.type))],
-      [
-        'shop',
-        computed(
-          () =>
-            ['ent'].includes(props.type) &&
-            (props.market === 'rakuten'
-              ? getAllAuthEnt('RakutenShopSearch')
-              : props.market === 'yahoo'
-              ? getAllAuthEnt('YahooShopSearch')
-              : getAllAuthEnt('AmazonShopSearch'))
-        )
-      ],
+      ['shop', computed(() => ['ent'].includes(props.type))],
       ['date', computed(() => ['ent'].includes(props.type))],
-      [
-        'price',
-        computed(
-          () => ['ent'].includes(props.type) && getAllAuthEnt('AttributePrice')
-        )
-      ]
+      ['price', computed(() => ['ent'].includes(props.type))]
     ])
 
-    let calculationMap = null
-
-    function getCalculationMapList() {
-      const alist = []
-      let aDefault = ''
-
-      if (getAllAuthEnt('AmazonCalculationBeta')) {
-        alist.push({ label: $t('$condition32'), value: 'v3' })
-        aDefault = 'v3'
-      }
-      if (getAllAuthEnt('AmazonCalculationV4')) {
-        alist.push({ label: 'Beta', value: 'v4' })
-        aDefault = 'v4'
-      }
-      if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
-        aDefault = 'v3'
-      }
-      if (getAllAuthEnt('AmazonCalculationV4Default')) {
-        aDefault = 'v4'
-      }
-
-      const rlist = []
-      let rDefault = ''
-
-      if (getAllAuthEnt('RakutenCalculationV1')) {
-        rlist.push({ label: $t('$condition31'), value: 'v1' })
-        rDefault = 'v1'
-      }
-      if (getAllAuthEnt('RakutenCalculationV2')) {
-        rlist.push({ label: $t('$condition32'), value: 'v2' })
-        rDefault = 'v2'
-      }
-      if (getAllAuthEnt('RakutenCalculationV1Default')) {
-        rDefault = 'v1'
-      }
-      if (getAllAuthEnt('RakutenCalculationV2Default')) {
-        rDefault = 'v2'
-      }
-
-      const ylist = []
-      let yDefault = ''
-
-      if (getAllAuthEnt('YahooCalculationV1')) {
-        ylist.push({ label: $t('$condition35'), value: 'v1' })
-        yDefault = 'v1'
-      }
-      if (getAllAuthEnt('YahooCalculationV2')) {
-        ylist.push({ label: $t('$condition36'), value: 'v2' })
-        yDefault = 'v2'
-      }
-      if (getAllAuthEnt('YahooCalculationV1Default')) {
-        yDefault = 'v1'
-      }
-      if (getAllAuthEnt('YahooCalculationV2Default')) {
-        yDefault = 'v2'
-      }
-
-      calculationMap = new Map([
-        [
-          'amazon',
-          {
-            list: alist,
-            tooltip: '',
-            default: aDefault
-          }
-        ],
-        [
-          'rakuten',
-          {
-            list: rlist,
-            tooltip: $t('$condition37'),
-            default: rDefault
-          }
-        ],
-        [
-          'yahoo',
-          {
-            list: ylist,
-            tooltip: '',
-            default: yDefault
-          }
-        ]
-      ])
+    function handleOpenDialog() {
+      emit('handleOpenDialog')
     }
-    getCalculationMapList()
 
     function getAmazontreeOption() {
-      state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
-
-      state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
+      if (getAllAuth('StatEntAmazonNet')) {
+        state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
+      }
+      if (getAllAuth('StatEntAmazonTree')) {
+        state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
+      }
 
       if (props.market === 'amazon') {
         condition.value.market = 'amazontree'
@@ -710,6 +615,7 @@ export default {
         condition.value.market = 'amazontree'
       }
     }
+
     getAmazontreeOption()
 
     function updateShopValue(val) {
@@ -721,9 +627,23 @@ export default {
       condition.value.unique_shop_code = val
     }
 
+    function updateBrandValue(val) {
+      state.brandOptions.forEach((item) => {
+        if (item.value === val) {
+          condition.value.brand_title = item.label
+        }
+      })
+      condition.value.brand_id = val
+    }
+
     function clearShopValue() {
       delete condition.value.shop_title
       delete condition.value.unique_shop_code
+    }
+
+    function clearBrandValue() {
+      delete condition.value.brand_title
+      delete condition.value.brand_id
     }
 
     function clearMakerValue() {
@@ -771,6 +691,37 @@ export default {
       state[target] = []
     }
 
+    async function remoteBrand(value) {
+      if (value.length < 2) {
+        return
+      };
+
+      state.brandLoading = true;
+
+      const params = {
+        keyword: value.trim(),
+        market: props.market === 'amazon' ? 'amazontree' : props.market,
+      };
+
+      state.brandOptions = []
+
+      try {
+        const res = await searchBrand(params);
+        if (res.data.code === 20000) {
+          const list = res.data.data.list;
+          state.brandOptions = list.map(item => {
+            return {
+              label: item.name,
+              value: item.id,
+              inner: setHightLight(item.name, value.trim())
+            }
+          });
+        }
+      } finally {
+        state.brandLoading = false;
+      }
+    }
+
     function remoteMaker(value) {
       if (value.length < 2) {
         return
@@ -806,7 +757,7 @@ export default {
         state.parentArr.unshift({
           title: $t('$condition5'),
           cid_path:
-            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+            !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
               : '',
           unique_key: null
@@ -877,6 +828,7 @@ export default {
         expandNode(node.parent)
       }
     }
+
     function loadChildTree(data1, node) {
       setTreeHeightAuto()
       setCurrentKey(data1.unique_key)
@@ -907,6 +859,9 @@ export default {
       if (!params.cid_path) {
         return
       }
+      if (data1.is_parent * 1 === 0) {
+        return
+      }
       state.treeLoading = true
 
       if (state.isTreeByName) {
@@ -915,7 +870,7 @@ export default {
         state.InputBtnRef.clear()
         initTreeByCid(params.cid_path)
       } else {
-        getChildrenList(params, data1.unique_key)
+        getChildrenList(params, data1, data1.unique_key)
           .then((res) => {
             if (res.data.code === 20000) {
               const data = res.data.data.children
@@ -946,7 +901,7 @@ export default {
       if (
         ['amazon', 'amazontree'].includes(condition.value.market) &&
         type === 'ent' &&
-        !getAllAuthEnt('AmazonCategory')
+        !getAllAuth('StatEntAmazonTree')
       ) {
         const res = await getAmazonNetTree()
         if (res.data.code === 20000) {
@@ -980,6 +935,7 @@ export default {
         }
       }
     }
+
     function handleNodeClick(node, e) {
       state.parentArr = []
       getAllParent(e)
@@ -992,8 +948,11 @@ export default {
         state.monthOption = getMonthsInRange(startDate, endDate)
         correctDate()
       }
-      if (props.market === 'rakuten' && props.type === 'pro') {
-        getTags({ cid_path: node.cid_path })
+      if (props.market === 'rakuten') {
+        getTags({
+          cid_path: node.cid_path,
+          product_type: props.type
+        })
           .then((res) => {
             if (res.data.code === 20000) {
               state.tags = res.data.data.list
@@ -1008,7 +967,7 @@ export default {
       state.parentArr.unshift({
         title: $t('$condition5'),
         cid_path:
-          !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+          !getAllAuth('AllCategory') && props.type === 'ent'
             ? state.treeOption[0].cid_path
             : '',
         unique_key: null
@@ -1017,12 +976,19 @@ export default {
     }
 
     async function expandAndNodeClick(node, e) {
-      if (condition.value.cid_path === node.cid_path && !state.isTreeByName) {
-        return
-      }
-
       await loadChildTree(node, e)
       handleNodeClick(node, e)
+    }
+
+    function handleResetTags() {
+      condition.value = {
+        ...condition.value,
+        tag_group_id: null,
+        tag_id: null,
+        tagInfo: {}
+      }
+      emit('search')
+      emit('changeBreadcrumb', state.parentArr)
     }
 
     function handleGetTag(params) {
@@ -1076,6 +1042,7 @@ export default {
         })
       }
     }
+
     function jumpToPro(cid) {
       router.push({
         name: 'stat',
@@ -1083,12 +1050,8 @@ export default {
       })
     }
 
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
-    }
-
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     async function initTreeByCid(cidPath) {
@@ -1124,8 +1087,7 @@ export default {
                 state.parentArr.unshift({
                   title: $t('$condition5'),
                   cid_path:
-                    !getAllAuthEnt('AttributeAllCategory') &&
-                    props.type === 'ent'
+                    !getAllAuth('AllCategory') && props.type === 'ent'
                       ? state.treeOption[0].cid_path
                       : '',
                   unique_key: null
@@ -1158,41 +1120,38 @@ export default {
 
         state.InputBtnRef.clear()
       } catch (e) {
+        console.log(e)
       } finally {
         state.treeLoading = false
       }
     }
 
     const statMap = {
-      rakuten: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('StatSimpleInvisible')
-        : !getAllAuthPro('StatInvisible'),
-      yahoo: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('YahooStatSimpleInvisible')
-        : !getAllAuthPro('YahooStatInvisible'),
+      rakuten: getAllAuth('RakutenStatProController'),
 
-      amazon: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('AmazonStatSimpleInvisible')
-        : !getAllAuthPro('AmazonStatInvisible'),
+      yahoo: getAllAuth('YahooStatProController'),
 
-      amazontree: getAllAuthPro('StatSimpleController')
-        ? !getAllAuthPro('AmazonStatSimpleInvisible')
-        : !getAllAuthPro('AmazonStatInvisible')
+      amazon: getAllAuth('AmazonStatProController'),
+
+      amazontree: getAllAuth('AmazonStatProController')
     }
 
     const entMap = {
-      rakuten: getAllAuthEnt('RakutenPage'),
-      yahoo: getAllAuthEnt('YahooPage'),
-      amazon: getAllAuthEnt('AmazonPage'),
-      amazontree: getAllAuthEnt('AmazonPage')
+      rakuten: getAllAuth('RakutenStatEntController'),
+      yahoo: getAllAuth('YahooStatEntController'),
+      amazon: getAllAuth('AmazonStatEntController'),
+      amazontree: getAllAuth('AmazonStatEntController')
     }
 
     onMounted(async () => {
       if (condition.value.cid_path) {
         setTreeHeightAuto()
         await initTreeByCid(condition.value.cid_path)
-        if (props.market === 'rakuten' && props.type === 'pro') {
-          getTags({ cid_path: condition.value.cid_path })
+        if (props.market === 'rakuten') {
+          getTags({
+            cid_path: condition.value.cid_path,
+            product_type: props.type
+          })
             .then((res) => {
               if (res.data.code === 20000) {
                 state.tags = res.data.data.list
@@ -1215,7 +1174,7 @@ export default {
         state.parentArr.unshift({
           title: $t('$condition5'),
           cid_path:
-            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+            !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
               : '',
           unique_key: null
@@ -1263,6 +1222,7 @@ export default {
     function getCurrentNodeData() {
       return state.treeRef.getCurrentNode()
     }
+
     function getCurrentNode(params) {
       return state.treeRef.getNode(params)
     }
@@ -1286,11 +1246,7 @@ export default {
       let nodeData = getCurrentNodeData()
       let uniqueKey = ''
       let node = null
-      if (
-        !nodeData &&
-        !getAllAuthEnt('AttributeAllCategory') &&
-        props.type === 'ent'
-      ) {
+      if (!nodeData && !getAllAuth('AllCategory') && props.type === 'ent') {
         setCurrentKey(state.treeOption[0].unique_key)
         nodeData = getCurrentNodeData()
       }
@@ -1341,7 +1297,7 @@ export default {
       state.parentArr.unshift({
         title: $t('$condition5'),
         cid_path:
-          !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+          !getAllAuth('AllCategory') && props.type === 'ent'
             ? state.treeOption[0].cid_path
             : '',
         unique_key: null
@@ -1422,40 +1378,22 @@ export default {
       return false
     })
 
-    const shopDisabled = ref(false)
-    watch(
-      () => condition.value,
-      () => {
-        if (condition.value.market === 'amazontree' && props.type === 'ent') {
-          if (condition.value.calculation === 'v1') {
-            shopDisabled.value = true
-          } else {
-            shopDisabled.value = false
-          }
-        } else {
-          shopDisabled.value = false
-        }
-      },
-      {
-        immediate: true,
-        deep: true
-      }
-    )
-
     return {
       ...toRefs(state),
       defaultProps,
       expandFunc,
-      calculationMap,
       condition,
       authVisibleMap,
       updateShopValue,
+      updateBrandValue,
       remoteShop,
+      remoteBrand,
       remoteMaker,
       initTreeAndDate,
       searchCategory,
       loadChildTree,
       handleNodeClick,
+      handleResetTags,
       handleGetTag,
       jumpToEnt,
       jumpToPro,
@@ -1465,28 +1403,29 @@ export default {
       setCurrentKey,
       clickAll,
       clearShopValue,
+      clearBrandValue,
       clearMakerValue,
       clearPrice,
       setTreeHeightAuto,
       passValidate,
       ageDisabled,
-      shopDisabled,
       customNodeClass,
       expandAndNodeClick,
       initTreeByCid,
       initOption,
-      getAllAuthEnt,
-      clearOption
+      getAllAuth,
+      clearOption,
+      handleOpenDialog
     }
   }
 }
 </script>
+
 <style lang="scss" scoped>
 .condition {
   background: white;
   border: 0 solid transparent;
   border-radius: 4px;
-  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   margin-bottom: 20px;
   padding: 15px;
@@ -1504,16 +1443,16 @@ export default {
     }
   }
 
-  div p {
-    align-items: center;
-    display: flex;
-  }
-
   p {
     color: #333;
     font-size: 14px;
     font-weight: bold;
     margin-bottom: 0;
+  }
+
+  div p {
+    align-items: center;
+    display: flex;
   }
 
   :deep(.el-select) {
@@ -1672,6 +1611,23 @@ export default {
     &:hover {
       text-decoration: underline;
     }
+  }
+
+  .brand-container {
+    position: relative;
+  }
+
+  .overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    height:100%;
+    width: 100%;
+    background-color: #A9A9A9;
+    z-index: 100;
+    opacity: 0.5;
+    cursor: pointer;
   }
 
   :deep(.el-tree-node) {

@@ -236,7 +236,7 @@ export default {
 
     function geneHeader() {
       let label
-      if (getAllAuthEnt('RateVisible')) {
+      if (getAllAuth('StatEntRateVisible')) {
         label =
           props.showType === 'sales'
             ? $t('$hotShop_table9')
@@ -260,7 +260,7 @@ export default {
           fitColumn: true,
           render(h, row) {
             let shareRow = ''
-            if (getAllAuthEnt('RateVisible')) {
+            if (getAllAuth('StatEntRateVisible')) {
               shareRow = (
                 <div style="border-top:1px solid #eee; width: 138px">
                   {' '}
@@ -287,7 +287,7 @@ export default {
           fitColumn: true,
           render(h, row) {
             let shareRow = ''
-            if (getAllAuthEnt('RateVisible')) {
+            if (getAllAuth('StatEntRateVisible')) {
               shareRow = (
                 <div style="border-top:1px solid #eee; min-width: 138px">
                   {row['total_' + props.showType + '_share']}
@@ -322,9 +322,6 @@ export default {
       emit('switchTab', shop)
     }
 
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
-    }
     function emitRefresh() {
       emit('refresh')
     }
@@ -339,6 +336,9 @@ export default {
         p1 = $t('$hotShop_table27')
       }
       return $t('$hotShop_table1') + p1
+    }
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     return {
       ...toRefs(state),

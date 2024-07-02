@@ -13,7 +13,32 @@ function clearNintLocalStorage() {
   // localStorage.removeItem('amazonproSearchCondition')
   // localStorage.removeItem('amazonentSearchCondition')
   const keyWordList = localStorage.getItem('keyWordList')
-  localStorage.clear()
+  clearLocalStorageExceptAdmin()
   localStorage.setItem('keyWordList', keyWordList)
 }
-export { clearNintLocalStorage }
+
+function clearLocalStorageExceptReadItem() {
+  const keyWordList = localStorage.getItem('keyWordList')
+  const readList = localStorage.getItem('readList')
+  clearLocalStorageExceptAdmin()
+  localStorage.setItem('keyWordList', keyWordList)
+  if (readList === null || readList === 'null') {
+    localStorage.setItem('readList', JSON.stringify({}))
+  } else {
+    localStorage.setItem('readList', readList)
+  }
+}
+
+function clearLocalStorageExceptAdmin() {
+  const adminAuth = localStorage.getItem('-htua-nimda')
+  const adminVersion = localStorage.getItem('-adminauthVersion')
+  localStorage.clear()
+  if (adminAuth) {
+    localStorage.setItem('-htua-nimda', adminAuth)
+  }
+  if (adminVersion) {
+    localStorage.setItem('-adminauthVersion', adminVersion)
+  }
+}
+
+export { clearNintLocalStorage, clearLocalStorageExceptReadItem }

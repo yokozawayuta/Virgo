@@ -79,14 +79,10 @@ const condition = reactive({
 const rakutenShops = ref([])
 const yahooShops = ref([])
 
-const getAllAuthPro = (auth) => {
-  return store.getters['example/getAllAuthPro'](auth)
+const getAllAuth = (auth) => {
+  return store.getters['example/getAllAuth'](auth)
 }
-const isStatTrendValid =
-  (getAllAuthPro('StatSimpleController') &&
-    !getAllAuthPro('StatSimpleInvisible')) ||
-  (getAllAuthPro('StatSimpleController') &&
-    !getAllAuthPro('YahooStatSimpleInvisible'))
+const isStatTrendValid = getAllAuth('StatSimple')
 
 const ruleForm = reactive({
   report_title: '',

@@ -60,7 +60,7 @@ import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { getTrendData } from 'src/api/stat'
+import { getTrendData, _handleParams } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
@@ -104,7 +104,7 @@ export default {
 
     function initResultList() {
       let isDouble = false
-      if (getAllAuthEnt('HotProductDouble')) {
+      if (getAllAuth('HotItemDouble')) {
         isDouble = true
       }
       state.resultList = [
@@ -135,7 +135,9 @@ export default {
     }
     function getData(downloadType) {
       if (downloadType) {
-        NDownLoad(formatter(downloadType), '/stat/get-trend-data', downloadType)
+        let params = formatter(downloadType)
+        params = _handleParams(params)
+        NDownLoad(params, '/stat/get-trend-data', downloadType)
         return
       }
       state.tableData = []
@@ -257,16 +259,18 @@ export default {
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+                  <span
+                    class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                  >
                     {$t('$stat_avg_price')}
                   </span>
-                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+                  <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                     {$t('$stat_sale_share')}
                   </span>
                 </div>
               )
             } else {
-              if (scope.jan === '--' || !getAllAuthEnt('JanChange')) {
+              if (scope.jan === '--' || !getAllAuth('StatEntJanTitleChange')) {
                 return (
                   <div>
                     <span>{scope.jan}</span>
@@ -297,10 +301,10 @@ export default {
         {
           label:
             prop.condition.show_type === 'sales'
-              ? getAllAuthEnt('RateVisible')
+              ? getAllAuth('StatEntRateVisible')
                 ? $t('$stat_jan_sales_table')
                 : $t('$stat_jan_sales_table1')
-              : getAllAuthEnt('RateVisible')
+              : getAllAuth('StatEntRateVisible')
               ? $t('$stat_jan_salesNum_table')
               : $t('$stat_jan_salesNum_table1'),
           width: 320,
@@ -308,7 +312,28 @@ export default {
           children: getChildren(dates)
         }
       ]
+
+      // ブランド分析の権限がある場合にカラムを表示
+      if (
+        state.market === 'rakuten' && getAllAuth('StatEntRakutenBrandAnalysis')
+        || state.market === 'yahoo' && getAllAuth('StatEntYahooBrandAnalysis')
+        || state.market === 'amazon' && getAllAuth('StatEntAmazonBrandAnalysis')
+        || state.market === 'amazontree' && getAllAuth('StatEntAmazonBrandAnalysis')
+      ) {
+        state.tableName.splice(4, 0, {
+          label: $t('$stat_brand_title'),
+          width: 180,
+          render(h, scope) {
+            return (
+              <div>
+                <span>{scope.brand_name}</span>
+              </div>
+            )
+          }
+        })
+      }
     }
+
     function formatterData(data) {
       let arr = []
       if (data?.list?.length > 0) {
@@ -321,7 +346,8 @@ export default {
           title: item.title ? item.title.substring(0, 200) : '',
           maker_title: item.info.maker_title,
           jan: item.info.jan && item.info.jan !== '0' ? item.info.jan : '--',
-          first_log_month: item.info.first_date
+          first_log_month: item.info.first_date,
+          brand_name: item.info.brand_name
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
@@ -375,10 +401,12 @@ export default {
                     ? numFormat(scope['date' + index]?.sales / 1000)
                     : numFormat(scope['date' + index]?.num)}
                 </span>
-                <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+                <span
+                  class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}
+                >
                   {numFormat(scope['date' + index]?.price)}
                 </span>
-                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+                <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                   {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales_share * 100, 2) +
                       '%'
@@ -403,10 +431,10 @@ export default {
                   ? numFormat(scope['date' + dates.length]?.sales / 1000)
                   : numFormat(scope['date' + dates.length]?.num)}
               </span>
-              <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'no-bottom'}>
                 {numFormat(scope['date' + dates.length]?.price)}
               </span>
-              <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
+              <span class={getAllAuth('StatEntRateVisible') ? '' : 'none'}>
                 {prop.condition.show_type === 'sales'
                   ? numFormat(
                       (scope['date' + dates.length]?.sales_share || 0) * 100,
@@ -436,12 +464,13 @@ export default {
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        calculation: prop.condition?.calculation, // 算法
         segment_type: 'jan',
         show_type: prop.condition.show_type,
         sort_type: prop.condition.sort_type,
         item_keyword: prop.condition?.keyword?.key,
-        dl_type: download // 下载方式
+        dl_type: download, // 下载方式
+        brand_id: prop.condition?.brand_id, // ブランドID
+        brand_title: prop.condition?.brand_title, // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
@@ -472,9 +501,10 @@ export default {
     //   state.makerObj = marketObj
     //   makerRef.value.openDialog()
     // }
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
+
     return {
       ...toRefs(state),
       janRef,

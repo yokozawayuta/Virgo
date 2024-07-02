@@ -22,15 +22,13 @@
       </template>
       <template
         #btns
-        v-if="
-          $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
-        "
+        v-if="$store.getters['example/getAllAuth']('Download') && showDlall"
       >
         <NButton
           colorType="white"
           class="btn"
           @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
+          v-if="getAllAuth('Download')"
         >
           <q-icon class="fas fa-download q-mr-xs"></q-icon>
           XLS ALL
@@ -95,7 +93,8 @@ export default {
         category: $t('$trend_tablep4'),
         maker: $t('$trend_tablep5'),
         gender: $t('$trend_tablep6'),
-        price_segment: $t('$trend_tablep7')
+        price_segment: $t('$trend_tablep7'),
+        brand: $t('$trend_tablep8'),
       }
     })
 
@@ -168,8 +167,8 @@ export default {
     }
 
     const store = useStore()
-    const getAllAuthEnt = (auth) => {
-      return store.getters['example/getAllAuthEnt'](auth)
+    const getAllAuth = (auth) => {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function getTableLabelText() {
@@ -186,7 +185,7 @@ export default {
     return {
       ...toRefs(state),
       emitDownload,
-      getAllAuthEnt,
+      getAllAuth,
       getTableLabelText
     }
   }

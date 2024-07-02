@@ -28,6 +28,11 @@ const routes = [
         ]
       },
       {
+        path: '/news/notice',
+        name: 'news',
+        component: () => import('pages/news/Index.vue')
+      },
+      {
         path: '/personal',
         meta: {
           title: $t('$personal')
@@ -58,6 +63,11 @@ const routes = [
             path: 'letter',
             name: 'personalLetter',
             component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'priceSimulation',
+            name: 'priceSimulation',
+            component: () => import('pages/priceSimulation/Index.vue')
           }
         ]
       },
@@ -590,6 +600,14 @@ const routes = [
         path: '/dashboard/my-shop',
         name: 'myShop',
         component: () => import('pages/dashboard/myShop.vue')
+      },
+      {
+        path: '/plan',
+        name: 'plan',
+        meta: {
+          title: $t('$plan')
+        },
+        component: () => import('pages/plan/index.vue')
       },
       {
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')

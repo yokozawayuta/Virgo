@@ -16,6 +16,10 @@
         {{ $t('$market') }}:
         <span>{{ market.replace(market[0], market[0].toUpperCase()) }}</span>
       </span>
+      <span v-if="market">
+        選択アルゴリズム:
+        {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
+      </span>
     </div>
     <div class="chart-table-content">
       <div class="table-content table-content1" v-loading2="loading">
@@ -102,6 +106,10 @@ import { cloneDeep } from 'lodash'
 
 import { getShopRiseDetail } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
+import {
+  getCalculationName,
+  getDashboardDefaultValue
+} from 'src/util/calculation.js'
 import { numFormat } from 'src/util/numFormat'
 
 import NTable from 'src/components/NTable.vue'
@@ -544,14 +552,18 @@ export default {
           state.market
         }&shop_title=${
           state.dialogData.shop_title
-        }&cid_path=${encodeURIComponent(state.dialogData.cid_path)}`
+        }&cid_path=${encodeURIComponent(
+          state.dialogData.cid_path
+        )}&calculation=${getDashboardDefaultValue(state.market)}`
       )
     }
     return {
       ...toRefs(state),
       defaultSort,
       changeSort,
-      goToItemSearch
+      goToItemSearch,
+      getCalculationName,
+      getDashboardDefaultValue
     }
   }
 }

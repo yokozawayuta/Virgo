@@ -16,6 +16,12 @@
         </span>
       </template>
     </div>
+    <Calculation
+      :market="market"
+      :syncLocal="true"
+      @change="submit"
+      classType="save-to-local-type"
+    ></Calculation>
     <div class="shop-condition-content">
       <ConditionFrame icon="fas fa-sliders-h">
         <el-form class="shop-form" label-position="left" label-width="110px">
@@ -50,7 +56,7 @@
           </template>
           <template #btns>
             <div
-              v-if="!getAllAuthPro('CsvDownloadForbidden')"
+              v-if="getAllAuth('Download')"
               class="margin-right20 b-flex b-align-center"
             >
               <span
@@ -137,6 +143,7 @@ import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat'
 
+import Calculation from 'src/components/Calculation'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
@@ -161,7 +168,8 @@ export default {
     NButton,
     ItemCompareDialog,
     ItemCompare,
-    ItemNoticePanel
+    ItemNoticePanel,
+    Calculation
   },
   setup() {
     const route = useRouter()
@@ -584,7 +592,7 @@ export default {
         }
       ]
       if (state.market === 'yahoo') {
-        state.tableName.splice(5, 2)
+        state.tableName.splice(6, 1)
       }
     }
     getTableName()
@@ -716,8 +724,8 @@ export default {
         })
       }
     }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     function addItem(row) {
       state.compareRef.addItem(row)
@@ -761,7 +769,7 @@ export default {
       getData,
       goToPath,
       headerMethod,
-      getAllAuthPro,
+      getAllAuth,
       goToCompare,
       handleCurrentChange,
       submit
@@ -774,6 +782,7 @@ export default {
   left: 109px !important;
   top: 596px !important;
 }
+
 .btn {
   margin-left: 3px;
 }

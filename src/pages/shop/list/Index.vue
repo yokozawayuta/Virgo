@@ -9,16 +9,19 @@
         </span>
       </template>
     </div>
+    <Calculation
+      :market="condition.market"
+      :syncLocal="true"
+      classType="save-to-local-type"
+      @change="windowReload"
+    ></Calculation>
 
-    <div class="main-box" v-loading2="loading">
+    <div class="main-box" v-loading2="loading" :key="pageKey">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="shop-title-search">
           <div
             class="min-width"
-            v-if="
-              getAllAuthPro('ServicePackAdmin') ||
-              getAllAuthPro('ServicePackSuperAdmin')
-            "
+            v-if="getAllAuth('Admin') || getAllAuth('SuperAdmin')"
           >
             <span class="label">{{ $t('$shop_list_2') }}</span>
             <NInputWithBtn
@@ -46,8 +49,7 @@
             class="btn-margin-right"
             style="width: 149px"
             v-if="
-              !getAllAuthPro(searchAuth[condition.market]) &&
-              activeTab === 'shop'
+              getAllAuth(searchAuth[condition.market]) && activeTab === 'shop'
             "
           >
             <a @click="gotoShopSearch('shop')">
@@ -77,7 +79,7 @@
                 class="btn-margin-right"
                 style="width: 149px"
                 v-if="
-                  !getAllAuthPro(marketingSearchAuth[condition.market]) &&
+                  getAllAuth(marketingSearchAuth[condition.market]) &&
                   condition.market !== 'amazon'
                 "
               >
@@ -110,7 +112,7 @@
             ]"
             v-if="
               condition.market !== 'amazon' &&
-              !getAllAuthPro(marketingInvisibleAuth[condition.market])
+              getAllAuth(marketingInvisibleAuth[condition.market])
             "
             @click.prevent="switchTab('marketing', $event)"
           >
@@ -241,7 +243,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed } from 'vue'
+import { reactive, toRefs, computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -261,6 +263,7 @@ import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
+import Calculation from 'src/components/Calculation'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInputWithBtn from 'src/components/NInputWithBtn'
@@ -269,7 +272,6 @@ import ResultFrame from 'src/components/ResultFrame'
 import MarkeingTable from './MarketingTable'
 import NoticeShopTable from './NoticeShopTable'
 import Compare from './compare/Compare.vue'
-
 export default {
   name: 'Index',
   components: {
@@ -279,23 +281,24 @@ export default {
     ResultFrame,
     Compare,
     NoticeShopTable,
-    MarkeingTable
+    MarkeingTable,
+    Calculation
   },
   setup() {
     const route = useRoute()
     const searchAuth = {
-      rakuten: 'NoShopSearch',
-      yahoo: 'NoYahooShopSearch',
-      amazon: 'NoAmazonShopSearch'
+      rakuten: 'RakutenShopSearch',
+      yahoo: 'YahooShopSearch',
+      amazon: 'AmazonShopSearch'
     }
     const marketingSearchAuth = {
-      rakuten: 'NoMarketingSearch',
-      yahoo: 'NoYahooMarketingSearch'
+      rakuten: 'RakutenMarketingSearch',
+      yahoo: 'YahooMarketingSearch'
     }
     const marketingInvisibleAuth = {
-      rakuten: 'MarketingInvisible',
-      yahoo: 'YahooMarketingInvisible',
-      amazon: 'AmazonMarketingInvisible'
+      rakuten: 'RakutenMarketingController',
+      yahoo: 'YahooMarketingController',
+      amazon: 'AmazonMarketingController'
     }
 
     const state = reactive({
@@ -317,6 +320,7 @@ export default {
       shopName: '',
       breadCrumb: []
     })
+
     const dialogState = reactive({
       dialogShow: false,
       apiDialogShow: false,
@@ -642,8 +646,14 @@ export default {
     function linkTo(name) {
       router.push({ name, query: { Cpage: state.condition.market } })
     }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
+    }
+
+    const pageKey = ref(1)
+    function windowReload() {
+      state.condition.shop_title = ''
+      pageKey.value++
     }
     return {
       url,
@@ -664,12 +674,14 @@ export default {
       goToTrack,
       gotoShopSearch,
       goToCompare,
-      getAllAuthPro,
+      getAllAuth,
       showAddNoticeShopDialog2,
       linkTo,
       searchAuth,
       marketingInvisibleAuth,
-      marketingSearchAuth
+      marketingSearchAuth,
+      windowReload,
+      pageKey
     }
   }
 }

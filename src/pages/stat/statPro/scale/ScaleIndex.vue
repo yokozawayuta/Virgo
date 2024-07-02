@@ -32,14 +32,13 @@
 <script>
 import { reactive, toRefs, computed } from 'vue'
 
-import { getScaleData, STAT_URL } from 'src/api/stat.js'
+import { getScaleData, STAT_URL, _handleParams } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
-
-import Bar1 from './Bar1'
-import Pie1 from './Pie1'
-import Table1 from './Table1'
+import Bar1 from 'src/components/pages/stat/scale/Bar1'
+import Pie1 from 'src/components/pages/stat/scale/Pie1'
+import Table1 from 'src/components/pages/stat/scale/Table1'
 
 export default {
   name: 'TrendIndex',
@@ -85,12 +84,13 @@ export default {
     }
 
     function handleDownload(type) {
-      const params = {
+      let params = {
         ...props.condition,
         segment_type: 'category',
         show_type: props.condition.show_type,
         dl_type: type
       }
+      params = _handleParams(params)
       NDownLoad(params, STAT_URL.GETSCALEDATA, type)
     }
 

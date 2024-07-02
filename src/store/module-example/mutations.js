@@ -21,3 +21,15 @@ export function setAllAuth(state, auth) {
 export function setReportLayoutVisible(state, status) {
   state.reportLayoutVisible = status
 }
+
+export function setCalculation(state, data) {
+  state.calculation[data.market] = data.calculation
+  const marketKey = {
+    rakuten: 'rCalculation',
+    yahoo: 'yCalculation',
+    amazon: 'aCalculation',
+    amazontree: 'aCalculation',
+    amazonNet: 'aCalculation'
+  }
+  window.localStorage.setItem(marketKey[data.market], data.calculation)
+}

@@ -50,9 +50,7 @@
         <a
           :href="url3"
           v-if="
-            (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
-            (market === 'yahoo' && getAllAuthEnt('YahooProduct')) ||
-            market === 'amazon'
+            market === 'rakuten' || market === 'yahoo' || market === 'amazon'
           "
         >
           {{
@@ -61,28 +59,10 @@
               : $t('$stat_janHotItem')
           }}
         </a>
-        <a
-          :href="url5"
-          v-if="
-            market === 'rakuten'
-              ? getAllAuthEnt('RakutenHotItem')
-              : market === 'yahoo'
-              ? getAllAuthEnt('YahooHotItem')
-              : getAllAuthEnt('AmazonHotItem')
-          "
-        >
+        <a :href="url5">
           {{ $t('$stat_hotItem') }}
         </a>
-        <a
-          :href="url4"
-          v-if="
-            market === 'rakuten'
-              ? getAllAuthEnt('RakutenShopSearch')
-              : market === 'yahoo'
-              ? getAllAuthEnt('YahooShopSearch')
-              : getAllAuthEnt('AmazonShopSearch')
-          "
-        >
+        <a :href="url4">
           {{ $t('$stat_hotShop') }}
         </a>
       </div>
@@ -124,6 +104,7 @@ export default {
       tableName: [],
       loading: true,
       makerName: '',
+      brandName: '',
       minPrice: '',
       maxPrice: '',
       showDialog: false,
@@ -145,7 +126,7 @@ export default {
                 let dataColNum = 0
                 res.data.data.list.forEach((item) => {
                   const obj = {
-                    maker_name: item.maker_name,
+                    maker_name: item.name,
                     total: 0
                   }
                   dataColNum = item.data.length
@@ -192,25 +173,16 @@ export default {
         {
           label:
             prop.condition.show_type === 'sales'
-              ? $t('$stat_maker') +
-                '/' +
-                $t('$stat_sale') +
-                '(' +
-                $t('$stat_thousand_money') +
-                ')'
+              ? (prop.condition.group_type === 'maker'
+                ? `${$t('$stat_maker')}/${$t('$stat_sale')}(${$t('$stat_thousand_money')})`
+                : `${$t('$stat_brand_name')}/${$t('$stat_sale')}(${$t('$stat_thousand_money')})`)
               : prop.condition.show_type === 's_item_count'
-              ? $t('$stat_maker') +
-                '/' +
-                $t('$sku') +
-                '(' +
-                $t('$sku_unit') +
-                ')'
-              : $t('$stat_maker') +
-                '/' +
-                $t('$stat_sale_num') +
-                '(' +
-                $t('$stat_num') +
-                ')',
+                ? (prop.condition.group_type === 'maker'
+                  ? `${$t('$stat_maker')}/${$t('$sku')}(${$t('$sku_unit')})`
+                  : `${$t('$stat_brand_name')}/${$t('$sku')}(${$t('$sku_unit')})`)
+                : (prop.condition.group_type === 'maker'
+                  ? `${$t('$stat_maker')}/${$t('$stat_sale_num')}(${$t('$stat_num')})`
+                  : `${$t('$stat_brand_name')}/${$t('$stat_sale_num')}(${$t('$stat_num')})`),
           width: 'auto',
           minWidth: 400,
           prop: 'maker_name',
@@ -280,16 +252,18 @@ export default {
         maker_title: prop.condition?.maker_title, // maker名称
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        calculation: prop.condition?.calculation, // 算法
         price_start: prop.condition.priceStart,
         price_end: prop.condition.priceEnd,
-        maker_num: prop.condition.maker_num,
+        show_num: prop.condition.show_num,
         show_type: prop.condition.show_type,
         differ_num: prop.condition.differ_num,
         differ_price: prop.condition.differ_price,
         other_price: prop.condition.other_price,
-        other_maker: prop.condition.other_maker,
-        dl_type: downloadType // 下载方式
+        is_include_others: prop.condition.is_include_others,
+        group_type: prop.condition.group_type,
+        dl_type: downloadType, // 下载方式
+        brand_id: prop.condition?.brand_id, // ブランドID
+        brand_title: prop.condition?.brand_title, // ブランド名
       }
       return obj
     }
@@ -408,7 +382,7 @@ export default {
           ])
         })
         seriesData.unshift({
-          name: item.maker_name,
+          name: item.name,
           data: mayData,
           dataLabels: {
             enabled: true,
@@ -419,7 +393,7 @@ export default {
               "<tr><td style='color:" +
               colorArr[index1] +
               "'>" +
-              item.maker_name +
+              item.name +
               '：</td> <td>{point.y:.2f}%</td></tr>'
           },
           color: colorArr[index1]
@@ -478,8 +452,17 @@ export default {
                 const jumpName = e.point.series.name
                 const price = e.point.name.split('-')
                 price[1] = price[1].split('(')[0]
-                if (e.point.series.name !== 'その他メーカー') {
-                  openDialog(jumpName, price[0], price[1])
+                if (
+                  e.point.series.name !== 'その他メーカー'
+                  && e.point.series.name !== 'その他ブランド'
+                ) {
+                  if(prop.condition?.group_type === 'brand') {
+                    console.log(11111,jumpName)
+                    openDialogWithBrand(jumpName, price[0], price[1])
+                  } else {
+                    console.log(22222,jumpName)
+                    openDialogWithMaker(jumpName, price[0], price[1])
+                  }
                 }
               }
             }
@@ -488,7 +471,31 @@ export default {
         series: seriesData
       })
     }
-    function openDialog(name, price1, price2) {
+
+    function openDialogWithBrand(name, price1, price2) {
+      state.brandName = name
+      state.minPrice = price1
+      price2 = price2 * 1
+      state.maxPrice = isNaN(price2) ? '' : price2
+      state.showDialog = true
+      state.url3 = `${process.env.BASEURL}/v/statEnt?type=3&Cpage=${
+        state.market
+      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
+        state.minPrice
+      }&price_end=${state.maxPrice}`
+      state.url5 = `${process.env.BASEURL}/v/statEnt?type=5&Cpage=${
+        state.market
+      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
+        state.minPrice
+      }&price_end=${state.maxPrice}`
+      state.url4 = `${process.env.BASEURL}/v/statEnt?type=4&Cpage=${
+        state.market
+      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
+        state.minPrice
+      }&price_end=${state.maxPrice}`
+    }
+
+    function openDialogWithMaker(name, price1, price2) {
       state.makerName = name
       state.minPrice = price1
       price2 = price2 * 1
@@ -510,26 +517,28 @@ export default {
         state.minPrice
       }&price_end=${state.maxPrice}`
     }
+
     function goTo(type) {
       state.showDialog = false
       nextTick(() => {
         emit('changeTab', {
           tab: type,
           maker_title: decodeURIComponent(state.makerName),
+          brand_title: decodeURIComponent(state.brandName),
           minPrice: state.minPrice,
           maxPrice: state.maxPrice
         })
       })
     }
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     return {
       ...toRefs(state),
       getData,
       getSummaries,
       goTo,
-      getAllAuthEnt
+      getAllAuth
     }
   }
 }

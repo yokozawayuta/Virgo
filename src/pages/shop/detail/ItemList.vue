@@ -41,7 +41,7 @@
       </template>
       <template #btns>
         <div
-          v-if="!getAllAuthPro('CsvDownloadForbidden')"
+          v-if="getAllAuth('Download')"
           class="margin-right20 b-flex b-align-center"
         >
           <span
@@ -230,7 +230,7 @@ export default {
                   target="_blank"
                   title={scope.item_title}
                   href={scope.item_url}
-                  v-html={scope.item_title}
+                  v-text={scope.item_title}
                 ></a>
               </div>
             )
@@ -633,7 +633,7 @@ export default {
       }
       if (state.market === 'yahoo') {
         state.tableName.splice(2, 1)
-        state.tableName.splice(5, 2)
+        state.tableName.splice(6, 1)
         state.tableName.splice(9, 2)
       }
       if (state.market === 'amazon') {
@@ -642,8 +642,8 @@ export default {
       }
     }
     getTableName()
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
     const {
       loading,
@@ -809,7 +809,7 @@ export default {
     }, 500)
     return {
       ...toRefs(state),
-      getAllAuthPro,
+      getAllAuth,
       loading,
       curPage,
       pageSize,
@@ -833,10 +833,12 @@ export default {
   left: 11px !important;
   top: 600px !important;
 }
+
 .notice-track2 {
   left: 11px !important;
   top: 560px !important;
 }
+
 .btn {
   margin-left: 3px;
 }

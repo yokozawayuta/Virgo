@@ -7,7 +7,7 @@
         style="padding-left: 15px; padding-right: 0"
       >
         <!-- Logo -->
-        <div class="col-3 vertical-center imgPadding">
+        <div class="vertical-center imgPadding">
           <img
             class="logo b-pointer"
             src="~assets/img/logoEC_white_landscape.png"
@@ -22,14 +22,15 @@
         <q-space />
         <!-- 市场 -->
         <a
-          style="color: red"
           class="b-pointer q-mr-md b-hover-underline"
-          :href="noticeMessageUrl(noticeMessage?.[market]?.notice_id)"
-          v-if="noticeMessage?.[market]?.notice_id"
+          style="color: red"
+          :href="noticeMessageUrl(noticeMessage?.[market]?.id)"
+          v-if="noticeMessage?.[market]?.id"
           target="_blank"
         >
           {{ noticeMessage[market].title }}
         </a>
+
         <div>
           <q-btn-dropdown
             class="market noMinWidth"
@@ -74,7 +75,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthEnt('AllPlatform') &&
+                  getAllAuth('StatEntAllPlatform') &&
                   $route.fullPath.indexOf('/statEnt') > -1
                 "
               >
@@ -87,7 +88,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthEnt('ReportVisible') &&
+                  getAllAuth('StatEntReport') &&
                   $route.fullPath.indexOf('/statEnt') > -1
                 "
               >
@@ -98,6 +99,7 @@
             </q-list>
           </q-btn-dropdown>
         </div>
+
         <!-- 使用期限 -->
         <div class="serviceTime">
           <span>利用期限 {{ serviceTime }}</span>
@@ -116,36 +118,9 @@
               <span class="menu">&nbsp;メニュー</span>
             </template>
             <q-list class="mlist">
-              <q-item
-                clickable
-                v-close-popup
-                class="mqitem"
-                v-if="getAllAuthOther('recommandVisiable')"
-              >
-                <a :href="url.url26" target="_blank" class="noDecoration">
-                  お薦め購入内容
-                </a>
-              </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                class="mqitem"
-                v-if="getAllAuthOther('priceSimulationVisiable')"
-              >
+              <q-item clickable v-close-popup class="mqitem">
                 <a :href="url.url27" target="_blank" class="noDecoration">
                   価格シミュレーション
-                </a>
-              </q-item>
-
-              <q-item
-                clickable
-                v-close-popup
-                class="mqitem"
-                v-if="getAllAuthOther('addPriceSimulationVisiable')"
-              >
-                <a :href="url.url28" target="_blank" class="noDecoration">
-                  追加購入
                 </a>
               </q-item>
               <q-item
@@ -153,9 +128,8 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthOther('casestudyVisiable') &&
-                  ($route.fullPath.indexOf('/growth') > -1 ||
-                    $route.fullPath.indexOf('/statEnt') > -1)
+                  $route.fullPath.indexOf('/growth') > -1 ||
+                  $route.fullPath.indexOf('/statEnt') > -1
                 "
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">
@@ -166,7 +140,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('noticeVisiable')"
+                v-if="getAllAuth('NewsController')"
               >
                 <a :href="url.url30" target="_blank" class="noDecoration">
                   お知らせ
@@ -176,12 +150,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="
-                  (getAllAuthPro('StatSimpleController') &&
-                    !getAllAuthPro('StatSimpleInvisible')) ||
-                  (getAllAuthPro('StatSimpleController') &&
-                    !getAllAuthPro('YahooStatSimpleInvisible'))
-                "
+                v-if="getAllAuth('StatSimple')"
               >
                 <a :href="url.url38" target="_blank" class="noDecoration">
                   自社ショップ確認／変更
@@ -263,14 +232,14 @@
         >
           通知設定
         </a>
-        <a
+        <!-- <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
           :href="url.url7"
           v-if="!getAllAuthPro('HistoryInvisible')"
         >
           過去広告
-        </a>
-        <a
+        </a> -->
+        <!-- <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
           v-if="
@@ -278,8 +247,8 @@
           "
         >
           ブランド分析
-        </a>
-        <a
+        </a> -->
+        <!-- <a
           :class="['navItem', tab === 'H' ? 'navItemActive' : '']"
           :href="url.url9"
           v-if="!getAllAuthPro('EdcInvisible')"
@@ -294,10 +263,10 @@
           "
         >
           SEO分析
-        </a>
+        </a> -->
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url13"
+          :href="url.url23"
           v-if="authVisibleMap.rakuten.person"
         >
           アカウント
@@ -308,6 +277,17 @@
           target="_blank"
         >
           ヘルプセンター
+        </a>
+        <a
+          :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
+          :href="url.url40"
+        >
+          改善計画
+          <el-badge
+            v-if="unreadCount > 0"
+            :value="unreadCount"
+            class="item"
+          ></el-badge>
         </a>
       </div>
 
@@ -372,7 +352,7 @@
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url14"
+          :href="url.url23"
           v-if="authVisibleMap.yahoo.person"
         >
           アカウント
@@ -383,6 +363,17 @@
           target="_blank"
         >
           ヘルプセンター
+        </a>
+        <a
+          :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
+          :href="url.url40"
+        >
+          改善計画
+          <el-badge
+            v-if="unreadCount > 0"
+            :value="unreadCount"
+            class="item"
+          ></el-badge>
         </a>
       </div>
 
@@ -448,7 +439,7 @@
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url15"
+          :href="url.url23"
           v-if="authVisibleMap.amazon.person"
         >
           アカウント
@@ -459,6 +450,17 @@
           target="_blank"
         >
           ヘルプセンター
+        </a>
+        <a
+          :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
+          :href="url.url40"
+        >
+          改善計画
+          <el-badge
+            v-if="unreadCount > 0"
+            :value="unreadCount"
+            class="item"
+          ></el-badge>
         </a>
       </div>
     </q-header>
@@ -490,7 +492,13 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="page-padding">
-        <router-view v-if="keepPath($route.fullPath)" />
+        <router-view
+          v-if="
+            $route.fullPath.includes('stat') ||
+            $route.fullPath.includes('asinTrend') ||
+            $route.fullPath.includes('news/notice')
+          "
+        />
         <router-view v-else :key="$route.fullPath" />
       </q-page>
     </q-page-container>
@@ -568,11 +576,12 @@ import { useRoute } from 'vue-router'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAllAuth, getNotices } from 'src/api/base.js'
+import { getAllAuth as getAllAuthApi, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { clearNintLocalStorage } from 'src/util/localstorage.js'
+import { initVuexCalculation } from 'src/util/calculation.js'
+import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
 
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
@@ -596,6 +605,7 @@ export default {
     if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
       router.push({ name: '404' })
     }
+    initVuexCalculation(market.value, route)
 
     const url = computed(() => {
       return {
@@ -618,29 +628,30 @@ export default {
         url24: `${process.env.BASEURL}/statPro/attributeAll/index`,
         url25: `${process.env.BASEURL}/v/report/index`,
 
-        url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
-        url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
+        url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
-        url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
-        url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
+        url29: `https://www.nint.jp/ec/customers/`,
+        url30: `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}`,
 
         url31: `${process.env.BASEURL}/site/logout`,
 
         url32: `${process.env.BASEURL}/v/growth/maker?Cpage=${market.value}`,
         url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
-        url23: `${process.env.BASEURL}/v/personal?Cpage==${market.value}`,
+        url23: `${process.env.BASEURL}/v/personal?Cpage=${market.value}`,
         url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
         url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
         url38: `${process.env.BASEURL}/v/dashboard/my-shop`,
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
-        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
+
+        url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`
       }
     })
 
     function logout() {
-      clearNintLocalStorage()
+      clearLocalStorageExceptReadItem()
       form.value.submit()
     }
     const zoom = ref('')
@@ -660,8 +671,8 @@ export default {
     const load = ref(false)
     const allAuthLoaded = ref(false)
     const noticeMessage = ref('')
-    const noticeMessageUrl = (noticeId) =>
-      `${process.env.BASEURL}/news/notice?Cpage=${market.value}&notice_id=${noticeId}`
+    const noticeMessageUrl = (id) =>
+      `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}&id=${id}`
     const authVisibleMap = ref({
       rakuten: {},
       yahoo: {},
@@ -672,7 +683,7 @@ export default {
       if (checkSimpleExpired()) {
         return true
       } else {
-        const authRes = await getAllAuth()
+        const authRes = await getAllAuthApi()
         if (authRes?.data?.code !== 20000) {
           store.commit('example/setErrorExpired')
           return false
@@ -708,80 +719,47 @@ export default {
       setGtm(resData.info.userName)
       authVisibleMap.value = {
         rakuten: {
-          dashboard: !getAllAuthPro('TopInvisible'),
-          stat:
-            (!getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('StatInvisible')) ||
-            (getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('StatSimpleInvisible')),
-          ent: getAllAuthEnt('RakutenPage'),
-          shop:
-            getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
-          item:
-            getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible'),
-          person:
-            getAllAuthPro('PersonalController') &&
-            !getAllAuthPro('PersonalInvisible'),
-          share:
-            getAllAuthPro('ShareController') &&
-            !getAllAuthPro('ShareLinkInvisible'),
+          dashboard: getAllAuth('DashboardController'),
+          stat: getAllAuth('RakutenStatProController'),
+          ent: getAllAuth('RakutenStatEntController'),
+          shop: getAllAuth('RakutenShopController'),
+          item: getAllAuth('RakutenItemController'),
+          person: getAllAuth('AccountController'),
+          share: getAllAuth('RankController'),
           analysis:
-            getAllAuthEnt('RakutenPage') ||
-            getAllAuthEnt('YahooPage') ||
-            getAllAuthEnt('AmazonPage'),
-          notification: getAllAuthPro('StatSimpleController')
+            getAllAuth('RakutenStatEntController') ||
+            getAllAuth('YahooStatEntController') ||
+            getAllAuth('AmazonStatEntController'),
+          notification: getAllAuth('StatSimple')
         },
         yahoo: {
-          dashboard: !getAllAuthPro('TopInvisible'),
-          stat:
-            (!getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('YahooStatInvisible')) ||
-            (getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('YahooStatSimpleInvisible')),
-          ent: getAllAuthEnt('YahooPage'),
-          shop:
-            getAllAuthPro('ShopController') &&
-            !getAllAuthPro('YahooShopInvisible'),
-          item:
-            getAllAuthPro('ItemController') &&
-            !getAllAuthPro('YahooItemInvisible'),
-          person:
-            getAllAuthPro('PersonalController') &&
-            !getAllAuthPro('PersonalInvisible'),
-          share:
-            getAllAuthPro('ShareController') &&
-            !getAllAuthPro('ShareLinkInvisible'),
+          dashboard: getAllAuth('DashboardController'),
+          stat: getAllAuth('YahooStatProController'),
+          ent: getAllAuth('YahooStatEntController'),
+          shop: getAllAuth('YahooShopController'),
+
+          item: getAllAuth('YahooItemController'),
+          person: getAllAuth('AccountController'),
+          share: getAllAuth('RankController'),
           analysis:
-            getAllAuthEnt('RakutenPage') ||
-            getAllAuthEnt('YahooPage') ||
-            getAllAuthEnt('AmazonPage'),
-          notification: getAllAuthPro('StatSimpleController')
+            getAllAuth('RakutenStatEntController') ||
+            getAllAuth('YahooStatEntController') ||
+            getAllAuth('AmazonStatEntController'),
+          notification: getAllAuth('StatSimple')
         },
         amazon: {
-          dashboard: !getAllAuthPro('TopInvisible'),
-          stat:
-            (!getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('AmazonStatInvisible')) ||
-            (getAllAuthPro('StatSimpleController') &&
-              !getAllAuthPro('AmazonStatSimpleInvisible')),
-          ent: getAllAuthEnt('AmazonPage'),
-          shop:
-            getAllAuthPro('ShopController') &&
-            !getAllAuthPro('AmazonShopInvisible'),
-          item:
-            getAllAuthPro('ItemController') &&
-            !getAllAuthPro('AmazonItemInvisible'),
-          person:
-            getAllAuthPro('PersonalController') &&
-            !getAllAuthPro('PersonalInvisible'),
-          share:
-            getAllAuthPro('ShareController') &&
-            !getAllAuthPro('ShareLinkInvisible'),
+          dashboard: getAllAuth('DashboardController'),
+          stat: getAllAuth('AmazonStatProController'),
+          ent: getAllAuth('AmazonStatEntController'),
+          shop: getAllAuth('AmazonShopController'),
+          item: getAllAuth('AmazonItemController'),
+          person: getAllAuth('AccountController'),
+          share: getAllAuth('RankController'),
           analysis:
-            getAllAuthEnt('RakutenPage') ||
-            getAllAuthEnt('YahooPage') ||
-            getAllAuthEnt('AmazonPage'),
-          notification: getAllAuthPro('StatSimpleController')
+            getAllAuth('RakutenStatEntController') ||
+            getAllAuth('YahooStatEntController') ||
+            getAllAuth('AmazonStatEntController'),
+          notification: getAllAuth('StatSimple')
         }
       }
     }
@@ -794,7 +772,7 @@ export default {
       if (authRes1) {
         authRes = authRes1
       } else {
-        authRes = await getAllAuth()
+        authRes = await getAllAuthApi()
       }
 
       if (authRes.data.code === 20000) {
@@ -813,7 +791,7 @@ export default {
             authData: authRes.data.data,
             noticeMessage: res.data.data.data
           })
-          const key = '-htua'
+          const key = '-htuaV2'
 
           localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
 
@@ -837,14 +815,13 @@ export default {
           }
         }
       }
-
       allAuthLoaded.value = true
     }
 
     async function getBaseAuth() {
-      if (localStorage.getItem('-htua') != null) {
+      if (localStorage.getItem('-htuaV2') != null) {
         const localStorageAuth = decodeURIComponent(
-          escape(atob(localStorage.getItem('-htua')))
+          escape(atob(localStorage.getItem('-htuaV2')))
         )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
@@ -866,10 +843,9 @@ export default {
             localStorage.setItem(market.value + 'shop-dateRange', params)
           }
         }
-
         allAuthLoaded.value = true
       } else {
-        clearNintLocalStorage()
+        clearLocalStorageExceptReadItem()
         await initAuth()
       }
     }
@@ -886,12 +862,8 @@ export default {
       gtm.enable(true)
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
-
-    function getAllAuthEnt(auth) {
-      return store.getters['example/getAllAuthEnt'](auth)
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
 
     function getAllAuthOther(auth) {
@@ -1087,6 +1059,11 @@ export default {
           /Cpage=[a-zA-Z]+/g,
           `Cpage=${newMarket}`
         )
+      } else if (route.path.indexOf('/personal/priceSimulation') > -1) {
+        router.push({
+          name: 'priceSimulation',
+          query: { Cpage: newMarket }
+        })
       } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap.value[newMarket].person
@@ -1109,6 +1086,16 @@ export default {
       ) {
         router.push({
           name: 'log',
+          query: { Cpage: newMarket }
+        })
+      } else if (route.path.indexOf('/plan') > -1) {
+        router.push({ name: 'plan', query: { Cpage: newMarket } })
+      } else if (
+        route.path.indexOf('/news/notice') > -1 &&
+        getAllAuth('NewsController')
+      ) {
+        router.push({
+          name: 'news',
           query: { Cpage: newMarket }
         })
       } else {
@@ -1140,36 +1127,36 @@ export default {
         authVisibleMap.value[newMarket].shop
       ) {
         const searchAuth = {
-          rakuten: 'NoShopSearch',
-          yahoo: 'NoYahooShopSearch',
-          amazon: 'NoAmazonShopSearch'
+          rakuten: 'RakutenShopSearch',
+          yahoo: 'YahooShopSearch',
+          amazon: 'AmazonShopSearch'
         }
         if (
           route.path.indexOf('/shop/search') > -1 &&
-          getAllAuthPro(searchAuth[newMarket])
+          !getAllAuth(searchAuth[newMarket])
         ) {
           return false
         }
         return true
       } else if (route.path.indexOf('/marketing/') > -1) {
         const searchAuth = {
-          rakuten: 'NoMarketingSearch',
-          yahoo: 'NoYahooMarketingSearch',
-          amazon: 'NoAmazonMarketingSearch'
+          rakuten: 'RakutenMarketingSearch',
+          yahoo: 'YahooMarketingSearch',
+          amazon: 'AmazonMarketingSearch'
         }
         const marketingInvisibleAuth = {
-          rakuten: 'MarketingInvisible',
-          yahoo: 'YahooMarketingInvisible',
-          amazon: 'AmazonMarketingInvisible'
+          rakuten: 'RakutenMarketingController',
+          yahoo: 'YahooMarketingController',
+          amazon: 'AmazonMarketingController'
         }
 
-        if (getAllAuthPro(marketingInvisibleAuth[newMarket])) {
+        if (!getAllAuth(marketingInvisibleAuth[newMarket])) {
           return false
         }
 
         if (
           route.path.indexOf('/marketing/search') > -1 &&
-          getAllAuthPro(searchAuth[newMarket])
+          !getAllAuth(searchAuth[newMarket])
         ) {
           return false
         }
@@ -1206,6 +1193,20 @@ export default {
         authVisibleMap.value[newMarket].notification
       ) {
         return true
+      } else if (route.path.indexOf('/plan') > -1) {
+        return true
+      } else if (route.path.indexOf('/personal/priceSimulation') > -1) {
+        return true
+      } else if (
+        route.path.indexOf('/news/notice') > -1 &&
+        getAllAuth('NewsController')
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/personal') > -1 &&
+        authVisibleMap.value[newMarket].person
+      ) {
+        return true
       } else {
         return false
       }
@@ -1237,8 +1238,37 @@ export default {
         tab.value = 'analysis'
       } else if (route.path.indexOf('/notification/') > -1) {
         tab.value = 'notification'
+      } else if (route.path.indexOf('/plan') > -1) {
+        tab.value = 'plan'
+      } else if (route.path.indexOf('/personal') > -1) {
+        tab.value = 'person'
+      } else {
+        tab.value = ''
       }
     }
+
+    const checkUnreadCount = async () => {
+      const now = Date.now()
+      const expireTime = localStorage.getItem('expireTime')
+      const unreadCount = localStorage.getItem('unreadCount')
+      if (expireTime === null || unreadCount === null || expireTime < now) {
+        if (!window.location.href.match(/plan/)) {
+          await Promise.all([
+            store.dispatch('plan/fetchDataPlanning'),
+            store.dispatch('plan/fetchDataDone')
+          ])
+          await store.dispatch('plan/initUnreadCount')
+        }
+      } else {
+        store.commit('plan/setUnreadCount', unreadCount)
+      }
+    }
+
+    const unreadCount = computed(() => {
+      return store.state.plan.unreadCount
+    })
+
+    checkUnreadCount()
 
     watch(
       [() => allAuthLoaded.value, () => route.fullPath],
@@ -1319,12 +1349,14 @@ export default {
         }
         if (newVal) {
           market.value = newVal
+          initVuexCalculation(market.value, route)
         }
       },
       {
         deep: true
       }
     )
+
     return {
       url,
       onItemClick,
@@ -1337,13 +1369,13 @@ export default {
       route,
       username,
       serviceTime,
+      unreadCount,
 
       load,
       error,
       allAuthLoaded,
-      getAllAuthPro,
+      getAllAuth,
       authVisibleMap,
-      getAllAuthEnt,
       noticeMessage,
       getAllAuthOther,
       getDefaultPage,
@@ -1393,6 +1425,9 @@ export default {
 .user:hover {
   color: white;
 }
+.user::before {
+  box-shadow: unset;
+}
 
 .footer-btn {
   color: rgb(255 255 255 / 60%);
@@ -1415,12 +1450,14 @@ export default {
 
 .imgPadding {
   padding: 10px 15px 5px 0;
+  margin-right: 20px;
 }
 
 .serviceTime {
   color: #9d9d9d;
   font-size: 13px;
   padding: 15px;
+  min-width: 165px;
   width: 165px;
 }
 
@@ -1457,6 +1494,16 @@ export default {
   span {
     color: #fff;
   }
+}
+
+:deep(.el-badge__content--danger) {
+  border: 0;
+  font-size: 10px;
+  font-weight: bold;
+  height: 15px;
+  padding: 0 5px;
+  position: relative;
+  top: 2px;
 }
 
 .menu {
@@ -1533,5 +1580,13 @@ export default {
 
 .page-padding {
   padding-bottom: 40px;
+}
+
+.splitLine {
+  border-right: 2px solid #95abd0;
+  width: 1px;
+  height: 40px;
+  margin-left: 10px;
+  margin-right: 10px;
 }
 </style>

@@ -3,6 +3,11 @@ export default function () {
     error: '',
     errorMsg: '',
     allAuth: {},
-    reportLayoutVisible: true
+    reportLayoutVisible: true,
+    calculation: {
+      rakuten: '',
+      yahoo: '',
+      amazon: ''
+    }
   }
 }

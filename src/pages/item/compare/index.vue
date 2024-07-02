@@ -1,5 +1,11 @@
 <template>
   <ItemBreadcrumbOld v-if="!isShop" />
+  <Calculation
+    :market="market"
+    :syncLocal="true"
+    @change="windowReload"
+    classType="save-to-local-type"
+  ></Calculation>
   <div class="b-flex stat-tab-content" v-if="market === 'amazon'">
     <a
       :class="is_asin_group ? 'stat-tab stat-tab-active' : 'stat-tab'"
@@ -17,7 +23,11 @@
     </a>
   </div>
   <div class="main-box item">
-    <AmazonChart v-if="market == 'amazon'" :uniqueItemCodes="uniqueItemCodes" />
+    <AmazonChart
+      v-if="market == 'amazon'"
+      :uniqueItemCodes="uniqueItemCodes"
+      ref="amazonRef"
+    />
     <Sales
       :loading="loading"
       @download="handleDownload"
@@ -57,6 +67,7 @@ import {
 import { $t } from 'src/boot/i18n'
 import { downloadCsv, downloadExcel } from 'src/util'
 
+import Calculation from 'src/components/Calculation'
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import AmazonChart from 'src/components/pages/item/compare/Amazon.vue'
 import Ranking from 'src/components/pages/item/compare/Ranking.vue'
@@ -70,7 +81,8 @@ export default defineComponent({
     Sales,
     Ranking,
     AmazonChart,
-    ItemCompareResultTable
+    ItemCompareResultTable,
+    Calculation
   },
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
   setup(_, { emit }) {
@@ -101,7 +113,6 @@ export default defineComponent({
       url2: `${process.env.BASEURL}/v/item/compareItem?Cpage=${route.query.Cpage}&is_asin_group=0`,
       tableRef: null
     })
-
     const dateStartRef = ref('')
     provide('dateStart', dateStartRef)
     const dateEndRef = ref('')
@@ -328,13 +339,24 @@ export default defineComponent({
         })
       }
     }
+
+    const amazonRef = ref(null)
+    function windowReload() {
+      fetchMonthlyData()
+      fetchDailyData(true)
+      if (state.market === 'amazon') {
+        amazonRef.value.getTrendSales()
+      }
+    }
     return {
       validate,
       handleDownload,
       fetchDailyData,
       fetchMonthlyData,
       changeType,
-      ...toRefs(state)
+      ...toRefs(state),
+      windowReload,
+      amazonRef
     }
   }
 })
