@@ -308,10 +308,24 @@ export default {
       ],
       is_include_others: cloneDeep(props.condition.is_include_others) || 0,
       group_type: cloneDeep(props.condition.group_type) || 'maker',
-      groupTypeList: [
-        { label: 'メーカー', value: 'maker' },
-        { label: 'ブランド', value: 'brand' }
-      ],
+      groupTypeList: (() => {
+        const initialGroupTypeList = [
+          { label: 'メーカー', value: 'maker' },
+          { label: 'ブランド', value: 'brand' }
+        ];
+
+        return initialGroupTypeList.filter(item => {
+          if (item.value === 'brand') {
+            return !(
+              (props.condition.market === 'rakuten' && !getAllAuth('StatEntRakutenBrandAnalysis')) ||
+              (props.condition.market === 'yahoo' && !getAllAuth('StatEntYahooBrandAnalysis')) ||
+              (props.condition.market === 'amazon' && !getAllAuth('StatEntAmazonBrandAnalysis')) ||
+              (props.condition.market === 'amazontree' && !getAllAuth('StatEntAmazonBrandAnalysis'))
+            );
+          }
+          return true;
+        });
+      })(),
       priceMaxDisabled: false,
       differNumDisabled: false,
       differPriceDisabled: false,
