@@ -246,6 +246,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { $t } from 'boot/i18n.js'
 import { debounce } from 'lodash'
 
+import { getChildrenList } from 'src/api/genre.js'
 import store from 'src/store/index.js'
 
 import CategoryCascade from 'src/components/CategoryCascade.vue'
@@ -255,7 +256,7 @@ import NInput from 'src/components/NInput'
 import NSelect from 'src/components/form/NSelect.vue'
 
 import { getLocal } from 'src/pages/shop/list/compare/compare'
-import { getChildrenList } from 'src/api/genre.js'
+
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -414,7 +415,7 @@ export default defineComponent({
       state.jancode = ''
       state.asin = ''
       state.excludeAmazonRetail = ''
-      
+
       localStorage.removeItem(state.market + 'itemSearchCondition')
       nextTick(() => {
         state.showCategory = true

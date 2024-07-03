@@ -179,6 +179,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { debounce } from 'lodash'
 
+import { getChildrenList } from 'src/api/genre.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 
@@ -187,7 +188,6 @@ import CategoryCascade from 'src/components/CategoryCascade.vue'
 import { NSelect } from 'src/components/form/'
 
 import { getLocal } from 'src/pages/shop/list/compare/compare'
-import { getChildrenList } from 'src/api/genre.js'
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -365,7 +365,7 @@ export default defineComponent({
         return false
       }
     }
-    
+
     onMounted(async () => {
       const paramsForCheck = {
           product_type: "all",
