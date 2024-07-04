@@ -2,7 +2,7 @@
   <div style="width: 100%; height: 100%; position: absolute">
     <!-- // if dev,add base url here -->
     <iframe
-      :src="'/report/info.html?reportid=' + reportid"
+      :src="'/v/report/info.html?reportid=' + reportid"
       style="width: 100%; height: calc(100% - 5px); border: none"
       id="iframePage"
     ></iframe>
