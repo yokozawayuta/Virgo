@@ -23,6 +23,7 @@
         <SaveLoadResetCondition
           :condition="condition"
           :saveDatas="saveDatas"
+          :breadCrumb="breadCrumb"
           @saveCondition="saveCondition"
           @updateCondition="updateCondition"
           @updateSaveData="updateSaveData"
@@ -1151,8 +1152,8 @@ export default {
     }
 
     // SaveLoadReset からの emit
-    const saveCondition = (name) => {
-      state.saveDatas = saveSearchCondition(name, state.condition, state.saveDatas)
+    const saveCondition = (name, description) => {
+      state.saveDatas = saveSearchCondition(name, description, state.condition, state.saveDatas)
       syncLocalStorage(state.saveDatas)
     }
 

@@ -124,7 +124,7 @@ export const publishSharedUrlUtil = (saveData, market) => {
   console.log(`publishSharedURL=${domain}${path}${query}`)
 }
 
-export const saveSearchCondition = (name, condition, saveDatas) => {
+export const saveSearchCondition = (name, description, condition, saveDatas) => {
   delete condition.cutType
   delete condition.defaultPrice
   delete condition.differ_num
@@ -143,7 +143,7 @@ export const saveSearchCondition = (name, condition, saveDatas) => {
 
   const newData = {
     title: name,
-    description: 'test',
+    description,
     createdAt: today(),
     saveData: condition
   }

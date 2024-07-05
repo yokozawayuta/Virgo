@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -9,9 +9,10 @@ import ButtonGroup from 'src/components/pages/stat/ent/partials/ButtonGroup.vue'
 import SavedDialog from 'src/components/pages/stat/ent/partials/SavedDialog.vue'
 
 
-defineProps({
+const props = defineProps({
   condition: {},
-  saveDatas: {}
+  saveDatas: {},
+  breadCrumb: {}
 })
 
 const emits = defineEmits([
@@ -23,7 +24,14 @@ const emits = defineEmits([
   'publishSharedUrl'
 ])
 
+const MAX = 50
+
 const showDialogRef =ref(false)
+
+const count = computed(()=>{
+  return props.saveDatas.length
+})
+
 
 const openDialog = () => {
   showDialogRef.value = true
@@ -41,13 +49,21 @@ const deleteData = (index) => {
   emits('deleteSaveData', index)
 }
 
-const saveCondition = (name) => {
-  emits('saveCondition', name)
-  ElMessage({
-    message: $t('$saveSearchCondition', { name }),
-    duration: 3000,
-    type: 'success',
-  })
+const saveCondition = (name, description) => {
+  if( count.value < MAX) {
+    emits('saveCondition', name, description)
+    ElMessage({
+      message: $t('$saveSearchCondition', { name }),
+      duration: 3000,
+      type: 'success',
+    })
+  } else {
+    ElMessage({
+      message: $t('$exceededLimit', { MAX }),
+      duration: 3000,
+      type: 'error',
+    })
+  }
 }
 
 const loadSaveData = (index) => {
@@ -69,7 +85,9 @@ const publishSharedUrl = () => {
 </script>
 <template>
   <ButtonGroup
-    :items="saveDatas"
+    :items="props.saveDatas"
+    :condition="props.condition"
+    :breadCrumb="props.breadCrumb"
     @saveCondition="saveCondition"
     @loadSaveData="loadSaveData"
     @openDialog="openDialog"
@@ -79,7 +97,7 @@ const publishSharedUrl = () => {
     @deleteData="deleteData"
     @closeDialog="closeDialog"
     @updateSaveData="updateSaveData"
-    :items="saveDatas"
+    :items="props.saveDatas"
     :showDialogRef="showDialogRef"
   ></SavedDialog>
 </template>

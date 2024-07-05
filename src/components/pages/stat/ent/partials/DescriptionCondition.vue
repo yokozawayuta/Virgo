@@ -4,7 +4,7 @@ const prop = defineProps({
 })
 
 const trim = (text) => {
-  const MAX = 38
+  const MAX = 100
   if(text.length > MAX){
     const result = text.slice(0, MAX) +'...'
     return result

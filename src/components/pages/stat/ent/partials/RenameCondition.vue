@@ -1,7 +1,11 @@
 <script setup>
 import { reactive, toRefs } from 'vue'
 
-const prop = defineProps({
+import { ElMessage } from 'element-plus'
+
+import { $t } from 'src/boot/i18n'
+
+const props = defineProps({
   scope: {},
   items: {}
 })
@@ -30,8 +34,19 @@ const open = (text) => {
 }
 
 const rename = (index) => {
-  const items = prop.items
-  items[index].title = name.value
+  const items = props.items
+  const titles = items.map(item => item.title)
+  delete titles[index]
+  const string = name.value
+  if (titles.includes(string)) {
+    ElMessage({
+      message: $t('$stringIsAlreadyExist', { string }),
+      duration: 3000,
+      type: 'error',
+    })
+  } else {
+    items[index].title = name.value
+  }
   emits('updateSaveData' , items)
   toggle()
 }
@@ -48,7 +63,7 @@ const onKeyup = (e) => {
     state.beforeKey === 'Enter' &&
     e.key === 'Enter'
   ) {
-    rename()
+    rename(props.scope.$index)
   }
   state.beforeKey = e.key
 }
@@ -59,15 +74,15 @@ const onKeyup = (e) => {
     <div class="name__inner" v-if="isToggle">
       <a
         href="#"
-        @click.prevent="load(prop.scope.$index)"
+        @click.prevent="load(props.scope.$index)"
       >
         <span >
-          {{ prop.scope.row.title }}
+          {{ props.scope.row.title }}
         </span>
       </a>
       <el-button
         size="small"
-        @click="open(prop.scope.row.title)"
+        @click="open(props.scope.row.title)"
       >
         {{ $t('$change') }}
       </el-button>
@@ -82,7 +97,7 @@ const onKeyup = (e) => {
       ></el-input>
       <el-button
         size="small"
-        @click="rename(prop.scope.$index)"
+        @click="rename(props.scope.$index)"
       >
         {{ $t('$decision') }}
       </el-button>

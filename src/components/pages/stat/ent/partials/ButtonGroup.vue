@@ -11,7 +11,9 @@ import Top10 from 'src/components/pages/stat/ent/partials/Top10.vue'
 
 
 const props = defineProps({
+  condition: {},
   items: {},
+  breadCrumb: {}
 })
 
 const emits = defineEmits([
@@ -28,13 +30,53 @@ const button2Ref = ref()
 
 const saveCondition = () => {
   const name = createName()
-  emits('saveCondition', name)
+  const description = createDescription()
+  emits('saveCondition', name, description)
 }
 
 const createName = () => {
-  // TODO: 名前の生成
   const name = generateName(props.items, null)
   return name
+}
+
+const createDescription = () => {
+  const genderText = () => {
+    const PREFIX = '性別：'
+    const gen = props.condition.gender
+    if (gen) {
+      if ( gen === '0' ) {
+        return `${PREFIX}指定なし`
+      } else if ( gen === '1' ) {
+        return `${PREFIX}女性`
+      } else {
+        return `${PREFIX}男性`
+      }
+    }
+  }
+  const genreText = () => {
+    const genreLv1 = props.breadCrumb[3]?.title ? `${props.breadCrumb[3].title}` : ''
+    const genreLv2 = props.breadCrumb[4]?.title ? `${props.breadCrumb[4].title}` : ''
+    const genreLv3 = props.breadCrumb[5]?.title ? `${props.breadCrumb[5].title}` : ''
+    if (props.breadCrumb[6]?.title) {
+      return `${genreLv1}>${genreLv2}>${genreLv3}|`
+    } else if (props.breadCrumb[5]?.title) {
+      return `${genreLv1}>${genreLv2}|`
+    } else {
+      return `${genreLv1}|`
+    }
+  }
+  const genre = genreText()
+  const dateStart = props.condition.date_start ? `${props.condition.date_start}` : ''
+  const dateEnd = props.condition.date_end ? `${props.condition.date_end}` : ''
+  const date = `${dateStart}~${dateEnd}|`
+  const maker = props.condition.maker_title ? `${props.condition.maker_title}|` : ''
+  const brand = props.condition.brand_title ? `${props.condition.brand_title}|` : ''
+  const shop = props.condition.shop_title ? `${props.condition.shop_title}|` : ''
+  const priceStart = props.condition.price_start ? `${props.condition.price_start}` : '0'
+  const priceEnd = props.condition.price_end ? `${props.condition.price_end}` : ''
+  const price = `¥${priceStart}~¥${priceEnd}|`
+  const gender = genderText()
+  return genre + date + maker + brand + shop + price + gender
 }
 
 const openDialog = () => {
