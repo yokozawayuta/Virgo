@@ -3,6 +3,11 @@ const prop = defineProps({
   scope: {}
 })
 
+/**
+ * 文字列をトリミングします。末尾には"..."追加
+ * @param {string} text - 文字列
+ * @returns {string} トリミングされた文字列
+ */
 const trim = (text) => {
   const MAX = 100
   if(text.length > MAX){
@@ -15,13 +20,8 @@ const trim = (text) => {
 </script>
 <template>
   <div>
-    <span>{{ trim(prop.scope.row.description) }}</span>
+    <span>
+      {{ trim(prop.scope.row.description) }}
+    </span>
   </div>
 </template>
-<style scoped lang="scss">
-div {
-  span {
-    display: inherit;
-  }
-}
-</style>

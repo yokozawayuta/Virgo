@@ -8,11 +8,10 @@ import { $t } from 'src/boot/i18n'
 import ButtonGroup from 'src/components/pages/stat/ent/partials/ButtonGroup.vue'
 import SavedDialog from 'src/components/pages/stat/ent/partials/SavedDialog.vue'
 
-
 const props = defineProps({
   condition: {},
   saveDatas: {},
-  breadCrumb: {}
+  breadCrumb: {},
 })
 
 const emits = defineEmits([
@@ -21,10 +20,8 @@ const emits = defineEmits([
   'updateSaveData',
   'deleteSaveData',
   'loadSaveData',
-  'publishSharedUrl'
+  'publishSharedUrl',
 ])
-
-const MAX = 50
 
 const showDialogRef =ref(false)
 
@@ -32,24 +29,24 @@ const count = computed(()=>{
   return props.saveDatas.length
 })
 
-
+// ButtonGroup からの emit
 const openDialog = () => {
   showDialogRef.value = true
 }
 
-const closeDialog = () => {
-  showDialogRef.value = false
+// ButtonGroup からの emit
+const publishSharedUrl = () => {
+  emits('publishSharedUrl')
+  ElMessage({
+    message: $t('$copiedUrlToClipboard'),
+    duration: 3000,
+    type: 'success',
+  })
 }
 
-const updateSaveData = (newData) => {
-  emits('updateSaveData', newData)
-}
-
-const deleteData = (index) => {
-  emits('deleteSaveData', index)
-}
-
+// ButtonGroup からの emit
 const saveCondition = (name, description) => {
+  const MAX = 50
   if( count.value < MAX) {
     emits('saveCondition', name, description)
     ElMessage({
@@ -66,6 +63,7 @@ const saveCondition = (name, description) => {
   }
 }
 
+// ButtonGroup, SaveDialog からの emit
 const loadSaveData = (index) => {
   emits('loadSaveData', index)
   if (showDialogRef.value) {
@@ -73,13 +71,19 @@ const loadSaveData = (index) => {
   }
 }
 
-const publishSharedUrl = () => {
-  emits('publishSharedUrl')
-  ElMessage({
-    message: $t('$copiedUrlToClipboard'),
-    duration: 3000,
-    type: 'success',
-  })
+// SaveDialog からの emit
+const closeDialog = () => {
+  showDialogRef.value = false
+}
+
+// SaveDialog からの emit
+const updateSaveData = (newData) => {
+  emits('updateSaveData', newData)
+}
+
+// SaveDialog からの emit
+const deleteData = (index) => {
+  emits('deleteSaveData', index)
 }
 
 </script>
@@ -97,6 +101,7 @@ const publishSharedUrl = () => {
     @deleteData="deleteData"
     @closeDialog="closeDialog"
     @updateSaveData="updateSaveData"
+    @loadSaveData="loadSaveData"
     :items="props.saveDatas"
     :showDialogRef="showDialogRef"
   ></SavedDialog>

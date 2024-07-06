@@ -7,9 +7,12 @@ import { $t } from 'src/boot/i18n'
 
 const props = defineProps({
   scope: {},
-  items: {}
+  items: {},
 })
-const emits = defineEmits(['updateSaveData'])
+const emits = defineEmits([
+  'updateSaveData',
+  'loadSaveData',
+])
 
 const state = reactive({
   isToggle: true,
@@ -23,21 +26,43 @@ const {
   name
 } = toRefs(state)
 
+
 const toggle = (index) => {
-  state.isToggle = !state.isToggle
+  isToggle.value = !isToggle.value
 }
 
+
+/**
+ * テキストを保持してフォームを開く
+ * @param {string} text
+ */
 const open = (text) => {
   state.stashText = text
   state.name = text
   toggle()
 }
 
+
+/**
+ * 保存データを読み込みます。
+ * @param {number} index
+ * @emits loadSaveData - 発火イベント。
+ */
+const loadSaveData = (index) => {
+  emits('loadSaveData', index)
+}
+
+
+/**
+ * saveDatas の指定された index のタイトルを変更します。
+ * @param {number} index
+ */
 const rename = (index) => {
   const items = props.items
   const titles = items.map(item => item.title)
   delete titles[index]
   const string = name.value
+
   if (titles.includes(string)) {
     ElMessage({
       message: $t('$stringIsAlreadyExist', { string }),
@@ -47,10 +72,18 @@ const rename = (index) => {
   } else {
     items[index].title = name.value
   }
+
   emits('updateSaveData' , items)
   toggle()
 }
 
+
+/**
+ * Backspaceキーが連続して押された場合、元に戻す
+ * Enterキーが連続して押された場合、`rename`関数を呼び出す。
+ * @param {KeyboardEvent} e - キーボードイベント
+ * @return {void}
+ */
 const onKeyup = (e) => {
   if (
     state.beforeKey === 'Backspace' &&
@@ -74,7 +107,7 @@ const onKeyup = (e) => {
     <div class="name__inner" v-if="isToggle">
       <a
         href="#"
-        @click.prevent="load(props.scope.$index)"
+        @click.prevent="loadSaveData(props.scope.$index)"
       >
         <span >
           {{ props.scope.row.title }}

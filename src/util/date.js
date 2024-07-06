@@ -1,6 +1,15 @@
 // startDate Date类型
 // endDate Date类型
 import dayjs from 'dayjs'
+
+
+/**
+ * 指定された開始日から終了日までの範囲の月を取得します。
+ *
+ * @param {string|Date} startDate - 範囲の開始日。日付文字列またはDateオブジェクトとして提供されます。
+ * @param {string|Date} endDate - 範囲の終了日。日付文字列またはDateオブジェクトとして提供されます。
+ * @returns {string[]} 指定された範囲内の各月を "YYYY-MM" 形式で含む文字列配列。
+ */
 function getMonthsInRange(startDate, endDate) {
   const months = []
   let currentMonth = new Date(startDate).getMonth()
@@ -23,7 +32,24 @@ function getMonthsInRange(startDate, endDate) {
   return months
 }
 
-// 获取最近指定长度的日期数组 length 需要的数组长度， type day month week ， unit month 时 超过几号这个月算第一个月， day 取前几天
+
+/**
+ * 指定された条件に基づいて日付の配列を生成します。
+ * 获取最近指定长度的日期数组 length 需要的数组长度， type day month week ， unit month 时 超过几号这个月算第一个月， day 取前几天
+ *
+ * @param {number} length - 生成する日付の数。
+ * @param {string} type - 日付の種類を指定します。"month"または"day"が有効です。
+ * @param {number} [unit=0] - 基準日からの日数または月数。デフォルトは0です。
+ * @returns {string[]} 生成された日付の配列。
+ *
+ * @example
+ * // 月単位で過去12ヶ月の日付を取得する
+ * getDateArray(12, 'month');
+ *
+ * @example
+ * // 日単位で過去30日の日付を取得する
+ * getDateArray(30, 'day');
+ */
 function getDateArray(length, type, unit = 0) {
   const now = new Date()
   const date = now.getDate()
@@ -58,7 +84,16 @@ function getDateArray(length, type, unit = 0) {
   }
   return arr
 }
-// 获取最近n个月的开始日期和结束日期
+
+
+/**
+ * 指定された月数前の月の開始日と終了日を計算します。
+ * 获取最近n个月的开始日期和结束日期
+ *
+ * @param {number} num - 遡る月数。
+ * @param {string} type - フォーマットのタイプ。'month'が指定された場合、YYYY-MM形式で返します。
+ * @returns {string[]} 開始日と終了日を表す文字列の配列。
+ */
 function getLastMonth(num, type) {
   const now = new Date()
   const month = now.getMonth() * 1 + 1
@@ -91,9 +126,11 @@ function getLastMonth(num, type) {
   return [startDate, endDate]
 }
 
+
 /**
  * 日付を非破壊的に加減算する
  * 非破坏性地添加/减去日期
+ *
  * @param {Date} date
  * @param {'year' | 'month' | 'day'} period
  * @param {number} number
@@ -122,6 +159,15 @@ const getAddDate = (date, period, number) => {
 
   return retDate
 }
+
+
+/**
+ * 開始と終了の期間の間隔が1年以上かどうかを確認する関数
+ *
+ * @param {string|Date} date1 - 比較対象の最初の日付
+ * @param {string|Date} date2 - 比較対象の2つ目の日付
+ * @returns {boolean} 日付の間隔が1年以上の場合はtrue、それ以外の場合はfalseを返す
+ */
 function isDateIntervalExceedsOneYear(date1, date2) {
   const oneYearInMonths = 12 // 一年的月份数
   date1 = new Date(date1)
@@ -133,15 +179,28 @@ function isDateIntervalExceedsOneYear(date1, date2) {
   return diffMonths >= oneYearInMonths
 }
 
+
+/**
+ * 現在の日付を基に最新の月を取得します。
+ * 現在の日が月の10日以下の場合、2ヶ月前の月を取得します。
+ * それ以外の場合は、1ヶ月前の月を取得します。
+ *
+ * @returns {string} 最新の月を'YYYY-MM'形式で返します。
+ */
 const getNewestMonth = () => {
   const now = new Date()
   const dateFormat = 'YYYY-MM'
   const dayOfMonth = now.getDate()
-  const CurrentOrLastMonth = dayOfMonth <= 10 ? -1 : 0
+  const CurrentOrLastMonth = dayOfMonth <= 10 ? -2 : -1
   return dayjs(getAddDate(now, 'month', CurrentOrLastMonth)).format(dateFormat)
 }
 
-// yyyy-mm-dd now
+
+/**
+ * 今日の日付を "YYYY-MM-DD" 形式の文字列で返します。
+ *
+ * @returns {string} 今日を "YYYY-MM-DD" 形式で
+ */
 const today = () => {
   const date = new Date()
   const year = date.getFullYear()
@@ -157,5 +216,5 @@ export {
   getLastMonth,
   isDateIntervalExceedsOneYear,
   getNewestMonth,
-  today
+  today,
 }

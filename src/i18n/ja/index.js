@@ -277,5 +277,6 @@ export default {
   $copiedUrlToClipboard: 'URLをクリップボードにコピーしました。',
   $saveSearchCondition: '検索条件を「 {name} 」として保存しました。',
   $exceededLimit: '{MAX}件以上登録することはできません。',
-  $stringIsAlreadyExist: '{string}は既に存在します。'
+  $stringIsAlreadyExist: '{string}は既に存在します。',
+  $savedConditions: '保存された検索条件'
 }
