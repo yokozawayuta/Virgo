@@ -208,6 +208,7 @@ export default {
     width: 100px;
   }
 }
+
 .main-box {
   background: #fff;
   border: 1px solid transparent;

@@ -202,17 +202,17 @@
     modal-class="nint-dialog"
     @keyup.enter="setNoticeItems"
   >
-    <div style="font-weight: 500 !imporant">
+    <div style="font-weight: 500!important">
       <span v-if="count === 0">
         <p
           class="flex-inline flex-center b-flex"
-          style="width: 100%; margin-bottom: 0"
+          style="margin-bottom: 0; width: 100%;"
         >
           あと
-          <span class="text-ec" style="font-size: 20px; color: #bf1300">0</span>
+          <span class="text-ec" style="color: #bf1300; font-size: 20px;">0</span>
           商品ご覧いただけます
         </p>
-        <p style="width: 100%; text-align: right; margin-bottom: 0">
+        <p style="margin-bottom: 0; text-align: right; width: 100%;">
           1か月に
           <span class="text-ec" style="font-size: 20px">5</span>
           商品のみご覧いただけます。
@@ -224,15 +224,15 @@
       <span v-else>
         <p
           class="flex-inline flex-center b-flex"
-          style="width: 100%; margin-bottom: 0"
+          style="margin-bottom: 0; width: 100%;"
         >
           あと
-          <span class="text-ec" style="font-size: 20px; color: #08a0e3">
+          <span class="text-ec" style="color: #08a0e3; font-size: 20px;">
             {{ count }}
           </span>
           商品ご覧いただけます
         </p>
-        <p style="width: 100%; text-align: right; margin-bottom: 0">
+        <p style="margin-bottom: 0; text-align: right; width: 100%; ">
           1か月に
           <span class="text-ec" style="font-size: 20px">5</span>
           商品のみご覧いただけます。
@@ -443,45 +443,48 @@ export default {
 /* 商品列表 */
 ul.item-list-ul {
   list-style: none;
-  // border-bottom: 1px solid #eee;
 }
 
 ul.item-list-ul li.item-list-li {
   display: flex;
-  transition: all 0.5s;
   padding: 5px;
+  transition: all 0.5s;
 }
+
 ul.item-list-ul li.item-list-li:hover {
   background: whitesmoke;
 }
 
 ul.item-list-ul li.item-list-li div.item-rank-container {
-  width: 100px;
   display: flex;
   flex-wrap: wrap;
   position: relative;
-}
-ul.item-list-ul li.item-list-li div.item-rank-container i.icon-background {
   width: 100px;
-  height: 100px;
-  font-size: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
+
+ul.item-list-ul li.item-list-li div.item-rank-container i.icon-background {
+  align-items: center;
+  display: flex;
+  font-size: 50px;
+  height: 100px;
+  justify-content: center;
+  width: 100px;
+}
+
 ul.item-list-ul
   li.item-list-li
   div.item-rank-container
   span.item-info-rank-number {
-  height: auto;
-  width: 100%;
+  color: white;
   font-size: 25px;
+  height: auto;
+  left: 0;
   position: absolute;
   text-align: center;
   top: 25px;
-  color: white;
-  left: 0;
+  width: 100%;
 }
+
 ul.item-list-ul
   li.item-list-li
   div.item-rank-container
@@ -489,121 +492,139 @@ ul.item-list-ul
   + span.item-info-rank-number {
   top: 33px;
 }
+
 ul.item-list-ul
   li.item-list-li
   div.item-rank-container
   i.fa-circle
   + span.item-info-rank-number.item-info-rank-number-lg {
-  top: 39px;
-  font-weight: bold;
   font-size: 18px;
+  font-weight: bold;
+  top: 39px;
 }
+
 ul.item-list-ul li.item-list-li div.item-rank-container i.icon-trend {
-  height: auto;
-  width: 100%;
-  text-align: center;
   font-size: 20px;
-  position: absolute;
-  top: 90px;
-  left: 0px;
+  height: auto;
+  left: 0;
   opacity: 0.8;
+  position: absolute;
+  text-align: center;
+  top: 90px;
+  width: 100%;
 }
-ul.item-list-ul li.item-list-li div.item-img-container {
-  width: 165px;
-  height: 165px;
-  border: 1px solid #eee;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
+
 div.item-img-container {
   background-image: url('src/assets/img/Picture-Folder.svg');
-  background-size: 35px;
-  background-repeat: no-repeat;
   background-position: center;
+  background-repeat: no-repeat;
+  background-size: 35px;
 }
-div.item-img-container > a {
-  width: 165px;
-  height: 165px;
-  overflow: hidden;
+
+ul.item-list-ul li.item-list-li div.item-img-container {
+  align-items: center;
+  border: 1px solid #eee;
   display: inline-flex;
-  align-items: center;
+  height: 165px;
   justify-content: center;
+  width: 165px;
+}
+
+div.item-img-container > a {
+  align-items: center;
+  display: inline-flex;
+  height: 165px;
+  justify-content: center;
+  overflow: hidden;
   position: relative;
+  width: 165px;
 }
+
 div.item-img-container > a.info-link::before {
-  font-family: 'MyFont';
-  content: '\f0c1';
-  width: 60px;
-  height: 60px;
-  display: flex;
   align-items: center;
-  justify-content: center;
-  position: absolute;
-  font-size: 30px;
-  opacity: 0;
-  transform: scale(0.5);
-  color: white;
   background: #08a0e3;
-  transition: transform 0.3s, opacity 0.3s;
   border-radius: 100%;
+  color: white;
+  content: '\f0c1';
+  display: flex;
+  font-family: 'MyFont';
+  font-size: 30px;
+  height: 60px;
+  justify-content: center;
+  opacity: 0;
+  position: absolute;
+  transform: scale(0.5);
+  transition: transform 0.3s, opacity 0.3s;
+  width: 60px;
 }
+
 body.is-ie div.item-img-container > a.info-link::before {
-  top: calc(50% - 30px);
   left: calc(50% - 30px);
+  top: calc(50% - 30px);
 }
+
 li.item-list-li:hover div.item-img-container > a.info-link::before {
   opacity: 0.7;
   transform: scale(1);
 }
+
 li.item-list-li div.item-img-container:hover > a.info-link::before {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
   content: ' \5546\54c1\8a73\7d30 ' !important;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
   font-size: 15px !important;
-  padding: 15px;
-  white-space: normal;
   font-weight: 200;
   opacity: 0.8;
+  padding: 15px;
+  white-space: normal;
 }
+
 ul.item-list-ul li.item-list-li div.item-img-container:hover {
   opacity: 0.8;
 }
+
 ul.item-list-ul li.item-list-li div.item-img-container img {
-  max-width: 160px;
   max-height: 160px;
+  max-width: 160px;
 }
+
 ul.item-list-ul li.item-list-li div.item-info-container {
   padding-left: 10px;
 }
+
 ul.item-list-ul li.item-list-li div.item-info-container button.btn-sm {
   padding: 3px 5px;
 }
+
 div.item-info {
-  margin-bottom: 5px;
-  display: flex;
   align-items: center;
+  display: flex;
+  margin-bottom: 5px;
 }
+
 div.item-info-price {
   flex-wrap: wrap;
 }
+
 div.item-info-price > span,
 div.item-info-price > button {
   margin-top: 5px;
 }
+
 div.item-info > span {
-  margin-right: 20px;
   cursor: default;
+  margin-right: 20px;
 }
 
 span.seg-span {
-  display: inline-flex;
-  width: 100%;
-  min-height: 2px;
   align-items: center;
   color: #ccc;
+  display: inline-flex;
   justify-content: center;
   margin-bottom: 10px;
+  min-height: 2px;
+  width: 100%;
 }
+
 span.seg-span::before,
 span.seg-span::after {
   content: '';
@@ -611,127 +632,142 @@ span.seg-span::after {
   height: 1px;
   width: 50%;
 }
+
 span.seg-span::before {
-  background: linear-gradient(to right, rgba(0, 0, 0, 0), #e0e0e0);
+  background: linear-gradient(to right, rgb(0 0 0 / 0%), #e0e0e0);
 }
+
 span.seg-span::after {
-  background: linear-gradient(to right, #e0e0e0, rgba(0, 0, 0, 0));
+  background: linear-gradient(to right, #e0e0e0, rgb(0 0 0 / 0%));
 }
+
 span.seg-span.short-seg::before,
 span.seg-span.short-seg::after {
   width: 5em;
 }
+
 i.fa-trend {
   position: relative;
 }
+
 i.fa-trend-stay::before,
 i.fa-trend-new::before {
   content: 'STAY';
   display: block;
   font-size: 12px;
 }
+
 i.fa-trend-new::before {
-  content: 'NEW';
   color: #0d54ac;
+  content: 'NEW';
 }
 
 i.fa-trend-stay::after,
 i.fa-trend-new::after {
+  background: #777;
   content: '';
-  width: 24px;
   display: block;
   height: 2px;
-  background: #777;
   left: calc(50% - 12px);
   position: absolute;
   top: 14px;
+  width: 24px;
 }
+
 i.fa-trend-new::after {
   background: #0d54ac;
 }
+
 i.fa-trend-up::before {
   content: '\f0de';
   display: block;
   font-size: 16px;
   height: 10px;
 }
+
 i.fa-trend-up::after {
   content: 'UP';
   display: block;
   font-size: 12px;
 }
+
 i.fa-trend-down::before {
   content: '\f0dd';
   display: block;
   font-size: 16px;
 }
+
 i.fa-trend-down::after {
   content: 'DOWN';
   display: block;
   font-size: 12px;
 }
+
 i.fa.fa-rakuten::before {
-  content: 'R';
-  background: #bf1300;
-  display: inline-flex;
-  width: 1.5em;
-  height: 1.5em;
   align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: white;
+  background: #bf1300;
   border-radius: 100%;
+  color: white;
+  content: 'R';
+  display: inline-flex;
+  font-size: 12px;
+  height: 1.5em;
+  justify-content: center;
+  width: 1.5em;
 }
 
 .hover-lighting {
-  position: relative;
   overflow: hidden;
+  position: relative;
 }
+
 .hover-lighting::after {
+  background-color: rgba(255 255 255 / 50%);
   content: '';
-  height: calc(100% + 4px);
-  width: 1em;
-  transform: skew(45deg);
-  background-color: rgba(255, 255, 255, 0.5);
   display: block;
+  height: calc(100% + 4px);
+  left: -3em;
   position: absolute;
   top: -2px;
-  left: -3em;
+  transform: skew(45deg);
+  width: 1em;
 }
+
 .hover-lighting:hover::after {
-  transition: left 0.6s;
   left: calc(100% + 3em);
+  transition: left 0.6s;
 }
+
 .btn-ec {
   background-color: #08a0e3;
 }
-.btn-ec-div {
-  cursor: text !important;
-  opacity: 1;
 
+.btn-ec-div {
+  background-color: transparent;
   border-color: #08a0e3 !important;
   color: #08a0e3 !important;
-  background-color: transparent;
-  user-select: all;
+  cursor: text !important;
   margin-top: 5px;
+  opacity: 1;
+  user-select: all;
 }
 
 .btn-ec:hover {
   background-color: #2fafe6;
 }
+
 .btn-ec:active {
-  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 50%) !important;
 }
+
 .btn-sm {
-  padding: 3px 5px;
+  border: 1px solid #ccc;
+  border-radius: 1.5em !important;
   color: #fff;
   font-size: 12px !important;
-  border-top-left-radius: 1.5em !important;
-  border-bottom-left-radius: 1.5em !important;
-  border-top-right-radius: 1.5em !important;
-  border-bottom-right-radius: 1.5em !important;
-  border: 1px solid #ccc;
+  padding: 3px 5px;
 }
+
 .star {
   font-size: 12px;
 }
@@ -741,35 +777,45 @@ i.fa.fa-rakuten::before {
 .text-red {
   color: #a94441;
 }
+
 .text-green {
   color: #00ac03;
 }
+
 .text-danger {
   color: #a94442;
 }
+
 .text-lg {
   font-size: 16px;
 }
+
 .ec-link {
-  cursor: pointer;
   color: #0d54ac;
+  cursor: pointer;
   word-break: break-all;
 }
+
 .ec-link:hover {
   text-decoration: underline;
 }
+
 .text-yahoo {
   color: #431997;
 }
+
 .text-rakuten {
   color: #bf1300;
 }
+
 .text-amazon {
   color: #fc9d25;
 }
 
 @font-face {
   font-family: 'MyFont'; /* 给你的自定义WebFont命名 */
+  font-style: normal;
+  font-weight: normal;
   src: url('src/font/fontawesome-webfont.eot?v=4.7.0');
   src: url('src/font/fontawesome-webfont.eot?#iefix&v=4.7.0')
       format('embedded-opentype'),
@@ -778,31 +824,30 @@ i.fa.fa-rakuten::before {
     url('src/font/fontawesome-webfont.ttf?v=4.7.0') format('truetype'),
     url('src/font/fontawesome-webfont.svg?v=4.7.0#fontawesomeregular')
       format('svg');
-  font-weight: normal;
-  font-style: normal;
 }
+
 .rank {
-  text-align: center;
+  background-color: #e6e6e6;
+  float: left;
+  margin-bottom: 5px;
+  margin-right: 20px;
   padding-left: 1.5em;
   padding-right: 1.5em;
-  /* border-radius: 25px; */
-  margin-right: 20px;
-  float: left;
-  background-color: #e6e6e6;
-  margin-bottom: 5px;
-  /* vertical-align: middle; */
   position: relative;
+  text-align: center;
+
   p {
-    margin-top: 5px;
     margin-bottom: 5px;
+    margin-top: 5px;
   }
 }
+
 .shop-pagination-content {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-end;
-  margin: 5px 20px 0px 0;
+  margin: 5px 20px 0 0;
 }
 
 .no-left {
