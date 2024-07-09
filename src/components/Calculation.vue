@@ -117,22 +117,23 @@ export default {
     }
 
     function getDefaultCalculation() {
+      let market = props.market
+      if (market === 'amazonNet') {
+        update(calculationMap.value.get(props.market).default)
+        return
+      }
+      if (market === 'amazontree') {
+        market = 'amazon'
+      }
       if (!defaultCalculation.value) {
-        let market = props.market
-
-        if (market === 'amazonNet') {
-          update(calculationMap.value.get(props.market).default)
-          return
-        }
-
-        if (market === 'amazontree') {
-          market = 'amazon'
-        }
         if (props.syncLocal && store.state.example.calculation[market]) {
           update(store.state.example.calculation[market])
         } else {
           update(calculationMap.value.get(props.market).default)
         }
+      } else {
+        // 読込ボタン押下時
+        update(store.state.example.calculation[market])
       }
     }
 
@@ -177,33 +178,37 @@ export default {
       update,
       calculationMap,
       defaultCalculation,
-      change
+      change,
+      getDefaultCalculation
     }
   }
 }
 </script>
 <style lang="scss" scoped>
 .save-to-local-type {
-  margin-top: -14px;
   background: #dcdcdc;
   margin-left: -19px;
   margin-right: -19px;
+  margin-top: -14px;
   padding-left: 19px;
+
   :deep(.el-form-item__label) {
-    font-weight: 700;
     color: black;
+    font-weight: 700;
   }
+
   .toolTip {
     cursor: pointer;
-
     height: 22px;
     margin: 0 2px;
     vertical-align: bottom;
     width: 19px;
   }
+
   .question-mark3 {
     color: #fa2626;
   }
+
   .tolltipIcon {
     color: #0690de;
     font-size: 20px;
@@ -215,8 +220,8 @@ export default {
 }
 
 .stat-p {
-  margin: 0;
   font-weight: 700;
+  margin: 0;
 }
 
 .growth-label {

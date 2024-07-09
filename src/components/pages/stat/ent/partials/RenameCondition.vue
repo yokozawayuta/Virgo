@@ -1,11 +1,18 @@
 <script setup>
 import { reactive, toRefs } from 'vue'
 
-const prop = defineProps({
+import { ElMessage } from 'element-plus'
+
+import { $t } from 'src/boot/i18n'
+
+const props = defineProps({
   scope: {},
-  items: {}
+  items: {},
 })
-const emits = defineEmits(['updateSaveData'])
+const emits = defineEmits([
+  'updateSaveData',
+  'loadSaveData',
+])
 
 const state = reactive({
   isToggle: true,
@@ -19,23 +26,64 @@ const {
   name
 } = toRefs(state)
 
+
 const toggle = (index) => {
-  state.isToggle = !state.isToggle
+  isToggle.value = !isToggle.value
 }
 
+
+/**
+ * テキストを保持してフォームを開く
+ * @param {string} text
+ */
 const open = (text) => {
   state.stashText = text
   state.name = text
   toggle()
 }
 
+
+/**
+ * 保存データを読み込みます。
+ * @param {number} index
+ * @emits loadSaveData - 発火イベント。
+ */
+const loadSaveData = (index) => {
+  emits('loadSaveData', index)
+}
+
+
+/**
+ * saveDatas の指定された index のタイトルを変更します。
+ * @param {number} index
+ */
 const rename = (index) => {
-  const items = prop.items
-  items[index].title = name.value
+  const items = props.items
+  const titles = items.map(item => item.title)
+  delete titles[index]
+  const string = name.value
+
+  if (titles.includes(string)) {
+    ElMessage({
+      message: $t('$stringIsAlreadyExist', { string }),
+      duration: 3000,
+      type: 'error',
+    })
+  } else {
+    items[index].title = name.value
+  }
+
   emits('updateSaveData' , items)
   toggle()
 }
 
+
+/**
+ * Backspaceキーが連続して押された場合、元に戻す
+ * Enterキーが連続して押された場合、`rename`関数を呼び出す。
+ * @param {KeyboardEvent} e - キーボードイベント
+ * @return {void}
+ */
 const onKeyup = (e) => {
   if (
     state.beforeKey === 'Backspace' &&
@@ -48,7 +96,7 @@ const onKeyup = (e) => {
     state.beforeKey === 'Enter' &&
     e.key === 'Enter'
   ) {
-    rename()
+    rename(props.scope.$index)
   }
   state.beforeKey = e.key
 }
@@ -59,15 +107,15 @@ const onKeyup = (e) => {
     <div class="name__inner" v-if="isToggle">
       <a
         href="#"
-        @click.prevent="load(prop.scope.$index)"
+        @click.prevent="loadSaveData(props.scope.$index)"
       >
         <span >
-          {{ prop.scope.row.title }}
+          {{ props.scope.row.title }}
         </span>
       </a>
       <el-button
         size="small"
-        @click="open(prop.scope.row.title)"
+        @click="open(props.scope.row.title)"
       >
         {{ $t('$change') }}
       </el-button>
@@ -82,7 +130,7 @@ const onKeyup = (e) => {
       ></el-input>
       <el-button
         size="small"
-        @click="rename(prop.scope.$index)"
+        @click="rename(props.scope.$index)"
       >
         {{ $t('$decision') }}
       </el-button>

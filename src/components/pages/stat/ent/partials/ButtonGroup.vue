@@ -4,12 +4,18 @@ import { ref } from 'vue'
 import { MoreFilled } from '@element-plus/icons-vue'
 
 import { $t } from 'src/boot/i18n'
+import {
+  generateName,
+  createDescription,
+} from 'src/util/'
 
 import OtherButtons from 'src/components/pages/stat/ent/partials/OtherButtons.vue'
 import Top10 from 'src/components/pages/stat/ent/partials/Top10.vue'
 
 const props = defineProps({
+  condition: {},
   items: {},
+  breadCrumb: {}
 })
 
 const emits = defineEmits([
@@ -18,40 +24,85 @@ const emits = defineEmits([
   'hidePopover',
   'hidePopover2',
   'openDialog',
-  'publishSharedUrl'
+  'publishSharedUrl',
 ])
 
 const buttonRef = ref()
 const button2Ref = ref()
 
+
+/**
+ * 条件を保存する
+ * @returns {void}
+ */
 const saveCondition = () => {
   const name = createName()
-  emits('saveCondition', name)
+  const description = createDescription(props.condition, props.breadCrumb)
+  emits('saveCondition', name, description)
 }
 
+
+/**
+ * 名前を生成する
+ * @returns {string} 生成された名前。
+ */
 const createName = () => {
-  // TODO: 名前の生成
-  return "新規条件１"
+  const name = generateName(props.items, null)
+  return name
 }
 
+
+/**
+ * ダイアログを開く。Top10 からの emit
+ * @emits openDialog()
+ */
 const openDialog = () => {
   emits('openDialog')
 }
 
+
+/**
+ * セーブデータをロードします。Top10 からの emit
+ * @param {number} index
+ * @emits loadSaveData(index)
+ */
 const loadSaveData = (index) => {
   emits('loadSaveData', index)
 }
 
+
+/**
+ * 共有URLを公開する。OtherButton からの emit
+ * @emits publishSharedUrl()
+ */
 const publishSharedUrl = () => {
   emits('publishSharedUrl')
 }
+
 </script>
 <template>
   <div>
-    <el-button-group size="small" class="button-group">
-      <el-button size="small" @click="saveCondition()">{{ $t('$save') }}</el-button>
-      <el-button size="small" ref="buttonRef">{{ $t('$load') }}</el-button>
-      <el-button size="small" ref="button2Ref" :icon="MoreFilled"/>
+    <el-button-group
+      size="small"
+      class="button-group"
+    >
+      <el-button
+        size="small"
+        @click="saveCondition()"
+      >
+        {{ $t('$save') }}
+      </el-button>
+      <el-button
+        size="small"
+        ref="buttonRef"
+      >
+        {{ $t('$load') }}
+      </el-button>
+      <el-button
+        size="small"
+        ref="button2Ref"
+        :icon="MoreFilled"
+      />
     </el-button-group>
     <Top10
       :items="props.items"

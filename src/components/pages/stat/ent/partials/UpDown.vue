@@ -3,10 +3,20 @@ import { ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 
 const prop = defineProps({
   scope: {},
-  items: {}
+  items: {},
 })
-const emits = defineEmits(['updateSaveData'])
 
+const emits = defineEmits([
+  'updateSaveData',
+])
+
+
+/**
+ * 指定された要素を1つ上に移動します。
+ *
+ * @param {number} index - 移動させる要素のインデックス。
+ * @returns {void}
+ */
 const up = (index) => {
   const items = prop.items
   if (index > 0) {
@@ -17,6 +27,13 @@ const up = (index) => {
   }
 }
 
+
+/**
+ * 指定された要素を1つ下に移動します。
+ *
+ * @param {number} index - 移動させる要素のインデックス。
+ * @returns {void}
+ */
 const down = (index) => {
   const items = prop.items
   if (index < items.length - 1) {
@@ -26,6 +43,7 @@ const down = (index) => {
     emits('updateSaveData' , items)
   }
 }
+
 </script>
 <template>
   <div class="up-down">

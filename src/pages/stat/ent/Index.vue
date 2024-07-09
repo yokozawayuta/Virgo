@@ -1,18 +1,4 @@
 <template>
-  <!--// FIXME: Can I delete? -->
-  <!-- <div class="condition-history" @click="openDialog">
-    <i class="fas fa-history"></i>
-  </div> -->
-  <!-- <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="true">
-    <p
-      @click="selectCondition(item)"
-      v-for="(item, index) in persistReloadRef"
-      :key="index"
-      class="condition-content"
-    >
-      {{ item }}
-    </p>
-  </el-dialog-v2> -->
   <div class="main-content">
     <div class="left-content">
       <div class="left-content__title">
@@ -23,6 +9,7 @@
         <SaveLoadResetCondition
           :condition="condition"
           :saveDatas="saveDatas"
+          :breadCrumb="breadCrumb"
           @saveCondition="saveCondition"
           @updateCondition="updateCondition"
           @updateSaveData="updateSaveData"
@@ -161,20 +148,23 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, ref, computed } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { saveConditionList, isSet, loadPrevious } from 'src/util/entStat'
 import {
+  saveConditionList,
+  isSet,
+  loadPrevious,
   checkLoadDataUtil,
   updateConditionUtil,
   publishSharedUrlUtil,
   saveSearchCondition,
-  syncLocalStorage
-} from 'src/util/saveLoadResetCondition'
+  syncLocalStorage,
+  loadLocalStorage,
+} from 'src/util/'
 
 import BrandAnalysisDialog from 'src/components/BrandAnalysisDialog'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
@@ -246,7 +236,6 @@ export default {
       asinItemRef: null,
       priceRef: null,
       topConditionRef: null,
-      // showDialog: false,
       breadCrumb: [],
       condition: {},
       market: route.query?.Cpage || 'rakuten',
@@ -263,251 +252,7 @@ export default {
           icon: 'fas fa-chart-line'
         }
       ],
-      // TODO: セーブが完成したら、この mock データを削除します。
-      saveDatas: [
-        {
-          title: "新規条件1",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "rakuten",
-            product_type: "ent",
-            cid_path: "1#0@1#100371@",
-            date_start: "2024-01",
-            date_end: "2024-01",
-            price_start: "1",
-            price_end: "200000",
-            maker_title: "ユナイテッドアローズ/UNITED ARROWS",
-            shop_title: "Rakuten Fashion",
-            unique_shop_code: "1#:@stylife",
-            brand_title: "",
-            brand_id: "",
-            gender: "0",
-            calculation: "v3",
-            genre_name: "レディースファッション",
-          }
-        },
-        {
-          title: "新規条件2",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        },
-        {
-          title: "新規条件3",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        },
-        {
-          title: "新規条件4",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        },
-        {
-          title: "新規条件5",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        },
-        {
-          title: "新規条件6",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別あああああああああああああああ",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        },
-        {
-          title: "新規条件7",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        },
-        {
-          title: "新規条件8",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        },
-        {
-          title: "新規条件9",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        },
-        {
-          title: "新規条件10",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        },
-        {
-          title: "新規条件11",
-          description: "ジャンル/期間/メーカー/ブランド/ショップ/価格/性別",
-          createdAt: "2024-06-20",
-          saveData: {
-            market: "",
-            product_type: "",
-            cid_path: "",
-            date_start: "",
-            date_end: "",
-            price_start: "",
-            price_end: "",
-            maker_title: "",
-            shop_title: "",
-            unique_shop_code: "",
-            brand_title: "",
-            brand_id: "",
-            gender: "",
-            calculation: "",
-            genre_name: "",
-          }
-        }
-      ]
+      saveDatas: []
     })
 
     /**
@@ -1086,29 +831,6 @@ export default {
     function changeBreadcrumb(categoryArr) {
       getCategoryListArr(categoryArr)
     }
-    // FIXME: Can I delete?
-    // function openDialog() {
-    //   state.showDialog = true
-    //   persistReloadRef.value = localStorage.getItem(
-    //     key
-    //   )
-    //     ? JSON.parse(localStorage.getItem(key))
-    //     : []
-    // }
-    // function selectCondition(params) {
-    //   state.showDialog = false
-    //   state.isFinished = false
-    //   state.condition = params
-    //   nextTick(() => {
-    //     if (params.cid_path) {
-    //       state.conditionRef.initTreeByCid(params.cid_path)
-    //     } else {
-    //       state.conditionRef.initOption()
-    //     }
-
-    //     state.isFinished = true
-    //   })
-    // }
 
     const allCategoryClickAble = computed(() => {
       if (getAllAuth('AllCategory')) {
@@ -1118,43 +840,58 @@ export default {
       }
     })
 
-    // SaveLoadReset からの emit
+    // SaveLoadResetCondition からの emit
     const updateCondition = (saveData) => {
       state.condition = updateConditionUtil(state.condition, saveData)
-
       if (state.condition.cid_path) {
         state.conditionRef.initTreeByCid(state.condition.cid_path)
         searchData()
       }
     }
 
-    // SaveLoadReset からの emit
+    // SaveLoadResetCondition からの emit
     const updateSaveData = (newData) => {
       state.saveDatas = newData
+      syncLocalStorage(state.saveDatas, state.market)
     }
 
-    // SaveLoadReset からの emit
+    // SaveLoadResetCondition からの emit
     const deleteSaveData = (index) => {
       state.saveDatas.splice(index, 1)
+      syncLocalStorage(state.saveDatas, state.market)
     }
 
-    // SaveLoadReset からの emit
+    // SaveLoadResetCondition からの emit
     const loadSaveData = (index) => {
       const data = state.saveDatas[index].saveData
       const checkedData = checkLoadDataUtil(data)
       updateCondition(checkedData)
+      store.commit('example/setCalculation', {
+        market: state.market,
+        calculation: checkedData?.storeCalculation ?? ''
+      })
+      if (state.conditionRef) {
+        state.conditionRef.getDefaultCalculation()
+      }
     }
 
-    // SaveLoadReset からの emit
+    // SaveLoadResetCondition からの emit
     const publishSharedUrl = () => {
       publishSharedUrlUtil(state.saveDatas, state.market)
     }
 
-    // SaveLoadReset からの emit
-    const saveCondition = (name) => {
-      state.condition.saveDatas = saveSearchCondition(name, state.condition, state.condition.saveDatas)
-      syncLocalStorage(state.condition.saveDatas)
+    // SaveLoadResetCondition からの emit
+    const saveCondition = (name, description) => {
+      const saveDatas = loadLocalStorage(state.market) ?? []
+      const storeCalculation = store.state.example.calculation[state.market] || ''
+      state.saveDatas = saveSearchCondition(name, description, state.condition, saveDatas, storeCalculation)
+      syncLocalStorage(state.saveDatas, state.market)
     }
+
+    // life cycle
+    onMounted(() => {
+      state.saveDatas = loadLocalStorage(state.market) ?? []
+    })
 
     return {
       ...toRefs(state),
@@ -1173,12 +910,10 @@ export default {
       changeBreadcrumb,
       changeCondition,
       getReload,
-      // selectCondition,
       persistReloadRef,
       allCategoryClickAble,
       refresh,
       handleOpenDialog,
-      // openDialog
       updateCondition,
       updateSaveData,
       deleteSaveData,

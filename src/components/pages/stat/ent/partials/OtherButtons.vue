@@ -6,10 +6,16 @@ const props = defineProps({
   button2Ref: null
 })
 
-const emits = defineEmits(['publishSharedUrl'])
+const emits = defineEmits([
+  'publishSharedUrl',
+])
 
 const popover2Ref = ref(null)
 
+/**
+ * 共有URLを公開する
+ * @emits publishSharedUrl
+ */
 const publishSharedUrl = () => {
   emits('publishSharedUrl')
   if (popover2Ref.value) {
@@ -29,8 +35,14 @@ const publishSharedUrl = () => {
   >
     <ul class="popover">
       <li class="popover__list--more">
-        <a href="#" @click.prevent="publishSharedUrl()" class="popover__list__link">
-          <span class="popover__list__link__text">{{ $t('$publishSharedUrl') }}</span>
+        <a
+          href="#"
+          @click.prevent="publishSharedUrl()"
+          class="popover__list__link"
+        >
+          <span class="popover__list__link__text">
+            {{ $t('$publishSharedUrl') }}
+          </span>
         </a>
       </li>
     </ul>
@@ -46,8 +58,8 @@ const publishSharedUrl = () => {
     list-style: none;
 
     &--more{
-          text-align: center;
-        }
+      text-align: center;
+    }
 
     &__link{
       &__text {
@@ -59,7 +71,6 @@ const publishSharedUrl = () => {
       }
     }
   }
-
 }
 
 .fade-in-linear {

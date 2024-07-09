@@ -274,6 +274,9 @@ export default {
   $load: '読込',
   $moreEdit: 'もっと見る・編集',
   $publishSharedUrl: '共有用URLを発行',
-  $copiedUrlToClipboard: 'URLをクリップボードにコピーしました',
-  $saveSearchCondition: '検索条件を「 {name} 」として保存しました'
+  $copiedUrlToClipboard: 'URLをクリップボードにコピーしました。',
+  $saveSearchCondition: '検索条件を「 {name} 」として保存しました。',
+  $exceededLimit: '{MAX}件以上登録することはできません。',
+  $stringIsAlreadyExist: '{string}は既に存在します。',
+  $savedConditions: '保存された検索条件'
 }

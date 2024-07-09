@@ -226,6 +226,7 @@
       :market="market"
       :syncLocal="true"
       classType="stat"
+      ref="calculationComponent"
     ></Calculation>
   </div>
   <Tag
@@ -273,7 +274,7 @@
   <button id="dummy-btn" style="position: absolute; top: -9999px;">Dummy Button</button>
 </template>
 <script>
-import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
+import { ref, toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 import {
@@ -1391,6 +1392,15 @@ export default {
 
       return false
     })
+
+    const calculationComponent = ref(null)
+
+    function getDefaultCalculation() {
+      if (calculationComponent.value) {
+        calculationComponent.value.getDefaultCalculation()
+      }
+    }
+
     return {
       ...toRefs(state),
       defaultProps,
@@ -1429,7 +1439,9 @@ export default {
       getAllAuth,
       clearOption,
       handleOpenDialog,
-      options
+      options,
+      calculationComponent,
+      getDefaultCalculation
     }
   }
 }
@@ -1492,10 +1504,7 @@ export default {
   :deep(.el-tree-node) {
     padding-left: 16px;
     position: relative;
-  }
-
-  :deep(.el-tree-node__children) {
-    // padding-left: 16px;
+    white-space: normal;
   }
 
   :deep(.el-tree-node :last-child::before) {
@@ -1511,37 +1520,32 @@ export default {
   }
 
   :deep(.el-tree-node::before) {
-    border-width: 1px;
-    content: '';
-    left: 10px;
-    position: absolute;
-    right: auto;
-  }
-
-  :deep(.el-tree-node::after) {
-    border-width: 1px;
-    content: '';
-    left: 10px;
-    position: absolute;
-    right: auto;
-  }
-
-  :deep(.el-tree-node::before) {
     border-left: 1px dashed #ddd;
+    border-left-width: 1px;
     bottom: 0;
+    content: '';
     height: 100%;
+    left: 10px;
+    position: absolute;
     top: -26px;
     width: 1px;
   }
 
   :deep(.el-tree-node::after) {
     border-top: 1px dashed #ddd;
+    border-width: 1px;
+    content: '';
     height: 20px;
+    left: 10px;
+    position: absolute;
+    right: auto;
     top: 12px;
     width: 10px;
   }
 
   :deep(.el-tree-node__content) {
+    align-items: flex-start;
+    height: unset;
     padding-left: 0 !important;
   }
 
@@ -1549,35 +1553,13 @@ export default {
     margin-left: -14px;
   }
 
-  // :deep(.el-tree-node__expand-icon:before) {
-  //   content: '+';
-  //   font-size: 15px;
-  //   font-style: normal;
-  //   font-weight: bold;
-  //   color: #0d54ac;
-  // }
-  // :deep(.expanded:before) {
-  //   content: '-';
-  //   font-size: 15px;
-  //   font-style: normal;
-  //   font-weight: bold;
-  //   color: #0d54ac;
-  // }
   :deep(.is-leaf) {
     padding: 0 3px;
     visibility: hidden;
     width: 0;
   }
 
-  // :deep(.el-tree-node__expand-icon.expanded) {
-  //   transform: unset;
-  // }
-
   :deep(.el-tree-node__expand-icon) {
-    // svg {
-    //   display: none;
-    // }
-    // padding-top: 3px;
     color: #0d54ac;
     padding: 2px 4px;
   }
@@ -1605,7 +1587,6 @@ export default {
   }
 
   :deep(.tree) {
-    // 26*5 = 130
     max-height: 130px;
     overflow: hidden;
     transition: height 1s;
@@ -1632,25 +1613,16 @@ export default {
   }
 
   .overlay {
-    display: flex;
     align-items: center;
-    justify-content: center;
-    position: absolute;
-    height:100%;
-    width: 100%;
     background-color: #A9A9A9;
-    z-index: 100;
-    opacity: 0.5;
     cursor: pointer;
-  }
-
-  :deep(.el-tree-node) {
-    white-space: normal;
-  }
-
-  :deep(.el-tree-node__content) {
-    align-items: flex-start;
-    height: unset;
+    display: flex;
+    height:100%;
+    justify-content: center;
+    opacity: 0.5;
+    position: absolute;
+    width: 100%;
+    z-index: 100;
   }
 }
 
@@ -1674,10 +1646,11 @@ export default {
 
 .unClickAble {
   color: black !important;
+
   &:hover {
-    text-decoration: none !important;
     color: black !important;
     cursor: unset !important;
+    text-decoration: none !important;
   }
 }
 </style>

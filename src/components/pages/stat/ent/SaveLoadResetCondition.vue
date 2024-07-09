@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -8,10 +8,10 @@ import { $t } from 'src/boot/i18n'
 import ButtonGroup from 'src/components/pages/stat/ent/partials/ButtonGroup.vue'
 import SavedDialog from 'src/components/pages/stat/ent/partials/SavedDialog.vue'
 
-
-defineProps({
+const props = defineProps({
   condition: {},
-  saveDatas: {}
+  saveDatas: {},
+  breadCrumb: {},
 })
 
 const emits = defineEmits([
@@ -20,43 +20,21 @@ const emits = defineEmits([
   'updateSaveData',
   'deleteSaveData',
   'loadSaveData',
-  'publishSharedUrl'
+  'publishSharedUrl',
 ])
 
 const showDialogRef =ref(false)
 
+const count = computed(()=>{
+  return props.saveDatas.length
+})
+
+// ButtonGroup からの emit
 const openDialog = () => {
   showDialogRef.value = true
 }
 
-const closeDialog = () => {
-  showDialogRef.value = false
-}
-
-const updateSaveData = (newData) => {
-  emits('updateSaveData', newData)
-}
-
-const deleteData = (index) => {
-  emits('deleteSaveData', index)
-}
-
-const saveCondition = (name) => {
-  emits('saveCondition', name)
-  ElMessage({
-    message: $t('$saveSearchCondition', { name }),
-    duration: 3000,
-    type: 'success',
-  })
-}
-
-const loadSaveData = (index) => {
-  emits('loadSaveData', index)
-  if (showDialogRef.value) {
-    showDialogRef.value = false
-  }
-}
-
+// ButtonGroup からの emit
 const publishSharedUrl = () => {
   emits('publishSharedUrl')
   ElMessage({
@@ -66,10 +44,54 @@ const publishSharedUrl = () => {
   })
 }
 
+// ButtonGroup からの emit
+const saveCondition = (name, description) => {
+  const MAX = 50
+  if( count.value < MAX) {
+    emits('saveCondition', name, description)
+    ElMessage({
+      message: $t('$saveSearchCondition', { name }),
+      duration: 3000,
+      type: 'success',
+    })
+  } else {
+    ElMessage({
+      message: $t('$exceededLimit', { MAX }),
+      duration: 3000,
+      type: 'error',
+    })
+  }
+}
+
+// ButtonGroup, SaveDialog からの emit
+const loadSaveData = (index) => {
+  emits('loadSaveData', index)
+  if (showDialogRef.value) {
+    showDialogRef.value = false
+  }
+}
+
+// SaveDialog からの emit
+const closeDialog = () => {
+  showDialogRef.value = false
+}
+
+// SaveDialog からの emit
+const updateSaveData = (newData) => {
+  emits('updateSaveData', newData)
+}
+
+// SaveDialog からの emit
+const deleteData = (index) => {
+  emits('deleteSaveData', index)
+}
+
 </script>
 <template>
   <ButtonGroup
-    :items="saveDatas"
+    :items="props.saveDatas"
+    :condition="props.condition"
+    :breadCrumb="props.breadCrumb"
     @saveCondition="saveCondition"
     @loadSaveData="loadSaveData"
     @openDialog="openDialog"
@@ -79,7 +101,8 @@ const publishSharedUrl = () => {
     @deleteData="deleteData"
     @closeDialog="closeDialog"
     @updateSaveData="updateSaveData"
-    :items="saveDatas"
+    @loadSaveData="loadSaveData"
+    :items="props.saveDatas"
     :showDialogRef="showDialogRef"
   ></SavedDialog>
 </template>

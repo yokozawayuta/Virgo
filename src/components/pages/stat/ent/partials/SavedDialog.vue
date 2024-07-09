@@ -9,31 +9,63 @@ import UpDown from 'src/components/pages/stat/ent/partials/UpDown.vue'
 
 const props = defineProps({
   showDialogRef: {},
-  items: {}
+  items: {},
 })
 
 const emits = defineEmits([
   'deleteData',
   'closeDialog',
-  'updateSaveData'
+  'updateSaveData',
+  'loadSaveData',
 ])
 
 const local = ref(props.showDialogRef)
 
+
+/**
+ * データを削除する
+ * @emits deleteData
+ */
 const deleteData = () => {
   emits('deleteData')
 }
 
+
+/**
+ * ダイアログを閉じる
+ * @emits closeDialog
+ */
 const closeDialog = () => {
   emits('closeDialog')
 }
 
-// UpDown と Rename からの emits
+
+/**
+ * UpDown と Rename からの emits
+ * セーブデータを更新する
+ * @param {Object} newData - 新しいデータ
+ * @emits updateSaveData {newData}
+ */
 const updateSaveData = (newData) => {
   emits('updateSaveData', newData)
 }
 
+
+/**
+ * セーブデータを読み込みます。
+ * @param {number} index
+ * @emits loadSaveData {index}
+ */
+const loadSaveData = (index) => {
+  emits('loadSaveData', index)
+}
+
+
 watch(
+  /**
+   * `showDialogRef`プロパティの変更を監視
+   * @param {boolean} newValue
+   */
   () => props.showDialogRef,
   (value) => {
     local.value = value
@@ -54,7 +86,7 @@ watch(
   >
     <template #header>
       <div class="dialog-title">
-        保存された検索条件
+        {{ $t('$savedConditions') }}
       </div>
     </template>
     <div class="dialogCotent">
@@ -62,7 +94,11 @@ watch(
         :data="props.items"
         style="width: 100%"
       >
-        <el-table-column prop="index" label="順番" width="40">
+        <el-table-column
+          prop="index"
+          label="順番"
+          width="40"
+        >
           <template #default="scope">
             <UpDown
               :scope="scope"
@@ -73,23 +109,41 @@ watch(
             />
           </template>
         </el-table-column>
-        <el-table-column prop="title" label="名前" width="80">
+        <el-table-column
+          prop="title"
+          label="名前"
+          width="80"
+        >
           <template  #default="scope">
             <RenameCondition
               :scope="scope"
               :items="items"
               @updateSaveData="updateSaveData"
+              @loadSaveData="loadSaveData"
             />
           </template>
         </el-table-column>
-        <el-table-column prop="description" label="説明" width="200">
+        <el-table-column
+          prop="description"
+          label="説明"
+          width="200"
+        >
           <template  #default="scope">
             <DescriptionCondition :scope="scope"/>
           </template>
         </el-table-column>
-        <el-table-column prop="index" label="順番" width="25">
+        <el-table-column
+          prop="index"
+          label="削除"
+          width="25"
+        >
           <template #default="scope">
-            <el-button size="small" @click="deleteData(scope.$index)">{{ $t('$delete') }}</el-button>
+            <el-button
+              size="small"
+              @click="deleteData(scope.$index)"
+            >
+              {{ $t('$delete') }}
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
