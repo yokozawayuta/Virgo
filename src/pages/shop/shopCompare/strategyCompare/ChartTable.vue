@@ -771,6 +771,18 @@ export default {
     padding-left: 10px;
   }
 
+  #chartTable td {
+    vertical-align: middle;
+  }
+
+  #chartTable .shopName td:first-child {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 17px;
+    padding-left: 8px;
+  }
+
   .bold {
     color: black;
     font-size: 12px;
@@ -801,9 +813,9 @@ export default {
 
 #chartTable {
   background: #fafbfd;
+  border-radius: 0 0 8px 8px;
   display: flex;
   flex-direction: row-reverse;
-  border-radius: 0 0 8px 8px;
 }
 
 #chartTable table {
@@ -814,14 +826,6 @@ export default {
 #chartTable .shopName {
   background: #224996;
   color: #fff;
-}
-
-#chartTable .shopName td:first-child {
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 17px;
-  padding-left: 8px;
 }
 
 #chartTable .myTd {
@@ -854,10 +858,6 @@ export default {
 
 #chartTable tr {
   height: 28px;
-}
-
-#chartTable td {
-  vertical-align: middle;
 }
 
 #chartTable .borderRight {
@@ -907,6 +907,7 @@ export default {
   cursor: pointer;
   text-decoration: underline;
 }
+
 .colorRed {
   color: #f47459;
 }

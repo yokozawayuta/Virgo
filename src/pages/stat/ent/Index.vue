@@ -15,7 +15,6 @@
           @updateSaveData="updateSaveData"
           @deleteSaveData="deleteSaveData"
           @loadSaveData="loadSaveData"
-          @publishSharedUrl="publishSharedUrl"
         >
         </SaveLoadResetCondition>
       </div>
@@ -160,7 +159,6 @@ import {
   loadPrevious,
   checkLoadDataUtil,
   updateConditionUtil,
-  publishSharedUrlUtil,
   saveSearchCondition,
   syncLocalStorage,
   loadLocalStorage,
@@ -857,6 +855,9 @@ export default {
 
     // SaveLoadResetCondition からの emit
     const deleteSaveData = (index) => {
+      if(index === null){ // index: 0 は使います
+        return
+      }
       state.saveDatas.splice(index, 1)
       syncLocalStorage(state.saveDatas, state.market)
     }
@@ -873,11 +874,6 @@ export default {
       if (state.conditionRef) {
         state.conditionRef.getDefaultCalculation()
       }
-    }
-
-    // SaveLoadResetCondition からの emit
-    const publishSharedUrl = () => {
-      publishSharedUrlUtil(state.saveDatas, state.market)
     }
 
     // SaveLoadResetCondition からの emit
@@ -919,7 +915,6 @@ export default {
       deleteSaveData,
       saveCondition,
       loadSaveData,
-      publishSharedUrl
     }
   }
 }

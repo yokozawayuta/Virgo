@@ -26,8 +26,8 @@ const local = ref(props.showDialogRef)
  * データを削除する
  * @emits deleteData
  */
-const deleteData = () => {
-  emits('deleteData')
+const deleteData = (index) => {
+  emits('deleteData', index)
 }
 
 

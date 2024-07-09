@@ -169,14 +169,14 @@
           <span class="add-text">{{ noticeLimit - noticeNum }}</span>
           {{ $t('$shop_search_17') }}
         </p>
-        <p style="marign-bottom: none" v-if="activeTab === 'shop'">
+        <p style="margin-bottom: none" v-if="activeTab === 'shop'">
           {{ $t('$shop_search_48') }}
           <br />
           ( {{ $t('$shop_search_19') }}
           <span class="add-text">30</span>
           {{ $t('$shop_search_20') }})
         </p>
-        <p style="marign-bottom: none" v-else>
+        <p style="margin-bottom: none" v-else>
           [{{ shopName }}]{{ $t('$shop_list_14') }}
           <br />
           ({{ $t('$shop_search_19') }}

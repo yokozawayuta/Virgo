@@ -275,7 +275,10 @@ export default {
   $moreEdit: 'もっと見る・編集',
   $publishSharedUrl: '共有用URLを発行',
   $copiedUrlToClipboard: 'URLをクリップボードにコピーしました。',
+  $failedToCopyUrl: '共有用URLの取得に失敗しました',
   $saveSearchCondition: '検索条件を「 {name} 」として保存しました。',
+  $loadSearchConditionFromUrl: '検索条件をURLから読み込みました',
+  $failToLoadSearchConditionFromUrl: '検索条件をURLから読み込めませんでした',
   $exceededLimit: '{MAX}件以上登録することはできません。',
   $stringIsAlreadyExist: '{string}は既に存在します。',
   $savedConditions: '保存された検索条件'

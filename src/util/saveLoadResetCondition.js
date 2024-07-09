@@ -1,3 +1,5 @@
+import LZString from 'lz-string'
+
 import { getNewestMonth, today } from 'src/util'
 
 const ENT = 'ent'
@@ -212,17 +214,184 @@ export const updateConditionUtil = (condition, saveData) => {
 
 
 /**
+ * 条件に書き込まれた DEL_FLAG を消す
+ *
+ * @param {Object} saveData - 特定のセーブデータ
+ * @returns {Object} 間引かれたセーブデータ。
+ */
+export const normarizeData = (saveData) => {
+  const items = [
+    'market',
+    'product_type',
+    'cid_path',
+    'date_start',
+    'date_end',
+    'price_start',
+    'price_end',
+    'maker_title',
+    'shop_title',
+    'unique_shop_code',
+    'brand_title',
+    'brand_id',
+    'gender',
+    'calculation',
+    'storeCalculation'
+  ]
+  items.forEach((item) => {
+    if (saveData[item] === FLAGS.DEL_FLAG) {
+      delete saveData[item]
+    }
+  })
+  return saveData
+}
+
+
+/**
  * 共有URLを作成する
  * @param {Object} saveDatas
- * @param {string} market
+ * @param {string} ?Cpage=rakuten&saveData=xxxx...
  */
 export const publishSharedUrlUtil = (saveDatas, market) => {
-  // TODO: URL作成
-  const hashedSaveData = btoa(encodeURIComponent(JSON.stringify(saveDatas)))
-  const domain = 'https://ec.nint.jp'
-  const path = '/v/statEnt'
-  const query = `?Cpage=${market}&saveData=${hashedSaveData}`
-  console.log(`publishSharedURL=${domain}${path}${query}`)
+  try {
+    // 圧縮
+    const stringSaveDatas = JSON.stringify(saveDatas)
+    const encodedSaveDatas = encodeURIComponent(stringSaveDatas)
+    const compressedData = LZString.compressToEncodedURIComponent(encodedSaveDatas)
+    // URL作成
+    const urlPath =  `${process.env.BASEURL}/v/statEnt`
+    const query = `?Cpage=${market}&saveData=${compressedData}`
+
+    const decompressedData = LZString.decompressFromEncodedURIComponent(compressedData)
+    if(!decompressedData) {
+      throw new Error('生成されたURLの形式が正しくありません')
+    }
+    return `${urlPath}${query}`
+  } catch (e){
+    throw new Error(e)
+  }
+}
+
+/**
+ * 提供された圧縮データをURLから取得し、デコードおよび解凍して返します。
+ *
+ * @param {string} compressedData - URLエンコードされた圧縮データ。
+ * @returns {Object|Array} JSON
+ * @throws {Error} データが無効な形式の場合、または解凍/解析中にエラーが発生した場合。
+ */
+export const getSaveDataFromSharedUrlUtil = (compressedData) => {
+  try {
+    const decompressedData = LZString.decompressFromEncodedURIComponent(compressedData)
+    const decodedData = decodeURIComponent(decompressedData)
+    const parsedData = JSON.parse(decodedData)
+
+    // おかしなパラメータに削除フラグを立てる
+    const flaggedData= []
+    parsedData.forEach((saveData) => {
+      flaggedData.push(checkLoadDataUtil(saveData))
+    })
+
+    // 削除フラグが経っていたらキーごと削除する
+    const normalizedData = []
+    flaggedData.forEach((saveData) => {
+      normalizedData.push(normarizeData(saveData))
+    })
+
+    // newDatas を返す
+    if (normalizedData !== null && (Array.isArray(normalizedData) || typeof normalizedData === 'object')) {
+      return normalizedData
+    } else {
+      throw new Error('URLの形式が正しくありません')
+    }
+  } catch (e) {
+    throw new Error(e)
+  }
+}
+
+
+/**
+ * 新しいセーブデータかどうかを返す
+ * @returns {boolean}
+ */
+export const isNewSaveData = (url, previous) => {
+  const urlDate = new Date(url)
+  const previousDate = new Date(previous)
+  return urlDate > previousDate
+}
+
+/**
+ * 最新の createdAt を返します。
+ * @returns {string|boolean}
+ */
+export const getLatestCreatedAt = (data) => {
+  // 日付が返せない場合はfalse
+  if (!data) {
+    return false
+  }
+  if (data.length === 0 || data.some(item => !item.createdAt)) {
+    return false;
+  }
+  // 最新日付を返す
+  return data.reduce((latest, current) => {
+    return new Date(current.createdAt) > new Date(latest.createdAt) ? current : latest;
+  })
+}
+
+/**
+ * 配列データをマージします。
+ *
+ * @param {Array<Object>} url
+ * @param {Array<Object>} previous - 以前のデータの配列
+ * @returns {Array<Object>} マージされたデータの配列。最大50個
+ */
+export const mergeData = (url, previous) => {
+  const map = new Map()
+
+  previous.forEach((item) => {
+    map.set(item.title, item)
+  })
+
+  url.forEach((item) => {
+    map.set(item.title, item)
+  })
+
+  // Array.from() は反復可能オブジェクトから新しい配列を作成するメソッド
+  const merged = Array.from(map.values())
+
+  if (merged.length > 50) {
+    return merged.slice(0, 50)
+  }
+
+  return merged
+}
+
+
+/**
+ * 配列データをマージします。既に同じ名前があるものは上書きしません。
+ *
+ * @param {Array<Object>} url
+ * @param {Array<Object>} previous - 以前のデータの配列
+ * @returns {Array<Object>} マージされたデータの配列。最大50個
+ */
+export const mergeDataWithNoOverwrite = (url, previous) => {
+  const map = new Map();
+
+  previous.forEach((item) => {
+    map.set(item.title, item)
+  })
+
+  url.forEach((item) => {
+    if (!map.has(item.title)) {
+      map.set(item.title, item)
+    }
+  })
+
+  const merged = Array.from(map.values())
+
+  if (merged.length > 50) {
+    return merged.slice(0, 50)
+  }
+
+  return merged
 }
 
 
