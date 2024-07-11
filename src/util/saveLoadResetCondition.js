@@ -1,12 +1,13 @@
 import LZString from 'lz-string'
 
+import store from 'src/store/index.js'
 import { getNewestMonth, today } from 'src/util'
 
 const ENT = 'ent'
 const MALL = {
   Rakuten: 'rakuten',
   Yahoo: 'yahoo',
-  Amazon: 'amazon',
+  Amazon: 'amazontree',
 }
 const FLAGS = {
   DEL_FLAG: 'delete',
@@ -546,12 +547,14 @@ export const createDescription = (condition, breadCrumb) => {
     const gen = condition.gender
     if (gen) {
       if ( gen === '0' ) {
-        return `${PREFIX}指定なし`
+        return `${PREFIX}指定なし/`
       } else if ( gen === '1' ) {
-        return `${PREFIX}女性`
+        return `${PREFIX}女性/`
       } else {
-        return `${PREFIX}男性`
+        return `${PREFIX}男性/`
       }
+    } else {
+      return '性別はありません/'
     }
   }
 
@@ -564,6 +567,15 @@ export const createDescription = (condition, breadCrumb) => {
       return `${genreLv1}>${genreLv2}>${genreLv3}/`
     } else if (breadCrumb[5]?.title) {
       return `${genreLv1}>${genreLv2}/`
+    } else if (
+      breadCrumb[3]?.title === 'ジャンル規模' ||
+      breadCrumb[3]?.title === 'ジャンル情勢' ||
+      breadCrumb[3]?.title === 'ジャンル価格分布' ||
+      breadCrumb[3]?.title === '人気製品' ||
+      breadCrumb[3]?.title === '人気商品' ||
+      breadCrumb[3]?.title === '人気ショップ'
+    ){
+      return `全てのジャンル/`
     } else {
       return `${genreLv1}/`
     }
@@ -579,6 +591,16 @@ export const createDescription = (condition, breadCrumb) => {
     }
   }
 
+  // アルゴリズム
+  const getStoreCalc = () => {
+    const storeCalculation = store.state.example.calculation[condition.market] || ''
+    if (storeCalculation) {
+      return `アルゴリズム：${storeCalculation}`
+    } else {
+      return ''
+    }
+  }
+
   const genre = genreText()
   const dateStart = condition.date_start ? `${checkNewest(condition.date_start)}` : ''
   const dateEnd = condition.date_end ? `${checkNewest(condition.date_end)}` : ''
@@ -590,6 +612,7 @@ export const createDescription = (condition, breadCrumb) => {
   const priceEnd = condition.price_end ? `¥${condition.price_end}` : ''
   const price = `${priceStart}~${priceEnd}/`
   const gender = genderText()
+  const storeCalculation = getStoreCalc()
 
-  return genre + date + maker + brand + shop + price + gender
+  return genre + date + maker + brand + shop + price + gender + storeCalculation
 }

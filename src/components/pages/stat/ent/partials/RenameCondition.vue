@@ -127,6 +127,7 @@ const onKeyup = (e) => {
         class="input"
         clearable
         @keyup="onKeyup"
+        maxlength="13"
       ></el-input>
       <el-button
         size="small"
