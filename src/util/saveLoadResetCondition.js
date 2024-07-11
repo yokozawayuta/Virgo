@@ -253,6 +253,15 @@ export const normarizeData = (saveData) => {
  * @param {string} ?Cpage=rakuten&saveData=xxxx...
  */
 export const publishSharedUrlUtil = (saveDatas, market) => {
+  let cPage
+  if (market === LEFT_NAVI_CONDITION.Rakuten) {
+    cPage = LEFT_NAVI_CONDITION.Rakuten
+  } else if (market === LEFT_NAVI_CONDITION.Yahoo) {
+    cPage = LEFT_NAVI_CONDITION.Yahoo
+  } else if (market === LEFT_NAVI_CONDITION.Amazon) {
+    cPage = 'amazon'
+  }
+
   try {
     // 圧縮
     const stringSaveDatas = JSON.stringify(saveDatas)
@@ -260,7 +269,7 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
     const compressedData = LZString.compressToEncodedURIComponent(encodedSaveDatas)
     // URL作成
     const urlPath =  `${process.env.BASEURL}/v/statEnt`
-    const query = `?Cpage=${market}&saveData=${compressedData}`
+    const query = `?Cpage=${cPage}&saveData=${compressedData}`
 
     const decompressedData = LZString.decompressFromEncodedURIComponent(compressedData)
     if(!decompressedData) {
