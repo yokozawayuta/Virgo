@@ -254,11 +254,11 @@ export const normarizeData = (saveData) => {
  */
 export const publishSharedUrlUtil = (saveDatas, market) => {
   let cPage
-  if (market === LEFT_NAVI_CONDITION.Rakuten) {
-    cPage = LEFT_NAVI_CONDITION.Rakuten
-  } else if (market === LEFT_NAVI_CONDITION.Yahoo) {
-    cPage = LEFT_NAVI_CONDITION.Yahoo
-  } else if (market === LEFT_NAVI_CONDITION.Amazon) {
+  if (market === MALL.Rakuten) {
+    cPage = MALL.Rakuten
+  } else if (market === MALL.Yahoo) {
+    cPage = MALL.Yahoo
+  } else if (market === MALL.Amazon) {
     cPage = 'amazon'
   }
 
