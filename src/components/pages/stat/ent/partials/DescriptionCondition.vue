@@ -9,7 +9,7 @@ const prop = defineProps({
  * @returns {string} トリミングされた文字列
  */
 const trim = (text) => {
-  const MAX = 100
+  const MAX = 200
   if(text.length > MAX){
     const result = text.slice(0, MAX) +'...'
     return result

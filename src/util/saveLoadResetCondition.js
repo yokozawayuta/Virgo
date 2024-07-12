@@ -1,5 +1,6 @@
 import LZString from 'lz-string'
 
+import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { getNewestMonth, today } from 'src/util'
 
@@ -18,6 +19,34 @@ const LEFT_NAVI_CONDITION = {
   Yahoo: 'YahooStatEntLeftNaviCondition',
   Amazon: 'AmazonStatEntLeftNaviCondition',
   Other: 'UnknownStatEntLeftNaviCondition',
+}
+
+const STAT = {
+  Type1: $t('$statType1'),
+  Type2: $t('$statType2'),
+  Type3: $t('$statType3'),
+  Type4: $t('$statType4'),
+  Type5: $t('$statType5'),
+  Type7: $t('$statType7'),
+}
+
+const UI_TEXT = {
+  Gender: $t('$uiTextGender'),
+  None: $t('$uiTextNone'),
+  Female: $t('$uiTextFemale'),
+  Male: $t('$uiTextMale'),
+  Unknown: $t('$uiTextUnknown'),
+  AllGenre: $t('$uiTextAllGenre'),
+  NewestMonth: $t('$uiTextNewestMonth'),
+  Algorism: $t('$uiTextAlgorism'),
+  RakutenV1: $t('$uiTextRakutenV1'),
+  RakutenV2: $t('$uiTextRakutenV2'),
+  YahooV1: $t('$uiTextYahooV1'),
+  YahooV2: $t('$uiTextYahooV2'),
+  YahooV3: $t('$uiTextYahooV3'),
+  AmazonV3: $t('$uiTextAmazonV3'),
+  AmazonV4: $t('$uiTextAmazonV4'),
+  UnKnownAlgorism: $t('$uiTextUnKnownAlgorism'),
 }
 
 const CID_PATTERN = /^[1-3].*@$/
@@ -552,18 +581,18 @@ export const createDescription = (condition, breadCrumb) => {
 
   // 性別を返す
   const genderText = () => {
-    const PREFIX = '性別：'
+    const PREFIX = UI_TEXT.Gender
     const gen = condition.gender
     if (gen) {
       if ( gen === '0' ) {
-        return `${PREFIX}指定なし/`
+        return `${PREFIX}${UI_TEXT.None}/`
       } else if ( gen === '1' ) {
-        return `${PREFIX}女性/`
+        return `${PREFIX}${UI_TEXT.Female}/`
       } else {
-        return `${PREFIX}男性/`
+        return `${PREFIX}${UI_TEXT.Male}/`
       }
     } else {
-      return '性別はありません/'
+      return `${UI_TEXT.Unknown}/`
     }
   }
 
@@ -577,14 +606,14 @@ export const createDescription = (condition, breadCrumb) => {
     } else if (breadCrumb[5]?.title) {
       return `${genreLv1}>${genreLv2}/`
     } else if (
-      breadCrumb[3]?.title === 'ジャンル規模' ||
-      breadCrumb[3]?.title === 'ジャンル情勢' ||
-      breadCrumb[3]?.title === 'ジャンル価格分布' ||
-      breadCrumb[3]?.title === '人気製品' ||
-      breadCrumb[3]?.title === '人気商品' ||
-      breadCrumb[3]?.title === '人気ショップ'
+      breadCrumb[3]?.title === STAT.Type1 ||
+      breadCrumb[3]?.title === STAT.Type2 ||
+      breadCrumb[3]?.title === STAT.Type3 ||
+      breadCrumb[3]?.title === STAT.Type4 ||
+      breadCrumb[3]?.title === STAT.Type5 ||
+      breadCrumb[3]?.title === STAT.Type7
     ){
-      return `全てのジャンル/`
+      return `${UI_TEXT.AllGenre}/`
     } else {
       return `${genreLv1}/`
     }
@@ -594,19 +623,53 @@ export const createDescription = (condition, breadCrumb) => {
   const checkNewest = (month) => {
     const newest = getNewestMonth()
     if (month === newest) {
-      return '最新月'
+      return UI_TEXT.NewestMonth
     } else {
       return month
     }
   }
 
   // アルゴリズム
-  const getStoreCalc = () => {
-    const storeCalculation = store.state.example.calculation[condition.market] || ''
+  const getStoreCalc = (market) => {
+    let cPage
+    if (market === MALL.Rakuten) {
+      cPage = MALL.Rakuten
+    } else if (market === MALL.Yahoo) {
+      cPage = MALL.Yahoo
+    } else if (market === MALL.Amazon) {
+      cPage = 'amazon'
+    }
+    const storeCalculation = store.state.example.calculation[cPage] || ''
     if (storeCalculation) {
-      return `アルゴリズム：${storeCalculation}`
+      if (cPage === MALL.Rakuten) {
+        if ( storeCalculation === 'v1') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}(${storeCalculation})`
+        } else if (storeCalculation === 'v2') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}(${storeCalculation})`
+        } else {
+          return `${UI_TEXT.Algorism}(${storeCalculation})`
+        }
+      } else if (cPage === MALL.Yahoo) {
+        if ( storeCalculation === 'v1') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV1}(${storeCalculation})`
+        } else if (storeCalculation === 'v2') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}(${storeCalculation})`
+        } else if (storeCalculation === 'v3') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV3}(${storeCalculation})`
+        } else {
+          return `${UI_TEXT.Algorism}(${storeCalculation})`
+        }
+      } else if (cPage === 'amazon') {
+        if ( storeCalculation === 'v3') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}(${storeCalculation})`
+        } else if (storeCalculation === 'v4') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}(${storeCalculation})`
+        } else {
+          return `${UI_TEXT.Algorism}(${storeCalculation})`
+        }
+      }
     } else {
-      return ''
+      return `${UI_TEXT.UnKnownAlgorism}`
     }
   }
 
@@ -621,7 +684,7 @@ export const createDescription = (condition, breadCrumb) => {
   const priceEnd = condition.price_end ? `¥${condition.price_end}` : ''
   const price = `${priceStart}~${priceEnd}/`
   const gender = genderText()
-  const storeCalculation = getStoreCalc()
+  const storeCalculation = getStoreCalc(condition.market)
 
   return genre + date + maker + brand + shop + price + gender + storeCalculation
 }
