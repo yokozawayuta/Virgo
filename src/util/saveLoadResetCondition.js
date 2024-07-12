@@ -44,6 +44,8 @@ const UI_TEXT = {
   YahooV1: $t('$uiTextYahooV1'),
   YahooV2: $t('$uiTextYahooV2'),
   YahooV3: $t('$uiTextYahooV3'),
+  AmazonV1: $t('$uiTextAmazonV1'),
+  AmazonV2: $t('$uiTextAmazonV2'),
   AmazonV3: $t('$uiTextAmazonV3'),
   AmazonV4: $t('$uiTextAmazonV4'),
   UnKnownAlgorism: $t('$uiTextUnKnownAlgorism'),
@@ -660,7 +662,11 @@ export const createDescription = (condition, breadCrumb) => {
           return `${UI_TEXT.Algorism}(${storeCalculation})`
         }
       } else if (cPage === 'amazon') {
-        if ( storeCalculation === 'v3') {
+        if ( storeCalculation === 'v1') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV1}(${storeCalculation})`
+        } else if ( storeCalculation === 'v2') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV2}(${storeCalculation})`
+        } else if ( storeCalculation === 'v3') {
           return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}(${storeCalculation})`
         } else if (storeCalculation === 'v4') {
           return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}(${storeCalculation})`
