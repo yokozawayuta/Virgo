@@ -316,7 +316,7 @@ export default {
     modelValue: {}
   },
 
-  emits: ['search', 'addTagBreadcrumb', 'changeBreadcrumb'],
+  emits: ['search', 'addTagBreadcrumb', 'changeBreadcrumb', 'updateTreeOption'],
   setup(props, { emit }) {
     // 如果是亚马逊amazon 网状结构，跳回老的ec
     const route = useRouter()
@@ -1211,25 +1211,36 @@ export default {
       emit('search', state.parentArr)
     })
 
-    watch([() => props.type, () => props.market], async () => {
-      await initOption()
-      if (props.type === 'pro') {
-        if (entMap[condition.value.market]) {
-          await getLinkTreeOption('ent')
+    watch(
+      [() => props.type, () => props.market], async () => {
+        await initOption()
+        if (props.type === 'pro') {
+          if (entMap[condition.value.market]) {
+            await getLinkTreeOption('ent')
+          }
+        } else {
+          if (statMap[condition.value.market]) {
+            await getLinkTreeOption('pro')
+          }
         }
-      } else {
-        if (statMap[condition.value.market]) {
-          await getLinkTreeOption('pro')
-        }
+        initCondition()
       }
-      initCondition()
-    })
+    )
 
     watch(
       () => condition.value.market,
       (newVal) => {
         if (newVal === 'amazon' && props.type === 'ent') {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
+        }
+      }
+    )
+
+    watch(
+      () => state.treeLoading,
+      (newVal) => {
+        if (newVal === false ) {
+          emit('updateTreeOption', state.treeOption)
         }
       }
     )
