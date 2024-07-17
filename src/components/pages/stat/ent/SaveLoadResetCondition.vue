@@ -152,19 +152,6 @@ const checkUrl = (treeOption) => {
 defineExpose({
   checkUrl
 })
-
-// life cycle
-// const done = ref(false)
-// watch(
-//   () => props.saveDatas,
-//   () => {
-//     if (!done.value) {
-//       handleSaveData()
-//       done.value = true
-//     }
-//   },
-//   { immediate: true }
-// )
 </script>
 <template>
   <ButtonGroup
