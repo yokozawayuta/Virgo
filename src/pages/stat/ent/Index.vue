@@ -7,6 +7,7 @@
           {{ $t('$stat_show_category') }}
         </p>
         <SaveLoadResetCondition
+          ref="saveSearchConditionRef"
           :condition="condition"
           :saveDatas="saveDatas"
           :breadCrumb="breadCrumb"
@@ -26,6 +27,7 @@
         @search="getReload"
         @changeBreadcrumb="changeBreadcrumb"
         @handleOpenDialog="handleOpenDialog"
+        @updateTreeOption="updateTreeOption"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -223,6 +225,7 @@ export default {
     const state = reactive({
       isFinished: false,
       conditionRef: null,
+      saveSearchConditionRef: null,
       scaleRef: null,
       trendRef: null,
       hotShopRef: null,
@@ -250,7 +253,7 @@ export default {
           icon: 'fas fa-chart-line'
         }
       ],
-      saveDatas: []
+      saveDatas: [],
     })
 
     /**
@@ -884,6 +887,11 @@ export default {
       syncLocalStorage(state.saveDatas, state.market)
     }
 
+    // LeftContidionからの emit
+    const updateTreeOption = (treeOption) => {
+      state.saveSearchConditionRef.checkUrl(treeOption)
+    }
+
     // life cycle
     onMounted(() => {
       state.saveDatas = loadLocalStorage(state.market) ?? []
@@ -915,6 +923,7 @@ export default {
       deleteSaveData,
       saveCondition,
       loadSaveData,
+      updateTreeOption
     }
   }
 }

@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -30,7 +30,7 @@ const emits = defineEmits([
   'deleteSaveData',
   'loadSaveData',
 ])
-
+const router = useRouter()
 const route = useRoute()
 
 const showDialogRef =ref(false)
@@ -42,6 +42,15 @@ const count = computed(()=>{
 // ButtonGroup からの emit
 const openDialog = () => {
   showDialogRef.value = true
+}
+
+const removeSaveDataParam = () => {
+  const { query } = route
+  if (query.saveData) { // saveDataパラメータが存在するか確認
+    const updatedQuery = { ...query }
+    delete updatedQuery.saveData // クエリパラメータからsaveDataを削除
+    router.replace({ query: updatedQuery }) // 新しいクエリパラメータで路由を置換
+  }
 }
 
 // ButtonGroup からの emit
@@ -106,10 +115,10 @@ const deleteData = (index) => {
 }
 
 // URLから復帰する
-const handleSaveData = async () => {
+const handleSaveData = async (treeOption) => {
   if (route.query.saveData) {
     try {
-      const newDatas = await getSaveDataFromSharedUrlUtil(route.query.saveData)
+      const newDatas = await getSaveDataFromSharedUrlUtil(route.query.saveData, treeOption)
       const tempData = getLatestCreatedAt(props.saveDatas)
       const createdAt = tempData || '1970-01-01'
       const isNew = isNewSaveData(newDatas[0]?.createdAt, createdAt)
@@ -125,6 +134,7 @@ const handleSaveData = async () => {
         duration: 3000,
         type: 'success',
       })
+      removeSaveDataParam()
     } catch (e) {
       ElMessage({
         message: $t('$failToLoadSearchConditionFromUrl'),
@@ -135,18 +145,13 @@ const handleSaveData = async () => {
   }
 }
 
-// life cycle
-const done = ref(false)
-watch(
-  () => props.saveDatas,
-  () => {
-    if (!done.value) {
-      handleSaveData()
-      done.value = true
-    }
-  },
-  { immediate: true }
-)
+const checkUrl = (treeOption) => {
+  handleSaveData(treeOption)
+}
+
+defineExpose({
+  checkUrl
+})
 </script>
 <template>
   <ButtonGroup

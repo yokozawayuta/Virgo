@@ -251,7 +251,7 @@ export const updateConditionUtil = (condition, saveData) => {
  * @param {Object} saveData - 特定のセーブデータ
  * @returns {Object} 間引かれたセーブデータ。
  */
-export const normarizeData = (saveData) => {
+export const normalizeData = (saveData) => {
   const items = [
     'market',
     'product_type',
@@ -295,7 +295,8 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
 
   try {
     // 圧縮
-    const stringSaveDatas = JSON.stringify(saveDatas)
+    const flatten = flattenObjectArray(saveDatas)
+    const stringSaveDatas = JSON.stringify(flatten)
     const encodedSaveDatas = encodeURIComponent(stringSaveDatas)
     const compressedData = LZString.compressToEncodedURIComponent(encodedSaveDatas)
     // URL作成
@@ -313,33 +314,272 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
 }
 
 /**
+ * オブジェクトの配列をフラットな配列に変換する関数
+ *
+ * @param {Array<Object>} objArray - フラット化するオブジェクトの配列
+ * @param {Object} objArray[].saveData - 各オブジェクトのsaveDataプロパティ
+ * @param {Date} objArray[].createdAt - 作成日時
+ * @param {string} objArray[].title - タイトル
+ * @param {string} objArray[].saveData.cid_path - カテゴリID
+ * @param {Date} objArray[].saveData.date_end - 終了日時
+ * @param {Date} objArray[].saveData.date_start - 開始日時
+ * @param {string} objArray[].saveData.gender - 性別
+ * @param {string} objArray[].saveData.market - 市場
+ * @param {string} objArray[].saveData.product_type - 製品タイプ
+ * @param {number} objArray[].saveData.storeCalculation - 店舗計算
+ * @returns {Array<Array>} フラット化された配列
+ */
+export const flattenObjectArray = (objArray) => {
+  return objArray.map(item => [
+    item.createdAt, // item[0]
+    item.saveData.cid_path, // item[1]
+    item.saveData.date_end, // item[2]
+    item.saveData.date_start, // item[3]
+    item.saveData.gender, // item[4]
+    item.saveData.market, // item[5]
+    item.saveData.product_type, // item[6]
+    item.saveData.storeCalculation, // item[7]
+    item.saveData.maker_title, // item[8]
+    item.saveData.brand_id, // item[9]
+    item.saveData.brand_title, // item[10]
+    item.saveData.shop_title, // item[11]
+    item.saveData.price_start, // item[12]
+    item.saveData.price_end, // item[13]
+    item.title // item[14]
+  ])
+}
+
+/**
+ * 配列をオブジェクトに変換する関数
+ *
+ * @param {Array} arr - 変換するための入力配列。各要素は配列であり、それぞれ以下の構造を持つ:
+ *   [createdAt, date_end, date_start, gender, market, product_type, storeCalculation, title]
+ *
+ * @returns {Array<Object>} 変換されたオブジェクトの配列。各オブジェクトは以下の構造を持つ:
+ *   {
+ *     createdAt: 0,
+ *     description: String - 説明,
+ *     saveData: {
+ *       cid_path: 1
+ *       date_end: 2,
+ *       date_start: 3,
+ *       gender: 4,
+ *       market: 5,
+ *       product_type: 6,
+ *       storeCalculation:7,
+ *       maker_title: 8
+ *       brand_id: 9
+ *       brand_title: 10
+ *       shop_title: 11
+ *       price_start: 12
+ *       price_end: 13
+ *     },
+ *     title: 14
+ *   }
+ */
+export const arrayToObject = (arr) => {
+  return arr.map(item => ({
+    createdAt: item[0] != null ? item[0] : FLAGS.DEL_FLAG,
+    description: "",
+    saveData: {
+      cid_path: item[1] != null ? item[1] : FLAGS.DEL_FLAG,
+      date_end: item[2] != null ? item[2] : FLAGS.DEL_FLAG,
+      date_start: item[3] != null ? item[3] : FLAGS.DEL_FLAG,
+      gender: item[4] != null ? item[4] : FLAGS.DEL_FLAG,
+      market: item[5] != null ? item[5] : FLAGS.DEL_FLAG,
+      product_type: item[6] != null ? item[6] : FLAGS.DEL_FLAG,
+      storeCalculation: item[7] !== null ? item[7] : FLAGS.DEL_FLAG,
+      maker_title: item[8] != null ? item[8] : FLAGS.DEL_FLAG,
+      brand_id: item[9] != null ? item[9] : FLAGS.DEL_FLAG,
+      brand_title: item[10] != null ? item[10] : FLAGS.DEL_FLAG,
+      shop_title: item[11] != null ? item[11] : FLAGS.DEL_FLAG,
+      price_start: item[12] != null ? item[12] : FLAGS.DEL_FLAG,
+      price_end: item[13] != null ? item[13] : FLAGS.DEL_FLAG
+    },
+    title: item[14] != null ? item[14] : FLAGS.DEL_FLAG
+  }))
+}
+
+/**
+ * 商品情報を基に説明文を生成する関数。
+ *
+ * @param {Object} obj - 説明文なし検索条件
+ * @return {Object} 説明文入り検索条件
+ */
+export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
+
+  // 性別を返す
+  const genderText = (gen) => {
+    const PREFIX = UI_TEXT.Gender
+    if (gen) {
+      if ( gen === '0' ) {
+        return `${PREFIX}${UI_TEXT.None}/`
+      } else if ( gen === '1' ) {
+        return `${PREFIX}${UI_TEXT.Female}/`
+      } else {
+        return `${PREFIX}${UI_TEXT.Male}/`
+      }
+    } else {
+      return `${UI_TEXT.Unknown}/`
+    }
+  }
+
+  // 最新月 or yyyy-mm を返す
+  const checkNewest = (month) => {
+    const newest = getNewestMonth()
+    if (month === newest) {
+      return UI_TEXT.NewestMonth
+    } else {
+      return month
+    }
+  }
+
+  // アルゴリズム
+  const getStoreCalc = (market, calculation) => {
+    let cPage
+    if (market === MALL.Rakuten) {
+      cPage = MALL.Rakuten
+    } else if (market === MALL.Yahoo) {
+      cPage = MALL.Yahoo
+    } else if (market === MALL.Amazon) {
+      cPage = 'amazon'
+    }
+    const storeCalculation = calculation || ''
+    if (storeCalculation) {
+      if (cPage === MALL.Rakuten) {
+        if ( storeCalculation === 'v1') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}(${storeCalculation})`
+        } else if (storeCalculation === 'v2') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}(${storeCalculation})`
+        } else {
+          return `${UI_TEXT.Algorism}(${storeCalculation})`
+        }
+      } else if (cPage === MALL.Yahoo) {
+        if ( storeCalculation === 'v1') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV1}(${storeCalculation})`
+        } else if (storeCalculation === 'v2') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}(${storeCalculation})`
+        } else if (storeCalculation === 'v3') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV3}(${storeCalculation})`
+        } else {
+          return `${UI_TEXT.Algorism}(${storeCalculation})`
+        }
+      } else if (cPage === 'amazon') {
+        if ( storeCalculation === 'v1') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV1}(${storeCalculation})`
+        } else if ( storeCalculation === 'v2') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV2}(${storeCalculation})`
+        } else if ( storeCalculation === 'v3') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}(${storeCalculation})`
+        } else if (storeCalculation === 'v4') {
+          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}(${storeCalculation})`
+        } else {
+          return `${UI_TEXT.Algorism}(${storeCalculation})`
+        }
+      }
+    } else {
+      return `${UI_TEXT.UnKnownAlgorism}`
+    }
+  }
+
+  const removeLv2AndBelow = (str) => {
+    // 1つ目
+    const firstAtIndex = str.indexOf('@')
+    if (firstAtIndex === -1) {
+        return [str, false]
+    }
+    // 2つ目
+    const secondAtIndex = str.indexOf('@', firstAtIndex + 1)
+    if (secondAtIndex === -1) {
+        return [str, false]
+    }
+    // 3つ目
+    const thirdAtIndex = str.indexOf('@', secondAtIndex + 1)
+    const hasLv2 = thirdAtIndex !== -1
+    // 4つ目
+    const forthAtIndex = str.indexOf('@', thirdAtIndex + 1)
+    const hasLv3 = forthAtIndex !== -1
+    return [str.substring(0, secondAtIndex + 1), hasLv2, hasLv3]
+  }
+
+  // categoryName を返す
+  const genreText = async (cidPath, treeOption) => {
+    let title = null
+    const [Lv1CidPath, hasLv2, hasLv3 ] = removeLv2AndBelow(cidPath)
+    treeOption.forEach(item => {
+      if (item.cid_path === Lv1CidPath && hasLv3) {
+        title = `${item.title} > Lv2階層 > Lv3階層`
+      } else if (item.cid_path === Lv1CidPath  && hasLv2) {
+        title = `${item.title} > Lv2階層`
+      } else if (item.cid_path === Lv1CidPath) {
+        title = item.title
+      }
+    })
+    return `${title}/`
+  }
+
+  // 各saveData の内容から説明文を作成する
+  obj.forEach(async (item) => {
+    const { saveData } = item;
+    // eslint-disable-next-line camelcase
+    const { cid_path, date_end, date_start, gender, market, storeCalculation, maker_title, brand_title, shop_title, price_start, price_end } = saveData
+    const genre = await genreText(cid_path, treeOption)
+    // eslint-disable-next-line camelcase
+    const dateStart = date_start !== FLAGS.DEL_FLAG ? `${checkNewest(date_start)}` : ''
+    // eslint-disable-next-line camelcase
+    const dateEnd = date_end !== FLAGS.DEL_FLAG ? `${checkNewest(date_end)}` : ''
+    const date = `${dateStart}~${dateEnd}/`
+    // eslint-disable-next-line camelcase
+    const maker = maker_title !== FLAGS.DEL_FLAG ? `${maker_title}/` : ''
+    // eslint-disable-next-line camelcase
+    const brand = brand_title !== FLAGS.DEL_FLAG ? `${brand_title}/` : ''
+    // eslint-disable-next-line camelcase
+    const shop = shop_title !== FLAGS.DEL_FLAG ? `${shop_title}/` : ''
+    // eslint-disable-next-line camelcase
+    const priceStart = price_start !== FLAGS.DEL_FLAG ? `¥${price_start}` : '¥0'
+    // eslint-disable-next-line camelcase
+    const priceEnd = price_end !== FLAGS.DEL_FLAG ? `¥${price_end}` : ''
+    const price = `${priceStart}~${priceEnd}/`
+    const genderResult = genderText(gender)
+    const storeCalculationText = getStoreCalc(market, storeCalculation)
+    item.description = genre + date + maker + brand + shop + price + genderResult + storeCalculationText
+  })
+  return obj
+}
+
+/**
  * 提供された圧縮データをURLから取得し、デコードおよび解凍して返します。
  *
  * @param {string} compressedData - URLエンコードされた圧縮データ。
+ * @param {Object} treeOption - cid_path と title が含まれるオブジェクト
  * @returns {Object|Array} JSON
  * @throws {Error} データが無効な形式の場合、または解凍/解析中にエラーが発生した場合。
  */
-export const getSaveDataFromSharedUrlUtil = (compressedData) => {
+export const getSaveDataFromSharedUrlUtil = async (compressedData, treeOption) => {
   try {
     const decompressedData = LZString.decompressFromEncodedURIComponent(compressedData)
     const decodedData = decodeURIComponent(decompressedData)
     const parsedData = JSON.parse(decodedData)
+    const associativeArray = arrayToObject(parsedData)
 
-    // おかしなパラメータに削除フラグを立てる
+    // 不正Parameter に 削除Flag を立てる
     const flaggedData= []
-    parsedData.forEach((saveData) => {
+    associativeArray.forEach((saveData) => {
       flaggedData.push(checkLoadDataUtil(saveData))
     })
 
-    // 削除フラグが経っていたらキーごと削除する
+    // 削除Flag が経っていたら Keyごと削除する
     const normalizedData = []
     flaggedData.forEach((saveData) => {
-      normalizedData.push(normarizeData(saveData))
+      normalizedData.push(normalizeData(saveData))
     })
 
+    // 説明文追加
+    const withDescriptionData = await generateDescriptionFromSharedUrlUtil(normalizedData, treeOption)
+
     // newDatas を返す
-    if (normalizedData !== null && (Array.isArray(normalizedData) || typeof normalizedData === 'object')) {
-      return normalizedData
+    if (withDescriptionData !== null && (Array.isArray(withDescriptionData) || typeof withDescriptionData === 'object')) {
+      return withDescriptionData
     } else {
       throw new Error('URLの形式が正しくありません')
     }
