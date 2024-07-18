@@ -53,7 +53,6 @@ const trend = {
   $trend_index17: '表示内容',
   $trend_index18: 'Top20ブランド',
 
-
   $trend_line8: '流通額推移',
   $trend_line9: '前月比',
   $trend_line10: '前年同月比',
@@ -67,7 +66,7 @@ const trend = {
   $trend_table9: '先月比',
   $trend_table10: '全ジャンル情勢',
   $trend_table11: '販売量（個）',
-  $trend_table12: 'タグ名',
+  $trend_table12: 'タグ名'
 }
 
 const hotShop = {
@@ -205,7 +204,9 @@ const condition = {
   $condition37: '※ver2018は2024/11/15 廃止予定',
   $condition38: 'タグ情報を解除',
   $condition39: 'ブランド',
-  $condition40: 'β版'
+  $condition40: 'β版',
+  // TODO: Change after SKU auth name decided
+  $condition41: 'SKU'
 }
 
 const maker = {

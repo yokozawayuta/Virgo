@@ -44,11 +44,24 @@ function useCalculation(condition) {
       rDefault = 'v2'
     }
 
+    // TODO: Change after SKU auth name decided
+    // eslint-disable-next-line no-constant-condition
+    if (true || getAllAuth('RakutenCalculationSKU')) {
+      rlist.push({ label: $t('$condition41'), value: 'sku' })
+      rDefault = 'sku'
+    }
+
     if (getAllAuth('RakutenCalculationV1Default')) {
       rDefault = 'v1'
     }
     if (getAllAuth('RakutenCalculationV2Default')) {
       rDefault = 'v2'
+    }
+
+    // TODO: Change after SKU auth name decided
+    // eslint-disable-next-line no-constant-condition
+    if (true || getAllAuth('RakutenCalculationSKUDefault')) {
+      rDefault = 'sku'
     }
 
     const ylist = []

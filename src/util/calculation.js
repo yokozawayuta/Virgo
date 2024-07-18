@@ -32,6 +32,11 @@ function useCalculation() {
     if (getAllAuth('RakutenCalculationV2')) {
       rlist.push({ label: $t('$condition32'), value: 'v2' })
     }
+    // TODO: Change after SKU auth name decided
+    // eslint-disable-next-line no-constant-condition
+    if (true || getAllAuth('RakutenCalculationSKU')) {
+      rlist.push({ label: $t('$condition41'), value: 'sku' })
+    }
     const rDefault = getRDefaultCalculation()
 
     const ylist = []
@@ -99,6 +104,11 @@ function useCalculation() {
     }
     if (getAllAuth('RakutenCalculationV1')) {
       arr.push('v1')
+    }
+    // TODO: Change after SKU auth name decided
+    // eslint-disable-next-line no-constant-condition
+    if (true || getAllAuth('RakutenCalculationSKU')) {
+      arr.push('sku')
     }
     if (arr.length > 0) {
       if (arr.includes(value)) {
