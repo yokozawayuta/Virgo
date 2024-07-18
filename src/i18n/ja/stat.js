@@ -205,7 +205,7 @@ const condition = {
   $condition38: 'タグ情報を解除',
   $condition39: 'ブランド',
   $condition40: 'β版',
-  // TODO: Change after SKU auth name decided
+  // TODO: May change after SKU auth name decided
   $condition41: 'SKU'
 }
 

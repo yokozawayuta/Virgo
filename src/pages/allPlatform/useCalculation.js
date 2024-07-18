@@ -25,14 +25,6 @@ function useCalculation(condition) {
       aDefault = 'v3'
     }
 
-    if (getAllAuth('AmazonCalculationV3Default')) {
-      aDefault = 'v3'
-    }
-
-    if (getAllAuth('AmazonCalculationV4Default')) {
-      aDefault = 'v4'
-    }
-
     const rlist = []
     let rDefault = ''
     if (getAllAuth('RakutenCalculationV1')) {
@@ -44,24 +36,11 @@ function useCalculation(condition) {
       rDefault = 'v2'
     }
 
-    // TODO: Change after SKU auth name decided
+    // TODO: May change after SKU auth name decided
     // eslint-disable-next-line no-constant-condition
-    if (true || getAllAuth('RakutenCalculationSKU')) {
-      rlist.push({ label: $t('$condition41'), value: 'sku' })
-      rDefault = 'sku'
-    }
-
-    if (getAllAuth('RakutenCalculationV1Default')) {
-      rDefault = 'v1'
-    }
-    if (getAllAuth('RakutenCalculationV2Default')) {
-      rDefault = 'v2'
-    }
-
-    // TODO: Change after SKU auth name decided
-    // eslint-disable-next-line no-constant-condition
-    if (true || getAllAuth('RakutenCalculationSKUDefault')) {
-      rDefault = 'sku'
+    if (true || getAllAuth('RakutenCalculationV3')) {
+      rlist.push({ label: $t('$condition41'), value: 'v3' })
+      rDefault = 'v3'
     }
 
     const ylist = []
@@ -80,13 +59,6 @@ function useCalculation(condition) {
     if (getAllAuth('YahooCalculationV3')) {
       ylist.push({ label: $t('$condition40'), value: 'v3' })
       yDefault = 'v2'
-    }
-
-    if (getAllAuth('YahooCalculationV2Default')) {
-      yDefault = 'v2'
-    }
-    if (getAllAuth('YahooCalculationV3Default')) {
-      yDefault = 'v3'
     }
 
     calculationMap = new Map([
