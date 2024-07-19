@@ -407,12 +407,13 @@
           ランク分析
         </a>
         <a
-          :class="['navItem']"
-          :href="url.url19"
+          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
+          :href="url.url130"
           v-if="authVisibleMap.amazon.dashboard"
         >
-          ダッシュボード
+          ダッシュボードβ版
         </a>
+
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
@@ -639,8 +640,6 @@ export default {
         url8: `${process.env.BASEURL}/brand`,
         url9: `${process.env.BASEURL}/edc`,
         url10: `${process.env.BASEURL}/rank`,
-
-        url19: `${process.env.BASEURL}/top?Cpage=amazon`,
 
         url15: `${process.env.BASEURL}/personal?Cpage=amazon`,
         url14: `${process.env.BASEURL}/personal?Cpage=yahoo`,
@@ -974,7 +973,7 @@ export default {
         }
       } else {
         if (authVisibleMap.value.amazon.dashboard) {
-          window.location.href = url.value.url19
+          router.push({ name: 'dashboard', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.value.amazon.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
@@ -1032,14 +1031,7 @@ export default {
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url19.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market.value}`
-          )
-        } else {
-          router.push({ name: 'dashboard', query: { Cpage: newMarket } })
-        }
+        router.push({ name: 'dashboard', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/shop/') > -1 &&
         authVisibleMap.value[newMarket].shop
@@ -1125,14 +1117,7 @@ export default {
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url19.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market.value}`
-          )
-        } else {
-          return true
-        }
+        return true
       } else if (
         route.path.indexOf('/shop/') > -1 &&
         authVisibleMap.value[newMarket].shop
