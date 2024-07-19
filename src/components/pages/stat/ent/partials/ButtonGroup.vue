@@ -37,8 +37,8 @@ const button2Ref = ref()
  */
 const saveCondition = () => {
   const name = createName()
-  const description = createDescription(props.condition, props.breadCrumb)
-  emits('saveCondition', name, description)
+  const [description, categoryName] = createDescription(props.condition, props.breadCrumb)
+  emits('saveCondition', name, description, categoryName)
 }
 
 

@@ -327,6 +327,7 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
  * @param {string} objArray[].saveData.market - 市場
  * @param {string} objArray[].saveData.product_type - 製品タイプ
  * @param {number} objArray[].saveData.storeCalculation - 店舗計算
+ * @param {string} objArray[].categoryName - カテゴリ名
  * @returns {Array<Array>} フラット化された配列
  */
 export const flattenObjectArray = (objArray) => {
@@ -345,7 +346,8 @@ export const flattenObjectArray = (objArray) => {
     item.saveData.shop_title, // item[11]
     item.saveData.price_start, // item[12]
     item.saveData.price_end, // item[13]
-    item.title // item[14]
+    item.title, // item[14]
+    item.categoryName // item[15]
   ])
 }
 
@@ -374,7 +376,8 @@ export const flattenObjectArray = (objArray) => {
  *       price_start: 12
  *       price_end: 13
  *     },
- *     title: 14
+ *     title: 14,
+ *     categoryName: 15
  *   }
  */
 export const arrayToObject = (arr) => {
@@ -396,7 +399,8 @@ export const arrayToObject = (arr) => {
       price_start: item[12] != null ? item[12] : FLAGS.DEL_FLAG,
       price_end: item[13] != null ? item[13] : FLAGS.DEL_FLAG
     },
-    title: item[14] != null ? item[14] : FLAGS.DEL_FLAG
+    title: item[14] != null ? item[14] : FLAGS.DEL_FLAG,
+    categoryName: item[15] != null ? item[15] : FLAGS.DEL_FLAG
   }))
 }
 
@@ -520,10 +524,10 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
 
   // 各saveData の内容から説明文を作成する
   obj.forEach(async (item) => {
-    const { saveData } = item;
+    const { saveData, categoryName } = item;
     // eslint-disable-next-line camelcase
     const { cid_path, date_end, date_start, gender, market, storeCalculation, maker_title, brand_title, shop_title, price_start, price_end } = saveData
-    const genre = await genreText(cid_path, treeOption)
+    const genre = categoryName || await genreText(cid_path, treeOption)
     // eslint-disable-next-line camelcase
     const dateStart = date_start !== FLAGS.DEL_FLAG ? `${checkNewest(date_start)}` : ''
     // eslint-disable-next-line camelcase
@@ -703,7 +707,7 @@ export const mergeDataWithNoOverwrite = (url, previous) => {
  *   storeCalculation: string
  * }>} - 更新されたデータの配列。
  */
-export const saveSearchCondition = (name, description, condition, saveDatas, storeCalculation) => {
+export const saveSearchCondition = (name, description, condition, saveDatas, storeCalculation, categoryName) => {
   delete condition.cutType
   delete condition.defaultPrice
   delete condition.differ_num
@@ -725,6 +729,7 @@ export const saveSearchCondition = (name, description, condition, saveDatas, sto
   const newData = {
     title: name,
     description,
+    categoryName,
     createdAt: today(),
     saveData: condition
   }
@@ -932,5 +937,8 @@ export const createDescription = (condition, breadCrumb) => {
   const gender = genderText()
   const storeCalculation = getStoreCalc(condition.market)
 
-  return genre + date + maker + brand + shop + price + gender + storeCalculation
+  return [
+    genre + date + maker + brand + shop + price + gender + storeCalculation, // description
+    genre // categoryName
+  ]
 }

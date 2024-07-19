@@ -880,10 +880,10 @@ export default {
     }
 
     // SaveLoadResetCondition からの emit
-    const saveCondition = (name, description) => {
+    const saveCondition = (name, description, categoryName) => {
       const saveDatas = loadLocalStorage(state.market) ?? []
       const storeCalculation = store.state.example.calculation[state.market] || ''
-      state.saveDatas = saveSearchCondition(name, description, state.condition, saveDatas, storeCalculation)
+      state.saveDatas = saveSearchCondition(name, description, state.condition, saveDatas, storeCalculation, categoryName)
       syncLocalStorage(state.saveDatas, state.market)
     }
 

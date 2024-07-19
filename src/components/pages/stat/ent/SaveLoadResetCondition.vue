@@ -73,10 +73,10 @@ const publishSharedUrl = async () => {
 }
 
 // ButtonGroup からの emit
-const saveCondition = (name, description) => {
+const saveCondition = (name, description, categoryName) => {
   const MAX = 50
   if( count.value < MAX) {
-    emits('saveCondition', name, description)
+    emits('saveCondition', name, description, categoryName)
     ElMessage({
       message: $t('$saveSearchCondition', { name }),
       duration: 3000,
