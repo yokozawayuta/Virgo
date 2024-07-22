@@ -791,7 +791,7 @@ export const createDescription = (condition, breadCrumb) => {
         return `${PREFIX}${UI_TEXT.Male}/`
       }
     } else {
-      return `${UI_TEXT.Unknown}/`
+      return '' // 性別の記述を省略
     }
   }
 
