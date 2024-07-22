@@ -463,7 +463,7 @@ export default defineComponent({
       const delParams = {
         market: state.market,
         unique_item_codes: arr,
-        catalog_id: 0
+        catalog_id: route.query?.catalogId ?? 0
       }
       deleteItems(delParams)
         .then((res) => {
