@@ -39,14 +39,14 @@ const UI_TEXT = {
   AllGenre: $t('$uiTextAllGenre'),
   NewestMonth: $t('$uiTextNewestMonth'),
   Algorism: $t('$uiTextAlgorism'),
-  RakutenV1: $t('$uiTextRakutenV1'),
-  RakutenV2: $t('$uiTextRakutenV2'),
-  YahooV1: $t('$uiTextYahooV1'),
-  YahooV2: $t('$uiTextYahooV2'),
+  RakutenV1: $t('$condition31'),
+  RakutenV2: $t('$condition32'),
+  YahooV1: $t('$condition35'),
+  YahooV2: $t('$condition36'),
   YahooV3: $t('$uiTextYahooV3'),
   AmazonV1: $t('$uiTextAmazonV1'),
   AmazonV2: $t('$uiTextAmazonV2'),
-  AmazonV3: $t('$uiTextAmazonV3'),
+  AmazonV3: $t('$condition32'),
   AmazonV4: $t('$uiTextAmazonV4'),
   UnKnownAlgorism: $t('$uiTextUnKnownAlgorism'),
 }
@@ -424,7 +424,7 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
         return `${PREFIX}${UI_TEXT.Male}/`
       }
     } else {
-      return `${UI_TEXT.Unknown}/`
+      return '' // 性別の記述を省略
     }
   }
 
@@ -435,54 +435,6 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
       return UI_TEXT.NewestMonth
     } else {
       return month
-    }
-  }
-
-  // アルゴリズム
-  const getStoreCalc = (market, calculation) => {
-    let cPage
-    if (market === MALL.Rakuten) {
-      cPage = MALL.Rakuten
-    } else if (market === MALL.Yahoo) {
-      cPage = MALL.Yahoo
-    } else if (market === MALL.Amazon) {
-      cPage = 'amazon'
-    }
-    const storeCalculation = calculation || ''
-    if (storeCalculation) {
-      if (cPage === MALL.Rakuten) {
-        if ( storeCalculation === 'v1') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}(${storeCalculation})`
-        } else if (storeCalculation === 'v2') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}(${storeCalculation})`
-        } else {
-          return `${UI_TEXT.Algorism}(${storeCalculation})`
-        }
-      } else if (cPage === MALL.Yahoo) {
-        if ( storeCalculation === 'v1') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV1}(${storeCalculation})`
-        } else if (storeCalculation === 'v2') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}(${storeCalculation})`
-        } else if (storeCalculation === 'v3') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV3}(${storeCalculation})`
-        } else {
-          return `${UI_TEXT.Algorism}(${storeCalculation})`
-        }
-      } else if (cPage === 'amazon') {
-        if ( storeCalculation === 'v1') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV1}(${storeCalculation})`
-        } else if ( storeCalculation === 'v2') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV2}(${storeCalculation})`
-        } else if ( storeCalculation === 'v3') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}(${storeCalculation})`
-        } else if (storeCalculation === 'v4') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}(${storeCalculation})`
-        } else {
-          return `${UI_TEXT.Algorism}(${storeCalculation})`
-        }
-      }
-    } else {
-      return `${UI_TEXT.UnKnownAlgorism}`
     }
   }
 
@@ -876,54 +828,6 @@ export const createDescription = (condition, breadCrumb) => {
     }
   }
 
-  // アルゴリズム
-  const getStoreCalc = (market) => {
-    let cPage
-    if (market === MALL.Rakuten) {
-      cPage = MALL.Rakuten
-    } else if (market === MALL.Yahoo) {
-      cPage = MALL.Yahoo
-    } else if (market === MALL.Amazon) {
-      cPage = 'amazon'
-    }
-    const storeCalculation = store.state.example.calculation[cPage] || ''
-    if (storeCalculation) {
-      if (cPage === MALL.Rakuten) {
-        if ( storeCalculation === 'v1') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}(${storeCalculation})`
-        } else if (storeCalculation === 'v2') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}(${storeCalculation})`
-        } else {
-          return `${UI_TEXT.Algorism}(${storeCalculation})`
-        }
-      } else if (cPage === MALL.Yahoo) {
-        if ( storeCalculation === 'v1') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV1}(${storeCalculation})`
-        } else if (storeCalculation === 'v2') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}(${storeCalculation})`
-        } else if (storeCalculation === 'v3') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV3}(${storeCalculation})`
-        } else {
-          return `${UI_TEXT.Algorism}(${storeCalculation})`
-        }
-      } else if (cPage === 'amazon') {
-        if ( storeCalculation === 'v1') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV1}(${storeCalculation})`
-        } else if ( storeCalculation === 'v2') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV2}(${storeCalculation})`
-        } else if ( storeCalculation === 'v3') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}(${storeCalculation})`
-        } else if (storeCalculation === 'v4') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}(${storeCalculation})`
-        } else {
-          return `${UI_TEXT.Algorism}(${storeCalculation})`
-        }
-      }
-    } else {
-      return `${UI_TEXT.UnKnownAlgorism}`
-    }
-  }
-
   const genre = genreText()
   const dateStart = condition.date_start ? `${checkNewest(condition.date_start)}` : ''
   const dateEnd = condition.date_end ? `${checkNewest(condition.date_end)}` : ''
@@ -935,10 +839,74 @@ export const createDescription = (condition, breadCrumb) => {
   const priceEnd = condition.price_end ? `¥${condition.price_end}` : ''
   const price = `${priceStart}~${priceEnd}/`
   const gender = genderText()
-  const storeCalculation = getStoreCalc(condition.market)
+  let cPage
+  if (condition.market === MALL.Rakuten) {
+    cPage = MALL.Rakuten
+  } else if (condition.market === MALL.Yahoo) {
+    cPage = MALL.Yahoo
+  } else if (condition.market === MALL.Amazon) {
+    cPage = 'amazon'
+  }
+  const storeCalculation = store.state.example.calculation[cPage] || ''
+  const storeCalculationText = getStoreCalc(condition.market, storeCalculation)
 
   return [
-    genre + date + maker + brand + shop + price + gender + storeCalculation, // description
+    genre + date + maker + brand + shop + price + gender + storeCalculationText, // description
     genre // categoryName
   ]
+}
+
+
+/**
+ * 特定の市場と計算方法に基づいて、適切な計算結果の文字列を返します。
+ *
+ * @param {string} market - 市場の名前。MALL.Rakuten、MALL.Yahoo、MALL.Amazonのいずれか。
+ * @param {string} calculation - 計算方法。'v1', 'v2', 'v3', 'v4' など。
+ * @returns {string} 計算結果の文字列。
+ */
+const getStoreCalc = (market, calculation) => {
+  let cPage
+  if (market === MALL.Rakuten) {
+    cPage = MALL.Rakuten
+  } else if (market === MALL.Yahoo) {
+    cPage = MALL.Yahoo
+  } else if (market === MALL.Amazon) {
+    cPage = 'amazon'
+  }
+  const storeCalculation = calculation || ''
+  if (storeCalculation) {
+    if (cPage === MALL.Rakuten) {
+      if ( storeCalculation === 'v1') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}`
+      } else if (storeCalculation === 'v2') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}(${storeCalculation})`
+      } else {
+        return `${UI_TEXT.Algorism}(${storeCalculation})`
+      }
+    } else if (cPage === MALL.Yahoo) {
+      if ( storeCalculation === 'v1') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.YahooV1}(${storeCalculation})`
+      } else if (storeCalculation === 'v2') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}`
+      } else if (storeCalculation === 'v3') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.YahooV3}(${storeCalculation})`
+      } else {
+        return `${UI_TEXT.Algorism}(${storeCalculation})`
+      }
+    } else if (cPage === 'amazon') {
+      if ( storeCalculation === 'v1') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV1}(${storeCalculation})`
+      } else if ( storeCalculation === 'v2') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV2}(${storeCalculation})`
+      } else if ( storeCalculation === 'v3') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}(${storeCalculation})`
+      } else if (storeCalculation === 'v4') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}(${storeCalculation})`
+      } else {
+        return `${UI_TEXT.Algorism}(${storeCalculation})`
+      }
+    }
+  } else {
+    return `${UI_TEXT.UnKnownAlgorism}`
+  }
 }
