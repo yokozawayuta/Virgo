@@ -39,13 +39,19 @@
             content-style=" opacity:0.9;width:170px;z-index: 999999999999;"
           >
             <template #label>
-              <span style="text-transform: capitalize">{{ market }}</span>
+              <span v-if="allPlatform">すべて</span>
+              <span style="text-transform: capitalize" v-else>
+                {{ market }}
+              </span>
             </template>
             <q-list class="mlist">
               <q-item
                 clickable
                 v-close-popup
-                :class="['mqitem', market === 'rakuten' ? 'marketActive' : '']"
+                :class="[
+                  'mqitem',
+                  market === 'rakuten' && !allPlatform ? 'marketActive' : ''
+                ]"
               >
                 <span @click="onItemClick('rakuten')" class="noDecoration">
                   Rakuten
@@ -54,7 +60,10 @@
               <q-item
                 clickable
                 v-close-popup
-                :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
+                :class="[
+                  'mqitem',
+                  market === 'yahoo' && !allPlatform ? 'marketActive' : ''
+                ]"
               >
                 <span @click="onItemClick('yahoo')" class="noDecoration">
                   Yahoo
@@ -64,7 +73,10 @@
               <q-item
                 clickable
                 v-close-popup
-                :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
+                :class="[
+                  'mqitem',
+                  market === 'amazon' && !allPlatform ? 'marketActive' : ''
+                ]"
               >
                 <span @click="onItemClick('amazon')" class="noDecoration">
                   Amazon
@@ -73,10 +85,13 @@
               <q-item
                 clickable
                 v-close-popup
-                class="mqitem"
+                :class="['mqitem', allPlatform ? 'marketActive' : '']"
                 v-if="
                   getAllAuth('StatEntAllPlatform') &&
-                  $route.fullPath.indexOf('/statEnt') > -1
+                  (
+                    $route.fullPath.indexOf('/statEnt') > -1 ||
+                    $route.fullPath.indexOf('/attributeAll') > -1
+                  )
                 "
               >
                 <a :href="url.url24" target="_blank" class="noDecoration">
@@ -89,7 +104,10 @@
                 class="mqitem"
                 v-if="
                   getAllAuth('StatEntReport') &&
-                  $route.fullPath.indexOf('/statEnt') > -1
+                  (
+                    $route.fullPath.indexOf('/statEnt') > -1 ||
+                    $route.fullPath.indexOf('/attributeAll') > -1
+                  )
                 "
               >
                 <a :href="url.url25" target="_blank" class="noDecoration">
@@ -128,8 +146,11 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  $route.fullPath.indexOf('/growth') > -1 ||
-                  $route.fullPath.indexOf('/statEnt') > -1
+                  (
+                    $route.fullPath.indexOf('/growth') > -1 ||
+                    $route.fullPath.indexOf('/statEnt') > -1 ||
+                    $route.fullPath.indexOf('/attributeAll') > -1
+                  )
                 "
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">
@@ -386,12 +407,13 @@
           ランク分析
         </a>
         <a
-          :class="['navItem']"
-          :href="url.url19"
+          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
+          :href="url.url130"
           v-if="authVisibleMap.amazon.dashboard"
         >
-          ダッシュボード
+          ダッシュボードβ版
         </a>
+
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
@@ -570,7 +592,7 @@
 </template>
 
 <script>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
@@ -619,13 +641,11 @@ export default {
         url9: `${process.env.BASEURL}/edc`,
         url10: `${process.env.BASEURL}/rank`,
 
-        url19: `${process.env.BASEURL}/top?Cpage=amazon`,
-
         url15: `${process.env.BASEURL}/personal?Cpage=amazon`,
         url14: `${process.env.BASEURL}/personal?Cpage=yahoo`,
         url13: `${process.env.BASEURL}/personal`,
 
-        url24: `${process.env.BASEURL}/statPro/attributeAll/index`,
+        url24: `${process.env.BASEURL}/v/attributeAll`,
         url25: `${process.env.BASEURL}/statPro/report/index`,
 
         url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
@@ -654,17 +674,7 @@ export default {
       clearLocalStorageExceptReadItem()
       form.value.submit()
     }
-    const zoom = ref('')
-    const keyDown = (e) => {
-      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
-    }
-    onMounted(() => {
-      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
-      window.addEventListener('resize', keyDown)
-    })
-    onUnmounted(() => {
-      window.removeEventListener('resize', keyDown, false)
-    })
+
     const serviceTime = ref('')
     const username = ref('')
 
@@ -963,7 +973,7 @@ export default {
         }
       } else {
         if (authVisibleMap.value.amazon.dashboard) {
-          window.location.href = url.value.url19
+          router.push({ name: 'dashboard', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.value.amazon.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
@@ -1021,14 +1031,7 @@ export default {
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url19.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market.value}`
-          )
-        } else {
-          router.push({ name: 'dashboard', query: { Cpage: newMarket } })
-        }
+        router.push({ name: 'dashboard', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/shop/') > -1 &&
         authVisibleMap.value[newMarket].shop
@@ -1114,14 +1117,7 @@ export default {
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url19.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market.value}`
-          )
-        } else {
-          return true
-        }
+        return true
       } else if (
         route.path.indexOf('/shop/') > -1 &&
         authVisibleMap.value[newMarket].shop
@@ -1174,7 +1170,8 @@ export default {
         // }
         return true
       } else if (
-        route.path.indexOf('/statEnt') > -1 &&
+        (route.path.indexOf('/statEnt') > -1 ||
+          route.path.indexOf('/attributeAll') > -1) &&
         authVisibleMap.value[newMarket].ent
       ) {
         return true
@@ -1223,7 +1220,10 @@ export default {
         tab.value = 'shop'
       } else if (route.path.indexOf('/item/') > -1) {
         tab.value = 'item'
-      } else if (route.path.indexOf('/statEnt') > -1) {
+      } else if (
+        route.fullPath.indexOf('/statEnt') > -1 ||
+        route.fullPath.indexOf('/attributeAll') > -1
+      ) {
         if (
           !authVisibleMap.value[market.value].stat &&
           authVisibleMap.value[market.value].ent
@@ -1357,6 +1357,10 @@ export default {
       }
     )
 
+    const allPlatform = computed(() => {
+      return route.fullPath.indexOf('/attributeAll') > -1
+    })
+
     return {
       url,
       onItemClick,
@@ -1380,8 +1384,9 @@ export default {
       getAllAuthOther,
       getDefaultPage,
       scrollToTop,
-      zoom,
+
       noticeMessageUrl,
+      allPlatform,
       keepPath
     }
   }
@@ -1561,6 +1566,9 @@ export default {
   background-color: #0d54ac;
 
   span {
+    color: #fff;
+  }
+  a {
     color: #fff;
   }
 }
