@@ -122,12 +122,22 @@ const publishSharedUrl = () => {
 :deep(.el-button--small) {
   border-radius: calc(var(--el-border-radius-base) - 1px)!important;
   color: #333;
-  font-size: 12px!important;
+  font-size: inherit!important;
   height: var(--el-button-size)!important;
 
-  --el-button-size: 24px!important;
+  --el-button-size: inherit!important;
 
-  padding: 7px 6px 5px!important;
+  padding: 7px 10px 6px!important;
+}
+
+@media (width >= 1px) and (width <= 1600px) {
+  :deep(.el-button--small) {
+    font-size: 12px!important;
+
+    --el-button-size: 24px!important;
+
+    padding: 7px 6px 5px!important;
+  }
 }
 
 :deep(.el-popper.is-light.el-popover){
@@ -143,4 +153,21 @@ const publishSharedUrl = () => {
 .fade-in-linear {
   transition: opacity 0.1s ease;
 }
+
+.el-button-group>.el-button:first-child {
+  border-bottom-right-radius: 0!important;
+  border-top-right-radius: 0 !important;
+}
+
+.el-button-group>.el-button:last-child {
+  border-bottom-left-radius: 0!important;
+  border-top-left-radius: 0!important;
+}
+
+/* stylelint-disable-next-line selector-not-notation */
+.el-button-group>.el-button:not(:first-child):not(:last-child) {
+    border-radius: 0!important;
+}
+
+
 </style>

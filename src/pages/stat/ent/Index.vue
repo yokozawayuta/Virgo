@@ -1,23 +1,25 @@
 <template>
   <div class="main-content">
     <div class="left-content">
-      <div class="left-content__title">
-        <p class="category-search">
+      <div class="left-content__title header">
+        <h4 class="category-search">
           <i class="fa fa-fw fa-search"></i>
           {{ $t('$stat_show_category') }}
-        </p>
-        <SaveLoadResetCondition
-          ref="saveSearchConditionRef"
-          :condition="condition"
-          :saveDatas="saveDatas"
-          :breadCrumb="breadCrumb"
-          @saveCondition="saveCondition"
-          @updateCondition="updateCondition"
-          @updateSaveData="updateSaveData"
-          @deleteSaveData="deleteSaveData"
-          @loadSaveData="loadSaveData"
-        >
-        </SaveLoadResetCondition>
+        </h4>
+        <div class="button-group">
+          <SaveLoadResetCondition
+            ref="saveSearchConditionRef"
+            :condition="condition"
+            :saveDatas="saveDatas"
+            :breadCrumb="breadCrumb"
+            @saveCondition="saveCondition"
+            @updateCondition="updateCondition"
+            @updateSaveData="updateSaveData"
+            @deleteSaveData="deleteSaveData"
+            @loadSaveData="loadSaveData"
+          >
+          </SaveLoadResetCondition>
+        </div>
       </div>
       <LeftCondition
         ref="conditionRef"
@@ -965,5 +967,62 @@ export default {
   .condition-content {
     color: #337ab7;
     cursor: pointer;
+  }
+
+  .left-content {
+    &__title{
+      &.header {
+        align-items: center;
+        background-image: linear-gradient(to right bottom, #116bdb 0%, #0d54ac 100%);
+        background-repeat: repeat-x;
+        border-radius: 8px 8px 0 0;
+        box-sizing: border-box;
+        display: flex;
+        height: 52px;
+
+        .category-search {
+          color: white;
+          font-size: 20px;
+          font-weight: 500;
+          margin: 0;
+          margin-left: 10px;
+          position: relative;
+          top: 1px;
+
+          i {
+            margin-right: -5px;
+          }
+        }
+
+        .button-group {
+          margin-right: 10px;
+        }
+      }
+    }
+  }
+
+  @media (width >= 1px) and (width <= 1600px) {
+    .left-content{
+      &__title{
+        &.header {
+          height: 42px;
+
+          .category-search {
+            font-size: 16px;
+            margin-left: 5px;
+            top: 0;
+
+            i {
+              font-size: 16px;
+              margin-right: -4px;
+            }
+          }
+
+          .button-group {
+            margin-right: 5px;
+          }
+        }
+      }
+    }
   }
 </style>

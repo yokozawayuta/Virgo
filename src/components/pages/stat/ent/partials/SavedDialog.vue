@@ -151,6 +151,10 @@ watch(
   </el-dialog-v2>
 </template>
 <style scoped lang="scss">
+:deep(.el-table .cell) {
+  overflow: visible;
+}
+
 :deep(.el-button--small) {
   border-radius: calc(var(--el-border-radius-base) - 1px)!important;
   color: #333;
