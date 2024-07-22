@@ -627,11 +627,13 @@ export default defineComponent({
 .black {
   color: black;
 }
+
 :deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
+  height: 80%;
   // background: #116bdb;
   opacity: 0.3;
-  height: 80%;
 }
+
 :deep(.el-table .el-scrollbar .is-horizontal) {
   height: 10px;
 }

@@ -160,10 +160,9 @@ watch(
   color: #333;
   font-size: 12px!important;
   height: var(--el-button-size)!important;
+  padding: 7px 6px 5px!important;
 
   --el-button-size: 24px!important;
-
-  padding: 7px 6px 5px!important;
 }
 
 .dialogCotent {

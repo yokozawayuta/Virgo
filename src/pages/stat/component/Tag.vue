@@ -220,7 +220,6 @@ export default {
   border: 0 solid transparent;
   border-radius: 4px;
   box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
-  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   margin-bottom: 20px;
   padding: 15px;
 }
@@ -231,8 +230,8 @@ p {
 
 .titleContainer {
   display: flex;
-  justify-content: space-between;
   flex-direction: column;
+  justify-content: space-between;
   margin-bottom: 8px;
 }
 
@@ -246,13 +245,13 @@ p {
 }
 
 .resetTagButton {
-  height: 32px;
-  padding: 0 8px;
-  border-radius: 4px;
-  border: 1px solid #888;
   background: transparent;
+  border: 1px solid #888;
+  border-radius: 4px;
   cursor: pointer;
   font-size: 12px;
+  height: 32px;
+  padding: 0 8px;
 }
 
 .tagGroup {
@@ -261,9 +260,9 @@ p {
 }
 
 .groupTitleContainer {
+  align-items: center;
   color: #337ab7;
   display: flex;
-  align-items: center;
 }
 
 .groupTitle {
@@ -331,14 +330,15 @@ p {
     display: inline-block;
     font-size: 13px;
     margin-bottom: 10px;
-    width: 33%;
     text-align: left;
+    width: 33%;
 
     &:hover {
       text-decoration: underline;
     }
   }
 }
+
 .expand {
   align-items: center;
   color: #23527c;
