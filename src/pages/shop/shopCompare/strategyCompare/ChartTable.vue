@@ -751,7 +751,7 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 .question-mark {
   background: url('../../../../assets/img/question-mark.png') no-repeat;
   cursor: pointer;
