@@ -657,8 +657,8 @@ export default {
     padding: 6px 12px 7px;
   }
 }
-</style>
-<style>
+
+// maybe global style
 .highcharts-point-hover {
   cursor: pointer;
 }
