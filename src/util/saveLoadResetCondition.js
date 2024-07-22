@@ -683,7 +683,7 @@ export const saveSearchCondition = (name, description, condition, saveDatas, sto
     description,
     categoryName,
     createdAt: today(),
-    saveData: condition
+    saveData: { ...condition } // deep copy
   }
 
   const updatedData = [
