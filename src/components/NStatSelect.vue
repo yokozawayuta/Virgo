@@ -166,6 +166,7 @@ select::-webkit-scrollbar-thumb {
 .tooltip::-webkit-scrollbar {
   display: none; /* Chrome Safari */
 }
+
 .tooltip {
   -ms-overflow-style: none;
   scrollbar-width: none; /* Firefox */

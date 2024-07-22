@@ -21,20 +21,24 @@ export default {
 .img-main {
   position: relative;
 }
+
 .n-img {
-  width: 60px;
   height: 60px;
+  width: 60px;
 }
+
 .big-img {
+  display: none;
+  height: 200px;
   position: absolute;
   top: -50px;
   width: 200px;
-  height: 200px;
-  display: none;
 }
+
 .big-img:hover {
   display: block;
 }
+
 .n-img:hover + .big-img {
   display: block;
 }

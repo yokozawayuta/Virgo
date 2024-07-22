@@ -436,15 +436,18 @@ export default defineComponent({
 :deep(.el-form-item) {
   margin-bottom: 15px;
 }
+
 :deep(.el-form-item .el-form-item__label) {
   color: #333;
   font-weight: 900;
 }
+
 .reset-btn {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: center;
+
   span {
     background: white;
     border: 1px solid #46b8da;
@@ -453,11 +456,11 @@ export default defineComponent({
     cursor: pointer;
     display: inline-block;
     font-size: 14px;
-    width: 100px;
-    text-align: center;
     height: 36px;
-    padding: 5px 8px;
     margin-right: 20px;
+    padding: 5px 8px;
+    text-align: center;
+    width: 100px;
   }
 }
 </style>

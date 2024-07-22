@@ -226,14 +226,17 @@ export default {
     outline: none;
   }
 }
+
 .el-col {
   font-size: 12px;
   padding: 0 15px;
 }
+
 .select-content {
   text-align: center;
+
   .title {
-    color: rgba(0, 0, 0, 0.4);
+    color: rgb(0 0 0 / 40%);
     font-size: 12px;
     font-weight: 700;
     margin: 4px 0;

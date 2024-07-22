@@ -1,6 +1,7 @@
 .n-pointer {
   cursor: pointer;
 }
+
 .n-width-full {
   width: 100%;
 }
@@ -8,19 +9,23 @@
 .n-height-full {
   height: 100%;
 }
-/*flex布局*/
+
+/* flex布局 */
 .n-row-nowrap {
   display: flex;
   flex-flow: row nowrap;
 }
+
 .n-row-wrap {
   display: flex;
   flex-flow: row wrap;
 }
+
 .n-column {
   display: flex;
   flex-flow: column;
 }
+
 .n-a-center {
   align-items: center;
 }
@@ -32,6 +37,7 @@
 .n-a-end {
   align-items: flex-end;
 }
+
 .n-j-center {
   justify-content: center;
 }
@@ -51,12 +57,14 @@
 .n-j-between {
   justify-content: space-between;
 }
-/*全局公共样式*/
+
+/* 全局公共样式 */
 a {
   color: #337ab7;
   text-decoration: none;
 }
-/*表格中包邮，point，广告*/
+
+/* 表格中包邮，point，广告 */
 .n-postage-green {
   background-color: #0b0;
   color: #fff;
@@ -76,13 +84,16 @@ a {
   background-color: #1473cb;
   color: #fff;
 }
-/*系统中公用颜色*/
+
+/* 系统中公用颜色 */
 .n-blue {
   color: #208ee3;
 }
+
 .n-a-color {
   color: #337ab7;
 }
+
 .n-orange {
   color: #ff9000;
 }
@@ -90,22 +101,28 @@ a {
 .n-red {
   color: #f00;
 }
+
 .n-green {
   color: #3c763d;
 }
+
 .n-low-red {
   color: #a94442;
 }
+
 .n-grey {
   color: #ccc;
 }
+
 .n-white {
   color: white;
 }
+
 /* 面包屑样式 */
 .n-breadCrumb {
   padding-bottom: 26px;
   padding-top: 26px;
+
   span {
     color: #333;
     font-size: 14px;
@@ -119,11 +136,13 @@ a {
       }
     }
   }
+
   .split {
     color: #333;
     margin: 0 5px;
   }
 }
+
 /* tab导航栏样式 */
 .tab,
 .tab2 {
@@ -144,6 +163,7 @@ a {
     font-size: 12px;
     margin-right: 2px;
   }
+
   a {
     color: #777;
   }

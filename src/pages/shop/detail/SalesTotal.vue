@@ -398,11 +398,11 @@ export default {
 </script>
 <style lang="scss" scoped>
 .pie-title {
-  width: 100%;
+  font-family: "Noto Sans";
+  font-size: 18px;
+  font-weight: bold;
   margin-top: 20px;
   text-align: center;
-  font-size: 18px;
-  font-family: Noto Sans;
-  font-weight: bold;
+  width: 100%;
 }
 </style>

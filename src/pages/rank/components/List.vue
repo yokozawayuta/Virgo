@@ -547,7 +547,7 @@ div.item-img-container > a.info-link::before {
   color: white;
   content: '\f0c1';
   display: flex;
-  font-family: 'MyFont';
+  font-family: MyFont;
   font-size: 30px;
   height: 60px;
   justify-content: center;
@@ -813,7 +813,7 @@ i.fa.fa-rakuten::before {
 }
 
 @font-face {
-  font-family: 'MyFont'; /* 给你的自定义WebFont命名 */
+  font-family: MyFont; /* 给你的自定义WebFont命名 */
   font-style: normal;
   font-weight: normal;
   src: url('src/font/fontawesome-webfont.eot?v=4.7.0');
