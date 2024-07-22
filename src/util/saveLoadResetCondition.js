@@ -39,14 +39,14 @@ const UI_TEXT = {
   AllGenre: $t('$uiTextAllGenre'),
   NewestMonth: $t('$uiTextNewestMonth'),
   Algorism: $t('$uiTextAlgorism'),
-  RakutenV1: $t('$uiTextRakutenV1'),
-  RakutenV2: $t('$uiTextRakutenV2'),
-  YahooV1: $t('$uiTextYahooV1'),
-  YahooV2: $t('$uiTextYahooV2'),
+  RakutenV1: $t('$condition31'),
+  RakutenV2: $t('$condition32'),
+  YahooV1: $t('$condition35'),
+  YahooV2: $t('$condition36'),
   YahooV3: $t('$uiTextYahooV3'),
   AmazonV1: $t('$uiTextAmazonV1'),
   AmazonV2: $t('$uiTextAmazonV2'),
-  AmazonV3: $t('$uiTextAmazonV3'),
+  AmazonV3: $t('$condition32'),
   AmazonV4: $t('$uiTextAmazonV4'),
   UnKnownAlgorism: $t('$uiTextUnKnownAlgorism'),
 }
@@ -424,7 +424,7 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
         return `${PREFIX}${UI_TEXT.Male}/`
       }
     } else {
-      return `${UI_TEXT.Unknown}/`
+      return '' // 性別の記述を省略
     }
   }
 
@@ -452,7 +452,7 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
     if (storeCalculation) {
       if (cPage === MALL.Rakuten) {
         if ( storeCalculation === 'v1') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}(${storeCalculation})`
+          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}`
         } else if (storeCalculation === 'v2') {
           return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}(${storeCalculation})`
         } else {
@@ -462,7 +462,7 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
         if ( storeCalculation === 'v1') {
           return `${UI_TEXT.Algorism}${UI_TEXT.YahooV1}(${storeCalculation})`
         } else if (storeCalculation === 'v2') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}(${storeCalculation})`
+          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}`
         } else if (storeCalculation === 'v3') {
           return `${UI_TEXT.Algorism}${UI_TEXT.YahooV3}(${storeCalculation})`
         } else {
@@ -890,7 +890,7 @@ export const createDescription = (condition, breadCrumb) => {
     if (storeCalculation) {
       if (cPage === MALL.Rakuten) {
         if ( storeCalculation === 'v1') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}(${storeCalculation})`
+          return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}`
         } else if (storeCalculation === 'v2') {
           return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}(${storeCalculation})`
         } else {
@@ -900,7 +900,7 @@ export const createDescription = (condition, breadCrumb) => {
         if ( storeCalculation === 'v1') {
           return `${UI_TEXT.Algorism}${UI_TEXT.YahooV1}(${storeCalculation})`
         } else if (storeCalculation === 'v2') {
-          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}(${storeCalculation})`
+          return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}`
         } else if (storeCalculation === 'v3') {
           return `${UI_TEXT.Algorism}${UI_TEXT.YahooV3}(${storeCalculation})`
         } else {
