@@ -843,7 +843,7 @@ export default {
       }
     })
 
-    // SaveLoadResetCondition からの emit
+    // index 内部からの参照
     const updateCondition = (saveData) => {
       state.condition = updateConditionUtil(state.condition, saveData)
       if (state.condition.cid_path) {
