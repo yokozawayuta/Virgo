@@ -124,6 +124,7 @@ import { getTagType } from 'src/util/plan.js'
 const planListTablePlaning = ref()
 const planListTableDone = ref()
 const firstTimeAccess = ref(false)
+const isCompletedRef = ref(true)
 
 const currentPlanListPlaning = computed(() => {
   const slideInfo = store.getters['plan/getSliceInfoPlanning']
@@ -143,22 +144,32 @@ const changePageFinish = (pageNum) => {
   store.dispatch('plan/changeCurrentPageDone', pageNum)
 }
 
-const fetchPlanDetail = (plan) => {
+const fetchPlanDetail = async (plan) => {
   store.dispatch('plan/changePageRead', plan)
   store.dispatch('plan/changeHeader', plan)
-  store.dispatch('plan/getData', plan.id)
+  await store.dispatch('plan/getData', plan.id)
 }
 
-const fetchPlanDetailPlanning = (plan) => {
+const fetchPlanDetailPlanning = async (row, _, event) => {
+  if (!isCompletedRef.value) {
+    event.stopPropagation()
+    return
+  }
+  isCompletedRef.value = false
   // unselect planListTableDone
   planListTableDone.value.setCurrentRow()
-  fetchPlanDetail(plan)
+  await fetchPlanDetail(row)
 }
 
-const fetchPlanDetailDone = (plan) => {
+const fetchPlanDetailDone = async (row, _, event) => {
+  if (!isCompletedRef.value) {
+    event.stopPropagation()
+    return
+  }
+  isCompletedRef.value = false
   // unselect planListTablePlaning
   planListTablePlaning.value.setCurrentRow()
-  fetchPlanDetail(plan)
+  await fetchPlanDetail(row)
 }
 
 watch(
@@ -167,6 +178,15 @@ watch(
     if (!firstTimeAccess.value) {
       firstTimeAccess.value = true
       planListTablePlaning.value.setCurrentRow(currentPlanListPlaning.value[0])
+    }
+  }
+)
+
+watch(
+  () => store.getters['plan/getContentBlocks'],
+  (newValue) => {
+    if(newValue[0].length > 0) {
+      isCompletedRef.value = true
     }
   }
 )
