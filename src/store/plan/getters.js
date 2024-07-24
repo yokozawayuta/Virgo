@@ -48,7 +48,3 @@ export const getIsUpdating = (state) => {
 export const getUnreadCount = (state) => {
   return state.unreadCount
 }
-
-// export const getContentBlocks = (state) => {
-//     return state.contentBlocks
-// }
