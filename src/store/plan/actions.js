@@ -229,15 +229,10 @@ export const getData = async (context, blockId) => {
     )
     context.commit('loading', false)
 
-    // 文字列結合関数
-    const appendString = (a, b) => {
-      return `${a}${b}`
-    }
-
     let result = ''
     responses.forEach((response) => {
       const block = response.replace(/<a href=/g, '<a target="_blank" href=')
-      result = appendString(result, block)
+      result += block
     })
     context.commit('updateBlock', result)
   } catch (e) {
