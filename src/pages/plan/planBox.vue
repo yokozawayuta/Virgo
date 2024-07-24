@@ -149,13 +149,13 @@ const fetchPlanDetail = (plan) => {
   store.dispatch('plan/getData', plan.id)
 }
 
-const fetchPlanDetailPlanning = (row, _, event) => {
+const fetchPlanDetailPlanning = (row) => {
   // unselect planListTableDone
   planListTableDone.value.setCurrentRow()
   fetchPlanDetail(row)
 }
 
-const fetchPlanDetailDone = (row, _, event) => {
+const fetchPlanDetailDone = (row) => {
   // unselect planListTablePlaning
   planListTablePlaning.value.setCurrentRow()
   fetchPlanDetail(row)
