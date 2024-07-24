@@ -318,7 +318,6 @@ export default {
         url12: `${process.env.BASEURL}/share?market=1`,
 
         url18: `${process.env.BASEURL}/share?market=2`,
-        url19: `${process.env.BASEURL}/top?Cpage=amazon`,
         url23: `${process.env.BASEURL}/v/attributeAll/top`,
         url24: `${process.env.BASEURL}/v/attributeAll/index`,
         url25: `${process.env.BASEURL}/statPro/report/index`,
@@ -590,7 +589,7 @@ export default {
         }
       } else {
         if (authVisibleMap.value.amazon.dashboard) {
-          window.location.href = url.value.url19
+          router.push({ name: 'dashboard', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.value.amazon.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
