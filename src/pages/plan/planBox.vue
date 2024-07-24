@@ -149,16 +149,16 @@ const fetchPlanDetail = (plan) => {
   store.dispatch('plan/getData', plan.id)
 }
 
-const fetchPlanDetailPlanning = (plan) => {
+const fetchPlanDetailPlanning = (row) => {
   // unselect planListTableDone
   planListTableDone.value.setCurrentRow()
-  fetchPlanDetail(plan)
+  fetchPlanDetail(row)
 }
 
-const fetchPlanDetailDone = (plan) => {
+const fetchPlanDetailDone = (row) => {
   // unselect planListTablePlaning
   planListTablePlaning.value.setCurrentRow()
-  fetchPlanDetail(plan)
+  fetchPlanDetail(row)
 }
 
 watch(
@@ -170,6 +170,7 @@ watch(
     }
   }
 )
+
 </script>
 
 <style lang="scss" scoped>
