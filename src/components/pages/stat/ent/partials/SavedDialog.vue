@@ -142,7 +142,7 @@ watch(
               size="small"
               @click="deleteData(scope.$index)"
             >
-              {{ $t('$delete') }}
+              {{ $t('$delete3') }}
             </el-button>
           </template>
         </el-table-column>
