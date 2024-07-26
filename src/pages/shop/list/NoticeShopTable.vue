@@ -135,37 +135,41 @@ export default {
           render(h, row) {
             let paypay = ''
             if (row.is_paypay * 1) {
-              paypay = (
-                <span>
-                  <span class="badge" style="background-color:#F0AD4E">
-                    P
-                  </span>
-                  <QTooltip class="bg-pink text-black" max-width="300px">
-                    {$t('$shop_list_43')}
-                  </QTooltip>
-                </span>
-              )
+              paypay = h('span', [
+                h('span', {
+                  class: 'badge',
+                  style: 'background-color:#F0AD4E'
+                }, 'P'),
+                h(QTooltip, {
+                  class: 'bg-pink text-black',
+                  maxWidth: '300px'
+                }, $t('$shop_list_43'))
+              ])
             }
-            return h(
-              <div style="width: 100%; display: flex; align-items: center; white-space: break-spaces;">
-                <div style="display: block;width: 80%;">
-                  {paypay}
-                  <a
-                    class="shop-hover-underline"
-                    href={row.shop_url}
-                    target="_blank"
-                    v-html={row.shop_title}
-                  ></a>
-                </div>
-                <NButton
-                  colorType="orange"
-                  style="float:right"
-                  onClick={(e) => addToCompare(e, row)}
-                >
-                  {$t('$shop_list_44')}
-                </NButton>
-              </div>
-            )
+            return h('div', {
+              style: 'width: 100%; display: flex; align-items: center; white-space: break-spaces;'
+            }, [
+              h('div', {
+                style: 'display: block;width: 80%;'
+              }, [
+                paypay,
+                h('a', {
+                  class: 'shop-hover-underline',
+                  attrs: {
+                    href: row.shop_url,
+                    target: '_blank'
+                  },
+                  domProps: {
+                    innerHTML: row.shop_title
+                  }
+                })
+              ]),
+              h('NButton', {
+                colorType: 'orange',
+                style: 'float:right',
+                onClick: (e) => addToCompare(e, row)
+              }, $t('$shop_list_44'))
+            ])
           }
         },
         {
@@ -173,20 +177,18 @@ export default {
           minWidth: 70,
           label: '',
           children: [],
-          headerRender() {
-            return (
-              <div>
-                <span>{$t('$shop_search_26')}</span>
-                <ToolTip msg={$t('$shop_list_45')}></ToolTip>
-              </div>
-            )
+          headerRender(h) {
+            return h('div', [
+              h('span', $t('$shop_search_26')),
+              h('ToolTip', { attrs: { msg: $t('$shop_list_45') } })
+            ])
           }
         },
         {
           minWidth: 50,
           fitColumn: true,
           align: 'right',
-          headerRender() {
+          headerRender(h) {
             let msg = ''
             if (state.market === 'rakuten') {
               msg = $t('$shop_list_46')
@@ -194,21 +196,17 @@ export default {
               msg = $t('$shop_list_47')
             }
 
-            return (
-              <div>
-                <span>{$t('$shop_list_48')}</span>
-                <br />
-                <span>{$t('$shop_list_49')}</span>
-                <ToolTip msg={msg}></ToolTip>
-              </div>
-            )
+            return h('div', [
+              h('span', $t('$shop_list_48')),
+              h('br'),
+              h('span', $t('$shop_list_49')),
+              h('ToolTip', { attrs: { msg } })
+            ])
           },
           render(h, row) {
-            return (
-              <div class={colorExplosive(row.explosive_index)}>
-                {row.explosive_index}
-              </div>
-            )
+            return h('div', {
+              class: colorExplosive(row.explosive_index)
+            }, row.explosive_index)
           }
         },
         {
@@ -230,13 +228,11 @@ export default {
           fitColumn: true,
           align: 'right',
           sortable: state.market === 'amazon' ? 'custom' : false,
-          headerRender() {
-            return (
-              <span class="render-header-right">
-                <span>{$t('$shop_list_52')}</span>
-                <span>{$t('$shop_list_51')}</span>
-              </span>
-            )
+          headerRender(h) {
+            return h('span', { class: 'render-header-right' }, [
+              h('span', {}, $t('$shop_list_52')),
+              h('span', {}, $t('$shop_list_51'))
+            ])
           }
         },
         {
@@ -251,7 +247,7 @@ export default {
                   fitColumn: true,
                   align: 'right',
                   sortable: 'custom',
-                  headerRender() {
+                  headerRender(h) {
                     let msg = ''
                     if (state.market === 'rakuten') {
                       msg = $t('$shop_list_55', { value: 7 })
@@ -260,12 +256,10 @@ export default {
                     } else if (state.market === 'amazon') {
                       msg = $t('$shop_list_57', { value: 7 })
                     }
-                    return (
-                      <span>
-                        <span>{$t('$shop_list_58')}</span>
-                        <ToolTip msg={msg}></ToolTip>
-                      </span>
-                    )
+                    return h('span', {}, [
+                      h('span', {}, $t('$shop_list_58')),
+                      h(ToolTip, { msg })
+                    ])
                   }
                 }
               ]
@@ -279,7 +273,7 @@ export default {
                   align: 'right',
                   fitColumn: true,
                   sortable: 'custom',
-                  headerRender() {
+                  headerRender(h) {
                     let msg = ''
                     if (state.market === 'rakuten') {
                       msg = $t('$shop_list_55', { value: 14 })
@@ -288,12 +282,10 @@ export default {
                     } else if (state.market === 'amazon') {
                       msg = $t('$shop_list_57', { value: 14 })
                     }
-                    return (
-                      <span>
-                        <span>{$t('$shop_list_58')}</span>
-                        <ToolTip msg={msg}></ToolTip>
-                      </span>
-                    )
+                    return h('span', {}, [
+                      h('span', {}, $t('$shop_list_58')),
+                      h(ToolTip, { msg })
+                    ])
                   }
                 }
               ]
@@ -307,7 +299,7 @@ export default {
                   align: 'right',
                   fitColumn: true,
                   sortable: 'custom',
-                  headerRender() {
+                  headerRender(h) {
                     let msg = ''
                     if (state.market === 'rakuten') {
                       msg = $t('$shop_list_55', { value: 30 })
@@ -316,12 +308,10 @@ export default {
                     } else if (state.market === 'amazon') {
                       msg = $t('$shop_list_57', { value: 30 })
                     }
-                    return (
-                      <span>
-                        <span>{$t('$shop_list_58')}</span>
-                        <ToolTip msg={msg}></ToolTip>
-                      </span>
-                    )
+                    return h('span', {}, [
+                      h('span', {}, $t('$shop_list_58')),
+                      h(ToolTip, { msg })
+                    ])
                   }
                 }
               ]
@@ -336,81 +326,96 @@ export default {
         },
         {
           width: 190,
-          headerRender() {
-            return (
-              <div>
-                <span>{$t('$shop_list_62')}</span>
-                <br />
-                <span>{$t('$shop_list_63')}</span>
-              </div>
-            )
+          headerRender(h) {
+            return h('div', [
+              h('span', $t('$shop_list_62')),
+              h('br'),
+              h('span', $t('$shop_list_63')),
+            ])
           },
           render(h, row) {
-            return (
-              <div>
-                <Chart data={row.trend} key={row}></Chart>
-              </div>
-            )
+            return h('div', [
+              h(Chart, {
+                props: {
+                  data: row.trend,
+                  key: row,
+                },
+              }),
+            ])
           }
         },
         {
           label: $t('$shop_list_41'),
           width: 80,
           render(h, row) {
-            return (
-              <div style="display: flex;justify-content: center;">
-                <NButton
-                  colorType="white"
-                  onClick={(e) => jumpToDetail(e, row)}
-                >
-                  {$t('$shop_list_42')}
-                </NButton>
-              </div>
-            )
+            return h('div', {
+              style: 'display: flex;justify-content: center;',
+            }, [
+              h('NButton', {
+                props: {
+                  colorType: 'white',
+                },
+                on: {
+                  click: (e) => jumpToDetail(e, row),
+                },
+              }, $t('$shop_list_42')),
+            ])
           }
         },
 
         // selector Checkbox
         {
           headerRender(h) {
-            const vnode = h('div', [
+            return h('div', [
               h('input', {
-                type: 'checkbox',
-                onChange(event) {
-                  selectAllCheckBox(event.srcElement.checked)
+                attrs: {
+                  type: 'checkbox',
+                  id: 'checkAll',
+                },
+                on: {
+                  change(event) {
+                    selectAllCheckBox(event.target.checked);
+                  },
                 },
                 class: 'all-check',
-                id: 'checkAll',
-                style:
-                  'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
+                style: 'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);',
               }),
-              h('label', { for: 'checkAll' }, $t('$choose'))
+              h('label', { attrs: { for: 'checkAll' } }, $t('$choose')),
             ])
-            return vnode
           },
           label: $t('$choose'),
           width: 70,
           render(h, scope) {
             if (selectable(scope)) {
-              const vnode = h('input', {
-                type: 'checkbox',
-                onChange(event) {
-                  selectEachCheckBox(
-                    scope.platform_shop_code,
-                    event.srcElement.checked
-                  )
+              return h('input', {
+                attrs: {
+                  type: 'checkbox',
+                },
+                on: {
+                  change(event) {
+                    selectEachCheckBox(
+                      scope.platform_shop_code,
+                      event.target.checked
+                    );
+                  },
                 },
                 class: 'each-check',
-                style: 'transform: scale(1.4);'
+                style: 'transform: scale(1.4);',
               })
-              return vnode
             } else {
-              return (
-                <div>
-                  <input type="checkbox" disabled={true} />
-                  <ToolTip msg={messageFor31days(scope.notice_date)}></ToolTip>
-                </div>
-              )
+              return h('div', [
+                h('input', {
+                  attrs: {
+                    type: 'checkbox',
+                    disabled: true,
+                  },
+                }),
+                h('ToolTip', {
+                  props: {
+                    msg: messageFor31days(scope.notice_date),
+                  },
+                }),
+              ])
             }
           }
         }
@@ -422,57 +427,64 @@ export default {
         label: '',
         width: 50,
         render(h, row) {
-          const top = (
-            <div
-              onClick={() => emitOrder(row.platform_shop_code, 'top')}
-              style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-            ></div>
-          )
-          const up = (
-            <div
-              onClick={() => emitOrder(row.platform_shop_code, 'up')}
-              style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-            ></div>
-          )
+          const top = h('div', {
+            onClick: () => emitOrder(row.platform_shop_code, 'top'),
+            style: {
+              backgroundImage: 'url(button-group2.png)',
+              backgroundPosition: '-178px -149px',
+              width: '15px',
+              height: '15px',
+              cursor: 'pointer',
+              display: 'inline-block'
+            }
+          })
 
-          const bottom = (
-            <div
-              onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
-              style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-            ></div>
-          )
+          const up = h('div', {
+            onClick: () => emitOrder(row.platform_shop_code, 'up'),
+            style: {
+              backgroundImage: 'url(button-group2.png)',
+              backgroundPosition: '-200px -149px',
+              width: '15px',
+              height: '15px',
+              cursor: 'pointer',
+              display: 'inline-block'
+            }
+          })
 
-          const down = (
-            <div
-              onClick={() => emitOrder(row.platform_shop_code, 'down')}
-              style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-            ></div>
-          )
+          const bottom = h('div', {
+            onClick: () => emitOrder(row.platform_shop_code, 'bottom'),
+            style: {
+              backgroundImage: 'url(button-group2.png)',
+              backgroundPosition: '-178px -173px',
+              width: '15px',
+              height: '15px',
+              cursor: 'pointer',
+              display: 'inline-block'
+            }
+          })
+
+          const down = h('div', {
+            onClick: () => emitOrder(row.platform_shop_code, 'down'),
+            style: {
+              backgroundImage: 'url(button-group2.png)',
+              backgroundPosition: '-200px -173px',
+              width: '15px',
+              height: '15px',
+              cursor: 'pointer',
+              display: 'inline-block'
+            }
+          })
 
           if (row.index === 1) {
-            return (
-              <div>
-                {bottom}
-                {down}
-              </div>
-            )
+            return h('div', [bottom, down])
           } else if (row.index === totalNum.value * 1) {
-            return (
-              <div>
-                {top}
-                {up}
-              </div>
-            )
+            return h('div', [top, up])
           } else {
-            return (
-              <div>
-                {top}
-                {up}
-                <br />
-                {bottom}
-                {down}
-              </div>
-            )
+            return h('div', [
+              top, up,
+              h('br'),
+              bottom, down
+            ])
           }
         }
       }
