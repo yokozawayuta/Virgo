@@ -52,14 +52,14 @@
 <script>
 import { reactive, computed, ref } from 'vue'
 
-import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
 import { debounce } from 'quasar'
 
-import { getChannel, setChannel } from 'src/api/noticeSetting.js'
+import { getChannel, setChannel } from '@/api/noticeSetting.js'
+import { $t } from '@/boot/i18n.js'
+import NInput from '@/components/NInput'
+import NormalBtn from '@/components/NormalBtn'
 
-import NInput from 'src/components/NInput'
-import NormalBtn from 'src/components/NormalBtn'
 export default {
   name: 'NoticeSetting',
   components: {

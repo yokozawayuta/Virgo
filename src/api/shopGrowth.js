@@ -1,4 +1,4 @@
-import { _post } from 'boot/axios'
+import { _post } from '@/boot/axios'
 
 const SHOPGROWTH_URL = {
   SAVENOTICESHOP: '/growth/save-notice-shop',

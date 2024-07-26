@@ -43,12 +43,13 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-
 import { Report } from './dashboard.js'
+
+import { $t } from '@/boot/i18n'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 // import titleTrackCondition from './titleTrack/titleTrackCondition.vue'
+
 export default {
   components: { Report },
   setup() {

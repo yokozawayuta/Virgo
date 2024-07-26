@@ -1,6 +1,6 @@
 import { reactive, toRefs } from 'vue'
 
-import { setItemContent } from 'src/api/item'
+import { setItemContent } from '@/api/item'
 
 const useRemark = (options = {}) => {
   const state = reactive({

@@ -254,19 +254,19 @@
   </el-dialog-v2>
 </template>
 <script>
-// import store from 'src/store/index.js'
+// import store from '@/store/index.js'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getSearchCount, getItemSales } from 'src/api/rank.js'
-import store from 'src/store/index.js'
+import { getSearchCount, getItemSales } from '@/api/rank.js'
+import store from '@/store/index.js'
 import {
   getRakutenSmallImg2,
   getYahooSmallImg2,
   getAmazonSmallImg2
-} from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
+} from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat.js'
 export default {
   name: 'Index',
   props: {

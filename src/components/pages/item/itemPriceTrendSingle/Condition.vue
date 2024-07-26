@@ -87,9 +87,9 @@
 <script>
 import { defineComponent, reactive, nextTick, toRefs } from 'vue'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton.vue'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton.vue'
+import NDatePicker from '@/components/form/NDatePicker.vue'
 
 export default defineComponent({
   components: {

@@ -1,7 +1,7 @@
-import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
 
-import { maxNumber } from 'src/util'
+import { _post } from '@/boot/axios'
+import { maxNumber } from '@/util'
 export const STATALL_URL = {
   GETJANDATA: '/statall/get-jan-data',
   GETCATEGORYDATA: '/statall/get-category-data',

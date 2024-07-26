@@ -70,15 +70,15 @@ import { reactive, toRefs, onMounted, ref, computed } from 'vue'
 import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import { useChart } from '@/util/chart.js'
 import {
   numFormat,
   formatNumUnit,
   formatSalesUnit
-} from 'src/util/numFormat.js'
+} from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
 export default {
   name: 'Pie',
   components: {

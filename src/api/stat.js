@@ -1,11 +1,11 @@
-import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
-import { maxNumber } from 'src/util'
-import { isDateIntervalExceedsOneYear } from 'src/util/date'
-import { NDownLoad } from 'src/util/download'
-import { close, open } from 'src/util/loading'
+import { _post } from '@/boot/axios'
+import { maxNumber } from '@/util'
+import { isDateIntervalExceedsOneYear } from '@/util/date'
+import { NDownLoad } from '@/util/download'
+import { close, open } from '@/util/loading'
 export const STAT_URL = {
   SEARCHSHOP: '/stat/search-shop',
   SEARCHMAKER: '/stat/search-maker',

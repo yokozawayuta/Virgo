@@ -1,5 +1,6 @@
-import { _post } from 'boot/axios'
 import { cloneDeep } from 'lodash'
+
+import { _post } from '@/boot/axios'
 
 const GENRE_URL = {
   GETCHILDRENLIST: 'genre/get-children-list',

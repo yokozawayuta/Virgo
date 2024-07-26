@@ -41,13 +41,13 @@
 import { defineComponent, ref, provide, reactive, onMounted, toRefs } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import { filterParams } from 'src/util'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import { ItemBreadcrumbOld } from '@/components/pages/item/'
+import Condition from '@/components/pages/item/catalogList/Condition.vue'
+import ResultTable from '@/components/pages/item/catalogList/Table.vue'
+import { filterParams } from '@/util'
 
-import Calculation from 'src/components/Calculation'
-import { ItemBreadcrumbOld } from 'src/components/pages/item/'
-import Condition from 'src/components/pages/item/catalogList/Condition.vue'
-import ResultTable from 'src/components/pages/item/catalogList/Table.vue'
 export default defineComponent({
   name: 'ItemCatalogListIndex',
   components: {

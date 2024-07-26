@@ -63,17 +63,16 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 import $j from 'jquery'
 
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { useChart } from 'src/util/chart.js'
-import { numFormat, addPercent } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-
-import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
-
 import { init as initQuestionMark } from './question-mark.js'
+
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import { symbolList } from '@/pages/stat/component/lineSymbol.js'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { useChart } from '@/util/chart.js'
+import { numFormat, addPercent } from '@/util/numFormat.js'
+
 export default {
   name: 'ChartTable',
   components: {

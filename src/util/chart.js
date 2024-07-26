@@ -4,9 +4,10 @@ import * as echarts from 'echarts'
 import { cloneDeep } from 'lodash'
 import tinycolor from 'tinycolor2'
 
-import { getRotate } from 'src/util/chartsRotate.js'
-
 import { formatSalesUnit, formatNumUnit, formatSkuUnit } from './numFormat'
+
+import { getRotate } from '@/util/chartsRotate.js'
+
 /* eslint-disable camelcase */
 /*
     options = {

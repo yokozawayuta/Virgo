@@ -93,16 +93,15 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useStore } from 'vuex'
 
-import { useChart, colorArr } from 'src/util/chart.js'
+import ChartFrame from '@/components/ChartFrame'
+import NButton from '@/components/NButton'
+import { useChart, colorArr } from '@/util/chart.js'
 import {
   formatNumUnit,
   formatSalesUnit,
   numFormat
-} from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-// import { $t } from 'src/boot/i18n'
+} from '@/util/numFormat.js'
+// import { $t } from '@/boot/i18n'
 export default {
   name: 'Bar1',
   components: {
@@ -158,7 +157,7 @@ export default {
                             </tr>
                             </tbody>
                         </table>
-                        
+
                         `
           const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html

@@ -43,8 +43,8 @@
 <script>
 import { defineComponent, watch, ref } from 'vue'
 
-import ResultFrame from 'src/components/ResultFrame.vue'
-import SellerSales from 'src/components/pages/item/itemPriceTrend/SellerSales.vue'
+import ResultFrame from '@/components/ResultFrame.vue'
+import SellerSales from '@/components/pages/item/itemPriceTrend/SellerSales.vue'
 
 import DailyChart from './DailyChart.vue'
 import DailyTable from './DailyTable.vue'

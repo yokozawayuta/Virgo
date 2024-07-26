@@ -35,10 +35,9 @@
 import { defineComponent, reactive, toRefs, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import { toCamelize } from 'src/util'
-
-import Render from 'src/components/pages/item/RenderOld'
+import { $t } from '@/boot/i18n'
+import Render from '@/components/pages/item/RenderOld'
+import { toCamelize } from '@/util'
 
 export default defineComponent({
   name: 'itemBreadcrumb',

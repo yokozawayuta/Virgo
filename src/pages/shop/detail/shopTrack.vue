@@ -84,33 +84,33 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { getTrackData } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { setShopSession } from 'src/util'
+import { initDate } from '../commonJs/date.js'
+import HtmlText from '../component/htmlText.vue'
+import ItemCompare from '../list/compare/itemCompare.vue'
+
+import { getTrackData } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import NSelect from '@/components/form/NSelect.vue'
+import { ItemNoticePanel } from '@/components/pages/item/'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { setShopSession } from '@/util'
 import {
   getHtml,
   filterParams,
   dateIsSameOrBefore,
   dayRangInMonth
-} from 'src/util/diff'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+} from '@/util/diff'
+import { NDownLoad } from '@/util/download'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat'
 
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-import { ItemNoticePanel } from 'src/components/pages/item/'
-
-import { initDate } from '../commonJs/date.js'
-import HtmlText from '../component/htmlText.vue'
-import ItemCompare from '../list/compare/itemCompare.vue'
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，unique_item_code，type: [title, price],date_start, date_end
 export default {
   components: {

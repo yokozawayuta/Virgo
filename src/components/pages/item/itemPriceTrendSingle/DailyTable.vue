@@ -34,13 +34,13 @@
 import { reactive, defineComponent, watch, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import { ChartFrame } from 'src/components'
-import store from 'src/store/index.js'
-import { numFormat } from 'src/util'
+import { $t } from '@/boot/i18n'
+import { ChartFrame } from '@/components'
+import NButton from '@/components/NButton.vue'
+import NTable from '@/components/NTable.vue'
+import store from '@/store/index.js'
+import { numFormat } from '@/util'
 
-import NButton from 'src/components/NButton.vue'
-import NTable from 'src/components/NTable.vue'
 export default defineComponent({
   components: {
     NButton,

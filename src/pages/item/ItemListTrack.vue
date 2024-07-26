@@ -110,34 +110,33 @@ import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 
-import { getItemList } from 'src/api/item'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import {
-  getSmallImg,
-  useMixPagination,
-  numFormat,
-  downloadCsv,
-  downloadExcel
-} from 'src/util/'
-
+import { getItemList } from '@/api/item'
+import { $t } from '@/boot/i18n'
 import {
   ChartFrame,
   NTable,
   NButton,
   ResultFrame,
   Tooltip
-} from 'src/components/'
-import Calculation from 'src/components/Calculation'
+} from '@/components/'
+import Calculation from '@/components/Calculation'
 import {
   ItemBreadcrumbOld,
   ItemSetTrackItemBtn,
   ItemNoticePanel,
   Vhtml
-} from 'src/components/pages/item/'
+} from '@/components/pages/item/'
+import ItemCompareDialog from '@/pages/shop/compare/ItemCompareDialog.vue'
+import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
+import store from '@/store/index.js'
+import {
+  getSmallImg,
+  useMixPagination,
+  numFormat,
+  downloadCsv,
+  downloadExcel
+} from '@/util/'
 
-import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
-import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default {
   components: {
     ResultFrame,

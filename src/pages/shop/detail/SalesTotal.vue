@@ -80,19 +80,18 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash'
 
-import { getSalesTotal } from 'src/api/shop/shop'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { barBaseOption, PieBaseOption, useChart } from 'src/util/chart.js'
-import { getMonthsInRange } from 'src/util/date'
-import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
-import NSelect from 'src/components/form/NSelect.vue'
-
 import { getLocal } from '../list/compare/compare'
+
+import { getSalesTotal } from '@/api/shop/shop'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import ResultFrame from '@/components/ResultFrame'
+import NSelect from '@/components/form/NSelect.vue'
+import store from '@/store/index.js'
+import { barBaseOption, PieBaseOption, useChart } from '@/util/chart.js'
+import { getMonthsInRange } from '@/util/date'
+import { formatSalesUnit, numFormat } from '@/util/numFormat.js'
 
 //  路由接收参数 platform_shop_code, date
 export default {

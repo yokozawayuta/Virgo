@@ -79,12 +79,13 @@
 <script>
 import { reactive, toRefs, toRaw, ref, watch } from 'vue'
 
-import { getNoticeShopList } from 'src/api/dashboard.js'
-import { $t } from 'src/boot/i18n'
-import { dateIsSameOrBefore, weekIsNotFuture } from 'src/util'
-
 import Category from '../compentent/category.vue'
 import WeekPicker from './WeekPicker'
+
+import { getNoticeShopList } from '@/api/dashboard.js'
+import { $t } from '@/boot/i18n'
+import { dateIsSameOrBefore, weekIsNotFuture } from '@/util'
+
 export default {
   name: 'ShopCategoryCondition',
   components: { WeekPicker, Category },

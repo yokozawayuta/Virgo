@@ -111,31 +111,31 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'quasar'
 
-import { getReportConfig } from 'src/api/dashboard.js'
-import { getCompareShopItems } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import { getDateArray } from 'src/util'
+import ItemCompareDialog from '../compare/ItemCompareDialog.vue'
+import { getLocal } from '../list/compare/compare'
+
+import { getReportConfig } from '@/api/dashboard.js'
+import { getCompareShopItems } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip.vue'
+import CategoryCascadeSales from '@/components/categorySales.vue'
+import NSelect from '@/components/form/NSelect.vue'
+import router from '@/router/index.js'
+import { getDateArray } from '@/util'
 import {
   getCalculationName,
   getDashboardDefaultValue
-} from 'src/util/calculation.js'
-import { getMonthsInRange } from 'src/util/date'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+} from '@/util/calculation.js'
+import { getMonthsInRange } from '@/util/date'
+import { NDownLoad } from '@/util/download'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat'
 
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-import CategoryCascadeSales from 'src/components/categorySales.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-
-import ItemCompareDialog from '../compare/ItemCompareDialog.vue'
-import { getLocal } from '../list/compare/compare'
 export default {
   // 接受路由参数 cid_path， shop， date
   name: 'shopItems',

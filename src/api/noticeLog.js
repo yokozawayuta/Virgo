@@ -1,4 +1,4 @@
-import { _post } from 'boot/axios'
+import { _post } from '@/boot/axios'
 
 const NOTICELOG_URL = {
   GETLOG: '/notification/get-log'

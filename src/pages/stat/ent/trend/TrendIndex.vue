@@ -37,14 +37,13 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getTrendData, dlGetTrendData } from 'src/api/stat.js'
-
-import ResultFrame from 'src/components/ResultFrame'
-
 import Bar1 from './Bar1'
 import Line1 from './Line1'
 import Line2 from './Line2'
 import Table1 from './Table1'
+
+import { getTrendData, dlGetTrendData } from '@/api/stat.js'
+import ResultFrame from '@/components/ResultFrame'
 
 export default {
   name: 'TrendIndex',

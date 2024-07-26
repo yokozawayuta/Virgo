@@ -431,11 +431,11 @@
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
 
-import { numFormat } from 'src/util/numFormat.js'
+import ChartFrame from '@/components/ChartFrame'
+import NormalBtn from '@/components/NormalBtn'
+import ToolTip from '@/components/Tooltip'
+import { numFormat } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NormalBtn from 'src/components/NormalBtn'
-import ToolTip from 'src/components/Tooltip'
 export default defineComponent({
   name: 'DetailTable',
   components: {

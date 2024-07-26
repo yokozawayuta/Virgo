@@ -5,8 +5,8 @@ import {
   handleBlock,
   getReadList,
   addReadList
-} from 'src/util/plan.js'
-import 'src/types/plan.js'
+} from '@/util/plan.js'
+import '@/types/plan.js'
 
 export const fetchDataPlanning = async (context) => {
   try {

@@ -8,8 +8,8 @@
 <script>
 import { defineComponent, reactive, toRefs, inject } from 'vue'
 
-import ItemCompareSalesChart from 'src/components/pages/item/compare/partials/ItemCompareSalesChart.vue'
-import ItemCompareSalesCondition from 'src/components/pages/item/compare/partials/ItemCompareSalesCondition.vue'
+import ItemCompareSalesChart from '@/components/pages/item/compare/partials/ItemCompareSalesChart.vue'
+import ItemCompareSalesCondition from '@/components/pages/item/compare/partials/ItemCompareSalesCondition.vue'
 
 export default defineComponent({
   name: '',

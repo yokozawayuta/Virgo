@@ -200,19 +200,17 @@ import { reactive, toRefs, toRaw, computed, watch, nextTick } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { getNoticeShopList } from 'src/api/dashboard'
-import { $t } from 'src/boot/i18n'
+import DashboardCategorySales from '../compentent/dashboardCategorySales.vue'
+
+import { getNoticeShopList } from '@/api/dashboard'
+import { $t } from '@/boot/i18n'
+import NDatePicker from '@/components/form/NDatePicker.vue'
 import {
   dateIsSameOrBefore,
   dayRangInDay,
   getDateArray,
   getLastMonth
-} from 'src/util'
-
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-
-import DashboardCategorySales from '../compentent/dashboardCategorySales.vue'
-
+} from '@/util'
 // import CategorySales from '../compentent/dashboardCategorySales.vue'
 
 export default {

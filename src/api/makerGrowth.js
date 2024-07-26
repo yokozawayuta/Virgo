@@ -1,5 +1,6 @@
-import { _post } from 'boot/axios'
 import { cloneDeep } from 'lodash'
+
+import { _post } from '@/boot/axios'
 
 export const MAKERGROWTH_URL = {
   GETCHILDCATEGORIES: '/growth/get-category-infos',

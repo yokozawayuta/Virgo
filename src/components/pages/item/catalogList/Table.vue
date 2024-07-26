@@ -83,20 +83,19 @@ import {
   orderCatalog,
   deleteCatalog,
   RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { getSmallImg, useMixPagination, numFormat } from 'src/util/'
-
+} from '@/api/item.js'
+import { $t } from '@/boot/i18n'
 import {
   Tooltip,
   ChartFrame,
   NButton,
   NTable,
   ResultFrame
-} from 'src/components/'
-import ItemDeleteCatalogDialog from 'src/components/pages/item/catalogList/partials/ItemDeleteCatalogDialog.vue'
-import ItemRenameCatalog from 'src/components/pages/item/catalogList/partials/ItemRenameCatalog.vue'
+} from '@/components/'
+import ItemDeleteCatalogDialog from '@/components/pages/item/catalogList/partials/ItemDeleteCatalogDialog.vue'
+import ItemRenameCatalog from '@/components/pages/item/catalogList/partials/ItemRenameCatalog.vue'
+import store from '@/store/index.js'
+import { getSmallImg, useMixPagination, numFormat } from '@/util/'
 
 export default defineComponent({
   name: 'CatalogListTable',

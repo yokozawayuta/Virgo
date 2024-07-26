@@ -34,9 +34,10 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import ChartFrame from 'src/components/ChartFrame'
-
 import HotMakerTable from './HotMakerTable'
+
+import ChartFrame from '@/components/ChartFrame'
+
 export default {
   name: 'HotMaker',
   components: {

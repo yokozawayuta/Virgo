@@ -114,9 +114,8 @@ import { reactive, toRefs } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { modifyPwd } from 'src/api/personalInformation'
-
-import NButton from 'src/components/NButton'
+import { modifyPwd } from '@/api/personalInformation'
+import NButton from '@/components/NButton'
 
 export default {
   name: 'resetPassword',
