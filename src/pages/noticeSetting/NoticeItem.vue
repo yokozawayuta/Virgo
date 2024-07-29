@@ -208,7 +208,6 @@ import { numFormat } from 'src/util/numFormat'
 import NTable from 'src/components/NTable.vue'
 import NormalBtn from 'src/components/NormalBtn.vue'
 import Tooltip from 'src/components/Tooltip.vue'
-
 export default defineComponent({
   components: { NormalBtn, NTable },
   setup() {
@@ -266,19 +265,12 @@ export default defineComponent({
           width: 120,
           render(h, scope, $index) {
             return h(
-              'div',
-              { style: { display: 'flex', flexFlow: 'row', alignItems: 'center', justifyContent: 'flex-start' } },
-              [
-                h(
-                  'span',
-                  { style: { color: 'black', marginRight: '10px', whiteSpace: 'nowrap' } },
-                  [scope.rk + '.']
-                ),
-                h(
-                  'img',
-                  { src: scope.item_image, style: { width: '60px', height: '60px' } }
-                )
-              ]
+              <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
+                <span style="color: black; margin-right: 10px;white-space:nowrap">
+                  {scope.rk + '.'}
+                </span>
+                <img src={scope.item_image} style="width:60px;height:60px" />
+              </div>
             )
           }
         },
@@ -289,25 +281,23 @@ export default defineComponent({
           minWidth: 400,
           render(h, scope) {
             return h(
-              'div', { style: { textAlign: 'left' } }, [
-                h('span', { style: { color: 'black' } }, [!state.isAll ? scope.rk + '.' : '']),
-                h(
-                  'a',
-                  {
-                    class: 'shop-hover-underline',
-                    attrs: {
-                      target: '_blank',
-                      href: scope.item_url,
-                      title: scope.item_title && scope.item_title.length > 100 ? scope.item_title : '',
-                    },
-                  },
-                  [
-                    scope.item_title && scope.item_title.length > 100
-                      ? scope.item_title.substring(0, 100) + '...'
-                      : scope.item_title,
-                  ]
-                ),
-              ]
+              <div style="text-align:left">
+                <span style="color: black">
+                  {!state.isAll ? scope.rk + '.' : ''}
+                </span>
+                <a
+                  class="shop-hover-underline"
+                  target="_blank"
+                  href={scope.item_url}
+                  title={
+                    scope?.item_title?.length > 100 ? scope.item_title : ''
+                  }
+                >
+                  {scope?.item_title?.length > 100
+                    ? scope?.item_title?.substring(0, 100) + '...'
+                    : scope.item_title}
+                </a>
+              </div>
             )
           }
         },
@@ -316,18 +306,23 @@ export default defineComponent({
           label: $t('$category'),
           width: 250,
           render(h, scope) {
-            return h('div', { class: 'category' }, [
-              scope?.category?.length > 0
-                ? scope.category.map((item, index) =>
-                    h('span', [
-                      index > 0
-                        ? h('span', { style: { color: '#FF8000' } }, '»')
-                        : null,
-                      ` ${item}`
-                    ])
-                  )
-                : ''
-            ])
+            return h(
+              <div class="category">
+                {scope?.category?.length > 0
+                  ? scope?.category?.map((item, index) => (
+                      <span>
+                        {' '}
+                        {index > 0 ? (
+                          <span style="color:#FF8000">»</span>
+                        ) : (
+                          ''
+                        )}{' '}
+                        {item}
+                      </span>
+                    ))
+                  : ''}
+              </div>
+            )
           }
         },
         {
@@ -335,20 +330,15 @@ export default defineComponent({
           width: 120,
           render(h, scope) {
             return h(
-              'div',
-              [
-                h(
-                  'a',
-                  {
-                    attrs: {
-                      href: scope.shop_url,
-                      target: "_blank",
-                    },
-                    class: "shop-hover-underline"
-                  },
-                  scope.shop_title
-                )
-              ]
+              <div>
+                <a
+                  href={scope.shop_url}
+                  target="_blank"
+                  class="shop-hover-underline"
+                >
+                  {scope.shop_title}
+                </a>
+              </div>
             )
           }
         },
@@ -364,11 +354,20 @@ export default defineComponent({
           prop: 'free_postage',
           width: 40,
           render(h, scope) {
-            return h('div', [
-              h('span', {
-                class: scope.free_postage > 0 ? 'postage-red' : 'postage-blue'
-              }, scope.free_postage > 0 ? $t('$isFreePostage') : $t('$notFreePostage'))
-            ])
+            return h(
+              <div>
+                {' '}
+                <span
+                  class={
+                    scope.free_postage > 0 ? 'postage-red' : 'postage-blue'
+                  }
+                >
+                  {scope.free_postage > 0
+                    ? $t('$isFreePostage')
+                    : $t('$notFreePostage')}
+                </span>
+              </div>
+            )
           }
         },
         {
@@ -376,16 +375,20 @@ export default defineComponent({
           prop: 'has_inventory',
           width: 40,
           render(h, scope) {
-            return h('div', [
-              ' ',
-              h('span', {
-                class: scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
-              }, [
-                scope.has_inventory > 0
-                  ? $t('$isInventory')
-                  : $t('$notInventory')
-              ])
-            ])
+            return h(
+              <div>
+                {' '}
+                <span
+                  class={
+                    scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
+                  }
+                >
+                  {scope.has_inventory > 0
+                    ? $t('$isInventory')
+                    : $t('$notInventory')}
+                </span>
+              </div>
+            )
           }
         },
         {
@@ -394,27 +397,32 @@ export default defineComponent({
           width: 100,
           sortable: 'custom',
           render(h, scope) {
-            return h('div', [
-              ' ',
-              h('span', [scope.point !== '' ? scope.point + $t('$pointUnit') : ''])
-            ])
+            return h(
+              <div>
+                {' '}
+                <span>
+                  {scope.point !== '' ? scope.point + $t('$pointUnit') : ''}
+                </span>
+              </div>
+            )
           }
         },
         {
           headerRender(h, scope) {
-            return h('div', [
-              h('span', $t('$lastSaleAll')),
-              h(Tooltip, {
-                props: {
-                  msg:
+            return (
+              <div>
+                <span>{$t('$lastSaleAll')}</span>
+                <Tooltip
+                  msg={
                     (state.market === 'amazon'
                       ? $t('$amazon')
                       : state.market === 'yahoo'
-                        ? $t('$yahoo')
-                        : $t('$rakuten')) + $t('$salesTooltip')
-                }
-              })
-            ])
+                      ? $t('$yahoo')
+                      : $t('$rakuten')) + $t('$salesTooltip')
+                  }
+                ></Tooltip>
+              </div>
+            )
           },
           children: state.isAll
             ? [
@@ -522,10 +530,12 @@ export default defineComponent({
           width: 55,
           fitColumn: true,
           headerRender(h, scope) {
-            return h('div', null, [
-              `$t('$visitors1') `,
-              h('p', { style: 'margin-bottom: 0px' }, `$t('$visitors2')`)
-            ])
+            return (
+              <div>
+                {$t('$visitors1')}{' '}
+                <p style="margin-bottom: 0px">{$t('$visitors2')}</p>
+              </div>
+            )
           }
         },
         {
@@ -533,10 +543,11 @@ export default defineComponent({
           fitColumn: true,
           width: 70,
           headerRender(h, scope) {
-            return h('div', [
-              $t('$fba'),
-              h('p', { style: { marginBottom: '0px' } }, $t('$visitors'))
-            ])
+            return (
+              <div>
+                {$t('$fba')} <p style="margin-bottom: 0px">{$t('$visitors')}</p>
+              </div>
+            )
           }
         },
         { label: $t('$updateTime'), prop: 'updated_at', width: 120 },
@@ -551,52 +562,26 @@ export default defineComponent({
           width: 250,
           render(h, scope) {
             return h(
-              'div',
-              {
-                style: {
-                  display: 'flex',
-                  flexFlow: 'column',
-                  alignItems: 'flex-start',
-                  justifyContent: 'flex-start',
-                  width: '100%',
-                  textAlign: 'left',
-                  padding: '10px'
-                }
-              },
-              [
-                h(
-                  'span',
-                  [
-                    scope.status?.folder ? scope.status?.folder.join(',') : '--'
-                  ]
-                ),
-                h(
-                  'span',
-                  [
-                    h('span', $t('$notice')),
-                    h('span', { style: { margin: '5px' } }, ':'),
-                    h('span', scope.status?.notificationTitle)
-                  ]
-                ),
-                h(
-                  'span',
-                  { class: state.market === 'amazon' ? 'displayNone' : '' },
-                  [
-                    h('span', $t('$addPrice')),
-                    h('span', { style: { margin: '5px' } }, ':'),
-                    h('span', scope.status?.price_track)
-                  ]
-                ),
-                h(
-                  'span',
-                  { class: state.market === 'amazon' ? 'displayNone' : '' },
-                  [
-                    h('span', $t('$addChangeName')),
-                    h('span', { style: { margin: '5px' } }, ':'),
-                    h('span', scope.status?.title_track)
-                  ]
-                )
-              ]
+              <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
+                <span>
+                  {scope.status?.folder ? scope.status?.folder.join(',') : '--'}
+                </span>
+                <span>
+                  <span>{$t('$notice')}</span>
+                  <span style="margin: '5px'">:</span>
+                  <span>{scope.status?.notificationTitle}</span>
+                </span>
+                <span class={state.market === 'amazon' ? 'displayNone' : ''}>
+                  <span>{$t('$addPrice')}</span>
+                  <span style="margin: '5px'">:</span>
+                  <span>{scope.status?.price_track}</span>
+                </span>
+                <span class={state.market === 'amazon' ? 'displayNone' : ''}>
+                  <span>{$t('$addChangeName')}</span>
+                  <span style="margin: '5px'">:</span>
+                  <span>{scope.status?.title_track}</span>
+                </span>
+              </div>
             )
           }
         },
@@ -605,32 +590,29 @@ export default defineComponent({
           width: 100,
           render(h, scope) {
             return h(
-              'div',
-              [
-                h(
-                  'span',
-                  {
-                    style: {
-                      display: 'inline-block',
-                      width: '72px',
-                      height: '29px',
-                      border: '1px solid #ccc',
-                      cursor: 'pointer',
-                      borderRadius: '5px',
-                      fontSize: '12px',
-                      lineHeight: '29px'
-                    },
-                    onClick: () => {
-                      const url = state.market === 'amazon'
-                        ? `${process.env.BASEURL}/v/item/detail?Cpage=${state.market}&catalogId=&unique_item_code=${encodeURIComponent(scope.unique_item_code)}&type=price`
-                        : `${process.env.BASEURL}/v/item/detail?Cpage=${state.market}&catalogId=&unique_item_code=${encodeURIComponent(scope.unique_item_code)}&type=price`
-
-                      window.open(url, '_blank')
-                    }
-                  },
-                  $t('$itemDetail')
-                )
-              ]
+              <div>
+                <span
+                  style="display:inline-block; width:72px; height:29px; border:1px solid #ccc; cursor:pointer; border-radius:5px; fontSize:12px; line-height:29px;"
+                  onClick={() => {
+                    window.open(
+                      state.market === 'amazon'
+                        ? `${process.env.BASEURL}/v/item/detail?Cpage=${
+                            state.market
+                          }&catalogId=&unique_item_code=${encodeURIComponent(
+                            scope.unique_item_code
+                          )}&type=price`
+                        : `${process.env.BASEURL}/v/item/detail?Cpage=${
+                            state.market
+                          }&catalogId=&unique_item_code=${encodeURIComponent(
+                            scope.unique_item_code
+                          )}&type=price`,
+                      '_blank'
+                    )
+                  }}
+                >
+                  {$t('$itemDetail')}
+                </span>
+              </div>
             )
           }
         }
