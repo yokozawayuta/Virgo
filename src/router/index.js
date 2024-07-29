@@ -50,12 +50,12 @@ Router.beforeEach((to, from, next) => {
   next()
 })
 
-Router.onError((error) => {
-  const pattern = /Loading chunk (\d)+ failed/g
-  const isChunkLoadFailed = error.message.match(pattern)
-  const targetPath = Router.history.pending.fullPath
-  if (isChunkLoadFailed) {
-    Router.replace(targetPath)
-  }
-})
+// Router.onError((error) => {
+//   const pattern = /Loading chunk (\d)+ failed/g
+//   const isChunkLoadFailed = error.message.match(pattern)
+//   const targetPath = Router.history.pending.fullPath
+//   if (isChunkLoadFailed) {
+//     Router.replace(targetPath)
+//   }
+// })
 export default Router

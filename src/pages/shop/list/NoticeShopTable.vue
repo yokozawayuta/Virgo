@@ -159,12 +159,9 @@ export default {
                     href: row.shop_url,
                     target: '_blank'
                   },
-                  domProps: {
-                    innerHTML: row.shop_title
-                  }
-                })
+                },row.shop_title)
               ]),
-              h('NButton', {
+              h(NButton, {
                 colorType: 'orange',
                 style: 'float:right',
                 onClick: (e) => addToCompare(e, row)
@@ -180,7 +177,7 @@ export default {
           headerRender(h) {
             return h('div', [
               h('span', $t('$shop_search_26')),
-              h('ToolTip', { attrs: { msg: $t('$shop_list_45') } })
+              h(ToolTip, { attrs: { msg: $t('$shop_list_45') } })
             ])
           }
         },
@@ -200,7 +197,7 @@ export default {
               h('span', $t('$shop_list_48')),
               h('br'),
               h('span', $t('$shop_list_49')),
-              h('ToolTip', { attrs: { msg } })
+              h(ToolTip, { attrs: { msg } })
             ])
           },
           render(h, row) {
@@ -326,6 +323,7 @@ export default {
         },
         {
           width: 190,
+          // 最近10日売上情勢
           headerRender(h) {
             return h('div', [
               h('span', $t('$shop_list_62')),
@@ -336,28 +334,23 @@ export default {
           render(h, row) {
             return h('div', [
               h(Chart, {
-                props: {
-                  data: row.trend,
-                  key: row,
-                },
+                key: row,
+                data: row.trend
               }),
             ])
           }
         },
         {
+          // 操作
           label: $t('$shop_list_41'),
           width: 80,
           render(h, row) {
             return h('div', {
               style: 'display: flex;justify-content: center;',
             }, [
-              h('NButton', {
-                props: {
-                  colorType: 'white',
-                },
-                on: {
-                  click: (e) => jumpToDetail(e, row),
-                },
+              h(NButton, {
+                colorType: 'white',
+                onClick: (e) => jumpToDetail(e, row)
               }, $t('$shop_list_42')),
             ])
           }
@@ -368,15 +361,13 @@ export default {
           headerRender(h) {
             return h('div', [
               h('input', {
-                attrs: {
-                  type: 'checkbox',
-                  id: 'checkAll',
-                },
                 on: {
                   change(event) {
                     selectAllCheckBox(event.target.checked);
                   },
                 },
+                id: 'checkAll',
+                type: 'checkbox',
                 class: 'all-check',
                 style: 'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);',
               }),
@@ -388,9 +379,7 @@ export default {
           render(h, scope) {
             if (selectable(scope)) {
               return h('input', {
-                attrs: {
-                  type: 'checkbox',
-                },
+                type: 'checkbox',
                 on: {
                   change(event) {
                     selectEachCheckBox(
@@ -405,12 +394,10 @@ export default {
             } else {
               return h('div', [
                 h('input', {
-                  attrs: {
-                    type: 'checkbox',
-                    disabled: true,
-                  },
+                  type: 'checkbox',
+                  disabled: true,
                 }),
-                h('ToolTip', {
+                h(ToolTip, {
                   props: {
                     msg: messageFor31days(scope.notice_date),
                   },
