@@ -1,6 +1,7 @@
-import { _post } from 'boot/axios'
-
 import Validator from './validator'
+
+import { _post } from '@/boot/axios'
+
 const NOTICEITEM_URL = {
   CATALOGDROPDOWN: '/notification/catalog-dropdown',
   GETITEMLIST: '/notification/get-item-list',

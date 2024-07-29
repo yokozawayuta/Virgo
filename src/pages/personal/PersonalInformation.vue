@@ -96,7 +96,7 @@
 import { reactive, toRefs, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { getInformation } from 'src/api/personalInformation.js'
+import { getInformation } from '@/api/personalInformation.js'
 export default {
   name: 'NoticeLog',
   components: {},

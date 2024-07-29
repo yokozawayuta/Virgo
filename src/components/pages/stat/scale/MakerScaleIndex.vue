@@ -34,13 +34,12 @@
 <script>
 import { reactive, toRefs, computed } from 'vue'
 
-import { getScaleData, STAT_URL, _handleParams } from 'src/api/stat.js'
-import { NDownLoad } from 'src/util/download'
-
-import ResultFrame from 'src/components/ResultFrame'
-import Bar1 from 'src/components/pages/stat/scale/Bar1'
-import Pie1 from 'src/components/pages/stat/scale/Pie1'
-import Table1 from 'src/components/pages/stat/scale/Table1'
+import { getScaleData, STAT_URL, _handleParams } from '@/api/stat.js'
+import ResultFrame from '@/components/ResultFrame'
+import Bar1 from '@/components/pages/stat/scale/Bar1'
+import Pie1 from '@/components/pages/stat/scale/Pie1'
+import Table1 from '@/components/pages/stat/scale/Table1'
+import { NDownLoad } from '@/util/download'
 
 export default {
   name: 'TrendIndex',

@@ -58,14 +58,13 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { noticeShopItemAdDetail, MARKETING_URL } from 'src/api/marketing'
-import { NDownLoad } from 'src/util/download'
-
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
-
 import AdTable from './AdTable'
+
+import { noticeShopItemAdDetail, MARKETING_URL } from '@/api/marketing'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import ResultFrame from '@/components/ResultFrame'
+import { NDownLoad } from '@/util/download'
 
 export default {
   name: 'Index',

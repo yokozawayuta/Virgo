@@ -38,8 +38,8 @@
 <script setup>
 import { computed } from 'vue'
 
-import store from 'src/store/index.js'
-import { getTagType } from 'src/util/plan.js'
+import store from '@/store/index.js'
+import { getTagType } from '@/util/plan.js'
 
 const props = defineProps(['autoHeight'])
 

@@ -1,10 +1,10 @@
 import { ElLoadingDirective } from 'element-plus'
 import { boot } from 'quasar/wrappers'
 
-import autoFitColumn from 'src/util/autoFitColumn'
-import drag from 'src/util/drag.js'
-import stickyHeader from 'src/util/stickyHeader'
-import stickyScroller from 'src/util/stickyScroller'
+import autoFitColumn from '@/util/autoFitColumn'
+import drag from '@/util/drag.js'
+import stickyHeader from '@/util/stickyHeader'
+import stickyScroller from '@/util/stickyScroller'
 
 // "async" is optional;
 // more info on params: https://v2.quasar.dev/quasar-cli/boot-files

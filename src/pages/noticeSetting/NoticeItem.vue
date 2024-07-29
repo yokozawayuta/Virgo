@@ -190,7 +190,6 @@
 import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { $t } from 'boot/i18n.js'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
@@ -200,14 +199,15 @@ import {
   getItemList,
   cancelItemNotification,
   setItemNotification
-} from 'src/api/noticeItem'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+} from '@/api/noticeItem'
+import { $t } from '@/boot/i18n.js'
+import NTable from '@/components/NTable.vue'
+import NormalBtn from '@/components/NormalBtn.vue'
+import Tooltip from '@/components/Tooltip.vue'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat'
 
-import NTable from 'src/components/NTable.vue'
-import NormalBtn from 'src/components/NormalBtn.vue'
-import Tooltip from 'src/components/Tooltip.vue'
 export default defineComponent({
   components: { NormalBtn, NTable },
   setup() {

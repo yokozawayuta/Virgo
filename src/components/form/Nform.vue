@@ -50,13 +50,13 @@ import { ref } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
-
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NInput from 'src/components/form/NInput.vue'
-import NRadio from 'src/components/form/NRadio.vue'
-
 import NSelect from './NSelect.vue'
+
+import { $t } from '@/boot/i18n'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import NInput from '@/components/form/NInput.vue'
+import NRadio from '@/components/form/NRadio.vue'
+
 
 export default {
   name: 'Nform',

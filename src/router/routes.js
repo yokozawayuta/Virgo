@@ -1,6 +1,6 @@
-import { $t } from 'boot/i18n'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
 
-import store from 'src/store/index.js'
 const routes = [
   {
     path: '/',

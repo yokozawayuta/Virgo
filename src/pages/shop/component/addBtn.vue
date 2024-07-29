@@ -17,7 +17,7 @@ import { ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { noticeShopItem } from 'src/api/shop/shop'
+import { noticeShopItem } from '@/api/shop/shop'
 export default {
   props: ['value', 'unique_item_code', 'type', 'market', 'platform_shop_code'],
   setup(prop, { emit }) {

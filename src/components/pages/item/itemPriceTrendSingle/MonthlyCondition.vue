@@ -30,7 +30,7 @@
 <script>
 import { defineComponent, reactive, nextTick } from 'vue'
 
-import { DateRange, NButton } from 'src/components'
+import { DateRange, NButton } from '@/components'
 
 export default defineComponent({
   components: {

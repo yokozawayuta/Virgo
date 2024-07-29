@@ -20,7 +20,7 @@
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { filterParams } from 'src/util'
+import { filterParams } from '@/util'
 
 export default defineComponent({
   name: 'FilterForm',

@@ -116,28 +116,28 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { getItemList } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { setShopSession } from 'src/util'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
-
-import CategoryCascade from 'src/components/CategoryCascade.vue'
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-import { ItemNoticePanel } from 'src/components/pages/item/'
-
 import ItemCompareDialog from '../compare/ItemCompareDialog.vue'
 import AddBtnVue from '../component/addBtn.vue'
 import ItemCompare from '../list/compare/itemCompare.vue'
+
+import { getItemList } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n'
+import CategoryCascade from '@/components/CategoryCascade.vue'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip.vue'
+import { ItemNoticePanel } from '@/components/pages/item/'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { setShopSession } from '@/util'
+import { NDownLoad } from '@/util/download'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat'
+
 //  路由接收参数 platform_shop_code ： 店铺code cid_path：类目cid ，itemCode：商品番号也就是商品的code，商品名：item_title, sort_type,order_type
 export default {
   components: {

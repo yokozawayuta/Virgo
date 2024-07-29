@@ -1,6 +1,7 @@
-import { _post } from 'boot/axios'
-
 import { RequestLimit } from './queueRequest'
+
+import { _post } from '@/boot/axios'
+
 export const DASHBOARDURL = {
   SETREPORT: '/dashboard/set-report',
   GETREPORTDATA: '/dashboard/get-report-data',

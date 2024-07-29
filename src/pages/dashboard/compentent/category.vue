@@ -28,9 +28,9 @@
 <script>
 import { reactive, toRefs, watch } from 'vue'
 
-import { getChildrenList, getAllList } from 'src/api/genre.js'
-import { $t } from 'src/boot/i18n'
-import { close, open } from 'src/util/loading'
+import { getChildrenList, getAllList } from '@/api/genre.js'
+import { $t } from '@/boot/i18n'
+import { close, open } from '@/util/loading'
 export default {
   props: {
     cidPath: {},

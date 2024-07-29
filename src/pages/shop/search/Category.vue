@@ -48,8 +48,8 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
-import { $t } from 'src/boot/i18n'
+import { getChildrenList as getCategoryApi } from '@/api/genre.js'
+import { $t } from '@/boot/i18n'
 export default {
   name: 'NCategory',
   props: {

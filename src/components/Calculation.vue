@@ -78,8 +78,8 @@
 <script>
 import { ref, onMounted, watch, onUnmounted } from 'vue'
 
-import store from 'src/store/index.js'
-import { useCalculation } from 'src/util/calculation.js'
+import store from '@/store/index.js'
+import { useCalculation } from '@/util/calculation.js'
 export default {
   name: 'Calculation',
   props: {

@@ -16,12 +16,12 @@
 <script>
 import { computed, reactive, toRefs } from 'vue'
 
-import { getTopData } from 'src/api/statAll.js'
-
-import ResultFrame from 'src/components/ResultFrame'
-
 import Result from './Result'
 import TopCondition from './TopCondition'
+
+import { getTopData } from '@/api/statAll.js'
+import ResultFrame from '@/components/ResultFrame'
+
 export default {
   name: 'TopIndex',
   components: { TopCondition, Result, ResultFrame },

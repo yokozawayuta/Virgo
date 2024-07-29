@@ -8,10 +8,9 @@
 import { defineComponent, reactive, toRefs, ref, provide, inject } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { downloadCsv, downloadExcel } from 'src/util'
-
-import ItemCompareRankingChart from 'src/components/pages/item/compare/partials/ItemCompareRankingChart.vue'
-import ItemCompareRankingCondition from 'src/components/pages/item/compare/partials/ItemCompareRankingCondition.vue'
+import ItemCompareRankingChart from '@/components/pages/item/compare/partials/ItemCompareRankingChart.vue'
+import ItemCompareRankingCondition from '@/components/pages/item/compare/partials/ItemCompareRankingCondition.vue'
+import { downloadCsv, downloadExcel } from '@/util'
 
 export default defineComponent({
   name: 'ItemCompareRanking',

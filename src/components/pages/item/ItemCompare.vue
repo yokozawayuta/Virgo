@@ -49,7 +49,7 @@
 import { defineComponent, reactive, toRefs, inject, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import NButton from 'src/components/NButton'
+import NButton from '@/components/NButton'
 
 export default defineComponent({
   name: 'Compare',

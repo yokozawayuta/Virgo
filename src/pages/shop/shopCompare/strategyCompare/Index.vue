@@ -54,22 +54,22 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { getStrategyCompare, SHOP_URL } from 'src/api/shop.js'
-import { $t } from 'src/boot/i18n.js'
-import { getMonthsInRange } from 'src/util/date.js'
-import { dateIsSameOrBefore } from 'src/util/diff.js'
-import { NDownLoad } from 'src/util/download'
-
-import ConditionFrame from 'src/components/ConditionFrame'
-import DateRange from 'src/components/DateRange'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
-import CategoryCascadeSales from 'src/components/categorySales'
-
 import { getShopMonth } from '../../commonJs/date.js'
 import { getLocal } from '../../list/compare/compare'
 import MonthTable from '../shopTrend/MonthTable'
 import ChartTable from './ChartTable'
+
+import { getStrategyCompare, SHOP_URL } from '@/api/shop.js'
+import { $t } from '@/boot/i18n.js'
+import ConditionFrame from '@/components/ConditionFrame'
+import DateRange from '@/components/DateRange'
+import NButton from '@/components/NButton'
+import ResultFrame from '@/components/ResultFrame'
+import CategoryCascadeSales from '@/components/categorySales'
+import { getMonthsInRange } from '@/util/date.js'
+import { dateIsSameOrBefore } from '@/util/diff.js'
+import { NDownLoad } from '@/util/download'
+
 export default {
   name: 'Index',
   components: {

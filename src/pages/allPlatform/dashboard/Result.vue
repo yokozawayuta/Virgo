@@ -32,11 +32,12 @@
 <script>
 import { ref, watch } from 'vue'
 
-import ResultFrame from 'src/components/ResultFrame'
-
 import HotItem from './HotItem'
 import HotMaker from './HotMaker'
 import Line1 from './Line1'
+
+import ResultFrame from '@/components/ResultFrame'
+
 export default {
   name: 'Result',
   components: { ResultFrame, Line1, HotItem, HotMaker },

@@ -92,33 +92,16 @@ import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
-import {
-  searchItem,
-  getCatalogs,
-  getCatalogList,
-  ITEM_URL,
-  RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { NDownLoad, getSmallImg, useMixPagination, numFormat } from 'src/util/'
+import { searchItem, getCatalogs, getCatalogList, ITEM_URL, RESPONSE_CODE_SUCCESS } from '@/api/item.js'
+import { $t } from '@/boot/i18n'
+import { ChartFrame, NButton, NTable, ResultFrame, Tooltip } from '@/components/'
+import NSelect from '@/components/form/NSelect'
+import { ItemNoticeDialog, ItemNoticePanel, Vhtml } from '@/components/pages/item/'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
+import store from '@/store/index.js'
+import { NDownLoad, getSmallImg, useMixPagination, numFormat } from '@/util/'
 
-import {
-  ChartFrame,
-  NButton,
-  NTable,
-  ResultFrame,
-  Tooltip
-} from 'src/components/'
-import NSelect from 'src/components/form/NSelect'
-import {
-  ItemNoticeDialog,
-  ItemNoticePanel,
-  Vhtml
-} from 'src/components/pages/item/'
-
-import { getLocal } from 'src/pages/shop/list/compare/compare'
-import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   inheritAttrs: false,
   name: 'searchItemTableAmazon',

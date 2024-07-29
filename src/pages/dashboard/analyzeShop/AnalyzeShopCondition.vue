@@ -62,9 +62,9 @@ import { defineProps, onMounted, reactive, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { getMyShop } from 'src/api/company'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
+import { getMyShop } from '@/api/company'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
 const props = defineProps({
   defaultCondition: {}
 })

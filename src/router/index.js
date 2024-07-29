@@ -5,10 +5,11 @@ import {
   createWebHashHistory
 } from 'vue-router'
 
-import store from 'src/store/index.js'
-
 import routes from './routes'
-// import { open, close } from 'src/util/loading.js'
+
+import store from '@/store/index.js'
+
+// import { open, close } from '@/util/loading.js'
 /*
  * If not building with SSR mode, you can
  * directly export the Router instantiation;

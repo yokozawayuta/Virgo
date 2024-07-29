@@ -16,9 +16,10 @@
 <script>
 import { useRoute } from 'vue-router'
 
-import { getLocal } from 'src/pages/shop/list/compare/compare'
-
 import DateIcon from './DateIcon'
+
+import { getLocal } from '@/pages/shop/list/compare/compare'
+
 export default {
   name: 'NDatePicker',
 

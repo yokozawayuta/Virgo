@@ -61,18 +61,18 @@
 import { reactive, toRefs, watch, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'boot/i18n.js'
 import { debounce } from 'lodash'
-
-import router from 'src/router/index.js'
-import { filterParams } from 'src/util/diff'
-
-import Calculation from 'src/components/Calculation'
 
 import CategoryCompare from './categoryCompare/Index'
 import ShopItems from './shopItems.vue'
 import ShopTrend from './shopTrend/Index'
 import StrategyCompare from './strategyCompare/Index'
+
+import { $t } from '@/boot/i18n.js'
+import Calculation from '@/components/Calculation'
+import router from '@/router/index.js'
+import { filterParams } from '@/util/diff'
+
 export default {
   components: {
     ShopItems,

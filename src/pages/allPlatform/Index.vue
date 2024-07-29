@@ -44,11 +44,12 @@
 <script>
 import { reactive, toRefs, nextTick } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-
 import LeftCondition from './LeftCondition'
 import HotProductIndex from './hotProduct/Index'
 import ScaleIndex from './scale/Index'
+
+import { $t } from '@/boot/i18n'
+
 export default {
   name: 'Index',
   components: {

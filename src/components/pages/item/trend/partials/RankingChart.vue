@@ -6,8 +6,8 @@
 <script>
 import { computed, defineComponent, onMounted, watch } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
+import { $t } from '@/boot/i18n'
+import { useChart } from '@/util/chart.js'
 export default defineComponent({
   props: {
     chartId: {

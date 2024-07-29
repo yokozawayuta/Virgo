@@ -60,9 +60,10 @@
 import { ref, reactive, toRefs, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import store from 'src/store/index.js'
-
 import Category from './components/Category'
+
+import store from '@/store/index.js'
+
 export default {
   name: 'Index',
   components: { Category },

@@ -17,13 +17,13 @@
 <script>
 import { computed, reactive, toRefs } from 'vue'
 
-import { getJanData, STATALL_URL } from 'src/api/statAll.js'
-import { NDownLoad } from 'src/util/download'
-
-import ResultFrame from 'src/components/ResultFrame'
-
 import Result from './Result'
 import TopCondition from './TopCondition'
+
+import { getJanData, STATALL_URL } from '@/api/statAll.js'
+import ResultFrame from '@/components/ResultFrame'
+import { NDownLoad } from '@/util/download'
+
 export default {
   name: 'Index',
   components: { TopCondition, Result, ResultFrame },

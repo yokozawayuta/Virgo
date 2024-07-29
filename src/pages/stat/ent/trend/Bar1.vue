@@ -36,12 +36,12 @@
 <script>
 import { reactive, toRefs, onMounted } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NLegend from '@/components/NLegend'
+import { useChart } from '@/util/chart.js'
+import { numFormat } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NLegend from 'src/components/NLegend'
 export default {
   name: 'Bar1',
   components: {

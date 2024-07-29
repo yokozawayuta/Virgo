@@ -29,11 +29,11 @@ import { reactive, toRefs, nextTick, computed } from 'vue'
 
 import dayjs from 'dayjs'
 
-import { $t } from 'src/boot/i18n'
-import { numFormat, getShare } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NTable from '@/components/NTable'
+import { numFormat, getShare } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
 export default {
   name: 'ScaleTable',
   components: {

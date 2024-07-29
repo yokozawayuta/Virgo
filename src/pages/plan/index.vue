@@ -27,11 +27,11 @@ import { ref, onMounted } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-
 import detailBox from './detailBox.vue'
 import planBox from './planBox.vue'
+
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
 
 const breadCrumb = ref([])
 const totalBox = ref()

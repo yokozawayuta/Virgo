@@ -23,7 +23,7 @@
 <script>
 import { defineComponent } from 'vue'
 
-import { NButton } from 'src/components'
+import { NButton } from '@/components'
 
 export default defineComponent({
   components: {

@@ -288,14 +288,13 @@ import { ref, computed, watch } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
-import { getAllAuth as getAllAuthApi, getNotices } from 'src/api/base.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { clearNintLocalStorage } from 'src/util/localstorage.js'
-
-import Error from 'src/pages/Error'
-import ErrorExpired from 'src/pages/ErrorExpired'
-import ErrorNoAuth from 'src/pages/ErrorNoAuth'
+import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
+import Error from '@/pages/Error'
+import ErrorExpired from '@/pages/ErrorExpired'
+import ErrorNoAuth from '@/pages/ErrorNoAuth'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { clearNintLocalStorage } from '@/util/localstorage.js'
 
 export default {
   name: 'MainLayout',
