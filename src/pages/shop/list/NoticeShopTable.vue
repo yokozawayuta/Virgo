@@ -155,10 +155,8 @@ export default {
                 paypay,
                 h('a', {
                   class: 'shop-hover-underline',
-                  attrs: {
-                    href: row.shop_url,
-                    target: '_blank'
-                  },
+                  href: row.shop_url,
+                  target: '_blank'
                 },row.shop_title)
               ]),
               h(NButton, {
@@ -169,6 +167,7 @@ export default {
             ])
           }
         },
+        // ジャンル
         {
           prop: 'main_category_title',
           minWidth: 70,
@@ -177,10 +176,11 @@ export default {
           headerRender(h) {
             return h('div', [
               h('span', $t('$shop_search_26')),
-              h(ToolTip, { attrs: { msg: $t('$shop_list_45') } })
+              h(ToolTip, { msg: $t('$shop_list_45') })
             ])
           }
         },
+        // 上昇指数
         {
           minWidth: 50,
           fitColumn: true,
@@ -197,7 +197,7 @@ export default {
               h('span', $t('$shop_list_48')),
               h('br'),
               h('span', $t('$shop_list_49')),
-              h(ToolTip, { attrs: { msg } })
+              h(ToolTip, { msg })
             ])
           },
           render(h, row) {
@@ -206,11 +206,13 @@ export default {
             }, row.explosive_index)
           }
         },
+        // 上昇時間
         {
           label: $t('$shop_list_50'),
           prop: 'explosive_date',
           width: 100
         },
+        // 商品数
         {
           label: $t('$shop_list_51'),
           prop: 'item_num',
@@ -219,6 +221,7 @@ export default {
           fitColumn: true,
           sortable: state.market === 'amazon' ? 'custom' : false
         },
+        // ランク入り商品数
         {
           prop: 'hot_item_num',
           minWidth: 90,
@@ -232,6 +235,7 @@ export default {
             ])
           }
         },
+        // 直近売上指数
         {
           label: $t('$shop_list_53'),
           children: [
@@ -315,15 +319,16 @@ export default {
             }
           ]
         },
+        // 追跡時間
         {
           label: $t('$shop_list_61'),
           prop: 'notice_date',
           width: 100,
           sortable: 'custom'
         },
+        // 最近10日売上情勢
         {
           width: 190,
-          // 最近10日売上情勢
           headerRender(h) {
             return h('div', [
               h('span', $t('$shop_list_62')),
@@ -340,8 +345,8 @@ export default {
             ])
           }
         },
+        // 操作
         {
-          // 操作
           label: $t('$shop_list_41'),
           width: 80,
           render(h, row) {
@@ -355,23 +360,20 @@ export default {
             ])
           }
         },
-
         // selector Checkbox
         {
           headerRender(h) {
             return h('div', [
               h('input', {
-                on: {
-                  change(event) {
-                    selectAllCheckBox(event.target.checked);
-                  },
+                onChange: (e) => {
+                  selectAllCheckBox(e.target.checked);
                 },
                 id: 'checkAll',
                 type: 'checkbox',
                 class: 'all-check',
                 style: 'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);',
               }),
-              h('label', { attrs: { for: 'checkAll' } }, $t('$choose')),
+              h('label', { for: 'checkAll' }, $t('$choose')),
             ])
           },
           label: $t('$choose'),
@@ -380,16 +382,14 @@ export default {
             if (selectable(scope)) {
               return h('input', {
                 type: 'checkbox',
-                on: {
-                  change(event) {
-                    selectEachCheckBox(
-                      scope.platform_shop_code,
-                      event.target.checked
-                    );
-                  },
-                },
                 class: 'each-check',
                 style: 'transform: scale(1.4);',
+                onChange: (e) => {
+                  selectEachCheckBox(
+                    scope.platform_shop_code,
+                    e.target.checked
+                  )
+                }
               })
             } else {
               return h('div', [
@@ -398,9 +398,7 @@ export default {
                   disabled: true,
                 }),
                 h(ToolTip, {
-                  props: {
-                    msg: messageFor31days(scope.notice_date),
-                  },
+                  msg: messageFor31days(scope.notice_date),
                 }),
               ])
             }
