@@ -267,17 +267,34 @@ export default defineComponent({
             return h(
               'div',
               {
-                style: { display: 'flex', flexFlow: 'row', alignItems: 'center', justifyContent: 'flex-start' }
+                style: {
+                  display: 'flex',
+                  flexFlow: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'flex-start'
+                }
               },
               [
                 h(
                   'span',
-                  { style: { color: 'black', marginRight: '10px', whiteSpace: 'nowrap' } },
+                  {
+                    style: {
+                      color: 'black',
+                      marginRight: '10px',
+                      whiteSpace: 'nowrap'
+                    }
+                  },
                   [scope.rk + '.']
                 ),
                 h(
                   'img',
-                  { src: scope.item_image, style: { width: '60px', height: '60px' } }
+                  {
+                    src: scope.item_image,
+                    style: {
+                      width: '60px',
+                      height: '60px'
+                    }
+                  }
                 )
               ]
             )
