@@ -62,7 +62,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuth('ReportVisible') &&
+                  getAllAuth('StatEntReport') &&
                   ($route.fullPath.indexOf('/statEnt') > -1 ||
                     $route.fullPath.indexOf('/attributeAll') > -1)
                 "
