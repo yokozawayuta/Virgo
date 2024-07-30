@@ -20,9 +20,8 @@ import { reactive, onMounted, toRefs } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { useChart } from 'src/util/chart.js'
-
-import { calChartAxis } from 'src/pages/dashboard/shopCategory/calChartAxis.js'
+import { calChartAxis } from '@/pages/dashboard/shopCategory/calChartAxis.js'
+import { useChart } from '@/util/chart.js'
 
 export default {
   name: 'RankLine',

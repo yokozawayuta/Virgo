@@ -63,16 +63,15 @@ import {
   getItemsTrendRank,
   getItemsTrendSales,
   RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
-import { downloadCsv, downloadExcel } from 'src/util'
-
-import Calculation from 'src/components/Calculation'
-import { ItemBreadcrumbOld } from 'src/components/pages/item/'
-import AmazonChart from 'src/components/pages/item/compare/Amazon.vue'
-import Ranking from 'src/components/pages/item/compare/Ranking.vue'
-import Sales from 'src/components/pages/item/compare/Sales.vue'
-import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
+} from '@/api/item.js'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import { ItemBreadcrumbOld } from '@/components/pages/item/'
+import AmazonChart from '@/components/pages/item/compare/Amazon.vue'
+import Ranking from '@/components/pages/item/compare/Ranking.vue'
+import Sales from '@/components/pages/item/compare/Sales.vue'
+import ItemCompareResultTable from '@/components/pages/item/compare/partials/ItemCompareResultTable.vue'
+import { downloadCsv, downloadExcel } from '@/util'
 
 export default defineComponent({
   name: 'ItemCompareIndex',

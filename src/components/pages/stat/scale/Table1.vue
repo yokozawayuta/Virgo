@@ -57,13 +57,13 @@ import { useStore } from 'vuex'
 
 import { cloneDeep } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
-import { numFormat, getShare } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable'
+import Tooltip from '@/components/Tooltip'
+import { numFormat, getShare } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import Tooltip from 'src/components/Tooltip'
 export default {
   name: 'Table1',
   components: {

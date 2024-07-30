@@ -34,9 +34,9 @@
 import { reactive, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import ChartFrame from 'src/components/ChartFrame'
-
 import PieChart from './PieChart'
+
+import ChartFrame from '@/components/ChartFrame'
 
 export default {
   name: 'Pie',

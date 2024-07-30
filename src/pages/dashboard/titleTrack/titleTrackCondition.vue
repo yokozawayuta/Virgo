@@ -55,7 +55,7 @@
 <script>
 import { reactive, toRefs, toRaw } from 'vue'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
 
 export default {
   props: ['defaultCondition', 'reportType'],

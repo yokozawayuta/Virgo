@@ -133,10 +133,10 @@
 <script>
 import { defineComponent, reactive, ref, nextTick, toRefs, watch } from 'vue'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton.vue'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import Top10PieChart from 'src/components/pages/item/itemPriceTrend/Top10PieChart.vue'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton.vue'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import Top10PieChart from '@/components/pages/item/itemPriceTrend/Top10PieChart.vue'
 export default defineComponent({
   components: {
     ConditionFrame,

@@ -730,7 +730,7 @@
 <script>
 import { reactive, toRefs, computed, watch } from 'vue'
 
-import { numFormat } from 'src/util/numFormat.js'
+import { numFormat } from '@/util/numFormat.js'
 export default {
   name: 'Index',
   setup() {

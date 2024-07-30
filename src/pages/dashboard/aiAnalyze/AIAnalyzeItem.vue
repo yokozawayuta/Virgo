@@ -67,10 +67,11 @@ import { computed, defineProps, onMounted, reactive, ref, watch } from 'vue'
 
 import dayjs from 'dayjs'
 
-import imgURL from 'src/assets/img/sample_img_4@1x.png'
-
 import AIAnalyzeEmpty from './AIAnalyzeEmpty.vue'
 import AINewRankOrHotItemChart from './AINewRankOrHotItemChart.vue'
+
+import imgURL from '@/assets/img/sample_img_4@1x.png'
+
 const props = defineProps(['isMain', 'data'])
 
 const state = reactive({

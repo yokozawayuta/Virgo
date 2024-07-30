@@ -55,30 +55,29 @@ import { useRoute } from 'vue-router'
 
 import { cloneDeep, debounce } from 'lodash'
 
-import { shopAdsAnalysis, MARKETING_URL } from 'src/api/marketing.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import {
-  dateIsSameOrBefore,
-  dayRangInMonth,
-  filterParams
-} from 'src/util/diff.js'
-import { NDownLoad } from 'src/util/download'
-import { numFormat } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip'
-import NDatePicker from 'src/components/form/NDatePicker'
-
 import { colorExplosive } from '../commonJs/colorExplosive.js'
 import { disabledDate, initDate } from '../commonJs/date.js'
 import AdIcon from '../component/adIcon/AdIcon.vue'
 import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
+
+import { shopAdsAnalysis, MARKETING_URL } from '@/api/marketing.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip'
+import NDatePicker from '@/components/form/NDatePicker'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import {
+  dateIsSameOrBefore,
+  dayRangInMonth,
+  filterParams
+} from '@/util/diff.js'
+import { NDownLoad } from '@/util/download'
+import { numFormat } from '@/util/numFormat.js'
 
 export default {
   name: 'ShopAds',

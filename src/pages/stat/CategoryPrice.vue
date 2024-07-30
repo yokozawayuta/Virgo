@@ -80,19 +80,20 @@ import Oldie from 'highcharts/modules/oldie'
 import Variwide from 'highcharts/modules/variwide'
 import Xrange from 'highcharts/modules/xrange'
 
-import { getPriceDifferData, dlGetPriceDifferData } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { colorArr } from 'src/util/chart'
-import { numFormat, formatSkuUnit } from 'src/util/numFormat'
+import { getPriceDifferData, dlGetPriceDifferData } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import store from '@/store/index.js'
+import { colorArr } from '@/util/chart'
+import { numFormat, formatSkuUnit } from '@/util/numFormat'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
 Xrange(Highcharts)
 Exporting(Highcharts)
 Oldie(Highcharts)
 Variwide(Highcharts)
+
 export default {
   components: { ResultFrame, ChartFrame, NTable },
   name: 'CategoryPrice',

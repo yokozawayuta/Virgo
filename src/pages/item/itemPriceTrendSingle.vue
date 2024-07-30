@@ -38,18 +38,18 @@ import {
   getItemsTrendSales,
   getItemTrendDetail,
   getRelationAsins
-} from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { arrayToString, getAddDate, downloadCsv, downloadExcel } from 'src/util'
-import { getMonthsInRange } from 'src/util/date.js'
+} from '@/api/item.js'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
+import { arrayToString, getAddDate, downloadCsv, downloadExcel } from '@/util'
+import { getMonthsInRange } from '@/util/date.js'
 
-import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
-import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.vue'
-import Result from 'src/components/pages/item/itemPriceTrendSingle/Result.vue'
-import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
+import ItemPriceTrendBreadCrumb from '@/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
+import Condition from '@/components/pages/item/itemPriceTrendSingle/Condition.vue'
+import Result from '@/components/pages/item/itemPriceTrendSingle/Result.vue'
+import ItemPriceTrendTab from '@/components/pages/item/tab/ItemPriceTrendTab.vue'
 
-import { initDate } from 'src/pages/shop/commonJs/date'
+import { initDate } from '@/pages/shop/commonJs/date'
 
 export default defineComponent({
   components: {

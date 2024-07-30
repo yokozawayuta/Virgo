@@ -79,9 +79,9 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
+import NButton from '@/components/NButton'
 
-import NButton from 'src/components/NButton'
 export default {
   name: 'Compare',
   components: {

@@ -598,16 +598,15 @@ import { useRoute } from 'vue-router'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAllAuth as getAllAuthApi, getNotices } from 'src/api/base.js'
-import { getDateRange } from 'src/api/shop/shop.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { initVuexCalculation } from 'src/util/calculation.js'
-import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
-
-import Error from 'src/pages/Error'
-import ErrorExpired from 'src/pages/ErrorExpired'
-import ErrorNoAuth from 'src/pages/ErrorNoAuth'
+import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
+import { getDateRange } from '@/api/shop/shop.js'
+import Error from '@/pages/Error'
+import ErrorExpired from '@/pages/ErrorExpired'
+import ErrorNoAuth from '@/pages/ErrorNoAuth'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { initVuexCalculation } from '@/util/calculation.js'
+import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
 export default {
   name: 'MainLayout',

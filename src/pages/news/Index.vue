@@ -94,7 +94,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 
-import { getNoticeList } from 'src/api/base.js'
+import { getNoticeList } from '@/api/base.js'
 export default {
   name: 'Index',
   setup() {

@@ -6,8 +6,8 @@
 <script>
 import { defineComponent } from 'vue'
 
-import PriceTable from 'src/components/pages/item/itemPriceTrend/Daily/Table/PriceTable.vue'
-import SalesTable from 'src/components/pages/item/itemPriceTrend/Daily/Table/SalesTable.vue'
+import PriceTable from '@/components/pages/item/itemPriceTrend/Daily/Table/PriceTable.vue'
+import SalesTable from '@/components/pages/item/itemPriceTrend/Daily/Table/SalesTable.vue'
 
 export default defineComponent({
   components: {

@@ -46,15 +46,14 @@
 import { defineComponent, reactive, toRefs, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-
-import Calculation from 'src/components/Calculation'
-
 import NoticeItem from './NoticeItem.vue'
 import NoticeLog from './NoticeLog.vue'
 import NoticeSetting from './NoticeSetting.vue'
+
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 
 export default defineComponent({
   components: { NoticeSetting, NoticeItem, NoticeLog, Calculation },

@@ -1,4 +1,4 @@
-import { _post } from 'boot/axios'
+import { _post } from '@/boot/axios'
 
 export const BASE_URL = {
   GETALLAUTH: '/auth/get-all-auths',

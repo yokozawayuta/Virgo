@@ -37,12 +37,11 @@
 import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import { filterParams } from 'src/util/diff'
-
-import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
-import ItemListTab from 'src/components/pages/item/tab/ItemListTab.vue'
-import ItemTrackSearch from 'src/components/pages/item/trackFromItemList/Search.vue'
+import { $t } from '@/boot/i18n'
+import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
+import ItemListTab from '@/components/pages/item/tab/ItemListTab.vue'
+import ItemTrackSearch from '@/components/pages/item/trackFromItemList/Search.vue'
+import { filterParams } from '@/util/diff'
 
 const selectedTab = ''
 const currentBreadCrumb = ref([])

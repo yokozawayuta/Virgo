@@ -32,12 +32,8 @@ export const loading = (state, payload) => {
   state.isLoading = payload
 }
 
-export const initBlock = (state, text) => {
+export const updateBlock = (state, text) => {
   state.contentBlocks = [text]
-}
-
-export const addBlock = (state, block) => {
-  state.contentBlocks.push(block)
 }
 
 /**

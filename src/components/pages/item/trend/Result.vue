@@ -89,14 +89,13 @@
 import { computed, defineComponent, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-import store from 'src/store/index.js'
-
-import ChartFrame from 'src/components/ChartFrame.vue'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
-import ItemList from 'src/components/pages/item/trend/partials/ItemList.vue'
-import RankingChart from 'src/components/pages/item/trend/partials/RankingChart.vue'
-import SalesChart from 'src/components/pages/item/trend/partials/SalesChart.vue'
+import ChartFrame from '@/components/ChartFrame.vue'
+import NButton from '@/components/NButton'
+import ResultFrame from '@/components/ResultFrame'
+import ItemList from '@/components/pages/item/trend/partials/ItemList.vue'
+import RankingChart from '@/components/pages/item/trend/partials/RankingChart.vue'
+import SalesChart from '@/components/pages/item/trend/partials/SalesChart.vue'
+import store from '@/store/index.js'
 
 export default defineComponent({
   components: {

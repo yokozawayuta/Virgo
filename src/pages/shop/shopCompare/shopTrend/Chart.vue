@@ -36,13 +36,12 @@
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import { symbolList } from '@/pages/stat/component/lineSymbol.js'
+import { useChart } from '@/util/chart.js'
+import { numFormat } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-
-import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
 export default {
   name: 'LineChart',
   components: {

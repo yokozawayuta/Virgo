@@ -1,4 +1,4 @@
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
 
 export default () => {
   const path2linkName = {

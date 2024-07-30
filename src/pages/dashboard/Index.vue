@@ -100,15 +100,15 @@
 import { reactive, toRefs, computed, ref, nextTick, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import Report from './Report'
+
 import {
   setDashboardLayout,
   listReport as listReportApi
-} from 'src/api/dashboard.js'
-import store from 'src/store/index.js'
+} from '@/api/dashboard.js'
+import { Tooltip, NButton } from '@/components/index.js'
+import store from '@/store/index.js'
 
-import { Tooltip, NButton } from 'src/components/index.js'
-
-import Report from './Report'
 export default {
   name: 'Index',
   components: {

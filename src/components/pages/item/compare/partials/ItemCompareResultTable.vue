@@ -50,13 +50,12 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { numFormat } from 'src/util/numFormat'
-
-import { ChartFrame, NButton, NTable } from 'src/components/'
-import { Vhtml } from 'src/components/pages/item/'
+import { $t } from '@/boot/i18n'
+import { ChartFrame, NButton, NTable } from '@/components/'
+import { Vhtml } from '@/components/pages/item/'
+import store from '@/store/index.js'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { numFormat } from '@/util/numFormat'
 
 export default defineComponent({
   name: 'CompareResult',

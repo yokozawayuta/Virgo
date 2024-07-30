@@ -4,9 +4,9 @@
 <script>
 import { ref, onMounted } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import { useChart } from '@/util/chart.js'
+import { numFormat } from '@/util/numFormat.js'
 export default {
   name: 'Chart',
   props: {
