@@ -449,7 +449,7 @@ export default {
       delete condition.value.calculation
       if (!force) {
         if (authVisibleMap.get('gender').value) {
-          condition.value.gender = condition.value.gender || 0
+          condition.value.gender = condition.value.gender || "0"
         }
         if (authVisibleMap.get('date').value) {
           if (!condition.value.date_start) {
@@ -471,7 +471,7 @@ export default {
         })
 
         if (authVisibleMap.get('gender').value) {
-          condition.value.gender = 0
+          condition.value.gender = "0"
         }
 
         if (authVisibleMap.get('date').value) {
