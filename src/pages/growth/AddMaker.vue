@@ -177,14 +177,14 @@
 <script>
 import { defineComponent, reactive, toRefs, computed, watch } from 'vue'
 
-import { $t as t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
-import { saveNoticeMaker, getMaker } from 'src/api/makerGrowth.js'
-import { saveNoticeShop, getShop } from 'src/api/shopGrowth.js'
+import { saveNoticeMaker, getMaker } from '@/api/makerGrowth.js'
+import { saveNoticeShop, getShop } from '@/api/shopGrowth.js'
+import { $t as t } from '@/boot/i18n.js'
+import NormalBtn from '@/components/NormalBtn'
 
-import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
   name: 'Condition',
   components: {

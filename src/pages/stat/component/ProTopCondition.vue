@@ -39,10 +39,10 @@ import { reactive, computed, toRefs, watch } from 'vue'
 
 import { cloneDeep, debounce } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
+import DateRange from '@/components/DateRange'
+import NStatSelect from '@/components/NStatSelect.vue'
 
-import DateRange from 'src/components/DateRange'
-import NStatSelect from 'src/components/NStatSelect.vue'
 export default {
   components: { DateRange, NStatSelect },
   props: ['isSimple', 'isTagGroup', 'tab', 'condition', 'monthOption'],

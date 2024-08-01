@@ -19,13 +19,13 @@
 <script>
 import { computed, reactive, toRefs, nextTick } from 'vue'
 
-import { STATALL_URL, getCategoryData } from 'src/api/statAll.js'
-import { NDownLoad } from 'src/util/download'
-
-import ResultFrame from 'src/components/ResultFrame'
-
 import Result from './Result'
 import TopCondition from './TopCondition'
+
+import { STATALL_URL, getCategoryData } from '@/api/statAll.js'
+import ResultFrame from '@/components/ResultFrame'
+import { NDownLoad } from '@/util/download'
+
 export default {
   name: 'Index',
   components: { TopCondition, Result, ResultFrame },

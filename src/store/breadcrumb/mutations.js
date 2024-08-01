@@ -1,6 +1,6 @@
 import { cloneDeep } from 'lodash'
 
-import router from 'src/router/index.js'
+import router from '@/router/index.js'
 
 export const handleError = (state, err) => {
   console.log(err)

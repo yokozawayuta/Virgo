@@ -24,10 +24,10 @@
 import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
 
-import { renameCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
+import { renameCatalog, RESPONSE_CODE_SUCCESS } from '@/api/item.js'
+import { $t } from '@/boot/i18n.js'
 
 export default defineComponent({
   name: 'RenameForm',

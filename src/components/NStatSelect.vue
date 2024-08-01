@@ -50,7 +50,7 @@ import { defineComponent, onMounted, onUnmounted, ref } from 'vue'
 
 import { debounce } from 'lodash'
 
-import Tooltip from 'src/components/Tooltip.vue'
+import Tooltip from '@/components/Tooltip.vue'
 export default defineComponent({
   name: 'NStatSelect',
   props: ['modelValue', 'dataList', 'title', 'Id', 'disabled', 'tooltip'],

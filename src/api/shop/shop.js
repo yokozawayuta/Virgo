@@ -1,9 +1,9 @@
-import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
 
-import { isDateIntervalExceedsOneYear } from 'src/util/date'
-import { NDownLoad } from 'src/util/download'
-import { open, close } from 'src/util/loading.js'
+import { _post } from '@/boot/axios'
+import { isDateIntervalExceedsOneYear } from '@/util/date'
+import { NDownLoad } from '@/util/download'
+import { open, close } from '@/util/loading.js'
 export const SHOP_URL = {
   GETITEMLISTTRACK: '/shop/get-item-list-track',
   GETITEMLIST: '/shop/get-item-list',

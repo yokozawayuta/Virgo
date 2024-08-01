@@ -87,34 +87,34 @@ import { useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 
-import { getTrack } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
+import HtmlText from '../component/htmlText.vue'
+import { getLocal } from '../list/compare/compare'
+import ItemCompare from '../list/compare/itemCompare.vue'
+
+import { getTrack } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip'
+import CategoryCascadeSales from '@/components/categorySales.vue'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import NSelect from '@/components/form/NSelect.vue'
+import { ItemNoticePanel } from '@/components/pages/item/'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 import {
   dateIsSameOrBefore,
   dayRangInMonth,
   getHtml,
   setShopSession
-} from 'src/util/diff'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+} from '@/util/diff'
+import { NDownLoad } from '@/util/download'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat'
 
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip'
-import CategoryCascadeSales from 'src/components/categorySales.vue'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-import { ItemNoticePanel } from 'src/components/pages/item/'
-
-import HtmlText from '../component/htmlText.vue'
-import { getLocal } from '../list/compare/compare'
-import ItemCompare from '../list/compare/itemCompare.vue'
 export default {
   components: {
     ConditionFrame,

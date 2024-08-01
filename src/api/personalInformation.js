@@ -1,4 +1,4 @@
-import { _post } from 'boot/axios'
+import { _post } from '@/boot/axios'
 
 const PERSONALINFORMATION_URL = {
   GETINFORMATION: '/personal/get-member-infos',

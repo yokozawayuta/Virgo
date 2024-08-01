@@ -275,16 +275,17 @@
 import { reactive, toRefs, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getTopItem, getItemDetail } from 'src/api/rank.js'
+import List from '../components/List'
+import Chart from './Chart'
+
+import { getTopItem, getItemDetail } from '@/api/rank.js'
 import {
   getRakutenSmallImg2,
   getYahooSmallImg2,
   getAmazonSmallImg2
-} from 'src/util/getSmallImg.js'
-import { numFormat } from 'src/util/numFormat'
+} from '@/util/getSmallImg.js'
+import { numFormat } from '@/util/numFormat'
 
-import List from '../components/List'
-import Chart from './Chart'
 export default {
   name: 'Index',
   components: { List, Chart },

@@ -1,4 +1,4 @@
-import { _post } from 'boot/axios'
+import { _post } from '@/boot/axios'
 
 const RANK_URL = {
   GETINDEXDATA: '/rank/get-index-data',

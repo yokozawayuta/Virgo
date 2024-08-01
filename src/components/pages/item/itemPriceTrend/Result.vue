@@ -52,16 +52,17 @@
 <script>
 import { defineComponent, watch, ref } from 'vue'
 
-import ResultFrame from 'src/components/ResultFrame.vue'
-import DailyChart from 'src/components/pages/item/itemPriceTrend/Daily/DailyChart.vue'
-import DailyTable from 'src/components/pages/item/itemPriceTrend/Daily/DailyTable.vue'
-import MonthlyChart from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyChart.vue'
-import MonthlyCondition from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyCondition.vue'
-import MonthlyTable from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyTable.vue'
-import AsinDailyChart from 'src/components/pages/item/itemPriceTrendSingle/DailyChart.vue'
-import AsinDailyTable from 'src/components/pages/item/itemPriceTrendSingle/DailyTable.vue'
-
 import SellerSales from './SellerSales.vue'
+
+import ResultFrame from '@/components/ResultFrame.vue'
+import DailyChart from '@/components/pages/item/itemPriceTrend/Daily/DailyChart.vue'
+import DailyTable from '@/components/pages/item/itemPriceTrend/Daily/DailyTable.vue'
+import MonthlyChart from '@/components/pages/item/itemPriceTrend/Monthly/MonthlyChart.vue'
+import MonthlyCondition from '@/components/pages/item/itemPriceTrend/Monthly/MonthlyCondition.vue'
+import MonthlyTable from '@/components/pages/item/itemPriceTrend/Monthly/MonthlyTable.vue'
+import AsinDailyChart from '@/components/pages/item/itemPriceTrendSingle/DailyChart.vue'
+import AsinDailyTable from '@/components/pages/item/itemPriceTrendSingle/DailyTable.vue'
+
 export default defineComponent({
   components: {
     DailyChart,

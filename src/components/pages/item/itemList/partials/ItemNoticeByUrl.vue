@@ -24,8 +24,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash'
 
-import { noticeItemByUrl, noticeItems } from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
+import { noticeItemByUrl, noticeItems } from '@/api/item.js'
+import { $t } from '@/boot/i18n'
 export default defineComponent({
   name: 'FilterForm',
   components: {},

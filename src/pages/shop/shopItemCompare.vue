@@ -19,14 +19,13 @@
 import { reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { getShopDetail } from 'src/api/shop'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import { getShopSession } from 'src/util'
-
-import ItemCompare from 'src/pages/item/compare/index.vue'
-
 import AmazonShopCompare from './AmazonShopCompare.vue'
+
+import { getShopDetail } from '@/api/shop'
+import { $t } from '@/boot/i18n'
+import ItemCompare from '@/pages/item/compare/index.vue'
+import router from '@/router/index.js'
+import { getShopSession } from '@/util'
 
 export default {
   components: { ItemCompare, AmazonShopCompare },

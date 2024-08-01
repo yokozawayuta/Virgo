@@ -178,21 +178,21 @@ import { ref, toRefs, reactive, watch, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { difference, cloneDeep } from 'lodash'
 
+import CategoryChart from './CategoryChart'
+import { useCalculation } from './useCalculation'
+import { useMaker } from './useMaker.js'
+
 import {
   setNoticeCategory,
   getCategoryList,
   getCategoryMonth
-} from 'src/api/statAll.js'
-import { $t } from 'src/boot/i18n'
-import { getMonthsInRange } from 'src/util/date.js'
+} from '@/api/statAll.js'
+import { $t } from '@/boot/i18n'
+import DateRange from '@/components/DateRange'
+import NStatSelect from '@/components/NStatSelect'
+import ResultFrame from '@/components/ResultFrame'
+import { getMonthsInRange } from '@/util/date.js'
 
-import DateRange from 'src/components/DateRange'
-import NStatSelect from 'src/components/NStatSelect'
-import ResultFrame from 'src/components/ResultFrame'
-
-import CategoryChart from './CategoryChart'
-import { useCalculation } from './useCalculation'
-import { useMaker } from './useMaker.js'
 export default {
   name: 'CategoryDialog',
   components: {

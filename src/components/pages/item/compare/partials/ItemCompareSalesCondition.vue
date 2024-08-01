@@ -33,12 +33,10 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'quasar'
 
-import store from 'src/store/index.js'
-import { getMonthsInRange } from 'src/util/date.js'
-
-import { ConditionFrame, NButton, DateRange } from 'src/components/'
-
-import { getLocal } from 'src/pages/shop/list/compare/compare'
+import { ConditionFrame, NButton, DateRange } from '@/components/'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import store from '@/store/index.js'
+import { getMonthsInRange } from '@/util/date.js'
 
 export default defineComponent({
   name: 'SalesCondition',

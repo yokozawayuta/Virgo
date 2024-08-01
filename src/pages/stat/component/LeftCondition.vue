@@ -269,24 +269,23 @@
 import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
+import Tag from './Tag'
+
 import {
   getChildrenList,
   searchCategory as searchCategoryApi,
   getAllList,
   getAmazonNetTree
-} from 'src/api/genre.js'
-import { searchShop, searchMaker, searchBrand, getTags } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { maxNumber } from 'src/util'
-import { getMonthsInRange } from 'src/util/date.js'
-
-import Calculation from 'src/components/Calculation'
-import DateRange from 'src/components/DateRange'
-import NInputWithBtn from 'src/components/NInputWithBtn'
-
-import Tag from './Tag'
+} from '@/api/genre.js'
+import { searchShop, searchMaker, searchBrand, getTags } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import DateRange from '@/components/DateRange'
+import NInputWithBtn from '@/components/NInputWithBtn'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { maxNumber } from '@/util'
+import { getMonthsInRange } from '@/util/date.js'
 
 export default {
   name: 'LeftCondition',

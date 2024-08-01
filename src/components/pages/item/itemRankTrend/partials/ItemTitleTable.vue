@@ -58,11 +58,10 @@ import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { arrayToString, getAddDate, getSmallImg, numFormat } from 'src/util'
-
-import { ChartFrame, NTable } from 'src/components/'
+import { $t } from '@/boot/i18n'
+import { ChartFrame, NTable } from '@/components/'
+import store from '@/store/index.js'
+import { arrayToString, getAddDate, getSmallImg, numFormat } from '@/util'
 
 export default defineComponent({
   name: 'Rename',

@@ -24,7 +24,7 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
 export default defineComponent({
   name: 'FilterForm',
   components: {},

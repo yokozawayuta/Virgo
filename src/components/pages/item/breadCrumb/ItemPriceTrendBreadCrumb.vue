@@ -16,9 +16,9 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { getCatalogList, RESPONSE_CODE_SUCCESS } from 'src/api/item'
-import { $t } from 'src/boot/i18n'
-import { toCamelize, generateURL } from 'src/util'
+import { getCatalogList, RESPONSE_CODE_SUCCESS } from '@/api/item'
+import { $t } from '@/boot/i18n'
+import { toCamelize, generateURL } from '@/util'
 
 const props = defineProps(['currentBreadCrumb'])
 

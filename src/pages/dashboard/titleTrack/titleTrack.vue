@@ -41,13 +41,12 @@ import { reactive, toRefs } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import imgURL from 'src/assets/img/sample_img_4@1x.png'
-import { $t } from 'src/boot/i18n'
-import { getHtml } from 'src/util/diff'
+import imgURL from '@/assets/img/sample_img_4@1x.png'
+import { $t } from '@/boot/i18n'
+import NTable from '@/components/NTable.vue'
+import HtmlText from '@/pages/shop/component/htmlText.vue'
+import { getHtml } from '@/util/diff'
 
-import NTable from 'src/components/NTable.vue'
-
-import HtmlText from 'src/pages/shop/component/htmlText.vue'
 export default {
   components: { NTable },
   props: ['data', 'emptyReport'],

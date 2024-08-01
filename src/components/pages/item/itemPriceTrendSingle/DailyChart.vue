@@ -44,14 +44,13 @@ import { useRoute } from 'vue-router'
 
 import * as echarts from 'echarts'
 
-import store from 'src/store/index.js'
-
-import ChartFrame from 'src/components/ChartFrame.vue'
-import NButton from 'src/components/NButton.vue'
-
 import PriceChart from './PriceChart.vue'
 import RankingChart from './RankingChart.vue'
 import SalesChart from './SalesChart.vue'
+
+import ChartFrame from '@/components/ChartFrame.vue'
+import NButton from '@/components/NButton.vue'
+import store from '@/store/index.js'
 
 export default defineComponent({
   components: {

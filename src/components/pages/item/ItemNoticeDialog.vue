@@ -33,8 +33,8 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { noticeItems } from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
+import { noticeItems } from '@/api/item.js'
+import { $t } from '@/boot/i18n'
 
 export default defineComponent({
   name: 'DeleteDialog',

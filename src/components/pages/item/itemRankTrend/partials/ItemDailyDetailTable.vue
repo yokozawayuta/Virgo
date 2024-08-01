@@ -55,11 +55,10 @@
 import { defineComponent, reactive, toRefs, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { numFormat } from 'src/util/'
-
-import { ChartFrame, NButton, NTable, Tooltip } from 'src/components/'
+import { $t } from '@/boot/i18n'
+import { ChartFrame, NButton, NTable, Tooltip } from '@/components/'
+import store from '@/store/index.js'
+import { numFormat } from '@/util/'
 
 export default defineComponent({
   name: 'TitleTable',

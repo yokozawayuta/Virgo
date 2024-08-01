@@ -19,8 +19,8 @@
 <script>
 import { defineComponent, ref, watch } from 'vue'
 
-import PriceChart from 'src/components/pages/item/itemPriceTrend/Daily/Chart/PriceChart.vue'
-import SalesChart from 'src/components/pages/item/itemPriceTrend/Daily/Chart/SalesChart.vue'
+import PriceChart from '@/components/pages/item/itemPriceTrend/Daily/Chart/PriceChart.vue'
+import SalesChart from '@/components/pages/item/itemPriceTrend/Daily/Chart/SalesChart.vue'
 
 export default defineComponent({
   components: {
