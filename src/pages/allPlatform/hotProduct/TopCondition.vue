@@ -44,10 +44,10 @@
 <script>
 import { computed } from 'vue'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
+import ConditionFrame from '@/components/ConditionFrame'
+import NStatSelect from '@/components/NStatSelect'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import NStatSelect from 'src/components/NStatSelect'
 export default {
   name: 'TopCondition',
   components: { NStatSelect, ConditionFrame },

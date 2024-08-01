@@ -87,11 +87,11 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { addNoticeShop, getNoticeInfo } from 'src/api/shop'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
+import { addNoticeShop, getNoticeInfo } from '@/api/shop'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
 
-// import NormalBtn from 'src/components/NormalBtn'
+// import NormalBtn from '@/components/NormalBtn'
 export default defineComponent({
   // components: { NormalBtn },
   props: ['label', 'iconLeft', 'market', 'checked', 'disabled'],

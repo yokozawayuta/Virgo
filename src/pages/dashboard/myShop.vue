@@ -76,8 +76,8 @@ import { onMounted, ref } from 'vue'
 
 import { ElMessage, ElRow, ElCol } from 'element-plus'
 
-import { getMyShop } from 'src/api/company'
-import { NButton } from 'src/components'
+import { getMyShop } from '@/api/company'
+import { NButton } from '@/components'
 
 // const Mock = require('mockjs')
 const rakutenShops = ref([])

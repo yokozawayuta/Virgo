@@ -268,12 +268,12 @@ import { reactive, computed, toRefs, watch, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { trim, cloneDeep, debounce } from 'lodash'
 
-import { getDefaultMaxPrice } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { numFormat } from 'src/util/numFormat'
+import { getDefaultMaxPrice } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import NStatSelect from '@/components/NStatSelect.vue'
+import store from '@/store/index.js'
+import { numFormat } from '@/util/numFormat'
 
-import NStatSelect from 'src/components/NStatSelect.vue'
 export default {
   components: { NStatSelect },
   props: ['tab', 'condition'],

@@ -144,22 +144,22 @@
 <script>
 import { toRefs, reactive, computed, onMounted } from 'vue'
 
-import {
-  getNoticeCategory,
-  getMonthRange,
-  setNoticeCategory
-} from 'src/api/statAll.js'
-import store from 'src/store/index.js'
-import { maxNumber } from 'src/util'
-import { getMonthsInRange } from 'src/util/date.js'
-
-import DateRange from 'src/components/DateRange'
-import NButton from 'src/components/NButton'
-
 import CategoryDialog from './CategoryDialog'
 import InfoTooltip from './InfoTooltip'
 import { useCalculation } from './useCalculation'
 import { useMaker } from './useMaker.js'
+
+import {
+  getNoticeCategory,
+  getMonthRange,
+  setNoticeCategory
+} from '@/api/statAll.js'
+import DateRange from '@/components/DateRange'
+import NButton from '@/components/NButton'
+import store from '@/store/index.js'
+import { maxNumber } from '@/util'
+import { getMonthsInRange } from '@/util/date.js'
+
 export default {
   name: 'LeftCondition',
   components: {

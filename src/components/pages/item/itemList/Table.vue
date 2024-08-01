@@ -137,6 +137,8 @@ import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
+import { useRemark } from './useRemark.js'
+
 import {
   getItemList,
   getCatalogs,
@@ -144,37 +146,34 @@ import {
   deleteItems,
   moveItem,
   RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import {
-  getSmallImg,
-  useMixPagination,
-  numFormat,
-  downloadCsv,
-  downloadExcel
-} from 'src/util/'
-
+} from '@/api/item.js'
+import { $t } from '@/boot/i18n'
 import {
   ChartFrame,
   NButton,
   NTable,
   ResultFrame,
   Tooltip
-} from 'src/components/'
-import NSelect from 'src/components/form/NSelect'
+} from '@/components/'
+import NSelect from '@/components/form/NSelect'
 import {
   ItemSetTrackItemBtn,
   ItemNoticePanel,
   Vhtml
-} from 'src/components/pages/item/'
-import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
-import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
+} from '@/components/pages/item/'
+import ItemConfirmDialog from '@/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
+import ItemDeleteItemDialog from '@/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
+import ItemCompareDialog from '@/pages/shop/compare/ItemCompareDialog.vue'
+import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
+import store from '@/store/index.js'
+import {
+  getSmallImg,
+  useMixPagination,
+  numFormat,
+  downloadCsv,
+  downloadExcel
+} from '@/util/'
 
-import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
-import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
-
-import { useRemark } from './useRemark.js'
 export default defineComponent({
   name: 'ItemList',
   components: {

@@ -207,12 +207,12 @@
 <script>
 import { reactive, toRefs, toRaw, ref, computed } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-import { endIsBiggerThanStart, maxNumber } from 'src/util'
-
-import { Tooltip } from 'src/components/index.js'
-
 import Category from '../compentent/category.vue'
+
+import { $t } from '@/boot/i18n'
+import { Tooltip } from '@/components/index.js'
+import { endIsBiggerThanStart, maxNumber } from '@/util'
+
 export default {
   name: 'ShopCategoryCondition',
   components: { Category, Tooltip },

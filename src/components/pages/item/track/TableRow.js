@@ -1,16 +1,15 @@
 import dayjs from 'dayjs'
 // import diffMatchPatch from 'diff_match_patch'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
+import HtmlText from '@/pages/shop/component/htmlText.vue'
 import {
   getSmallImg,
   numFormat,
   generateURL,
   arrayToString,
   getHtml
-} from 'src/util'
-
-import HtmlText from 'src/pages/shop/component/htmlText.vue'
+} from '@/util'
 // const dmp = new diffMatchPatch.diff_match_patch() // eslint-disable-line new-cap
 
 class TableRow {

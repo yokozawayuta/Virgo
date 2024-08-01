@@ -31,13 +31,12 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getTrendData, STAT_URL, _handleParams } from 'src/api/stat.js'
-import { NDownLoad } from 'src/util/download'
-
-import ResultFrame from 'src/components/ResultFrame'
-import Line3 from 'src/components/pages/stat/trend/Line3'
-import Line4 from 'src/components/pages/stat/trend/Line4'
-import Table2 from 'src/components/pages/stat/trend/Table2'
+import { getTrendData, STAT_URL, _handleParams } from '@/api/stat.js'
+import ResultFrame from '@/components/ResultFrame'
+import Line3 from '@/components/pages/stat/trend/Line3'
+import Line4 from '@/components/pages/stat/trend/Line4'
+import Table2 from '@/components/pages/stat/trend/Table2'
+import { NDownLoad } from '@/util/download'
 
 export default {
   name: 'TrendIndex',

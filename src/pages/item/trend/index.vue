@@ -101,26 +101,24 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getCatalogTrend } from 'src/api/item'
-import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
+import { getCatalogTrend } from '@/api/item'
+import { getDateRange as getDateRangeApi } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
+import AmazonCondition from '@/components/pages/item/trend/AmazonCondition.vue'
+import AmazonResult from '@/components/pages/item/trend/AmazonResult.vue'
+import Condition from '@/components/pages/item/trend/Condition.vue'
+import Result from '@/components/pages/item/trend/Result.vue'
+import { initDate } from '@/pages/shop/commonJs/date'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import store from '@/store/index.js'
 import {
   downloadCsv,
   downloadExcel,
   getMonthsInRange,
   numFormat
-} from 'src/util/'
-
-import Calculation from 'src/components/Calculation'
-import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
-import AmazonCondition from 'src/components/pages/item/trend/AmazonCondition.vue'
-import AmazonResult from 'src/components/pages/item/trend/AmazonResult.vue'
-import Condition from 'src/components/pages/item/trend/Condition.vue'
-import Result from 'src/components/pages/item/trend/Result.vue'
-
-import { initDate } from 'src/pages/shop/commonJs/date'
-import { getLocal } from 'src/pages/shop/list/compare/compare'
+} from '@/util/'
 
 export default defineComponent({
   components: {

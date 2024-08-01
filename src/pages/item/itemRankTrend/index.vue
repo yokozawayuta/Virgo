@@ -49,13 +49,13 @@
 import { defineComponent, toRefs, reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { getItemInfo, getCatalogs } from 'src/api/item'
-import { filterParams } from 'src/util'
+import { getItemInfo, getCatalogs } from '@/api/item'
+import Calculation from '@/components/Calculation'
+import { ItemBreadcrumbOld } from '@/components/pages/item/'
+import Daily from '@/components/pages/item/itemRankTrend/Daily.vue'
+import Monthly from '@/components/pages/item/itemRankTrend/Monthly.vue'
+import { filterParams } from '@/util'
 
-import Calculation from 'src/components/Calculation'
-import { ItemBreadcrumbOld } from 'src/components/pages/item/'
-import Daily from 'src/components/pages/item/itemRankTrend/Daily.vue'
-import Monthly from 'src/components/pages/item/itemRankTrend/Monthly.vue'
 export default defineComponent({
   name: 'itemRankTrendIndex',
   components: {

@@ -119,12 +119,11 @@
 import { defineProps, defineExpose, reactive, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import { endIsBiggerThanStart, maxNumber } from 'src/util'
-
-import { Tooltip } from 'src/components/index.js'
-
 import Category from '../compentent/category.vue'
+
+import { $t } from '@/boot/i18n'
+import { Tooltip } from '@/components/index.js'
+import { endIsBiggerThanStart, maxNumber } from '@/util'
 
 const props = defineProps({
   defaultCondition: {}

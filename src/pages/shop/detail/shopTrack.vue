@@ -84,33 +84,33 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { getTrackData } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { setShopSession } from 'src/util'
+import { initDate } from '../commonJs/date.js'
+import HtmlText from '../component/htmlText.vue'
+import ItemCompare from '../list/compare/itemCompare.vue'
+
+import { getTrackData } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import NSelect from '@/components/form/NSelect.vue'
+import { ItemNoticePanel } from '@/components/pages/item/'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { setShopSession } from '@/util'
 import {
   getHtml,
   filterParams,
   dateIsSameOrBefore,
   dayRangInMonth
-} from 'src/util/diff'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+} from '@/util/diff'
+import { NDownLoad } from '@/util/download'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat'
 
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-import { ItemNoticePanel } from 'src/components/pages/item/'
-
-import { initDate } from '../commonJs/date.js'
-import HtmlText from '../component/htmlText.vue'
-import ItemCompare from '../list/compare/itemCompare.vue'
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，unique_item_code，type: [title, price],date_start, date_end
 export default {
   components: {
@@ -211,16 +211,21 @@ export default {
             label: $t('$itemName'),
             width: 80,
             render(h, scope) {
-              return (
-                <div class="img-div">
-                  <img
-                    class="img-pointer"
-                    src={scope.item_image}
-                    width="60"
-                    height="60"
-                    onClick={() => addItem(scope)}
-                  />
-                </div>
+              return h(
+                'div',
+                { class: 'img-div' },
+                [
+                  h(
+                    'img',
+                    {
+                      class: 'img-pointer',
+                      src: scope.item_image,
+                      width: '60',
+                      height: '60',
+                      onClick: () => addItem(scope)
+                    }
+                  )
+                ]
               )
             }
           },
@@ -229,14 +234,19 @@ export default {
             width: 'auto',
             minWidth: 250,
             render(h, scope) {
-              return (
-                <div class="table-title">
-                  <a
-                    target="_blank"
-                    href={scope.item_url}
-                    v-html={scope.item_title}
-                  ></a>
-                </div>
+              return h(
+                'div',
+                { class: 'table-title' },
+                [
+                  h(
+                    'a',
+                    {
+                      href: scope.item_url,
+                      target: '_blank',
+                    },
+                    scope.item_title
+                  )
+                ]
               )
             }
           },
@@ -244,15 +254,13 @@ export default {
             label: $t('$confirmItem'),
             minWidth: 30,
             render(h, scope) {
-              return (
-                <span
-                  class="shop-hover-underline"
-                  onClick={() => {
-                    goToPath('confirm', scope)
-                  }}
-                >
-                  {$t('$confirmItem')}
-                </span>
+              return h(
+                'span',
+                {
+                  class: 'shop-hover-underline',
+                  onClick: () => goToPath('confirm', scope)
+                },
+                $t('$confirmItem')
               )
             }
           },
@@ -260,25 +268,39 @@ export default {
             label: $t('$category'),
             minWidth: 150,
             render(h, scope) {
+              if (!scope?.category) return h(
+                'div',
+                { class: 'table-category' },
+                ''
+              )
+
+              const items = Object.keys(scope?.category).map((item, index) =>
+                h(
+                  'span',
+                  [
+                    index > 0
+                      ? h(
+                          'span',
+                          { class: 'red' },
+                          '»'
+                        )
+                      : null,
+                    h(
+                      'span',
+                      {
+                        class: 'table-title',
+                        onClick: () => goToPath('category', item)
+                      },
+                      scope?.category[item]
+                    )
+                  ]
+                )
+              )
+
               return h(
-                <div class="table-category">
-                  {scope?.category
-                    ? Object.keys(scope?.category)?.map((item, index) => (
-                        <span>
-                          {' '}
-                          {index > 0 ? <span class="red">»</span> : ''}{' '}
-                          <span
-                            class="table-title"
-                            onClick={() => {
-                              goToPath('category', item)
-                            }}
-                          >
-                            {scope?.category[item]}
-                          </span>
-                        </span>
-                      ))
-                    : ''}
-                </div>
+                'div',
+                { class: 'table-category' },
+                items
               )
             }
           },
@@ -289,8 +311,10 @@ export default {
             prop: 'pre_price',
             fitColumn: true,
             render(h, scope) {
-              return (
-                <span class="table-price">{numFormat(scope.pre_price)}</span>
+              return h(
+                'span',
+                { class: 'table-price' },
+                [numFormat(scope.pre_price)]
               )
             }
           },
@@ -301,17 +325,20 @@ export default {
             align: 'right',
             fitColumn: true,
             render(h, scope) {
-              return (
-                <span class="table-price">
-                  {numFormat(scope.after_price)}
-                  <i
-                    class={
-                      scope.after_price * 1 > scope.pre_price * 1
+              return h(
+                'span',
+                { class: 'table-price' },
+                [
+                  numFormat(scope.after_price),
+                  h(
+                    'i',
+                    {
+                      class: scope.after_price * 1 > scope.pre_price * 1
                         ? 'fa fa-2x fa-arrow-up up-icon'
                         : 'fa fa-2x fa-arrow-down down-icon'
                     }
-                  ></i>
-                </span>
+                  )
+                ]
               )
             }
           },
@@ -328,14 +355,15 @@ export default {
             label: $t('$itemName'),
             width: 80,
             render(h, scope) {
-              return (
-                <img
-                  class="img-pointer"
-                  src={scope.item_image}
-                  width="60"
-                  height="60"
-                  onClick={() => addItem(scope)}
-                />
+              return h(
+                'img',
+                {
+                  class: 'img-pointer',
+                  src: scope.item_image,
+                  width: '60',
+                  height: '60',
+                  onClick: () => addItem(scope),
+                }
               )
             }
           },
@@ -343,14 +371,26 @@ export default {
             label: $t('$shop_tableName16'),
             minWidth: 250,
             render(h, scope) {
-              return (
-                <div class="table-title">
-                  <a target="_blank" href={scope.item_url}>
-                    <HtmlText
-                      text={getHtml(scope.pre_title, scope.after_title, 'new')}
-                    ></HtmlText>
-                  </a>
-                </div>
+              return h(
+                'div',
+                { class: 'table-title' },
+                [
+                  h(
+                    'a',
+                    {
+                      target: '_blank',
+                      href: scope.item_url
+                    },
+                    [
+                      h(
+                        HtmlText,
+                        {
+                          text: getHtml(scope.pre_title, scope.after_title, 'new')
+                        }
+                      )
+                    ]
+                  )
+                ]
               )
             }
           },
@@ -358,15 +398,13 @@ export default {
             label: $t('$confirmItem'),
             minWidth: 40,
             render(h, scope) {
-              return (
-                <span
-                  class="shop-hover-underline"
-                  onClick={() => {
-                    goToPath('confirm', scope)
-                  }}
-                >
-                  {$t('$confirmItem')}
-                </span>
+              return h(
+                'span',
+                {
+                  class: 'shop-hover-underline',
+                  onClick: () => goToPath('confirm', scope)
+                },
+                $t('$confirmItem')
               )
             }
           },
@@ -374,25 +412,34 @@ export default {
             label: $t('$category'),
             minWidth: 150,
             render(h, scope) {
+              const categoryElements = scope?.category
+                ? Object.keys(scope?.category)?.map((item, index) => {
+                    return h(
+                      'span',
+                      [
+                        index > 0
+                          ? h(
+                            'span',
+                            { class: 'red' },
+                            '»'
+                          )
+                          : null,
+                        h(
+                          'span',
+                          {
+                            class: 'table-title',
+                            onClick: () => goToPath('category', item)
+                          },
+                          scope?.category[item]
+                        )
+                      ]
+                    )
+                  })
+                : null
               return h(
-                <div class="table-category">
-                  {scope?.category
-                    ? Object.keys(scope?.category)?.map((item, index) => (
-                        <span>
-                          {' '}
-                          {index > 0 ? <span class="red">»</span> : ''}{' '}
-                          <span
-                            class="table-title"
-                            onClick={() => {
-                              goToPath('category', item)
-                            }}
-                          >
-                            {scope?.category[item]}
-                          </span>
-                        </span>
-                      ))
-                    : ''}
-                </div>
+                'div',
+                { class: 'table-category' },
+                categoryElements
               )
             }
           },
@@ -402,9 +449,10 @@ export default {
             prop: 'after_title',
             render(h, scope) {
               return h(
-                <HtmlText
-                  text={getHtml(scope.pre_title, scope.after_title, 'pre')}
-                ></HtmlText>
+                HtmlText,
+                {
+                  text: getHtml(scope.pre_title, scope.after_title, 'pre')
+                }
               )
             }
           },
@@ -434,14 +482,15 @@ export default {
             label: $t('$itemName'),
             width: 80,
             render(h, scope) {
-              return (
-                <img
-                  class="img-pointer"
-                  src={scope.item_image}
-                  width="60"
-                  height="60"
-                  onClick={() => addItem(scope)}
-                />
+              return h(
+                'img',
+                {
+                  class: 'img-pointer',
+                  src: scope.item_image,
+                  width: 60,
+                  height: 60,
+                  onClick: () => addItem(scope),
+                }
               )
             }
           },
@@ -449,14 +498,19 @@ export default {
             label: $t('$itemName'),
             minWidth: 250,
             render(h, scope) {
-              return (
-                <div class="table-title">
-                  <a
-                    target="_blank"
-                    href={scope.item_url}
-                    v-html={scope.item_title}
-                  ></a>
-                </div>
+              return h(
+                'div',
+                { class: 'table-title' },
+                [
+                  h(
+                    'a',
+                    {
+                      target: '_blank',
+                      href: scope.item_url,
+                    },
+                    scope.item_title
+                  )
+                ]
               )
             }
           },
@@ -464,25 +518,31 @@ export default {
             label: $t('$category'),
             minWidth: 200,
             render(h, scope) {
+              const category = scope?.category
+
               return h(
-                <div class="table-category">
-                  {scope?.category
-                    ? Object.keys(scope?.category)?.map((item, index) => (
-                        <span>
-                          {' '}
-                          {index > 0 ? <span class="red">»</span> : ''}{' '}
-                          <span
-                            class="table-title"
-                            onClick={() => {
-                              goToPath('category', item)
-                            }}
-                          >
-                            {scope?.category[item]}
-                          </span>
-                        </span>
-                      ))
-                    : ''}
-                </div>
+                'div',
+                { class: 'table-category' },
+                category
+                  ? Object.keys(category).map((item, index) => {
+                      return h(
+                        'span',
+                        [
+                          index > 0
+                            ? h('span', { class: 'red' }, '»')
+                            : null,
+                          h(
+                            'span',
+                            {
+                              class: 'table-title',
+                              onClick: () => goToPath('category', item)
+                            },
+                            category[item]
+                          ),
+                        ]
+                      );
+                    })
+                  : ''
               )
             }
           },

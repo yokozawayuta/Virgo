@@ -120,10 +120,10 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 
-import { collect } from 'src/api/collect'
-import { NDialog } from 'src/components'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
+import { collect } from '@/api/collect'
+import { NDialog } from '@/components'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 
 const props = defineProps(['isMain', 'data'])
 

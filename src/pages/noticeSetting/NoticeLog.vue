@@ -60,8 +60,8 @@
 import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { getLog } from 'src/api/noticeLog.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
+import { getLog } from '@/api/noticeLog.js'
+import { useMixPagination } from '@/util/mixPagination.js'
 export default {
   name: 'NoticeLog',
   components: {},

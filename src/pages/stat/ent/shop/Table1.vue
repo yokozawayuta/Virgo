@@ -24,17 +24,17 @@ import { useRoute } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { QIcon } from 'quasar'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { isAmazonSelfShop } from 'src/util'
-import { numFormat, getShare } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import Tooltip from 'src/components/Tooltip'
-
 import AddShopDialogVue from '../../component/addShopDialog.vue'
+
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable'
+import Tooltip from '@/components/Tooltip'
+import store from '@/store/index.js'
+import { isAmazonSelfShop } from '@/util'
+import { numFormat, getShare } from '@/util/numFormat.js'
+
 export default {
   name: 'Table1',
   components: {

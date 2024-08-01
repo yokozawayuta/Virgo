@@ -120,22 +120,22 @@ import { useRouter } from 'vue-router'
 
 import { cloneDeep, isEqual } from 'lodash'
 
-import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { getMonthsInRange } from 'src/util/date.js'
-
-import ConditionFrame from 'src/components/ConditionFrame.vue'
-import Tooltip from 'src/components/Tooltip.vue'
-import MakerScale from 'src/components/pages/stat/scale/MakerScaleIndex'
-import MakerTrend from 'src/components/pages/stat/trend/MakerTrendIndex'
-
 import LeftCondition from '../component/LeftCondition.vue'
 import ProTopCondition from '../component/ProTopCondition.vue'
 import SimpleHotItem from '../simpleHotItem.vue'
 import Scale from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
+
+import { getDateRange as getDateRangeApi } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import ConditionFrame from '@/components/ConditionFrame.vue'
+import Tooltip from '@/components/Tooltip.vue'
+import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
+import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
+import store from '@/store/index.js'
+import { getMonthsInRange } from '@/util/date.js'
+
 export default {
   components: {
     LeftCondition,

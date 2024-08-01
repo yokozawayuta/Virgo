@@ -69,15 +69,14 @@ import { useRouter } from 'vue-router'
 
 import { cloneDeep } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
+import { $t } from '@/boot/i18n'
+import NTable from '@/components/NTable.vue'
+import store from '@/store/index.js'
 import {
   getCalculationName,
   getDashboardDefaultValue
-} from 'src/util/calculation.js'
-import { numFormat, addPercent } from 'src/util/numFormat'
-
-import NTable from 'src/components/NTable.vue'
+} from '@/util/calculation.js'
+import { numFormat, addPercent } from '@/util/numFormat'
 
 export default {
   components: { NTable },

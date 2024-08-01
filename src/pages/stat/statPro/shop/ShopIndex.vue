@@ -79,13 +79,13 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getScaleData, dlGetScaleData } from 'src/api/stat.js'
-import { numFormat, getShare } from 'src/util/numFormat.js'
-
-import ResultFrame from 'src/components/ResultFrame'
-
 import Total from '../../component/Total'
 import Table2 from './Table2'
+
+import { getScaleData, dlGetScaleData } from '@/api/stat.js'
+import ResultFrame from '@/components/ResultFrame'
+import { numFormat, getShare } from '@/util/numFormat.js'
+
 export default {
   name: 'TrendIndex',
   components: {

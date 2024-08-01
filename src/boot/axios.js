@@ -3,11 +3,11 @@ import { ElMessage } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
-import { BASE_URL } from 'src/api/base.js'
-import { DASHBOARDURL } from 'src/api/dashboard'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
+import { BASE_URL } from '@/api/base.js'
+import { DASHBOARDURL } from '@/api/dashboard'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
+import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
 // elmessage 单例
 let messageInstance = null

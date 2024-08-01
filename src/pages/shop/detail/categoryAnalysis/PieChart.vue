@@ -20,8 +20,8 @@ import { reactive, toRefs, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { useChart } from 'src/util/chart.js'
-import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
+import { useChart } from '@/util/chart.js'
+import { formatSalesUnit, numFormat } from '@/util/numFormat.js'
 export default {
   name: 'PieChart',
   components: {},
@@ -49,7 +49,7 @@ export default {
                         <table>
                         <tr>
                           <td>${params.data.name}:</td>
-                          
+
                         </tr>
                         <tr>
                           <td>シェア:</td>

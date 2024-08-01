@@ -179,15 +179,13 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { getChildrenList } from 'src/api/genre.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-
-import { ConditionFrame, NButton, NInput, Tooltip } from 'src/components/'
-import CategoryCascade from 'src/components/CategoryCascade.vue'
-import { NSelect } from 'src/components/form/'
-
-import { getLocal } from 'src/pages/shop/list/compare/compare'
+import { getChildrenList } from '@/api/genre.js'
+import { $t } from '@/boot/i18n'
+import { ConditionFrame, NButton, NInput, Tooltip } from '@/components/'
+import CategoryCascade from '@/components/CategoryCascade.vue'
+import { NSelect } from '@/components/form/'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import store from '@/store/index.js'
 
 export default defineComponent({
   name: 'FolderCondition',

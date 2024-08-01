@@ -47,13 +47,12 @@
 <script>
 import { reactive, defineComponent, watch, onMounted, ref } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-import { ChartFrame, Tooltip } from 'src/components'
-import store from 'src/store/index.js'
-import { numFormat } from 'src/util'
-
-import NButton from 'src/components/NButton.vue'
-import NTable from 'src/components/NTable.vue'
+import { $t } from '@/boot/i18n'
+import { ChartFrame, Tooltip } from '@/components'
+import NButton from '@/components/NButton.vue'
+import NTable from '@/components/NTable.vue'
+import store from '@/store/index.js'
+import { numFormat } from '@/util'
 
 export default defineComponent({
   components: {

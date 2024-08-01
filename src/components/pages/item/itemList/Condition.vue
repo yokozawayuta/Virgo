@@ -32,9 +32,9 @@
 import { defineComponent, reactive, toRefs } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ConditionFrame, NButton } from 'src/components/'
-import ItemFilterByWord from 'src/components/pages/item/itemList/partials/ItemFilterByWord.vue'
-import ItemNoticeByUrl from 'src/components/pages/item/itemList/partials/ItemNoticeByUrl.vue'
+import { ConditionFrame, NButton } from '@/components/'
+import ItemFilterByWord from '@/components/pages/item/itemList/partials/ItemFilterByWord.vue'
+import ItemNoticeByUrl from '@/components/pages/item/itemList/partials/ItemNoticeByUrl.vue'
 
 export default defineComponent({
   name: 'FolderCondition',

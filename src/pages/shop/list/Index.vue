@@ -248,30 +248,30 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
+import MarkeingTable from './MarketingTable'
+import NoticeShopTable from './NoticeShopTable'
+import Compare from './compare/Compare.vue'
+
 import {
   orderShop as marketingOrderShop,
   deleteNoticeShop as marketingDeleteNoticeShopApi,
   addNoticeShop as marketingAddNoticeShopApi
-} from 'src/api/marketing.js'
-import { getShopTitle } from 'src/api/shop'
+} from '@/api/marketing.js'
+import { getShopTitle } from '@/api/shop'
 import {
   orderShop,
   deleteNoticeShop as deleteNoticeShopApi,
   addNoticeShop as addNoticeShopApi
-} from 'src/api/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
+} from '@/api/shop.js'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NInputWithBtn from '@/components/NInputWithBtn'
+import ResultFrame from '@/components/ResultFrame'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 
-import Calculation from 'src/components/Calculation'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NInputWithBtn from 'src/components/NInputWithBtn'
-import ResultFrame from 'src/components/ResultFrame'
-
-import MarkeingTable from './MarketingTable'
-import NoticeShopTable from './NoticeShopTable'
-import Compare from './compare/Compare.vue'
 export default {
   name: 'Index',
   components: {

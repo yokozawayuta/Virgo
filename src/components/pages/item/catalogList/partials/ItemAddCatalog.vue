@@ -23,10 +23,10 @@
 import { defineComponent, reactive, toRefs, inject } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
 
-import { addCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item'
+import { addCatalog, RESPONSE_CODE_SUCCESS } from '@/api/item'
+import { $t } from '@/boot/i18n.js'
 
 export default defineComponent({
   name: 'AddFolderForm',

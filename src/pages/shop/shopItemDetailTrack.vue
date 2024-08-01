@@ -18,12 +18,12 @@
 import { reactive, toRefs } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getItemInfo } from 'src/api/item'
-import { getShopDetail } from 'src/api/shop'
-import { $t } from 'src/boot/i18n'
-import { getShopSession } from 'src/util'
+import { getItemInfo } from '@/api/item'
+import { getShopDetail } from '@/api/shop'
+import { $t } from '@/boot/i18n'
+import trackFromItemList from '@/pages/item/trackFromItemList.vue'
+import { getShopSession } from '@/util'
 
-import trackFromItemList from 'src/pages/item/trackFromItemList.vue'
 export default {
   components: { trackFromItemList },
   setup() {

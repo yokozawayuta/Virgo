@@ -54,14 +54,13 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getScaleData, dlGetScaleData } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-
-import ResultFrame from 'src/components/ResultFrame'
-
 import Bar1 from './Bar1.vue'
 import Pie1 from './Pie1.vue'
 import Table1 from './Table1.vue'
+
+import { getScaleData, dlGetScaleData } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import ResultFrame from '@/components/ResultFrame'
 
 export default {
   name: 'TrendIndex',

@@ -20,9 +20,9 @@ import { reactive, toRefs, nextTick, watch } from 'vue'
 
 import { QIcon } from 'quasar'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
+import NTable from '@/components/NTable'
 
-import NTable from 'src/components/NTable'
 export default {
   name: 'HotMakerTable',
   components: {

@@ -20,12 +20,12 @@
 import { reactive, toRefs } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getItemInfo } from 'src/api/item'
-import { getShopDetail } from 'src/api/shop'
-import { $t } from 'src/boot/i18n'
-import { getShopSession } from 'src/util'
+import { getItemInfo } from '@/api/item'
+import { getShopDetail } from '@/api/shop'
+import { $t } from '@/boot/i18n'
+import itemRankTrend from '@/pages/item/itemRankTrend/index'
+import { getShopSession } from '@/util'
 
-import itemRankTrend from 'src/pages/item/itemRankTrend/index'
 export default {
   components: { itemRankTrend },
   setup() {

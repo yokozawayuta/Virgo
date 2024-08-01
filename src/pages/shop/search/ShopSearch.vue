@@ -249,29 +249,29 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash'
 
+import Category from './Category'
+
 import {
   searchShop,
   addNoticeShop as addNoticeShopApi,
   SHOP_URL
-} from 'src/api/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { isAmazonSelfShop } from 'src/util'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
+} from '@/api/shop.js'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { isAmazonSelfShop } from '@/util'
+import { NDownLoad } from '@/util/download'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat.js'
 
-import Calculation from 'src/components/Calculation'
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip'
-
-import Category from './Category'
 export default {
   name: 'shopSearch',
   components: {

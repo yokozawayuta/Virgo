@@ -1,13 +1,13 @@
-import { _post } from 'boot/axios'
 import Papa from 'papaparse'
 import * as XLSX from 'xlsx'
 import XLSXS from 'xlsx-js-style'
 
-import { CODE } from 'src/api/code.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-
 import { open, close } from './loading'
+
+import { CODE } from "@/api/code.js"
+import { _post } from '@/boot/axios'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
 
 const download = require('downloadjs')
 export function isSupported(responseType) {
