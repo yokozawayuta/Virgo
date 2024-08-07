@@ -31,14 +31,14 @@ function useCalculation(condition) {
       rlist.push({ label: $t('$condition31'), value: 'v1' })
       rDefault = 'v1'
     }
+    if (getAllAuth('RakutenCalculationV2')) {
+      rlist.push({ label: $t('$condition32'), value: 'v2' })
+      rDefault = 'v2'
+    }
     // FIXME: Fix after auth being set
     // eslint-disable-next-line no-constant-condition
     if (true || getAllAuth('RakutenCalculationV3')) {
       rlist.push({ label: $t('$condition41'), value: 'v3' })
-      rDefault = 'v3'
-    }
-    if (getAllAuth('RakutenCalculationV2')) {
-      rlist.push({ label: $t('$condition32'), value: 'v2' })
       rDefault = 'v2'
     }
 
@@ -47,7 +47,7 @@ function useCalculation(condition) {
 
     if (getAllAuth('YahooCalculationV1')) {
       ylist.push({ label: $t('$condition35'), value: 'v1' })
-      yDefault = 'v2'
+      yDefault = 'v1'
     }
 
     if (getAllAuth('YahooCalculationV2')) {
