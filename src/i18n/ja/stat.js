@@ -201,21 +201,16 @@ const condition = {
   $condition38: 'タグ情報を解除',
   $condition39: 'ブランド',
 
-  // FIXME: Need to separate for different mall
-  // Multi-mall Algo
-  $condition32: 'ver2023',
-  $condition40: 'ver2024(β版)',
-
-  // Rakuten Algo
-  $condition31: 'ver2018',
+  // Algo
   $condition37: '※ver2018は2024/11/15 廃止予定',
-  $condition41: 'ver2024(β版)',
-
-  // Yahoo Algo
-  $condition35: 'ver2014',
-  $condition36: 'ver2023',
-
-  // Amazon Algo
+  $rakutenV1: 'ver2018',
+  $rakutenV2: 'ver2023',
+  $rakutenV3: 'ver2024(β版)',
+  $yahooV1: 'ver2014',
+  $yahooV2: 'ver2023',
+  $yahooV3: 'ver2024(β版)',
+  $amazonV3: 'ver2023',
+  $amazonV4: 'ver2024(β版)',
 }
 
 const maker = {
