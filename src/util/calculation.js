@@ -12,7 +12,7 @@ function useCalculation() {
       alist.push({ label: $t('$condition32'), value: 'v3' })
     }
     if (getAllAuth('AmazonCalculationV4')) {
-      alist.push({ label: 'β版', value: 'v4' })
+      alist.push({ label: $t('$condition40'), value: 'v4' })
     }
     const aDefault = getADefaultCalculation()
 
@@ -32,7 +32,7 @@ function useCalculation() {
     if (getAllAuth('RakutenCalculationV2')) {
       rlist.push({ label: $t('$condition32'), value: 'v2' })
     }
-    // TODO: May change after SKU auth name decided
+    // FIXME: Fix after auth being set
     // eslint-disable-next-line no-constant-condition
     if (true || getAllAuth('RakutenCalculationV3')) {
       rlist.push({ label: $t('$condition41'), value: 'v3' })
@@ -48,7 +48,7 @@ function useCalculation() {
       ylist.push({ label: $t('$condition36'), value: 'v2' })
     }
     if (getAllAuth('YahooCalculationV3')) {
-      ylist.push({ label: 'β版', value: 'v3' })
+      ylist.push({ label: $t('$condition40'), value: 'v3' })
     }
     const yDefault = getYDefaultCalculation()
 
@@ -99,13 +99,13 @@ function useCalculation() {
     const value = localStorage.getItem('rCalculation')
     const arr = []
 
-    // TODO: May change after SKU auth name decided
+    if (getAllAuth('RakutenCalculationV2')) {
+      arr.push('v2')
+    }
+    // FIXME: Fix after auth being set
     // eslint-disable-next-line no-constant-condition
     if (true || getAllAuth('RakutenCalculationV3')) {
       arr.push('v3')
-    }
-    if (getAllAuth('RakutenCalculationV2')) {
-      arr.push('v2')
     }
     if (getAllAuth('RakutenCalculationV1')) {
       arr.push('v1')

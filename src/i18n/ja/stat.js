@@ -195,18 +195,27 @@ const condition = {
 
   $condition29: 'ver2017',
   $condition30: '正式版',
-  $condition31: 'ver2018',
-  $condition32: '正式版',
   $condition33: '※ver2017は2023/11/15 廃止予定',
+
   $condition34: '価格フォーマットエラー',
-  $condition35: '旧',
-  $condition36: 'ver4.0',
-  $condition37: '※ver2018は2024/11/15 廃止予定',
   $condition38: 'タグ情報を解除',
   $condition39: 'ブランド',
-  $condition40: 'β版',
-  // TODO: May change after SKU auth name decided
-  $condition41: 'SKU'
+
+  // FIXME: Need to separate for different mall
+  // Multi-mall Algo
+  $condition32: 'ver2023',
+  $condition40: 'ver2024(β版)',
+
+  // Rakuten Algo
+  $condition31: 'ver2018',
+  $condition37: '※ver2018は2024/11/15 廃止予定',
+  $condition41: 'ver2024(β版)',
+
+  // Yahoo Algo
+  $condition35: 'ver2014',
+  $condition36: 'ver2023',
+
+  // Amazon Algo
 }
 
 const maker = {

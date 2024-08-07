@@ -31,16 +31,15 @@ function useCalculation(condition) {
       rlist.push({ label: $t('$condition31'), value: 'v1' })
       rDefault = 'v1'
     }
-    if (getAllAuth('RakutenCalculationV2')) {
-      rlist.push({ label: $t('$condition32'), value: 'v2' })
-      rDefault = 'v2'
-    }
-
-    // TODO: May change after SKU auth name decided
+    // FIXME: Fix after auth being set
     // eslint-disable-next-line no-constant-condition
     if (true || getAllAuth('RakutenCalculationV3')) {
       rlist.push({ label: $t('$condition41'), value: 'v3' })
       rDefault = 'v3'
+    }
+    if (getAllAuth('RakutenCalculationV2')) {
+      rlist.push({ label: $t('$condition32'), value: 'v2' })
+      rDefault = 'v2'
     }
 
     const ylist = []
