@@ -660,30 +660,32 @@ export const mergeDataWithNoOverwrite = (url, previous) => {
  * }>} - 更新されたデータの配列。
  */
 export const saveSearchCondition = (name, description, condition, saveDatas, storeCalculation, categoryName) => {
-  delete condition.cutType
-  delete condition.defaultPrice
-  delete condition.differ_num
-  delete condition.differ_price
-  delete condition.group_type
-  delete condition.is_include_others
-  delete condition.keyword
-  delete condition.other_price
-  delete condition.priceEnd
-  delete condition.priceStart
-  delete condition.price_segment_num
-  delete condition.segment_type
-  delete condition.show_num
-  delete condition.show_type
-  delete condition.sort_type
 
-  condition.storeCalculation = storeCalculation
+  const myCondition = { ...condition }
+  delete myCondition.cutType
+  delete myCondition.defaultPrice
+  delete myCondition.differ_num
+  delete myCondition.differ_price
+  delete myCondition.group_type
+  delete myCondition.is_include_others
+  delete myCondition.keyword
+  delete myCondition.other_price
+  delete myCondition.priceEnd
+  delete myCondition.priceStart
+  delete myCondition.price_segment_num
+  delete myCondition.segment_type
+  delete myCondition.show_num
+  delete myCondition.show_type
+  delete myCondition.sort_type
+
+  myCondition.storeCalculation = storeCalculation
 
   const newData = {
     title: name,
     description,
     categoryName,
     createdAt: today(),
-    saveData: { ...condition } // deep copy
+    saveData: { ...myCondition } // deep copy
   }
 
   const updatedData = [
