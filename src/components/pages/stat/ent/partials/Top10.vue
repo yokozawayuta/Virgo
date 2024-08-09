@@ -80,6 +80,7 @@ const openDialog = () => {
 </template>
 <style scoped lang="scss">
 .popover {
+  list-style: none;
   margin: 0;
   padding: 0;
 
