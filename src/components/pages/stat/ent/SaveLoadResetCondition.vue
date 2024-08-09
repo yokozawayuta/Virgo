@@ -17,6 +17,8 @@ import {
 import ButtonGroup from 'src/components/pages/stat/ent/partials/ButtonGroup.vue'
 import SavedDialog from 'src/components/pages/stat/ent/partials/SavedDialog.vue'
 
+import store from '@/store/index.js'
+
 const props = defineProps({
   condition: {},
   saveDatas: {},
@@ -42,6 +44,7 @@ const count = computed(()=>{
 // ButtonGroup からの emit
 const openDialog = () => {
   showDialogRef.value = true
+  store.dispatch('stat/setRenameCondition', [])
 }
 
 const removeSaveDataParam = () => {
