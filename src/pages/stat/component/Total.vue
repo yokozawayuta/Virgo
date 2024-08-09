@@ -49,7 +49,6 @@ h3 {
   padding: 10px 2px;
   text-decoration: none;
   transition: all 0.3s;
-  transition: all 0.3s;
 }
 
 @media screen and (width <= 1300px) {

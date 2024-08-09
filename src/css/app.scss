@@ -355,9 +355,6 @@ a {
   text-align: center;
   touch-action: manipulation;
   user-select: none;
-  user-select: none;
-  user-select: none;
-  user-select: none;
   vertical-align: middle;
   white-space: nowrap;
 }
@@ -426,6 +423,7 @@ a {
 }
 
 .add-btn {
+  background-color: #fff;
   border: 1px solid #95abd0;
   border-radius: 4px;
   cursor: pointer;
@@ -436,21 +434,22 @@ a {
   margin-right: 10px;
   padding: 5px 10px;
   text-align: center;
-  background-color: #ffffff;
 }
 
 .add-btn:hover {
   background-color: rgb(13 84 172 / 80%);
   color: #fff;
 }
+
 .disabled-btn {
-  background: #dddddd;
+  background: #ddd;
+  border: none;
   color: black;
   cursor: not-allowed;
-  border: none;
 }
+
 .disabled-btn:hover {
-  background-color: #dddddd;
+  background-color: #ddd;
   color: black;
 }
 
@@ -490,9 +489,11 @@ a {
 .item-btn {
   width: 158px;
 }
+
 .item-btn2 {
   width: 170px;
 }
+
 .item-btn1 {
   width: 170px;
 }
@@ -545,13 +546,10 @@ a {
 }
 
 #loaderWrapper {
+  background-color: rgb(255 255 255 / 80%);
+  inset: 0 -19px;
   position: absolute;
-  top: 0;
-  left: -19px;
-  bottom: 0;
-  right: -19px;
   z-index: 999999999999;
-  background-color: rgba(255, 255, 255, 0.8);
 }
 
 .loaderWrapper-inline {
@@ -562,10 +560,10 @@ a {
   animation: spin 2s linear infinite;
   border: 2px solid transparent;
   border-radius: 50%;
-  width: 20px;
-  height: 20px;
   border-top: 2px solid #0d54ac;
   display: inline-block;
+  height: 20px;
+  width: 20px;
 }
 
 @keyframes spin {
@@ -579,23 +577,26 @@ a {
 }
 
 .b-flex-start {
+  align-items: center;
   display: flex;
   flex-flow: row wrap;
-  align-items: center;
   justify-content: flex-start;
 }
 
 .margin-bottom40 {
   margin-bottom: 40px;
 }
+
 .el-loading-mask {
   // background: rgba(255, 255, 255, 0) !important;
 }
+
 .el-loading-spinner .path {
-  stroke: #0d54ac !important;
   animation: unset !important;
+  stroke: #0d54ac !important;
   stroke-dasharray: 30, 150 !important;
 }
+
 label {
   cursor: pointer;
 }
@@ -607,40 +608,47 @@ label {
     background-color: var(--el-overlay-color-lighter);
 
     .el-dialog {
-      width: var(--el-dialog-width);
       border-radius: 5px;
+      width: var(--el-dialog-width);
+
       .el-dialog__title,
       .el-dialog__close {
         color: white;
       }
+
       .el-dialog__headerbtn {
+        height: 56px;
         top: 0;
         width: 56px;
-        height: 56px;
       }
+
       .el-dialog__footer {
         background-color: #f0f0f0;
         border-radius: 5px;
         padding: 10px 20px 10px 0;
       }
+
       .el-dialog__header {
-        margin-right: 0px;
-        font-size: 18px;
-        padding: 16px 37px 16px 20px;
-        color: white;
         background-image: linear-gradient(
           to right bottom,
           #116bdb 0%,
           #0d54ac 100%
         );
+        color: white;
+        font-size: 18px;
+        margin-right: 0;
+        padding: 16px 37px 16px 20px;
       }
+
       .el-dialog__footer {
         border-bottom-left-radius: 5px;
         border-bottom-right-radius: 5px;
+
         div {
           margin-left: 12px;
         }
       }
+
       .el-dialog__header {
         border-top-left-radius: 5px;
         border-top-right-radius: 5px;
@@ -657,11 +665,13 @@ label {
         border: 1px solid #2e6da4;
         color: white;
       }
+
       .warning {
         background: #f56c6c;
         border: 1px solid #f56c6c;
         color: white;
       }
+
       .normal.el-button {
         background-color: #fff;
         border-color: #ccc;
@@ -684,9 +694,10 @@ label {
         border-color: #adadad;
         color: #333;
       }
+
       p {
-        padding: 0 5px;
         font-weight: 800;
+        padding: 0 5px;
       }
     }
   }
@@ -697,9 +708,9 @@ label {
 }
 
 .toolTip-table-div {
+  color: #000;
   font-size: 10px;
   font-weight: 700;
-  color: #000;
 
   table {
     tr {
@@ -710,9 +721,11 @@ label {
       line-height: 12px;
     }
   }
+
   .right {
     text-align: right;
   }
+
   .toolTip-title {
     font-size: 14px;
   }
@@ -723,20 +736,24 @@ label {
   font-size: 14px !important;
   margin-right: 5px !important;
 }
+
 .b-mr-10 {
   font-size: 20px !important;
   margin-right: 10px !important;
 }
+
 .b-ml-20 {
   margin-left: 20px;
 }
+
 .b-hover-underline {
   &:hover {
     text-decoration: underline;
   }
 }
+
 .b-img-center {
+  align-items: center;
   display: flex !important;
   justify-content: center;
-  align-items: center;
 }

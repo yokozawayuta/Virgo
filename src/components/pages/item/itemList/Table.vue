@@ -1389,8 +1389,8 @@ export default defineComponent({
   display: inline-block;
   padding: 0 2px;
 }
-</style>
-<style lang="scss">
+
+// maybe global style
 .button-new-tag {
   height: 28px !important;
   padding: 7px !important;

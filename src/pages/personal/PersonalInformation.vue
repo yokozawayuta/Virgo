@@ -22,12 +22,6 @@
           <td>{{ data?.name }}</td>
           <td></td>
         </tr>
-        <!-- <tr>
-          <td>■</td>
-          <td>ショップ名</td>
-          <td>{{ shopNameCopy[0] }}</td>
-          <td></td>
-        </tr> -->
         <tr>
           <td>■</td>
           <td>会社名</td>
@@ -217,17 +211,18 @@ export default {
   border-radius: 4px;
   box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
   margin: 0 10px;
-  // width: 100%;
   padding: 15px;
 }
+
 .title {
   color: #777;
   font-size: 18px;
   margin: 20px 0;
 }
+
 .divide {
   border-top: 1px dashed #d9e5ed;
-  padding-top: 5px;
   height: 1px;
+  padding-top: 5px;
 }
 </style>

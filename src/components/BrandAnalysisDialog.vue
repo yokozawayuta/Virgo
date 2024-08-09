@@ -101,8 +101,8 @@
   }
 
   .dialog-text {
-    font-size: 14px;
     color: #000;
+    font-size: 14px;
     font-weight: 600;
 
     &-primary {
@@ -116,19 +116,19 @@
   }
 
   .img-container {
-    max-width: 100%;
     margin-top: 24px;
+    max-width: 100%;
 
     .sub-container {
-      display: flex;
       align-items: center;
+      display: flex;
       margin-bottom: 4px;
     }
 
     img {
-      max-width: 100%;
-      height: auto;
       display: block;
+      height: auto;
+      max-width: 100%;
     }
   }
 
@@ -137,9 +137,9 @@
   }
 
   .confirm-button {
-    color: #FFF;
-    border: 1px solid #33699F;
     background: #2D6FAE;
+    border: 1px solid #33699F;
+    color: #FFF;
     padding: 8px 10px;
   }
 }

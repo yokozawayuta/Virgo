@@ -29,7 +29,7 @@
     <div class="chart-table-content">
       <div
         :id="'shopCompetitionChart' + reportId"
-        style="width: 100%; height: 100%; min-height: 350px"
+        style=" height: 100%; min-height: 350px;width: 100%"
       ></div>
       <em
         v-if="!emptyReport && date_type === 'month'"

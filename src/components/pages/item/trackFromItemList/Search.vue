@@ -370,8 +370,8 @@ const validate = () => {
 
 .errorMsg1 {
   color: red;
+  font-size: 12px;
   height: 12px;
   line-height: 12px;
-  font-size: 12px;
 }
 </style>

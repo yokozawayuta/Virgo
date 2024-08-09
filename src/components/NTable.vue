@@ -286,19 +286,21 @@ export default defineComponent({
 :deep(.el-table.r-table td:not(.leave-alone) .cell) {
   display: inline-block;
   overflow: auto;
-  white-space: nowrap;
   vertical-align: top;
+  white-space: nowrap;
   width: auto;
 }
 
 :deep(.el-table.r-table .el-table__body-wrapper) {
   overflow-x: auto;
 }
+
 :deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
+  height: 80%;
   // background: #116bdb;
   opacity: 0.3;
-  height: 80%;
 }
+
 :deep(.el-table .el-scrollbar .is-horizontal) {
   height: 10px;
 }

@@ -299,8 +299,8 @@ export default defineComponent({
 
 .errorMsg1 {
   color: red;
+  font-size: 12px;
   height: 12px;
   line-height: 22px;
-  font-size: 12px;
 }
 </style>

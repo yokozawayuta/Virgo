@@ -38,7 +38,7 @@
 
         <div v-if="loading && index === categoryOptions.length - 1">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+            <div class="loader-inline" style=" height: 15px;width: 15px"></div>
           </div>
         </div>
       </div>
