@@ -7,9 +7,9 @@
 import { defineComponent, reactive, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import { numFormat } from 'src/util'
-import { useChart } from 'src/util/chart.js'
+import { $t } from '@/boot/i18n'
+import { numFormat } from '@/util'
+import { useChart } from '@/util/chart.js'
 export default defineComponent({
   props: {
     resultState: {

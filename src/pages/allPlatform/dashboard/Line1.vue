@@ -36,11 +36,11 @@
 <script>
 import { reactive, toRefs, onMounted, ref } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import { useChart } from '@/util/chart.js'
+import { numFormat } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
 export default {
   name: 'Line1',
   components: {

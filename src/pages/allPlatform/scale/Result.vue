@@ -49,12 +49,13 @@
 <script>
 import { ref, watch } from 'vue'
 
-import ResultFrame from 'src/components/ResultFrame'
-
 import Bar from './Bar'
 import Bar2 from './Bar2'
 import Pie from './Pie'
 import ScaleTable from './ScaleTable'
+
+import ResultFrame from '@/components/ResultFrame'
+
 export default {
   name: 'Result',
   components: { Bar2, ResultFrame, Pie, ScaleTable, Bar },

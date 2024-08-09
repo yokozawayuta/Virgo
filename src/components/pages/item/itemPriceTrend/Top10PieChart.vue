@@ -7,9 +7,9 @@
 import { defineComponent, ref, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import { numFormat } from 'src/util'
-import { useChart, PieBaseOption } from 'src/util/chart.js'
+import { $t } from '@/boot/i18n'
+import { numFormat } from '@/util'
+import { useChart, PieBaseOption } from '@/util/chart.js'
 export default defineComponent({
   props: {
     asinList: { require: true }

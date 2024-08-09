@@ -20,9 +20,9 @@ import { reactive, toRefs, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { getShopCrossCategory } from 'src/api/dashboard.js'
-import { $t } from 'src/boot/i18n'
-import { close, open } from 'src/util/loading'
+import { getShopCrossCategory } from '@/api/dashboard.js'
+import { $t } from '@/boot/i18n'
+import { close, open } from '@/util/loading'
 export default {
   props: [
     'cidPath',

@@ -1,4 +1,4 @@
-import { _post } from 'boot/axios'
+import { _post } from '@/boot/axios'
 
 export const MARKETING_URL = {
   NOTICESHOPLIST: '/marketing/get-notice-shop-list',

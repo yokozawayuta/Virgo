@@ -60,21 +60,20 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { getCategorySales, SHOP_URL } from 'src/api/shop'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { dateIsSameOrBefore } from 'src/util'
-import { getMonthsInRange } from 'src/util/date.js'
-import { NDownLoad } from 'src/util/download'
-
-import ConditionFrame from 'src/components/ConditionFrame'
-import DateRange from 'src/components/DateRange'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
-
 import { getLocal } from '../../list/compare/compare'
 import CategoryTable from './CategoryTable'
 import Pie from './Pie'
+
+import { getCategorySales, SHOP_URL } from '@/api/shop'
+import { $t } from '@/boot/i18n'
+import ConditionFrame from '@/components/ConditionFrame'
+import DateRange from '@/components/DateRange'
+import NButton from '@/components/NButton'
+import ResultFrame from '@/components/ResultFrame'
+import store from '@/store/index.js'
+import { dateIsSameOrBefore } from '@/util'
+import { getMonthsInRange } from '@/util/date.js'
+import { NDownLoad } from '@/util/download'
 
 export default {
   name: 'Index',

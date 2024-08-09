@@ -47,13 +47,13 @@
 <script>
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-
 import { init as initQuestionMark } from '../strategyCompare/question-mark.js'
+
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import { useChart } from '@/util/chart.js'
+import { numFormat } from '@/util/numFormat.js'
+
 export default {
   name: 'CategoryCompare',
   components: { ChartFrame },

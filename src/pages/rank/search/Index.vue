@@ -124,9 +124,10 @@ import { useRoute } from 'vue-router'
 
 import { trim } from 'lodash'
 
-import { getKeywordData } from 'src/api/rank.js'
-
 import List from '../components/List'
+
+import { getKeywordData } from '@/api/rank.js'
+
 export default {
   name: 'Index',
   components: { List },

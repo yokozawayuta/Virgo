@@ -93,11 +93,11 @@ import { reactive, toRefs } from 'vue'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 
-import { formatSalesUnit, formatNumUnit } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-
 import InfoTooltip from './InfoTooltip'
+
+import ChartFrame from '@/components/ChartFrame'
+import { formatSalesUnit, formatNumUnit } from '@/util/numFormat.js'
+
 export default {
   name: 'CategoryChart',
   components: { ChartFrame, InfoTooltip },

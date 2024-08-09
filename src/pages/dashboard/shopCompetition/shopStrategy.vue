@@ -135,20 +135,19 @@
 import { computed, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { getReportConfig, getShopStrategyData } from 'src/api/dashboard'
-import { $t } from 'src/boot/i18n'
-import { NDownLoad, getSmallImg, useMixPagination, getHtml } from 'src/util/'
+import { getReportConfig, getShopStrategyData } from '@/api/dashboard'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable.vue'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip.vue'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import NSelect from '@/components/form/NSelect.vue'
+import HtmlText from '@/pages/shop/component/htmlText.vue'
+import { NDownLoad, getSmallImg, useMixPagination, getHtml } from '@/util/'
 
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable.vue'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-
-import HtmlText from 'src/pages/shop/component/htmlText.vue'
 export default {
   components: {
     ConditionFrame,

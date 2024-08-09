@@ -71,14 +71,13 @@
 <script>
 import { toRefs, reactive, computed, onMounted } from 'vue'
 
-import { getNoticeCategory, setNoticeCategory } from 'src/api/statAll.js'
-import store from 'src/store/index.js'
-
-import NButton from 'src/components/NButton'
-
 import CategoryDialog from '../CategoryDialog'
 import InfoTooltip from '../InfoTooltip'
 import { useCalculation } from '../useCalculation'
+
+import { getNoticeCategory, setNoticeCategory } from '@/api/statAll.js'
+import NButton from '@/components/NButton'
+import store from '@/store/index.js'
 
 export default {
   name: 'LeftCondition',

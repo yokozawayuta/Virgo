@@ -29,11 +29,10 @@ import { useRouter } from 'vue-router'
 
 import { cloneDeep } from 'lodash'
 
-import { getShopScaleSales } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
-import { getMonthsInRange } from 'src/util/date'
-
-import { getLocal } from 'src/pages/shop/list/compare/compare'
+import { getShopScaleSales } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import { getMonthsInRange } from '@/util/date'
 // import { cloneDeep } from 'lodash'
 export default {
   name: 'CategoryCascadeSales',

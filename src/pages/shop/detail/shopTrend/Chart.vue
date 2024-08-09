@@ -37,12 +37,12 @@
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import store from '@/store/index.js'
+import { useChart } from '@/util/chart.js'
+import { numFormat } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
 export default {
   name: 'Bar',
   components: {

@@ -344,21 +344,6 @@ import { ElMessage } from 'element-plus'
 import { debounce } from 'quasar'
 
 import {
-  setReport as setReportApi,
-  DASHBOARDURL,
-  deleteReport as deleteReportApi,
-  getReportConfig,
-  getReportData,
-  copyReport as copyReportApi,
-  updateReportTitle as renameReportApi
-} from 'src/api/dashboard.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/index.js'
-
-import { NButton, NInput } from 'src/components/index.js'
-
-import {
   TitleTrack,
   PriceTrack,
   TitleTrackCondition,
@@ -380,6 +365,20 @@ import {
 import fakeData from './fakeData.json'
 import ShopCompetitionCondition from './shopCompetition/shopCompetitionCondition.vue'
 import ShopCompetitionDay from './shopCompetition/shopCompetitionDay.vue'
+
+import {
+  setReport as setReportApi,
+  DASHBOARDURL,
+  deleteReport as deleteReportApi,
+  getReportConfig,
+  getReportData,
+  copyReport as copyReportApi,
+  updateReportTitle as renameReportApi
+} from '@/api/dashboard.js'
+import { $t } from '@/boot/i18n'
+import { NButton, NInput } from '@/components/index.js'
+import store from '@/store/index.js'
+import { NDownLoad } from '@/util/index.js'
 
 export default {
   name: 'Report',

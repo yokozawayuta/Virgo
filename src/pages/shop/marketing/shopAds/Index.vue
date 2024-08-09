@@ -64,19 +64,18 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 
-import { noticeShopAdDetail, MARKETING_URL } from 'src/api/marketing'
-import { $t } from 'src/boot/i18n'
-import { dateIsSameOrBefore, dayRangInMonth } from 'src/util/diff.js'
-import { NDownLoad } from 'src/util/download'
-
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-
 import { disabledDate, initDate } from '../../commonJs/date.js'
 import { getLocal } from '../../list/compare/compare.js'
 import AdTable from './AdTable'
+
+import { noticeShopAdDetail, MARKETING_URL } from '@/api/marketing'
+import { $t } from '@/boot/i18n'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import ResultFrame from '@/components/ResultFrame'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import { dateIsSameOrBefore, dayRangInMonth } from '@/util/diff.js'
+import { NDownLoad } from '@/util/download'
 
 export default {
   name: 'Index',

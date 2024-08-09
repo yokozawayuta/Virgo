@@ -48,9 +48,10 @@
 <script>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 
-import store from 'src/store/index.js'
-
 import NButton from './NButton'
+
+import store from '@/store/index.js'
+
 export default {
   name: 'chartFrame',
   props: {

@@ -19,7 +19,7 @@
 import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { getChildrenList, getAllList } from 'src/api/genre.js'
+import { getChildrenList, getAllList } from '@/api/genre.js'
 // import { cloneDeep } from 'lodash'
 export default {
   name: 'nssb',

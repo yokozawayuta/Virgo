@@ -52,19 +52,18 @@
 import { reactive, toRefs, watch, provide, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'boot/i18n.js'
-
-import { getItemInfo } from 'src/api/item'
-import { getShopTitle } from 'src/api/shop'
-import router from 'src/router/index.js'
-import { filterParams, getShopSession } from 'src/util/diff'
-
-import Calculation from 'src/components/Calculation'
-
 import AnalysisItemList from './AnalysisItemList.vue'
 import ItemAds from './ItemAds/Index'
 import MarketTrack from './marketTrack.vue'
 import ShopAds from './shopAds/Index'
+
+import { getItemInfo } from '@/api/item'
+import { getShopTitle } from '@/api/shop'
+import { $t } from '@/boot/i18n.js'
+import Calculation from '@/components/Calculation'
+import router from '@/router/index.js'
+import { filterParams, getShopSession } from '@/util/diff'
+
 export default {
   components: { AnalysisItemList, MarketTrack, ShopAds, ItemAds, Calculation },
   setup() {

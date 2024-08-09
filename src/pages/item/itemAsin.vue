@@ -43,6 +43,8 @@
 import { reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { getLocal } from '../shop/list/compare/compare'
+
 import {
   getItemsTrendSales,
   getItemTrendDetail,
@@ -50,19 +52,15 @@ import {
   getRelationAsins,
   getAmazonShopSales,
   getItemsTrendPrice
-} from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
-import { downloadCsv, downloadExcel, getMonthsInRange } from 'src/util'
-
-import Calculation from 'src/components/Calculation'
-import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
-import Condition from 'src/components/pages/item/itemPriceTrend/Condition.vue'
-import Result from 'src/components/pages/item/itemPriceTrend/Result.vue'
-import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
-
-import { initDate } from 'src/pages/shop/commonJs/date'
-
-import { getLocal } from '../shop/list/compare/compare'
+} from '@/api/item.js'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import ItemPriceTrendBreadCrumb from '@/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
+import Condition from '@/components/pages/item/itemPriceTrend/Condition.vue'
+import Result from '@/components/pages/item/itemPriceTrend/Result.vue'
+import ItemPriceTrendTab from '@/components/pages/item/tab/ItemPriceTrendTab.vue'
+import { initDate } from '@/pages/shop/commonJs/date'
+import { downloadCsv, downloadExcel, getMonthsInRange } from '@/util'
 
 export default {
   components: {

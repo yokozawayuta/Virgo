@@ -10,7 +10,7 @@
   </div>
 </template>
 <script>
-import Tooltip from 'src/components/Tooltip'
+import Tooltip from '@/components/Tooltip'
 export default {
   name: 'Total',
   components: { Tooltip },

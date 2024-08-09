@@ -32,12 +32,12 @@ import { useRoute } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { QIcon } from 'quasar'
 
-import { $t } from 'src/boot/i18n'
-import { getSmallImg as getSmallImgUtil } from 'src/util/getSmallImg.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NTable from '@/components/NTable'
+import { getSmallImg as getSmallImgUtil } from '@/util/getSmallImg.js'
+import { numFormat } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
 export default {
   name: 'AdTable',
   components: {

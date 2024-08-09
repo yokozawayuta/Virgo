@@ -56,8 +56,8 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { getShopDetail } from 'src/api/shop.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { getShopDetail } from '@/api/shop.js'
+import { numFormat } from '@/util/numFormat.js'
 export default {
   name: 'ShopDetail',
   setup() {

@@ -14,9 +14,10 @@
 <script>
 import { ref, watch } from 'vue'
 
-import ResultFrame from 'src/components/ResultFrame'
-
 import HotProductTable from './HotProductTable'
+
+import ResultFrame from '@/components/ResultFrame'
+
 export default {
   name: 'Result',
   components: { ResultFrame, HotProductTable },

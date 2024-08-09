@@ -47,28 +47,28 @@ import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash'
 
-import { getAnalysisItemDetail } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
+import { initDate } from '../commonJs/date.js'
+import AdIconVue from '../component/adIcon/AdIcon.vue'
+import HtmlText from '../component/htmlText.vue'
+import { getLocal } from '../list/compare/compare.js'
+
+import { getAnalysisItemDetail } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip.vue'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import router from '@/router/index.js'
 import {
   getHtml,
   filterParams,
   dateIsSameOrBefore,
   dayRangInMonth
-} from 'src/util/diff'
-import { NDownLoad } from 'src/util/download'
+} from '@/util/diff'
+import { NDownLoad } from '@/util/download'
 
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-
-import { initDate } from '../commonJs/date.js'
-import AdIconVue from '../component/adIcon/AdIcon.vue'
-import HtmlText from '../component/htmlText.vue'
-import { getLocal } from '../list/compare/compare.js'
 export default {
   //   路由接收参数 platform_shop_code,  date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker },

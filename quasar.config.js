@@ -10,6 +10,7 @@
 
 // const { config } = require('@fortawesome/fontawesome-svg-core')
 const ESLintPlugin = require('eslint-webpack-plugin')
+const path = require('path')
 const { configure } = require('quasar/wrappers')
 module.exports = configure(function (ctx) {
   return {
@@ -68,6 +69,12 @@ module.exports = configure(function (ctx) {
             return require('./config/.env.prod.json')
         }
       })(),
+      extendWebpack(cfg){
+        cfg.resolve.alias = {
+          ...cfg.resolve.alias,
+          '@': path.resolve(__dirname, 'src')
+        }
+      },
       // extendWebpack(cfg) {
       //   cfg.resolve.fallback = {
       //     fs: false,

@@ -33,9 +33,10 @@ import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 
-import { getIndexData } from 'src/api/rank.js'
-
 import List from '../components/List'
+
+import { getIndexData } from '@/api/rank.js'
+
 export default {
   name: 'Index',
   components: { List },

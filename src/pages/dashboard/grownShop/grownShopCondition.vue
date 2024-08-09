@@ -154,12 +154,13 @@
 <script>
 import { reactive, toRefs, toRaw } from 'vue'
 
-import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import { endIsBiggerThanStart, maxNumber } from 'src/util'
-import { getMonthsInRange } from 'src/util/date.js'
-
 import Category from '../compentent/category.vue'
+
+import { getDateRange as getDateRangeApi } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import { endIsBiggerThanStart, maxNumber } from '@/util'
+import { getMonthsInRange } from '@/util/date.js'
+
 export default {
   components: { Category },
   props: ['defaultCondition'],

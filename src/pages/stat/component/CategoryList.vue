@@ -38,7 +38,7 @@
   </ChartFrame>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
+import ChartFrame from '@/components/ChartFrame'
 export default {
   name: 'CategoryList',
   components: { ChartFrame },

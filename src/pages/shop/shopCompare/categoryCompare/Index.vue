@@ -73,22 +73,21 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { dlGetShopScaleSales, getShopScaleSales } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n.js'
-import router from 'src/router/index.js'
-import { getMonthsInRange } from 'src/util/date.js'
-import { dateIsSameOrBefore } from 'src/util/diff.js'
-
-import ConditionFrame from 'src/components/ConditionFrame'
-import DateRange from 'src/components/DateRange'
-import NButton from 'src/components/NButton'
-import NStatSelect from 'src/components/NStatSelect'
-import ResultFrame from 'src/components/ResultFrame'
-import CategorySales from 'src/components/categorySales'
-
 import { getShopMonth } from '../../commonJs/date.js'
 import { getLocal } from '../../list/compare/compare'
 import Chart from './Chart'
+
+import { dlGetShopScaleSales, getShopScaleSales } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n.js'
+import ConditionFrame from '@/components/ConditionFrame'
+import DateRange from '@/components/DateRange'
+import NButton from '@/components/NButton'
+import NStatSelect from '@/components/NStatSelect'
+import ResultFrame from '@/components/ResultFrame'
+import CategorySales from '@/components/categorySales'
+import router from '@/router/index.js'
+import { getMonthsInRange } from '@/util/date.js'
+import { dateIsSameOrBefore } from '@/util/diff.js'
 
 export default {
   name: 'Index',

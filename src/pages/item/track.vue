@@ -15,9 +15,9 @@
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
-import ItemListTab from 'src/components/pages/item/tab/ItemListTab.vue'
-import ItemTrackSearch from 'src/components/pages/item/track/Search.vue'
+import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
+import ItemListTab from '@/components/pages/item/tab/ItemListTab.vue'
+import ItemTrackSearch from '@/components/pages/item/track/Search.vue'
 const route = useRoute()
 
 const selectedTab = route.query.unique_item_code ? '' : 'track'

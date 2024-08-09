@@ -22,8 +22,8 @@
   </ChartFrame>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import charts from 'src/components/charts.vue'
+import ChartFrame from '@/components/ChartFrame'
+import charts from '@/components/charts.vue'
 export default {
   name: 'Scatter',
   components: { ChartFrame, charts },

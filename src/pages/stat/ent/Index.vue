@@ -154,27 +154,6 @@
 import { nextTick, reactive, toRefs, ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import {
-  saveConditionList,
-  isSet,
-  loadPrevious,
-  checkLoadDataUtil,
-  updateConditionUtil,
-  saveSearchCondition,
-  syncLocalStorage,
-  loadLocalStorage,
-} from 'src/util/'
-
-import BrandAnalysisDialog from 'src/components/BrandAnalysisDialog'
-import ConditionFrame from 'src/components/ConditionFrame.vue'
-import Tooltip from 'src/components/Tooltip.vue'
-import SaveLoadResetCondition from 'src/components/pages/stat/ent/SaveLoadResetCondition.vue'
-import MakerScale from 'src/components/pages/stat/scale/MakerScaleIndex'
-import MakerTrend from 'src/components/pages/stat/trend/MakerTrendIndex'
-
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
 import HotItem from '../HotItem.vue'
@@ -184,6 +163,26 @@ import LeftCondition from '../component/LeftCondition.vue'
 import ScaleIndex from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
+
+import { $t } from '@/boot/i18n'
+import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
+import ConditionFrame from '@/components/ConditionFrame.vue'
+import Tooltip from '@/components/Tooltip.vue'
+import SaveLoadResetCondition from '@/components/pages/stat/ent/SaveLoadResetCondition.vue'
+import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
+import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import {
+  saveConditionList,
+  isSet,
+  loadPrevious,
+  checkLoadDataUtil,
+  updateConditionUtil,
+  saveSearchCondition,
+  syncLocalStorage,
+  loadLocalStorage,
+} from '@/util/'
 
 export default {
   components: {
