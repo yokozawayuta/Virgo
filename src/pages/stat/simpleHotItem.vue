@@ -679,6 +679,7 @@ export default {
 .select-sales {
   min-height: 93px !important;
 }
+
 :deep(
     .el-table__body-wrapper .el-table-column--selection > .cell,
     .el-table__header-wrapper .el-table-column--selection > .cell

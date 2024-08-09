@@ -20,12 +20,27 @@ function clearNintLocalStorage() {
 function clearLocalStorageExceptReadItem() {
   const keyWordList = localStorage.getItem('keyWordList')
   const readList = localStorage.getItem('readList')
+  // statEnt left-navigation
+  const RakutenStatEntLeftNaviCondition = localStorage.getItem('RakutenStatEntLeftNaviCondition')
+  const YahooStatEntLeftNaviCondition = localStorage.getItem('YahooStatEntLeftNaviCondition')
+  const AmazonStatEntLeftNaviCondition = localStorage.getItem('AmazonStatEntLeftNaviCondition')
+
   clearLocalStorageExceptAdmin()
   localStorage.setItem('keyWordList', keyWordList)
   if (readList === null || readList === 'null') {
     localStorage.setItem('readList', JSON.stringify({}))
   } else {
     localStorage.setItem('readList', readList)
+  }
+  // statEnt left-navidation
+  if ( RakutenStatEntLeftNaviCondition !== null) {
+    localStorage.setItem('RakutenStatEntLeftNaviCondition', RakutenStatEntLeftNaviCondition)
+  }
+  if ( YahooStatEntLeftNaviCondition !== null) {
+    localStorage.setItem('YahooStatEntLeftNaviCondition', YahooStatEntLeftNaviCondition)
+  }
+  if ( AmazonStatEntLeftNaviCondition !== null) {
+    localStorage.setItem('AmazonStatEntLeftNaviCondition', AmazonStatEntLeftNaviCondition)
   }
 }
 

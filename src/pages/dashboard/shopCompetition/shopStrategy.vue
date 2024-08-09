@@ -459,6 +459,7 @@ export default {
 .red {
   color: rgb(255 0 0);
 }
+
 .main-box {
   background: #fff;
   border: 1px solid transparent;

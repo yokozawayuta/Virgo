@@ -12,6 +12,7 @@
 .empty-ai {
   width: 100%;
 }
+
 .empty-text {
   text-align: center;
   vertical-align: middle;
