@@ -66,6 +66,7 @@ export default {
     border: 1px solid #ccc;
     border-radius: 4px;
     color: #333;
+    cursor: pointer;
     display: inline-block;
     font-size: 14px;
     height: 36px;
@@ -73,7 +74,6 @@ export default {
     margin-right: 8px;
     padding: 6px 12px 7px;
     text-align: center;
-    cursor: pointer;
 
     span {
       background-color: #333;
@@ -92,13 +92,14 @@ export default {
     }
   }
 }
+
 .question-mark {
+  background: url("src/assets/img/question-mark.png") no-repeat;
+  cursor: pointer;
   display: inline-block;
-  width: 19px;
   height: 22px;
   margin: 0 2px;
-  background: url(src/assets/img/question-mark.png) no-repeat;
-  cursor: pointer;
   vertical-align: middle;
+  width: 19px;
 }
 </style>

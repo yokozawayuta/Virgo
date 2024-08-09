@@ -130,8 +130,8 @@ export default {
 
 .errorMsg1 {
   color: red;
-  height: 12px;
   font-size: 12px;
+  height: 12px;
   line-height: 12px;
   margin-left: 5px;
 }

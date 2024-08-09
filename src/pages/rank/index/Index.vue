@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-row class="index-search">
-      <div class="index-search-item" style="padding: 0 11px; height: 36px">
+      <div class="index-search-item" style=" height: 36px;padding: 0 11px">
         <font-awesome-icon :icon="['fas', 'fa-trophy']" class="q-mr-md" />
         <span>デイリー</span>
       </div>
@@ -91,47 +91,55 @@ export default {
 <style lang="scss" scoped>
 .index-search {
   background: #fafafa;
-  padding: 20px;
-  font-size: 16px;
-  box-shadow: inset 0 0 4px #00000014;
-  margin-bottom: 10px;
   border: 1px solid #eee;
   border-radius: 4px;
+  box-shadow: inset 0 0 4px #00000014;
+  font-size: 16px;
+  margin-bottom: 10px;
+  padding: 20px;
+
   .index-search-item {
-    background: white;
-    display: flex;
     align-items: center;
+    background: white;
+    border-radius: 16px;
+    display: flex;
     font-size: 16px;
     height: 100%;
-    border-radius: 16px;
-    // padding: 0px 12px;
+
     svg {
+      color: rgb(119 119 119);
       font-size: 14px !important;
-      color: rgb(119, 119, 119);
     }
   }
+
   :deep(.el-input) {
     height: 100%;
   }
+
   :deep(.el-input__wrapper) {
     border: unset;
     border-radius: 16px;
+
     .el-icon {
+      color: rgb(119 119 119);
       font-size: 14px !important;
-      color: rgb(119, 119, 119);
     }
   }
 }
+
 .el-button {
   background-color: #08a0e3bd;
-  padding: 6px 12px;
   border: 1px solid #ccc;
+  padding: 6px 12px;
+
+  /* stylelint-disable-next-line no-descending-specificity */
   svg {
     color: white;
   }
+
   &:hover {
-    cursor: pointer;
     background-color: #0993d0;
+    cursor: pointer;
   }
 }
 </style>

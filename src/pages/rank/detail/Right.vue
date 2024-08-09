@@ -25,9 +25,9 @@
       <ul
         id="item-info-ul"
         class="no-left item-list-ul no-border-bottom"
-        style="position: relative; padding-left: 0; background: white"
+        style=" background: white; padding-left: 0;position: relative"
       >
-        <li class="item-list-li b-flex" style="padding: 0px">
+        <li class="item-list-li b-flex" style="padding: 0">
           <div class="item-img-container">
             <a class="b-img-center">
               <img :src="data.item_infos.item_image" />
@@ -45,7 +45,7 @@
               id="search-rank-input"
               placeholder="日付による問い合わせ"
               class="control-input circle-border form-control"
-              style="height: 34px; border: unset"
+              style=" border: unset;height: 34px"
               autocomplete="off"
               name=""
               @change="jumpToAnchor($event, val)"
@@ -463,137 +463,144 @@ export default {
 </script>
 <style lang="scss" scoped>
 .header-label {
-  position: relative;
-  margin-bottom: 5px;
+  color: #333;
   display: inline-block;
   font-size: 14px;
   font-weight: bold;
-  color: #333;
+  margin-bottom: 5px;
+  position: relative;
 }
+
 .header-label::before {
-  content: '';
-  position: absolute;
-  height: 100%;
-  top: 0;
-  left: -9px;
-  width: 3px;
   background: #08a0e3;
+  content: '';
+  height: 100%;
+  left: -9px;
+  position: absolute;
+  top: 0;
+  width: 3px;
 }
 
 /* hotSearch */
 #hotSearch,
 div.hotSearch {
-  background-color: whitesmoke;
-  min-height: 50px;
-  display: flex;
   align-items: center;
+  background-color: whitesmoke;
+  box-shadow: 0 0 2px rgb(0 0 0 / 30%);
+  display: flex;
   justify-content: flex-start;
-  box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.3);
+  min-height: 50px;
 }
+
 #hotSearch-header,
 div.hotSearch-header {
-  width: auto;
-  padding: 10px 20px;
-  height: 100%;
-  min-height: 50px;
-  /* color: #fb7560; */
   color: #08a0e3;
-
   font-size: 20px;
   font-weight: 200;
+  height: 100%;
+  min-height: 50px;
+  padding: 10px 20px;
+  width: auto;
 }
+
 #hotSearch-content,
 div.hotSearch-content {
+  display: inline-flex;
+  flex-wrap: wrap;
+  height: auto;
+  justify-content: flex-start;
+  min-height: 0;
   min-width: 500px;
   width: calc(100% - 65px);
-  height: auto;
-  min-height: 0;
-  display: inline-flex;
-  justify-content: flex-start;
-  flex-wrap: wrap;
 }
+
 .myTags {
-  color: inherit;
   background-color: white;
   border: 1px solid #ccc;
-  padding: 5px;
+  border-radius: 2px;
+  color: inherit;
   cursor: pointer;
   display: inline-block;
-  margin: 5px 1rem 5px 0;
-  border-radius: 2px;
   font-size: 12px;
+  margin: 5px 1rem 5px 0;
+  padding: 5px;
 }
+
 .myTags:hover,
 .myTags.hover {
-  text-decoration: none;
-  color: inherit;
   background-color: #ccc;
+  color: inherit;
   color: white;
+  text-decoration: none;
 }
+
 .myTags.clone-tag {
-  position: absolute;
-  z-index: 99999999999999;
   margin: 0;
-  transition: all 0.7s ease-in-out;
   opacity: 1;
+  position: absolute;
+  transition: all 0.7s ease-in-out;
+  z-index: 99999999999999;
 }
+
 /* hotSearch */
 
 /* 商品热门标签 */
 #hotTagsItem {
-  margin: 0px 0px 10px 0px;
   box-shadow: none;
+  margin: 0 0 10px;
 }
+
 #hotTagsItem div.hotSearch-header {
-  display: inline-flex;
   align-items: center;
+  display: inline-flex;
   justify-content: center;
   width: 100px;
 }
+
 #hotTagsItem div.hotSearch-content {
-  width: 100%;
   padding: 5px 10px;
+  width: 100%;
 }
+
 /* 商品热门标签 */
 
 .hover-lighting {
-  position: relative;
   overflow: hidden;
+  position: relative;
 }
+
 .hover-lighting::after {
+  background-color: rgb(255 255 255 / 50%);
   content: '';
-  height: calc(100% + 4px);
-  width: 1em;
-  transform: skew(45deg);
-  background-color: rgba(255, 255, 255, 0.5);
   display: block;
+  height: calc(100% + 4px);
+  left: -3em;
   position: absolute;
   top: -2px;
-  left: -3em;
+  transform: skew(45deg);
+  width: 1em;
 }
+
 .hover-lighting:hover::after {
-  transition: left 0.6s;
   left: calc(100% + 3em);
+  transition: left 0.6s;
 }
 
 .btn-ec-div {
-  opacity: 1;
-
+  background-color: transparent;
   border-color: #08a0e3 !important;
   color: #08a0e3 !important;
-  background-color: transparent;
-  user-select: all;
   margin-top: 5px;
+  opacity: 1;
+  user-select: all;
 }
+
 .btn-sm {
-  padding: 3px 5px;
+  border: 1px solid #ccc;
+  border-radius: 1.5em !important;
   color: #fff;
   font-size: 14px !important;
-  border-top-left-radius: 1.5em !important;
-  border-bottom-left-radius: 1.5em !important;
-  border-top-right-radius: 1.5em !important;
-  border-bottom-right-radius: 1.5em !important;
-  border: 1px solid #ccc;
+  padding: 3px 5px;
 }
 
 /* 商品列表 */
@@ -602,95 +609,107 @@ ul.item-similar-ul {
   flex-wrap: wrap;
   max-width: 950px;
 }
+
 ul.item-similar-ul li.item-list-li {
-  width: 170px;
-  height: auto;
   display: inline-block;
   flex-wrap: wrap;
+  height: auto;
   justify-content: center;
+  margin-bottom: 10px;
+  margin-right: 10px;
   padding: 5px;
   transition: all 0.3s;
-  margin-right: 10px;
-  margin-bottom: 10px;
   transition: box-shadow 0.3s, transform 0.3s;
+  width: 170px;
 }
+
 ul.item-similar-ul li.item-list-li:hover {
-  box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 5px rgb(0 0 0 / 20%);
   transform: scale(1.05);
 }
+
 ul.item-similar-ul div.item-img-container,
 ul.item-similar-ul div.item-img-container > a,
 ul.item-similar-ul div.item-img-container > a > img {
-  max-width: 160px;
-  max-height: 160px;
   display: inline-block;
+  max-height: 160px;
+  max-width: 160px;
 }
+
 ul.item-similar-ul div.item-info-container {
   width: 100%;
 }
+
 ul.item-similar-ul div.item-img-container {
   position: relative;
 }
+
 i.item-rank-icon {
-  width: 2em;
-  height: 2em;
-  display: flex;
-  font-weight: bold;
   align-items: center;
+  border-radius: 100%;
+  box-shadow: 0 0 2px rgb(0 0 0 / 50%);
+  color: white;
+  display: flex;
+  font-style: normal;
+  font-weight: bold;
+  height: 2em;
   justify-content: center;
+  left: 2px;
   position: absolute;
   top: 2px;
-  left: 2px;
-  border-radius: 100%;
-  font-style: normal;
-  color: white;
   transition: all 0.3s;
-  box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.5);
+  width: 2em;
 }
+
 i.item-rank-icon.default-form {
   background: white;
   border: 1px solid #bbb;
   color: #333;
 }
+
 ul.item-similar-ul div.item-img-container a:hover + i.item-rank-icon {
   opacity: 0.5;
 }
+
 .text-rakuten {
   color: #bf1300;
 }
+
 div.item-img-container > a.info-link::before {
-  font-family: 'MyFont';
-  content: '\f0c1';
-  width: 60px;
-  height: 60px;
-  display: flex;
   align-items: center;
-  justify-content: center;
-  position: absolute;
-  font-size: 30px;
-  opacity: 0;
-  transform: scale(0.5);
-  color: white;
   background: #08a0e3;
-  transition: transform 0.3s, opacity 0.3s;
   border-radius: 100%;
-  top: calc(50% - 30px);
+  color: white;
+  content: '\f0c1';
+  display: flex;
+  font-family: MyFont;
+  font-size: 30px;
+  height: 60px;
+  justify-content: center;
   left: calc(50% - 30px);
+  opacity: 0;
+  position: absolute;
+  top: calc(50% - 30px);
+  transform: scale(0.5);
+  transition: transform 0.3s, opacity 0.3s;
+  width: 60px;
 }
 
 li.item-list-li:hover div.item-img-container > a.info-link::before {
   opacity: 0.7;
   transform: scale(1);
 }
+
 li.item-list-li div.item-img-container:hover > a.info-link::before {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
   content: ' \5546\54c1\8a73\7d30 ' !important;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
   font-size: 15px !important;
-  padding: 15px;
-  white-space: normal;
   font-weight: 200;
   opacity: 0.8;
+  padding: 15px;
+  white-space: normal;
 }
+
 /* 商品列表 */
 .no-hover {
   cursor: unset;
@@ -699,14 +718,15 @@ li.item-list-li div.item-img-container:hover > a.info-link::before {
 /* 商品排名变化search */
 
 #searchRankGroup {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  overflow: hidden;
-  display: inline-block;
-  transition: width 0.5s;
   border-radius: 35px;
+  display: inline-block;
+  overflow: hidden;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  transition: width 0.5s;
 }
+
 #search-rank-input {
   transition: all 0.5s;
 }
@@ -715,6 +735,7 @@ li.item-list-li div.item-img-container:hover > a.info-link::before {
 g[aria-labelledby='id-60-title'] > g {
   display: none;
 }
+
 /* logo hide */
 
 /* chart nint logo */
@@ -722,92 +743,103 @@ g[aria-labelledby='id-60-title'] > g {
 #dailyChartContainer svg {
   position: relative;
 }
+
 #dailyChartContainer::before {
-  content: '';
-  display: flex;
-  width: 220px;
-  height: 60px;
-  background-image: url(/images/logo/logo_chart_bg.png);
-  position: absolute;
+  background-image: url("/images/logo/logo_chart_bg.png");
+  background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
-  background-position: center;
-  pointer-events: none;
-  opacity: 0.5;
-  top: calc(50% - 60px);
+  content: '';
+  display: flex;
+  height: 60px;
   left: calc(50% - 110px);
+  opacity: 0.5;
+  pointer-events: none;
+  position: absolute;
+  top: calc(50% - 60px);
+  width: 220px;
 }
 
 /* chart nint logo */
 
 /* IE下word-break */
 body.is-ie div.item-info-container a {
-  word-wrap: break-word;
   display: inline-flex;
+  word-wrap: break-word;
 }
 
 /* IE下word-break */
 
-@media screen and (min-width: 768px) {
+@media screen and (width >= 768px) {
   ul.item-list-ul li.item-list-li div.item-info-container {
     width: calc(-160px + 100%);
   }
+
   #searchRankGroup {
-    width: 34px;
     background: #08a0e3;
+    box-shadow: 0 0 5px 1px rgb(0 0 0 / 10%);
     height: 34px;
     opacity: 0.8;
-    z-index: 999;
     right: 12px;
-    box-shadow: 0px 0px 5px 1px rgba(0, 0, 0, 0.1);
+    width: 34px;
+    z-index: 999;
   }
+
   #searchRankGroup > label.inline-addon {
     color: white !important;
     transition: all 0.1s;
   }
+
+  #searchRankGroup:hover > label.inline-addon,
+  #searchRankGroup.active > label.inline-addon {
+    color: #333 !important;
+  }
+
+  body.is-ie #search-rank-input,
+  body.is-Safari #search-rank-input {
+    padding-left: 30px;
+  }
+
   body.is-ie #searchRankGroup > label.inline-addon,
   body.is-Safari #searchRankGroup > label.inline-addon {
     color: #333 !important;
   }
 
   #searchRankGroup #search-rank-input {
-    padding-left: 0px;
+    padding-left: 0;
     width: 100%;
   }
-  body.is-ie #search-rank-input,
-  body.is-Safari #search-rank-input {
-    padding-left: 30px;
-  }
+
   #searchRankGroup #search-rank-input::placeholder,
   #searchRankGroup #search-rank-input {
     color: white;
     opacity: 0;
   }
+
   #searchRankGroup:hover,
   #searchRankGroup.active,
   body.is-ie #searchRankGroup,
   body.is-Safari #searchRankGroup {
-    width: 14em;
     background: transparent;
-    box-shadow: 0px 0px 3px 0px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 3px 0 rgb(0 0 0 / 50%);
+    width: 14em;
   }
+
   #searchRankGroup:hover #search-rank-input,
   #searchRankGroup.active #search-rank-input,
   body.is-ie #searchRankGroup #search-rank-input,
   body.is-Safari #searchRankGroup #search-rank-input {
-    padding-left: 1.5em;
-    text-indent: 1.5em;
     color: #333;
     opacity: 1;
+    padding-left: 1.5em;
+    text-indent: 1.5em;
   }
-  #searchRankGroup:hover > label.inline-addon,
-  #searchRankGroup.active > label.inline-addon {
-    color: #333 !important;
-  }
+
   #searchRankGroup:hover #search-rank-input::placeholder,
   #searchRankGroup.active #search-rank-input::placeholder {
     color: inherit;
   }
+
   body #item-rank-ul {
     max-height: 240px;
     overflow-y: scroll;
@@ -818,84 +850,98 @@ body.is-ie div.item-info-container a {
   max-height: 400px;
   overflow-y: scroll;
 }
+
 /* 商品排名变化search */
 
-/* 商品排名变化 ul*/
+/* 商品排名变化 ul */
 #item-rank-list-container div.item-img-container {
-  width: 245px;
   height: 245px;
+  width: 245px;
 }
+
 #item-rank-list-container div.item-img-container > a,
 #item-rank-list-container div.item-img-container > a > img {
-  max-width: 240px;
   max-height: 240px;
+  max-width: 240px;
 }
+
 #item-rank-list-container div.item-info-container {
-  width: calc(100% - 250px);
   padding-left: 0;
+  width: calc(100% - 250px);
 }
+
+#item-rank-list-container li.item-list-li {
+  flex-wrap: wrap;
+  margin: 5px 0;
+}
+
 #item-rank-list-container li.item-list-li:hover {
   background: unset;
 }
-#item-rank-list-container li.item-list-li {
-  flex-wrap: wrap;
-  margin: 5px 0px;
-}
+
 div.item-rank-info {
-  width: 100%;
   margin-bottom: 5px;
+  width: 100%;
 }
 
 div.item-rank-info > span {
-  margin-right: 5px;
   margin-bottom: 5px;
+  margin-right: 5px;
 }
 
 div.item-rank-info-category > span {
   background-color: #e6e6e6;
-  padding: 5px 5px;
+  padding: 5px;
   padding-left: 15px;
 }
-/* 商品排名变化 ul*/
+
+/* 商品排名变化 ul */
 ul {
   list-style: none;
 }
+
 /* 右半部分 */
 #share-items {
-  width: calc(100% - 400px);
   min-width: 500px;
-  padding: 0px 10px 0px 20px;
+  padding: 0 10px 0 20px;
+  width: calc(100% - 400px);
 }
+
 #indexSearch {
-  background: #eeeeee;
-  padding: 20px 5px;
+  background: #eee;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
   font-size: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   margin-bottom: 10px;
+  padding: 20px 5px;
 }
+
 #indexSearch > .input-group {
-  width: 33.333333%;
   margin-right: 10px;
+  width: 33.3333%;
 }
+
 .input-group label.inline-addon {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  left: 10px;
+  margin-bottom: 0;
   position: absolute;
   z-index: 3;
-  left: 10px;
-  height: 100%;
-  margin-bottom: 0;
-  display: flex;
-  align-items: center;
 }
+
 .input-group label.inline-addon + .control-input {
   padding-left: 1.5em;
   text-indent: 1.5em;
 }
+
 /* 右半部分 */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 240px;
   background: white;
+  height: 240px;
+  width: 5px;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #828282;
   border-radius: 10px;

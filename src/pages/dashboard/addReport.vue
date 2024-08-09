@@ -144,11 +144,12 @@ export default {
 </script>
 <style scoped lang="scss">
 .active {
-  color: rgb(13, 84, 172);
-  border-left: 5px solid rgb(13, 84, 172) !important;
+  border-left: 5px solid #0d54ac !important;
+  color: #0d54ac;
 }
+
 .tagItem {
+  border-left: 5px solid #0d54ac;
   padding: 0 15px;
-  border-left: 5px solid rgba(13, 84, 172, 0);
 }
 </style>

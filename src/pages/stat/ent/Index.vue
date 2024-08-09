@@ -1,24 +1,26 @@
 <template>
-  <!--// FIXME: Can I delete? -->
-  <!-- <div class="condition-history" @click="openDialog">
-    <i class="fas fa-history"></i>
-  </div> -->
-  <!-- <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="true">
-    <p
-      @click="selectCondition(item)"
-      v-for="(item, index) in persistReloadRef"
-      :key="index"
-      class="condition-content"
-    >
-      {{ item }}
-    </p>
-  </el-dialog-v2> -->
   <div class="main-content">
     <div class="left-content">
-      <p class="category-search">
-        <i class="fa fa-fw fa-search"></i>
-        {{ $t('$stat_show_category') }}
-      </p>
+      <div class="left-content__title header">
+        <h4 class="category-search">
+          <i class="fa fa-fw fa-search"></i>
+          {{ $t('$stat_show_category') }}
+        </h4>
+        <div class="button-group">
+          <SaveLoadResetCondition
+            ref="saveSearchConditionRef"
+            :condition="condition"
+            :saveDatas="saveDatas"
+            :breadCrumb="breadCrumb"
+            @saveCondition="saveCondition"
+            @updateCondition="updateCondition"
+            @updateSaveData="updateSaveData"
+            @deleteSaveData="deleteSaveData"
+            @loadSaveData="loadSaveData"
+          >
+          </SaveLoadResetCondition>
+        </div>
+      </div>
       <LeftCondition
         ref="conditionRef"
         type="ent"
@@ -27,6 +29,7 @@
         @search="getReload"
         @changeBreadcrumb="changeBreadcrumb"
         @handleOpenDialog="handleOpenDialog"
+        @updateTreeOption="updateTreeOption"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -148,7 +151,7 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, ref, computed } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import AsinHotItem from '../AsinHotItem.vue'
@@ -165,17 +168,28 @@ import { $t } from '@/boot/i18n'
 import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
 import ConditionFrame from '@/components/ConditionFrame.vue'
 import Tooltip from '@/components/Tooltip.vue'
+import SaveLoadResetCondition from '@/components/pages/stat/ent/SaveLoadResetCondition.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
-import { saveConditionList, isSet, loadPrevious } from '@/util/entStat'
+import {
+  saveConditionList,
+  isSet,
+  loadPrevious,
+  checkLoadDataUtil,
+  updateConditionUtil,
+  saveSearchCondition,
+  syncLocalStorage,
+  loadLocalStorage,
+} from '@/util/'
 
 export default {
   components: {
     Tooltip,
     CategoryPrice,
     LeftCondition,
+    SaveLoadResetCondition,
     JanHotItem,
     AsinHotItem,
     Trend,
@@ -212,6 +226,7 @@ export default {
     const state = reactive({
       isFinished: false,
       conditionRef: null,
+      saveSearchConditionRef: null,
       scaleRef: null,
       trendRef: null,
       hotShopRef: null,
@@ -223,7 +238,6 @@ export default {
       asinItemRef: null,
       priceRef: null,
       topConditionRef: null,
-      // showDialog: false,
       breadCrumb: [],
       condition: {},
       market: route.query?.Cpage || 'rakuten',
@@ -239,7 +253,8 @@ export default {
           name: $t('$stat_shopSituation'),
           icon: 'fas fa-chart-line'
         }
-      ]
+      ],
+      saveDatas: [],
     })
 
     /**
@@ -818,29 +833,6 @@ export default {
     function changeBreadcrumb(categoryArr) {
       getCategoryListArr(categoryArr)
     }
-    // FIXME: Can I delete?
-    // function openDialog() {
-    //   state.showDialog = true
-    //   persistReloadRef.value = localStorage.getItem(
-    //     key
-    //   )
-    //     ? JSON.parse(localStorage.getItem(key))
-    //     : []
-    // }
-    // function selectCondition(params) {
-    //   state.showDialog = false
-    //   state.isFinished = false
-    //   state.condition = params
-    //   nextTick(() => {
-    //     if (params.cid_path) {
-    //       state.conditionRef.initTreeByCid(params.cid_path)
-    //     } else {
-    //       state.conditionRef.initOption()
-    //     }
-
-    //     state.isFinished = true
-    //   })
-    // }
 
     const allCategoryClickAble = computed(() => {
       if (getAllAuth('AllCategory')) {
@@ -848,6 +840,62 @@ export default {
       } else {
         return 2
       }
+    })
+
+    // index 内部からの参照
+    const updateCondition = (saveData) => {
+      state.condition = updateConditionUtil(state.condition, saveData)
+      if (state.condition.cid_path) {
+        state.conditionRef.initTreeByCid(state.condition.cid_path)
+        searchData()
+      }
+    }
+
+    // SaveLoadResetCondition からの emit
+    const updateSaveData = (newData) => {
+      state.saveDatas = newData
+      syncLocalStorage(state.saveDatas, state.market)
+    }
+
+    // SaveLoadResetCondition からの emit
+    const deleteSaveData = (index) => {
+      if(index === null){ // index: 0 は使います
+        return
+      }
+      state.saveDatas.splice(index, 1)
+      syncLocalStorage(state.saveDatas, state.market)
+    }
+
+    // SaveLoadResetCondition からの emit
+    const loadSaveData = (index) => {
+      const data = state.saveDatas[index].saveData
+      const checkedData = checkLoadDataUtil(data)
+      updateCondition(checkedData)
+      store.commit('example/setCalculation', {
+        market: state.market,
+        calculation: checkedData?.storeCalculation ?? ''
+      })
+      if (state.conditionRef) {
+        state.conditionRef.getDefaultCalculation()
+      }
+    }
+
+    // SaveLoadResetCondition からの emit
+    const saveCondition = (name, description, categoryName) => {
+      const saveDatas = loadLocalStorage(state.market) ?? []
+      const storeCalculation = store.state.example.calculation[state.market] || ''
+      state.saveDatas = saveSearchCondition(name, description, state.condition, saveDatas, storeCalculation, categoryName)
+      syncLocalStorage(state.saveDatas, state.market)
+    }
+
+    // LeftContidionからの emit
+    const updateTreeOption = (treeOption) => {
+      state.saveSearchConditionRef.checkUrl(treeOption)
+    }
+
+    // life cycle
+    onMounted(() => {
+      state.saveDatas = loadLocalStorage(state.market) ?? []
     })
 
     return {
@@ -867,12 +915,16 @@ export default {
       changeBreadcrumb,
       changeCondition,
       getReload,
-      // selectCondition,
       persistReloadRef,
       allCategoryClickAble,
       refresh,
-      handleOpenDialog
-      // openDialog
+      handleOpenDialog,
+      updateCondition,
+      updateSaveData,
+      deleteSaveData,
+      saveCondition,
+      loadSaveData,
+      updateTreeOption
     }
   }
 }
@@ -914,5 +966,62 @@ export default {
   .condition-content {
     color: #337ab7;
     cursor: pointer;
+  }
+
+  .left-content {
+    &__title{
+      &.header {
+        align-items: center;
+        background-image: linear-gradient(to right bottom, #116bdb 0%, #0d54ac 100%);
+        background-repeat: repeat-x;
+        border-radius: 8px 8px 0 0;
+        box-sizing: border-box;
+        display: flex;
+        height: 52px;
+
+        .category-search {
+          color: white;
+          font-size: 20px;
+          font-weight: 500;
+          margin: 0;
+          margin-left: 10px;
+          position: relative;
+          top: 1px;
+
+          i {
+            margin-right: -5px;
+          }
+        }
+
+        .button-group {
+          margin-right: 10px;
+        }
+      }
+    }
+  }
+
+  @media (width >= 1px) and (width <= 1600px) {
+    .left-content{
+      &__title{
+        &.header {
+          height: 42px;
+
+          .category-search {
+            font-size: 16px;
+            margin-left: 5px;
+            top: 0;
+
+            i {
+              font-size: 16px;
+              margin-right: -4px;
+            }
+          }
+
+          .button-group {
+            margin-right: 5px;
+          }
+        }
+      }
+    }
   }
 </style>

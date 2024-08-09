@@ -29,21 +29,21 @@
         >
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+            style="color: rgb(255 255 255 / 40%); padding-right: 8px"
           ></q-icon>
           Nint Lineup
         </a>
         <a href="http://ec.nint.jp/" target="_blank" class="padding">
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+            style="color: rgb(255 255 255 / 40%); padding-right: 8px"
           ></q-icon>
           Nint ECommerce
         </a>
         <a href="http://china.nint.jp/" target="_blank" class="padding">
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+            style="color: rgb(255 255 255 / 40%); padding-right: 8px"
           ></q-icon>
           Nint China
         </a>
@@ -57,7 +57,7 @@
         >
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+            style="color: rgb(255 255 255 / 40%); padding-right: 8px"
           ></q-icon>
           会社情報
         </a>
@@ -68,7 +68,7 @@
         >
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+            style="color: rgb(255 255 255 / 40%); padding-right: 8px"
           ></q-icon>
           プライバシーポリシー
         </a>
@@ -79,7 +79,7 @@
         >
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+            style="color: rgb(255 255 255 / 40%); padding-right: 8px"
           ></q-icon>
           反社会的勢力に対する基本方針
         </a>
@@ -94,7 +94,7 @@
         >
           <q-icon
             name="fas fa-arrow-circle-right"
-            style="color: rgba(255, 255, 255, 0.4); padding-right: 8px"
+            style="color: rgb(255 255 255 / 40%); padding-right: 8px"
           ></q-icon>
           お問い合わせはこちら
         </a>
@@ -139,50 +139,55 @@ export default defineComponent({
 <style lang="scss" scoped>
 .mainCont {
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  max-width: 1070px;
-  margin: 0 auto;
-  position: relative;
   font-weight: 200;
+  margin: 0 auto;
+  max-width: 1070px;
+  position: relative;
 }
+
 .btn {
   background: #ff8306;
-  width: 74px;
-  text-decoration: none;
-  margin-left: 10px;
-  padding: 5px 15px;
+  border-radius: 5px;
   font-size: 16px;
   line-height: 18px;
-  border-radius: 5px;
+  margin-left: 10px;
   margin-top: 16px;
+  padding: 5px 15px;
+  text-decoration: none;
+  width: 74px;
+
   a {
     color: #fff;
     text-decoration: none;
   }
+
   a:hover {
     text-decoration: underline;
   }
 }
 
 * {
-  font-size: 14px;
-  line-height: 1.42857;
   font-feature-settings: 'palt';
+  font-size: 14px;
   letter-spacing: 0.08em;
+  line-height: 1.42857;
 }
 
 .footer {
-  background: url(../assets/img/tile_footer.png);
-  position: fixed;
+  background: url("../assets/img/tile_footer.png");
   bottom: 0;
-  width: 100%;
   color: white;
   padding-bottom: 80px;
+  position: fixed;
+  width: 100%;
+
   .title {
-    font-size: 30px;
     color: #0b4895;
-    margin-top: -34px;
+    font-size: 30px;
     font-weight: 200;
+    margin-top: -34px;
   }
+
   div {
     width: 285px;
   }
@@ -190,16 +195,17 @@ export default defineComponent({
   a,
   p {
     color: #fff;
-    text-decoration: none;
-    vertical-align: top;
     display: block;
+    font-family: 'Hiragino Sans, "ヒラギノ角ゴシック", Hiragino Kaku Gothic ProN, "ヒラギノ角ゴ ProN W3", Roboto, "Droid Sans", YuGothic, "游ゴシック", Meiryo, "メイリオ", Verdana, "ＭＳ Ｐゴシック", sans-serif';
     font-size: 12px;
     font-weight: 200;
-    font-family: 'Hiragino Sans, "ヒラギノ角ゴシック", Hiragino Kaku Gothic ProN, "ヒラギノ角ゴ ProN W3", Roboto, "Droid Sans", YuGothic, "游ゴシック", Meiryo, "メイリオ", Verdana, "ＭＳ Ｐゴシック", sans-serif';
+    text-decoration: none;
+    vertical-align: top;
   }
+
   .padding {
-    padding-left: 13px;
     padding-bottom: 13px;
+    padding-left: 13px;
   }
 }
 </style>

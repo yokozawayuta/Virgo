@@ -1429,6 +1429,7 @@ export default {
 .user:hover {
   color: white;
 }
+
 .user::before {
   box-shadow: unset;
 }
@@ -1453,15 +1454,15 @@ export default {
 }
 
 .imgPadding {
-  padding: 10px 15px 5px 0;
   margin-right: 20px;
+  padding: 10px 15px 5px 0;
 }
 
 .serviceTime {
   color: #9d9d9d;
   font-size: 13px;
-  padding: 15px;
   min-width: 165px;
+  padding: 15px;
   width: 165px;
 }
 
@@ -1534,7 +1535,7 @@ export default {
   padding: 14px 0;
   text-align: center;
   text-decoration: none;
-  width: 8.33333%;
+  width: 8.3333%;
 }
 
 .nav .navItem:hover {
@@ -1591,9 +1592,9 @@ export default {
 
 .splitLine {
   border-right: 2px solid #95abd0;
-  width: 1px;
   height: 40px;
   margin-left: 10px;
   margin-right: 10px;
+  width: 1px;
 }
 </style>

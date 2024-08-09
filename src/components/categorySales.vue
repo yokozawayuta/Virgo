@@ -17,7 +17,7 @@
       <div class="loaderWrapper-inline">
         <div
           class="loader-inline"
-          style="width: 20px; height: 20px; margin-top: 10px"
+          style="height: 20px;margin-top: 10px; width: 20px;"
         ></div>
       </div>
     </div>

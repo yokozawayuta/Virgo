@@ -22,8 +22,8 @@ export default {
   :deep(.el-dialog__header) {
     background-image: linear-gradient(
       to right bottom,
-      rgba(15, 96, 196, 80%) 0%,
-      rgba(13, 84, 172, 80%) 100%
+      rgb(15 96 196 / 80%) 0%,
+      rgb(13 84 172 / 80%) 100%
     );
     color: white;
     display: flex;

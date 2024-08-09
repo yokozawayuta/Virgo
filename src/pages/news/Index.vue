@@ -4,7 +4,7 @@
       <div class="mainCont">
         <div class="clearfix">
           <div class="wide-wave-section" v-if="Object.keys(result).length > 0">
-            <div class="" style="margin-left: 30px; font-size: 16px">
+            <div class="" style="font-size: 16px; margin-left: 30px;">
               <strong>
                 {{ result.title }}
               </strong>
@@ -23,7 +23,7 @@
             </div>
           </div>
           <div class="wide-wave-section" v-else-if="fetchDataFlag">
-            <div class="" style="margin-left: 30px; font-size: 16px">
+            <div class="" style="font-size: 16px; margin-left: 30px;">
               <strong>NO DATA</strong>
             </div>
           </div>
@@ -33,7 +33,7 @@
     <div class="notice_ul">
       <div class="clearfix">
         <div class="wide-wave-section">
-          <div class="" style="margin-left: 15px; font-size: 16px">
+          <div class="" style="font-size: 16px; margin-left: 15px;">
             <strong>お知らせ</strong>
           </div>
           <div class="list">
@@ -62,7 +62,7 @@
                     {{ dayjs(notice.create_time).format('YYYY-MM-DD') }}
                   </span>
                 </div>
-                <div style="margin: 0px"><hr /></div>
+                <div style="margin: 0"><hr /></div>
               </div>
 
               <ul v-if="list.length === 0 && fetchDataFlag">
@@ -196,106 +196,126 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 .clear {
   clear: both;
 }
+
 hr {
-  margin: 10px 0;
   border: 0;
   border-top: 1px solid #eee;
+  margin: 10px 0;
 }
+
 ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
+
 .list_page {
   float: left;
   margin-left: 40%;
+  margin-top: 30px;
 }
+
 .content_foot {
   float: right;
   margin-top: 50px;
 }
+
 .content_foot_date {
   float: right;
   margin-right: 12px;
 }
+
 .state-box {
   min-height: 470px;
+  padding: 25px 40px;
 }
+
 .main {
-  width: 100%;
   height: 100%;
   justify-content: center;
+  width: 100%;
 }
+
 .mainCont {
-  min-width: 80%;
   float: left;
+  min-width: 80%;
 }
+
 .notice_ul {
-  float: right;
-  width: 40%;
-  padding-right: 30px;
   border-left: 1px solid #eee;
+  float: right;
+  padding-right: 30px;
+  width: 40%;
 }
+
 .site-guide {
   float: left;
-  width: 60%;
   padding-left: 30px;
+  width: 60%;
 }
+
 .list {
-  width: 100%;
   float: left;
   margin-left: 10px;
+  width: 100%;
 }
+
 .list_body {
+  margin-top: 30px;
   min-height: 490px;
   width: 100%;
-  margin-top: 30px;
 }
-.list_page {
-  margin-top: 30px;
-}
+
+
+
 .pull-left {
   width: 70%;
 }
+
 .site-guide .inner-guide {
   padding: 10px;
 }
-@media screen and (max-width: 1159px) {
+
+@media screen and (max-width <= 1159px) {
   .site-guide .inner-guide {
-    padding: 10px 0px;
+    padding: 10px 0;
   }
+
   .site-guide .section {
-    padding: 20px 0px;
+    padding: 20px 0;
   }
 }
-@media screen and (max-width: 849px) {
+
+@media screen and (max-width <= 849px) {
   .pull-left {
-    width: auto;
     float: none !important;
+    width: auto;
   }
+
   .site-guide .section .info {
     margin: 10px 0;
   }
+
   .section .border-right {
-    border-right: 0;
     border-bottom: 2px solid #ebebeb;
+    border-right: 0;
   }
+
   .col-lg-6 {
     width: 100%;
   }
 }
-@media screen and (max-width: 649px) {
+
+@media screen and (max-width <= 649px) {
   .site-guide .section {
-    padding: 20px 0px;
+    padding: 20px 0;
   }
 }
-.state-box {
-  padding: 25px 40px;
-}
+
 a:hover {
   text-decoration: underline;
 }
