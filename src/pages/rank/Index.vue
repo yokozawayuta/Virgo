@@ -1,6 +1,6 @@
 <template>
   <div class="main-content">
-    <div class="left-content" style="margin-top: 20px">
+    <div class="left-content">
       <Category
         ref="conditionRef"
         :market="market"
@@ -8,43 +8,40 @@
         v-model="condition"
         @search="changeBreadcrumbAndSearch"
         @changeBreadcrumb="changeBreadcrumb"
-        @loadFinish="loadFinish"
       ></Category>
     </div>
-
     <div class="right-content">
       <el-row>
         <div class="stat-breadCrumb">
-          <template v-for="(item, index) in breadCrumb" :key="index">
-            <span class="split" v-if="index !== 0">></span>
-            <span
-              :class="
-                index < breadCrumb.length - 2 && index > 0 ? 'active' : ''
-              "
-              @click="
-                index < breadCrumb.length - 2 && index > 0
-                  ? changeCid(item)
-                  : ''
-              "
-            >
-              {{ item.title }}
+          <template v-if="breadCrumb.length === 0">
+            Loading...
+          </template>
+          <template v-else>
+            <span v-for="(item, index) in breadCrumb" :key="index">
+              <span class="split" v-if="index !== 0">></span>
+              <span
+                :class="{ active: index < breadCrumb.length - 2 && index > 0 }"
+                @click="() => { if(index < breadCrumb.length - 2 && index > 0) changeCid(item) }"
+              >
+                {{ item.title }}
+              </span>
             </span>
           </template>
         </div>
       </el-row>
       <div class="b-flex stat-tab-content">
         <div
-          v-for="item in tabList"
+          v-for="item in TAB_LIST"
           :key="item.type"
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab1(item.type, item.routerName, $event)"
+          @click="switchTab(item.routerName, $event)"
         >
           <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
         </div>
       </div>
-      <div class="tab-content" v-if="loadFinish">
-        <router-view v-slot="{ Component }">
+      <div class="tab-content">
+        <router-view v-if="loadFinish" v-slot="{ Component }">
           <component
             ref="child"
             :is="Component"
@@ -57,7 +54,7 @@
   </div>
 </template>
 <script>
-import { ref, reactive, toRefs, watch } from 'vue'
+import { ref, reactive, toRefs, watch, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import Category from './components/Category'
@@ -65,20 +62,26 @@ import Category from './components/Category'
 import store from '@/store/index.js'
 
 export default {
-  name: 'Index',
+  name: 'RankIndex',
   components: { Category },
-  props: {},
   setup() {
-    const tab = ref('')
-    const child = ref(null)
-    const route = useRoute()
     const router = useRouter()
-    if (route.path.indexOf('/rank/index') > -1) {
-      tab.value = 'index'
-    } else {
-      tab.value = 'search'
-    }
-    const tabList = [
+    const route = useRoute()
+    const cidPath = route.query?.cid_path || ''
+    const market = route.query?.Cpage || 'rakuten'
+    // ref
+    const child = ref(null)
+    const breadCrumb = ref([])
+    const condition = ref({
+      cid_path: cidPath
+    })
+    // reactive
+    const state = reactive({
+      market,
+      conditionRef: null,
+      loadFinish: false
+    })
+    const TAB_LIST = [
       {
         type: 'index',
         routerName: 'rankIndex',
@@ -89,19 +92,49 @@ export default {
         type: 'search',
         routerName: 'rankSearch',
         name: 'こだわり検索',
-        icon: 'fas  fa-search'
+        icon: 'fas fa-search'
       }
     ]
+    // computed
+    const tab = computed(() => route.path.includes('search') ? 'search' : 'index')
 
-    function switchTab1(tab1, name) {
-      tab.value = tab1
-      router.push({ name, query: { Cpage: route.query?.Cpage || 'rakuten' } })
-      breadCrumb.value.pop()
-      breadCrumb.value.push({
-        title: tab.value === 'index' ? 'ランキング' : 'こだわり検索'
-      })
+
+    /**
+     * 更新面包屑并执行搜索 / パンくずリストを更新し、検索実行
+     * @param {Object} value Category.vue > state.parentArr
+     */
+    function changeBreadcrumbAndSearch(value) {
+      changeBreadcrumb(value)
+      if(child.value){
+        child.value.search()
+      }
     }
 
+
+    /**
+     * 更新面包屑导航 / パンくずリストを更新する
+     */
+    function updateBreadcrumb() {
+      const title = tab.value === 'index' ? 'ランキング' : 'こだわり検索'
+      breadCrumb.value.pop()
+      breadCrumb.value.push({ title })
+    }
+
+
+    /**
+     * 切换标签页 / タブを切り替える
+     * @param {String} name 切换的标签页名称 / タブ名
+     */
+    function switchTab(name) {
+      updateBreadcrumb()
+      router.push({ name, query: { Cpage: route.query?.Cpage || 'rakuten' } })
+    }
+
+
+    /**
+     * 跳转到搜索页面并更新搜索关键字 / 検索ページに遷移し、キーワードを更新
+     * @param {String} keyword 搜索关键字 / 検索キーワード
+     */
     function jumpToSearch(keyword) {
       if (tab.value === 'search') {
         child.value.condition.key_word = keyword
@@ -113,34 +146,33 @@ export default {
         })
       }
     }
-    const state = reactive({
-      market: route.query?.Cpage || 'rakuten',
-      conditionRef: null,
-      loadFinish: false
-    })
-    const condition = ref({
-      cid_path: route.query?.cid_path || ''
-    })
-    const breadCrumb = ref([])
-    function changeBreadcrumbAndSearch(value) {
-      changeBreadcrumb(value)
-      child.value.search()
-    }
+
+
+    /**
+     * 创建面包屑内容 / パンくずリストの内容を作成する
+     * @param {Object} value 更新用值 / 更新用の値
+     */
     function changeBreadcrumb(value) {
-      breadCrumb.value = []
-      breadCrumb.value = value
-
-      breadCrumb.value.unshift({
-        title: state.market.replace(
-          state.market[0],
-          state.market[0].toUpperCase()
-        )
-      })
-      breadCrumb.value.push({
-        title: tab.value === 'index' ? 'ランキング' : 'こだわり検索'
-      })
+      breadCrumb.value = [
+        {
+          title: state.market.replace(
+            state.market[0],
+            state.market[0].toUpperCase()
+          )
+        },
+        ...value,
+        {
+          title: tab.value === 'index' ? 'ランキング' : 'こだわり検索'
+        }
+      ];
+      state.loadFinish = true
     }
 
+    /**
+     * 更新category ID并执行相应操作 / カテゴリIDを更新し追加操作を実行
+     * @param {Object} param category ID类别信息 / カテゴリID情報
+     * @param {Boolean} flag 是否执行额外操作 / 追加操作を実行するかどうか
+     */
     function changeCid(param, flag = true) {
       if (!param.unique_key) {
         state.conditionRef.clickAll()
@@ -152,13 +184,24 @@ export default {
       }
     }
 
+
+    /**
+     * 重置所有条件 / 条件リセット
+     */
     function reset() {
       state.conditionRef.reset()
     }
 
-    function loadFinish() {
-      state.loadFinish = true
+
+    /**
+     * 获取所有授权信息 / 認証情報を取得する
+     * @param {String} auth
+     * @returns {Object} 所有授权信息 / すべての認証情報
+     */
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
     }
+
 
     watch(
       () => route.query?.Cpage,
@@ -166,9 +209,7 @@ export default {
         if (newVal !== old) {
           state.market = route.query?.Cpage || 'rakuten'
           condition.value.market = route.query?.Cpage || 'rakuten'
-          tab.value = 'index'
         }
-
         if (
           newVal === 'amazon' &&
           !getAllAuth('SuperAdmin') &&
@@ -182,17 +223,12 @@ export default {
       }
     )
 
-    function getAllAuth(auth) {
-      return store.getters['example/getAllAuth'](auth)
-    }
-
     return {
       ...toRefs(state),
       condition,
-      tabList,
+      TAB_LIST,
       tab,
-      switchTab1,
-
+      switchTab,
       jumpToSearch,
       child,
       changeBreadcrumbAndSearch,
@@ -200,12 +236,15 @@ export default {
       breadCrumb,
       changeCid,
       reset,
-      loadFinish
     }
   }
 }
 </script>
 <style lang="scss" scoped>
+.left-content {
+  margin-top: 20px
+}
+
 .tab-content {
   background: #fff;
   box-shadow: 0 2px 3px #00000026;
