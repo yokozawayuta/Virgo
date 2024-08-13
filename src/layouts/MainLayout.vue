@@ -294,7 +294,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://www.nint.jp/cs-support/"
+          href="https://helpcenter.nint.jp/"
           target="_blank"
         >
           ヘルプセンター
