@@ -353,6 +353,9 @@ export default defineComponent({
     )
 
     async function checkCidPath(params,cidPath)  {
+      if(cidPath===''){
+        return true;
+      }
       const res = await getChildrenList(params)
       if (res.data.code === 20000) {
         const result = res.data.data.children.filter((item) => {
@@ -396,9 +399,10 @@ export default defineComponent({
         }
         router.push({ name: 'searchItem', query: { Cpage: state.market } });
       } else {
-        if (getLocal(state.market + 'itemSearchCondition')) {
-          const obj = getLocal(state.market + 'itemSearchCondition')
-          if (obj.cid_path !== ''){
+        // getLocal return false or object
+        const obj = getLocal(state.market + 'itemSearchCondition')
+        if (obj) {
+          if (typeof obj.cid_path !== 'undefined'){
             // cidPathの権限をチェックする
             const res = await checkCidPath(paramsForCheck,obj.cid_path);
             if (res) {
