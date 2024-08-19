@@ -63,17 +63,16 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 import $j from 'jquery'
 
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { useChart } from 'src/util/chart.js'
-import { numFormat, addPercent } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-
-import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
-
 import { init as initQuestionMark } from './question-mark.js'
+
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import { symbolList } from '@/pages/stat/component/lineSymbol.js'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { useChart } from '@/util/chart.js'
+import { numFormat, addPercent } from '@/util/numFormat.js'
+
 export default {
   name: 'ChartTable',
   components: {
@@ -771,6 +770,18 @@ export default {
     padding-left: 10px;
   }
 
+  #chartTable td {
+    vertical-align: middle;
+  }
+
+  #chartTable .shopName td:first-child {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 17px;
+    padding-left: 8px;
+  }
+
   .bold {
     color: black;
     font-size: 12px;
@@ -801,9 +812,9 @@ export default {
 
 #chartTable {
   background: #fafbfd;
+  border-radius: 0 0 8px 8px;
   display: flex;
   flex-direction: row-reverse;
-  border-radius: 0 0 8px 8px;
 }
 
 #chartTable table {
@@ -814,14 +825,6 @@ export default {
 #chartTable .shopName {
   background: #224996;
   color: #fff;
-}
-
-#chartTable .shopName td:first-child {
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 17px;
-  padding-left: 8px;
 }
 
 #chartTable .myTd {
@@ -854,10 +857,6 @@ export default {
 
 #chartTable tr {
   height: 28px;
-}
-
-#chartTable td {
-  vertical-align: middle;
 }
 
 #chartTable .borderRight {
@@ -907,6 +906,7 @@ export default {
   cursor: pointer;
   text-decoration: underline;
 }
+
 .colorRed {
   color: #f47459;
 }

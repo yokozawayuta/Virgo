@@ -44,12 +44,11 @@ import { computed, defineComponent, reactive, toRefs } from 'vue'
 
 import { debounce } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
-import { dateIsSameOrBefore } from 'src/util'
-
-import ConditionFrame from 'src/components/ConditionFrame'
-import DateRange from 'src/components/DateRange.vue'
-import NButton from 'src/components/NButton'
+import { $t } from '@/boot/i18n'
+import ConditionFrame from '@/components/ConditionFrame'
+import DateRange from '@/components/DateRange.vue'
+import NButton from '@/components/NButton'
+import { dateIsSameOrBefore } from '@/util'
 
 export default defineComponent({
   name: 'FolderCondition',

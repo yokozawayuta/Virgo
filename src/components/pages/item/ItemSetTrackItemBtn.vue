@@ -17,8 +17,8 @@ import { defineComponent, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { setTrackItem, RESPONSE_CODE_SUCCESS } from 'src/api/item'
-import { $t } from 'src/boot/i18n'
+import { setTrackItem, RESPONSE_CODE_SUCCESS } from '@/api/item'
+import { $t } from '@/boot/i18n'
 
 export default defineComponent({
   props: {

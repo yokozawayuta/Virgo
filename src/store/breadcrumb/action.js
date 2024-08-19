@@ -1,8 +1,8 @@
-import { $t } from 'boot/i18n.js'
 
-import { getItemInfo } from 'src/api/item'
-import { getShopTitle as getShopTitleApi } from 'src/api/shop'
-import router from 'src/router/index.js'
+import { getItemInfo } from '@/api/item'
+import { getShopTitle as getShopTitleApi } from '@/api/shop'
+import { $t } from '@/boot/i18n.js'
+import router from '@/router/index.js'
 
 const _match = (str) => {
   const reg = /{(.*?)}/g

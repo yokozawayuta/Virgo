@@ -60,21 +60,15 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import {
-  getItemTrendDetail,
-  getItemTrackData,
-  RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
-import { downloadCsv, downloadExcel } from 'src/util/'
-
-import { ConditionFrame, NButton, ResultFrame } from 'src/components/'
-import NDatePicker from 'src/components/form/NDatePicker'
-import ItemChartDailyPrice from 'src/components/pages/item/itemRankTrend/partials/ItemChartDailyPrice.vue'
-import ItemChartDailyRanking from 'src/components/pages/item/itemRankTrend/partials/ItemChartDailyRanking.vue'
-import ItemDailyDetailTable from 'src/components/pages/item/itemRankTrend/partials/ItemDailyDetailTable.vue'
-import ItemTitleTable from 'src/components/pages/item/itemRankTrend/partials/ItemTitleTable.vue'
-
-import { initDate } from 'src/pages/shop/commonJs/date.js'
+import { getItemTrendDetail, getItemTrackData, RESPONSE_CODE_SUCCESS } from '@/api/item.js'
+import { ConditionFrame, NButton, ResultFrame } from '@/components/'
+import NDatePicker from '@/components/form/NDatePicker'
+import ItemChartDailyPrice from '@/components/pages/item/itemRankTrend/partials/ItemChartDailyPrice.vue'
+import ItemChartDailyRanking from '@/components/pages/item/itemRankTrend/partials/ItemChartDailyRanking.vue'
+import ItemDailyDetailTable from '@/components/pages/item/itemRankTrend/partials/ItemDailyDetailTable.vue'
+import ItemTitleTable from '@/components/pages/item/itemRankTrend/partials/ItemTitleTable.vue'
+import { initDate } from '@/pages/shop/commonJs/date.js'
+import { downloadCsv, downloadExcel } from '@/util/'
 
 export default defineComponent({
   components: {
@@ -305,8 +299,8 @@ export default defineComponent({
 
 .errorMsg1 {
   color: red;
+  font-size: 12px;
   height: 12px;
   line-height: 22px;
-  font-size: 12px;
 }
 </style>

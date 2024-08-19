@@ -47,15 +47,16 @@ import { reactive, toRefs, onMounted, ref } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
+import { calChartAxis } from '../shopCategory/calChartAxis.js'
+
+import { $t } from '@/boot/i18n'
 import {
   getCalculationName,
   getDashboardDefaultValue
-} from 'src/util/calculation.js'
-import { useChart } from 'src/util/chart.js'
-import { getShare, numFormat, addPercent } from 'src/util/index.js'
+} from '@/util/calculation.js'
+import { useChart } from '@/util/chart.js'
+import { getShare, numFormat, addPercent } from '@/util/index.js'
 
-import { calChartAxis } from '../shopCategory/calChartAxis.js'
 export default {
   name: 'ShopCategoryChart',
   props: ['data', 'reportId', 'emptyReport'],

@@ -14,10 +14,10 @@ import { reactive, toRefs, nextTick, watch } from 'vue'
 
 import { QIcon } from 'quasar'
 
-import { $t } from 'src/boot/i18n'
-import { numFormat } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import NTable from '@/components/NTable'
+import { numFormat } from '@/util/numFormat.js'
 
-import NTable from 'src/components/NTable'
 export default {
   name: 'HotMakerTable',
   components: {

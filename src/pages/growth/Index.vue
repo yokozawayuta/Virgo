@@ -47,17 +47,17 @@
 import { defineComponent, reactive, toRefs, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
-
-import { CODE } from 'src/api/code.js'
-import { getData, MAKERGROWTH_URL } from 'src/api/makerGrowth.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/download'
 
 import Condition from './Condition'
 import Result from './Result'
+
+import { CODE } from '@/api/code.js'
+import { getData, MAKERGROWTH_URL } from '@/api/makerGrowth.js'
+import { $t } from '@/boot/i18n.js'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { NDownLoad } from '@/util/download'
 
 export default defineComponent({
   name: 'Index',

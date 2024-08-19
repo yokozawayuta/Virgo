@@ -23,7 +23,7 @@
 <script>
 import { ref } from 'vue'
 
-import { getOrderlist } from 'src/api/personalInformation.js'
+import { getOrderlist } from '@/api/personalInformation.js'
 
 export default {
   name: 'personalOrderlist',

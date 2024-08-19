@@ -16,12 +16,11 @@
 import { defineComponent, reactive, toRefs, ref, provide, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { getItemsTrendSales } from 'src/api/item.js'
+import { getItemsTrendSales } from '@/api/item.js'
+import ItemCompareDailyChart from '@/components/pages/item/compare/partials/ItemCompareDailyChart.vue'
+import ItemCompareDailyCondition from '@/components/pages/item/compare/partials/ItemCompareDailyCondition.vue'
+import { initDate } from '@/pages/shop/commonJs/date'
 
-import ItemCompareDailyChart from 'src/components/pages/item/compare/partials/ItemCompareDailyChart.vue'
-import ItemCompareDailyCondition from 'src/components/pages/item/compare/partials/ItemCompareDailyCondition.vue'
-
-import { initDate } from 'src/pages/shop/commonJs/date'
 export default defineComponent({
   name: 'ItemCompareAmazon',
   components: {

@@ -43,12 +43,13 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-
 import { Report } from './dashboard.js'
+
+import { $t } from '@/boot/i18n'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 // import titleTrackCondition from './titleTrack/titleTrackCondition.vue'
+
 export default {
   components: { Report },
   setup() {
@@ -143,11 +144,12 @@ export default {
 </script>
 <style scoped lang="scss">
 .active {
-  color: rgb(13, 84, 172);
-  border-left: 5px solid rgb(13, 84, 172) !important;
+  border-left: 5px solid #0d54ac !important;
+  color: #0d54ac;
 }
+
 .tagItem {
+  border-left: 5px solid #0d54ac;
   padding: 0 15px;
-  border-left: 5px solid rgba(13, 84, 172, 0);
 }
 </style>

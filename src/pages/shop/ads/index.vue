@@ -38,16 +38,16 @@
 import { reactive, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'boot/i18n.js'
-
-import { getItemInfo } from 'src/api/item'
-import { getShopTitle } from 'src/api/shop'
-import router from 'src/router/index.js'
-import { filterParams, getShopSession } from 'src/util/diff'
-
 import ItemAds from './ItemAds.vue'
 import AdsAnalysis from './adsAnalysis.vue'
 import ItemAdd from './itemAdd.vue'
+
+import { getItemInfo } from '@/api/item'
+import { getShopTitle } from '@/api/shop'
+import { $t } from '@/boot/i18n.js'
+import router from '@/router/index.js'
+import { filterParams, getShopSession } from '@/util/diff'
+
 export default {
   components: { ItemAds, AdsAnalysis, ItemAdd },
   setup() {

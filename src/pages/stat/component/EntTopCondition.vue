@@ -268,12 +268,12 @@ import { reactive, computed, toRefs, watch, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { trim, cloneDeep, debounce } from 'lodash'
 
-import { getDefaultMaxPrice } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { numFormat } from 'src/util/numFormat'
+import { getDefaultMaxPrice } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import NStatSelect from '@/components/NStatSelect.vue'
+import store from '@/store/index.js'
+import { numFormat } from '@/util/numFormat'
 
-import NStatSelect from 'src/components/NStatSelect.vue'
 export default {
   components: { NStatSelect },
   props: ['tab', 'condition'],
@@ -1038,10 +1038,12 @@ export default {
     outline: none;
   }
 }
+
 .el-col {
   font-size: 12px;
   padding: 0 15px;
 }
+
 .btn {
   align-items: center;
   display: flex;
@@ -1063,6 +1065,7 @@ export default {
     border: 1px solid #46b8da;
     margin-right: 20px;
   }
+
   span:first-child:hover {
     background: #5bc0de;
     color: #fff;
@@ -1072,15 +1075,15 @@ export default {
     background: #5bc0de;
     color: #fff;
   }
+
   span:last-child:hover {
     background-color: #31b0d5;
   }
 }
+
 .search-key {
-  width: 120px;
   background: #f0f0f0;
   background-image: none;
-  margin-top: 20px;
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
@@ -1088,13 +1091,16 @@ export default {
   font-size: 14px;
   font-weight: normal;
   line-height: 1.4286;
+  margin-top: 20px;
   padding: 6px 12px 7px;
   padding: 6px 12px;
   text-align: center;
   touch-action: manipulation;
   vertical-align: middle;
   white-space: nowrap;
+  width: 120px;
 }
+
 .key-dialog {
   align-items: flex-end;
   display: flex;
@@ -1170,22 +1176,24 @@ export default {
     margin-left: 15px;
   }
 }
+
 .keyWord {
   align-items: center;
   display: flex;
   flex-flow: row;
+  height: 34px;
   justify-content: flex-start;
   margin-top: 20px;
   width: 100%;
-  height: 34px;
 
   .el-input {
     min-width: 285px;
     width: 100%;
   }
+
   :deep(.el-input__wrapper) {
-    height: 40px;
     border-radius: 6px;
+    height: 40px;
   }
 }
 </style>

@@ -28,13 +28,12 @@ import { reactive, toRefs, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-
 import { symbolList } from '../../component/lineSymbol.js'
+
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import { useChart } from '@/util/chart.js'
+import { numFormat } from '@/util/numFormat.js'
 
 export default {
   name: 'Line1',

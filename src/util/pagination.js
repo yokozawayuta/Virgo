@@ -2,8 +2,8 @@ import { reactive, onMounted, toRefs, watchEffect } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { $t } from 'src/boot/i18n'
-import { filterParams } from 'src/util/diff'
+import { $t } from '@/boot/i18n'
+import { filterParams } from '@/util/diff'
 
 /**
  * mixPaginationが不具合多すぎるので代替として用意した。

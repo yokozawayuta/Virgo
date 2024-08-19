@@ -60,14 +60,14 @@ import {
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import { ItemBreadcrumbOld } from '@/components/pages/item/'
+import Condition from '@/components/pages/item/searchItem/Condition.vue'
+import ConditionAmazon from '@/components/pages/item/searchItem/ConditionAmazon.vue'
+import ResultTable from '@/components/pages/item/searchItem/Table.vue'
+import ResultTableAmazon from '@/components/pages/item/searchItem/TableAmazon.vue'
 
-import Calculation from 'src/components/Calculation'
-import { ItemBreadcrumbOld } from 'src/components/pages/item/'
-import Condition from 'src/components/pages/item/searchItem/Condition.vue'
-import ConditionAmazon from 'src/components/pages/item/searchItem/ConditionAmazon.vue'
-import ResultTable from 'src/components/pages/item/searchItem/Table.vue'
-import ResultTableAmazon from 'src/components/pages/item/searchItem/TableAmazon.vue'
 export default defineComponent({
   name: 'SearchItem',
   components: {

@@ -38,7 +38,7 @@
 
         <div v-if="loading && index === categoryOptions.length - 1">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+            <div class="loader-inline" style=" height: 15px;width: 15px"></div>
           </div>
         </div>
       </div>
@@ -48,8 +48,8 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
-import { $t } from 'src/boot/i18n'
+import { getChildrenList as getCategoryApi } from '@/api/genre.js'
+import { $t } from '@/boot/i18n'
 export default {
   name: 'NCategory',
   props: {

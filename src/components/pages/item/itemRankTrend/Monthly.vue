@@ -41,20 +41,14 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { getItemsTrendSales, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
-import store from 'src/store/index.js'
-import { downloadCsv, downloadExcel } from 'src/util/'
-import { getMonthsInRange } from 'src/util/date.js'
+import { getItemsTrendSales, RESPONSE_CODE_SUCCESS } from '@/api/item.js'
+import { ConditionFrame, DateRange,NButton, ResultFrame } from '@/components/'
+import ItemChartMonthlySales from '@/components/pages/item/itemRankTrend/partials/ItemChartMonthlySales.vue'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import store from '@/store/index.js'
+import { downloadCsv, downloadExcel } from '@/util/'
+import { getMonthsInRange } from '@/util/date.js'
 
-import {
-  ConditionFrame,
-  DateRange,
-  NButton,
-  ResultFrame
-} from 'src/components/'
-import ItemChartMonthlySales from 'src/components/pages/item/itemRankTrend/partials/ItemChartMonthlySales.vue'
-
-import { getLocal } from 'src/pages/shop/list/compare/compare'
 export default defineComponent({
   name: 'ItemRankTrendMonthlyTrend',
   components: {

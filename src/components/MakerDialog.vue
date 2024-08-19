@@ -45,8 +45,8 @@
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
 
-import { searchMaker } from 'src/api/stat'
-import { $t } from 'src/boot/i18n'
+import { searchMaker } from '@/api/stat'
+import { $t } from '@/boot/i18n'
 
 export default defineComponent({
   name: 'MakerDialog',

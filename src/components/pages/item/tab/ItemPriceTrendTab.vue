@@ -69,6 +69,6 @@ watch(
 <style scoped lang="scss">
 .is-blue {
   background-color: #2653a6;
-  color: #ffffff;
+  color: #fff;
 }
 </style>

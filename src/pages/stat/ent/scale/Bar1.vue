@@ -69,17 +69,16 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useStore } from 'vuex'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NButton from '@/components/NButton'
+import NLegend from '@/components/NLegend'
+import { useChart } from '@/util/chart.js'
 import {
   formatNumUnit,
   formatSalesUnit,
   formatSkuUnit
-} from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NLegend from 'src/components/NLegend'
+} from '@/util/numFormat.js'
 
 export default {
   name: 'Bar1',

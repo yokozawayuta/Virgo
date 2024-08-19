@@ -63,10 +63,9 @@ import {
   getChildrenList,
   searchCategory as searchCategoryApi,
   getAllList
-} from 'src/api/genre.js'
-import { $t } from 'src/boot/i18n'
-
-import NInputWithBtn from 'src/components/NInputWithBtn'
+} from '@/api/genre.js'
+import { $t } from '@/boot/i18n'
+import NInputWithBtn from '@/components/NInputWithBtn'
 
 export default {
   name: 'Category',
@@ -586,7 +585,6 @@ export default {
   background: white;
   border: 0 solid transparent;
   border-radius: 4px;
-  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   margin-bottom: 20px;
   padding: 15px;

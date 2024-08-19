@@ -92,13 +92,13 @@ import { reactive, toRefs, onMounted, ref, computed } from 'vue'
 
 import dayjs from 'dayjs'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
-import { getRotate } from 'src/util/chartsRotate.js'
-import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NButton from '@/components/NButton'
+import { useChart } from '@/util/chart.js'
+import { getRotate } from '@/util/chartsRotate.js'
+import { formatSalesUnit, numFormat } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
 export default {
   name: 'Bar',
   components: {

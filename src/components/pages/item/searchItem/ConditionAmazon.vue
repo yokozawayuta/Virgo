@@ -243,20 +243,17 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { $t } from 'boot/i18n.js'
 import { debounce } from 'lodash'
 
-import { getChildrenList } from 'src/api/genre.js'
-import store from 'src/store/index.js'
-
-import CategoryCascade from 'src/components/CategoryCascade.vue'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NInput from 'src/components/NInput'
-import NSelect from 'src/components/form/NSelect.vue'
-
-import { getLocal } from 'src/pages/shop/list/compare/compare'
-
+import { getChildrenList } from '@/api/genre.js'
+import { $t } from '@/boot/i18n.js'
+import CategoryCascade from '@/components/CategoryCascade.vue'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NInput from '@/components/NInput'
+import NSelect from '@/components/form/NSelect.vue'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import store from '@/store/index.js'
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -547,16 +544,18 @@ export default defineComponent({
 :deep(.el-form-item) {
   margin-bottom: 5px;
 }
+
 :deep(.el-form-item .el-form-item__label) {
   color: #333;
   font-weight: 900;
 }
 
 .reset-btn {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: center;
+
   span {
     background: white;
     border: 1px solid #46b8da;
@@ -565,11 +564,11 @@ export default defineComponent({
     cursor: pointer;
     display: inline-block;
     font-size: 14px;
-    width: 100px;
-    text-align: center;
     height: 36px;
-    padding: 5px 8px;
     margin-right: 20px;
+    padding: 5px 8px;
+    text-align: center;
+    width: 100px;
   }
 }
 </style>

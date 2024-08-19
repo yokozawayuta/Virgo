@@ -28,10 +28,9 @@ import { reactive, toRefs, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { useChart } from 'src/util/chart.js'
-import { getShare } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
+import ChartFrame from '@/components/ChartFrame'
+import { useChart } from '@/util/chart.js'
+import { getShare } from '@/util/numFormat.js'
 
 export default {
   name: 'Pie1',

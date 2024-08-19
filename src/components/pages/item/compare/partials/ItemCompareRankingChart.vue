@@ -55,12 +55,11 @@ import { useRoute } from 'vue-router'
 
 // import { ElMessage } from 'element-plus'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { numFormat } from 'src/util/'
-import { useChart } from 'src/util/chart.js'
-
-import { ChartFrame, NButton } from 'src/components/'
+import { $t } from '@/boot/i18n'
+import { ChartFrame, NButton } from '@/components/'
+import store from '@/store/index.js'
+import { numFormat } from '@/util/'
+import { useChart } from '@/util/chart.js'
 
 export default defineComponent({
   name: 'RankingChart',

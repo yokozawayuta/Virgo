@@ -53,23 +53,22 @@
 import { reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { getCompetitionMonthData, getReportConfig } from 'src/api/dashboard'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import { getDateArray } from 'src/util'
+import Chart from './Chart.vue'
+
+import { getCompetitionMonthData, getReportConfig } from '@/api/dashboard'
+import { $t } from '@/boot/i18n'
+import ConditionFrame from '@/components/ConditionFrame'
+import DateRange from '@/components/DateRange'
+import NButton from '@/components/NButton'
+import ResultFrame from '@/components/ResultFrame'
+import NRadio from '@/components/form/NRadio.vue'
+import router from '@/router/index.js'
+import { getDateArray } from '@/util'
 import {
   getCalculationName,
   getDashboardDefaultValue
-} from 'src/util/calculation.js'
-import { NDownLoad } from 'src/util/download'
-
-import ConditionFrame from 'src/components/ConditionFrame'
-import DateRange from 'src/components/DateRange'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
-import NRadio from 'src/components/form/NRadio.vue'
-
-import Chart from './Chart.vue'
+} from '@/util/calculation.js'
+import { NDownLoad } from '@/util/download'
 
 export default {
   name: 'Index',
@@ -208,6 +207,7 @@ export default {
     width: 100px;
   }
 }
+
 .main-box {
   background: #fff;
   border: 1px solid transparent;

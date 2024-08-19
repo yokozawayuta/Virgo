@@ -70,13 +70,13 @@ import {
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
+import Condition from '@/components/pages/item/itemList/Condition.vue'
+import ResultTable from '@/components/pages/item/itemList/Table.vue'
+import ResultTableAmazon from '@/components/pages/item/itemList/TableAmazon.vue'
 
-import Calculation from 'src/components/Calculation'
-import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
-import Condition from 'src/components/pages/item/itemList/Condition.vue'
-import ResultTable from 'src/components/pages/item/itemList/Table.vue'
-import ResultTableAmazon from 'src/components/pages/item/itemList/TableAmazon.vue'
 export default defineComponent({
   components: {
     ItemBreadCrumb,

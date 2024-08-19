@@ -24,17 +24,17 @@ import { reactive, toRefs, nextTick } from 'vue'
 import { cloneDeep } from 'lodash'
 import { QIcon } from 'quasar'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NTable from '@/components/NTable'
 import {
   numFormat,
   getXox,
   addPercent,
   getUpOrDown,
   getShare
-} from 'src/util/numFormat.js'
+} from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
 export default {
   name: 'Table1',
   components: {

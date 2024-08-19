@@ -99,37 +99,20 @@ import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
-import {
-  searchItem,
-  getCatalogs,
-  getCatalogList,
-  ITEM_URL,
-  RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { downloadCsv, downloadExcel } from 'src/util/'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+import { searchItem, getCatalogs, getCatalogList, ITEM_URL, RESPONSE_CODE_SUCCESS } from '@/api/item.js'
+import { $t } from '@/boot/i18n'
+import { ChartFrame, NButton, NTable, ResultFrame, Tooltip } from '@/components/'
+import { NSelect } from '@/components/form/'
+import { ItemNoticeDialog, ItemNoticePanel, Vhtml } from '@/components/pages/item/'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
+import store from '@/store/index.js'
+import { downloadCsv, downloadExcel } from '@/util/'
+import { NDownLoad } from '@/util/download'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat'
 
-import {
-  ChartFrame,
-  NButton,
-  NTable,
-  ResultFrame,
-  Tooltip
-} from 'src/components/'
-import { NSelect } from 'src/components/form/'
-import {
-  ItemNoticeDialog,
-  ItemNoticePanel,
-  Vhtml
-} from 'src/components/pages/item/'
-
-import { getLocal } from 'src/pages/shop/list/compare/compare'
-import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   inheritAttrs: false,
   name: 'searchItemTable',

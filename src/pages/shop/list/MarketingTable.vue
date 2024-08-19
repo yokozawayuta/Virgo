@@ -79,21 +79,20 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash'
 
-import { noticeShopList, MARKETING_URL } from 'src/api/marketing.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { setShopSession } from 'src/util/diff.js'
-import { NDownLoad } from 'src/util/download'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ToolTip from 'src/components/Tooltip'
-
 import { colorExplosive } from '../commonJs/colorExplosive.js'
+
+import { noticeShopList, MARKETING_URL } from '@/api/marketing.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable'
+import ToolTip from '@/components/Tooltip'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { setShopSession } from '@/util/diff.js'
+import { NDownLoad } from '@/util/download'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat.js'
 
 export default {
   name: 'MarkeingTable',

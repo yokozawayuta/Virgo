@@ -29,7 +29,7 @@
     <div class="chart-table-content">
       <div
         :id="'shopCompetitionChart' + reportId"
-        style="width: 100%; height: 100%; min-height: 350px"
+        style=" height: 100%; min-height: 350px;width: 100%"
       ></div>
       <em
         v-if="!emptyReport && date_type === 'month'"
@@ -74,16 +74,16 @@ import { onMounted, reactive, toRefs } from 'vue'
 import * as echarts from 'echarts'
 import { cloneDeep } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
-import { numFormat } from 'src/util'
+import { $t } from '@/boot/i18n'
+import NTable from '@/components/NTable.vue'
+import { numFormat } from '@/util'
 import {
   getCalculationName,
   getDashboardDefaultValue
-} from 'src/util/calculation.js'
-import { getRotate } from 'src/util/chartsRotate'
-import { barOption, dashboardLineOption } from 'src/util/echartsOption'
+} from '@/util/calculation.js'
+import { getRotate } from '@/util/chartsRotate'
+import { barOption, dashboardLineOption } from '@/util/echartsOption'
 
-import NTable from 'src/components/NTable.vue'
 export default {
   components: { NTable },
   props: ['data', 'emptyReport', 'reportId'],

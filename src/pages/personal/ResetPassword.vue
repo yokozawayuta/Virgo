@@ -114,9 +114,8 @@ import { reactive, toRefs } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { modifyPwd } from 'src/api/personalInformation'
-
-import NButton from 'src/components/NButton'
+import { modifyPwd } from '@/api/personalInformation'
+import NButton from '@/components/NButton'
 
 export default {
   name: 'resetPassword',
@@ -237,23 +236,28 @@ export default {
   font-weight: 300;
   letter-spacing: 0.01em;
   line-height: 1.6;
+
   .border {
+    border: 1px solid #ccc;
     display: inline-block;
+    height: 8px;
     margin-right: 10px;
     width: 70px;
-    height: 8px;
-    border: 1px solid #ccc;
   }
+
   .low {
     background-color: red;
   }
+
   .normal {
     background-color: yellow;
   }
+
   .strong {
     background-color: green;
   }
 }
+
 .main {
   background-color: #fafafa;
   border: solid 1px #eee;
@@ -263,31 +267,38 @@ export default {
   // width: 100%;
   padding: 15px;
 }
+
 .title {
   color: #777;
   font-size: 18px;
   margin: 20px 0;
 }
+
 .fz-12 {
   font-size: 12px;
 }
+
 .label {
-  min-width: 260px;
-  display: flex;
   align-items: center;
+  display: flex;
+  min-width: 260px;
 }
+
 .el-row {
   margin: 5px 0;
 }
+
 .el-input {
   width: 260px;
 }
+
 .error {
   color: #f47459;
   font-size: 12px;
-  margin-left: 10px;
-  margin: 7px 0 0 0;
   font-weight: 700;
+  margin: 7px 0 0;
+  margin-left: 10px;
+
   i {
     color: #f47459;
     font-size: 14px;

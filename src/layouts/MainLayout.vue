@@ -407,12 +407,13 @@
           ランク分析
         </a>
         <a
-          :class="['navItem']"
-          :href="url.url19"
+          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
+          :href="url.url130"
           v-if="authVisibleMap.amazon.dashboard"
         >
-          ダッシュボード
+          ダッシュボードβ版
         </a>
+
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
@@ -597,16 +598,15 @@ import { useRoute } from 'vue-router'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAllAuth as getAllAuthApi, getNotices } from 'src/api/base.js'
-import { getDateRange } from 'src/api/shop/shop.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { initVuexCalculation } from 'src/util/calculation.js'
-import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
-
-import Error from 'src/pages/Error'
-import ErrorExpired from 'src/pages/ErrorExpired'
-import ErrorNoAuth from 'src/pages/ErrorNoAuth'
+import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
+import { getDateRange } from '@/api/shop/shop.js'
+import Error from '@/pages/Error'
+import ErrorExpired from '@/pages/ErrorExpired'
+import ErrorNoAuth from '@/pages/ErrorNoAuth'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { initVuexCalculation } from '@/util/calculation.js'
+import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
 export default {
   name: 'MainLayout',
@@ -639,8 +639,6 @@ export default {
         url8: `${process.env.BASEURL}/brand`,
         url9: `${process.env.BASEURL}/edc`,
         url10: `${process.env.BASEURL}/rank`,
-
-        url19: `${process.env.BASEURL}/top?Cpage=amazon`,
 
         url15: `${process.env.BASEURL}/personal?Cpage=amazon`,
         url14: `${process.env.BASEURL}/personal?Cpage=yahoo`,
@@ -974,7 +972,7 @@ export default {
         }
       } else {
         if (authVisibleMap.value.amazon.dashboard) {
-          window.location.href = url.value.url19
+          router.push({ name: 'dashboard', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.value.amazon.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
@@ -1032,14 +1030,7 @@ export default {
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url19.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market.value}`
-          )
-        } else {
-          router.push({ name: 'dashboard', query: { Cpage: newMarket } })
-        }
+        router.push({ name: 'dashboard', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/shop/') > -1 &&
         authVisibleMap.value[newMarket].shop
@@ -1125,14 +1116,7 @@ export default {
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url19.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market.value}`
-          )
-        } else {
-          return true
-        }
+        return true
       } else if (
         route.path.indexOf('/shop/') > -1 &&
         authVisibleMap.value[newMarket].shop
@@ -1445,6 +1429,7 @@ export default {
 .user:hover {
   color: white;
 }
+
 .user::before {
   box-shadow: unset;
 }
@@ -1469,15 +1454,15 @@ export default {
 }
 
 .imgPadding {
-  padding: 10px 15px 5px 0;
   margin-right: 20px;
+  padding: 10px 15px 5px 0;
 }
 
 .serviceTime {
   color: #9d9d9d;
   font-size: 13px;
-  padding: 15px;
   min-width: 165px;
+  padding: 15px;
   width: 165px;
 }
 
@@ -1550,7 +1535,7 @@ export default {
   padding: 14px 0;
   text-align: center;
   text-decoration: none;
-  width: 8.33333%;
+  width: 8.3333%;
 }
 
 .nav .navItem:hover {
@@ -1607,9 +1592,9 @@ export default {
 
 .splitLine {
   border-right: 2px solid #95abd0;
-  width: 1px;
   height: 40px;
   margin-left: 10px;
   margin-right: 10px;
+  width: 1px;
 }
 </style>

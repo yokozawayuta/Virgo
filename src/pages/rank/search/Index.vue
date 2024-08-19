@@ -15,7 +15,7 @@
             v-model="condition.key_word"
             :placeholder="placeholderValue"
             size="middle"
-            style="width: 300px; height: 30px"
+            style=" height: 30px;width: 300px"
           ></el-input>
           <el-button @click="showDialog" class="detail-keyword-btn">
             検索オプション
@@ -124,9 +124,10 @@ import { useRoute } from 'vue-router'
 
 import { trim } from 'lodash'
 
-import { getKeywordData } from 'src/api/rank.js'
-
 import List from '../components/List'
+
+import { getKeywordData } from '@/api/rank.js'
+
 export default {
   name: 'Index',
   components: { List },
@@ -346,46 +347,54 @@ export default {
 <style lang="scss" scoped>
 .index-search {
   background: #fafafa;
-  padding: 20px;
-  font-size: 16px;
-  box-shadow: inset 0 0 4px #00000014;
-  margin-bottom: 10px;
   border: 1px solid #eee;
   border-radius: 4px;
+  box-shadow: inset 0 0 4px #00000014;
+  font-size: 16px;
+  margin-bottom: 10px;
+  padding: 20px;
+
   .index-search-item {
-    background: white;
-    display: flex;
     align-items: center;
+    background: white;
+    border-radius: 16px;
+    display: flex;
     font-size: 16px;
     height: 100%;
-    border-radius: 16px;
-    // padding: 0px 12px;
+
     svg {
+      color: rgb(119 119 119);
       font-size: 14px !important;
-      color: rgb(119, 119, 119);
     }
   }
+
   :deep(.el-input) {
     height: 100%;
   }
+
   :deep(.el-input__wrapper) {
     border: unset;
+
     .el-icon {
+      color: rgb(119 119 119);
       font-size: 14px !important;
-      color: rgb(119, 119, 119);
     }
   }
 }
+
 .el-button {
   background-color: #08a0e3bd;
-  padding: 6px 12px;
   border: 1px solid #ccc;
+  padding: 6px 12px;
+
+  /* stylelint-disable-next-line no-descending-specificity */
   svg {
     color: white;
   }
+
   &:hover {
-    cursor: pointer;
     background-color: #0993d0;
+    cursor: pointer;
   }
 }
 
@@ -397,6 +406,7 @@ export default {
 :deep(.el-form-item) {
   margin-bottom: 5px;
 }
+
 .key-dialog {
   align-items: flex-end;
   display: flex;
@@ -472,22 +482,26 @@ export default {
     margin-left: 15px;
   }
 }
+
 .detail-keyword-btn {
-  color: black;
   background: white;
-  margin-left: 20px;
+  color: black;
   height: 30px !important;
+  margin-left: 20px;
+
   &:hover {
-    color: black;
     background: #eee;
+    color: black;
   }
 }
 
 .reset-btn {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: center;
+
+  /* stylelint-disable-next-line no-descending-specificity */
   span {
     background: white;
     border: 1px solid #46b8da;
@@ -496,11 +510,11 @@ export default {
     cursor: pointer;
     display: inline-block;
     font-size: 14px;
-    width: 140px;
-    text-align: center;
     height: 36px;
-    padding: 6px 12px;
     margin-right: 20px;
+    padding: 6px 12px;
+    text-align: center;
+    width: 140px;
   }
 }
 </style>

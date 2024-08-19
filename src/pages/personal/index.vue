@@ -33,11 +33,12 @@
 import { defineComponent, reactive, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-
 import PersonalInformation from './PersonalInformation.vue'
 import ResetPassword from './ResetPassword.vue'
+
+import { $t } from '@/boot/i18n'
+import router from '@/router/index.js'
+
 export default defineComponent({
   components: { PersonalInformation, ResetPassword },
   setup() {
@@ -114,4 +115,3 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss"></style>

@@ -12,7 +12,7 @@
 <script>
 import { computed } from 'vue'
 
-import store from 'src/store/index.js'
+import store from '@/store/index.js'
 export default {
   name: 'Error',
   setup() {
@@ -26,27 +26,30 @@ export default {
 </script>
 <style lang="scss" scoped>
 .bg {
+  align-items: center;
   background: #0c4d9e;
   display: flex;
   flex-direction: column;
-  align-items: center;
   padding-top: 120px;
+
   a {
     // text-decoration: none;
     color: white;
   }
+
   h1 {
     color: white;
-    font-size: 36px;
-    margin-top: 20px;
-    margin-bottom: 10px;
     font-family: inherit;
+    font-size: 36px;
     font-weight: 500;
     line-height: 1.1;
+    margin-bottom: 10px;
+    margin-top: 20px;
   }
+
   p {
-    text-align: center;
     color: white;
+    text-align: center;
   }
 }
 </style>

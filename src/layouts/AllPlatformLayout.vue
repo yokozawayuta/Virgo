@@ -62,7 +62,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuth('ReportVisible') &&
+                  getAllAuth('StatEntReport') &&
                   ($route.fullPath.indexOf('/statEnt') > -1 ||
                     $route.fullPath.indexOf('/attributeAll') > -1)
                 "
@@ -288,14 +288,13 @@ import { ref, computed, watch } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
-import { getAllAuth as getAllAuthApi, getNotices } from 'src/api/base.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { clearNintLocalStorage } from 'src/util/localstorage.js'
-
-import Error from 'src/pages/Error'
-import ErrorExpired from 'src/pages/ErrorExpired'
-import ErrorNoAuth from 'src/pages/ErrorNoAuth'
+import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
+import Error from '@/pages/Error'
+import ErrorExpired from '@/pages/ErrorExpired'
+import ErrorNoAuth from '@/pages/ErrorNoAuth'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { clearNintLocalStorage } from '@/util/localstorage.js'
 
 export default {
   name: 'MainLayout',
@@ -318,7 +317,6 @@ export default {
         url12: `${process.env.BASEURL}/share?market=1`,
 
         url18: `${process.env.BASEURL}/share?market=2`,
-        url19: `${process.env.BASEURL}/top?Cpage=amazon`,
         url23: `${process.env.BASEURL}/v/attributeAll/top`,
         url24: `${process.env.BASEURL}/v/attributeAll/index`,
         url25: `${process.env.BASEURL}/statPro/report/index`,
@@ -590,7 +588,7 @@ export default {
         }
       } else {
         if (authVisibleMap.value.amazon.dashboard) {
-          window.location.href = url.value.url19
+          router.push({ name: 'dashboard', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.value.amazon.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,

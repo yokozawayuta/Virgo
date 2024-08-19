@@ -104,17 +104,17 @@ import { computed, reactive, toRefs, ref } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { getShopRiseDetail } from 'src/api/dashboard'
-import { $t } from 'src/boot/i18n'
+import AddShopDialogVue from '../../stat/component/addShopDialog.vue'
+
+import { getShopRiseDetail } from '@/api/dashboard'
+import { $t } from '@/boot/i18n'
+import NTable from '@/components/NTable.vue'
 import {
   getCalculationName,
   getDashboardDefaultValue
-} from 'src/util/calculation.js'
-import { numFormat } from 'src/util/numFormat'
+} from '@/util/calculation.js'
+import { numFormat } from '@/util/numFormat'
 
-import NTable from 'src/components/NTable.vue'
-
-import AddShopDialogVue from '../../stat/component/addShopDialog.vue'
 export default {
   components: { NTable, AddShopDialogVue },
   props: ['data', 'emptyReport'],
