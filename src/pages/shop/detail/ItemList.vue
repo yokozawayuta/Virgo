@@ -343,7 +343,7 @@ export default {
                       : ''
                   },
                   scope.has_ads > 0
-                    ? this.$t('$isInventory')
+                    ? $t('$isInventory')
                     : ''
                 )
               ]

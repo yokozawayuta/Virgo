@@ -282,6 +282,9 @@ export default defineComponent({
       price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
       review: [{ validator: geneValidatePass('review'), trigger: 'blur' }]
     })
+
+    const localStorageKey = state.market + 'itemSearchCondition'
+
     function reset() {
       state.showCategory = false
       state.cidPath = ''
@@ -300,7 +303,7 @@ export default defineComponent({
       state.advertise = ''
       state.jancode = ''
 
-      localStorage.removeItem(state.market + 'itemSearchCondition')
+      localStorage.removeItem(localStorageKey)
       nextTick(() => {
         state.showCategory = true
       })
@@ -338,7 +341,7 @@ export default defineComponent({
         try {
           await state.formRef.validate()
           localStorage.setItem(
-            state.market + 'itemSearchCondition',
+            localStorageKey,
             JSON.stringify(params.value)
           )
           state.injectSearchParams = params.value
@@ -353,6 +356,9 @@ export default defineComponent({
     )
 
     async function checkCidPath(params,cidPath)  {
+      if(!cidPath || cidPath===''){
+        return true;
+      }
       const res = await getChildrenList(params)
       if (res.data.code === 20000) {
         const result = res.data.data.children.filter((item) => {
@@ -387,7 +393,7 @@ export default defineComponent({
             curPage: 1
           };
           localStorage.setItem(
-            state.market + 'itemSearchCondition',
+            localStorageKey,
             JSON.stringify(params)
           );
           state.showCategory = true;
@@ -396,10 +402,10 @@ export default defineComponent({
         }
         router.push({ name: 'searchItem', query: { Cpage: state.market } });
       } else {
-        if (getLocal(state.market + 'itemSearchCondition')) {
-          const obj = getLocal(state.market + 'itemSearchCondition')
-          if (obj.cid_path !== ''){
-            // cidPathの権限をチェックする
+        // getLocal return false or object
+        const obj = getLocal(localStorageKey)
+        if (obj) {
+          // cidPathの権限をチェックする
             const res = await checkCidPath(paramsForCheck,obj.cid_path);
             if (res) {
               state.cidPath = obj.cid_path
@@ -427,10 +433,6 @@ export default defineComponent({
               state.cidPath = '';
               state.curPage = 1;
             }
-          }else{
-            state.cidPath = '';
-            state.curPage = 1;
-          }
         }
         state.showCategory = true;
         submitForm(state.curPage)
