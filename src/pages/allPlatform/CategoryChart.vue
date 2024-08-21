@@ -163,52 +163,57 @@ export default {
   }
 }
 </script>
-<style lang="scss">
+<style lang="scss" scoped>
 .category {
   text-align: right;
   width: 50%;
 }
+
 :deep(.category-bg .el-checkbox) {
-  white-space: normal;
   height: unset;
+  white-space: normal;
 }
 
 .x-scale {
-  width: 2%;
-  border-top: 1px solid #add8e6;
-  border-right: 1px solid #add8e6;
   border-bottom: 1px solid #add8e6;
+  border-right: 1px solid #add8e6;
+  border-top: 1px solid #add8e6;
+  width: 2%;
 }
 
 .bar {
   background: #0d54ac;
   height: 10px;
-  padding: 0 0 0 0;
-  margin: 5px 0 5px 0;
+  margin: 5px 0;
+  padding: 0;
   width: 0;
 }
+
 .bar:hover {
   cursor: pointer;
 }
 
 .bar-table {
-  width: 100%;
   border-collapse: collapse;
   border-spacing: 0;
+  width: 100%;
 }
+
 .bar-table tr td {
-  padding: 0 0 0 0;
-  margin: 0 0 0 0;
+  margin: 0;
+  padding: 0;
 }
+
 .chart {
-  width: 33%;
   float: left;
   padding: 2px;
+  width: 33%;
 }
+
 .summary {
+  color: black;
   font-size: 14px;
   font-weight: 700;
-  color: black;
   margin-bottom: 14px;
 }
 </style>
