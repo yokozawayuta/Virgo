@@ -356,7 +356,7 @@ export default defineComponent({
     )
 
     async function checkCidPath(params,cidPath)  {
-      if(cidPath===''){
+      if(!cidPath || cidPath===''){
         return true;
       }
       const res = await getChildrenList(params)
@@ -405,8 +405,7 @@ export default defineComponent({
         // getLocal return false or object
         const obj = getLocal(localStorageKey)
         if (obj) {
-          if (typeof obj.cid_path !== 'undefined'){
-            // cidPathの権限をチェックする
+          // cidPathの権限をチェックする
             const res = await checkCidPath(paramsForCheck,obj.cid_path);
             if (res) {
               state.cidPath = obj.cid_path
@@ -434,10 +433,6 @@ export default defineComponent({
               state.cidPath = '';
               state.curPage = 1;
             }
-          }else{
-            state.cidPath = '';
-            state.curPage = 1;
-          }
         }
         state.showCategory = true;
         submitForm(state.curPage)
