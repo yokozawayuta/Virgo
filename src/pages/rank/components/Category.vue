@@ -102,8 +102,8 @@ export default {
 
     const customNodeClass = (data, node) => {
       if (
-        data.label.includes($t('$condition26')) ||
-        data.label.includes($t('$condition27'))
+        data?.label?.includes($t('$condition26')) ||
+        data?.label?.includes($t('$condition27'))
       ) {
         return 'is-hidden'
       }
@@ -165,14 +165,14 @@ export default {
     }
 
     function geneTreeLabel(label, status) {
-      if (status.type === 0) {
+      if (status?.type === 0) {
         return label
-      } else if (status.type === 1) {
+      } else if (status?.type === 1) {
         // state.time  = '2014-09-01'
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition26') + ')'
-      } else if (status.type === 2) {
+      } else if (status?.type === 2) {
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition27') + ')'
@@ -445,7 +445,6 @@ export default {
       }
 
       emit('search', state.parentArr)
-      emit('loadFinish', true)
     })
 
     watch([() => props.type, () => props.market], async () => {
@@ -602,16 +601,16 @@ export default {
     }
   }
 
-  div p {
-    align-items: center;
-    display: flex;
-  }
-
   p {
     color: #333;
     font-size: 14px;
     font-weight: bold;
     margin-bottom: 0;
+  }
+
+  div p {
+    align-items: center;
+    display: flex;
   }
 
   :deep(.el-input__wrapper) {
