@@ -14,11 +14,11 @@ const emits = defineEmits([
 const popoverRef = ref(null)
 
 /**
- * セーブデータの上から10個を返す
+ * セーブデータの上から50個を返す
  * @returns {Array}
  */
 const limited = computed(() => {
-  return Object.values(props.items).slice(0, 10);
+  return Object.values(props.items).slice(0, 50);
 })
 
 
@@ -55,7 +55,7 @@ const openDialog = () => {
     :offset="1"
   >
     <div v-if="props.items.length > 0">
-      <ul class="popover">
+      <ul class="popover upper">
         <li v-for="(item, index) in limited" :key="index" class="popover__list">
           <a href="#" @click.prevent="loadSaveData(index)" class="popover__list__link">
             <span class="popover__list__link__text">
@@ -83,6 +83,15 @@ const openDialog = () => {
   list-style: none;
   margin: 0;
   padding: 0;
+
+  &.upper{
+    height: 272px;
+    overflow-y: scroll;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 
   &__list {
     line-height: 200%;
