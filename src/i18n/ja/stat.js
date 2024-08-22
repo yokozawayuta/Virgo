@@ -364,7 +364,7 @@ export default {
 
   $stat_brand_tooltip:
     'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
-  $stat_category_constitute: 'ジャンルー構成',
+  $stat_category_constitute: 'ジャンル構成',
   $stat_category_tooltip:
     '表示されている数値は、期間選択、メーカー、ショップ、価格等の条件組み合わせには一部対応しておりません。',
   $stat_category_tooltip1:
