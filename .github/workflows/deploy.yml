@@ -78,10 +78,18 @@ jobs:
           chmod 600 /tmp/deploy_key
 
           # SSH to the server and run deployment commands
-          ssh -t -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
-            sudo su -c 'echo "cd /var/www/\$DIRECTORY && git branch" > /home/deploy/deploy_script.sh'
-            sudo su -c 'chmod +x /home/deploy/deploy_script.sh'
-            sudo su -c 'su - deploy -c "/home/deploy/deploy_script.sh"'
+          ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
+            # Switch to root user
+            sudo su -
+
+            echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
+
+            su - deploy -c 'source /tmp/envvars.sh; cd /var/www/\$DIRECTORY && git branch'
+
+            # Clean up
+            rm /tmp/envvars.sh
+
+            exit  # Exit from root user
           EOF
 
           rm /tmp/deploy_key
