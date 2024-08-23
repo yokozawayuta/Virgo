@@ -73,8 +73,13 @@ jobs:
 
           echo "Deploying branch $BRANCH to Test Server $SERVER ($DIRECTORY)"
 
+          # Save the private key to a temporary file
+          echo "$TEST_DEPLOY_KEY"
+          echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key
+          chmod 600 /tmp/deploy_key
+
           # SSH to the server and run deployment commands
-          ssh -o StrictHostKeyChecking=no -i <(echo "$TEST_DEPLOY_KEY") test.deploy@13.230.133.198 <<EOF
+          ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
             # Switch to root user
             sudo su -
 
@@ -88,3 +93,5 @@ jobs:
             exit  # Exit from deploy user
             exit  # Exit from root user
           EOF
+
+          rm /tmp/deploy_key
