@@ -74,7 +74,6 @@ jobs:
           echo "Deploying branch $BRANCH to Test Server $SERVER ($DIRECTORY)"
 
           # Save the private key to a temporary file
-          echo "$TEST_DEPLOY_KEY"
           echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key
           chmod 600 /tmp/deploy_key
 
@@ -82,6 +81,9 @@ jobs:
           ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
             # Switch to root user
             sudo su -
+
+            # Set the DIRECTORY variable correctly
+            DIRECTORY="$DIRECTORY"
 
             # Switch to deploy user
             su - deploy
