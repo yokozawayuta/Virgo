@@ -74,7 +74,7 @@ jobs:
           echo "Deploying branch $BRANCH to Test Server $SERVER ($DIRECTORY)"
 
           # SSH to the server and run deployment commands
-          ssh -i <(echo "$DEPLOY_KEY") test.deploy@13.230.133.198 <<EOF
+          ssh -o StrictHostKeyChecking=no -i <(echo "$DEPLOY_KEY") test.deploy@13.230.133.198 <<EOF
             # Switch to root user
             sudo su -
 
