@@ -1,0 +1,89 @@
+name: Deploy to Test Servers
+
+on:
+  workflow_dispatch:
+    inputs:
+      server:
+        description: 'Select Test Server (1 to 5)'
+        required: true
+        default: 'Virgo'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
+      branch:
+        description: 'Feature Branch to Deploy'
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Validate branch name
+        if: "! startsWith(github.event.inputs.branch, 'feature/')"
+        run: |
+          echo "Error: Only feature branches can be deployed to test servers."
+          exit 1
+
+      - name: Deploy to Test Server
+        env:
+          DEPLOY_KEY: ${{ secrets.deploy_key }}
+        run: |
+          SERVER=${{ github.event.inputs.server }}
+          BRANCH=${{ github.event.inputs.branch }}
+
+          # Define the directory based on the server number
+          case $SERVER in
+            "1")
+              DIRECTORY="Virgo"
+              BUILD_CMD="build:testb"
+              ;;
+            "2")
+              DIRECTORY="Virgo2"
+              BUILD_CMD="build:testb2"
+              ;;
+            "3")
+              DIRECTORY="Virgo3"
+              BUILD_CMD="build:testb3"
+              ;;
+            "4")
+              DIRECTORY="Virgo4"
+              BUILD_CMD="build:testb4"
+              ;;
+            "5")
+              DIRECTORY="Virgo5"
+              BUILD_CMD="build:testb5"
+              ;;
+            *)
+              echo "Error: Invalid server number."
+              exit 1
+              ;;
+          esac
+
+          echo "Deploying branch $BRANCH to Test Server $SERVER ($DIRECTORY)"
+
+          # SSH to the server and run deployment commands
+          ssh -i <(echo "$DEPLOY_KEY") test.deploy@13.230.133.198 <<EOF
+            # Switch to root user
+            sudo su -
+
+            # Switch to deploy user
+            su - deploy
+
+            # Execute deployment commands as deploy user
+            cd /var/www/\$DIRECTORY
+            git branch
+
+            exit  # Exit from deploy user
+            exit  # Exit from root user
+          EOF
