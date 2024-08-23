@@ -38,7 +38,7 @@ jobs:
 
       - name: Deploy to Test Server
         env:
-          DEPLOY_KEY: ${{ secrets.deploy_key }}
+          TEST_DEPLOY_KEY: ${{ secrets.TEST_DEPLOY_KEY }}
         run: |
           SERVER=${{ github.event.inputs.server }}
           BRANCH=${{ github.event.inputs.branch }}
@@ -74,7 +74,7 @@ jobs:
           echo "Deploying branch $BRANCH to Test Server $SERVER ($DIRECTORY)"
 
           # SSH to the server and run deployment commands
-          ssh -o StrictHostKeyChecking=no -i <(echo "$DEPLOY_KEY") test.deploy@13.230.133.198 <<EOF
+          ssh -o StrictHostKeyChecking=no -i <(echo "$TEST_DEPLOY_KEY") test.deploy@13.230.133.198 <<EOF
             # Switch to root user
             sudo su -
 
