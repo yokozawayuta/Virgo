@@ -82,11 +82,10 @@ jobs:
             # Switch to root user
             sudo su -
 
-            # Set the DIRECTORY variable correctly
-            DIRECTORY="$DIRECTORY"
+            export DIRECTORY="$DIRECTORY"
 
-            # Switch to deploy user
-            su - deploy
+            # Switch to deploy user with environment variable
+            su - deploy -c "DIRECTORY=$DIRECTORY; cd /var/www/\$DIRECTORY && git branch"
 
             # Execute deployment commands as deploy user
             cd /var/www/\$DIRECTORY
