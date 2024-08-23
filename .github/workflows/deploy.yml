@@ -78,7 +78,7 @@ jobs:
           chmod 600 /tmp/deploy_key
 
           # SSH to the server and run deployment commands
-          ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
+          ssh -t -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
             # Switch to root user
             sudo su -c 'export DIRECTORY="$DIRECTORY"; su - deploy -c "cd /var/www/\$DIRECTORY && git branch"'
           EOF
