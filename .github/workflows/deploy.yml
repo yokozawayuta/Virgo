@@ -94,13 +94,14 @@ jobs:
                 cd /var/www/\$DIRECTORY
 
                 # Display the current git branches
-                git branch
+                GIT_PAGER=cat git branch
 
                 # Clean up the environment variables file
-                rm /tmp/envvars.sh
+                rm -f /tmp/envvars.sh
               EODEPLOY
 
             exit  # Exit from root user
+            exit  # Exit from root deploy
           EOF
 
           rm /tmp/deploy_key
