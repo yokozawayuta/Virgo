@@ -30,10 +30,11 @@ jobs:
           ref: ${{ github.event.inputs.branch }}
 
       - name: Validate branch name
-        if: "! startsWith(github.event.inputs.branch, 'feature/')"
         run: |
-          echo "Error: Only feature branches can be deployed to test servers."
-          exit 1
+          if [[ "${{ github.event.inputs.branch }}" != feature/* ]]; then
+            echo "Error: Only feature branches can be deployed to test servers."
+            exit 1
+          fi
 
       - name: Deploy to Test Server
         env:
