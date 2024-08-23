@@ -82,12 +82,23 @@ jobs:
             # Switch to root user
             sudo su -
 
-            echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
+            # Write the DIRECTORY variable to a temp file
+              echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
 
-            su - deploy -c 'source /tmp/envvars.sh; cd /var/www/\$DIRECTORY && git branch'
+              # Switch to deploy user
+              su - deploy <<'EODEPLOY'
+                # Source the environment variables
+                source /tmp/envvars.sh
 
-            # Clean up
-            rm /tmp/envvars.sh
+                # Change to the directory
+                cd /var/www/\$DIRECTORY
+
+                # Display the current git branches
+                git branch
+
+                # Clean up the environment variables file
+                rm /tmp/envvars.sh
+              EODEPLOY
 
             exit  # Exit from root user
           EOF
