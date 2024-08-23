@@ -80,19 +80,7 @@ jobs:
           # SSH to the server and run deployment commands
           ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
             # Switch to root user
-            sudo su -
-
-            export DIRECTORY="$DIRECTORY"
-
-            # Switch to deploy user with environment variable
-            su - deploy -c "DIRECTORY=$DIRECTORY; cd /var/www/\$DIRECTORY && git branch"
-
-            # Execute deployment commands as deploy user
-            cd /var/www/\$DIRECTORY
-            git branch
-
-            exit  # Exit from deploy user
-            exit  # Exit from root user
+            sudo su -c 'export DIRECTORY="$DIRECTORY"; su - deploy -c "cd /var/www/\$DIRECTORY && git branch"'
           EOF
 
           rm /tmp/deploy_key
