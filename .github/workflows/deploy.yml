@@ -77,13 +77,11 @@ jobs:
           echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key
           chmod 600 /tmp/deploy_key
 
-          # Create a temporary script file
-          echo "cd /var/www/\$DIRECTORY && git branch" > /tmp/deploy_script.sh
-          chmod +x /tmp/deploy_script.sh
-
           # SSH to the server and run deployment commands
           ssh -t -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
-            sudo su -c 'DIRECTORY="$DIRECTORY"; cp /tmp/deploy_script.sh /home/deploy/ && su - deploy -c "/home/deploy/deploy_script.sh"'
+            sudo su -c 'echo "cd /var/www/\$DIRECTORY && git branch" > /home/deploy/deploy_script.sh'
+            sudo su -c 'chmod +x /home/deploy/deploy_script.sh'
+            sudo su -c 'su - deploy -c "/home/deploy/deploy_script.sh"'
           EOF
 
           rm /tmp/deploy_key
