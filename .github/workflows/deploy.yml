@@ -88,12 +88,12 @@ jobs:
           key: ${{ secrets.TEST_DEPLOY_KEY }}
           script: |
             sudo su -
-            echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
+            DIRECTORY=$DIRECTORY
 
-            su - deploy <<EODEPLOY
-              source /tmp/envvars.sh
+            sudo -u deploy bash <<EODEPLOY
               cd /var/www/\$DIRECTORY
 
+              echo "Current branch:"
               GIT_PAGER=cat git branch
 
               exit
