@@ -76,20 +76,18 @@ jobs:
           echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key
           chmod 600 /tmp/deploy_key
 
-          ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
-            sudo su -
+          ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<'EOF'
+            sudo su - <<'ENDROOT'
+              echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
 
-            echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
+              # Switch to deploy user and execute commands
+              su - deploy -c '
+                source /tmp/envvars.sh
+                cd /var/www/\$DIRECTORY
+                GIT_PAGER=cat git branch
+              '
 
-            su - deploy <<'EODEPLOY'
-            source /tmp/envvars.sh
-
-            cd /var/www/\$DIRECTORY
-
-            GIT_PAGER=cat git branch
-
-            exit
-          EODEPLOY
-
-            exit
+              # When su -c finishes, we are back to root, then exit root
+              exit
+            ENDROOT
           EOF
