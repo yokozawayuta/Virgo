@@ -82,14 +82,15 @@ jobs:
             echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
 
             su - deploy <<'EODEPLOY'
-              source /tmp/envvars.sh
 
-              cd /var/www/\$DIRECTORY
+          source /tmp/envvars.sh
 
-              GIT_PAGER=cat git branch
+          cd /var/www/\$DIRECTORY
 
-              exit
-            EODEPLOY
+          GIT_PAGER=cat git branch
+
+          exit
+          EODEPLOY
 
             exit
           EOF
