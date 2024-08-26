@@ -88,8 +88,6 @@ jobs:
 
                 git branch
 
-                rm /tmp/envvars.sh
-
                 exit
               EODEPLOY
 
