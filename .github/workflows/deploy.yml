@@ -95,4 +95,6 @@ jobs:
             exit
           EOF
 
+          exit
+
           rm /tmp/deploy_key
