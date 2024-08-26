@@ -87,15 +87,17 @@ jobs:
           username: test.deploy
           key: ${{ secrets.TEST_DEPLOY_KEY }}
           script: |
-            sudo su - <<'EOF'
-            echo "DIRECTORY=$DIRECTORY" | sudo tee /tmp/envvars.sh > /dev/null
-            echo "BUILD_CMD=$BUILD_CMD" | sudo tee -a /tmp/envvars.sh > /dev/null
-            sudo chown deploy /tmp/envvars.sh
+            sudo su - <<EOF
+            # Set and export the variables
+            export DIRECTORY="$DIRECTORY"
+            export BUILD_CMD="$BUILD_CMD"
 
+            # Run as deploy user with pre-exported variables
             sudo -u deploy bash <<EODEPLOY
-              source /tmp/envvars.sh
-              cd /var/www/\$DIRECTORY
+              cd /var/www/\$DIRECTORY  # This should now be correctly expanded
+
               GIT_PAGER=cat git branch
+
               exit
             EODEPLOY
 
