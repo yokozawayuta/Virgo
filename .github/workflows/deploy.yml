@@ -88,10 +88,9 @@ jobs:
           key: ${{ secrets.TEST_DEPLOY_KEY }}
           script: |
             sudo su -
-            DIRECTORY=$DIRECTORY
 
-            sudo -u deploy bash <<EODEPLOY
-              cd /var/www/\$DIRECTORY
+            su - deploy <<EODEPLOY
+              cd /var/www/$DIRECTORY
 
               echo "Current branch:"
               GIT_PAGER=cat git branch
