@@ -22,6 +22,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
@@ -102,7 +103,7 @@ jobs:
               exit
             EODEPLOY
 
-            exit
+            exit || true
 
           # ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
           #   sudo su -
