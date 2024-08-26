@@ -76,6 +76,9 @@ jobs:
           echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key
           chmod 600 /tmp/deploy_key
 
+          echo "DIRECTORY=$DIRECTORY" >> $GITHUB_ENV
+          echo "BUILD_CMD=$BUILD_CMD" >> $GITHUB_ENV
+
       - name: Deploy to EC2
         uses: appleboy/ssh-action@master
         with:
@@ -85,6 +88,7 @@ jobs:
           script: |
             sudo su -
             echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
+            echo "BUILD_CMD=$BUILD_CMD" >> /tmp/envvars.sh
 
             su - deploy <<'EODEPLOY'
 
