@@ -89,8 +89,6 @@ jobs:
               cd /var/www/\$DIRECTORY
 
               GIT_PAGER=cat git branch
-
-              rm -f /tmp/envvars.sh
             EODEPLOY
 
             exit  # Exit from root user
