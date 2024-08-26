@@ -80,18 +80,17 @@ jobs:
             sudo su -
 
             echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
-            chown deploy:deploy /tmp/envvars.sh
 
             # Switch to deploy user
             su - deploy <<'EODEPLOY'
-              source /tmp/envvars.sh
+          source /tmp/envvars.sh
 
-              cd /var/www/\$DIRECTORY
+          cd /var/www/\$DIRECTORY
 
-              GIT_PAGER=cat git branch
+          GIT_PAGER=cat git branch
 
-              exit
-            EODEPLOY
+          exit
+          EODEPLOY
 
             exit
           EOF
