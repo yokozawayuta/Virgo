@@ -76,7 +76,7 @@ jobs:
           echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key
           chmod 600 /tmp/deploy_key
 
-          ssh -t -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<'EOF'
+          ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
             sudo su -
 
             echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
@@ -92,8 +92,7 @@ jobs:
           exit
           EODEPLOY
 
-            echo "Returning to root user"
-            exit
+          exit
           EOF
 
           echo "Finished SSH session"
