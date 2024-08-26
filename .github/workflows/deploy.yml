@@ -92,7 +92,7 @@ jobs:
           exit
           EODEPLOY
 
-            exit
+        exit
           EOF
 
           rm /tmp/deploy_key
