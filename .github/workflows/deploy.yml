@@ -95,7 +95,7 @@ jobs:
             echo "cmd $BUILD_CMD"
             sudo su -
 
-            sudo -u deploy bash <<'EODEPLOY'
+            su - deploy <<'EODEPLOY'
               cd /var/www/$DIRECTORY
 
               echo "Current branch:"
