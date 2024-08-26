@@ -82,18 +82,25 @@ jobs:
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@master
+        env:
+          DIRECTORY: ${{ env.DIRECTORY }}
+          BUILD_CMD: ${{ env.BUILD_CMD }}
         with:
           host: ${{ secrets.TEST_DEPLOY_HOST }}
           username: test.deploy
           key: ${{ secrets.TEST_DEPLOY_KEY }}
           script: |
+            echo "dir $DIRECTORY"
+            echo "cmd BUILD_CMD"
             sudo su -
 
-            su - deploy <<EODEPLOY
+            sudo -u deploy bash <<EODEPLOY
               cd /var/www/$DIRECTORY
 
               echo "Current branch:"
               GIT_PAGER=cat git branch
+
+              npm run $BUILD_CMD  # 実際にビルドを行う
 
               exit
             EODEPLOY
