@@ -89,18 +89,17 @@ jobs:
           host: ${{ secrets.TEST_DEPLOY_HOST }}
           username: test.deploy
           key: ${{ secrets.TEST_DEPLOY_KEY }}
+          envs: DIRECTORY, BUILD_CMD
           script: |
             echo "dir $DIRECTORY"
-            echo "cmd BUILD_CMD"
+            echo "cmd $BUILD_CMD"
             sudo su -
 
-            sudo -u deploy bash <<EODEPLOY
+            su - deploy <<'EODEPLOY'
               cd /var/www/$DIRECTORY
 
               echo "Current branch:"
               GIT_PAGER=cat git branch
-
-              npm run $BUILD_CMD  # 実際にビルドを行う
 
               exit
             EODEPLOY
