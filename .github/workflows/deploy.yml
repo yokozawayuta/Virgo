@@ -90,7 +90,8 @@ jobs:
 
               GIT_PAGER=cat git branch
 
-            exit  # Exit from root user
+              exit
+            exit
           EOF
 
           rm /tmp/deploy_key
