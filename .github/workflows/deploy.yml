@@ -92,7 +92,7 @@ jobs:
           exit
           EODEPLOY
 
-            exit
+          exit
           EOF
 
           exit
