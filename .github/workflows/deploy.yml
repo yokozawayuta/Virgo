@@ -89,7 +89,7 @@ jobs:
             GIT_PAGER=cat git branch
 
             exit
-            EODEPLOY
+          EODEPLOY
 
             exit
           EOF
