@@ -90,7 +90,7 @@ jobs:
           GIT_PAGER=cat git branch
 
           exit
-            EODEPLOY
+          EODEPLOY
 
             echo "Returning to root user"
             exit
