@@ -73,35 +73,26 @@ jobs:
 
           echo "Deploying branch $BRANCH to Test Server $SERVER ($DIRECTORY)"
 
-          # Save the private key to a temporary file
           echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key
           chmod 600 /tmp/deploy_key
 
-          # SSH to the server and run deployment commands
           ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
-            # Switch to root user
             sudo su -
 
-            # Write the DIRECTORY variable to a temp file
-              echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
+            echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
 
-              # Switch to deploy user
-              su - deploy <<'EODEPLOY'
-                # Source the environment variables
-                source /tmp/envvars.sh
+            # Switch to deploy user
+            su - deploy <<'EODEPLOY'
+              source /tmp/envvars.sh
 
-                # Change to the directory
-                cd /var/www/\$DIRECTORY
+              cd /var/www/\$DIRECTORY
 
-                # Display the current git branches
-                GIT_PAGER=cat git branch
+              GIT_PAGER=cat git branch
 
-                # Clean up the environment variables file
-                rm -f /tmp/envvars.sh
-              EODEPLOY
+              rm -f /tmp/envvars.sh
+            EODEPLOY
 
             exit  # Exit from root user
-            exit  # Exit from root deploy
           EOF
 
           rm /tmp/deploy_key
