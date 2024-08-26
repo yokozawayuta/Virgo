@@ -91,6 +91,7 @@ jobs:
 
           exit
           exit
+          exit
           EODEPLOY
 
           EOF
