@@ -92,5 +92,4 @@ jobs:
           exit
           EODEPLOY
 
-          exit
           EOF
