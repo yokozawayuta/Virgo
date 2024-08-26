@@ -90,13 +90,12 @@ jobs:
             sudo su - <<'EOF'
             echo "DIRECTORY=$DIRECTORY" | sudo tee /tmp/envvars.sh > /dev/null
             echo "BUILD_CMD=$BUILD_CMD" | sudo tee -a /tmp/envvars.sh > /dev/null
-            sudo chown deploy:deploy /tmp/envvars.sh
+            sudo chown deploy /tmp/envvars.sh
 
             sudo -u deploy bash <<'EODEPLOY'
               source /tmp/envvars.sh
               cd /var/www/\$DIRECTORY
               GIT_PAGER=cat git branch
-              npm run \$BUILD_CMD
               exit
             EODEPLOY
 
