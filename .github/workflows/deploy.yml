@@ -89,6 +89,7 @@ jobs:
             sudo su -
             echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
             echo "BUILD_CMD=$BUILD_CMD" >> /tmp/envvars.sh
+            chown deploy:deploy /tmp/envvars.sh
 
             su - deploy <<'EODEPLOY'
 
