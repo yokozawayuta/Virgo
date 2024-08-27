@@ -86,26 +86,26 @@ jobs:
 
             su - deploy << 'EODEPLOY'
 
-          source /tmp/envvars.sh
+              source /tmp/envvars.sh
 
-          cd /var/www/\$DIRECTORY
+              cd /var/www/\$DIRECTORY
 
-          GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_user" git fetch
+              GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_user" git fetch
 
-          echo "Checking out branch: \$BRANCH"
-          git checkout \$BRANCH
-          GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_user" git pull origin \$BRANCH
+              echo "Checking out branch: \$BRANCH"
+              git checkout \$BRANCH
+              GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_user" git pull origin \$BRANCH
 
-          GIT_PAGER=cat git branch
+              GIT_PAGER=cat git branch
 
-          echo "Running build command: \$BUILD_CMD"
-          npm run \$BUILD_CMD
+              echo "Running build command: \$BUILD_CMD"
+              npm run \$BUILD_CMD
 
-          exit
-          EODEPLOY
+              exit
+            EODEPLOY
 
-          cd ..
-          exit
+            cd ..
+            exit
 
           cd ..
           exit
