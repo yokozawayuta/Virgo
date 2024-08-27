@@ -98,11 +98,9 @@ jobs:
             echo "branch $BRANCH"
             sudo su -
 
-            su - deploy <<'EODEPLOY'
+            su - deploy
             echo "Executing as user: $(whoami)"
             echo "Current directory: $(pwd)"
             echo "deploy dir $DIRECTORY"
             echo "deploy cmd $BUILD_CMD"
             echo "deploy branch $BRANCH"
-            exit
-            EODEPLOY
