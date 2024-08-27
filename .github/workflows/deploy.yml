@@ -79,52 +79,45 @@ jobs:
 
           echo "DIRECTORY=$DIRECTORY" >> $GITHUB_ENV
           echo "BUILD_CMD=$BUILD_CMD" >> $GITHUB_ENV
+          echo "BRANCH=$BRANCH" >> $GITHUB_ENV
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@master
         env:
           DIRECTORY: ${{ env.DIRECTORY }}
           BUILD_CMD: ${{ env.BUILD_CMD }}
+          BRANCH: ${{env.BRANCH}}
         with:
           host: ${{ secrets.TEST_DEPLOY_HOST }}
           username: test.deploy
           key: ${{ secrets.TEST_DEPLOY_KEY }}
-          envs: DIRECTORY, BUILD_CMD
+          envs: DIRECTORY, BUILD_CMD, BRANCH
           script: |
-            echo "dir $DIRECTORY"
-            echo "cmd $BUILD_CMD"
+            echo "dir: $DIRECTORY"
+            echo "cmd: $BUILD_CMD"
+            echo "branch: $BRANCH"
             sudo su -
 
             su - deploy <<EODEPLOY
+              echo "Executing as user: \$(whoami)"
               cd /var/www/$DIRECTORY
+              echo "Current directory: \$(pwd)"
+
+              echo "Fetching latest changes"
+              git fetch origin
+
+              echo "Checking out branch: $BRANCH"
+              git checkout $BRANCH
+              git pull origin $BRANCH
 
               echo "Current branch:"
               GIT_PAGER=cat git branch
+
+              echo "Running build command: $BUILD_CMD"
+              npm run $BUILD_CMD
 
               exit
             EODEPLOY
 
             exit
             EOF
-
-          # ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
-          #   sudo su -
-
-          #   echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
-
-          #   su - deploy <<'EODEPLOY'
-
-          # source /tmp/envvars.sh
-
-          # cd /var/www/\$DIRECTORY
-
-          # GIT_PAGER=cat git branch
-
-          # exit
-          # EODEPLOY
-
-          # exit
-          # EOF
-
-          # echo "Finished SSH session"
-          # rm /tmp/deploy_key
