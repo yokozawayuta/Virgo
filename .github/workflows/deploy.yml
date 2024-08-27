@@ -122,14 +122,3 @@ jobs:
             exit
             EOF
 
-
-            su - deploy <<'EODEPLOY'
-echo "Executing as user: $(whoami)"
-cd /var/www/$DIRECTORY
-echo "Current directory: $(pwd)"
-
-echo "Current branch:"
-GIT_PAGER=cat git branch
-
-exit
-EODEPLOY
