@@ -93,12 +93,12 @@ jobs:
           key: ${{ secrets.TEST_DEPLOY_KEY }}
           envs: DIRECTORY, BUILD_CMD, BRANCH
           script: |
-            echo "dir: $DIRECTORY"
-            echo "cmd: $BUILD_CMD"
-            echo "branch: $BRANCH"
+            echo "dir $DIRECTORY"
+            echo "cmd $BUILD_CMD"
+            echo "branch $BRANCH"
             sudo su -
 
-            sudo -u deploy bash <<'EODEPLOY'
+            su - deploy <<'EODEPLOY'
               echo "Executing as user: \$(whoami)"
               cd /var/www/$DIRECTORY
               echo "Current directory: \$(pwd)"
@@ -121,3 +121,15 @@ jobs:
 
             exit
             EOF
+
+
+            su - deploy <<'EODEPLOY'
+echo "Executing as user: $(whoami)"
+cd /var/www/$DIRECTORY
+echo "Current directory: $(pwd)"
+
+echo "Current branch:"
+GIT_PAGER=cat git branch
+
+exit
+EODEPLOY
