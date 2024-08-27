@@ -90,16 +90,13 @@ jobs:
 
           cd /var/www/\$DIRECTORY
 
-          git fetch origin
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_user" git fetch
 
           echo "Checking out branch: \$BRANCH"
           git checkout \$BRANCH
-          git pull origin \$BRANCH
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_user" git pull origin \$BRANCH
 
           GIT_PAGER=cat git branch
-
-          echo "Running build command: \$BUILD_CMD"
-          npm run \$BUILD_CMD
 
           exit
           EODEPLOY
