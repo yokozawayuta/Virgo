@@ -98,6 +98,9 @@ jobs:
 
           GIT_PAGER=cat git branch
 
+          echo "Running build command: \$BUILD_CMD"
+          npm run \$BUILD_CMD
+
           exit
           EODEPLOY
 
