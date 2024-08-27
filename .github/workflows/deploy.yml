@@ -97,10 +97,8 @@ jobs:
             echo "dir $DIRECTORY"
             echo "cmd $BUILD_CMD"
             echo "branch $BRANCH"
-
             sudo su -
             whoami
-
             su - deploy
             whoami
             echo "Executing as user: $(whoami)"
