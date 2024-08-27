@@ -102,7 +102,7 @@ jobs:
               npm run \$BUILD_CMD
 
               exit
-            EODEPLOY
+          EODEPLOY
 
             cd ..
             exit
