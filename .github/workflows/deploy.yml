@@ -84,7 +84,7 @@ jobs:
             echo "BRANCH=$BRANCH" >> /tmp/envvars.sh
             echo "BUILD_CMD=$BUILD_CMD" >> /tmp/envvars.sh
 
-            su - deploy << 'EODEPLOY'
+            su - deploy <<'EODEPLOY'
 
               source /tmp/envvars.sh
 
