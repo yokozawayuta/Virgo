@@ -104,8 +104,10 @@ jobs:
           exit
           EODEPLOY
 
+          cd ..
+          exit
+
+          cd ..
           exit
           EOF
 
-          echo "Finished SSH session"
-          rm /tmp/deploy_key
