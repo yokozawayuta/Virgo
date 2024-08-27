@@ -98,26 +98,9 @@ jobs:
             echo "branch $BRANCH"
             sudo su -
 
-            su - deploy <<'EODEPLOY'
-              echo "Executing as user: \$(whoami)"
-              cd /var/www/$DIRECTORY
-              echo "Current directory: \$(pwd)"
-
-              echo "Fetching latest changes"
-              git fetch origin
-
-              echo "Checking out branch: $BRANCH"
-              git checkout $BRANCH
-              git pull origin $BRANCH
-
-              echo "Current branch:"
-              GIT_PAGER=cat git branch
-
-              echo "Running build command: $BUILD_CMD"
-              npm run $BUILD_CMD
-
-              exit
-            EODEPLOY
-
+            su - deploy
+            bash -c "echo 'Executing as user: $(whoami)'"
+            echo "dir $DIRECTORY"
             exit
-            EOF
+            exit
+            exit
