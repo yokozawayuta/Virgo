@@ -93,12 +93,15 @@ jobs:
           key: ${{ secrets.TEST_DEPLOY_KEY }}
           envs: DIRECTORY, BUILD_CMD, BRANCH
           script: |
+            whoami
             echo "dir $DIRECTORY"
             echo "cmd $BUILD_CMD"
             echo "branch $BRANCH"
             sudo su -
+            whoami
 
             su - deploy
+            whoami
             echo "Executing as user: $(whoami)"
             echo "Current directory: $(pwd)"
             echo "deploy dir $DIRECTORY"
