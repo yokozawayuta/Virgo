@@ -98,14 +98,4 @@ jobs:
             echo "cmd $BUILD_CMD"
             echo "branch $BRANCH"
 
-            sudo su -
-            whoami
-
-            su - deploy
-            whoami
-
-            echo "Executing as user: $(whoami)"
-            echo "Current directory: $(pwd)"
-            echo "deploy dir $DIRECTORY"
-            echo "deploy cmd $BUILD_CMD"
-            echo "deploy branch $BRANCH"
+            sudo su -c "su - deploy -c 'cd /var/www/\$DIRECTORY && echo Switched to deploy user and current directory is: \$(pwd); GIT_PAGER=cat git branch'"
