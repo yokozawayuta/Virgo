@@ -104,6 +104,7 @@ jobs:
           exit
           EODEPLOY
 
+          cd ..
           exit
           EOF
 
