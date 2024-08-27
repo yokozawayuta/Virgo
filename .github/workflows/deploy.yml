@@ -98,4 +98,12 @@ jobs:
             echo "cmd $BUILD_CMD"
             echo "branch $BRANCH"
 
-            sudo su -c "su - deploy -c 'cd /var/www/\$DIRECTORY && echo Switched to deploy user and current directory is: \$(pwd); ls -la; GIT_PAGER=cat git branch; git checkout \$BRANCH && git pull origin \$BRANCH; echo Finished Git operations'"
+            sudo -u deploy bash -c "
+              echo Switched to deploy user and current directory is: \$(pwd);
+              cd /var/www/\$DIRECTORY && \
+              ls -la && \
+              GIT_SSH_COMMAND=\"ssh -i ~/.ssh/deploy_user\" git fetch && \
+              echo Checking out branch: \$BRANCH && \
+              git checkout \$BRANCH && \
+              GIT_SSH_COMMAND=\"ssh -i ~/.ssh/deploy_user\" git pull origin \$BRANCH && \
+              GIT_PAGER=cat git branch && \"
