@@ -111,5 +111,3 @@ jobs:
           exit
           EOF
 
-          echo "Finished SSH session"
-          rm /tmp/deploy_key
