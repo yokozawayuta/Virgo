@@ -22,6 +22,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Checkout code
@@ -80,6 +81,8 @@ jobs:
             sudo su -
 
             echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
+            echo "BRANCH=$BRANCH" >> /tmp/envvars.sh
+            echo "BUILD_CMD=$BUILD_CMD" >> /tmp/envvars.sh
 
             su - deploy <<'EODEPLOY'
 
@@ -87,7 +90,16 @@ jobs:
 
           cd /var/www/\$DIRECTORY
 
+          git fetch origin
+
+          echo "Checking out branch: \$BRANCH"
+          git checkout \$BRANCH
+          git pull origin \$BRANCH
+
           GIT_PAGER=cat git branch
+
+          echo "Running build command: \$BUILD_CMD"
+          npm run \$BUILD_CMD
 
           exit
           EODEPLOY
