@@ -98,7 +98,7 @@ jobs:
             echo "branch: $BRANCH"
             sudo su -
 
-            su - deploy <<EODEPLOY
+            sudo -u deploy bash <<'EODEPLOY'
               echo "Executing as user: \$(whoami)"
               cd /var/www/$DIRECTORY
               echo "Current directory: \$(pwd)"
