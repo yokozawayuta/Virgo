@@ -49,6 +49,3 @@ jobs:
         run: |
           echo "helloworld"
 
-      - name: Deploy Task
-        run: |
-          echo "helloworld"
