@@ -39,7 +39,7 @@ const dashboard2 = {
     '右上の「レポート追加」ボタンをクリックし、作成してください。',
   $dashboard_index_5:
     'レポート作成の方法はヘルプセンターの以下リンクでご確認ください。',
-  $dashboard_index_6: '【ヘルプセンター：ダッシュボード作成の方法】'
+  $dashboard_index_6: '【ヘルプセンター：ダッシュボード作成の方法】test'
 }
 
 const dashboard3 = {
@@ -119,7 +119,7 @@ export default {
     '右上の「レポート追加」ボタンをクリックし、作成してください。',
   $dashboard_title2:
     'レポート作成の方法はヘルプセンターの以下リンクでご確認ください。',
-  $dashboard_title3: '【ヘルプセンター：ダッシュボード作成の方法】',
+  $dashboard_title3: '【ヘルプセンター：ダッシュボード作成の方法】test',
   $dashboard_add_report: 'レポート追加',
   $dashboard_report_1: 'ショップ・市場比較',
   $dashboard_report_2: '成長ショップ',
