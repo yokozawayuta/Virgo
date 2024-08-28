@@ -301,10 +301,10 @@ export default {
   // $uiTextRakutenV2: '正式版',
   // $uiTextYahooV1: '旧',
   // $uiTextYahooV2: 'ver4.0',
-  $uiTextYahooV3: 'β版',
+  // $uiTextYahooV3: 'β版',
   $uiTextAmazonV1: '（不明）',
   $uiTextAmazonV2: '（不明）',
   // $uiTextAmazonV3: '正式版',
-  $uiTextAmazonV4: 'β版',
+  // $uiTextAmazonV4: 'β版',
   $uiTextUnKnownAlgorism: '不明なアルゴリズム'
 }

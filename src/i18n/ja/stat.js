@@ -53,7 +53,6 @@ const trend = {
   $trend_index17: '表示内容',
   $trend_index18: 'Top20ブランド',
 
-
   $trend_line8: '流通額推移',
   $trend_line9: '前月比',
   $trend_line10: '前年同月比',
@@ -67,7 +66,7 @@ const trend = {
   $trend_table9: '先月比',
   $trend_table10: '全ジャンル情勢',
   $trend_table11: '販売量（個）',
-  $trend_table12: 'タグ名',
+  $trend_table12: 'タグ名'
 }
 
 const hotShop = {
@@ -196,16 +195,22 @@ const condition = {
 
   $condition29: 'ver2017',
   $condition30: '正式版',
-  $condition31: 'ver2018',
-  $condition32: '正式版',
   $condition33: '※ver2017は2023/11/15 廃止予定',
+
   $condition34: '価格フォーマットエラー',
-  $condition35: '旧',
-  $condition36: 'ver4.0',
-  $condition37: '※ver2018は2024/11/15 廃止予定',
   $condition38: 'タグ情報を解除',
   $condition39: 'ブランド',
-  $condition40: 'β版'
+
+  // Algo
+  $condition37: '※ver2018は2024/11/15 廃止予定',
+  $rakutenV1: 'ver2018',
+  $rakutenV2: 'ver2023',
+  $rakutenV3: 'ver2024(β版)',
+  $yahooV1: 'ver2014',
+  $yahooV2: 'ver2023',
+  $yahooV3: 'ver2024(β版)',
+  $amazonV3: 'ver2023',
+  $amazonV4: 'ver2024(β版)',
 }
 
 const maker = {

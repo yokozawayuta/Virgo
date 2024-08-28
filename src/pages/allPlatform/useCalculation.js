@@ -16,38 +16,29 @@ function useCalculation(condition) {
     let aDefault = ''
 
     if (getAllAuth('AmazonCalculationV3')) {
-      alist.push({ label: $t('$condition32'), value: 'v3' })
+      alist.push({ label: $t('$amazonV3'), value: 'v3' })
       aDefault = 'v3'
     }
 
     if (getAllAuth('AmazonCalculationV4')) {
-      alist.push({ label: $t('$condition40'), value: 'v4' })
+      alist.push({ label: $t('$amazonV4'), value: 'v4' })
       aDefault = 'v3'
-    }
-
-    if (getAllAuth('AmazonCalculationV3Default')) {
-      aDefault = 'v3'
-    }
-
-    if (getAllAuth('AmazonCalculationV4Default')) {
-      aDefault = 'v4'
     }
 
     const rlist = []
     let rDefault = ''
     if (getAllAuth('RakutenCalculationV1')) {
-      rlist.push({ label: $t('$condition31'), value: 'v1' })
+      rlist.push({ label: $t('$rakutenV1'), value: 'v1' })
       rDefault = 'v1'
     }
     if (getAllAuth('RakutenCalculationV2')) {
-      rlist.push({ label: $t('$condition32'), value: 'v2' })
+      rlist.push({ label: $t('$rakutenV2'), value: 'v2' })
       rDefault = 'v2'
     }
-
-    if (getAllAuth('RakutenCalculationV1Default')) {
-      rDefault = 'v1'
-    }
-    if (getAllAuth('RakutenCalculationV2Default')) {
+    // FIXME: Fix after auth being set
+    // eslint-disable-next-line no-constant-condition
+    if (true || getAllAuth('RakutenCalculationV3')) {
+      rlist.push({ label: $t('$rakutenV3'), value: 'v3' })
       rDefault = 'v2'
     }
 
@@ -55,25 +46,18 @@ function useCalculation(condition) {
     let yDefault = ''
 
     if (getAllAuth('YahooCalculationV1')) {
-      ylist.push({ label: $t('$condition35'), value: 'v1' })
-      yDefault = 'v2'
+      ylist.push({ label: $t('$yahooV1'), value: 'v1' })
+      yDefault = 'v1'
     }
 
     if (getAllAuth('YahooCalculationV2')) {
-      ylist.push({ label: $t('$condition36'), value: 'v2' })
+      ylist.push({ label: $t('$yahooV2'), value: 'v2' })
       yDefault = 'v2'
     }
 
     if (getAllAuth('YahooCalculationV3')) {
-      ylist.push({ label: $t('$condition40'), value: 'v3' })
+      ylist.push({ label: $t('$yahooV3'), value: 'v3' })
       yDefault = 'v2'
-    }
-
-    if (getAllAuth('YahooCalculationV2Default')) {
-      yDefault = 'v2'
-    }
-    if (getAllAuth('YahooCalculationV3Default')) {
-      yDefault = 'v3'
     }
 
     calculationMap = new Map([
