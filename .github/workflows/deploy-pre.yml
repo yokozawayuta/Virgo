@@ -15,16 +15,6 @@ jobs:
         with:
           ref: pre
 
-      - name: Check if the merge source is a feature branch
-        run: |
-          MERGE_COMMIT=$(git log -1 --pretty=%P | awk '{print $2}')
-          SOURCE_BRANCH=$(git branch -r --contains $MERGE_COMMIT | grep -v '\->' | sed -e 's|.*origin/||')
-
-          if [[ $SOURCE_BRANCH != feature/* ]]; then
-            echo "This is not a merge from a feature branch. Skipping deploy."
-            exit 1
-          fi
-
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
