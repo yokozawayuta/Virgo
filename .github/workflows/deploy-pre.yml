@@ -32,11 +32,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
         run: |
-          git config --global user.name "GitHub Actions"
-          git config --global user.email "actions@github.com"
+          git config --global user.name "dev-deploy-user"
+          git config --global user.email "deploy.user@nint.jp"
           git add -A
           git commit -m "Build artifacts for pre environment"
-          git push https://dev-deploy-user:${{ secrets.PERSONAL_ACCESS_TOKEN }}@github.com/nint-hd/Virgo.git pre
+          git push origin pre
 
       - name: Deploy Task
         run: |
