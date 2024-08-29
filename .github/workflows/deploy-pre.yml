@@ -32,8 +32,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
           git add -A
-          git commit -m "Build artifacts for pre environment"
+          git commit -m ":robot: Build artifacts for pre environment"
           git push origin pre
 
       - name: Deploy Task
