@@ -55,7 +55,7 @@ const openDialog = () => {
     :offset="1"
   >
     <div v-if="props.items.length > 0">
-      <ul class="popover upper">
+      <ul class="popover" :class="props.items.length > 10 ? 'upper' : ''">
         <li v-for="(item, index) in limited" :key="index" class="popover__list">
           <a href="#" @click.prevent="loadSaveData(index)" class="popover__list__link">
             <span class="popover__list__link__text">
