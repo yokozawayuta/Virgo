@@ -294,7 +294,7 @@ import ErrorExpired from '@/pages/ErrorExpired'
 import ErrorNoAuth from '@/pages/ErrorNoAuth'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
-import { clearNintLocalStorage } from '@/util/localstorage.js'
+import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
 export default {
   name: 'MainLayout',
@@ -334,7 +334,7 @@ export default {
     })
 
     function logout() {
-      clearNintLocalStorage()
+      clearLocalStorageExceptReadItem()
       form.value.submit()
     }
 
