@@ -479,7 +479,7 @@ export default {
         handleAuth(JSON.parse(localStorageAuth).authData)
         allAuthLoaded.value = true
       } else {
-        clearNintLocalStorage()
+        clearLocalStorageExceptReadItem()
         await initAuth()
       }
     }
