@@ -1,4 +1,4 @@
-name: Production Release Workflow
+name: Deploy to Production Release
 
 on:
   pull_request:
