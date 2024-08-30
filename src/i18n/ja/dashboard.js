@@ -31,7 +31,7 @@ const dashboard = {
 }
 
 const dashboard2 = {
-  $dashboard_index_1: '編集モードtest',
+  $dashboard_index_1: '編集モード',
   $dashboard_index_2:
     '編集モードをONにすると表示されるグラフのサイズ、位置を調節することが可能です。各グラフを選択すると、右下にかぎかっこが表示されます。ドラッグしながら調節後、編集モードをOFFにすると設定した位置が保存されます。',
   $dashboard_index_3: 'ダッシュボードで表示したいレポートは',

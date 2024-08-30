@@ -7,7 +7,7 @@ on:
       - master
 
 jobs:
-  hello_world:
+  production_release:
     if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'master' && github.event.pull_request.head.ref == 'pre'
     runs-on: ubuntu-latest
 
