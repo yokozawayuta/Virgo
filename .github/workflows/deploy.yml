@@ -40,6 +40,7 @@ jobs:
       - name: Deploy to Test Server
         env:
           TEST_DEPLOY_KEY: ${{ secrets.TEST_DEPLOY_KEY }}
+          TEST_DEPLOY_HOST: ${{secrets.TEST_DEPLOY_HOST}}
         run: |
           SERVER=${{ github.event.inputs.server }}
           BRANCH=${{ github.event.inputs.branch }}
@@ -74,23 +75,16 @@ jobs:
 
           echo "Deploying branch $BRANCH to Test Server $SERVER ($DIRECTORY)"
 
-          echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key
-          chmod 600 /tmp/deploy_key
+          echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key && chmod 600 /tmp/deploy_key
 
-          ssh -o StrictHostKeyChecking=no -o ServerAliveInterval=520 -i /tmp/deploy_key test.deploy@13.230.133.198 <<EOF
-            sudo su -
-
-            echo "DIRECTORY=$DIRECTORY" > /tmp/envvars.sh
-            echo "BRANCH=$BRANCH" >> /tmp/envvars.sh
-            echo "BUILD_CMD=$BUILD_CMD" >> /tmp/envvars.sh
-
-            su - deploy <<'EODEPLOY'
-
-          source /tmp/envvars.sh
-
+          ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@${TEST_DEPLOY_HOST} "
+            sudo su - <<'EOF'
+          whoami
+          DIRECTORY=\"$DIRECTORY\"
+          BRANCH=\"$BRANCH\"
+          BUILD_CMD=\"$BUILD_CMD\"
           cd /var/www/\$DIRECTORY
-
-          GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_user" git fetch
+          GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git fetch
 
           echo "Checking out branch: \$BRANCH"
           git checkout \$BRANCH
@@ -102,10 +96,6 @@ jobs:
           npm run \$BUILD_CMD
 
           exit
-          EODEPLOY
+          EOF
+          "
 
-          cd ..
-          exit
-
-          cd ..
-          exit
