@@ -1,5 +1,5 @@
 <template>
-  <div class="title">
+  <div v-if="!hideTitle" class="title">
     <q-icon :name="icon"></q-icon>
     <span>{{ $t('$condition') }}</span>
   </div>
@@ -15,6 +15,10 @@ export default defineComponent({
   props: {
     icon: {
       default: 'fas fa-search'
+    },
+    hideTitle: {
+      type: Boolean,
+      default: false
     }
   },
   setup() {}

@@ -247,6 +247,12 @@
           商品分析
         </a>
         <a
+          :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
+          :href="url.url50"
+        >
+          Nint 仕入れ
+        </a>
+        <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.rakuten.notification"
@@ -365,6 +371,12 @@
           商品分析
         </a>
         <a
+          :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
+          :href="url.url50"
+        >
+          Nint 仕入れ
+        </a>
+        <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.yahoo.notification"
@@ -451,6 +463,12 @@
           v-if="authVisibleMap.amazon.item"
         >
           ASIN分析
+        </a>
+        <a
+          :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
+          :href="url.url50"
+        >
+          Nint 仕入れ
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
@@ -665,7 +683,9 @@ export default {
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
         url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
 
-        url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`
+        url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`,
+
+        url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`
       }
     })
 
@@ -1066,6 +1086,8 @@ export default {
           name: 'priceSimulation',
           query: { Cpage: newMarket }
         })
+      } else if (route.path.indexOf('/purchase') > -1) {
+        router.push({ name: 'purchase', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap.value[newMarket].person
@@ -1196,6 +1218,10 @@ export default {
       } else if (
         route.path.indexOf('/news/notice') > -1 &&
         getAllAuth('NewsController')
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/purchase') > -1
       ) {
         return true
       } else if (
