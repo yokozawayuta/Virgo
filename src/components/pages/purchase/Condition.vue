@@ -70,8 +70,12 @@
 		<div>
 			<!-- フォーマットファイルのダウンロードボタン -->
 			<el-row :gutter="0" style="margin-top: 10px;">
+        <el-col :span="5" class="purchase-settings-title">
+          <q-icon name="fas fa-download"></q-icon>
+				  <span class="purchase-title">ファイルのアップロード</span>
+        </el-col>
 				<el-col :span="6" class="q-mr-xs" >
-					<NButton colorType="white" class="btn" @click.stop="handleDownload()">
+					<NButton colorType="white" class="btn" @click.stop="handleDownload('xls')">
 						<q-icon name="fas fa-download" class="q-mr-xs"></q-icon>
 						フォーマットファイルのダウンロード
 					</NButton>
@@ -226,12 +230,19 @@ export default defineComponent({
       }
 
       const rows = str.slice(str.indexOf(splitStr) + 1).split(splitStr)
-      rows.forEach(row => {
-        const firstColumn = row.split(',')[0].trim()
-        if (firstColumn && !isNaN(firstColumn)) {
-          janCodeList.add(parseInt(firstColumn))
+      let lineNo=1
+      for(const row of rows){
+        lineNo++
+        let firstColumn = row.split(',')[0].trim()
+        firstColumn=parseInt(firstColumn)
+
+        // error JANコード
+        if(firstColumn<10){
+          ElMessage.error(`テンプレートファイル${lineNo}行目、JANコードが間違っています。`)
+          return
         }
-      })
+        janCodeList.add(parseInt(firstColumn))
+      }
     }
 
     const getFormatDate = (targeTime) => {
@@ -258,12 +269,12 @@ export default defineComponent({
       }
       return true
     }
-    const handleDownload = () => {
+    const handleDownload = (type) => {
       if(!checkJanCodeList()){
         return
       }
-      const params = getParams('xls')
-      NDownLoad(params, PURCHASE_URL.GETPURCHASELIST, 'xls')
+      const params = getParams(type)
+      NDownLoad(params, PURCHASE_URL.GETPURCHASELIST, type)
     }
     // csv change
     const handleChange = (file) => {
@@ -301,7 +312,7 @@ export default defineComponent({
         ElMessage.warning('データの取得に失敗しました')
       }
       // 3.search
-      search()
+      // search()
     })
     return {
       ...toRefs(purchase),
@@ -314,7 +325,7 @@ export default defineComponent({
 			resetSettings,
 			saveSettings,
       handlePeriodChange,
-      search
+      search,
     }
   }
 })

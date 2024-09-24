@@ -57,7 +57,7 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 
 import {ChartFrame, NButton, NTable, ResultFrame} from 'src/components/'
 
-import { PURCHASE_URL } from '@/api/purchase.js'
+import { PURCHASE_URL, getPurchaseList } from '@/api/purchase.js'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -283,12 +283,15 @@ export default defineComponent({
 
       NDownLoad(requestParams, PURCHASE_URL.GETPURCHASELIST, type)
     }
+
+    const resultFunction = (data) => {
+      return data
+    }
     const mixParams = {
       cancelMountedQuery: true,
       step: 1,
-      params: emit('getParams'),
-      apiFunc: null,
-      resultFunc: null
+      apiFunc: getPurchaseList,
+      resultFunc: resultFunction
     }
     const {
       loading,
@@ -301,10 +304,9 @@ export default defineComponent({
     } = useMixPagination(mixParams)
 
     // pagination query function
-    const fetchItemData = async (info) => {
-      const requestParams= emit('getParams')
+    const fetchItemData = async (params) => {
       mixParams.params = {
-        ...requestParams
+        ...params
       }
       queryData(1, true)
     }
