@@ -29,7 +29,6 @@ export default defineComponent({
   setup() {
     const conditionRef=ref(null)
     const getRequestParams = ()=> {
-      console.log('getParams',conditionRef)
       return conditionRef.value.getParams()
     }
 

@@ -243,6 +243,9 @@ export default defineComponent({
     const getParams=(dlType=null)=>{
       return {
         jans: Array.from(janCodeList),
+        purchase_num: purchase.recommendedPurchaseMin,
+        competitor_store_max: purchase.competitorStoreMax,
+        amazon_direct_sales_ratio: purchase.amazonDirectSalesRatio,
         date_start: purchase.date_start,
         date_end: purchase.date_end,
         dl_type: dlType
@@ -260,7 +263,7 @@ export default defineComponent({
         return
       }
       const params = getParams('xls')
-      NDownLoad(params, PURCHASE_URL.DONWLOADBYJANSCODE, 'xls')
+      NDownLoad(params, PURCHASE_URL.GETPURCHASELIST, 'xls')
     }
     // csv change
     const handleChange = (file) => {
