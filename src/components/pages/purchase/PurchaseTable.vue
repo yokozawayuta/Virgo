@@ -299,7 +299,6 @@ export default defineComponent({
       resize,
       ...toRefs(state),
       fetchItemData,
-      handleDownload
     }
   }
 })
