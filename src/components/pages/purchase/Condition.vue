@@ -125,9 +125,11 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, ref } from 'vue'
+import { defineComponent, reactive, toRefs, ref, onMounted } from 'vue'
+
 import { ElMessage } from 'element-plus'
-import { PURCHASE_URL } from '@/api/purchase.js'
+
+import { PURCHASE_URL, saveParam, queryParam } from '@/api/purchase.js'
 import { $t } from '@/boot/i18n'
 import { ConditionFrame, NInput , NButton} from '@/components/'
 import { NDownLoad } from '@/util/download'
@@ -142,9 +144,15 @@ export default defineComponent({
   setup(_, { emit }) {
     // purchaseオブジェクトをreactiveで初期化
     const purchase = reactive({
-      recommendedPurchaseMin: 0, // 推奨仕入れ数 下限の初期値
-      competitorStoreMax: 0,     // 競合店舗数 上限の初期値
-      amazonDirectSalesRatio: 0, // Amazon直販割合の初期値
+      recommendedPurchaseMin: 5, // 推奨仕入れ数 下限の初期値
+      competitorStoreMax: 30,     // 競合店舗数 上限の初期値
+      amazonDirectSalesRatio: 100, // Amazon直販割合の初期値
+    })
+
+    const purchaseSaved = reactive({
+      recommendedPurchaseMin: 5,
+      competitorStoreMax: 30,
+      amazonDirectSalesRatio: 100,
     })
 
 		const selectedPeriod = ref(7)
@@ -174,14 +182,26 @@ export default defineComponent({
       radioPicked: 30,
     })
 
-		const saveSettings = () => {
-			console.log('設定を保存しました:', purchase);
+		const saveSettings = async () => {
+      try {
+        await saveParam({
+          purchase_num : Number(purchase.recommendedPurchaseMin),
+          competing_store_num: Number(purchase.competitorStoreMax),
+          amazon_retail_ratio : Number(purchase.amazonDirectSalesRatio),
+        })
+        purchaseSaved.recommendedPurchaseMin = purchase.recommendedPurchaseMin
+        purchaseSaved.competitorStoreMax = purchase.competitorStoreMax
+        purchaseSaved.amazonDirectSalesRatio = purchase.amazonDirectSalesRatio
+      } catch (error) {
+          // eslint-disable-next-line no-console
+          console.error('条件取得失敗:', error)
+      }
 		};
 
 		const resetSettings = () => {
-			purchase.recommendedPurchaseMin = '';
-			purchase.competitorStoreMax = '';
-			purchase.amazonDirectSalesRatio = '';
+			purchase.recommendedPurchaseMin = purchaseSaved.recommendedPurchaseMin;
+			purchase.competitorStoreMax = purchaseSaved.competitorStoreMax;
+			purchase.amazonDirectSalesRatio = purchaseSaved.amazonDirectSalesRatio;
 			selectedPeriod.value = 7; // デフォルトの7日に戻す
 			console.log('設定をリセットしました');
 		};
@@ -246,6 +266,23 @@ export default defineComponent({
 				ElMessage.success('ファイルのアップロードに成功しました');
       }
     }
+
+    onMounted(async () => {
+      try {
+        const res = await queryParam()
+        if (res && res.data) {
+          purchase.recommendedPurchaseMin = Number(res.data.data.purchase_num_limit)
+          purchase.competitorStoreMax = Number(res.data.data.competing_store_num_limit)
+          purchase.amazonDirectSalesRatio = Number(res.data.data.amazon_retail_ratio)
+          purchaseSaved.recommendedPurchaseMin = Number(res.data.data.purchase_num_limit)
+          purchaseSaved.competitorStoreMax = Number(res.data.data.competing_store_num_limit)
+          purchaseSaved.amazonDirectSalesRatio = Number(res.data.data.amazon_retail_ratio)
+        }
+      } catch (error) {
+          // eslint-disable-next-line no-console
+          console.error('条件取得失敗:', error)
+      }
+    })
 
     return {
       ...toRefs(purchase),
