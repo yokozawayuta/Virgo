@@ -1,9 +1,17 @@
 import { _post } from '@/boot/axios'
 
 export const PURCHASE_URL = {
-  DONWLOADBYJANSCODE: 'purchase/download-csv-by-jan',
+  GETPURCHASELIST: '/purchase/get-purchase-list',
+  QUERYPARAM:'/purchase/query-param',
+  SAVEPARAM:'/purchase/save-param'
 }
 
-export function getPurchaseList(params) {
-  return _post(PURCHASE_URL.DONWLOADBYJANSCODE, params)
+export async function getPurchaseList(params) {
+  return await _post(PURCHASE_URL.GETPURCHASELIST, params)
+}
+export async function queryParam(params) {
+  return await _post(PURCHASE_URL.QUERYPARAM, params)
+}
+export async function saveParam(params) {
+  return await _post(PURCHASE_URL.SAVEPARAM, params)
 }

@@ -1,8 +1,8 @@
 import dashboard from './dashboard.js'
 import item from './item.js'
+import purchase from './purchase.js'
 import shop from './shop.js'
 import stat from './stat.js'
-import purchase from './purchase.js'
 
 export default {
   ...stat,
