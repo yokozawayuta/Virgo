@@ -3,10 +3,11 @@
     <div class="main-box item">
       <Condition
         currentTab="tracked-items"
+        @search = "search"
         ref="conditionRef"
       />
       <PurchaseTable
-        :params="params"
+        @getRequestParams = "getRequestParams"
         ref="purchaseTable"
       />
     </div>
@@ -14,7 +15,8 @@
 </template>
 
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, ref } from 'vue'
+
 import Condition from 'src/components/pages/purchase/Condition.vue'
 import PurchaseTable from 'src/components/pages/purchase/PurchaseTable.vue'
 
@@ -24,7 +26,24 @@ export default defineComponent({
     Condition,
     PurchaseTable
   },
-  setup() {}
+  setup() {
+    const conditionRef=ref(null)
+    const getRequestParams = ()=> {
+      return conditionRef.value.getParams()
+    }
+
+    const purchaseTable = ref(null)
+    const search = async (data) => {
+      purchaseTable.value.fetchItemData(data)
+    }
+
+    return {
+      conditionRef,
+      purchaseTable,
+      getRequestParams,
+      search,
+    }
+  }
 })
 </script>
 

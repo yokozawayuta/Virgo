@@ -1,18 +1,16 @@
 <template>
 	<div class="purchase-wrapper">
-		<ConditionFrame
-			:hideTitle="true"
-		>
+		<ConditionFrame :hideTitle="true">
 			<div class="purchase-settings-title">
 				<q-icon name="fas fa-cog"></q-icon>
 				<span class="purchase-title">仕入れ条件の設定</span>
 			</div>
 			<div class="purchase-condition-wrapper">
-			<el-form :model="purchase" label-width="140px" label-position="left">
+			<el-form :model="purchase" label-width="130px" label-position="left">
 				<el-row :gutter="10" class="items-center" style="margin-top: 15px;">
 					<!-- 推奨仕入れ数 下限 -->
-					<el-col :span="6" style="text-align: left;">
-						<el-form-item label="推奨仕入れ数 下限" prop="recommendedPurchaseMin">
+					<el-col :span="7" style="text-align: left;">
+						<el-form-item :label="$t('$recommendedPurchaseMin')" prop="recommendedPurchaseMin">
 							<NInput
 								v-model="recommendedPurchaseMin"
 								@input="formatterNum('recommendedPurchaseMin')"
@@ -23,8 +21,8 @@
 					</el-col>
 
 					<!-- 競合店舗数 上限 -->
-					<el-col :span="6" style="text-align: left;">
-						<el-form-item label="競合店舗数 上限" prop="competitorStoreMax">
+					<el-col :span="7" style="text-align: left;">
+						<el-form-item :label="$t('$competitorStoreMax')" prop="competitorStoreMax">
 							<NInput
 								v-model="competitorStoreMax"
 								@input="formatterNum('competitorStoreMax')"
@@ -35,8 +33,8 @@
 					</el-col>
 
 					<!-- Amazon直販割合 -->
-					<el-col :span="6" style="text-align: left;">
-						<el-form-item label="Amazon直販割合" prop="amazonDirectSalesRatio">
+					<el-col :span="7" style="text-align: left;">
+						<el-form-item :label="$t('$amazonDirectSalesRatio')" prop="amazonDirectSalesRatio">
 							<NInput
 								v-model="amazonDirectSalesRatio"
 								@input="formatterNum('amazonDirectSalesRatio')"
@@ -50,14 +48,9 @@
 				<!-- 期間指定 -->
 				<el-row :gutter="10" class="items-center" style="margin-top: 15px;">
 					<el-col :span="12" style="text-align: left;">
-						<el-form-item label="期間指定">
-							<el-radio-group
-								v-model="selectedPeriod"
-								@change="handlePeriodChange"
-							>
-								<el-radio :label="7">7日</el-radio>
-								<el-radio :label="30">30日</el-radio>
-								<el-radio :label="90">90日</el-radio>
+						<el-form-item :label="$t('$periodDesignation')">
+							<el-radio-group v-model="radioPicked" @change="handlePeriodChange">
+                <el-radio v-for="item in itemList" :key="item.value" :label="item.value">{{item.label}}</el-radio>
 							</el-radio-group>
 						</el-form-item>
 					</el-col>
@@ -66,14 +59,8 @@
 				<!-- 保存とリセットのボタン -->
 				<el-row justify="start" style="margin-top: 30px;">
 					<el-col :span="4" class="button-group" style="text-align: left; display: flex; gap: 10px;">
-						<NButton class="purchase-save-btn" @click="saveSettings">保存</NButton>
-						<NButton
-							style="color: #46B8DA;
-							text-align: center;
-							font-size: 14px;"
-							colorType="white"
-							@click="resetSettings"
-						>リセット</NButton>
+						<NButton class="purchase-save-btn" @click="saveSettings">{{$t('$save')}}</NButton>
+						<NButton style="color: #46B8DA;text-align: center;font-size: 14px;" colorType="white" @click="resetSettings">{{$t('$reset')}}</NButton>
 					</el-col>
 				</el-row>
 			</el-form>
@@ -82,9 +69,13 @@
 
 		<div>
 			<!-- フォーマットファイルのダウンロードボタン -->
-			<el-row :gutter="0">
-				<el-col :span="7" class="q-mr-xs">
-					<NButton colorType="white" class="btn" @click.stop="handleDownload()">
+			<el-row :gutter="0" style="margin-top: 10px;">
+        <el-col :span="8" class="purchase-settings-title">
+          <q-icon name="fas fa-upload"></q-icon>
+				  <span class="purchase-title">ファイルのアップロード</span>
+        </el-col>
+				<el-col :span="12" class="q-mr-xs" >
+					<NButton colorType="white" class="btn" @click.stop="downLoadTemplate()" style="justify-content: flex-end;">
 						<q-icon name="fas fa-download" class="q-mr-xs"></q-icon>
 						フォーマットファイルのダウンロード
 					</NButton>
@@ -92,7 +83,7 @@
 			</el-row>
 
 			<!-- アップロードセクション -->
-			<el-row style="margin-top: 20px;">
+			<el-row style="margin-top: 10px;">
 				<el-upload
 					class="upload-demo"
 					style="width: 100%;"
@@ -120,22 +111,32 @@
 					</div>
 				</el-upload>
 			</el-row>
+      <!-- button -->
+      <el-row :gutter="10" class="items-center">
+        <el-col :span="24">
+            <NButton  type="default" class="row justify-center" colorType="blue" @click.stop="search">
+                <q-icon name="fas fa-search" class="q-mr-xs"></q-icon> {{ $t('$execute') }}
+            </NButton>
+        </el-col>
+      </el-row>
 		</div>
 	</div>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, ref, onMounted } from 'vue'
+import { defineComponent, reactive, toRefs, onMounted } from 'vue'
 
 import { ElMessage } from 'element-plus'
+import { debounce } from 'lodash'
 
-import { PURCHASE_URL, saveParam, queryParam } from '@/api/purchase.js'
+import { PURCHASE_URL, queryParam, saveParam } from '@/api/purchase.js'
 import { $t } from '@/boot/i18n'
 import { ConditionFrame, NInput , NButton} from '@/components/'
 import { NDownLoad } from '@/util/download'
 
 export default defineComponent({
   name: 'Condition',
+  emits: ['search'],
   components: {
     ConditionFrame,
     NInput,
@@ -147,16 +148,9 @@ export default defineComponent({
       recommendedPurchaseMin: 5, // 推奨仕入れ数 下限の初期値
       competitorStoreMax: 30,     // 競合店舗数 上限の初期値
       amazonDirectSalesRatio: 100, // Amazon直販割合の初期値
+      date_start : '',
+      date_end :''
     })
-
-    const purchaseSaved = reactive({
-      recommendedPurchaseMin: 5,
-      competitorStoreMax: 30,
-      amazonDirectSalesRatio: 100,
-    })
-
-		const selectedPeriod = ref(7)
-		const isUploadSuccess = ref(false)
 
     const formatterNum = (key) => {
       if (purchase[key] !== undefined) { // ここでundefinedチェックを追加
@@ -165,54 +159,63 @@ export default defineComponent({
     }
 
     const upload = reactive({
-      tip: $t('$uploadCsvTip'),
+      isUploadSuccess:false
     })
-
-		const handlePeriodChange = (value) => {
-      console.log('Selected period changed:', value);
-    };
 
     const janCodeList = new Set()
     const radioParam = reactive({
       itemList: [
-        { value: 30, label: '1ヶ月' },
-        { value: 90, label: '3ヶ月' },
-        { value: 365, label: '1年' },
+        { value: 7, label: '7日' },
+        { value: 30, label: '30日' },
+        { value: 90, label: '90日' },
       ],
-      radioPicked: 30,
+      radioPicked: 7,
     })
 
-		const saveSettings = async () => {
+    // Calculate date range
+    const handlePeriodChange = (value) => {
+      const currentDate = new Date()
+      const targeTime = currentDate.getTime() - value * 24 * 60 * 60 * 1000
+      purchase.date_start= getFormatDate(new Date(targeTime))
+      purchase.date_end= getFormatDate(currentDate)
+    };
+		const saveSettings = () => {
+      if(purchase.recommendedPurchaseMin === ''){
+        ElMessage.warning($t('$recommendedPurchaseMin')+$t('$fillTip'))
+        return
+      }
+      if(purchase.competitorStoreMax === ''){
+        ElMessage.warning($t('$competitorStoreMax')+$t('$fillTip'))
+        return
+      }
+      if(purchase.amazonDirectSalesRatio === ''){
+        ElMessage.warning($t('$amazonDirectSalesRatio')+$t('$fillTip'))
+        return
+      }
       try {
-        await saveParam({
-          purchase_num : Number(purchase.recommendedPurchaseMin),
-          competing_store_num: Number(purchase.competitorStoreMax),
-          amazon_retail_ratio : Number(purchase.amazonDirectSalesRatio),
+        saveParam({
+            'purchase_num':purchase.recommendedPurchaseMin,
+            'competing_store_num':purchase.competitorStoreMax,
+            'amazon_retail_ratio':purchase.amazonDirectSalesRatio,
         })
-        purchaseSaved.recommendedPurchaseMin = purchase.recommendedPurchaseMin
-        purchaseSaved.competitorStoreMax = purchase.competitorStoreMax
-        purchaseSaved.amazonDirectSalesRatio = purchase.amazonDirectSalesRatio
-      } catch (error) {
-          // eslint-disable-next-line no-console
-          console.error('条件取得失敗:', error)
+        ElMessage.success('設定を保存しました')
+      } catch(e) {
+        ElMessage.error('データの取得に失敗しました')
       }
 		};
 
 		const resetSettings = () => {
-			purchase.recommendedPurchaseMin = purchaseSaved.recommendedPurchaseMin;
-			purchase.competitorStoreMax = purchaseSaved.competitorStoreMax;
-			purchase.amazonDirectSalesRatio = purchaseSaved.amazonDirectSalesRatio;
-			selectedPeriod.value = 7; // デフォルトの7日に戻す
-			console.log('設定をリセットしました');
+			purchase.recommendedPurchaseMin = ''
+			purchase.competitorStoreMax = ''
+			purchase.amazonDirectSalesRatio = ''
 		};
 
     const checkCsv = (file) => {
       if (file.type !== "text/csv") {
         ElMessage.error('csvファイルのみアップロード可能')
-      } else if (file.size / 1024 / 1024 > 1) {
+      } else if (file.size / 1024 / 1024 > 0.5) {
         ElMessage.error($t('$uploadCsvTip'))
       }
-      upload.tip = file.name + 'のロードに成功しました'
       return false;
     };
 
@@ -223,14 +226,20 @@ export default defineComponent({
         return
       }
 
-      janCodeList.clear()
       const rows = str.slice(str.indexOf(splitStr) + 1).split(splitStr)
-      rows.forEach(row => {
-        const firstColumn = row.split(',')[0].trim()
-        if (firstColumn && !isNaN(firstColumn)) {
-          janCodeList.add(parseInt(firstColumn))
+      let lineNo=1
+      for(const row of rows){
+        lineNo++
+        let firstColumn = row.split(',')[0].trim()
+        firstColumn=parseInt(firstColumn)
+
+        // error JANコード
+        if(firstColumn<10){
+          ElMessage.error(`テンプレートファイル${lineNo}行目、JANコードが間違っています。`)
+          return
         }
-      })
+        janCodeList.add(parseInt(firstColumn))
+      }
     }
 
     const getFormatDate = (targeTime) => {
@@ -239,64 +248,85 @@ export default defineComponent({
       const d = ('0' + targeTime.getDate()).slice(-2)
       return `${y}-${m}-${d}`
     }
-
-    const handleDownload = () => {
+    const getParams=(dlType=null)=>{
+      return {
+        jans: Array.from(janCodeList),
+        purchase_num: purchase.recommendedPurchaseMin,
+        competitor_store_max: purchase.competitorStoreMax,
+        amazon_direct_sales_ratio: purchase.amazonDirectSalesRatio,
+        date_start: purchase.date_start,
+        date_end: purchase.date_end,
+        dl_type: dlType
+      }
+    }
+    const checkJanCodeList=()=>{
       if (janCodeList.size < 1) {
         ElMessage.error('csvファイルを選択してください。')
+        return false
+      }
+      return true
+    }
+    const downLoadTemplate = ()=>{
+      window.open('uploadLoad.csv', '_blank')
+    }
+    const handleDownload = (type) => {
+      if(!checkJanCodeList()){
         return
       }
-      upload.tip = $t('$uploadCsvTip')
-      const currentDate = new Date()
-      const targeTime = currentDate.getTime() - radioParam.radioPicked * 24 * 60 * 60 * 1000
-      const params = {
-        jans: Array.from(janCodeList),
-        date_start: getFormatDate(new Date(targeTime)),
-        date_end: getFormatDate(currentDate),
-        dl_type: 'xls'
-      }
-      NDownLoad(params, PURCHASE_URL.DONWLOADBYJANSCODE, 'csv')
+      const params = getParams(type)
+      NDownLoad(params, PURCHASE_URL.GETPURCHASELIST, type)
     }
-
+    // csv change
     const handleChange = (file) => {
       const reader = new FileReader();
       reader.readAsText(file.raw, "UTF-8");
       reader.onload = (evt) => {
         csvToArray(evt.target.result)
-				isUploadSuccess.value = true
+				upload.isUploadSuccess = true
 				ElMessage.success('ファイルのアップロードに成功しました');
       }
     }
-
-    onMounted(async () => {
-      try {
-        const res = await queryParam()
-        if (res && res.data) {
-          purchase.recommendedPurchaseMin = Number(res.data.data.purchase_num_limit)
-          purchase.competitorStoreMax = Number(res.data.data.competing_store_num_limit)
-          purchase.amazonDirectSalesRatio = Number(res.data.data.amazon_retail_ratio)
-          purchaseSaved.recommendedPurchaseMin = Number(res.data.data.purchase_num_limit)
-          purchaseSaved.competitorStoreMax = Number(res.data.data.competing_store_num_limit)
-          purchaseSaved.amazonDirectSalesRatio = Number(res.data.data.amazon_retail_ratio)
-        }
-      } catch (error) {
-          // eslint-disable-next-line no-console
-          console.error('条件取得失敗:', error)
+    const search = debounce(async (Page) => {
+      if(!checkJanCodeList()){
+        return
       }
-    })
+      emit('search', getParams(null))
+    }, 500)
+    onMounted(async () => {
+      // 1.Calculate date range
+      handlePeriodChange(radioParam.radioPicked)
 
+      // 2.query param from db
+      try {
+        const res = await queryParam({
+          date_start: purchase.date_start,
+          date_end: purchase.date_end
+        })
+        const { data, code } = res.data
+        if(code === 20000){
+          purchase.amazonDirectSalesRatio=data.amazon_retail_ratio
+          purchase.competitorStoreMax=data.competing_store_num_limit
+          purchase.recommendedPurchaseMin = data.purchase_num_limit
+        }
+      } catch(e) {
+        ElMessage.warning('データの取得に失敗しました')
+      }
+      // 3.search
+      // search()
+    })
     return {
       ...toRefs(purchase),
       ...toRefs(upload),
       ...toRefs(radioParam),
-      selectedPeriod,
       checkCsv,
       handleChange,
       handleDownload,
       formatterNum,
-			handlePeriodChange,
 			resetSettings,
 			saveSettings,
-			isUploadSuccess
+      handlePeriodChange,
+      downLoadTemplate,
+      search,
     }
   }
 })
