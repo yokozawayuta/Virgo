@@ -70,19 +70,16 @@
 		<div>
 			<!-- フォーマットファイルのダウンロードボタン -->
 			<el-row :gutter="0" style="margin-top: 10px;">
-        <el-col :span="5" class="purchase-settings-title">
-          <q-icon name="fas fa-download"></q-icon>
+        <el-col :span="8" class="purchase-settings-title">
+          <q-icon name="fas fa-upload"></q-icon>
 				  <span class="purchase-title">ファイルのアップロード</span>
         </el-col>
-				<el-col :span="6" class="q-mr-xs" >
-					<NButton colorType="white" class="btn" @click.stop="handleDownload('xls')">
+				<el-col :span="12" class="q-mr-xs" >
+					<NButton colorType="white" class="btn" @click.stop="downLoadTemplate()" style="justify-content: flex-end;">
 						<q-icon name="fas fa-download" class="q-mr-xs"></q-icon>
 						フォーマットファイルのダウンロード
 					</NButton>
 				</el-col>
-        <el-col :span="5" >
-            <el-link type="primary" :underline="false" href="uploadLoad.csv" style="height: 36px;"><q-icon name="fas fa-file" class="q-mr-xs"></q-icon>テンプレートのダウンロード</el-link>
-        </el-col>
 			</el-row>
 
 			<!-- アップロードセクション -->
@@ -148,9 +145,9 @@ export default defineComponent({
   setup(_, { emit }) {
     // purchaseオブジェクトをreactiveで初期化
     const purchase = reactive({
-      recommendedPurchaseMin: 0, // 推奨仕入れ数 下限の初期値
-      competitorStoreMax: 0,     // 競合店舗数 上限の初期値
-      amazonDirectSalesRatio: 0, // Amazon直販割合の初期値
+      recommendedPurchaseMin: 5, // 推奨仕入れ数 下限の初期値
+      competitorStoreMax: 30,     // 競合店舗数 上限の初期値
+      amazonDirectSalesRatio: 100, // Amazon直販割合の初期値
       date_start : '',
       date_end :''
     })
@@ -269,6 +266,9 @@ export default defineComponent({
       }
       return true
     }
+    const downLoadTemplate = ()=>{
+      window.open('uploadLoad.csv', '_blank')
+    }
     const handleDownload = (type) => {
       if(!checkJanCodeList()){
         return
@@ -325,6 +325,7 @@ export default defineComponent({
 			resetSettings,
 			saveSettings,
       handlePeriodChange,
+      downLoadTemplate,
       search,
     }
   }

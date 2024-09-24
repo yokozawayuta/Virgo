@@ -29,10 +29,7 @@ export default defineComponent({
   setup() {
     const conditionRef=ref(null)
     const getRequestParams = ()=> {
-      debugger
-      return conditionRef.value ?
-      conditionRef.value.getParams() :
-       {}
+      return conditionRef.value.getParams()
     }
 
     const purchaseTable = ref(null)
