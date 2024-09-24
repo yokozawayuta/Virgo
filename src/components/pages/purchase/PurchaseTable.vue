@@ -5,20 +5,6 @@
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10"/>
         仕入れリスト一覧
       </template>
-      <template #btns>
-        <div class="q-mr-xs">
-          <NButton colorType="white" class="btn" @click="handleDownload('xls')">
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            XLS DL
-          </NButton>
-        </div>
-        <div class="q-mr-md">
-          <NButton colorType="white" class="btn" @click="handleDownload('csv')" >
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            CSV DL
-          </NButton>
-        </div>
-      </template>
       <template #content>
         <div class="table-content" v-loading2="loading">
           <NTable
@@ -52,12 +38,11 @@ import {defineComponent, reactive, toRefs, ref} from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
-import { NDownLoad } from 'src/util/download'
 import { useMixPagination } from 'src/util/mixPagination.js'
 
-import {ChartFrame, NButton, NTable, ResultFrame} from 'src/components/'
+import {ChartFrame, NTable, ResultFrame} from 'src/components/'
 
-import { PURCHASE_URL, getPurchaseList } from '@/api/purchase.js'
+import { getPurchaseList } from '@/api/purchase.js'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -66,7 +51,6 @@ export default defineComponent({
     ResultFrame,
     ChartFrame,
     NTable,
-    NButton
   },
   emits: ['getRequestParams'],
   props: {
@@ -276,14 +260,6 @@ export default defineComponent({
       }
     )
 
-    // download file
-    const handleDownload = (type)=>{
-      const requestParams=emit('getRequestParams')
-      requestParams.dl_type=type
-
-      NDownLoad(requestParams, PURCHASE_URL.GETPURCHASELIST, type)
-    }
-
     const resultFunction = (data) => {
       return data
     }
@@ -323,7 +299,6 @@ export default defineComponent({
       resize,
       ...toRefs(state),
       fetchItemData,
-      handleDownload
     }
   }
 })

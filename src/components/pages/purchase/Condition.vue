@@ -70,12 +70,12 @@
 		<div>
 			<!-- フォーマットファイルのダウンロードボタン -->
 			<el-row :gutter="0" style="margin-top: 10px;">
-        <el-col :span="8" class="purchase-settings-title">
+        <el-col :span="5" class="purchase-settings-title">
           <q-icon name="fas fa-upload"></q-icon>
 				  <span class="purchase-title">ファイルのアップロード</span>
         </el-col>
-				<el-col :span="12" class="q-mr-xs" >
-					<NButton colorType="white" class="btn" @click.stop="downLoadTemplate()" style="justify-content: flex-end;">
+				<el-col :span="6" class="q-mr-xs" >
+					<NButton colorType="white" class="btn" @click.stop="downLoadTemplate()">
 						<q-icon name="fas fa-download" class="q-mr-xs"></q-icon>
 						フォーマットファイルのダウンロード
 					</NButton>
@@ -232,7 +232,9 @@ export default defineComponent({
         lineNo++
         let firstColumn = row.split(',')[0].trim()
         firstColumn=parseInt(firstColumn)
-
+        if(isNaN(firstColumn)){
+          continue
+        }
         // error JANコード
         if(firstColumn<10){
           ElMessage.error(`テンプレートファイル${lineNo}行目、JANコードが間違っています。`)
@@ -249,7 +251,7 @@ export default defineComponent({
       return `${y}-${m}-${d}`
     }
     const getParams=(dlType=null)=>{
-      return {
+      const params= {
         jans: Array.from(janCodeList),
         purchase_num: purchase.recommendedPurchaseMin,
         competitor_store_max: purchase.competitorStoreMax,
@@ -258,6 +260,10 @@ export default defineComponent({
         date_end: purchase.date_end,
         dl_type: dlType
       }
+      if(!dlType){
+        delete params.dl_type
+      }
+      return params
     }
     const checkJanCodeList=()=>{
       if (janCodeList.size < 1) {
@@ -290,7 +296,8 @@ export default defineComponent({
       if(!checkJanCodeList()){
         return
       }
-      emit('search', getParams(null))
+      handleDownload('xls')
+      // emit('search', getParams(null))
     }, 500)
     onMounted(async () => {
       // 1.Calculate date range
