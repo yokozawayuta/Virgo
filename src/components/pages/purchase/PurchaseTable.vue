@@ -5,6 +5,10 @@
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10"/>
         仕入れリスト一覧
       </template>
+      <template #btns>
+          <div class="q-mr-xs" ></div>
+          <div class="q-mr-md"></div>
+        </template>
       <template #content>
         <div class="table-content" v-loading2="loading">
           <NTable
@@ -80,41 +84,45 @@ export default defineComponent({
     state.tableName.push(
       {
         label: 'JAN',
-        width: 120,
+        width: 110,
         fixed: 'left',
+        prop: 'jan',
         sortable: 'custom',
         render(h, scope) {
-          return ""
+          return scope.jan
         }
       },{
         label: '仕入可否',
-        width: 40,
+        width: 50,
         fixed: 'left',
+        prop: 'can_purchase',
+        sortable: 'custom',
         render(h, scope) {
-          return h('span',{class: scope.isPurchase === 1 ? 'postage-yellowish-red' :'postage-gray'},scope.isPurchase === 1 ? '可' : '否')
+          return h('span',{class: scope.can_purchase > 0 ? 'postage-green' :'postage-red'},scope.can_purchase > 0 ? '可' : '否')
         }
       },{
         label: $t('$itemName'),
         width: 220,
         fixed: 'left',
         render(h, scope) {
-          return ''
+          return scope.name
         }
       },{
-        label: '推奨発注数',
-        width: 90,
+        label: $t('$recPurchaseNum'),
+        width: 70,
+        fixed: 'left',
+        prop: 'rec_purchase_num',
+        sortable: 'custom',
+        render(h, scope) {
+          return scope.rec_purchase_num
+        }
+      },{
+        label: $t('$recPrice'),
+        width: 60,
         fixed: 'left',
         sortable: 'custom',
         render(h, scope) {
-          return ''
-        }
-      },{
-        label: '推奨単価',
-        width: 90,
-        fixed: 'left',
-        sortable: 'custom',
-        render(h, scope) {
-          return ''
+          return scope.rec_price
         }
       },{
         label: $t('$rakuten'),
@@ -128,8 +136,7 @@ export default defineComponent({
           {
             label: 'ジャンル',
             width: 100,
-            prop: 'avg_rank',
-            sortable: 'custom',
+            prop: 'ジャンル',
             align: 'right',
             headerRender(h) {
               return (
@@ -140,26 +147,7 @@ export default defineComponent({
               )
             },
             render(_, scope) {
-              return scope.avg_rank
-            }
-          },
-          {
-            label: $t('$itemName'),
-            width: 100,
-            prop: 'seo_avg_rank',
-            sortable: 'custom',
-            align: 'right',
-            headerRender(h) {
-              return (
-                <div>
-                  <span> {$t('$itemName')}</span>
-                  <Tooltip msg={'tip'}></Tooltip>
-                </div>
-              )
-            },
-            render(_, scope) {
-              return scope.seo_avg_rank
-
+              return scope['1'] ? scope['1'].path : ''
             }
           }
         ]
@@ -175,8 +163,7 @@ export default defineComponent({
           {
             label: 'ジャンル',
             width: 100,
-            prop: 'avg_rank',
-            sortable: 'custom',
+            prop: 'ジャンル',
             align: 'right',
             headerRender(h) {
               return (
@@ -187,26 +174,7 @@ export default defineComponent({
               )
             },
             render(_, scope) {
-              return scope.avg_rank
-            }
-          },
-          {
-            label: $t('$itemName'),
-            width: 100,
-            prop: 'seo_avg_rank',
-            sortable: 'custom',
-            align: 'right',
-            headerRender(h) {
-              return (
-                <div>
-                  <span> {$t('$itemName')}</span>
-                  <Tooltip msg={'tip'}></Tooltip>
-                </div>
-              )
-            },
-            render(_, scope) {
-              return scope.seo_avg_rank
-
+              return scope['2'] ? scope['2'].path : ''
             }
           }
         ]
@@ -222,8 +190,7 @@ export default defineComponent({
           {
             label: 'ジャンル',
             width: 100,
-            prop: 'avg_rank',
-            sortable: 'custom',
+            prop: 'ジャンル',
             align: 'right',
             headerRender(h) {
               return (
@@ -234,26 +201,7 @@ export default defineComponent({
               )
             },
             render(_, scope) {
-              return scope.avg_rank
-            }
-          },
-          {
-            label: $t('$itemName'),
-            width: 100,
-            prop: 'seo_avg_rank',
-            sortable: 'custom',
-            align: 'right',
-            headerRender(h) {
-              return (
-                <div>
-                  <span> {$t('$itemName')}</span>
-                  <Tooltip msg={'tip'}></Tooltip>
-                </div>
-              )
-            },
-            render(_, scope) {
-              return scope.seo_avg_rank
-
+              return scope['3'] ? scope['3'].path : ''
             }
           }
         ]
@@ -280,11 +228,25 @@ export default defineComponent({
     } = useMixPagination(mixParams)
 
     // pagination query function
-    const fetchItemData = async (params) => {
-      mixParams.params = {
-        ...params
+    const fetchItemData = async (sort) => {
+      // 1.edit defaultSort
+      if(sort.prop){
+        defaultSort.value.prop = sort.prop
       }
-      queryData(1, true)
+      if(sort.order){
+        defaultSort.value.order = sort.order
+      }
+      // 2.get param by callback function and query api
+      emit('getRequestParams',{callback:(param)=>{
+        // set params
+        mixParams.params = {
+          order_type : defaultSort.value.order === 'ascending' ? 'asc' : 'desc',
+          sort_type : defaultSort.value.prop,
+          ...param
+        }
+        // query Api
+        queryData(1, true)
+      }})
     }
 
     return {

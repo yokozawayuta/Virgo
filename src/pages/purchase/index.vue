@@ -28,8 +28,8 @@ export default defineComponent({
   },
   setup() {
     const conditionRef=ref(null)
-    const getRequestParams = ()=> {
-      return conditionRef.value.getParams()
+    const getRequestParams = (obj)=> {
+      obj.callback (conditionRef.value.getParams())
     }
 
     const purchaseTable = ref(null)
