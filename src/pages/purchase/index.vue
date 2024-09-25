@@ -28,12 +28,13 @@ export default defineComponent({
   },
   setup() {
     const conditionRef=ref(null)
-    const getRequestParams = ()=> {
-      return conditionRef.value.getParams()
+    const getRequestParams = (obj)=> {
+      obj.callback (conditionRef.value.getParams())
     }
 
     const purchaseTable = ref(null)
     const search = async (data) => {
+      console.log('search',purchaseTable.value.fetchItemData(data))
       purchaseTable.value.fetchItemData(data)
     }
 

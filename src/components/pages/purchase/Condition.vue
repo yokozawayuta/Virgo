@@ -296,8 +296,11 @@ export default defineComponent({
       if(!checkJanCodeList()){
         return
       }
+      // download
       handleDownload('xls')
-      // emit('search', getParams(null))
+
+      // show 仕入れリスト
+      emit('search', getParams())
     }, 500)
     onMounted(async () => {
       // 1.Calculate date range
@@ -318,8 +321,6 @@ export default defineComponent({
       } catch(e) {
         ElMessage.warning('データの取得に失敗しました')
       }
-      // 3.search
-      // search()
     })
     return {
       ...toRefs(purchase),
@@ -333,6 +334,7 @@ export default defineComponent({
 			saveSettings,
       handlePeriodChange,
       downLoadTemplate,
+      getParams,
       search,
     }
   }

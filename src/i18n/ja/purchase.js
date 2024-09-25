@@ -7,5 +7,7 @@ export default {
   $reset :'リセット',
   $uploadCsvTip : 'サイズが500KB未満のcsvファイル',
   $fillTip : 'を記入してください',
-  $execute :'実行'
+  $execute :'実行',
+  $recPurchaseNum : '推奨発注数',
+  $recPrice : '推奨単価'
 }
