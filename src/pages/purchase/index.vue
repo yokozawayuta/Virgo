@@ -34,7 +34,6 @@ export default defineComponent({
 
     const purchaseTable = ref(null)
     const search = async (data) => {
-      console.log('search',purchaseTable.value.fetchItemData(data))
       purchaseTable.value.fetchItemData(data)
     }
 

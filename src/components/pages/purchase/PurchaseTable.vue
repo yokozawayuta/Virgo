@@ -209,7 +209,6 @@ export default defineComponent({
     )
 
     const resultFunction = (data) => {
-      console.log('resultFunction',data)
       return data
     }
     const mixParams = {
