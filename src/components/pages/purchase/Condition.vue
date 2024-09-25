@@ -172,12 +172,20 @@ export default defineComponent({
       radioPicked: 7,
     })
 
+    const getFormatDate = (targeTime) => {
+      const target = new Date(targeTime)
+      const y = target.getFullYear()
+      const m = ('0' + (target.getMonth() + 1)).slice(-2)
+      const d = ('0' + target.getDate()).slice(-2)
+      return `${y}-${m}-${d}`
+    }
     // Calculate date range
     const handlePeriodChange = (value) => {
-      const currentDate = new Date()
-      const targeTime = currentDate.getTime() - value * 24 * 60 * 60 * 1000
-      purchase.date_start= getFormatDate(new Date(targeTime))
-      purchase.date_end= getFormatDate(currentDate)
+      const current = new Date().getTime()
+      const yesterdayTime = current - 1 * 24 * 60 * 60 * 1000
+      const targeTime = current - (value + 2) * 24 * 60 * 60 * 1000
+      purchase.date_start= getFormatDate(targeTime)
+      purchase.date_end= getFormatDate(yesterdayTime)
     };
 		const saveSettings = () => {
       if(purchase.recommendedPurchaseMin === ''){
@@ -244,12 +252,7 @@ export default defineComponent({
       }
     }
 
-    const getFormatDate = (targeTime) => {
-      const y = targeTime.getFullYear()
-      const m = ('0' + (targeTime.getMonth() + 1)).slice(-2)
-      const d = ('0' + targeTime.getDate()).slice(-2)
-      return `${y}-${m}-${d}`
-    }
+
     const getParams=(dlType=null)=>{
       const params= {
         jans: Array.from(janCodeList),

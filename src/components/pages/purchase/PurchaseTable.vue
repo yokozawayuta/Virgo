@@ -147,7 +147,7 @@ export default defineComponent({
               )
             },
             render(_, scope) {
-              return scope['1'] ? scope['1'].path : ''
+              return scope['1'] ? scope['1'].cid_path_name : ''
             }
           }
         ]
@@ -174,7 +174,7 @@ export default defineComponent({
               )
             },
             render(_, scope) {
-              return scope['2'] ? scope['2'].path : ''
+              return scope['2'] ? scope['2'].cid_path_name : ''
             }
           }
         ]
@@ -201,7 +201,7 @@ export default defineComponent({
               )
             },
             render(_, scope) {
-              return scope['3'] ? scope['3'].path : ''
+              return scope['3'] ? scope['3'].cid_path_name : ''
             }
           }
         ]
