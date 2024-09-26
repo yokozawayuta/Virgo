@@ -84,7 +84,7 @@ export default defineComponent({
     state.tableName.push(
       {
         label: 'JAN',
-        width: 110,
+        minWidth: 65,
         fixed: 'left',
         prop: 'jan',
         sortable: 'custom',
@@ -93,7 +93,7 @@ export default defineComponent({
         }
       },{
         label: '仕入可否',
-        width: 50,
+        minWidth: 50,
         fixed: 'left',
         prop: 'can_purchase',
         sortable: 'custom',
@@ -102,14 +102,14 @@ export default defineComponent({
         }
       },{
         label: $t('$itemName'),
-        width: 220,
+        minWidth: 140,
         fixed: 'left',
         render(h, scope) {
           return scope.name
         }
       },{
         label: $t('$recPurchaseNum'),
-        width: 70,
+        minWidth: 55,
         fixed: 'left',
         prop: 'rec_purchase_num',
         sortable: 'custom',
@@ -118,7 +118,7 @@ export default defineComponent({
         }
       },{
         label: $t('$recPrice'),
-        width: 60,
+        minWidth: 50,
         fixed: 'left',
         sortable: 'custom',
         render(h, scope) {
@@ -135,9 +135,9 @@ export default defineComponent({
         children: [
           {
             label: 'ジャンル',
-            width: 100,
+            minWidth: 120,
             prop: 'ジャンル',
-            align: 'right',
+            align: 'left',
             headerRender(h) {
               return (
                 <div>
@@ -147,7 +147,7 @@ export default defineComponent({
               )
             },
             render(_, scope) {
-              return scope['1'] ? scope['1'].path : ''
+              return scope['1'] ? scope['1'].cid_path_name : ''
             }
           }
         ]
@@ -162,9 +162,9 @@ export default defineComponent({
         children: [
           {
             label: 'ジャンル',
-            width: 100,
+            minWidth: 120,
             prop: 'ジャンル',
-            align: 'right',
+            align: 'left',
             headerRender(h) {
               return (
                 <div>
@@ -174,7 +174,7 @@ export default defineComponent({
               )
             },
             render(_, scope) {
-              return scope['2'] ? scope['2'].path : ''
+              return scope['2'] ? scope['2'].cid_path_name : ''
             }
           }
         ]
@@ -189,9 +189,9 @@ export default defineComponent({
         children: [
           {
             label: 'ジャンル',
-            width: 100,
+            minWidth: 120,
             prop: 'ジャンル',
-            align: 'right',
+            align: 'left',
             headerRender(h) {
               return (
                 <div>
@@ -201,7 +201,7 @@ export default defineComponent({
               )
             },
             render(_, scope) {
-              return scope['3'] ? scope['3'].path : ''
+              return scope['3'] ? scope['3'].cid_path_name : ''
             }
           }
         ]
