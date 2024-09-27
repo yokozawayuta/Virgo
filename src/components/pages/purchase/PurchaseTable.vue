@@ -120,6 +120,7 @@ export default defineComponent({
         label: $t('$recPrice'),
         minWidth: 50,
         fixed: 'left',
+        prop: 'rec_price',
         sortable: 'custom',
         render(h, scope) {
           return scope.rec_price
