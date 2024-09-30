@@ -89,9 +89,8 @@
 					style="width: 100%;"
 					drag
 					auto-upload="false"
-					accept=".csv"
-					:before-upload="checkCsv"
-					:on-change="handleChange"
+					accept=".xls,.xlsx"
+					:before-upload="uploadFile"
 					:on-success="uploadSuccess"
 				>
 					<q-icon
@@ -128,6 +127,7 @@ import { defineComponent, reactive, toRefs, onMounted } from 'vue'
 
 import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash'
+import * as XLSX from "xlsx";
 
 import { PURCHASE_URL, queryParam, saveParam } from '@/api/purchase.js'
 import { $t } from '@/boot/i18n'
@@ -147,14 +147,20 @@ export default defineComponent({
     const purchase = reactive({
       recommendedPurchaseMin: 5, // 推奨仕入れ数 下限の初期値
       competitorStoreMax: 30,     // 競合店舗数 上限の初期値
-      amazonDirectSalesRatio: 100, // Amazon直販割合の初期値
+      amazonDirectSalesRatio: 50, // Amazon直販割合の初期値
       date_start : '',
       date_end :''
     })
-
+    const toHalfWidth = (str)=>{
+      return str.replace(/[\uff10-\uff19]/g, function (c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+      });
+    }
     const formatterNum = (key) => {
       if (purchase[key] !== undefined) { // ここでundefinedチェックを追加
-        purchase[key] = (purchase[key] + '').replace(/\D/g, '')
+        let str = purchase[key] + ''
+        str = toHalfWidth(str)
+        purchase[key] = str.replace(/\D/g, '')
       }
     }
 
@@ -213,45 +219,56 @@ export default defineComponent({
 		};
 
 		const resetSettings = () => {
-			purchase.recommendedPurchaseMin = ''
-			purchase.competitorStoreMax = ''
-			purchase.amazonDirectSalesRatio = ''
+			purchase.recommendedPurchaseMin = 5
+			purchase.competitorStoreMax = 30
+			purchase.amazonDirectSalesRatio = 50
 		};
 
-    const checkCsv = (file) => {
-      if (file.type !== "text/csv") {
-        ElMessage.error('csvファイルのみアップロード可能')
-      } else if (file.size / 1024 / 1024 > 0.5) {
-        ElMessage.error($t('$uploadCsvTip'))
+    // upload file
+    const uploadFile = (file) => {
+      janCodeList.clear()
+      // 1.check file size
+      if (file.size / 1024 / 1024 > 0.1) {
+        ElMessage.error($t('$uploadFileSizeTip'))
+        return false
       }
+      // 2.read file
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+
+        // get first sheet
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+
+        // check data format
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+        if (!jsonData[0] || !jsonData[0].JAN_CODE ) {
+          ElMessage.error('JANコードはテンプレート形式でご記入ください。')
+          return false
+        }
+        // read json to set
+        let lineNo=1
+        for(const data of jsonData){
+          lineNo++
+          const code = parseInt(data.JAN_CODE)
+          if(isNaN(code) || code<10){
+            ElMessage.error(`テンプレートファイル${lineNo}行目、JANコードが間違っています。`)
+            return false
+          }
+          janCodeList.add(code)
+        }
+        // set tip
+        if(janCodeList.size>0){
+          upload.isUploadSuccess = true
+          ElMessage.success('ファイルのアップロードに成功しました');
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
       return false;
     };
-
-    const csvToArray = (str) => {
-      const splitStr = str.includes('\n') ? '\n' : str.includes('\r') ? '\r' : null
-      if (!splitStr) {
-        ElMessage.error('JANコードはテンプレート形式でご記入ください。')
-        return
-      }
-
-      const rows = str.slice(str.indexOf(splitStr) + 1).split(splitStr)
-      let lineNo=1
-      for(const row of rows){
-        lineNo++
-        let firstColumn = row.split(',')[0].trim()
-        firstColumn=parseInt(firstColumn)
-        if(isNaN(firstColumn)){
-          continue
-        }
-        // error JANコード
-        if(firstColumn<10){
-          ElMessage.error(`テンプレートファイル${lineNo}行目、JANコードが間違っています。`)
-          return
-        }
-        janCodeList.add(parseInt(firstColumn))
-      }
-    }
-
 
     const getParams=(dlType=null)=>{
       const params= {
@@ -276,7 +293,7 @@ export default defineComponent({
       return true
     }
     const downLoadTemplate = ()=>{
-      window.open('uploadLoad.csv', '_blank')
+      window.open('template.xls', '_blank')
     }
     const handleDownload = (type) => {
       if(!checkJanCodeList()){
@@ -285,16 +302,7 @@ export default defineComponent({
       const params = getParams(type)
       NDownLoad(params, PURCHASE_URL.GETPURCHASELIST, type)
     }
-    // csv change
-    const handleChange = (file) => {
-      const reader = new FileReader();
-      reader.readAsText(file.raw, "UTF-8");
-      reader.onload = (evt) => {
-        csvToArray(evt.target.result)
-				upload.isUploadSuccess = true
-				ElMessage.success('ファイルのアップロードに成功しました');
-      }
-    }
+
     const search = debounce(async (Page) => {
       if(!checkJanCodeList()){
         return
@@ -329,8 +337,7 @@ export default defineComponent({
       ...toRefs(purchase),
       ...toRefs(upload),
       ...toRefs(radioParam),
-      checkCsv,
-      handleChange,
+      uploadFile,
       handleDownload,
       formatterNum,
 			resetSettings,
