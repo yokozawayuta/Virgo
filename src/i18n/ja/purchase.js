@@ -5,7 +5,7 @@ export default {
   $periodDesignation : '期間指定',
   $save : '保存',
   $reset :'リセット',
-  $uploadCsvTip : 'サイズが500KB未満のcsvファイル',
+  $uploadFileSizeTip : 'ファイルは 100KB 未満である必要があります',
   $fillTip : 'を記入してください',
   $execute :'実行',
   $recPurchaseNum : '推奨発注数',
