@@ -1,13 +1,20 @@
+# docker/Dockerfile
+FROM node:16-alpine AS dependencies
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm install
+
 FROM node:16-alpine AS build
 
 WORKDIR /app
 
-COPY ../package.json ../package-lock.json ./
-RUN npm install
+COPY --from=dependencies /app/node_modules ./node_modules
 
 RUN npm install -g @quasar/cli
 
-COPY ../ ./
+COPY . ./
 
 RUN npm run build:local
 
@@ -15,7 +22,7 @@ FROM nginx:stable-alpine
 
 COPY --from=build /app/dist/spa/ /usr/share/nginx/html/
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 
