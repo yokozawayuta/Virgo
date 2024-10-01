@@ -630,7 +630,7 @@ export default {
 
     const url = computed(() => {
       return {
-        url1: `${process.env.BASEURL}/site/page?view=rule`,
+        url1: 'https://www.nint.jp/corp/terms-of-nint-common/',
 
         url2: `${process.env.BASEURL}/v/rank/index?Cpage=${market.value}`,
         url2_old_amazon: `${process.env.BASEURL}/share?market=2`,
