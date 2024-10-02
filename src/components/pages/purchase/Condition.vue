@@ -325,7 +325,7 @@ export default defineComponent({
         })
         const { data, code } = res.data
         if(code === 20000){
-          purchase.amazonDirectSalesRatio=data.amazon_retail_ratio
+          purchase.amazonDirectSalesRatio=data.amazon_retail_customer
           purchase.competitorStoreMax=data.competing_store_num_limit
           purchase.recommendedPurchaseMin = data.purchase_num_limit
         }
