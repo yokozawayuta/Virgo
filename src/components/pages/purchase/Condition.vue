@@ -319,7 +319,7 @@ export default defineComponent({
 
       // 2.query param from db
       try {
-        const res = await queryParam({})
+        const res = await queryParam()
         const { data, code } = res.data
         if(code === 20000){
           purchase.amazonDirectSalesRatio=data.amazon_retail_customer
