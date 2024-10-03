@@ -1,129 +1,237 @@
 <template>
-	<div class="purchase-wrapper">
-		<ConditionFrame :hideTitle="true">
-			<div class="purchase-settings-title">
-				<q-icon name="fas fa-cog"></q-icon>
-				<span class="purchase-title">仕入れ条件の設定</span>
-			</div>
-			<div class="purchase-condition-wrapper">
-			<el-form :model="purchase" label-width="130px" label-position="left">
-				<el-row :gutter="10" class="items-center" style="margin-top: 15px;">
-					<!-- 推奨仕入れ数 下限 -->
-					<el-col :span="7" style="text-align: left;">
-						<el-form-item :label="$t('$recommendedPurchaseMin')" prop="recommendedPurchaseMin">
-							<NInput
-								v-model="recommendedPurchaseMin"
-								@input="formatterNum('recommendedPurchaseMin')"
-								name="recommendedPurchaseMin"
-								style="width: 120px">
-							</NInput>個
-						</el-form-item>
-					</el-col>
-
-					<!-- 競合店舗数 上限 -->
-					<el-col :span="7" style="text-align: left;">
-						<el-form-item :label="$t('$competitorStoreMax')" prop="competitorStoreMax">
-							<NInput
-								v-model="competitorStoreMax"
-								@input="formatterNum('competitorStoreMax')"
-								name="competitorStoreMax"
-								style="width: 120px">
-							</NInput>店
-						</el-form-item>
-					</el-col>
-
-					<!-- Amazon直販割合 -->
-					<el-col :span="7" style="text-align: left;">
-						<el-form-item :label="$t('$amazonDirectSalesRatio')" prop="amazonDirectSalesRatio">
-							<NInput
-								v-model="amazonDirectSalesRatio"
-								@input="formatterNum('amazonDirectSalesRatio')"
-								name="amazonDirectSalesRatio"
-								style="width: 120px">
-							</NInput>%
-						</el-form-item>
-					</el-col>
-				</el-row>
-
-				<!-- 期間指定 -->
-				<el-row :gutter="10" class="items-center" style="margin-top: 15px;">
-					<el-col :span="12" style="text-align: left;">
-						<el-form-item :label="$t('$periodDesignation')">
-							<el-radio-group v-model="radioPicked" @change="handlePeriodChange">
-                <el-radio v-for="item in itemList" :key="item.value" :label="item.value">{{item.label}}</el-radio>
-							</el-radio-group>
-						</el-form-item>
-					</el-col>
-				</el-row>
-
-				<!-- 保存とリセットのボタン -->
-				<el-row justify="start" style="margin-top: 30px;">
-					<el-col :span="4" class="button-group" style="text-align: left; display: flex; gap: 10px;">
-						<NButton class="purchase-save-btn" @click="saveSettings">{{$t('$save')}}</NButton>
-						<NButton style="color: #46B8DA;text-align: center;font-size: 14px;" colorType="white" @click="resetSettings">{{$t('$reset')}}</NButton>
-					</el-col>
-				</el-row>
-			</el-form>
-		</div>
-		</ConditionFrame>
-
-		<div>
-			<!-- フォーマットファイルのダウンロードボタン -->
-			<el-row :gutter="0" style="margin-top: 10px;">
-        <el-col :span="5" class="purchase-settings-title">
-          <q-icon name="fas fa-upload"></q-icon>
-				  <span class="purchase-title">ファイルのアップロード</span>
-        </el-col>
-				<el-col :span="6" class="q-mr-xs" >
-					<NButton colorType="white" class="btn" @click.stop="downLoadTemplate()">
-						<q-icon name="fas fa-download" class="q-mr-xs"></q-icon>
-						フォーマットファイルのダウンロード
-					</NButton>
-				</el-col>
-			</el-row>
-
-			<!-- アップロードセクション -->
-			<el-row style="margin-top: 10px;">
-				<el-upload
-					class="upload-demo"
-					style="width: 100%;"
-					drag
-					auto-upload="false"
-					accept=".xls,.xlsx"
-					:before-upload="uploadFile"
-					:on-success="uploadSuccess"
-				>
-					<q-icon
-						:name="isUploadSuccess ? 'fas fa-check-circle' : 'fas fa-cloud-upload-alt'"
-						:style="{ fontSize: '30px', color: isUploadSuccess ? '#28a745' : 'gray' }"
-					>
-					</q-icon>
-
-					<!-- アップロードエリアのテキスト部分をフラグに基づいて変更 -->
-					<div class="el-upload__text">
-						<template v-if="isUploadSuccess">
-							アップロードが成功しました！
-						</template>
-						<template v-else>
-							ここにファイルをドロップするか、 <em>クリックしてアップロードする</em>
-						</template>
-					</div>
-				</el-upload>
-			</el-row>
-      <!-- button -->
-      <el-row :gutter="10" class="items-center">
-        <el-col :span="24">
-            <NButton  type="default" class="row justify-center" colorType="blue" @click.stop="search">
-                <q-icon name="fas fa-search" class="q-mr-xs"></q-icon> {{ $t('$execute') }}
+	<div class="pur">
+    <div class="pur__ttl">
+      <span class="pur__ttl__txt">
+        {{ $t('$conditionTitle1') }}
+      </span>
+      <a
+        class="pur__ttl__help"
+        @click="openDialog()"
+      >
+        {{ $t('$forFirstTimeUsing') }}
+      </a>
+    </div>
+    <div class="pur__cond">
+      <el-form
+        :model="purchase"
+        label-position="left"
+      >
+        <el-row justify="start">
+          <el-col
+            :span="24"
+            class="pur__cond__num"
+          >
+            <!-- 最低仕入れ数量 -->
+            <el-form-item
+              :label="$t('$recommendedPurchaseMin')"
+              prop="recommendedPurchaseMin"
+              class="pur__cond__num__form"
+            >
+              <NInput
+                v-model="recommendedPurchaseMin"
+                @input="formatterNum('recommendedPurchaseMin')"
+                name="recommendedPurchaseMin"
+                class="input"
+                :class="isLockSetting ? 'is-disabled': ''"
+                :disabled="isLockSetting"
+              />
+              <span class="unit">
+                {{ $t('$unitPieces') }}
+              </span>
+            </el-form-item>
+            <!-- 販売店舗数上限 -->
+            <el-form-item
+              :label="$t('$competitorStoreMax')"
+              prop="competitorStoreMax"
+              class="pur__cond__num__form"
+            >
+              <NInput
+                v-model="competitorStoreMax"
+                @input="formatterNum('competitorStoreMax')"
+                name="competitorStoreMax"
+                class="input"
+                :class="isLockSetting ? 'is-disabled': ''"
+                :disabled="isLockSetting"
+              />
+              <span class="unit">
+                {{ $t('$unitShops') }}
+              </span>
+            </el-form-item>
+            <!-- Amazon直販割合 -->
+            <el-form-item
+              :label="$t('$amazonDirectSalesRatio')"
+              prop="amazonDirectSalesRatio"
+              class="pur__cond__num__form"
+            >
+              <NInput
+                v-model="amazonDirectSalesRatio"
+                @input="formatterNum('amazonDirectSalesRatio')"
+                name="amazonDirectSalesRatio"
+                class="input"
+                :class="isLockSetting ? 'is-disabled': ''"
+                :disabled="isLockSetting"
+              />
+              <span class="unit">
+                {{ $t('$unitPercent') }}
+              </span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row justify="start">
+          <el-col
+            :span="24"
+            class="pur__cond__num lower"
+          >
+            <!-- 期間指定 -->
+            <el-form-item :label="$t('$periodDesignation')">
+              <el-radio-group
+                v-model="radioPicked"
+                @change="handlePeriodChange"
+              >
+                <el-radio
+                  v-for="item in itemList"
+                  :key="item.value"
+                  :label="item.value"
+                  :disabled="isLockSetting"
+                >
+                  {{item.label}}
+                </el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row justify="start">
+          <!-- 保存とリセットのボタン -->
+          <el-col
+            :span="4"
+            class="pur__cond__btn"
+          >
+            <NButton
+              class="save"
+              @click="saveSettings"
+              :disabled="isLockSetting"
+            >
+              {{$t('$save')}}
             </NButton>
-        </el-col>
-      </el-row>
-		</div>
+            <NButton
+              class="cancel"
+              colorType="white"
+              @click="resetSettings"
+            >
+              {{$t('$reset')}}
+            </NButton>
+          </el-col>
+        </el-row>
+      </el-form>
+    </div>
+    <transition name="slide-fade">
+      <div class="uploader" v-if="isLockSetting">
+        <!-- フォーマットファイルのダウンロードボタン -->
+        <el-row :gutter="0">
+          <el-col :span="12" class="pur__ttl">
+            <span class="pur__ttl__txt">
+              {{$t('$conditionTitle2')}}
+            </span>
+          </el-col>
+          <el-col :span="6">
+            <!---->
+          </el-col>
+          <el-col :span="6" >
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="downLoadTemplate()"
+              style="text-align: right;"
+            >
+              <q-icon
+                name="fas fa-download"
+                class="q-mr-xs"
+              />
+              {{$t('$downloadFormat')}}
+            </NButton>
+          </el-col>
+        </el-row>
+
+        <!-- アップロードセクション -->
+        <el-row class="uploader__section">
+          <el-upload
+            class="uploader__section__field"
+            drag
+            auto-upload="false"
+            accept=".xls,.xlsx"
+            :before-upload="uploadFile"
+            :on-success="uploadSuccess"
+            v-model:file-list="fileList"
+            :on-change="handleChange"
+            :on-remove="handleRemove"
+          >
+            <img
+              v-if="isUploadSuccess"
+              class="uploader__section__field__icon"
+              src="~assets/img/purchase/check-circle-solid.svg"
+              alt="success"
+            />
+            <img
+              v-else
+              class="uploader__section__field__icon"
+              src="~assets/img/purchase/upload.svg"
+              alt="Let's Upload"
+            />
+            <!-- アップロードエリアのテキスト部分をフラグに基づいて変更 -->
+            <div class="el-upload__text">
+              <template v-if="isUploadSuccess">
+                {{$t('$uploadIsSuccess')}}
+              </template>
+              <template v-else>
+                {{$t('$dropHereToUpload')}}
+                <em>{{$t('$orClickToUpload')}}</em>
+              </template>
+            </div>
+          </el-upload>
+        </el-row>
+        <!-- button -->
+        <el-row :gutter="10">
+          <el-col :span="24" class="uploader__btn">
+            <NButton
+              type="default"
+              class="execute"
+              colorType="blue"
+              @click.stop="search"
+              :disabled="!isUploadSuccess"
+            >
+              <q-icon
+                name="fas fa-search"
+                class="q-mr-xs"
+              />
+              {{ $t('$execute') }}
+            </NButton>
+            <NButton
+              class="cancel"
+              colorType="white"
+              @click="resetSettings"
+            >
+              {{$t('$reset')}}
+            </NButton>
+          </el-col>
+        </el-row>
+      </div>
+    </transition>
+    <el-dialog
+      v-model="dialogVisible"
+      width="80%"
+      :before-close="handleClose"
+    >
+      <img
+        src="~assets/img/purchase/help.png"
+        alt="large-image"
+        style="width: 100%;"
+      />
+    </el-dialog>
 	</div>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, onMounted } from 'vue'
+import { defineComponent, reactive, toRefs, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash'
@@ -131,14 +239,13 @@ import * as XLSX from "xlsx";
 
 import { PURCHASE_URL, queryParam, saveParam } from '@/api/purchase.js'
 import { $t } from '@/boot/i18n'
-import { ConditionFrame, NInput , NButton} from '@/components/'
+import { NInput , NButton} from '@/components/'
 import { NDownLoad } from '@/util/download'
 
 export default defineComponent({
   name: 'Condition',
   emits: ['search'],
   components: {
-    ConditionFrame,
     NInput,
 		NButton
   },
@@ -163,6 +270,8 @@ export default defineComponent({
         purchase[key] = str.replace(/\D/g, '')
       }
     }
+
+    const isLockSetting = ref(false)
 
     const upload = reactive({
       isUploadSuccess:false
@@ -216,12 +325,18 @@ export default defineComponent({
       } catch(e) {
         ElMessage.error('データの取得に失敗しました')
       }
+
+      isLockSetting.value = true
 		};
 
 		const resetSettings = () => {
 			purchase.recommendedPurchaseMin = 5
 			purchase.competitorStoreMax = 30
 			purchase.amazonDirectSalesRatio = 50
+
+      isLockSetting.value = false
+      handleRemove()
+      removeUploadFile()
 		};
 
     // upload file
@@ -333,6 +448,34 @@ export default defineComponent({
         ElMessage.warning('データの取得に失敗しました')
       }
     })
+
+    const fileList = ref()
+
+    const handleChange = (uploadFile, uploadFiles) => {
+      fileList.value = [{
+        name: uploadFile.name,
+        url: 'none',
+      }]
+    }
+
+    const handleRemove = () => {
+      upload.isUploadSuccess = false
+    }
+
+    const removeUploadFile = () => {
+      fileList.value = []
+    }
+
+    const dialogVisible = ref(false)
+
+    const openDialog = () => {
+      dialogVisible.value = true
+    }
+
+    const handleClose = (done) => {
+      done()
+    }
+
     return {
       ...toRefs(purchase),
       ...toRefs(upload),
@@ -346,36 +489,172 @@ export default defineComponent({
       downLoadTemplate,
       getParams,
       search,
+      isLockSetting,
+      fileList,
+      handleChange,
+      handleRemove,
+      removeUploadFile,
+      openDialog,
+      dialogVisible,
+      handleClose
     }
   }
 })
 </script>
 
 <style lang="scss" scoped>
+.pur {
+	&__ttl {
+    color: #777;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 36px;
 
-.purchase {
-	&-wrapper {
-		margin-top: 52px;
+    &__txt {
+		  margin-left: 4px;
+      margin-right: 12px;
+	  }
+
+    &__help {
+      color: #46B8DA;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 36px;
+    }
 	}
 
-	&-title {
-		margin-left: 4px;
-	}
-
-	&-condition-wrapper {
-		padding: 16px 24px;
-    border-radius: 8px;
+	&__cond {
     background: #FAFAFA;
-		box-shadow: 0px 0px 4px 0px #D7DBEC inset;
+    border-radius: 8px;
+    box-shadow: 0 0 4px 0 #D7DBEC inset;
+		padding: 16px 24px 20px;
+
+    &__num {
+      color: #777;
+      display: flex;
+      font-size: 14px;
+      font-weight: 700;
+
+      &__form {
+        margin-bottom: 12px;
+        margin-right: 32px;
+
+        .input {
+          width: 82px;
+
+          &.is-disabled {
+            background-color: #F5F7FA;
+            color: #C0C4CC;
+          }
+
+          :deep(.el-input__inner) {
+            color: #131313;
+            font-weight: 300;
+            text-align: right;
+          }
+        }
+
+        .unit {
+          margin-left: 4px;
+          position: relative;
+          top: -1px;
+        }
+      }
+
+      &.lower {
+        margin-bottom: 12px;
+
+        :deep(.el-form-item) {
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    &__btn {
+      display: flex;
+      gap: 10px;
+      text-align: left;
+
+      :deep(.white .el-button) {
+        border-color: #46B8DA;
+        color: #46B8DA;
+        font-size: 14px;
+        text-align: center;
+
+        &:hover, &:focus {
+          background-color: #fff;
+          border-color: #79d6f3;
+          color: #79d6f3;
+          font-size: 14px;
+          text-align: center;
+        }
+      }
+    }
 	}
 
-	&-settings-title {
-		display: flex;
-		align-items: center;
-		color: #777;
-		font-size: 16px;
-		font-weight: 500;
-		margin-bottom: 8px;
-	}
+  .uploader {
+    margin-top: 8px;
+
+    :deep(.el-upload-dragger) {
+      height: 130px;
+      padding: 20px;
+    }
+
+    :deep(.white .el-button) {
+      border-color: #46B8DA;
+      color: #46B8DA;
+      font-size: 14px;
+      text-align: center;
+
+      &:hover, &:focus {
+        background-color: #fff;
+        border-color: #79d6f3;
+        color: #79d6f3;
+        font-size: 14px;
+        text-align: center;
+      }
+    }
+
+    &__section {
+      margin-top: 10px;
+
+      &__field {
+        margin-bottom: 4px;
+        width: 100%;
+
+        &__icon {
+          height: 64px;
+          width: 64px;
+        }
+      }
+    }
+
+    &__btn{
+      display: flex;
+      justify-content: center;
+
+      .execute {
+        margin: 0 6px;
+      }
+
+      .cancel {
+        margin: 0 6px;
+      }
+    }
+  }
+}
+
+.slide-fade-enter-active, .slide-fade-leave-active {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.slide-fade-enter, .slide-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.slide-fade-enter-to, .slide-fade-leave {
+  opacity: 1;
+  transform: translateY(0);
 }
 </style>

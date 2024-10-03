@@ -1,6 +1,11 @@
 <template>
   <div class="index">
-    <div class="main-box item">
+    <div class="stat-breadCrumb">
+      <span>すべてのモール</span>
+      <span class="split">&gt;</span>
+      <span>Nint 仕入れ</span>
+    </div>
+    <div class="index__wrapper">
       <Condition
         currentTab="tracked-items"
         @search = "search"
@@ -48,4 +53,17 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+.index {
+  .stat-breadCrumb {
+    margin-bottom: 5px;
+    margin-top: 5px;
+  }
+
+  &__wrapper {
+    background: #fff;
+    box-shadow: 0 2px 3px #00000026;
+    margin-bottom: 40px;
+    padding: 20px;
+  }
+}
 </style>

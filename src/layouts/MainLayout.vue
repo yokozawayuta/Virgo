@@ -7,7 +7,10 @@
         style="padding-left: 15px; padding-right: 0"
       >
         <!-- Logo -->
-        <div class="vertical-center imgPadding">
+        <div
+          v-if="$route.fullPath.indexOf('/purchase') ===  -1"
+          class="vertical-center imgPadding"
+        >
           <img
             class="logo b-pointer"
             src="~assets/img/logoEC_white_landscape.png"
@@ -18,6 +21,16 @@
               }
             "
           />
+        </div>
+        <div
+          v-else
+          class="vertical-center imgPadding2"
+        >
+          <img
+            class="logo2 b-pointer"
+            src="~assets/img/purchase/purchase_logo.svg"
+            alt="Logo"
+          >
         </div>
         <q-space />
         <!-- 市场 -->
@@ -31,7 +44,9 @@
           {{ noticeMessage[market].title }}
         </a>
 
-        <div>
+        <div
+          v-if="$route.fullPath.indexOf('/purchase') ===  -1"
+        >
           <q-btn-dropdown
             class="market noMinWidth"
             no-caps
@@ -119,9 +134,13 @@
         </div>
 
         <!-- 使用期限 -->
-        <div class="serviceTime">
+        <div
+          class="serviceTime"
+          v-if="$route.fullPath.indexOf('/purchase') ===  -1"
+        >
           <span>利用期限 {{ serviceTime }}</span>
         </div>
+        <!-- // FIXME: Nint仕入れの利用期限を表示する。-->
         <!-- 下拉框 -->
         <div>
           <q-btn-dropdown
@@ -195,7 +214,7 @@
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url2"
-          v-if="authVisibleMap.rakuten.share"
+          v-if="authVisibleMap.rakuten.share && $route.fullPath.indexOf('/purchase') ===  -1"
         >
           ランク分析
         </a>
@@ -1436,6 +1455,10 @@ export default {
   height: 30px;
 }
 
+.logo2 {
+  height: 40px;
+}
+
 .market {
   background-color: white;
   color: black;
@@ -1482,6 +1505,11 @@ export default {
 .imgPadding {
   margin-right: 20px;
   padding: 10px 15px 5px 0;
+}
+
+.imgPadding2 {
+  margin-right: 20px;
+  padding: 5px 15px 0 0;
 }
 
 .serviceTime {
