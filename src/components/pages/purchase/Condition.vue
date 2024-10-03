@@ -319,13 +319,10 @@ export default defineComponent({
 
       // 2.query param from db
       try {
-        const res = await queryParam({
-          date_start: purchase.date_start,
-          date_end: purchase.date_end
-        })
+        const res = await queryParam()
         const { data, code } = res.data
         if(code === 20000){
-          purchase.amazonDirectSalesRatio=data.amazon_retail_ratio
+          purchase.amazonDirectSalesRatio=data.amazon_retail_customer
           purchase.competitorStoreMax=data.competing_store_num_limit
           purchase.recommendedPurchaseMin = data.purchase_num_limit
         }
