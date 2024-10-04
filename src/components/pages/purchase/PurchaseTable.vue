@@ -176,9 +176,7 @@ export default defineComponent({
                 'span',
                 {
                   style: 'font-size: 13px;',
-                  attrs: {
-                    title: text
-                  }
+                  title: text
                 },
                 trimmedText.map(part =>
                   h(
