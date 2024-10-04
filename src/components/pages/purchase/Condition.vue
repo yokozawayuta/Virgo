@@ -447,7 +447,7 @@ export default defineComponent({
           purchase.recommendedPurchaseMin = data.purchase_num_limit
         }
       } catch(e) {
-        ElMessage.warning('データの取得に失敗しました')
+        ElMessage.info('保存された設定はありません。')
       }
     })
 
