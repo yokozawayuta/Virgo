@@ -41,6 +41,8 @@
 import {defineComponent, reactive, toRefs, ref} from 'vue'
 import { useRoute } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
+
 import { $t } from 'src/boot/i18n'
 import { useMixPagination } from 'src/util/mixPagination.js'
 
@@ -85,45 +87,64 @@ export default defineComponent({
       {
         label: 'JAN',
         minWidth: 65,
+        width: 132,
         fixed: 'left',
         prop: 'jan',
+        align: 'left',
         sortable: 'custom',
         render(h, scope) {
           return scope.jan
         }
       },{
-        label: '仕入可否',
-        minWidth: 50,
+        label: $t('$purchaseJudgement'),
+        width: 60,
         fixed: 'left',
         prop: 'can_purchase',
         sortable: 'custom',
         render(h, scope) {
-          return h('span',{class: scope.can_purchase > 0 ? 'postage-green' :'postage-red'},scope.can_purchase > 0 ? '可' : '否')
+          return h(
+            'span',
+            {
+              class: scope.can_purchase > 0 ? 'postage-green' :'postage-red'
+            },
+            scope.can_purchase > 0 ? '可' : '否')
         }
       },{
         label: $t('$itemName'),
-        minWidth: 140,
+        minWidth: 120,
         fixed: 'left',
+        align: 'left',
         render(h, scope) {
-          return scope.name
+          return h(
+            'span',
+            {
+              style: 'font-size: 13px;',
+              title: scope.name
+            },
+            trim(scope.name,48)
+          )
         }
       },{
         label: $t('$recPurchaseNum'),
-        minWidth: 55,
+        width: 55,
         fixed: 'left',
         prop: 'rec_purchase_num',
         sortable: 'custom',
+        align: 'right',
         render(h, scope) {
-          return scope.rec_purchase_num
+          const comma = scope.rec_purchase_num ? Number(scope.rec_purchase_num).toLocaleString() : '--'
+          return comma
         }
       },{
         label: $t('$recPrice'),
-        minWidth: 50,
+        width: 70,
         fixed: 'left',
         prop: 'rec_price',
         sortable: 'custom',
+        align: 'right',
         render(h, scope) {
-          return scope.rec_price
+          const comma = scope.rec_price ? Number(scope.rec_price).toLocaleString() : '--'
+          return comma
         }
       },{
         label: $t('$rakuten'),
@@ -147,8 +168,26 @@ export default defineComponent({
                 </div>
               )
             },
-            render(_, scope) {
-              return scope['1'] ? scope['1'].cid_path_name : ''
+            render(h, scope ) {
+              const text =  scope['1'] ?  scope['1'].cid_path_name : ''
+              const trimmedText = decoration(trim(text, 45))
+
+              return h(
+                'span',
+                {
+                  style: 'font-size: 13px;',
+                  title: text
+                },
+                trimmedText.map(part =>
+                  h(
+                    'span',
+                    {
+                      style: part.isDecorated ? 'display: inline-block; color: orange; margin: 0 4px;' : '',
+                    },
+                    part.text
+                  )
+                )
+              )
             }
           }
         ]
@@ -174,8 +213,25 @@ export default defineComponent({
                 </div>
               )
             },
-            render(_, scope) {
-              return scope['2'] ? scope['2'].cid_path_name : ''
+            render(h, scope) {
+              const text = scope['2'] ? scope['2'].cid_path_name : ''
+              const trimmedText = decoration(trim(text, 45))
+              return h(
+                'span',
+                {
+                  style: 'font-size: 13px;',
+                  title: text
+                },
+                trimmedText.map(part =>
+                  h(
+                    'span',
+                    {
+                      style: part.isDecorated ? 'display: inline-block; color: orange; margin: 0 4px;' : '',
+                    },
+                    part.text
+                  )
+                )
+              )
             }
           }
         ]
@@ -201,8 +257,25 @@ export default defineComponent({
                 </div>
               )
             },
-            render(_, scope) {
-              return scope['3'] ? scope['3'].cid_path_name : ''
+            render(h, scope) {
+              const text = scope['3'] ? scope['3'].cid_path_name : ''
+              const trimmedText = decoration(trim(text, 45))
+              return  h(
+                'span',
+                {
+                  style: 'font-size: 13px;',
+                  title: text
+                },
+                trimmedText.map(part =>
+                  h(
+                    'span',
+                    {
+                      style: part.isDecorated ? 'display: inline-block; color: orange; margin: 0 4px;' : '',
+                    },
+                    part.text
+                  )
+                )
+              )
             }
           }
         ]
@@ -248,6 +321,40 @@ export default defineComponent({
         // query Api
         queryData(1, true)
       }})
+
+      ElMessage.success('検索と同時にファイルをダウンロードしました。')
+    }
+
+    const trim = (str, length) => {
+      if(str){
+        if (str.length > length) {
+          const trimmedString = str.substr(0, length)
+          return trimmedString + '...'
+        } else {
+          return str
+        }
+      } else {
+        return str
+      }
+    }
+
+    const decoration = (str) => {
+      if (!str) return []
+
+      const parts = str.split(/(»)/).map(part => {
+        if (part === '»') {
+          return {
+            text: part,
+            isDecorated: true,
+          };
+        }
+        return {
+          text: part,
+          isDecorated: false,
+        }
+      })
+
+      return parts
     }
 
     return {
@@ -273,6 +380,7 @@ export default defineComponent({
 
 :deep(.el-table th .cell) {
   line-height: 110% !important;
+  padding: 0 6px!important;
 }
 
 :deep(.el-pagination) {
@@ -292,6 +400,11 @@ export default defineComponent({
 
 :deep(.el-form-item) {
   margin-bottom: 8px;
+}
+
+:deep(.el-table .cell) {
+  color: #333!important;
+  padding: 0 12px!important;
 }
 
 :deep(.el-table .cell a) {
@@ -318,21 +431,21 @@ export default defineComponent({
 }
 
 :deep(.register-btn) {
-  padding: 4px 12px;
   background: #fff;
-  cursor: pointer;
   border: 1px solid #DCDFE6;
   border-radius: 4px;
+  cursor: pointer;
+  padding: 4px 12px;
 }
 
 :deep(.group-btn) {
-  padding: 4px 12px;
+  align-items: center;
   background: #fff;
-  cursor: pointer;
   border: 1px solid #DCDFE6;
   border-radius: 4px;
+  cursor: pointer;
   display: flex;
-  align-items: center;
+  padding: 4px 12px;
 }
 
 :deep(.group-btn-container) {
@@ -346,11 +459,13 @@ export default defineComponent({
 }
 
 :deep(.postage-green) {
+  background-color: #F47459;
   display: inline-block;
   padding: 0 2px;
 }
 
 :deep(.postage-red) {
+  background-color: #7E84A3;
   display: inline-block;
   padding: 0 2px;
 }
