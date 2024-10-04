@@ -539,15 +539,20 @@ export default defineComponent({
         .input {
           width: 82px;
 
+          :deep(.el-input__inner) {
+            color: #131313;
+            cursor: text!important;
+            font-weight: 300;
+            text-align: right;
+          }
+
           &.is-disabled {
             background-color: #F5F7FA;
             color: #C0C4CC;
-          }
 
-          :deep(.el-input__inner) {
-            color: #131313;
-            font-weight: 300;
-            text-align: right;
+            :deep(.el-input__inner) {
+              cursor: not-allowed!important;
+            }
           }
         }
 
