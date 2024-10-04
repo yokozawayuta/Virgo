@@ -407,7 +407,7 @@ export default defineComponent({
     }
     const checkJanCodeList=()=>{
       if (janCodeList.size < 1) {
-        ElMessage.error('csvファイルを選択してください。')
+        ElMessage.error('.xlsxファイルを選択してください。')
         return false
       }
       return true
