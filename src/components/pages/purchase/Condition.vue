@@ -177,6 +177,11 @@
               src="~assets/img/purchase/upload.svg"
               alt="Let's Upload"
             />
+            <template #tip>
+              <div class="el-upload__tip">
+                {{ $t('$uploadSizeIsMax100kb') }}
+              </div>
+            </template>
             <!-- アップロードエリアのテキスト部分をフラグに基づいて変更 -->
             <div class="el-upload__text">
               <template v-if="isUploadSuccess">

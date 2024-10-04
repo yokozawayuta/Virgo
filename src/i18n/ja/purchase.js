@@ -20,5 +20,6 @@ export default {
   $uploadIsSuccess : 'アップロードが成功しました！',
   $dropHereToUpload : 'ここにファイルをドロップするか、',
   $orClickToUpload : 'クリックしてアップロードする',
-  $forFirstTimeUsing : '初めてお使いになる方へ'
+  $forFirstTimeUsing : '初めてお使いになる方へ',
+  $uploadSizeIsMax100kb: 'アップロードできるファイルの大きさは、最大1000件(100KB)までです。'
 }
