@@ -302,10 +302,12 @@ export default defineComponent({
     // Calculate date range
     const handlePeriodChange = (value) => {
       const current = new Date().getTime()
-      const yesterdayTime = current - 1 * 24 * 60 * 60 * 1000
-      const targeTime = current - (value + 2) * 24 * 60 * 60 * 1000
-      purchase.date_start= getFormatDate(targeTime)
-      purchase.date_end= getFormatDate(yesterdayTime)
+      const dayInMillis = 24 * 60 * 60 * 1000;
+
+      const endTime = current - 5 * dayInMillis;
+      const startTime = endTime - (value - 1) * dayInMillis;
+      purchase.date_end= getFormatDate(endTime)
+      purchase.date_start= getFormatDate(startTime)
     };
 		const saveSettings = () => {
       if(purchase.recommendedPurchaseMin === ''){
