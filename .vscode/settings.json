@@ -30,5 +30,6 @@
   "search.exclude": {
     "**/node_modules": true,
     "**/dist": true
-  }
+  },
+  "makefile.configureOnOpen": false
 }

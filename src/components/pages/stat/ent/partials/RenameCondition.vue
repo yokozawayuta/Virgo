@@ -1,9 +1,11 @@
 <script setup>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, computed} from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
+
+import store from '@/store/index.js'
 
 const props = defineProps({
   scope: {},
@@ -14,21 +16,23 @@ const emits = defineEmits([
   'loadSaveData',
 ])
 
+
 const state = reactive({
-  isToggle: true,
+  idx: props.scope.$index,
   name: '',
   beforeKey: null,
   stashText: ''
 })
+const { idx, name } = toRefs(state)
 
-const {
-  isToggle,
-  name
-} = toRefs(state)
+const isOpen = computed(() => store.getters['stat/getIsOpen'](state.idx))
 
-
-const toggle = (index) => {
-  isToggle.value = !isToggle.value
+const toggle = () => {
+  if (isOpen.value) {
+    store.dispatch('stat/openRenameForm', state.idx)
+  } else {
+    store.dispatch('stat/closeRenameForm', state.idx)
+  }
 }
 
 
@@ -96,7 +100,7 @@ const onKeyup = (e) => {
     state.beforeKey === 'Enter' &&
     e.key === 'Enter'
   ) {
-    rename(props.scope.$index)
+    rename(state.idx)
   }
   state.beforeKey = e.key
 }
@@ -104,10 +108,10 @@ const onKeyup = (e) => {
 </script>
 <template>
   <div class="name">
-    <div class="name__inner" v-if="isToggle">
+    <div class="name__inner" v-if="isOpen">
       <a
         href="#"
-        @click.prevent="loadSaveData(props.scope.$index)"
+        @click.prevent="loadSaveData(idx)"
       >
         <span >
           {{ props.scope.row.title }}
@@ -131,7 +135,7 @@ const onKeyup = (e) => {
       ></el-input>
       <el-button
         size="small"
-        @click="rename(props.scope.$index)"
+        @click="rename(idx)"
       >
         {{ $t('$decision') }}
       </el-button>
