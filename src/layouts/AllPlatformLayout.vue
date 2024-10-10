@@ -294,7 +294,7 @@ import ErrorExpired from '@/pages/ErrorExpired'
 import ErrorNoAuth from '@/pages/ErrorNoAuth'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
-import { clearNintLocalStorage } from '@/util/localstorage.js'
+import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
 export default {
   name: 'MainLayout',
@@ -312,7 +312,7 @@ export default {
 
     const url = computed(() => {
       return {
-        url1: `${process.env.BASEURL}/site/page?view=rule`,
+        url1: 'https://www.nint.jp/corp/terms-of-nint-common/',
         url2: `${process.env.BASEURL}/share?market=0`,
         url12: `${process.env.BASEURL}/share?market=1`,
 
@@ -334,7 +334,7 @@ export default {
     })
 
     function logout() {
-      clearNintLocalStorage()
+      clearLocalStorageExceptReadItem()
       form.value.submit()
     }
 
@@ -479,7 +479,7 @@ export default {
         handleAuth(JSON.parse(localStorageAuth).authData)
         allAuthLoaded.value = true
       } else {
-        clearNintLocalStorage()
+        clearLocalStorageExceptReadItem()
         await initAuth()
       }
     }

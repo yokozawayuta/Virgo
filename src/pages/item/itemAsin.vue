@@ -394,7 +394,7 @@ export default {
     }
     const download1 = async (option) => {
       const outputData = dailyData()
-      if (option === 'csv') {
+      if (option.type === 'csv') {
         downloadCsv(outputData)
       } else {
         downloadExcel(outputData)

@@ -85,11 +85,12 @@
         <strong>{{ $t('$dashboard_index_6') }}</strong>
         <br />
         <strong>
+          <!--// FIXME: article for dashboard URL-->
           <a
-            href="https://www.nint.jp/cs-support/ja/knowledge/dashboard"
+            href="https://helpcenter.nint.jp/"
             target="_blank"
           >
-            https://www.nint.jp/cs-support/ja/knowledge/dashboard
+            https://helpcenter.nint.jp/
           </a>
         </strong>
       </div>

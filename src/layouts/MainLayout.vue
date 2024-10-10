@@ -7,7 +7,10 @@
         style="padding-left: 15px; padding-right: 0"
       >
         <!-- Logo -->
-        <div class="vertical-center imgPadding">
+        <div
+          v-if="$route.fullPath.indexOf('/purchase') ===  -1"
+          class="vertical-center imgPadding"
+        >
           <img
             class="logo b-pointer"
             src="~assets/img/logoEC_white_landscape.png"
@@ -18,6 +21,16 @@
               }
             "
           />
+        </div>
+        <div
+          v-else
+          class="vertical-center imgPadding2"
+        >
+          <img
+            class="logo2 b-pointer"
+            src="~assets/img/purchase/purchase_logo.svg"
+            alt="Logo"
+          >
         </div>
         <q-space />
         <!-- 市场 -->
@@ -31,7 +44,9 @@
           {{ noticeMessage[market].title }}
         </a>
 
-        <div>
+        <div
+          v-if="$route.fullPath.indexOf('/purchase') ===  -1"
+        >
           <q-btn-dropdown
             class="market noMinWidth"
             no-caps
@@ -119,9 +134,13 @@
         </div>
 
         <!-- 使用期限 -->
-        <div class="serviceTime">
+        <div
+          class="serviceTime"
+          v-if="$route.fullPath.indexOf('/purchase') ===  -1"
+        >
           <span>利用期限 {{ serviceTime }}</span>
         </div>
+        <!-- // FIXME: Nint仕入れの利用期限を表示する。-->
         <!-- 下拉框 -->
         <div>
           <q-btn-dropdown
@@ -195,7 +214,7 @@
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url2"
-          v-if="authVisibleMap.rakuten.share"
+          v-if="authVisibleMap.rakuten.share && $route.fullPath.indexOf('/purchase') ===  -1"
         >
           ランク分析
         </a>
@@ -247,6 +266,12 @@
           商品分析
         </a>
         <a
+          :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
+          :href="url.url50"
+        >
+          Nint 仕入れ
+        </a>
+        <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.rakuten.notification"
@@ -294,7 +319,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://www.nint.jp/cs-support/"
+          href="https://helpcenter.nint.jp/"
           target="_blank"
         >
           ヘルプセンター
@@ -365,6 +390,12 @@
           商品分析
         </a>
         <a
+          :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
+          :href="url.url50"
+        >
+          Nint 仕入れ
+        </a>
+        <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.yahoo.notification"
@@ -380,7 +411,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://www.nint.jp/cs-support/"
+          href="https://helpcenter.nint.jp/"
           target="_blank"
         >
           ヘルプセンター
@@ -453,6 +484,12 @@
           ASIN分析
         </a>
         <a
+          :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
+          :href="url.url50"
+        >
+          Nint 仕入れ
+        </a>
+        <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.amazon.notification"
@@ -468,7 +505,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://www.nint.jp/cs-support/"
+          href="https://helpcenter.nint.jp/"
           target="_blank"
         >
           ヘルプセンター
@@ -630,7 +667,7 @@ export default {
 
     const url = computed(() => {
       return {
-        url1: `${process.env.BASEURL}/site/page?view=rule`,
+        url1: 'https://www.nint.jp/corp/terms-of-nint-common/',
 
         url2: `${process.env.BASEURL}/v/rank/index?Cpage=${market.value}`,
         url2_old_amazon: `${process.env.BASEURL}/share?market=2`,
@@ -665,7 +702,9 @@ export default {
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
         url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
 
-        url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`
+        url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`,
+
+        url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`
       }
     })
 
@@ -1066,6 +1105,8 @@ export default {
           name: 'priceSimulation',
           query: { Cpage: newMarket }
         })
+      } else if (route.path.indexOf('/purchase') > -1) {
+        router.push({ name: 'purchase', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap.value[newMarket].person
@@ -1199,6 +1240,10 @@ export default {
       ) {
         return true
       } else if (
+        route.path.indexOf('/purchase') > -1
+      ) {
+        return true
+      } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap.value[newMarket].person
       ) {
@@ -1241,6 +1286,8 @@ export default {
         tab.value = 'plan'
       } else if (route.path.indexOf('/personal') > -1) {
         tab.value = 'person'
+      } else if (route.path.indexOf('/purchase') > -1) {
+        tab.value = 'purchase'
       } else {
         tab.value = ''
       }
@@ -1410,6 +1457,10 @@ export default {
   height: 30px;
 }
 
+.logo2 {
+  height: 40px;
+}
+
 .market {
   background-color: white;
   color: black;
@@ -1456,6 +1507,11 @@ export default {
 .imgPadding {
   margin-right: 20px;
   padding: 10px 15px 5px 0;
+}
+
+.imgPadding2 {
+  margin-right: 20px;
+  padding: 5px 15px 0 0;
 }
 
 .serviceTime {
