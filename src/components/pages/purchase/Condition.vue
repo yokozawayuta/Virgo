@@ -1,0 +1,669 @@
+<template>
+	<div class="pur">
+    <div class="pur__ttl">
+      <span class="pur__ttl__txt">
+        {{ $t('$conditionTitle1') }}
+      </span>
+      <a
+        class="pur__ttl__help"
+        @click="openDialog()"
+      >
+        {{ $t('$forFirstTimeUsing') }}
+      </a>
+    </div>
+    <div class="pur__cond">
+      <el-form
+        :model="purchase"
+        label-position="left"
+      >
+        <el-row justify="start">
+          <el-col
+            :span="24"
+            class="pur__cond__num"
+          >
+            <!-- 最低仕入れ数量 -->
+            <el-form-item
+              :label="$t('$recommendedPurchaseMin')"
+              prop="recommendedPurchaseMin"
+              class="pur__cond__num__form"
+            >
+              <NInput
+                v-model="recommendedPurchaseMin"
+                @input="formatterNum('recommendedPurchaseMin')"
+                name="recommendedPurchaseMin"
+                class="input"
+                :class="isLockSetting ? 'is-disabled': ''"
+                :disabled="isLockSetting"
+              />
+              <span class="unit">
+                {{ $t('$unitPieces') }}
+              </span>
+            </el-form-item>
+            <!-- 販売店舗数上限 -->
+            <el-form-item
+              :label="$t('$competitorStoreMax')"
+              prop="competitorStoreMax"
+              class="pur__cond__num__form"
+            >
+              <NInput
+                v-model="competitorStoreMax"
+                @input="formatterNum('competitorStoreMax')"
+                name="competitorStoreMax"
+                class="input"
+                :class="isLockSetting ? 'is-disabled': ''"
+                :disabled="isLockSetting"
+              />
+              <span class="unit">
+                {{ $t('$unitShops') }}
+              </span>
+            </el-form-item>
+            <!-- Amazon直販割合 -->
+            <el-form-item
+              :label="$t('$amazonDirectSalesRatio')"
+              prop="amazonDirectSalesRatio"
+              class="pur__cond__num__form"
+            >
+              <NInput
+                v-model="amazonDirectSalesRatio"
+                @input="formatterNum('amazonDirectSalesRatio')"
+                name="amazonDirectSalesRatio"
+                class="input"
+                :class="isLockSetting ? 'is-disabled': ''"
+                :disabled="isLockSetting"
+              />
+              <span class="unit">
+                {{ $t('$unitPercent') }}
+              </span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row justify="start">
+          <el-col
+            :span="24"
+            class="pur__cond__num lower"
+          >
+            <!-- 期間指定 -->
+            <el-form-item :label="$t('$periodDesignation')">
+              <el-radio-group
+                v-model="radioPicked"
+                @change="handlePeriodChange"
+              >
+                <el-radio
+                  v-for="item in itemList"
+                  :key="item.value"
+                  :label="item.value"
+                  :disabled="isLockSetting"
+                >
+                  {{item.label}}
+                </el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row justify="start">
+          <!-- 保存とリセットのボタン -->
+          <el-col
+            :span="4"
+            class="pur__cond__btn"
+          >
+            <NButton
+              class="save"
+              @click="saveSettings"
+              :disabled="isLockSetting"
+            >
+              {{$t('$save')}}
+            </NButton>
+            <NButton
+              class="cancel"
+              colorType="white"
+              @click="resetSettings"
+            >
+              {{$t('$reset')}}
+            </NButton>
+          </el-col>
+        </el-row>
+      </el-form>
+    </div>
+    <transition name="slide-fade">
+      <div class="uploader" v-if="isLockSetting">
+        <!-- フォーマットファイルのダウンロードボタン -->
+        <el-row :gutter="0">
+          <el-col :span="12" class="pur__ttl">
+            <span class="pur__ttl__txt">
+              {{$t('$conditionTitle2')}}
+            </span>
+          </el-col>
+          <el-col :span="6">
+            <!---->
+          </el-col>
+          <el-col :span="6" >
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="downLoadTemplate()"
+              style="text-align: right;"
+            >
+              <q-icon
+                name="fas fa-download"
+                class="q-mr-xs"
+              />
+              {{$t('$downloadFormat')}}
+            </NButton>
+          </el-col>
+        </el-row>
+
+        <!-- アップロードセクション -->
+        <el-row class="uploader__section">
+          <el-upload
+            class="uploader__section__field"
+            drag
+            auto-upload="false"
+            accept=".xls,.xlsx"
+            :before-upload="uploadFile"
+            :on-success="uploadSuccess"
+            v-model:file-list="fileList"
+            :on-change="handleChange"
+            :on-remove="handleRemove"
+          >
+            <img
+              v-if="isUploadSuccess"
+              class="uploader__section__field__icon"
+              src="~assets/img/purchase/check-circle-solid.svg"
+              alt="success"
+            />
+            <img
+              v-else
+              class="uploader__section__field__icon"
+              src="~assets/img/purchase/upload.svg"
+              alt="Let's Upload"
+            />
+            <template #tip>
+              <div class="el-upload__tip">
+                {{ $t('$uploadSizeIsMax100kb') }}
+              </div>
+            </template>
+            <!-- アップロードエリアのテキスト部分をフラグに基づいて変更 -->
+            <div class="el-upload__text">
+              <template v-if="isUploadSuccess">
+                {{$t('$uploadIsSuccess')}}
+              </template>
+              <template v-else>
+                {{$t('$dropHereToUpload')}}
+                <em>{{$t('$orClickToUpload')}}</em>
+              </template>
+            </div>
+          </el-upload>
+        </el-row>
+        <!-- button -->
+        <el-row :gutter="10">
+          <el-col :span="24" class="uploader__btn">
+            <NButton
+              type="default"
+              class="execute"
+              colorType="blue"
+              @click.stop="search"
+              :disabled="!isUploadSuccess"
+            >
+              <q-icon
+                name="fas fa-search"
+                class="q-mr-xs"
+              />
+              {{ $t('$execute') }}
+            </NButton>
+            <NButton
+              class="cancel"
+              colorType="white"
+              @click="resetSettings"
+            >
+              {{$t('$reset')}}
+            </NButton>
+          </el-col>
+        </el-row>
+      </div>
+    </transition>
+    <el-dialog
+      v-model="dialogVisible"
+      width="80%"
+      :before-close="handleClose"
+    >
+      <img
+        src="~assets/img/purchase/help.png"
+        alt="large-image"
+        style="width: 100%;"
+      />
+    </el-dialog>
+	</div>
+</template>
+
+<script>
+import { defineComponent, reactive, toRefs, onMounted, ref } from 'vue'
+
+import { ElMessage } from 'element-plus'
+import { debounce } from 'lodash'
+import * as XLSX from "xlsx";
+
+import { PURCHASE_URL, queryParam, saveParam } from '@/api/purchase.js'
+import { $t } from '@/boot/i18n'
+import { NInput , NButton} from '@/components/'
+import { NDownLoad } from '@/util/download'
+
+export default defineComponent({
+  name: 'Condition',
+  emits: ['search'],
+  components: {
+    NInput,
+		NButton
+  },
+  setup(_, { emit }) {
+    // purchaseオブジェクトをreactiveで初期化
+    const purchase = reactive({
+      recommendedPurchaseMin: 5, // 推奨仕入れ数 下限の初期値
+      competitorStoreMax: 30,     // 競合店舗数 上限の初期値
+      amazonDirectSalesRatio: 50, // Amazon直販割合の初期値
+      date_start : '',
+      date_end :''
+    })
+    const toHalfWidth = (str)=>{
+      return str.replace(/[\uff10-\uff19]/g, function (c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+      });
+    }
+    const formatterNum = (key) => {
+      if (purchase[key] !== undefined) { // ここでundefinedチェックを追加
+        let str = purchase[key] + ''
+        str = toHalfWidth(str)
+        purchase[key] = str.replace(/\D/g, '')
+      }
+    }
+
+    const isLockSetting = ref(false)
+
+    const upload = reactive({
+      isUploadSuccess:false
+    })
+
+    const janCodeList = new Set()
+    const radioParam = reactive({
+      itemList: [
+        { value: 7, label: '7日' },
+        { value: 30, label: '30日' },
+        { value: 90, label: '90日' },
+      ],
+      radioPicked: 7,
+    })
+
+    const getFormatDate = (targeTime) => {
+      const target = new Date(targeTime)
+      const y = target.getFullYear()
+      const m = ('0' + (target.getMonth() + 1)).slice(-2)
+      const d = ('0' + target.getDate()).slice(-2)
+      return `${y}-${m}-${d}`
+    }
+    // Calculate date range
+    const handlePeriodChange = (value) => {
+      const current = new Date().getTime()
+      const dayInMillis = 24 * 60 * 60 * 1000;
+
+      const endTime = current - 5 * dayInMillis;
+      const startTime = endTime - (value - 1) * dayInMillis;
+      purchase.date_end= getFormatDate(endTime)
+      purchase.date_start= getFormatDate(startTime)
+    };
+		const saveSettings = () => {
+      if(purchase.recommendedPurchaseMin === ''){
+        ElMessage.warning($t('$recommendedPurchaseMin')+$t('$fillTip'))
+        return
+      }
+      if(purchase.competitorStoreMax === ''){
+        ElMessage.warning($t('$competitorStoreMax')+$t('$fillTip'))
+        return
+      }
+      if(purchase.amazonDirectSalesRatio === ''){
+        ElMessage.warning($t('$amazonDirectSalesRatio')+$t('$fillTip'))
+        return
+      }
+      try {
+        saveParam({
+            'purchase_num':purchase.recommendedPurchaseMin,
+            'competing_store_num':purchase.competitorStoreMax,
+            'amazon_retail_ratio':purchase.amazonDirectSalesRatio,
+        })
+        ElMessage.success('設定を保存しました')
+      } catch(e) {
+        ElMessage.error('データの取得に失敗しました')
+      }
+
+      isLockSetting.value = true
+		};
+
+		const resetSettings = () => {
+			purchase.recommendedPurchaseMin = 5
+			purchase.competitorStoreMax = 30
+			purchase.amazonDirectSalesRatio = 50
+
+      isLockSetting.value = false
+      handleRemove()
+      removeUploadFile()
+		};
+
+    // upload file
+    const uploadFile = (file) => {
+      janCodeList.clear()
+      // 1.check file size
+      if (file.size / 1024 / 1024 > 0.1) {
+        ElMessage.error($t('$uploadFileSizeTip'))
+        return false
+      }
+      // 2.read file
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+
+        // get first sheet
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+
+        // check data format
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+        if (!jsonData[0] || !jsonData[0].JAN_CODE ) {
+          ElMessage.error('JANコードはテンプレート形式でご記入ください。')
+          return false
+        }
+        // read json to set
+        let lineNo=1
+        for(const data of jsonData){
+          lineNo++
+          const code = parseInt(data.JAN_CODE)
+          if(isNaN(code) || code<10){
+            ElMessage.error(`テンプレートファイル${lineNo}行目、JANコードが間違っています。`)
+            return false
+          }
+          janCodeList.add(code)
+        }
+        // set tip
+        if(janCodeList.size>0){
+          upload.isUploadSuccess = true
+          ElMessage.success('ファイルのアップロードに成功しました');
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+      return false;
+    };
+
+    const getParams=(dlType=null)=>{
+      const params= {
+        jans: Array.from(janCodeList),
+        purchase_num: purchase.recommendedPurchaseMin,
+        competitor_store_max: purchase.competitorStoreMax,
+        amazon_direct_sales_ratio: purchase.amazonDirectSalesRatio,
+        date_start: purchase.date_start,
+        date_end: purchase.date_end,
+        dl_type: dlType
+      }
+      if(!dlType){
+        delete params.dl_type
+      }
+      return params
+    }
+    const checkJanCodeList=()=>{
+      if (janCodeList.size < 1) {
+        ElMessage.error('.xlsxファイルを選択してください。')
+        return false
+      }
+      return true
+    }
+    const downLoadTemplate = ()=>{
+      window.open('template.xls', '_blank')
+    }
+    const handleDownload = (type) => {
+      if(!checkJanCodeList()){
+        return
+      }
+      const params = getParams(type)
+      NDownLoad(params, PURCHASE_URL.GETPURCHASELIST, type)
+    }
+
+    const search = debounce(async (Page) => {
+      if(!checkJanCodeList()){
+        return
+      }
+      // download
+      handleDownload('xls')
+
+      // show 仕入れリスト
+      emit('search', getParams())
+    }, 500)
+    onMounted(async () => {
+      // 1.Calculate date range
+      handlePeriodChange(radioParam.radioPicked)
+
+      // 2.query param from db
+      try {
+        const res = await queryParam()
+        const { data, code } = res.data
+        if(code === 20000){
+          purchase.amazonDirectSalesRatio=data.amazon_retail_customer
+          purchase.competitorStoreMax=data.competing_store_num_limit
+          purchase.recommendedPurchaseMin = data.purchase_num_limit
+        }
+      } catch(e) {
+        ElMessage.info('保存された設定はありません。')
+      }
+    })
+
+    const fileList = ref()
+
+    const handleChange = (uploadFile, uploadFiles) => {
+      fileList.value = [{
+        name: uploadFile.name,
+        url: 'none',
+      }]
+    }
+
+    const handleRemove = () => {
+      upload.isUploadSuccess = false
+    }
+
+    const removeUploadFile = () => {
+      fileList.value = []
+    }
+
+    const dialogVisible = ref(false)
+
+    const openDialog = () => {
+      dialogVisible.value = true
+    }
+
+    const handleClose = (done) => {
+      done()
+    }
+
+    return {
+      ...toRefs(purchase),
+      ...toRefs(upload),
+      ...toRefs(radioParam),
+      uploadFile,
+      handleDownload,
+      formatterNum,
+			resetSettings,
+			saveSettings,
+      handlePeriodChange,
+      downLoadTemplate,
+      getParams,
+      search,
+      isLockSetting,
+      fileList,
+      handleChange,
+      handleRemove,
+      removeUploadFile,
+      openDialog,
+      dialogVisible,
+      handleClose
+    }
+  }
+})
+</script>
+
+<style lang="scss" scoped>
+.pur {
+	&__ttl {
+    color: #777;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 36px;
+
+    &__txt {
+		  margin-left: 4px;
+      margin-right: 12px;
+	  }
+
+    &__help {
+      color: #46B8DA;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 36px;
+    }
+	}
+
+	&__cond {
+    background: #FAFAFA;
+    border-radius: 8px;
+    box-shadow: 0 0 4px 0 #D7DBEC inset;
+		padding: 16px 24px 20px;
+
+    &__num {
+      color: #777;
+      display: flex;
+      font-size: 14px;
+      font-weight: 700;
+
+      &__form {
+        margin-bottom: 12px;
+        margin-right: 32px;
+
+        .input {
+          width: 82px;
+
+          :deep(.el-input__inner) {
+            color: #131313;
+            cursor: text!important;
+            font-weight: 300;
+            text-align: right;
+          }
+
+          &.is-disabled {
+            background-color: #F5F7FA;
+            color: #C0C4CC;
+
+            :deep(.el-input__inner) {
+              cursor: not-allowed!important;
+            }
+          }
+        }
+
+        .unit {
+          margin-left: 4px;
+          position: relative;
+          top: -1px;
+        }
+      }
+
+      &.lower {
+        margin-bottom: 12px;
+
+        :deep(.el-form-item) {
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    &__btn {
+      display: flex;
+      gap: 10px;
+      text-align: left;
+
+      :deep(.white .el-button) {
+        border-color: #46B8DA;
+        color: #46B8DA;
+        font-size: 14px;
+        text-align: center;
+
+        &:hover, &:focus {
+          background-color: #fff;
+          border-color: #79d6f3;
+          color: #79d6f3;
+          font-size: 14px;
+          text-align: center;
+        }
+      }
+    }
+	}
+
+  .uploader {
+    margin-top: 8px;
+
+    :deep(.el-upload-dragger) {
+      height: 130px;
+      padding: 20px;
+    }
+
+    :deep(.white .el-button) {
+      border-color: #46B8DA;
+      color: #46B8DA;
+      font-size: 14px;
+      text-align: center;
+
+      &:hover, &:focus {
+        background-color: #fff;
+        border-color: #79d6f3;
+        color: #79d6f3;
+        font-size: 14px;
+        text-align: center;
+      }
+    }
+
+    &__section {
+      margin-top: 10px;
+
+      &__field {
+        margin-bottom: 4px;
+        width: 100%;
+
+        &__icon {
+          height: 64px;
+          width: 64px;
+        }
+      }
+    }
+
+    &__btn{
+      display: flex;
+      justify-content: center;
+
+      .execute {
+        margin: 0 6px;
+      }
+
+      .cancel {
+        margin: 0 6px;
+      }
+    }
+  }
+}
+
+.slide-fade-enter-active, .slide-fade-leave-active {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.slide-fade-enter, .slide-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.slide-fade-enter-to, .slide-fade-leave {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>

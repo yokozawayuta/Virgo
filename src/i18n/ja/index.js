@@ -1,12 +1,15 @@
 import dashboard from './dashboard.js'
 import item from './item.js'
+import purchase from './purchase.js'
 import shop from './shop.js'
 import stat from './stat.js'
+
 export default {
   ...stat,
   ...shop,
   ...item,
   ...dashboard,
+  ...purchase,
   // 报错msg
   $permissionDenied: '権限がありません',
   //
@@ -301,10 +304,10 @@ export default {
   // $uiTextRakutenV2: '正式版',
   // $uiTextYahooV1: '旧',
   // $uiTextYahooV2: 'ver4.0',
-  $uiTextYahooV3: 'β版',
+  // $uiTextYahooV3: 'β版',
   $uiTextAmazonV1: '（不明）',
   $uiTextAmazonV2: '（不明）',
   // $uiTextAmazonV3: '正式版',
-  $uiTextAmazonV4: 'β版',
+  // $uiTextAmazonV4: 'β版',
   $uiTextUnKnownAlgorism: '不明なアルゴリズム'
 }

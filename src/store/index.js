@@ -4,6 +4,7 @@ import breadcrumb from './breadcrumb'
 import item from './item'
 import example from './module-example'
 import plan from './plan'
+import stat from './stat'
 // import example from './module-example'
 
 /*
@@ -20,7 +21,8 @@ const Store = createStore({
     example,
     item,
     breadcrumb,
-    plan
+    plan,
+    stat
   },
 
   // enable strict mode (adds overhead!)

@@ -384,7 +384,7 @@ export default {
                   {numFormat(scope.after_price)}
                   <i
                     class={
-                      scope.after_price > scope.pre_price
+                      Number(scope.after_price) > Number(scope.pre_price)
                         ? 'fa fa-2x fa-arrow-up up-icon'
                         : 'fa fa-2x fa-arrow-down down-icon'
                     }

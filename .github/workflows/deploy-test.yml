@@ -82,7 +82,7 @@ jobs:
           GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git fetch
 
           echo "Checking out branch: \$BRANCH"
-          git checkout \$BRANCH
+          git checkout -f \$BRANCH
           GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_user" git pull origin \$BRANCH
 
           GIT_PAGER=cat git branch

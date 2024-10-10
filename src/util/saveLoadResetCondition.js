@@ -39,15 +39,16 @@ const UI_TEXT = {
   AllGenre: $t('$uiTextAllGenre'),
   NewestMonth: $t('$uiTextNewestMonth'),
   Algorism: $t('$uiTextAlgorism'),
-  RakutenV1: $t('$condition31'),
-  RakutenV2: $t('$condition32'),
-  YahooV1: $t('$condition35'),
-  YahooV2: $t('$condition36'),
-  YahooV3: $t('$uiTextYahooV3'),
+  RakutenV1: $t('$rakutenV1'),
+  RakutenV2: $t('$rakutenV2'),
+  RakutenV3: $t('$rakutenV3'),
+  YahooV1: $t('$yahooV1'),
+  YahooV2: $t('$yahooV2'),
+  YahooV3: $t('$yahooV3'),
   AmazonV1: $t('$uiTextAmazonV1'),
   AmazonV2: $t('$uiTextAmazonV2'),
-  AmazonV3: $t('$condition32'),
-  AmazonV4: $t('$uiTextAmazonV4'),
+  AmazonV3: $t('$amazonV3'),
+  AmazonV4: $t('$amazonV4'),
   UnKnownAlgorism: $t('$uiTextUnKnownAlgorism'),
 }
 
@@ -881,29 +882,31 @@ const getStoreCalc = (market, calculation) => {
       if ( storeCalculation === 'v1') {
         return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}`
       } else if (storeCalculation === 'v2') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}(${storeCalculation})`
+        return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}`
+      } else if (storeCalculation === 'v3') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV3}`
       } else {
         return `${UI_TEXT.Algorism}(${storeCalculation})`
       }
     } else if (cPage === MALL.Yahoo) {
       if ( storeCalculation === 'v1') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.YahooV1}(${storeCalculation})`
+        return `${UI_TEXT.Algorism}${UI_TEXT.YahooV1}`
       } else if (storeCalculation === 'v2') {
         return `${UI_TEXT.Algorism}${UI_TEXT.YahooV2}`
       } else if (storeCalculation === 'v3') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.YahooV3}(${storeCalculation})`
+        return `${UI_TEXT.Algorism}${UI_TEXT.YahooV3}`
       } else {
         return `${UI_TEXT.Algorism}(${storeCalculation})`
       }
     } else if (cPage === 'amazon') {
       if ( storeCalculation === 'v1') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV1}(${storeCalculation})`
+        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV1}`
       } else if ( storeCalculation === 'v2') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV2}(${storeCalculation})`
+        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV2}`
       } else if ( storeCalculation === 'v3') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}(${storeCalculation})`
+        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}`
       } else if (storeCalculation === 'v4') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}(${storeCalculation})`
+        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}`
       } else {
         return `${UI_TEXT.Algorism}(${storeCalculation})`
       }
