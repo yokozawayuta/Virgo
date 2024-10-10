@@ -9,6 +9,11 @@ const routes = [
     redirect: { name: 'makerGrowth' },
     children: [
       {
+        path: '/purchase',
+        name: 'purchase',
+        component: () => import('pages/purchase/index.vue')
+      },
+      {
         path: '/growth',
         meta: {
           title: $t('$growthAnalysis')

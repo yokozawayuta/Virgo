@@ -878,6 +878,8 @@ export default {
       if (state.conditionRef) {
         state.conditionRef.getDefaultCalculation()
       }
+      // ロード後に不要なparamsを投げない。
+      delete state.condition.storeCalculation
     }
 
     // SaveLoadResetCondition からの emit

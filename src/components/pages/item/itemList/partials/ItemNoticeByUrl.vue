@@ -97,7 +97,7 @@ export default defineComponent({
         item_url: trimmed(state.inputUrl),
         catalog_id: state.catalogId
       }).then((res) => {
-        if (state.ngList.includes(state.inputUrl)) {
+        if (state.ngList.includes(trimmed(state.inputUrl))) {
           ElMessage.error($t('$alreadyTracked'))
         } else if (res.data.data.failure) {
           ElMessage.error($t('$noSalesInLastThirtyDays'))

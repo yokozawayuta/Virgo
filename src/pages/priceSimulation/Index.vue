@@ -162,8 +162,9 @@
         <el-row>
           <el-col :span="21" :offset="3" class="text-left">
             ※プレミアムショップについては
+            <!-- //FIXME: Article for Premium Shop URL -->
             <a
-              href="https://www.nint.jp/cs-support/ja/knowledge/%e6%96%b0%e3%81%97%e3%81%84%e3%83%97%e3%83%ac%e3%83%9f%e3%82%a2%e3%83%a0%e3%82%b7%e3%83%a7%e3%83%83%e3%83%97%e3%83%a9%e3%83%b3%e3%82%af%e3%81%af%e3%81%84%e3%81%a4%e3%81%8b%e3%82%89%e9%81%a9%e7%94%a8"
+              href="https://helpcenter.nint.jp/"
               target="_blank"
             >
               こちら
@@ -352,8 +353,9 @@
         <el-row>
           <el-col :span="21" :offset="3" class="text-left">
             ※プレミアムショップについては
+            <!-- //FIXME: Article for Premium Shop URL-->
             <a
-              href="https://www.nint.jp/cs-support/ja/knowledge/%e6%96%b0%e3%81%97%e3%81%84%e3%83%97%e3%83%ac%e3%83%9f%e3%82%a2%e3%83%a0%e3%82%b7%e3%83%a7%e3%83%83%e3%83%97%e3%83%a9%e3%83%b3%e3%82%af%e3%81%af%e3%81%84%e3%81%a4%e3%81%8b%e3%82%89%e9%81%a9%e7%94%a8"
+              href="https://helpcenter.nint.jp/"
               target="_blank"
             >
               こちら
@@ -542,8 +544,9 @@
         <el-row>
           <el-col :span="21" :offset="3" class="text-left">
             ※プレミアムショップについては
+            <!-- //FIXME: Article for Premium Shop URL-->
             <a
-              href="https://www.nint.jp/cs-support/ja/knowledge/%e6%96%b0%e3%81%97%e3%81%84%e3%83%97%e3%83%ac%e3%83%9f%e3%82%a2%e3%83%a0%e3%82%b7%e3%83%a7%e3%83%83%e3%83%97%e3%83%a9%e3%83%b3%e3%82%af%e3%81%af%e3%81%84%e3%81%a4%e3%81%8b%e3%82%89%e9%81%a9%e7%94%a8"
+              href="https://helpcenter.nint.jp/"
               target="_blank"
             >
               こちら
