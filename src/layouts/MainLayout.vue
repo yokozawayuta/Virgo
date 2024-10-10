@@ -602,7 +602,7 @@
         href="https://www.nint.jp/site/company"
         target="_blank"
       >
-        会社紹介
+        会社説明
       </a>
       <a flat class="footer-btn" :href="url.url1" target="_blank">利用規約</a>
     </q-footer>
