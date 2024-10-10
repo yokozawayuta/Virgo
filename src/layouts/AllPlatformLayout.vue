@@ -258,6 +258,7 @@
         target="_blank"
       >
         会社紹介
+        
       </a>
       <a flat class="footer-btn" :href="url.url1" target="_blank">利用規約</a>
     </q-footer>
