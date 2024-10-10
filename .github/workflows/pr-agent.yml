@@ -1,0 +1,29 @@
+name: pr-agent
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  pr_agent:
+    runs-on: ubuntu-latest
+    name: Run PR Agent
+    # <https://zenn.dev/ryo_kawamata/articles/github-actions-specific-branch#%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E9%96%93%E9%81%95%E3%81%84>
+    if: ${{ github.event.sender.type != 'Bot' && (contains(github.head_ref, 'topic/') || contains(github.head_ref, 'feature/') || contains(github.head_ref, 'fix/')) }}
+    steps:
+      - id: pr-agent
+        uses: Codium-ai/pr-agent@main
+        env:
+          OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # <https://github.com/Codium-ai/pr-agent/blob/main/pr_agent/settings/configuration.toml>
+          CONFIG.MODEL: "gpt-4-turbo-2024-04-09"
+          CONFIG.MAX_DESCRIPTION_TOKENS: 1000
+          PR_REVIEWER.NUM_CODE_SUGGESTIONS: 5
+          PR_REVIEWER.INLINE_CODE_COMMENTS: true
+          PR_REVIEWER.EXTRA_INSTRUCTIONS: '読者は日本人です。返答は必ず日本語でお願いします。Please use Japanese in descriptions.'
+          PR_DESCRIPTION.EXTRA_INSTRUCTIONS: '読者は日本人です。返答は必ず日本語でお願いします。Please use Japanese in descriptions. タイトルは全て以下のpreifxを含めてください `feat:`, `chore:`, `test:`, `fix:`, `ci:`, `docs:` etc'
