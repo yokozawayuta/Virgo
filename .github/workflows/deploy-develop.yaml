@@ -31,9 +31,9 @@ jobs:
             whoami
             cd /var/www/Virgo
             echo 'Pulling latest changes from develop branch'
-            GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git fetch
+            GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git fetch origin
             git checkout develop
-            GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git pull origin develop
+            GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git reset --hard origin/develop
             GIT_PAGER=cat git branch
             echo "Running build command: build:testb"
             npm run build:testb
