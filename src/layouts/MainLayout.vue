@@ -1286,6 +1286,8 @@ export default {
         tab.value = 'plan'
       } else if (route.path.indexOf('/personal') > -1) {
         tab.value = 'person'
+      } else if (route.path.indexOf('/purchase') > -1) {
+        tab.value = 'purchase'
       } else {
         tab.value = ''
       }
