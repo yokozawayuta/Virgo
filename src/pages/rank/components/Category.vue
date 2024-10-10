@@ -191,7 +191,6 @@ export default {
       state.expandKeysArr = []
       try {
         const res = await getChildrenList(params)
-
         if (res.data.code === 20000) {
           const data = res.data.data.children
           data.forEach((item) => {
@@ -338,7 +337,9 @@ export default {
                 item.isLeaf = !(item.is_parent * 1)
               })
               data.forEach((item) => {
-                state.treeRef.append(item, node)
+                if(item.cid_path !== "undefinedself@"){
+                  state.treeRef.append(item, node)
+                }
               })
 
               Object.keys(state.treeRef.store.nodesMap).forEach((key) => {

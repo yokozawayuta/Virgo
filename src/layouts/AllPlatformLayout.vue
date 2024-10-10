@@ -316,7 +316,6 @@ export default {
         url2: `${process.env.BASEURL}/share?market=0`,
         url12: `${process.env.BASEURL}/share?market=1`,
 
-        url18: `${process.env.BASEURL}/share?market=2`,
         url23: `${process.env.BASEURL}/v/attributeAll/top`,
         url24: `${process.env.BASEURL}/v/attributeAll/index`,
         url25: `${process.env.BASEURL}/statPro/report/index`,
@@ -609,7 +608,7 @@ export default {
             query: { Cpage: 'amazon' }
           })
         } else if (authVisibleMap.value.amazon.share) {
-          window.location.href = url.value.url18.replace(
+          window.location.href = url.value.url2.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
