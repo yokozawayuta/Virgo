@@ -59,7 +59,6 @@ import { useRoute, useRouter } from 'vue-router'
 
 import Category from './components/Category'
 
-import store from '@/store/index.js'
 
 export default {
   name: 'RankIndex',
@@ -192,30 +191,12 @@ export default {
       state.conditionRef.reset()
     }
 
-
-    /**
-     * 获取所有授权信息 / 認証情報を取得する
-     * @param {String} auth
-     * @returns {Object} 所有授权信息 / すべての認証情報
-     */
-    function getAllAuth(auth) {
-      return store.getters['example/getAllAuth'](auth)
-    }
-
-
     watch(
       () => route.query?.Cpage,
       (newVal, old) => {
         if (newVal !== old) {
           state.market = route.query?.Cpage || 'rakuten'
           condition.value.market = route.query?.Cpage || 'rakuten'
-        }
-        if (
-          newVal === 'amazon' &&
-          !getAllAuth('SuperAdmin') &&
-          !getAllAuth('Admin')
-        ) {
-          window.location.href = `${process.env.BASEURL}/share?market=2`
         }
       },
       {
