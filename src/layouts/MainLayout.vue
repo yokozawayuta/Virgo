@@ -432,7 +432,7 @@
       <div class="nav" v-else-if="market === 'amazon'">
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
-          :href="url.url2_old_amazon"
+          :href="url.url2"
           v-if="authVisibleMap.amazon.share"
         >
           ランク分析
@@ -670,7 +670,6 @@ export default {
         url1: 'https://www.nint.jp/corp/terms-of-nint-common/',
 
         url2: `${process.env.BASEURL}/v/rank/index?Cpage=${market.value}`,
-        url2_old_amazon: `${process.env.BASEURL}/share?market=2`,
 
         url7: `${process.env.BASEURL}/history`,
         url8: `${process.env.BASEURL}/brand`,
@@ -1032,7 +1031,10 @@ export default {
             query: { Cpage: 'amazon' }
           })
         } else if (authVisibleMap.value.amazon.share) {
-          window.location.href = url.value.url2_old_amazon
+          router.push({
+            name: 'rankIndex',
+            query: { Cpage: 'amazon' }
+          })
         } else if (authVisibleMap.value.amazon.analysis) {
           router.push({
             name: 'makerGrowth',
@@ -1060,11 +1062,7 @@ export default {
         route.path.indexOf('/rank') > -1 &&
         authVisibleMap.value[newMarket].share
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url2_old_amazon
-        } else {
-          router.push({ name: 'rankIndex', query: { Cpage: newMarket } })
-        }
+        router.push({ name: 'rankIndex', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
