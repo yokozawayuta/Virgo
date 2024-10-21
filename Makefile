@@ -2,6 +2,7 @@
 
 # Docker Compose のファイル名
 DOCKER_COMPOSE_FILE := docker-compose.yaml
+DOCKER_COMPOSE_TESTB := docker-compose.testb.yaml
 
 SERVICE_NAME := virgo
 
@@ -19,3 +20,15 @@ rebuild:
 # ボリュームを含めて完全に停止
 clean:
 	docker-compose -f $(DOCKER_COMPOSE_FILE) down -v
+
+# ----------------------
+# testbの設定を使いたい場合
+# ----------------------
+up-testb:
+	docker-compose -f $(DOCKER_COMPOSE_TESTB) up -d
+down-testb:
+	docker-compose -f $(DOCKER_COMPOSE_TESTB) down
+rebuild-testb:
+	docker-compose -f $(DOCKER_COMPOSE_TESTB) build --no-cache
+clean-testb:
+	docker-compose -f $(DOCKER_COMPOSE_TESTB) down -v
