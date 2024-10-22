@@ -4,7 +4,7 @@ ECommerce frontend
 
 # Development Environment Setup
 
-[環境構築ドキュメント](https://www.notion.so/nint/Virgo-38cd8aa10f5d4c348767f06a29c826a9)
+[環境構築ドキュメント](https://www.notion.so/nint/Virgo-github-fff173b0087880f2a984c8f1c6a4fd43)
 
 ## Start containers
 ```
@@ -14,6 +14,10 @@ make up
 ```
 make down
 ```
+
+# Release procedure Setup
+
+[リリースドキュメント](https://www.notion.so/nint/12fe197d6d5f442381796c12d08dcb5d)
 
 ## Lint the files
 ```bash
