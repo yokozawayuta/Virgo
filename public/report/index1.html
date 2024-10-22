@@ -36,54 +36,20 @@
     <script src="./js/index.js?v=20221125"></script>
     <script src="./js/attributeAll/graphBar.js?v=201905"></script>
     <link href="./css/main_resrach.css?v=20211103" rel="stylesheet" />
-    <link
-      type="text/css"
-      rel="stylesheet"
-      href="./css/print.css?v=201801501729"
-      media="print"
-    />
+    <link type="text/css" rel="stylesheet" href="./css/print.css?v=201801501729" media="print" />
     <!-- ReportController 注册 静态资源 -->
-    <link
-      rel="stylesheet"
-      href="./css/report/common_sass.css?v=20201116"
-    />
-    <link
-      rel="stylesheet"
-      href="./css/report/font/myFont_extend.css?v=20201115"
-    />
-    <link
-      rel="stylesheet"
-      href="./css/report/font/myFont.css?v=20201115"
-    />
+    <link rel="stylesheet" href="./css/report/common_sass.css?v=20201116" />
+    <link rel="stylesheet" href="./css/report/font/myFont_extend.css?v=20201115" />
+    <link rel="stylesheet" href="./css/report/font/myFont.css?v=20201115" />
     <link rel="stylesheet" href="./css/report/waves.css" />
-    <link
-      rel="stylesheet"
-      href="./css/report/plugins/myAlert.css?v=20201115"
-    />
-    <link
-      rel="stylesheet"
-      href="./css/report/plugins/swiperAxis.css?v=20201115"
-    />
-    <link
-      rel="stylesheet"
-      href="./css/report/plugins/myScroll.css?v=20201115"
-    />
-    <link
-      rel="stylesheet"
-      href="./css/report/plugins/myDatepicker.css?v=20201115"
-    />
+    <link rel="stylesheet" href="./css/report/plugins/myAlert.css?v=20201115" />
+    <link rel="stylesheet" href="./css/report/plugins/swiperAxis.css?v=20201115" />
+    <link rel="stylesheet" href="./css/report/plugins/myScroll.css?v=20201115" />
+    <link rel="stylesheet" href="./css/report/plugins/myDatepicker.css?v=20201115" />
 
     <!-- themes -->
-    <link
-      title="lightTheme"
-      rel="alternate stylesheet"
-      href="./css/report/themes/white.css?v=20201115"
-    />
-    <link
-      title="darkTheme"
-      rel="alternate stylesheet"
-      href="./css/report/themes/dark.css?v=20201115"
-    />
+    <link title="lightTheme" rel="alternate stylesheet" href="./css/report/themes/white.css?v=20201115" />
+    <link title="darkTheme" rel="alternate stylesheet" href="./css/report/themes/dark.css?v=20201115"/>
     <!-- themes END-->
 
     <script src="./js/report/common.js?v=20230228"></script>
@@ -99,10 +65,7 @@
 		<script src="./js/report/plugins/deps/pdfmake.js?v=20200508112"></script> -->
   </head>
 
-  <link
-    rel="stylesheet"
-    href="./css/report/plugins/myComplete.css?v=20201115"
-  />
+  <link rel="stylesheet" href="./css/report/plugins/myComplete.css?v=20201115" />
   <link rel="stylesheet" href="./css/report/index.css?v=20201218" />
   <script src="./js/report/index/_reportList.js?v=20201115"></script>
   <script src="./js/report/index/index.js?v=20210128"></script>
@@ -118,30 +81,16 @@
 </script> -->
 
   <script>
-    const date = new Date()
+    // const date = new Date()
 
-    // 获取当前月份
-    let nowMonth = date.getMonth() + 1
+    // 获取当前月份 1-9月在前面添加一个“0”
+    // const nowMonth =('0' + (date.getMonth() + 1)).slice(-2)
 
-    // 获取当前是几号
-    let strDate = date.getDate()
-
-    // 添加分隔符“-”
-    const seperator = '-'
-
-    // 对月份进行处理，1-9月在前面添加一个“0”
-    if (nowMonth >= 1 && nowMonth <= 9) {
-      nowMonth = '0' + nowMonth
-    }
-
-    // 对月份进行处理，1-9号在前面添加一个“0”
-    if (strDate >= 0 && strDate <= 9) {
-      strDate = '0' + strDate
-    }
+    // 获取当前是几号 1-9号在前面添加一个“0”
+    // const strDate = ('0' +date.getDate()).slice(-2)
 
     // 最后拼接字符串，得到一个格式为(yyyy-MM-dd)的日期
-    window.today =
-      date.getFullYear() + seperator + nowMonth + seperator + strDate
+    // window.today = date.getFullYear() + '-' + nowMonth + '-' + strDate
   </script>
 
   <body>
@@ -153,23 +102,12 @@
         <ul id="report-ul">
           <i id="active-report-pointer" style="display: none"></i>
           <li id="add-report-li" class="report-li" data-reportid="0">
-            <button
-              data-reportid="0"
-              class="btn-view-form btn btn-gradient-primary btn-primary light-hover"
-              id="btn-add-report"
-            >
-              <i class="ic ic-plus"></i>
-              レポート作成
+            <button data-reportid="0" class="btn-view-form btn btn-gradient-primary btn-primary light-hover" id="btn-add-report">
+              <i class="ic ic-plus"></i>レポート作成
             </button>
           </li>
           <div class="flex-container" v-if="!dataLoaded">
-            <img
-              style="margin-top: 10px"
-              src="./images/loading2.gif"
-              alt="読み込み中..."
-              width="30"
-              height="30"
-            />
+            <img style="margin-top: 10px" src="./images/loading2.gif" alt="読み込み中..." width="30" height="30"/>
           </div>
           <report-item
             v-for="(item,index) of reportList"
@@ -187,7 +125,7 @@
             :status=content.status
             :data-reportid=content.reportid>
             <div class="report-operation-container">
-
+                <!-- 倒计时秒表 -->
                 <status-icon v-if='content.status == 1 || content.status == 0'
                     :status="content.status"
                     :time=" new Date(content.created).getTime() "
@@ -195,7 +133,6 @@
                     ref="statusIcon"
                     :second="Math.round(72 - new Date(content.created).getSeconds() + content.categories.length * 0.075 * getDeMonths(content.startDate,content.endDate) )"
                 >
-
                 </status-icon>
                 <!-- <i
                     v-if='content.status == 0'
@@ -222,7 +159,7 @@
             <div class="report-info-container"><div class="report-info text-sm">{{content.created}}</div></div>
         </li>
       </script>
-
+      <!-- 倒计时秒表动画 -->
       <script type="text/x-template" id="report-status-icon">
         <svg :width='width' :height='width' :viewBox=" [0,0,width,width].join(' ') " style='overflow:visible'>
             <defs>
@@ -258,7 +195,7 @@
             </foreignObject>
         </svg>
       </script>
-
+      <!-- 倒计时秒表样式 -->
       <style>
         circle.svg-line {
           fill: transparent;
@@ -290,7 +227,7 @@
       </style>
 
       <script>
-        // icon 组件注册
+        // 倒计时时钟 icon 组件注册
         Vue.component('status-icon', {
           data: function (obj) {
             let randomNumber = Math.random(0, 1)
@@ -306,23 +243,10 @@
             this.timeTick()
           },
           props: {
-            width: {
-              type: Number,
-              default: 42
-            },
-            strokeWidth: {
-              type: Number,
-              default: 3
-            },
-            time: {
-              type: Number,
-              required: true
-            },
-            // 预计需要多少秒
-            second: {
-              type: Number,
-              default: 60
-            }
+            width: {type: Number,default: 42},
+            strokeWidth: {type: Number,default: 3},
+            time: {type: Number,required: true},
+            second: {type: Number,default: 60} // 预计时间（秒）
           },
           template: '#report-status-icon',
           methods: {
@@ -330,8 +254,7 @@
               //停在最後一秒
               var stopAtLast = arguments.length > 0 ? arguments[0] : true
               let _this = this
-              let secondLeft = Math.max(
-                0,
+              let secondLeft = Math.max(0,
                 (this.second * this.strokeDashOffset) / this.strokeDashArray
               )
               secondLeft = Math.floor(secondLeft)
@@ -349,20 +272,14 @@
               let now = new Date(),
                 timezoneOffset = -now.getTimezoneOffset() * 60
               let trigger = this.secondPassed
-              let secondPassed =
-                (now.getTime() - this.time) / 1000 -
-                (timezoneOffset - this.timezoneOffsetTokyo)
-              this.circleOffset =
-                (this.strokeDashArray * secondPassed) / this.second
+              let secondPassed = (now.getTime() - this.time) / 1000 - (timezoneOffset - this.timezoneOffsetTokyo)
+              this.circleOffset = (this.strokeDashArray * secondPassed) / this.second
               return this.circleOffset
             },
             secondFormat: function () {
               let minute = 0,
                 second = 0
-              let secondLeft = Math.max(
-                0,
-                (this.second * this.strokeDashOffset) / this.strokeDashArray
-              )
+              let secondLeft = Math.max( 0, (this.second * this.strokeDashOffset) / this.strokeDashArray )
               minute = Math.floor(secondLeft / 60)
               second = Math.floor(secondLeft - minute * 60)
               return minute + ':' + (second > 9 ? second : '0' + second)
@@ -395,17 +312,20 @@
         })
       </script>
 
-      <!-- _form -->
+      <!-- report表单_form -->
       <div
         id="report-form"
         class="animation-active transparent-index-scroll"
         :class=" editable ? 'editable' : 'disabled' "
       >
         <div class="form-container panel">
+          <!-- title row -->
           <div class="panel-header no-border no-padding">
+            <!-- title -->
             <span class="title-span text-bold padding-2x-vertical">
               {{originalName}}
             </span>
+            <!-- zoom out /zoom in button-->
             <div class="absolute-right absolute-right-near padding mobile-hide">
               <i
                 class="ic text-lg-2x cursor-pointer icon-enlarge-form text-muted"
@@ -415,19 +335,17 @@
                 @click="changeFormSize()"
               ></i>
             </div>
+            <!-- close button -->
             <div class="absolute-right padding mobile-hide">
-              <i
-                class="ic ic-close-circle-fill text-lg-2x cursor-pointer icon-close-form text-muted"
-              ></i>
+              <i class="ic ic-close-circle-fill text-lg-2x cursor-pointer icon-close-form text-muted"></i>
             </div>
           </div>
+          <!-- first row -->
           <div class="panel-body">
-            <!-- 名稱 -->
+            <!--secend row 名稱 -->
             <div class="row">
               <div class="input-title col-sm-12 col-md-2">
-                <span :class="!isEnlarged ? 'my-text-6' : 'my-large-text-6' ">
-                  レポート名：
-                </span>
+                <span :class="!isEnlarged ? 'my-text-6' : 'my-large-text-6' ">レポート名：</span>
               </div>
               <div class="input-group col-sm-12 col-md-10">
                 <input
@@ -443,12 +361,10 @@
               </div>
             </div>
             <br />
-            <!-- 日期 -->
+            <!--three row 日历 -->
             <div class="row">
               <div class="input-title col-md-2 col-sm-12">
-                <span :class="!isEnlarged ? 'my-text-5' : 'my-large-text-5' ">
-                  対象期間：
-                </span>
+                <span :class="!isEnlarged ? 'my-text-5' : 'my-large-text-5' ">対象期間：</span>
               </div>
               <div class="input-group col-md-5 col-sm-12">
                 <input
@@ -479,6 +395,7 @@
                 <i class="ic input-icon ic-calendar"></i>
               </div>
             </div>
+            <!-- four row  日期区间选项-->
             <div class="row" v-show="editable">
               <div class="input-title col-md-2 mobile-hide"></div>
               <div class="input-group col-md-10 col-sm-12">
@@ -492,12 +409,10 @@
               </div>
             </div>
             <br />
-            <!-- 市場 -->
+            <!-- five row 市場 -->
             <div class="row">
               <div class="input-title col-md-2 col-sm-12">
-                <span :class="!isEnlarged ? 'my-text-6' : 'my-large-text-6' ">
-                  対象モール：
-                </span>
+                <span :class="!isEnlarged ? 'my-text-6' : 'my-large-text-6' ">対象モール：</span>
               </div>
               <div class="input-group col-md-10 col-sm-12 text-sm">
                 <input
@@ -557,12 +472,10 @@
               </div>
             </div>
             <br />
-            <!-- 類目 -->
+            <!--six row 類目 标题 -->
             <div class="row">
               <div class="input-title align-start col-md-2 col-sm-12">
-                <span :class="!isEnlarged ? 'my-text-5' : 'my-large-text-5' ">
-                  ジャンル：
-                </span>
+                <span :class="!isEnlarged ? 'my-text-6' : 'my-large-text-6' ">ジャンル：</span>
               </div>
               <div
                 :class=" { errorAlert : !checkResults['category'] && reportChecking } "
@@ -596,6 +509,7 @@
                 </div>
               </div>
             </div>
+            <!-- seven row 類目 按钮 -->
             <div class="row" v-show="editable">
               <div class="input-title mobile-hide col-md-2 col-sm-12"></div>
               <div class="col-md-10 input-group col-sm-12">
@@ -604,11 +518,11 @@
                   class="btn btn-primary btn-gradient-primary btn-dashed text-bold col-sm-12 col-md-12 light-hover text-sm padding-control btn-shadow-bottom"
                   type="button"
                 >
-                  <i class="ic ic-plus"></i>
-                  ジャンルを追加
+                  <i class="ic ic-plus"></i>ジャンルを追加
                 </button>
               </div>
             </div>
+            <!-- 选中类目展示 -->
             <div class="row" v-show="editable">
               <div class="align-start col-md-2 col-sm-12 mobile-hide"></div>
               <div class="col-md-10 input-group">
@@ -623,28 +537,18 @@
               </div>
             </div>
             <br />
-            <!-- maker -->
+            <!-- maker input-->
             <div class="row" v-show="editable">
               <div class="input-title col-sm-12 col-md-2 mobile-hide"></div>
               <div class="input-group col-md-10 col-sm-12">
-                <input
-                  id="maker-search"
-                  type="text"
-                  placeholder="メーカー名を入力して検索してください"
-                  class="input-bottom-border"
-                />
+                <input id="maker-search" type="text" placeholder="メーカー名を入力して検索してください" class="input-bottom-border"/>
                 <i class="ic input-icon ic-search"></i>
               </div>
             </div>
-            <!-- 我的Maker -->
+            <!--show select maker list-->
             <div class="row">
-              <div
-                class="input-title col-sm-12 col-md-2 align-start"
-                title="ベンチマークしたいメーカーを選択"
-              >
-                ベンチマークするメーカー&nbsp;
-                <i class="ic ic-heart-fill"></i>
-                ：
+              <div class="input-title col-sm-12 col-md-2 align-start" title="ベンチマークしたいメーカーを選択">
+                ベンチマークするメーカー&nbsp;：
               </div>
               <div class="input-group col-md-10 col-sm-12 text-sm">
                 <transition-group
@@ -699,6 +603,7 @@
                 </div>
               </div>
             </div>
+            <!-- 类目提示 -->
             <div class="row" v-show="editable">
               <div class="input-title col-sm-12 col-md-2 mobile-hide"></div>
               <div class="input-group col-md-10 col-sm-12">
@@ -707,43 +612,13 @@
                 </span>
               </div>
             </div>
-            <!-- 競爭Maker -->
-            <!-- <div class="row">
-                    <div class="input-title col-sm-12 col-md-2 align-start">
-                    比較メーカー&nbsp;  <i class="icon-competition icon-competition-black"></i> ：
-                    </div>
-                    <div class="input-group col-md-10 col-sm-12 text-sm">
-                        <transition-group @leave="listLeave" name='form-list' tag='ul' id='maker-checked-ul' class='form-list-ul'>
-                            <li v-for="(maker,index) in competitionMakers" v-bind:key="maker.makercd" @mouseover='showTopCategory(maker,$event)' class="form-list-li" >
-                            <li v-for="(maker,index) in competitionMakers"
-                            v-bind:key="maker.makercd"
-                            class="form-list-li"
-                            :class="isEnlarged ? 'enlarge':'' ">
-                                {{maker.makernm}}
-                                <div class="form-list-edit-container">
-                                    <i class="ic ic-close-circle-fill text-danger" v-show="editable" @click='deleteMakerByMakercd(maker.makercd)'></i>
-                                </div>
-                            </li>
-                        </transition-group>
-                        <div class='cursor-default'
-                            v-show='competitionMakers.length==0' class='animation-fade-in'>
-                            メーカー指定してません
-                        </div>
-                    </div>
-                </div> -->
-
             <!-- Maker分組 -->
             <div class="row" v-show="editable" id="maker-group-container">
-              <div
-                class="input-title align-start col-sm-12 col-md-2"
-                title="保存したメーカーを一覧で表示"
-              >
+              <div class="input-title align-start col-sm-12 col-md-2" title="保存したメーカーを一覧で表示" >
                 &nbsp;保存したメーカーグループ：
               </div>
               <div class="input-group col-sm-12 col-md-10">
-                <span v-show="makerGroups.length==0">
-                  メーカー保存してません
-                </span>
+                <span v-show="makerGroups.length==0">メーカー保存してません</span>
                 <span
                   v-for=" (group,index) in makerGroups "
                   @click="addMakerGroupToForm(group,$event)"
@@ -772,12 +647,7 @@
                   v-if="!makerGroupsDataLoaded"
                   style="height: 28px"
                 >
-                  <img
-                    src="./images/loading2.gif"
-                    alt="Loading..."
-                    width="20"
-                    height="20"
-                  />
+                  <img src="./images/loading2.gif" alt="Loading..." width="20" height="20" />
                 </div>
               </div>
             </div>
@@ -789,9 +659,7 @@
             </div>
             <!--TOP Makers  -->
             <div class="row" v-show="editable">
-              <div
-                class="input-title align-start col-sm-12 col-md-2 text-sm mobile-hide"
-              ></div>
+              <div class="input-title align-start col-sm-12 col-md-2 text-sm mobile-hide"></div>
               <div class="input-group col-sm-12 col-md-10">
                 <span
                   class="my-tag"
@@ -810,10 +678,7 @@
               </div>
             </div>
             <br />
-            <div
-              class="input-group col-md-12 col-sm-12 flex-container flex-wrap"
-              id="report-form-btn-group"
-            >
+            <div class="input-group col-md-12 col-sm-12 flex-container flex-wrap" id="report-form-btn-group">
               <button
                 :class="{loading:reportUploading}"
                 @click="addReport"
@@ -829,19 +694,7 @@
                 ></i>
               </button>
 
-              <!-- <div v-show="!editable" class=' flex-wrap' style='display:flex;justify-content:center;width:100%' >
-                        <button :class="{loading:reportUpdating}" @click='updateReport' id='btn-update-report' type='button'
-                            class="btn btn-gradient-primary btn-primary light-hover col-md-5 col-sm-10 btn-shadow-bottom no-border" style='margin-bottom:5px'>
-                            {{ reportUpdating ? '' : (updating?'変更内容を保存する':'レポート内容を編集する') }}
-                            <i v-show='!reportUpdating' class="ic ic-sync"></i>
-                        </button>
-                    </div> -->
-
-              <div
-                v-show="!editable"
-                class="flex-wrap"
-                style="display: flex; justify-content: center; width: 100%"
-              >
+              <div v-show="!editable" class="flex-wrap" style="display: flex; justify-content: center; width: 100%">
                 <button
                   @click="editReport"
                   id="btn-edit-report"
@@ -935,15 +788,7 @@
               ></i>
             </span>
           </transition-group>
-          <!-- <div class="input-title left-border-blue text-bold" style='margin-left:-5px;margin-top:10px'>
-            メーカー種類:
-            </div>
-            <div class="input-group flex-wrap flex-container" style='justify-content:space-evenly;width:100%'>
-                <input v-model='makerType' type="radio" name='maker-type' id='maker-type-0' hidden value='0'>
-                <label for="maker-type-0" class="my-radio my-radio-align-right ">指定メーカー</label>
-                <input v-model='makerType' type="radio" name='maker-type' id='maker-type-1' hidden value='1'>
-                <label for="maker-type-1" class="my-radio my-radio-align-right ">比較メーカー</label>
-            </div> -->
+
           <div
             v-show="makers.length>0"
             class="text-sm margin-vertical"
@@ -988,7 +833,7 @@
         </div>
       </div>
 
-      <!-- 類目選擇 -->
+      <!-- 類目選擇弹窗 -->
       <div hidden>
         <!-- _categorySelect -->
 
@@ -1049,12 +894,7 @@
               :key="-1"
               v-if="!groupLoaded"
             >
-              <img
-                src="./images/loading2.gif"
-                alt="加载中..."
-                width="20"
-                height="20"
-              />
+              <img src="./images/loading2.gif" alt="加载中..." width="20" height="20"/>
             </div>
             <span
               :key="group.id"
@@ -1100,13 +940,7 @@
                 ></div>
               </span>
               <div class="flex-container" v-if="!groupLoaded">
-                <img
-                  style="margin-top: 10px"
-                  src="./images/loading2.gif"
-                  alt="加载中..."
-                  width="30"
-                  height="30"
-                />
+                <img style="margin-top: 10px" src="./images/loading2.gif" alt="加载中..." width="30" height="30"/>
               </div>
             </div>
           </div>
@@ -1208,13 +1042,7 @@
               </div>
               <div class="category-list-content">
                 <div class="flex-container" v-if="!dataLoaded">
-                  <img
-                    style="margin-top: 10px"
-                    src="./images/loading2.gif"
-                    alt="加载中..."
-                    width="30"
-                    height="30"
-                  />
+                  <img style="margin-top: 10px" src="./images/loading2.gif" alt="加载中..." width="30" height="30"/>
                 </div>
                 <category-tree
                   ref="test"
@@ -1417,13 +1245,7 @@
                 </div>
                 <div class="category-list-content">
                   <div class="flex-container" v-if="!dataLoaded">
-                    <img
-                      style="margin-top: 10px"
-                      src="./images/loading2.gif"
-                      alt="Loading..."
-                      width="30"
-                      height="30"
-                    />
+                    <img style="margin-top: 10px" src="./images/loading2.gif" alt="Loading..." width="30" height="30"/>
                   </div>
                   <category-tree
                     @change_category="changeCategoryHandler"

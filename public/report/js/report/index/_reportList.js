@@ -102,6 +102,7 @@ function initReportList() {
               reportListApp.queryFunc = undefined
               return true
             }
+            console.log('queryReportStatus----------')
             myAjax({
               url: '/statPro/report/apidatas',
               data: {
@@ -113,6 +114,7 @@ function initReportList() {
                 }
               },
               success: function (data) {
+                console.log('data:',data)
                 if (!data) {
                   return true
                 }
@@ -134,7 +136,9 @@ function initReportList() {
                   )
                 }
               },
-              error: function () {}
+              error: function (e) {
+                console.log(e)
+              }
             })
           }
         }
@@ -194,23 +198,17 @@ function initReportList() {
       activateReportLi()
     })
   }
-
+  //　レポートリスト
   function getReportList() {
-    const params_1 = {
-      flag: 0, // 用于后台处理数据识别
-      controller: 'reports',
-      method: 'GET',
-      get: {},
-      post: {}
-    }
-    updateReportListApp({
-      dataLoaded: false
-    })
-    GetApiData(params_1, function (data) {
-      updateReportListApp({
-        reportList: data != null && data.length > 0 ? data : [],
-        dataLoaded: true
-      })
+    myAjax({
+      url: '/report/list',
+      data: {},
+      success: function (data) {
+        updateReportListApp({
+          reportList: data != null && data.length > 0 ? data : [],
+          dataLoaded: true
+        })
+      }
     })
   }
 

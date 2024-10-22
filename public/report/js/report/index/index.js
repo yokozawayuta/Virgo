@@ -974,12 +974,12 @@ function initDatepicker(minDate, maxDate) {
 function ajaxGetCateDateRange() {
   let result = { minDate: '0000-00-00', maxDate: '0000-00-00' }
   myAjax({
-    url: '/statPro/report/catedaterange',
+    url: '/statPro/report/cate-date-range',
     data: null,
     context: result,
     async: false,
     success: function (data) {
-      let msg = data[0]
+      let msg = data
       msg = Object.keys(msg).length == 0 ? { minDate: '0000-00-00', maxDate: '0000-00-00' } : msg
       result = msg
     }
@@ -993,7 +993,7 @@ function ajaxGetCateDateRange() {
  */
 function ajaxGetCategories() {
   myAjax({
-    url: '/statPro/report/categories',
+    url: '/report/categories',
     data: null,
     success: function (data) {
       window.updateCatagoryApp({
@@ -1083,8 +1083,9 @@ function initCategorySelector() {
           category.categories = data.treeDatas[market]
         }
         // ajax加载类目信息
+        debugger
         myAjax({
-          url: '/statPro/report/categories',
+          url: '/report/categories',
           data: category,
           success: successFunc
         })
