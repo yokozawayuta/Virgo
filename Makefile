@@ -25,10 +25,10 @@ clean:
 # testbの設定を使いたい場合
 # ----------------------
 up-testb:
-	docker-compose -f $(DOCKER_COMPOSE_TESTB) up -d
+	docker compose -f $(DOCKER_COMPOSE_TESTB) up -d
 down-testb:
-	docker-compose -f $(DOCKER_COMPOSE_TESTB) down
+	docker compose -f $(DOCKER_COMPOSE_TESTB) down
 rebuild-testb:
-	docker-compose -f $(DOCKER_COMPOSE_TESTB) build --no-cache
+	docker compose -f $(DOCKER_COMPOSE_TESTB) build --no-cache
 clean-testb:
-	docker-compose -f $(DOCKER_COMPOSE_TESTB) down -v
+	docker compose -f $(DOCKER_COMPOSE_TESTB) down -v
