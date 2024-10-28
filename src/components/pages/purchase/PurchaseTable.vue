@@ -125,17 +125,6 @@ export default defineComponent({
           )
         }
       },{
-        label: $t('$recPurchaseNum'),
-        width: 55,
-        fixed: 'left',
-        prop: 'rec_purchase_num',
-        sortable: 'custom',
-        align: 'right',
-        render(h, scope) {
-          const comma = scope.rec_purchase_num ? Number(scope.rec_purchase_num).toLocaleString() : '--'
-          return comma
-        }
-      },{
         label: $t('$recPrice'),
         width: 70,
         fixed: 'left',
@@ -144,6 +133,17 @@ export default defineComponent({
         align: 'right',
         render(h, scope) {
           const comma = scope.rec_price ? Number(scope.rec_price).toLocaleString() : '--'
+          return comma
+        }
+      },{
+        label: $t('$recPurchaseNum'),
+        width: 55,
+        fixed: 'left',
+        prop: 'rec_purchase_num',
+        sortable: 'custom',
+        align: 'right',
+        render(h, scope) {
+          const comma = scope.rec_purchase_num ? Number(scope.rec_purchase_num).toLocaleString() : '--'
           return comma
         }
       },{
