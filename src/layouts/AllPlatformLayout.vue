@@ -272,7 +272,12 @@
       </q-card-section>
 
       <q-card-actions align="center">
-        <q-btn flat label="キャンセル" color="primary" v-close-popup />
+        <q-btn
+          flat
+          label="$t('$layouts_cancel')"
+          color="primary"
+          v-close-popup
+        />
         <q-btn
           flat
           label="{{ $t('$layouts_logout') }}"

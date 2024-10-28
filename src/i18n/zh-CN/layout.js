@@ -39,5 +39,6 @@ export default {
   $layouts_footer_terms_of_service: '服务条款',
   $layouts_unread_notifications: '未读通知数量',
   $layouts_add_purchase: '追加购买',
-  $layouts_recommand_purchase_content: '推荐购买内容'
+  $layouts_recommand_purchase_content: '推荐购买内容',
+  $layouts_asin_analysis: 'ASIN分析'
 }
