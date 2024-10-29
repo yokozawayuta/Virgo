@@ -661,8 +661,8 @@
 <script>
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-// import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
@@ -693,8 +693,12 @@ export default {
     const market = ref(route.query.Cpage || 'rakuten')
 
     const { locale } = useI18n()
+    const langStore = useStore()
+    const setLanguage = (language) => {
+      langStore.commit('lang/setLanguage', language)
+    }
+    console.log(langStore.state.lang.language)
 
-    // Todo：ストアのを取得し、そのストアの表示名を取得する
     const lang = ref(locale.value)
     const langDisplayMap = {
       ja: '日本語',
@@ -1102,6 +1106,8 @@ export default {
     }
 
     function onLangClick(lang) {
+      setLanguage(lang)
+      console.log(langStore.state.lang.language)
       locale.value = lang
     }
 

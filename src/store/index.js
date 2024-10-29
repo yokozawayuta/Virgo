@@ -2,9 +2,11 @@ import { createStore } from 'vuex'
 
 import breadcrumb from './breadcrumb'
 import item from './item'
+import lang from './lang'
 import example from './module-example'
 import plan from './plan'
 import stat from './stat'
+
 // import example from './module-example'
 
 /*
@@ -22,7 +24,8 @@ const Store = createStore({
     item,
     breadcrumb,
     plan,
-    stat
+    stat,
+    lang
   },
 
   // enable strict mode (adds overhead!)
