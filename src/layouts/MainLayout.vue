@@ -123,7 +123,6 @@
             </q-list>
           </q-btn-dropdown>
         </div>
-
         <!-- 使用期限 -->
         <div
           class="serviceTime"
@@ -194,6 +193,38 @@
                 <q-item-section>
                   <q-item-label>{{ $t('$layouts_logout') }}</q-item-label>
                 </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+        </div>
+        <!-- lang -->
+        <div>
+          <q-btn-dropdown
+            class="market noMinWidth"
+            no-caps
+            :menu-offset="[0, 3]"
+            content-style="opacity:0.9;width:100px;z-index: 999999999999;"
+          >
+            <template #label>
+              <span style="text-transform: capitalize">
+                {{ langDisplay }}
+              </span>
+            </template>
+            <q-list class="mlist">
+              <q-item clickable v-close-popup>
+                <span @click="onLangClick('ja')" class="noDecoration">
+                  日本語
+                </span>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <span @click="onLangClick('en-US')" class="noDecoration">
+                  English
+                </span>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <span @click="onLangClick('zh-CN')" class="noDecoration">
+                  中文
+                </span>
               </q-item>
             </q-list>
           </q-btn-dropdown>
@@ -629,6 +660,7 @@
 
 <script>
 import { ref, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
@@ -659,6 +691,20 @@ export default {
     const alert = ref(false)
     const form = ref(null)
     const market = ref(route.query.Cpage || 'rakuten')
+
+    const { locale } = useI18n()
+
+    // Todo：ストアのを取得し、そのストアの表示名を取得する
+    const lang = ref(locale.value)
+    const langDisplayMap = {
+      ja: '日本語',
+      'en-US': 'English',
+      'zh-CN': '中文'
+    }
+    const langDisplay = computed(() => {
+      return langDisplayMap[locale.value]
+    })
+
     if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
       router.push({ name: '404' })
     }
@@ -1055,6 +1101,10 @@ export default {
       }
     }
 
+    function onLangClick(lang) {
+      locale.value = lang
+    }
+
     function onItemClick(newMarket) {
       market.value = newMarket
       if (
@@ -1141,6 +1191,7 @@ export default {
       } else {
         getDefaultPage(newMarket)
       }
+
       getActiveTab()
     }
 
@@ -1428,7 +1479,11 @@ export default {
 
       noticeMessageUrl,
       allPlatform,
-      keepPath
+      keepPath,
+
+      lang,
+      langDisplay,
+      onLangClick
     }
   }
 }
