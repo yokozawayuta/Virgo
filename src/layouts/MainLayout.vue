@@ -697,7 +697,10 @@ export default {
     const setLanguage = (language) => {
       langStore.commit('lang/setLanguage', language)
     }
-    console.log(langStore.state.lang.language)
+    locale.value =
+      langStore.state.lang.language !== ''
+        ? langStore.state.lang.language
+        : locale.value
 
     const lang = ref(locale.value)
     const langDisplayMap = {
