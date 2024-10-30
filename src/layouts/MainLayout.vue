@@ -212,17 +212,17 @@
             </template>
             <q-list class="mlist">
               <q-item clickable v-close-popup>
-                <span @click="onLangClick('ja')" class="noDecoration">
+                <span @click="clickLang('ja')" class="noDecoration">
                   日本語
                 </span>
               </q-item>
               <q-item clickable v-close-popup>
-                <span @click="onLangClick('en-US')" class="noDecoration">
+                <span @click="clickLang('en-US')" class="noDecoration">
                   English
                 </span>
               </q-item>
               <q-item clickable v-close-popup>
-                <span @click="onLangClick('zh-CN')" class="noDecoration">
+                <span @click="clickLang('zh-CN')" class="noDecoration">
                   中文
                 </span>
               </q-item>
@@ -1108,7 +1108,7 @@ export default {
       }
     }
 
-    function onLangClick(lang) {
+    function clickLang(lang) {
       setLanguage(lang)
       locale.value = lang
       window.location.reload()
@@ -1492,7 +1492,7 @@ export default {
 
       lang,
       langDisplay,
-      onLangClick
+      clickLang
     }
   }
 }
