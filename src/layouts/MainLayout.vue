@@ -8,7 +8,7 @@
       >
         <!-- Logo -->
         <div
-          v-if="$route.fullPath.indexOf('/purchase') ===  -1"
+          v-if="$route.fullPath.indexOf('/purchase') === -1"
           class="vertical-center imgPadding"
         >
           <img
@@ -22,15 +22,12 @@
             "
           />
         </div>
-        <div
-          v-else
-          class="vertical-center imgPadding2"
-        >
+        <div v-else class="vertical-center imgPadding2">
           <img
             class="logo2 b-pointer"
             src="~assets/img/purchase/purchase_logo.svg"
             alt="Logo"
-          >
+          />
         </div>
         <q-space />
         <!-- 市场 -->
@@ -44,9 +41,7 @@
           {{ noticeMessage[market].title }}
         </a>
 
-        <div
-          v-if="$route.fullPath.indexOf('/purchase') ===  -1"
-        >
+        <div v-if="$route.fullPath.indexOf('/purchase') === -1">
           <q-btn-dropdown
             class="market noMinWidth"
             no-caps
@@ -54,7 +49,9 @@
             content-style=" opacity:0.9;width:170px;z-index: 999999999999;"
           >
             <template #label>
-              <span v-if="allPlatform">すべて</span>
+              <span v-if="allPlatform">
+                {{ $t('$layouts_all') }}
+              </span>
               <span style="text-transform: capitalize" v-else>
                 {{ market }}
               </span>
@@ -69,7 +66,7 @@
                 ]"
               >
                 <span @click="onItemClick('rakuten')" class="noDecoration">
-                  Rakuten
+                  {{ $t('$layouts_market_rakuten') }}
                 </span>
               </q-item>
               <q-item
@@ -81,7 +78,7 @@
                 ]"
               >
                 <span @click="onItemClick('yahoo')" class="noDecoration">
-                  Yahoo
+                  {{ $t('$layouts_market_yahoo') }}
                 </span>
               </q-item>
 
@@ -94,7 +91,7 @@
                 ]"
               >
                 <span @click="onItemClick('amazon')" class="noDecoration">
-                  Amazon
+                  {{ $t('$layouts_market_amazon') }}
                 </span>
               </q-item>
               <q-item
@@ -103,14 +100,12 @@
                 :class="['mqitem', allPlatform ? 'marketActive' : '']"
                 v-if="
                   getAllAuth('StatEntAllPlatform') &&
-                  (
-                    $route.fullPath.indexOf('/statEnt') > -1 ||
-                    $route.fullPath.indexOf('/attributeAll') > -1
-                  )
+                  ($route.fullPath.indexOf('/statEnt') > -1 ||
+                    $route.fullPath.indexOf('/attributeAll') > -1)
                 "
               >
                 <a :href="url.url24" target="_blank" class="noDecoration">
-                  すべて
+                  {{ $t('$layouts_market_all_platform') }}
                 </a>
               </q-item>
               <q-item
@@ -119,14 +114,12 @@
                 class="mqitem"
                 v-if="
                   getAllAuth('StatEntReport') &&
-                  (
-                    $route.fullPath.indexOf('/statEnt') > -1 ||
-                    $route.fullPath.indexOf('/attributeAll') > -1
-                  )
+                  ($route.fullPath.indexOf('/statEnt') > -1 ||
+                    $route.fullPath.indexOf('/attributeAll') > -1)
                 "
               >
                 <a :href="url.url25" target="_blank" class="noDecoration">
-                  アドバンスレポート
+                  {{ $t('$layouts_advanced_report') }}
                 </a>
               </q-item>
             </q-list>
@@ -136,9 +129,9 @@
         <!-- 使用期限 -->
         <div
           class="serviceTime"
-          v-if="$route.fullPath.indexOf('/purchase') ===  -1"
+          v-if="$route.fullPath.indexOf('/purchase') === -1"
         >
-          <span>利用期限 {{ serviceTime }}</span>
+          <span>{{ $t('$layouts_expires_in') }} {{ serviceTime }}</span>
         </div>
         <!-- // FIXME: Nint仕入れの利用期限を表示する。-->
         <!-- 下拉框 -->
@@ -152,12 +145,12 @@
           >
             <template #label>
               {{ username }}
-              <span class="menu">&nbsp;メニュー</span>
+              <span class="menu">&nbsp;{{ $t('$layouts_user_menu') }}</span>
             </template>
             <q-list class="mlist">
               <q-item clickable v-close-popup class="mqitem">
                 <a :href="url.url27" target="_blank" class="noDecoration">
-                  価格シミュレーション
+                  {{ $t('$layouts_price_simulation') }}
                 </a>
               </q-item>
               <q-item
@@ -165,15 +158,13 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  (
-                    $route.fullPath.indexOf('/growth') > -1 ||
-                    $route.fullPath.indexOf('/statEnt') > -1 ||
-                    $route.fullPath.indexOf('/attributeAll') > -1
-                  )
+                  $route.fullPath.indexOf('/growth') > -1 ||
+                  $route.fullPath.indexOf('/statEnt') > -1 ||
+                  $route.fullPath.indexOf('/attributeAll') > -1
                 "
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">
-                  導入企業例
+                  {{ $t('$layouts_case_studies') }}
                 </a>
               </q-item>
               <q-item
@@ -183,7 +174,7 @@
                 v-if="getAllAuth('NewsController')"
               >
                 <a :href="url.url30" target="_blank" class="noDecoration">
-                  お知らせ
+                  {{ $t('$layouts_news') }}
                 </a>
               </q-item>
               <q-item
@@ -193,7 +184,7 @@
                 v-if="getAllAuth('StatSimple')"
               >
                 <a :href="url.url38" target="_blank" class="noDecoration">
-                  自社ショップ確認／変更
+                  {{ $t('$layouts_shop_settings') }}
                 </a>
               </q-item>
               <q-item
@@ -203,7 +194,7 @@
                 class="mqitem logout"
               >
                 <q-item-section>
-                  <q-item-label>ログアウト</q-item-label>
+                  <q-item-label>{{ $t('$layouts_logout') }}</q-item-label>
                 </q-item-section>
               </q-item>
             </q-list>
@@ -214,9 +205,12 @@
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url2"
-          v-if="authVisibleMap.rakuten.share && $route.fullPath.indexOf('/purchase') ===  -1"
+          v-if="
+            authVisibleMap.rakuten.share &&
+            $route.fullPath.indexOf('/purchase') === -1
+          "
         >
-          ランク分析
+          {{ $t('$layouts_rank_analysis') }}
         </a>
 
         <a
@@ -224,7 +218,7 @@
           :href="url.url130"
           v-if="authVisibleMap.rakuten.dashboard"
         >
-          ダッシュボードβ版
+          {{ $t('$layouts_dashboard_beta') }}
         </a>
 
         <a
@@ -232,7 +226,7 @@
           :href="url.url100"
           v-if="authVisibleMap.rakuten.stat"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
 
         <a
@@ -240,7 +234,7 @@
           :href="url.url101"
           v-if="!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
 
         <a
@@ -248,7 +242,7 @@
           :href="url.url32"
           v-if="authVisibleMap.rakuten.analysis"
         >
-          成長機会分析
+          {{ $t('$layouts_growth_opportunity_analysis') }}
         </a>
 
         <a
@@ -256,27 +250,27 @@
           :href="url.url35"
           v-if="authVisibleMap.rakuten.shop"
         >
-          ショップ分析
+          {{ $t('$layouts_shop_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url37"
           v-if="authVisibleMap.rakuten.item"
         >
-          商品分析
+          {{ $t('$layouts_item_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
           :href="url.url50"
         >
-          Nint 仕入れ
+          {{ $t('$layouts_purchase') }}
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.rakuten.notification"
         >
-          通知設定
+          {{ $t('$layouts_notification_settings') }}
         </a>
         <!-- <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
@@ -315,20 +309,20 @@
           :href="url.url23"
           v-if="authVisibleMap.rakuten.person"
         >
-          アカウント
+          {{ $t('$layouts_account') }}
         </a>
         <a
           :class="['navItem']"
           href="https://helpcenter.nint.jp/"
           target="_blank"
         >
-          ヘルプセンター
+          {{ $t('$layouts_help_center') }}
         </a>
         <a
           :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
           :href="url.url40"
         >
-          改善計画
+          {{ $t('$layouts_improvement_plan') }}
           <el-badge
             v-if="unreadCount > 0"
             :value="unreadCount"
@@ -343,7 +337,7 @@
           :href="url.url2"
           v-if="authVisibleMap.yahoo.share"
         >
-          ランク分析
+          {{ $t('$layouts_rank_analysis') }}
         </a>
 
         <a
@@ -351,28 +345,28 @@
           :href="url.url130"
           v-if="authVisibleMap.yahoo.dashboard"
         >
-          ダッシュボードβ版
+          {{ $t('$layouts_dashboard_beta') }}
         </a>
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
           v-if="authVisibleMap.yahoo.stat"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'ent' ? 'navItemActive' : '']"
           :href="url.url101"
           v-if="!authVisibleMap.yahoo.stat && authVisibleMap.yahoo.ent"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
           v-if="authVisibleMap.yahoo.analysis"
         >
-          成長機会分析
+          {{ $t('$layouts_growth_opportunity_analysis') }}
         </a>
 
         <a
@@ -380,47 +374,47 @@
           :href="url.url35"
           v-if="authVisibleMap.yahoo.shop"
         >
-          ショップ分析
+          {{ $t('$layouts_shop_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url37"
           v-if="authVisibleMap.yahoo.item"
         >
-          商品分析
+          {{ $t('$layouts_item_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
           :href="url.url50"
         >
-          Nint 仕入れ
+          {{ $t('$layouts_purchase') }}
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.yahoo.notification"
         >
-          通知設定
+          {{ $t('$layouts_notification_settings') }}
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url23"
           v-if="authVisibleMap.yahoo.person"
         >
-          アカウント
+          {{ $t('$layouts_account') }}
         </a>
         <a
           :class="['navItem']"
           href="https://helpcenter.nint.jp/"
           target="_blank"
         >
-          ヘルプセンター
+          {{ $t('$layouts_help_center') }}
         </a>
         <a
           :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
           :href="url.url40"
         >
-          改善計画
+          {{ $t('$layouts_improvement_plan') }}
           <el-badge
             v-if="unreadCount > 0"
             :value="unreadCount"
@@ -435,14 +429,14 @@
           :href="url.url2"
           v-if="authVisibleMap.amazon.share"
         >
-          ランク分析
+          {{ $t('$layouts_rank_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
           :href="url.url130"
           v-if="authVisibleMap.amazon.dashboard"
         >
-          ダッシュボードβ版
+          {{ $t('$layouts_dashboard_beta') }}
         </a>
 
         <a
@@ -450,7 +444,7 @@
           :href="url.url100"
           v-if="authVisibleMap.amazon.stat"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
 
         <a
@@ -458,7 +452,7 @@
           :href="url.url101"
           v-if="!authVisibleMap.amazon.stat && authVisibleMap.amazon.ent"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
 
         <a
@@ -466,7 +460,7 @@
           :href="url.url32"
           v-if="authVisibleMap.amazon.analysis"
         >
-          成長機会分析
+          {{ $t('$layouts_growth_opportunity_analysis') }}
         </a>
 
         <a
@@ -474,47 +468,47 @@
           :href="url.url35"
           v-if="authVisibleMap.amazon.shop"
         >
-          ショップ分析
+          {{ $t('$layouts_shop_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url36"
           v-if="authVisibleMap.amazon.item"
         >
-          ASIN分析
+          {{ $t('$layouts_asin_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
           :href="url.url50"
         >
-          Nint 仕入れ
+          {{ $t('$layouts_purchase') }}
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.amazon.notification"
         >
-          通知設定
+          {{ $t('$layouts_notification_settings') }}
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url23"
           v-if="authVisibleMap.amazon.person"
         >
-          アカウント
+          {{ $t('$layouts_account') }}
         </a>
         <a
           :class="['navItem']"
           href="https://helpcenter.nint.jp/"
           target="_blank"
         >
-          ヘルプセンター
+          {{ $t('$layouts_help_center') }}
         </a>
         <a
           :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
           :href="url.url40"
         >
-          改善計画
+          {{ $t('$layouts_improvement_plan') }}
           <el-badge
             v-if="unreadCount > 0"
             :value="unreadCount"
@@ -578,7 +572,7 @@
         href="https://www.nint.jp/site/privacy"
         target="_blank"
       >
-        プライバシーポリシー
+        {{ $t('$layouts_privacy_policy') }}
       </a>
       <a
         flat
@@ -586,7 +580,7 @@
         href="https://www.nint.jp/site/anti-social-forces"
         target="_blank"
       >
-        反社会的勢力に対する基本方針
+        {{ $t('$layouts_anti_social_policy') }}
       </a>
       <a
         flat
@@ -594,7 +588,7 @@
         href="https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform"
         target="_blank"
       >
-        お問い合わせ
+        {{ $t('$layouts_contact') }}
       </a>
       <a
         flat
@@ -602,21 +596,28 @@
         href="https://www.nint.jp/site/company"
         target="_blank"
       >
-        会社説明
+        {{ $t('$layouts_company_description') }}
       </a>
-      <a flat class="footer-btn" :href="url.url1" target="_blank">利用規約</a>
+      <a flat class="footer-btn" :href="url.url1" target="_blank">
+        {{ $t('$layouts_terms_of_service') }}
+      </a>
     </q-footer>
     <!-- drawer -->
   </q-layout>
   <q-dialog v-model="alert">
     <q-card class="q-pa-lg">
-      <q-card-section>ログアウトしますか？</q-card-section>
+      <q-card-section>{{ $t('$layouts_logout_confirm') }}</q-card-section>
 
       <q-card-actions align="center">
-        <q-btn flat label="キャンセル" color="primary" v-close-popup />
         <q-btn
           flat
-          label="ログアウト"
+          label="{{ $t('$layouts_cancel') }}"
+          color="primary"
+          v-close-popup
+        />
+        <q-btn
+          flat
+          label="{{ $t('$layouts_logout') }}"
           color="primary"
           v-close-popup
           @click="logout"
@@ -1237,9 +1238,7 @@ export default {
         getAllAuth('NewsController')
       ) {
         return true
-      } else if (
-        route.path.indexOf('/purchase') > -1
-      ) {
+      } else if (route.path.indexOf('/purchase') > -1) {
         return true
       } else if (
         route.path.indexOf('/personal') > -1 &&

@@ -1,0 +1,26 @@
+export default {
+  $recommendedPurchaseMin: 'Minimum Purchase Quantity',
+  $competitorStoreMax: 'Competitor Store Limit',
+  $amazonDirectSalesRatio: 'Amazon Direct Sales Ratio',
+  $periodDesignation: 'Period Specification',
+  $save: 'Save',
+  $reset: 'Reset',
+  $uploadFileSizeTip: 'File must be under 100KB',
+  $fillTip: 'Please fill in',
+  $execute: 'Execute',
+  $recPurchaseNum: 'Purchase Quantity',
+  $recPrice: 'Selling Price',
+  $purchaseJudgement: 'Purchase Decision',
+  $conditionTitle1: '① Enter the conditions you want to assess',
+  $conditionTitle2: '② Please upload a file.',
+  $unitPieces: 'pcs',
+  $unitShops: 'shops',
+  $unitPercent: '%',
+  $downloadFormat: 'Download Format File',
+  $uploadIsSuccess: 'Upload Successful!',
+  $dropHereToUpload: 'Drop file here or',
+  $orClickToUpload: 'Click to upload',
+  $forFirstTimeUsing: 'For First-Time Users',
+  $uploadSizeIsMax100kb:
+    'The maximum file size for upload is 1000 entries (100KB).'
+}
