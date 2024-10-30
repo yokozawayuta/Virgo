@@ -105,7 +105,7 @@
                 "
               >
                 <a :href="url.url24" target="_blank" class="noDecoration">
-                  {{ $t('$layouts_all_platform') }}
+                  {{ $t('$layouts_market_all_platform') }}
                 </a>
               </q-item>
               <q-item
