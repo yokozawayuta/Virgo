@@ -1110,8 +1110,8 @@ export default {
 
     function onLangClick(lang) {
       setLanguage(lang)
-      console.log(langStore.state.lang.language)
       locale.value = lang
+      window.location.reload()
     }
 
     function onItemClick(newMarket) {
