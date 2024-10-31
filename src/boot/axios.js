@@ -139,6 +139,7 @@ const reloadWithoutLoop = () => {
   const loopCount = parseInt(queryParams.loopCount, 10) || 0
   if (loopCount >= 3) {
     console.error('最大ループ回数に達しました。APIレスポンスを確認して下さい');
+    ElMessage.error('サービスに障害が発生しています。')
   } else {
     const currentUrl = new URL(window.location.href);
     currentUrl.searchParams.set('loopCount', loopCount + 1)
