@@ -164,29 +164,29 @@
         <!-- lang -->
         <div>
           <q-btn-dropdown
-            class="market noMinWidth"
+            class="lang noMinWidth"
             no-caps
             :menu-offset="[0, 3]"
-            content-style="opacity:0.9;width:100px;z-index: 999999999999;"
+            content-class="lang-item"
           >
             <template #label>
               <span style="text-transform: capitalize">
                 {{ langDisplay }}
               </span>
             </template>
-            <q-list class="mlist">
+            <q-list class="langlist">
               <q-item clickable v-close-popup>
                 <span @click="clickLang('ja')" class="noDecoration">
                   日本語
                 </span>
               </q-item>
               <q-item clickable v-close-popup>
-                <span @click="clickLang('en-US')" class="noDecoration">
+                <span @click="clickLang('en-us')" class="noDecoration">
                   English
                 </span>
               </q-item>
               <q-item clickable v-close-popup>
-                <span @click="clickLang('zh-CN')" class="noDecoration">
+                <span @click="clickLang('zh-cn')" class="noDecoration">
                   中文
                 </span>
               </q-item>
@@ -352,16 +352,13 @@ export default {
     const setLanguage = (language) => {
       langStore.commit('lang/setLanguage', language)
     }
-    locale.value =
-      langStore.state.lang.language !== ''
-        ? langStore.state.lang.language
-        : locale.value
+    locale.value = langStore.state.lang.language ? langStore.state.lang.language : locale.value
 
     const lang = ref(locale.value)
     const langDisplayMap = {
       ja: '日本語',
-      'en-US': 'English',
-      'zh-CN': '中文'
+      'en-us': 'English',
+      'zh-cn': '中文'
     }
     const langDisplay = computed(() => {
       return langDisplayMap[locale.value]
@@ -430,7 +427,6 @@ export default {
     function clickLang(lang) {
       setLanguage(lang)
       locale.value = lang
-      window.location.reload()
     }
 
     function checkSimpleExpired() {
@@ -824,6 +820,21 @@ export default {
   width: 92px;
 }
 
+.lang {
+  background-color: white;
+  color: black;
+  font-size: 14px;
+  font-weight: normal;
+  margin-right: 15px;
+  width: 92px;
+}
+
+.lang-item {
+  opacity: 0.9;
+  width: 100px;
+  z-index: 999999999999;
+}
+
 .user {
   color: #9d9d9d;
   font-size: 14px;
@@ -946,6 +957,11 @@ export default {
 }
 
 .mlist {
+  margin-bottom: 5px;
+  margin-top: 5px;
+}
+
+.langlist {
   margin-bottom: 5px;
   margin-top: 5px;
 }

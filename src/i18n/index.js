@@ -2,7 +2,7 @@ import enUS from './en-US'
 import ja from './ja'
 import zhCN from './zh-CN'
 export default {
-  'en-US': enUS,
+  'en-us': enUS,
   ja,
-  'zh-CN': zhCN
+  'zh-cn': zhCN
 }
