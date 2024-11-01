@@ -403,8 +403,8 @@ export default defineComponent({
         const res = await getLimit()
         const { data, code } = res.data
         if(code === 20000){
-          balance.value = data.balance
-          getLimit.value = data.limit
+          balance.value = data.balance ?? 0
+          limit.value = data.limit ?? 0
         }
       } catch(e) {
         ElMessage.error('ダウンロード回数の取得に失敗しました')
