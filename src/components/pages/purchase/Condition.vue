@@ -197,6 +197,9 @@
         <!-- button -->
         <el-row :gutter="10">
           <el-col :span="24" class="uploader__btn">
+            <p class="execute-left">
+              残り回数: {{ balance }}/{{ limit }}
+            </p>
             <NButton
               type="default"
               class="execute"
@@ -242,7 +245,7 @@ import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash'
 import * as XLSX from "xlsx";
 
-import { PURCHASE_URL, queryParam, saveParam } from '@/api/purchase.js'
+import { PURCHASE_URL, queryParam, saveParam, getLimit } from '@/api/purchase.js'
 import { $t } from '@/boot/i18n'
 import { NInput , NButton} from '@/components/'
 import { NDownLoad } from '@/util/download'
@@ -291,6 +294,9 @@ export default defineComponent({
       ],
       radioPicked: 7,
     })
+
+    const balance = ref(0)
+    const limit = ref(0)
 
     const getFormatDate = (targeTime) => {
       const target = new Date(targeTime)
@@ -392,6 +398,19 @@ export default defineComponent({
       return false;
     };
 
+    const getDownloadLimit = async () => {
+      try {
+        const res = await getLimit()
+        const { data, code } = res.data
+        if(code === 20000){
+          balance.value = data.balance
+          getLimit.value = data.limit
+        }
+      } catch(e) {
+        ElMessage.error('ダウンロード回数の取得に失敗しました')
+      }
+    }
+
     const getParams=(dlType=null)=>{
       const params= {
         jans: Array.from(janCodeList),
@@ -423,6 +442,7 @@ export default defineComponent({
       }
       const params = getParams(type)
       NDownLoad(params, PURCHASE_URL.GETPURCHASELIST, type)
+      getDownloadLimit()
     }
 
     const search = debounce(async (Page) => {
@@ -451,6 +471,9 @@ export default defineComponent({
       } catch(e) {
         ElMessage.info('保存された設定はありません。')
       }
+
+      // 3. get download limit num
+      getDownloadLimit()
     })
 
     const fileList = ref()
@@ -500,7 +523,9 @@ export default defineComponent({
       removeUploadFile,
       openDialog,
       dialogVisible,
-      handleClose
+      handleClose,
+      balance,
+      limit
     }
   }
 })
@@ -648,6 +673,13 @@ export default defineComponent({
 
       .cancel {
         margin: 0 6px;
+      }
+
+      .execute-left {
+        font-size: 12px;
+        color: #606266;
+        margin: 0 6px;
+        line-height: 36px;
       }
     }
   }
