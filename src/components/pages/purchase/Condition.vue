@@ -401,10 +401,13 @@ export default defineComponent({
     const getDownloadLimit = async () => {
       try {
         const res = await getLimit()
-        const { data, code } = res.data
+        const {
+          data = 0,
+          code = 0
+        } = res.data || {}
         if(code === 20000){
-          balance.value = data.balance ?? 0
-          limit.value = data.limit ?? 0
+          balance.value = data.balance
+          limit.value = data.limit
         }
       } catch(e) {
         ElMessage.error('ダウンロード回数の取得に失敗しました')
