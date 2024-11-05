@@ -198,7 +198,7 @@
         <el-row :gutter="10">
           <el-col :span="24" class="uploader__btn">
             <p class="execute-left">
-              残り回数: {{ balance }}/{{ limit }}
+              {{$t('$remaining')}}: {{ balance }}/{{ limit }}
             </p>
             <NButton
               type="default"
@@ -408,6 +408,8 @@ export default defineComponent({
         if(code === 20000){
           balance.value = data.balance
           limit.value = data.limit
+        } else {
+          throw new Error('ダウンロード回数の取得に失敗しました')
         }
       } catch(e) {
         ElMessage.error('ダウンロード回数の取得に失敗しました')

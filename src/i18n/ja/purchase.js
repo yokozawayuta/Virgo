@@ -21,5 +21,6 @@ export default {
   $dropHereToUpload : 'ここにファイルをドロップするか、',
   $orClickToUpload : 'クリックしてアップロードする',
   $forFirstTimeUsing : '初めてお使いになる方へ',
-  $uploadSizeIsMax100kb: 'アップロードできるファイルの大きさは、最大1000件(100KB)までです。'
+  $uploadSizeIsMax100kb: 'アップロードできるファイルの大きさは、最大1000件(100KB)までです。',
+  $remaining: '残り回数'
 }
