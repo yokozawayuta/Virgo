@@ -9,7 +9,7 @@
       class="allReadButton"
       @click="store.dispatch('plan/markAllRead')"
     >
-      すべて既読にする
+      {{ $t('$markAllAsRead') }}
     </el-button>
   </div>
   <div class="container">
@@ -23,7 +23,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
+import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
 
@@ -38,8 +39,7 @@ const totalBox = ref()
 const autoHeight = ref()
 
 onMounted(() => {
-  // set breadCrumb
-  breadCrumb.value.push('All', $t('$plan'))
+  breadCrumbInit()
 })
 
 // fetch and parser plan list
@@ -52,12 +52,27 @@ const pageInit = async () => {
     store.dispatch('plan/initUnreadCount')
     store.dispatch('plan/initContentBox')
   } catch (e) {
-    ElMessage('通信に失敗しました。')
+    ElMessage($t('$communicationFailed'))
   }
   // get planBox size and set detailBox size
   autoHeight.value = totalBox.value.$el.clientHeight - 10
 }
+
+const breadCrumbInit = () => {
+  breadCrumb.value = []
+  breadCrumb.value.push($t('$all'), $t('$plan'))
+}
+
 pageInit()
+
+const langStore = useStore()
+watch(
+  () => langStore.state.lang.language,
+  () => {
+    pageInit()
+    breadCrumbInit()
+  }
+)
 </script>
 
 <style lang="scss" scoped>
