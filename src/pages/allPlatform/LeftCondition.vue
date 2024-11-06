@@ -142,7 +142,8 @@
   ></CategoryDialog>
 </template>
 <script>
-import { toRefs, reactive, computed, onMounted } from 'vue'
+import { toRefs, reactive, computed, onMounted, watch } from 'vue'
+import { useStore } from 'vuex'
 
 import CategoryDialog from './CategoryDialog'
 import InfoTooltip from './InfoTooltip'
@@ -205,7 +206,8 @@ export default {
       makerOptions
     } = useMaker(condition)
 
-    const { calculationOptions } = useCalculation(condition)
+    const { calculationOptions, getCalculationMapList } =
+      useCalculation(condition)
 
     function clearPrice(key) {
       if ((condition.value[key] || '').trim() === '') {
@@ -330,6 +332,15 @@ export default {
         condition.value.maker_id = target[0].id
       }
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        console.log('getCalculationMapList')
+        getCalculationMapList()
+      }
+    )
 
     onMounted(async () => {
       getNoticeCategoryFunc()
