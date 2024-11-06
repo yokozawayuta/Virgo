@@ -17,8 +17,7 @@
             @updateSaveData="updateSaveData"
             @deleteSaveData="deleteSaveData"
             @loadSaveData="loadSaveData"
-          >
-          </SaveLoadResetCondition>
+          ></SaveLoadResetCondition>
         </div>
       </div>
       <LeftCondition
@@ -104,18 +103,15 @@
             ></CategoryPrice>
             <JanHotItem
               v-if="
-                tab === TabType.JAN_HOT_ITEM
-                && (market === 'rakuten' || market === 'yahoo')
+                tab === TabType.JAN_HOT_ITEM &&
+                (market === 'rakuten' || market === 'yahoo')
               "
               :condition="condition"
               ref="janItemRef"
               @refresh="refresh($event)"
             ></JanHotItem>
             <AsinHotItem
-              v-if="
-                tab === TabType.JAN_HOT_ITEM  &&
-                market === 'amazon'
-              "
+              v-if="tab === TabType.JAN_HOT_ITEM && market === 'amazon'"
               :condition="condition"
               ref="asinItemRef"
               @refresh="refresh($event)"
@@ -153,6 +149,7 @@
 <script>
 import { nextTick, reactive, toRefs, ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
@@ -181,7 +178,7 @@ import {
   updateConditionUtil,
   saveSearchCondition,
   syncLocalStorage,
-  loadLocalStorage,
+  loadLocalStorage
 } from '@/util/'
 
 export default {
@@ -234,7 +231,7 @@ export default {
       janItemRef: null,
       makerScaleRef: null,
       makerTrendRef: null,
-      dialogRef:null,
+      dialogRef: null,
       asinItemRef: null,
       priceRef: null,
       topConditionRef: null,
@@ -254,8 +251,10 @@ export default {
           icon: 'fas fa-chart-line'
         }
       ],
-      saveDatas: [],
+      saveDatas: []
     })
+
+    const categoryArr = ref([])
 
     /**
      * LocalStorage に保存される条件名
@@ -266,11 +265,11 @@ export default {
      * 不正な価格指定を削除する関数
      * @return {void}
      */
-     const adjustCondition = () => {
-      if (state.condition.price_start === "") {
+    const adjustCondition = () => {
+      if (state.condition.price_start === '') {
         delete state.condition.price_start
       }
-      if (state.condition.price_end === "") {
+      if (state.condition.price_end === '') {
         delete state.condition.price_end
       }
     }
@@ -286,7 +285,8 @@ export default {
     })
 
     if (persistReloadRef.value.length > 0) {
-      state.condition = persistReloadRef.value[persistReloadRef.value.length - 1]
+      state.condition =
+        persistReloadRef.value[persistReloadRef.value.length - 1]
     }
 
     // ジャンル価格分布
@@ -410,7 +410,11 @@ export default {
             }
           }
         })
-        state.breadCrumb.splice(2, 0, ...arr)
+
+        // パンくずリスタとが１番目がマーケット名、２番目が現在いるタブ名、３番目が現在いるタブ内のタブ名
+        // ３番目に現在のジャンルの配列を挿入し、パンくずリストを作成する
+        const BREADCRUMB_CATEGORY_INDEX = 2 // 挿入する位置を明示
+        state.breadCrumb.splice(BREADCRUMB_CATEGORY_INDEX, 0, ...arr)
       } else {
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
@@ -442,7 +446,7 @@ export default {
         sort_type: params.sort_type,
         keyword: params.keyword,
         cutType: params.cutType,
-        defaultPrice: params.defaultPrice,
+        defaultPrice: params.defaultPrice
       }
       adjustCondition()
 
@@ -470,9 +474,11 @@ export default {
     // タグID、タググループIDのどちらかありの場合は、人気商品に遷移させる
     // タグID、タググループIDどちらもなしの場合かつタグ情勢とタグシェアの場合は、ジャンル規模に遷移させる
     function switchTabForTagSearch() {
-      const nextTabType = (isTagGroup.value || isTag.value)
-        ? TabType.HOT_ITEM
-        : (state.tab === TabType.MAKER_SCALE || state.tab === TabType.MAKER_TREND)
+      const nextTabType =
+        isTagGroup.value || isTag.value
+          ? TabType.HOT_ITEM
+          : state.tab === TabType.MAKER_SCALE ||
+            state.tab === TabType.MAKER_TREND
           ? TabType.SCALE
           : state.tab
 
@@ -490,6 +496,7 @@ export default {
     let a = 0
     async function getReload($event) {
       switchTabForTagSearch()
+      categoryArr.value = $event
 
       if (a === 0) {
         state.isFinished = true
@@ -552,7 +559,7 @@ export default {
         state.condition.maker_title = params.info.maker_title
         state.topConditionRef.segment_type = 'category'
         state.condition.segment_type = 'category'
-      } else if (params.segmentType === 'brand'){
+      } else if (params.segmentType === 'brand') {
         state.condition.brand_title = params.info.brand_name
         state.condition.brand_id = params.info.brand_id
         state.topConditionRef.segment_type = 'category'
@@ -576,16 +583,18 @@ export default {
 
     // タブ名を取得する
     function getTabName() {
-      const commonTabs = [{
-        type: TabType.HOT_ITEM,
-        name: $t('$stat_hotItem'),
-        icon: 'fas fa-shopping-cart'
-      },
-      {
-        type: TabType.SHOP,
-        name: $t('$stat_hotShop'),
-        icon: 'fas fa-store'
-      }]
+      const commonTabs = [
+        {
+          type: TabType.HOT_ITEM,
+          name: $t('$stat_hotItem'),
+          icon: 'fas fa-shopping-cart'
+        },
+        {
+          type: TabType.SHOP,
+          name: $t('$stat_hotShop'),
+          icon: 'fas fa-store'
+        }
+      ]
 
       if (isTagGroup.value) {
         state.tabList = [
@@ -634,16 +643,14 @@ export default {
             icon: 'fas fa-table'
           },
           state.market === 'amazon'
-            ?
-              {
+            ? {
                 type: TabType.JAN_HOT_ITEM,
                 name: $t('$stat_asinHotItem'),
                 icon: 'fa fa-fw fa-barcode',
                 tooltip: true,
                 msg: $t('$stat_asinHotItem_tooltip')
               }
-            :
-              {
+            : {
                 type: TabType.JAN_HOT_ITEM,
                 name: $t('$stat_janHotItem'),
                 icon: ' fa fa-fw fa-barcode',
@@ -666,15 +673,15 @@ export default {
           state.priceRef.getData()
         })
       } else if (
-        state.tab === TabType.JAN_HOT_ITEM
-        && state.market === 'amazon'
+        state.tab === TabType.JAN_HOT_ITEM &&
+        state.market === 'amazon'
       ) {
         nextTick(() => {
           state.asinItemRef.getData('')
         })
       } else if (
-        state.tab === TabType.JAN_HOT_ITEM
-        && (state.market === 'rakuten' || state.market === 'yahoo')
+        state.tab === TabType.JAN_HOT_ITEM &&
+        (state.market === 'rakuten' || state.market === 'yahoo')
       ) {
         nextTick(() => {
           state.janItemRef.getData('')
@@ -688,12 +695,10 @@ export default {
           state.trendRef.getData('')
         })
       } else if (
-        state.tab === TabType.SHOP
-        && (
-          state.market === 'rakuten'
-          || state.market === 'yahoo'
-          || state.market === 'amazon'
-        )
+        state.tab === TabType.SHOP &&
+        (state.market === 'rakuten' ||
+          state.market === 'yahoo' ||
+          state.market === 'amazon')
       ) {
         nextTick(() => {
           state.hotShopRef.getData('')
@@ -859,7 +864,8 @@ export default {
 
     // SaveLoadResetCondition からの emit
     const deleteSaveData = (index) => {
-      if(index === null){ // index: 0 は使います
+      if (index === null) {
+        // index: 0 は使います
         return
       }
       state.saveDatas.splice(index, 1)
@@ -885,8 +891,16 @@ export default {
     // SaveLoadResetCondition からの emit
     const saveCondition = (name, description, categoryName) => {
       const saveDatas = loadLocalStorage(state.market) ?? []
-      const storeCalculation = store.state.example.calculation[state.market] || ''
-      state.saveDatas = saveSearchCondition(name, description, state.condition, saveDatas, storeCalculation, categoryName)
+      const storeCalculation =
+        store.state.example.calculation[state.market] || ''
+      state.saveDatas = saveSearchCondition(
+        name,
+        description,
+        state.condition,
+        saveDatas,
+        storeCalculation,
+        categoryName
+      )
       syncLocalStorage(state.saveDatas, state.market)
     }
 
@@ -894,6 +908,19 @@ export default {
     const updateTreeOption = (treeOption) => {
       state.saveSearchConditionRef.checkUrl(treeOption)
     }
+
+    const langStore = useStore()
+
+    langStore.watch(
+      (state) => langStore.state.lang.language,
+      (newValue, oldValue) => {
+        getTabName()
+        getCategoryListArr(categoryArr.value)
+      },
+      {
+        deep: true
+      }
+    )
 
     // life cycle
     onMounted(() => {
@@ -933,97 +960,101 @@ export default {
 </script>
 
 <style scoped lang="scss">
-  .tab-content {
-    background: #fff;
-    box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
-    min-height: 666px;
-    padding: 20px 10px 60px;
-  }
+.tab-content {
+  background: #fff;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  min-height: 666px;
+  padding: 20px 10px 60px;
+}
 
-  .blue {
-    color: #337ab7;
+.blue {
+  color: #337ab7;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.blue:hover {
+  text-decoration: underline;
+}
+
+.condition-history {
+  position: absolute;
+  right: 20px;
+  top: 30px;
+
+  i {
     cursor: pointer;
-    text-decoration: none;
+    font-size: 20px;
   }
 
-  .blue:hover {
-    text-decoration: underline;
-  }
-
-  .condition-history {
-    position: absolute;
-    right: 20px;
-    top: 30px;
-
-    i {
-      cursor: pointer;
-      font-size: 20px;
-    }
-
-    i:hover {
-      color: #337ab7;
-    }
-  }
-
-  .condition-content {
+  i:hover {
     color: #337ab7;
-    cursor: pointer;
   }
+}
 
+.condition-content {
+  color: #337ab7;
+  cursor: pointer;
+}
+
+.left-content {
+  &__title {
+    &.header {
+      align-items: center;
+      background-image: linear-gradient(
+        to right bottom,
+        #116bdb 0%,
+        #0d54ac 100%
+      );
+      background-repeat: repeat-x;
+      border-radius: 8px 8px 0 0;
+      box-sizing: border-box;
+      display: flex;
+      height: 52px;
+
+      .category-search {
+        color: white;
+        font-size: 18px;
+        font-weight: 500;
+        margin: 0;
+        margin-left: 10px;
+        position: relative;
+        top: 1px;
+
+        i {
+          margin-right: -5px;
+        }
+      }
+
+      .button-group {
+        margin-right: 10px;
+      }
+    }
+  }
+}
+
+@media (width >= 1px) and (width <= 1600px) {
   .left-content {
-    &__title{
+    &__title {
       &.header {
-        align-items: center;
-        background-image: linear-gradient(to right bottom, #116bdb 0%, #0d54ac 100%);
-        background-repeat: repeat-x;
-        border-radius: 8px 8px 0 0;
-        box-sizing: border-box;
-        display: flex;
-        height: 52px;
+        height: 42px;
 
         .category-search {
-          color: white;
-          font-size: 20px;
-          font-weight: 500;
-          margin: 0;
-          margin-left: 10px;
-          position: relative;
-          top: 1px;
+          font-size: 16px;
+          margin-left: 5px;
+          top: 0;
 
           i {
-            margin-right: -5px;
+            font-size: 16px;
+            margin-right: -4px;
           }
         }
 
         .button-group {
-          margin-right: 10px;
+          margin-right: 5px;
         }
       }
     }
   }
-
-  @media (width >= 1px) and (width <= 1600px) {
-    .left-content{
-      &__title{
-        &.header {
-          height: 42px;
-
-          .category-search {
-            font-size: 16px;
-            margin-left: 5px;
-            top: 0;
-
-            i {
-              font-size: 16px;
-              margin-right: -4px;
-            }
-          }
-
-          .button-group {
-            margin-right: 5px;
-          }
-        }
-      }
-    }
-  }
+}
 </style>

@@ -88,6 +88,7 @@ export default {
         })
         .finally(() => {
           state.loading = false
+          console.log(state.data, 'state.data record lang check')
         })
     }
 

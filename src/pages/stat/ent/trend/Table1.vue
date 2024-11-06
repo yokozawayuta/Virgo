@@ -101,7 +101,7 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list || [])
-
+      console.log(dataTmp, 'dataTmp')
       if (props.data.total_data) {
         if (props.segmentType !== 'maker') {
           dataTmp.push(props.data.total_data.condition_sum)
@@ -152,6 +152,7 @@ export default {
           total[props.showType + '_' + 'share']
         )
         state.result.push(trendObj)
+        console.log(trendObj, 'trendObj')
       })
     }
 
