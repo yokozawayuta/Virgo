@@ -1,5 +1,6 @@
 export default {
   $all: 'ALL',
+  $allMalls: 'All Malls',
   $asinAnalysis: 'ASIN Analysis',
   $asinList: 'ASIN List',
   $asinAll: 'All ASINs',

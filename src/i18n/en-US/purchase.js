@@ -22,5 +22,20 @@ export default {
   $orClickToUpload: 'Click to upload',
   $forFirstTimeUsing: 'For First-Time Users',
   $uploadSizeIsMax100kb:
-    'The maximum file size for upload is 1000 entries (100KB).'
+    'The maximum file size for upload is 1000 entries (100KB).',
+  $purchaseList: 'Purchase List',
+  $7days: '7 days',
+  $30days: '30 days',
+  $90days: '90 days',
+  $category: 'Category',
+  $settingsSaved: 'Settings have been saved',
+  $dataFetchFailed: 'Failed to fetch data',
+  $janCodeTemplateFormat: 'Please fill in the JAN code in template format.',
+  $janCodeErrorAtLine: 'JAN code error at line',
+  $janCodeErrorAtLine2: 'in template file.',
+  $fileUploadSuccess: 'File uploaded successfully',
+  $noSavedSettings: 'No saved settings.',
+  $yes: 'Yes',
+  $no: 'No',
+  $searchAndDownload: 'Searched and downloaded the file simultaneously.'
 }

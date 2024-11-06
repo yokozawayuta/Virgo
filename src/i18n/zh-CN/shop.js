@@ -144,7 +144,8 @@ const list = {
   $shop_list_64: '成功添加',
   $shop_list_65: '失败（30天内不能删除）',
   $shop_list_66:
-    '上升指数显示上月1日至Yahoo最新更新期间，销售指数急剧上升的数值。'
+    '上升指数显示上月1日至Yahoo最新更新期间，销售指数急剧上升的数值。',
+  $shop_not_added: '尚未添加到店铺列表中。'
 }
 
 const compareShop = {

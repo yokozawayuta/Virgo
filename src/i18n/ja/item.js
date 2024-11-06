@@ -1,5 +1,6 @@
 export default {
   $all: 'ALL',
+  $allMalls: 'すべてのモール',
   $asinAnalysis: 'ASIN分析',
   $asinList: 'ASIN一覧 ',
   $asinAll: 'ASIN全体',

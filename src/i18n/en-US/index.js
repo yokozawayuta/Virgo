@@ -1,6 +1,9 @@
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
+import numUnit from './numUnit.js'
+import personal from './personal.js'
+import plan from './plan.js'
 import purchase from './purchase.js'
 import shop from './shop.js'
 import stat from './stat.js'
@@ -12,6 +15,9 @@ export default {
   ...dashboard,
   ...purchase,
   ...layout,
+  ...personal,
+  ...plan,
+  ...numUnit,
   // Error messageπ
   $permissionDenied: 'Permission Denied',
   //

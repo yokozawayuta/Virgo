@@ -21,5 +21,20 @@ export default {
   $dropHereToUpload: '拖放文件到此处，或',
   $orClickToUpload: '点击上传',
   $forFirstTimeUsing: '首次使用的用户请参考',
-  $uploadSizeIsMax100kb: '可上传的文件大小上限为1000个条目（100KB）。'
+  $uploadSizeIsMax100kb: '可上传的文件大小上限为1000个条目（100KB）。',
+  $purchaseList: '采购清单',
+  $7days: '7天',
+  $30days: '30天',
+  $90days: '90天',
+  $category: '类别',
+  $settingsSaved: '设置已保存',
+  $dataFetchFailed: '数据获取失败',
+  $janCodeTemplateFormat: '请按模板格式填写JAN码。',
+  $janCodeErrorAtLine: '模板文件第',
+  $janCodeErrorAtLine２: '行，JAN码错误。',
+  $fileUploadSuccess: '文件上传成功',
+  $noSavedSettings: '没有保存的设置。',
+  $yes: '可',
+  $no: '否',
+  $searchAndDownload: '同时搜索并下载了文件。'
 }

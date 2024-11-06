@@ -1,5 +1,6 @@
 export default {
   $all: '全部',
+  $allMalls: '所有商场',
   $asinAnalysis: 'ASIN分析',
   $asinList: 'ASIN列表',
   $asinAll: 'ASIN整体',
