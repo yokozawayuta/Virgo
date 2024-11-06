@@ -54,7 +54,7 @@
           >
             <template #empty>
               <div style="color: #000">
-                まだショップ一覧には追加されていません。
+                {{ $t('$shop_not_added') }}
               </div>
             </template>
           </NTable>

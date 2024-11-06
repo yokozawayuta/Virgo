@@ -243,7 +243,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
+import { reactive, toRefs, onMounted, watch, nextTick, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -320,7 +320,7 @@ export default {
       dialogShow: false,
       categoryRef: null,
       formRef: null,
-      breadCrumb: [
+      breadCrumb: computed(() => [
         {
           title:
             route.query?.Cpage?.replace(
@@ -331,7 +331,7 @@ export default {
         { title: $t('$shop_search_21') },
         { title: $t('$shop_search_22') },
         { title: $t('$shop_search_23') }
-      ],
+      ]),
       mixParams: {}
     })
 
