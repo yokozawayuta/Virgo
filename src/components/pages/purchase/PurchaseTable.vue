@@ -2,13 +2,13 @@
   <ResultFrame>
     <ChartFrame>
       <template #title>
-        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10"/>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         仕入れリスト一覧
       </template>
       <template #btns>
-          <div class="q-mr-xs" ></div>
-          <div class="q-mr-md"></div>
-        </template>
+        <div class="q-mr-xs"></div>
+        <div class="q-mr-md"></div>
+      </template>
       <template #content>
         <div class="table-content" v-loading2="loading">
           <NTable
@@ -38,15 +38,16 @@
   </ResultFrame>
 </template>
 <script>
-import {defineComponent, reactive, toRefs, ref} from 'vue'
+import { defineComponent, reactive, toRefs, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import { useMixPagination } from 'src/util/mixPagination.js'
 
-import {ChartFrame, NTable, ResultFrame} from 'src/components/'
+import { ChartFrame, NTable, ResultFrame } from 'src/components/'
 
 import { getPurchaseList } from '@/api/purchase.js'
 
@@ -56,7 +57,7 @@ export default defineComponent({
   components: {
     ResultFrame,
     ChartFrame,
-    NTable,
+    NTable
   },
   emits: ['getRequestParams'],
   props: {
@@ -81,206 +82,220 @@ export default defineComponent({
       tableName: [],
       myCurPage: 1,
       compareRef: null,
-      isShow : false
+      isShow: false
     })
-    state.tableName.push(
-      {
-        label: 'JAN',
-        minWidth: 65,
-        width: 132,
-        fixed: 'left',
-        prop: 'jan',
-        align: 'left',
-        sortable: 'custom',
-        render(h, scope) {
-          return scope.jan
-        }
-      },{
-        label: $t('$purchaseJudgement'),
-        width: 60,
-        fixed: 'left',
-        prop: 'can_purchase',
-        sortable: 'custom',
-        render(h, scope) {
-          return h(
-            'span',
-            {
-              class: scope.can_purchase > 0 ? 'postage-green' :'postage-red'
-            },
-            scope.can_purchase > 0 ? '可' : '否')
-        }
-      },{
-        label: $t('$itemName'),
-        minWidth: 120,
-        fixed: 'left',
-        align: 'left',
-        render(h, scope) {
-          return h(
-            'span',
-            {
-              style: 'font-size: 13px;',
-              title: scope.name
-            },
-            trim(scope.name,48)
-          )
-        }
-      },{
-        label: $t('$recPurchaseNum'),
-        width: 55,
-        fixed: 'left',
-        prop: 'rec_purchase_num',
-        sortable: 'custom',
-        align: 'right',
-        render(h, scope) {
-          const comma = scope.rec_purchase_num ? Number(scope.rec_purchase_num).toLocaleString() : '--'
-          return comma
-        }
-      },{
-        label: $t('$recPrice'),
-        width: 70,
-        fixed: 'left',
-        prop: 'rec_price',
-        sortable: 'custom',
-        align: 'right',
-        render(h, scope) {
-          const comma = scope.rec_price ? Number(scope.rec_price).toLocaleString() : '--'
-          return comma
-        }
-      },{
-        label: $t('$rakuten'),
-        headerRender(h, _) {
-          return h('span', {},
-          [
-            h('span', {}, $t('$rakuten'))
-          ])
-        },
-        children: [
-          {
-            label: 'ジャンル',
-            minWidth: 120,
-            prop: 'ジャンル',
-            align: 'left',
-            headerRender(h) {
-              return (
-                <div>
-                  <span> {'ジャンル'}</span>
-                  <Tooltip msg={'ジャンル'}></Tooltip>
-                </div>
-              )
-            },
-            render(h, scope ) {
-              const text =  scope['1'] ?  scope['1'].cid_path_name : ''
-              const trimmedText = decoration(trim(text, 45))
 
-              return h(
-                'span',
-                {
-                  style: 'font-size: 13px;',
-                  title: text
-                },
-                trimmedText.map(part =>
-                  h(
-                    'span',
-                    {
-                      style: part.isDecorated ? 'display: inline-block; color: orange; margin: 0 4px;' : '',
-                    },
-                    part.text
-                  )
-                )
-              )
-            }
+    const initTableName = () => {
+      state.tableName = []
+      state.tableName.push(
+        {
+          label: 'JAN',
+          minWidth: 65,
+          width: 132,
+          fixed: 'left',
+          prop: 'jan',
+          align: 'left',
+          sortable: 'custom',
+          render(h, scope) {
+            return scope.jan
           }
-        ]
-      },{
-        label: $t('$yahoo'),
-        headerRender(h, _) {
-          return h('span', {},
-          [
-            h('span', {}, $t('$yahoo'))
-          ])
         },
-        children: [
-          {
-            label: 'ジャンル',
-            minWidth: 120,
-            prop: 'ジャンル',
-            align: 'left',
-            headerRender(h) {
-              return (
-                <div>
-                  <span> {'ジャンル'}</span>
-                  <Tooltip msg={'ジャンル'}></Tooltip>
-                </div>
-              )
-            },
-            render(h, scope) {
-              const text = scope['2'] ? scope['2'].cid_path_name : ''
-              const trimmedText = decoration(trim(text, 45))
-              return h(
-                'span',
-                {
-                  style: 'font-size: 13px;',
-                  title: text
-                },
-                trimmedText.map(part =>
-                  h(
-                    'span',
-                    {
-                      style: part.isDecorated ? 'display: inline-block; color: orange; margin: 0 4px;' : '',
-                    },
-                    part.text
-                  )
-                )
-              )
-            }
+        {
+          label: $t('$purchaseJudgement'),
+          width: 60,
+          fixed: 'left',
+          prop: 'can_purchase',
+          sortable: 'custom',
+          render(h, scope) {
+            return h(
+              'span',
+              {
+                class: scope.can_purchase > 0 ? 'postage-green' : 'postage-red'
+              },
+              scope.can_purchase > 0 ? $t('$yes') : $t('$no')
+            )
           }
-        ]
-      },{
-        label: $t('$amazon'),
-        headerRender(h, _) {
-          return h('span', {},
-          [
-            h('span', {}, $t('$amazon'))
-          ])
         },
-        children: [
-          {
-            label: 'ジャンル',
-            minWidth: 120,
-            prop: 'ジャンル',
-            align: 'left',
-            headerRender(h) {
-              return (
-                <div>
-                  <span> {'ジャンル'}</span>
-                  <Tooltip msg={'ジャンル'}></Tooltip>
-                </div>
-              )
-            },
-            render(h, scope) {
-              const text = scope['3'] ? scope['3'].cid_path_name : ''
-              const trimmedText = decoration(trim(text, 45))
-              return  h(
-                'span',
-                {
-                  style: 'font-size: 13px;',
-                  title: text
-                },
-                trimmedText.map(part =>
-                  h(
-                    'span',
-                    {
-                      style: part.isDecorated ? 'display: inline-block; color: orange; margin: 0 4px;' : '',
-                    },
-                    part.text
+        {
+          label: $t('$itemName'),
+          minWidth: 120,
+          fixed: 'left',
+          align: 'left',
+          render(h, scope) {
+            return h(
+              'span',
+              {
+                style: 'font-size: 13px;',
+                title: scope.name
+              },
+              trim(scope.name, 48)
+            )
+          }
+        },
+        {
+          label: $t('$recPurchaseNum'),
+          width: 55,
+          fixed: 'left',
+          prop: 'rec_purchase_num',
+          sortable: 'custom',
+          align: 'right',
+          render(h, scope) {
+            const comma = scope.rec_purchase_num
+              ? Number(scope.rec_purchase_num).toLocaleString()
+              : '--'
+            return comma
+          }
+        },
+        {
+          label: $t('$recPrice'),
+          width: 70,
+          fixed: 'left',
+          prop: 'rec_price',
+          sortable: 'custom',
+          align: 'right',
+          render(h, scope) {
+            const comma = scope.rec_price
+              ? Number(scope.rec_price).toLocaleString()
+              : '--'
+            return comma
+          }
+        },
+        {
+          label: $t('$rakuten'),
+          headerRender(h, _) {
+            return h('span', {}, [h('span', {}, $t('$rakuten'))])
+          },
+          children: [
+            {
+              label: $t('$category'),
+              minWidth: 120,
+              prop: $t('$category'),
+              align: 'left',
+              headerRender(h) {
+                return (
+                  <div>
+                    <span> {$t('$category')}</span>
+                    <Tooltip msg={$t('$category')}></Tooltip>
+                  </div>
+                )
+              },
+              render(h, scope) {
+                const text = scope['1'] ? scope['1'].cid_path_name : ''
+                const trimmedText = decoration(trim(text, 45))
+
+                return h(
+                  'span',
+                  {
+                    style: 'font-size: 13px;',
+                    title: text
+                  },
+                  trimmedText.map((part) =>
+                    h(
+                      'span',
+                      {
+                        style: part.isDecorated
+                          ? 'display: inline-block; color: orange; margin: 0 4px;'
+                          : ''
+                      },
+                      part.text
+                    )
                   )
                 )
-              )
+              }
             }
-          }
-        ]
-      }
-    )
+          ]
+        },
+        {
+          label: $t('$yahoo'),
+          headerRender(h, _) {
+            return h('span', {}, [h('span', {}, $t('$yahoo'))])
+          },
+          children: [
+            {
+              label: $t('$category'),
+              minWidth: 120,
+              prop: $t('$category'),
+              align: 'left',
+              headerRender(h) {
+                return (
+                  <div>
+                    <span> {$t('$category')}</span>
+                    <Tooltip msg={$t('$category')}></Tooltip>
+                  </div>
+                )
+              },
+              render(h, scope) {
+                const text = scope['2'] ? scope['2'].cid_path_name : ''
+                const trimmedText = decoration(trim(text, 45))
+                return h(
+                  'span',
+                  {
+                    style: 'font-size: 13px;',
+                    title: text
+                  },
+                  trimmedText.map((part) =>
+                    h(
+                      'span',
+                      {
+                        style: part.isDecorated
+                          ? 'display: inline-block; color: orange; margin: 0 4px;'
+                          : ''
+                      },
+                      part.text
+                    )
+                  )
+                )
+              }
+            }
+          ]
+        },
+        {
+          label: $t('$amazon'),
+          headerRender(h, _) {
+            return h('span', {}, [h('span', {}, $t('$amazon'))])
+          },
+          children: [
+            {
+              label: $t('$category'),
+              minWidth: 120,
+              prop: $t('$category'),
+              align: 'left',
+              headerRender(h) {
+                return (
+                  <div>
+                    <span> {$t('$category')}</span>
+                    <Tooltip msg={$t('$category')}></Tooltip>
+                  </div>
+                )
+              },
+              render(h, scope) {
+                const text = scope['3'] ? scope['3'].cid_path_name : ''
+                const trimmedText = decoration(trim(text, 45))
+                return h(
+                  'span',
+                  {
+                    style: 'font-size: 13px;',
+                    title: text
+                  },
+                  trimmedText.map((part) =>
+                    h(
+                      'span',
+                      {
+                        style: part.isDecorated
+                          ? 'display: inline-block; color: orange; margin: 0 4px;'
+                          : ''
+                      },
+                      part.text
+                    )
+                  )
+                )
+              }
+            }
+          ]
+        }
+      )
+    }
+    initTableName()
 
     const resultFunction = (data) => {
       return data
@@ -304,29 +319,32 @@ export default defineComponent({
     // pagination query function
     const fetchItemData = async (sort) => {
       // 1.edit defaultSort
-      if(sort.prop){
+      if (sort.prop) {
         defaultSort.value.prop = sort.prop
       }
-      if(sort.order){
+      if (sort.order) {
         defaultSort.value.order = sort.order
       }
       // 2.get param by callback function and query api
-      emit('getRequestParams',{callback:(param)=>{
-        // set params
-        mixParams.params = {
-          order_type : defaultSort.value.order === 'ascending' ? 'asc' : 'desc',
-          sort_type : defaultSort.value.prop,
-          ...param
+      emit('getRequestParams', {
+        callback: (param) => {
+          // set params
+          mixParams.params = {
+            order_type:
+              defaultSort.value.order === 'ascending' ? 'asc' : 'desc',
+            sort_type: defaultSort.value.prop,
+            ...param
+          }
+          // query Api
+          queryData(1, true)
         }
-        // query Api
-        queryData(1, true)
-      }})
+      })
 
-      ElMessage.success('検索と同時にファイルをダウンロードしました。')
+      ElMessage.success($t('$searchAndDownload'))
     }
 
     const trim = (str, length) => {
-      if(str){
+      if (str) {
         if (str.length > length) {
           const trimmedString = str.substr(0, length)
           return trimmedString + '...'
@@ -341,21 +359,29 @@ export default defineComponent({
     const decoration = (str) => {
       if (!str) return []
 
-      const parts = str.split(/(»)/).map(part => {
+      const parts = str.split(/(»)/).map((part) => {
         if (part === '»') {
           return {
             text: part,
-            isDecorated: true,
-          };
+            isDecorated: true
+          }
         }
         return {
           text: part,
-          isDecorated: false,
+          isDecorated: false
         }
       })
 
       return parts
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        initTableName()
+      }
+    )
 
     return {
       loading,
@@ -368,7 +394,7 @@ export default defineComponent({
       queryData,
       resize,
       ...toRefs(state),
-      fetchItemData,
+      fetchItemData
     }
   }
 })
@@ -380,7 +406,7 @@ export default defineComponent({
 
 :deep(.el-table th .cell) {
   line-height: 110% !important;
-  padding: 0 6px!important;
+  padding: 0 6px !important;
 }
 
 :deep(.el-pagination) {
@@ -403,8 +429,8 @@ export default defineComponent({
 }
 
 :deep(.el-table .cell) {
-  color: #333!important;
-  padding: 0 12px!important;
+  color: #333 !important;
+  padding: 0 12px !important;
 }
 
 :deep(.el-table .cell a) {
@@ -432,7 +458,7 @@ export default defineComponent({
 
 :deep(.register-btn) {
   background: #fff;
-  border: 1px solid #DCDFE6;
+  border: 1px solid #dcdfe6;
   border-radius: 4px;
   cursor: pointer;
   padding: 4px 12px;
@@ -441,7 +467,7 @@ export default defineComponent({
 :deep(.group-btn) {
   align-items: center;
   background: #fff;
-  border: 1px solid #DCDFE6;
+  border: 1px solid #dcdfe6;
   border-radius: 4px;
   cursor: pointer;
   display: flex;
@@ -459,13 +485,13 @@ export default defineComponent({
 }
 
 :deep(.postage-green) {
-  background-color: #F47459;
+  background-color: #f47459;
   display: inline-block;
   padding: 0 2px;
 }
 
 :deep(.postage-red) {
-  background-color: #7E84A3;
+  background-color: #7e84a3;
   display: inline-block;
   padding: 0 2px;
 }
