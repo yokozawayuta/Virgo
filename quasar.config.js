@@ -12,7 +12,30 @@
 const ESLintPlugin = require('eslint-webpack-plugin')
 const path = require('path')
 const { configure } = require('quasar/wrappers')
+
 module.exports = configure(function (ctx) {
+  const env = (function getEnv() {
+    switch (process.env.NODE_ENV) {
+      case 'local':
+        return require('./config/.env.local.json')
+      case 'testa':
+        return require('./config/.env.testa.json')
+      case 'testb':
+        return require('./config/.env.testb.json')
+      case 'testb2':
+        return require('./config/.env.testb2.json')
+      case 'testb3':
+        return require('./config/.env.testb3.json')
+      case 'testb4':
+        return require('./config/.env.testb4.json')
+      case 'testb5':
+        return require('./config/.env.testb5.json')
+      case 'pre':
+        return require('./config/.env.pre.json')
+      case 'prod':
+        return require('./config/.env.prod.json')
+    }
+  })()
   return {
     // https://v2.quasar.dev/quasar-cli-webpack/supporting-ts
     supportTS: false,
@@ -47,28 +70,7 @@ module.exports = configure(function (ctx) {
     build: {
       vueRouterMode: 'history', // available values: 'hash', 'history'
       devtool: 'source-map',
-      env: (function getEnv() {
-        switch (process.env.NODE_ENV) {
-          case 'local':
-            return require('./config/.env.local.json')
-          case 'testa':
-            return require('./config/.env.testa.json')
-          case 'testb':
-            return require('./config/.env.testb.json')
-          case 'testb2':
-            return require('./config/.env.testb2.json')
-          case 'testb3':
-            return require('./config/.env.testb3.json')
-          case 'testb4':
-            return require('./config/.env.testb4.json')
-          case 'testb5':
-            return require('./config/.env.testb5.json')
-          case 'pre':
-            return require('./config/.env.pre.json')
-          case 'prod':
-            return require('./config/.env.prod.json')
-        }
-      })(),
+      env,
       extendWebpack(cfg){
         cfg.resolve.alias = {
           ...cfg.resolve.alias,
@@ -135,7 +137,7 @@ module.exports = configure(function (ctx) {
       proxy: {
         '/api': {
           // '/api'是代理标识，用于告诉node，url前面是/api的就是使用代理的
-          target: 'https://ec-test4.nint.jp/api',
+          target: env.API_URL,
           // target: 'http://ec.tnint.jp/api',
           changeOrigin: true, // 是否跨域
           pathRewrite: {
