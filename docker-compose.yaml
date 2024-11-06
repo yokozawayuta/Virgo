@@ -1,8 +1,9 @@
 services:
-  app:
+  virgo:
     build:
       context: .
       dockerfile: docker/Dockerfile.dev
+    container_name: virgo
     volumes:
       - .:/app
       - /app/node_modules
@@ -10,3 +11,21 @@ services:
       - '8081:8081'
     environment:
       - NODE_ENV=local
+    networks:
+      - app-network
+
+  nginx:
+      build:
+        context: .
+        dockerfile: docker/Dockerfile.nginx
+      container_name: nginx
+      ports:
+        - "80:80"
+      depends_on:
+        - virgo
+      networks:
+        - app-network
+
+networks:
+  app-network:
+    driver: bridge
