@@ -103,7 +103,7 @@
                   @click="showDialog(item)"
                 >
                   <i class="fas fa-yen-sign"></i>
-                  売上を見る
+                  {{ $t('$viewSales') }}
                 </button>
 
                 <div
@@ -112,9 +112,9 @@
                 >
                   <span class="">
                     <i class="fas fa-yen-sign"></i>
-                    売上：
+                    {{ $t('$sales') }}:
                     {{ numFormat(item['sales_total'] / 1000) }}
-                    千円
+                    {{ $t('$thousandYen') }}
                   </span>
                 </div>
               </template>
@@ -149,7 +149,7 @@
             <template v-if="type === 'search' || type === 'detail'">
               <div class="tit">
                 <i class="fa fa-calendar"></i>
-                最新ランクイン情報({{ item.early_date }})
+                {{ $t('$latestRankingInfo') }}({{ item.early_date }})
               </div>
             </template>
             <template v-if="type === 'search'">
@@ -176,10 +176,10 @@
       </ul>
     </template>
     <div v-else-if="noCondition" class="b-flex b-justify-center">
-      {{ $t('キーワードを入力し、「検索」ボタンを押してください。') }}
+      {{ $t('$enterKeyword') }}
     </div>
     <div v-else-if="!loading" class="b-flex b-justify-center">
-      {{ $t('検索条件に一致する商品は見つかりませんでした') }}
+      {{ $t('$noResults') }}
     </div>
 
     <div class="shop-pagination-content" v-if="type !== 'detail'">
@@ -202,43 +202,43 @@
     modal-class="nint-dialog"
     @keyup.enter="setNoticeItems"
   >
-    <div style="font-weight: 500!important">
+    <div style="font-weight: 500 !important">
       <span v-if="count === 0">
         <p
           class="flex-inline flex-center b-flex"
-          style="margin-bottom: 0; width: 100%;"
+          style="margin-bottom: 0; width: 100%"
         >
-          あと
-          <span class="text-ec" style="color: #bf1300; font-size: 20px;">0</span>
-          商品ご覧いただけます
+          {{ $t('$and') }}
+          <span class="text-ec" style="color: #bf1300; font-size: 20px">0</span>
+          {{ $t('$viewProduct') }}
         </p>
-        <p style="margin-bottom: 0; text-align: right; width: 100%;">
-          1か月に
+        <p style="margin-bottom: 0; text-align: right; width: 100%">
+          {{ $t('$oneMonth') }}
           <span class="text-ec" style="font-size: 20px">5</span>
-          商品のみご覧いただけます。
+          {{ $t('$viewOnlyProducts') }}
         </p>
         <p style="color: #08a0e3; font-size: 14px; margin-bottom: 0">
-          有料版をご利用いただくと商品単位の売上はもちろん、出店ショップの月商やモール全体の流通額などがご覧いただけます。
+          {{ $t('$paidVersionBenefits') }}
         </p>
       </span>
       <span v-else>
         <p
           class="flex-inline flex-center b-flex"
-          style="margin-bottom: 0; width: 100%;"
+          style="margin-bottom: 0; width: 100%"
         >
-          あと
-          <span class="text-ec" style="color: #08a0e3; font-size: 20px;">
+          {{ $t('$and') }}
+          <span class="text-ec" style="color: #08a0e3; font-size: 20px">
             {{ count }}
           </span>
-          商品ご覧いただけます
+          {{ $t('$viewProduct') }}
         </p>
-        <p style="margin-bottom: 0; text-align: right; width: 100%; ">
-          1か月に
+        <p style="margin-bottom: 0; text-align: right; width: 100%">
+          {{ $t('$oneMonth') }}
           <span class="text-ec" style="font-size: 20px">5</span>
-          商品のみご覧いただけます。
+          {{ $t('$viewOnlyProducts') }}
         </p>
         <p style="color: #08a0e3; font-size: 14px; margin-bottom: 0">
-          有料版をご利用いただくと商品単位の売上はもちろん、出店ショップの月商やモール全体の流通額などがご覧いただけます。
+          {{ $t('$paidVersionBenefits') }}
         </p>
       </span>
     </div>
@@ -248,7 +248,9 @@
         <el-button @click="hideDialog">
           {{ $t('$cancel') }}
         </el-button>
-        <el-button class="active" @click="viewSales()">決定する</el-button>
+        <el-button class="active" @click="viewSales()">
+          {{ $t('$confirm') }}
+        </el-button>
       </span>
     </template>
   </el-dialog-v2>
