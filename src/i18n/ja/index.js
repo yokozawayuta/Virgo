@@ -321,5 +321,6 @@ export default {
   $uiTextAmazonV2: '（不明）',
   // $uiTextAmazonV3: '正式版',
   // $uiTextAmazonV4: 'β版',
-  $uiTextUnKnownAlgorism: '不明なアルゴリズム'
+  $uiTextUnKnownAlgorism: '不明なアルゴリズム',
+  $advancedSearch: 'こだわり検索'
 }

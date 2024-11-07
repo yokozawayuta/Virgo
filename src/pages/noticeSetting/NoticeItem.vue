@@ -87,6 +87,7 @@
       :selectFunc="selectFunc"
       @changeSort="getItemData('order', $event)"
       @checkSelect="checkSelect"
+      @tableRefReady="tableRefReady"
     >
       <template v-slot:empty>
         <div class="noData">
@@ -211,7 +212,7 @@ import { numFormat } from '@/util/numFormat'
 
 export default defineComponent({
   components: { NormalBtn, NTable },
-  setup() {
+  setup(props, context) {
     const route = useRouter()
 
     const cateList = ref([])
@@ -244,7 +245,10 @@ export default defineComponent({
       order_type: '',
       title: ''
     })
+    const TableRef = ref(null)
+
     function selectFunc(row, row1) {
+      console.log(row, row1, 'selectFunc')
       if (
         row?.unique_item_code &&
         row1?.unique_item_code &&
@@ -256,13 +260,57 @@ export default defineComponent({
       }
     }
     function getNameList() {
+      console.log('getNameList')
       // ['select',  '画像','商品名', 'asin', 'category', 'shopName', 'price', '送料', '库存', 'point', '销售额', '评价', '出品', 'fba出品', '更新日期', '追加日期' ,'状态' ,'操作']
       const arr = [
         // select  画像,商品名 asin category shopName price 送料 库存 point 销售额 评价 出品 fba出品 更新日期 追加日期 状态 操作
         {
+          headerRender(h, scope) {
+            const vnode = h('div', [
+              h('input', {
+                type: 'checkbox',
+                id: 'checkAll',
+                onChange(event) {
+                  console.log(TableRef.value)
+                  console.log(event, 'event')
+                  if (TableRef.value) {
+                    console.log(NTable.value)
+                    TableRef.value.selectHandle()
+                  }
+                },
+                class: 'all-check'
+              }),
+              h(
+                'label',
+                {
+                  for: 'checkAll'
+                },
+                $t('$choose')
+              )
+            ])
+            return vnode
+          },
           label: $t('$choose'),
-          width: 80,
-          type: 'selection'
+          fixed: true,
+          width: 'auto',
+          // type: 'selection',
+
+          render(h, scope) {
+            return h('input', {
+              type: 'checkbox',
+              onChange(event) {
+                console.log(scope)
+                console.log(TableRef.value)
+
+                if (TableRef.value) {
+                  console.log(TableRef.value)
+                  console.log(scope.item_title)
+
+                  // NtableRef.value.selectHandle(scope.row)
+                }
+              }
+            })
+          }
         },
         {
           label: $t('$itemImg'),
@@ -706,9 +754,7 @@ export default defineComponent({
         arr1.splice(-1, 1)
       }
       state.tableName = cloneDeep(arr1)
-      console.log(arr, 'arr')
-      console.log(arr1, 'arr1')
-      console.log(state.tableName, 'state.tableName')
+      console.log(arr1)
     }
     getNameList()
     // 追加编辑单选切换
@@ -735,6 +781,7 @@ export default defineComponent({
     watch(
       () => langStore.state.lang.language,
       () => {
+        console.log('langStore')
         getNameList()
       }
     )
@@ -879,6 +926,7 @@ export default defineComponent({
           state.showCancel = false
         }
       })
+      console.log(data, 'checkSelect')
     }
     function cancelItem() {
       const params = {
@@ -955,6 +1003,11 @@ export default defineComponent({
       const url = `${process.env.BASEURL}/v/item?Cpage=${state.market}`
       location.href = url
     }
+
+    function tableRefReady(ref) {
+      console.log(ref.value)
+    }
+
     return {
       ...toRefs(state),
       params,
@@ -973,7 +1026,9 @@ export default defineComponent({
       setNotice,
       openSetDialog,
       getNameList,
-      goToItemAnalyse
+      goToItemAnalyse,
+
+      tableRefReady
     }
   }
 })

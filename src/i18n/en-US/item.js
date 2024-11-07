@@ -239,5 +239,6 @@ export default {
     'Latest date on which Nint could obtain price information based on rankings and multiple sources',
   $item_price_tooltip:
     'If price information was not obtained on the given date, the price for the nearest available date is displayed.',
-  $decision: 'Decision'
+  $decision: 'Decision',
+  $advancedSearch: 'Advanced Search'
 }
