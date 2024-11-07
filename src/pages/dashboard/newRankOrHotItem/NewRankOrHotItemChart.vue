@@ -21,7 +21,7 @@
         </span>
       </span>
       <span v-if="data.info.market">
-        選択アルゴリズム:
+        {{ $t('$selectAlgorithm') }}:
         {{
           getCalculationName(
             data.info.market,

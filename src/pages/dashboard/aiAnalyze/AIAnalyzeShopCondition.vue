@@ -142,7 +142,6 @@ const props = defineProps({
 })
 
 const mallUpdated = () => {
-  console.log(condition.market)
   if (condition.market === 'rakuten') {
     if (rakutenShops.value.length > 0) {
       condition.platform_shop_code = rakutenShops.value[0].platform_shop_code
@@ -304,7 +303,6 @@ const changeCondition = (type) => {
       condition.sales_rise_end = ''
     }
   }
-  console.log(condition)
 }
 
 onMounted(() => {
