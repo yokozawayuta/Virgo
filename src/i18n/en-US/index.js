@@ -303,5 +303,12 @@ export default {
   $uiTextAlgorism: 'Algorithm:',
   $uiTextAmazonV1: '(Unknown)',
   $uiTextAmazonV2: '(Unknown)',
-  $uiTextUnKnownAlgorism: 'Unknown Algorithm'
+  $uiTextUnKnownAlgorism: 'Unknown Algorithm',
+  $daily: 'Daily',
+  $noResults: 'No products matched your search criteria.',
+  $enterKeyword: "Please enter a keyword and press the 'Search' button.",
+  $searchRange: 'Search Range',
+  $rankingSearch: 'Ranking Search',
+  $aggregationPeriod: 'Aggregation Period',
+  $clearSearchCriteria: 'Clear'
 }

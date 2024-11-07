@@ -322,5 +322,12 @@ export default {
   // $uiTextAmazonV3: '正式版',
   // $uiTextAmazonV4: 'β版',
   $uiTextUnKnownAlgorism: '不明なアルゴリズム',
-  $advancedSearch: 'こだわり検索'
+  $advancedSearch: 'こだわり検索',
+  $daily: 'デイリー',
+  $noResults: '検索条件に一致する商品は見つかりませんでした',
+  $enterKeyword: 'キーワードを入力し、「検索」ボタンを押してください。',
+  $searchRange: '検索範囲',
+  $rankingSearch: 'ランキング検索',
+  $aggregationPeriod: '集計期間',
+  $clearSearchCriteria: '検索をクリア'
 }

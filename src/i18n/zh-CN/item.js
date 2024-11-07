@@ -224,5 +224,9 @@ export default {
   $price_date_tooltip: 'Nint基于排名、评价等信息获取的最新价格日期',
   $item_price_tooltip: '若未在当天获取到价格，将显示最近获取到的价格。',
   $decision: '决定',
-  $advancedSearch: '高级搜索'
+  $advancedSearch: '高级搜索',
+  $searchRange: '搜索范围',
+  $rankingSearch: '排行榜搜索',
+  $aggregationPeriod: '统计周期',
+  $clearSearchCriteria: '清除条件'
 }
