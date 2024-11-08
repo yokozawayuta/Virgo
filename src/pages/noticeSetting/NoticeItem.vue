@@ -86,7 +86,6 @@
       :multipleSelect="false"
       :selectFunc="selectFunc"
       @changeSort="getItemData('order', $event)"
-      @checkSelect="checkSelect"
       @tableRefReady="tableRefReady"
     >
       <template v-slot:empty>
@@ -245,10 +244,9 @@ export default defineComponent({
       order_type: '',
       title: ''
     })
-    const TableRef = ref(null)
+    // const TableRef = ref(null)
 
     function selectFunc(row, row1) {
-      console.log(row, row1, 'selectFunc')
       if (
         row?.unique_item_code &&
         row1?.unique_item_code &&
@@ -260,7 +258,6 @@ export default defineComponent({
       }
     }
     function getNameList() {
-      console.log('getNameList')
       // ['select',  '画像','商品名', 'asin', 'category', 'shopName', 'price', '送料', '库存', 'point', '销售额', '评价', '出品', 'fba出品', '更新日期', '追加日期' ,'状态' ,'操作']
       const arr = [
         // select  画像,商品名 asin category shopName price 送料 库存 point 销售额 评价 出品 fba出品 更新日期 追加日期 状态 操作
@@ -271,12 +268,7 @@ export default defineComponent({
                 type: 'checkbox',
                 id: 'checkAll',
                 onChange(event) {
-                  console.log(TableRef.value)
-                  console.log(event, 'event')
-                  if (TableRef.value) {
-                    console.log(NTable.value)
-                    TableRef.value.selectHandle()
-                  }
+                  selectAllCheckBox(event.target.checked, tableData.value)
                 },
                 class: 'all-check'
               }),
@@ -298,16 +290,10 @@ export default defineComponent({
           render(h, scope) {
             return h('input', {
               type: 'checkbox',
+              class: 'each-check',
+
               onChange(event) {
-                console.log(scope)
-                console.log(TableRef.value)
-
-                if (TableRef.value) {
-                  console.log(TableRef.value)
-                  console.log(scope.item_title)
-
-                  // NtableRef.value.selectHandle(scope.row)
-                }
+                selectSingleCheckBox(event.target.checked, scope)
               }
             })
           }
@@ -754,7 +740,6 @@ export default defineComponent({
         arr1.splice(-1, 1)
       }
       state.tableName = cloneDeep(arr1)
-      console.log(arr1)
     }
     getNameList()
     // 追加编辑单选切换
@@ -781,7 +766,6 @@ export default defineComponent({
     watch(
       () => langStore.state.lang.language,
       () => {
-        console.log('langStore')
         getNameList()
       }
     )
@@ -917,17 +901,7 @@ export default defineComponent({
         deep: true
       }
     )
-    // table勾选回调
-    function checkSelect(data) {
-      state.selectData = data
-      state.showCancel = true
-      state.selectData.forEach((item) => {
-        if (item.status.notification) {
-          state.showCancel = false
-        }
-      })
-      console.log(data, 'checkSelect')
-    }
+
     function cancelItem() {
       const params = {
         market: state.market,
@@ -1004,8 +978,68 @@ export default defineComponent({
       location.href = url
     }
 
-    function tableRefReady(ref) {
-      console.log(ref.value)
+    const selectSingleCheckBox = (checked, tableData) => {
+      if (checked) {
+        checkSingleCheckbox(tableData)
+      } else {
+        clearSingleCheckbox(tableData)
+      }
+    }
+
+    const checkSingleCheckbox = (tableData) => {
+      state.selectData.push(tableData)
+      state.showCancel = true
+      state.selectData.forEach((item) => {
+        if (item.status.notification) {
+          state.showCancel = false
+        }
+      })
+    }
+
+    const clearSingleCheckbox = (tableData) => {
+      const DELETE_INDEX = state.selectData.indexOf(tableData.unique_item_code)
+      const DELETE_INDEX_FROM = 1
+      state.selectData.splice(DELETE_INDEX, DELETE_INDEX_FROM)
+
+      state.showCancel = true
+      state.selectData.forEach((item) => {
+        if (item.status.notification) {
+          state.showCancel = false
+        }
+      })
+    }
+
+    const selectAllCheckBox = (checked, tableAllData) => {
+      if (checked) {
+        checkAllCheckbox(tableAllData)
+      } else {
+        clearAllCheckbox()
+      }
+    }
+
+    const checkAllCheckbox = (tableAllData) => {
+      state.selectData = tableAllData
+      state.showCancel = true
+      state.selectData.forEach((item) => {
+        if (item.status.notification) {
+          state.showCancel = false
+        }
+      })
+
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = true
+      }
+    }
+
+    const clearAllCheckbox = () => {
+      state.selectData = []
+      state.showCancel = true
+
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = false
+      }
     }
 
     return {
@@ -1021,14 +1055,18 @@ export default defineComponent({
       cateList,
       selectFunc,
       getItemData,
-      checkSelect,
       cancelItem,
       setNotice,
       openSetDialog,
       getNameList,
       goToItemAnalyse,
 
-      tableRefReady
+      selectSingleCheckBox,
+      checkSingleCheckbox,
+      clearSingleCheckbox,
+      selectAllCheckBox,
+      checkAllCheckbox,
+      clearAllCheckbox
     }
   }
 })

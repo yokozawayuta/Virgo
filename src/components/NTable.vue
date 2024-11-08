@@ -29,14 +29,7 @@
   </div>
 </template>
 <script>
-import {
-  defineComponent,
-  nextTick,
-  onUpdated,
-  ref,
-  watch,
-  onMounted
-} from 'vue'
+import { defineComponent, nextTick, onUpdated, ref, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -118,7 +111,6 @@ export default defineComponent({
         }
       }
       context.emit('checkSelect', codeList.value)
-      console.log('selectHandle')
     }
     // 全选
     function selectAllHandle(val) {
@@ -155,7 +147,6 @@ export default defineComponent({
 
     onUpdated(() => {
       nextTick(() => {
-        console.log(clearSelection())
         if (prop.tableData.length > 0) {
           adjustColumnWidth()
           if (!prop.cancelStickyScroller) {
@@ -264,19 +255,6 @@ export default defineComponent({
     function scrollToTop() {
       TableRef.value.setScrollTop(0)
     }
-
-    onMounted(() => {
-      nextTick(() => {
-        if (TableRef.value) {
-          context.emit('tableRefReady', TableRef) // 親に孫のrefを渡す
-          console.log(TableRef.value.selectHandle, 'Ntable')
-          console.log(TableRef.value, 'table $el')
-        }
-        // context.emit('tableRefReady', TableRef)
-        // // 親に孫の ref を渡す
-        // console.log(TableRef.value.selectHandle, 'Ntable')
-      })
-    })
 
     return {
       TableRef,
