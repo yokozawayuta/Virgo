@@ -27,7 +27,12 @@ const dashboard = {
   $warning_date: '请选择时间段',
   $warning_category: '请选择类别',
   $warning_max: '超出字符限制。',
-  $warning_shops_5: '最多可以添加5个店铺。'
+  $warning_shops_5: '最多可以添加5个店铺。',
+  $warningCategory: '请选择类别',
+  $selectItemsWarning:
+    '商品数量选择应在一年内，并且不超过第二层级（LV2类目）。',
+  $priceExceededWarning: '价格已超出最大值',
+  $requestTimeoutWarning: '请求超时，请稍后再试！'
 }
 
 const dashboard2 = {

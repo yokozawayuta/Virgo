@@ -236,5 +236,7 @@ export default {
     'ランキング掲載や複数の情報を元にNintが価格を取得できた最新日',
   $item_price_tooltip:
     '該当日に価格が取得できていない場合があります。その場合は直近で取得できた日の価格を表示しています。',
-  $decision: '決定'
+  $decision: '決定',
+  $firstAcquisitionDate: '初回取得日',
+  $rankingEntryDate: 'ランク入り日'
 }

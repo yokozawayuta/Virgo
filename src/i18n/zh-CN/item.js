@@ -228,5 +228,7 @@ export default {
   $searchRange: '搜索范围',
   $rankingSearch: '排行榜搜索',
   $aggregationPeriod: '统计周期',
-  $clearSearchCriteria: '清除条件'
+  $clearSearchCriteria: '清除条件',
+  $firstAcquisitionDate: '首次获取日期',
+  $rankingEntryDate: '入榜日期'
 }

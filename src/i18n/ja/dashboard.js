@@ -285,5 +285,11 @@ export default {
   $samePointChange: '同じ件数です。',
   $pointUnits: '商品です。',
   $pointChangeComparison: '（ポイント変更した商品数は',
-  $comparedWith: 'と比べて'
+  $comparedWith: 'と比べて',
+  $warningCategory: 'カテゴリを選択してください',
+  $selectItemsWarning:
+    '商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。',
+  $priceExceededWarning: '価格が最大値を超えています',
+  $requestTimeoutWarning:
+    'リクエストがタイムアウトしました。後でもう一度お試しください。!'
 }

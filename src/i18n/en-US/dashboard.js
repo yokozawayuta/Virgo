@@ -309,5 +309,10 @@ export default {
   $samePointChange: 'The number of point-changed products is the same.',
   $pointUnits: 'products.',
   $pointChangeComparison: '(The number of point-changed products was',
-  $comparedWith: 'compared with'
+  $comparedWith: 'compared with',
+  $warningCategory: 'Please select a category',
+  $selectItemsWarning:
+    'For item selection, the period should be within one year and below the second level (LV2 genre).',
+  $priceExceededWarning: 'The price has exceeded the maximum value',
+  $requestTimeoutWarning: 'The request has timed out. Please try again later!'
 }

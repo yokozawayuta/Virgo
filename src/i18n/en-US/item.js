@@ -240,5 +240,7 @@ export default {
   $item_price_tooltip:
     'If price information was not obtained on the given date, the price for the nearest available date is displayed.',
   $decision: 'Decision',
-  $advancedSearch: 'Advanced Search'
+  $advancedSearch: 'Advanced Search',
+  $firstAcquisitionDate: 'First Acquisition Date',
+  $rankingEntryDate: 'Ranking Entry Date'
 }
