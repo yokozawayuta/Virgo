@@ -49,7 +49,9 @@
             content-style=" opacity:0.9;width:170px;z-index: 999999999999;"
           >
             <template #label>
-              <span v-if="allPlatform">すべて</span>
+              <span v-if="allPlatform">
+                {{ $t('$layouts_all') }}
+              </span>
               <span style="text-transform: capitalize" v-else>
                 {{ market }}
               </span>
@@ -64,7 +66,7 @@
                 ]"
               >
                 <span @click="onItemClick('rakuten')" class="noDecoration">
-                  Rakuten
+                  {{ $t('$layouts_market_rakuten') }}
                 </span>
               </q-item>
               <q-item
@@ -103,7 +105,7 @@
                 "
               >
                 <a :href="url.url24" target="_blank" class="noDecoration">
-                  {{ $t('$layouts_all_platform') }}
+                  {{ $t('$layouts_market_all_platform') }}
                 </a>
               </q-item>
               <q-item
