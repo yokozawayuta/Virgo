@@ -219,6 +219,7 @@ export default {
   $group_asin: '组ASIN',
   $group_asin_sales: '最近30天销售额',
   $group_asin_last_30_num: '数量',
+  $group_asin_last_30_sales: '销售额',
   $asin_no_shop_item: '其他（未指定店铺商品）销售前{value}/{value1}商品显示',
   $price_date: '价格获取日期',
   $price_date_tooltip: 'Nint基于排名、评价等信息获取的最新价格日期',
