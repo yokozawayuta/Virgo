@@ -73,8 +73,9 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash'
@@ -681,6 +682,14 @@ export default {
     function getAllAuth(auth) {
       return store.getters['example/getAllAuth'](auth)
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        getTableName()
+      }
+    )
 
     return {
       ...toRefs(state),

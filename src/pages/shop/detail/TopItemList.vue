@@ -105,6 +105,7 @@ import {
   onMounted
 } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { debounce } from 'lodash'
 
@@ -223,6 +224,7 @@ export default {
       order: params.order_type === 'desc' ? 'descending' : 'ascending'
     })
     function getTableName() {
+      state.tableData = []
       state.tableName = [
         // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
         {
@@ -649,6 +651,15 @@ export default {
     const submit = debounce(function () {
       getData('search', '')
     }, 500)
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        getTableName()
+        console.log(newVal)
+      }
+    )
     return {
       ...toRefs(state),
       loading,
