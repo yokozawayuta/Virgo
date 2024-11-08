@@ -3,7 +3,7 @@
     <ChartFrame>
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-        仕入れリスト一覧
+        {{ $t('$purchaseList') }}
       </template>
       <template #btns>
         <div class="q-mr-xs"></div>

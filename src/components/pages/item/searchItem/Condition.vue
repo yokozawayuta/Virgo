@@ -144,7 +144,7 @@
             <div class="reset-btn">
               <span @click="reset(true)">
                 <font-awesome-icon :icon="['fas', 'rotate-left']" />
-                リセット
+                {{ $t('$reset') }}
               </span>
               <NButton
                 id="rakuten_yahoo"
@@ -216,17 +216,17 @@ export default defineComponent({
       sale2: '',
       inventory: '',
       inventoryList: [
-        { label: '指定なし', value: '' },
-        { label: '有り', value: 1 },
-        { label: '無し', value: 0 }
+        { label: $t('$uiTextNone'), value: '' },
+        { label: $t('$yes'), value: 1 },
+        { label: $t('$no'), value: 0 }
       ],
       review1: '',
       review2: '',
       advertise: '',
       advertiseList: [
-        { label: '指定なし', value: '' },
-        { label: '有り', value: 1 },
-        { label: '無し', value: 0 }
+        { label: $t('$uiTextNone'), value: '' },
+        { label: $t('$yes'), value: 1 },
+        { label: $t('$no'), value: 0 }
       ],
       ruleForm: {
         price1: '',
@@ -340,10 +340,7 @@ export default defineComponent({
       if (state.formRef) {
         try {
           await state.formRef.validate()
-          localStorage.setItem(
-            localStorageKey,
-            JSON.stringify(params.value)
-          )
+          localStorage.setItem(localStorageKey, JSON.stringify(params.value))
           state.injectSearchParams = params.value
           emit('search')
         } catch (error) {}
@@ -355,14 +352,14 @@ export default defineComponent({
       store.getters['example/getAllAuth']('StatSimple')
     )
 
-    async function checkCidPath(params,cidPath)  {
-      if(!cidPath || cidPath===''){
-        return true;
+    async function checkCidPath(params, cidPath) {
+      if (!cidPath || cidPath === '') {
+        return true
       }
       const res = await getChildrenList(params)
       if (res.data.code === 20000) {
         const result = res.data.data.children.filter((item) => {
-          return (item.status.type === 0) && (cidPath.indexOf(item.cid_path) > -1)
+          return item.status.type === 0 && cidPath.indexOf(item.cid_path) > -1
         })
         return result.length > 0
       } else {
@@ -372,14 +369,14 @@ export default defineComponent({
 
     onMounted(async () => {
       const paramsForCheck = {
-          product_type: "all",
-          cid_path: "",
-          market: state.market
+        product_type: 'all',
+        cid_path: '',
+        market: state.market
       }
       if (route?.query?.cid_path) {
         const cidPath = decodeURIComponent(route.query.cid_path)
         // cidPathの権限をチェックする
-        const res = await checkCidPath(paramsForCheck,cidPath);
+        const res = await checkCidPath(paramsForCheck, cidPath)
         if (res) {
           state.cidPath = cidPath
           state.itemIncludeKeyword = decodeURIComponent(
@@ -391,50 +388,47 @@ export default defineComponent({
             cid_path: state.cidPath,
             shop_keyword_like: state.shopName,
             curPage: 1
-          };
-          localStorage.setItem(
-            localStorageKey,
-            JSON.stringify(params)
-          );
-          state.showCategory = true;
+          }
+          localStorage.setItem(localStorageKey, JSON.stringify(params))
+          state.showCategory = true
         } else {
           reset()
         }
-        router.push({ name: 'searchItem', query: { Cpage: state.market } });
+        router.push({ name: 'searchItem', query: { Cpage: state.market } })
       } else {
         // getLocal return false or object
         const obj = getLocal(localStorageKey)
         if (obj) {
           // cidPathの権限をチェックする
-            const res = await checkCidPath(paramsForCheck,obj.cid_path);
-            if (res) {
-              state.cidPath = obj.cid_path
-              // state.showCategory = true;
-              state.shopName = obj.shop_keyword_like
-              state.shopNameExcludeKeyword = obj.shop_keyword_cut
-              state.itemIncludeKeyword = obj.item_keyword_like
-              state.itemExcludeKeyword = obj.item_keyword_cut
-              state.price1 = obj.price_start || ''
-              state.price2 = obj.price_end || ''
-              state.sale1 = obj.last_30_sales_start
-                ? parseInt(obj.last_30_sales_start / 1000) + ''
-                : ''
-              state.sale2 = obj.last_30_sales_end
-                ? parseInt(obj.last_30_sales_end / 1000) + ''
-                : ''
-              state.review1 = obj.review_num_start || ''
-              state.review2 = obj.review_num_end || ''
-              state.inventory = obj.has_inventory || ''
-              state.advertise = obj.has_ads || ''
-              state.jancode = obj.jan
-              state.tag = obj.tag_keyword_like
-              state.curPage = obj.curPage
-            } else {
-              state.cidPath = '';
-              state.curPage = 1;
-            }
+          const res = await checkCidPath(paramsForCheck, obj.cid_path)
+          if (res) {
+            state.cidPath = obj.cid_path
+            // state.showCategory = true;
+            state.shopName = obj.shop_keyword_like
+            state.shopNameExcludeKeyword = obj.shop_keyword_cut
+            state.itemIncludeKeyword = obj.item_keyword_like
+            state.itemExcludeKeyword = obj.item_keyword_cut
+            state.price1 = obj.price_start || ''
+            state.price2 = obj.price_end || ''
+            state.sale1 = obj.last_30_sales_start
+              ? parseInt(obj.last_30_sales_start / 1000) + ''
+              : ''
+            state.sale2 = obj.last_30_sales_end
+              ? parseInt(obj.last_30_sales_end / 1000) + ''
+              : ''
+            state.review1 = obj.review_num_start || ''
+            state.review2 = obj.review_num_end || ''
+            state.inventory = obj.has_inventory || ''
+            state.advertise = obj.has_ads || ''
+            state.jancode = obj.jan
+            state.tag = obj.tag_keyword_like
+            state.curPage = obj.curPage
+          } else {
+            state.cidPath = ''
+            state.curPage = 1
+          }
         }
-        state.showCategory = true;
+        state.showCategory = true
         submitForm(state.curPage)
       }
     })

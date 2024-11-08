@@ -210,7 +210,7 @@
             <div class="reset-btn">
               <span @click="reset(true)">
                 <font-awesome-icon :icon="['fas', 'rotate-left']" />
-                リセット
+                {{ $t('$reset') }}
               </span>
               <NButton
                 id="amazon"
