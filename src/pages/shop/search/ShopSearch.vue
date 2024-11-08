@@ -245,6 +245,7 @@
 <script>
 import { reactive, toRefs, onMounted, watch, nextTick, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash'
@@ -655,7 +656,7 @@ export default {
         // }
         // apiDialogState.apiDialogShow = true
 
-        ElMessage.warning('最低一件ショップを選択して下さい。')
+        ElMessage.warning($t('$shop_search_39'))
         return
       }
       state.dialogShow = true
@@ -847,6 +848,15 @@ export default {
       const el2 = document.getElementById('checkAll')
       el2.checked = type
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        getTableName()
+        console.log(newVal)
+      }
+    )
     return {
       ...toRefs(state),
       ...toRefs(apiDialogState),
