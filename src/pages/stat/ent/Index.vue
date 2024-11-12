@@ -474,13 +474,10 @@ export default {
     // タグID、タググループIDのどちらかありの場合は、人気商品に遷移させる
     // タグID、タググループIDどちらもなしの場合かつタグ情勢とタグシェアの場合は、ジャンル規模に遷移させる
     function switchTabForTagSearch() {
-      const nextTabType =
-        isTagGroup.value || isTag.value
+      const nextTabType = (isTagGroup.value || isTag.value )
           ? TabType.HOT_ITEM
-          : state.tab === TabType.MAKER_SCALE ||
-            state.tab === TabType.MAKER_TREND
-          ? TabType.SCALE
-          : state.tab
+          : (state.tab === TabType.MAKER_SCALE || state.tab === TabType.MAKER_TREND)
+            ? TabType.SCALE : state.tab
 
       if (state.tab !== nextTabType) {
         state.tab = nextTabType
