@@ -38,7 +38,7 @@
   </ResultFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, ref, watch } from 'vue'
+import { defineComponent, reactive, toRefs, ref, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -295,7 +295,10 @@ export default defineComponent({
         }
       )
     }
-    initTableName()
+
+    onMounted(() => {
+      initTableName()
+    })
 
     const resultFunction = (data) => {
       return data

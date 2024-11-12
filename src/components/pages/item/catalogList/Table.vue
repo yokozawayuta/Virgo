@@ -73,7 +73,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -160,7 +160,6 @@ export default defineComponent({
           prop: 'catalog_title',
           render(h, scope) {
             const props = `${scope.catalog_id} ${scope.catalog_title}`
-            console.log(props, 'props')
             return h('div', [
               h('span', { id: scope.catalog_id }, scope.catalog_title + ' '),
               h(ItemRenameCatalog, {
@@ -665,7 +664,10 @@ export default defineComponent({
       })
     }
 
-    initTableName()
+    onMounted(() => {
+      initTableName()
+    })
+
 
     watch(
       () => state.refresh,
@@ -679,8 +681,6 @@ export default defineComponent({
       () => langStore.state.lang.language,
       () => {
         initTableName()
-        console.log(state.tableName, 'state.tableName')
-        console.log(tableData.value, 'tableData')
       }
     )
 

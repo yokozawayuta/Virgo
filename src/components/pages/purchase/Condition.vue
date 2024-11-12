@@ -203,7 +203,14 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, onMounted, ref, watch } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  onMounted,
+  ref,
+  watch
+} from 'vue'
 import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
@@ -265,7 +272,19 @@ export default defineComponent({
         { value: 90, label: $t('$90days') }
       )
     }
-    initRadioParamItemList()
+
+    onMounted(() => {
+      initRadioParamItemList()
+    })
+
+    const langStore = useStore()
+
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        initRadioParamItemList()
+      }
+    )
 
     const getFormatDate = (targeTime) => {
       const target = new Date(targeTime)
@@ -460,14 +479,6 @@ export default defineComponent({
     const handleClose = (done) => {
       done()
     }
-
-    const langStore = useStore()
-    watch(
-      () => langStore.state.lang.language,
-      (newVal) => {
-        initRadioParamItemList()
-      }
-    )
 
     return {
       ...toRefs(purchase),
