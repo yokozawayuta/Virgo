@@ -595,6 +595,7 @@ function initScrollPosition() {
  * 向后端API请求数据的统一方法
  */
 function GetApiData(params, callback, error) {
+  debugger
   var callback = arguments.length >= 2 ? arguments[1] : function () {}
   const callerror =
     arguments.length >= 3

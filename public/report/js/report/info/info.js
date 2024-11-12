@@ -1085,14 +1085,8 @@ function initSideFormDatePicker() {
  */
 function ajaxGetCategoryGroups() {
   myAjax({
-    url: '/statPro/report/apidatas',
-    data: {
-      method: 'GET',
-      controller: 'reports',
-      get: {
-        type: 'categorygroup'
-      }
-    },
+    url: '/report/get-category-group',
+    data: {},
     success: function (data) {
       window.formApp.categoryGroups = data
 
@@ -1113,23 +1107,27 @@ function ajaxGetTop20Maker() {
   window.formApp.topMakerLoaded = false
 
   // 計數防止重複生成topMaker
-  if (window.getTopMakerCount == undefined) {
+  if (window.getTopMakerCount === undefined) {
     window.getTopMakerCount = 0
   } else {
     // 終止前一次ajax請求
     window.prevTopMakerQuery.abort()
   }
-  window.getTopMakerCount++
 
+  window.getTopMakerCount++
+  const requestData = {
+    platform_id : form.markets,
+    report_id : form.reportid,
+    type : form.salesOrNum,
+    dates : JSON.stringify(form.dates),
+    shop_type : form.shopType,
+    categories : JSON.stringify(form.categories),
+    makers : JSON.stringify(form.makers)
+  }
   const count = window.getTopMakerCount
   window.prevTopMakerQuery = myAjax({
-    url: '/statPro/report/apidatas',
-    data: {
-      controller: 'reports-data/top20maker',
-      mid: false,
-      post: form,
-      method: 'post'
-    },
+    url: '/report/get-top-20-maker',
+    data: requestData,
     success: function (data) {
       if (window.getTopMakerCount != count) {
         return true
@@ -1218,7 +1216,7 @@ function tableXlsxDownload() {
   const tableName = reportName + '_' + startDate + '_' + endDate + '_ジャンル別_期間月別_統計表.xlsx'
   // 表头单元格合并
   /* if(window.infoApp.computedForm.dates.length>1){
-        sheet['!merges'] = window.charts.table.mergeArr; 
+        sheet['!merges'] = window.charts.table.mergeArr;
     } */
   const nArr = ['ジャンル', 'メーカー', '商品']
   const page = window.infoApp.page
@@ -1284,10 +1282,10 @@ function initBaseData() {
     myAjax({
       url: '/report/info',
       data: {
-        reportid: getQueryVariable('reportid')
+        report_id: getQueryVariable('reportid')
       },
       success: function (data) {
-        window.formDatas = data.datas
+        window.formDatas = data
         resolve()
       }
     })

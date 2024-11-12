@@ -219,7 +219,7 @@
               return true
             }
             // 处理 data
-            if (options.success(data) === false) {
+            if (options.success(data.data) === false) {
               return true
             }
             renderUl(data.data)

@@ -568,8 +568,9 @@ function ajaxGetChartDatas(requestType) {
     ignoreSession: computeData.ignoreSession,
     reportid: computeData.reportid
   }
+
   window.chartDataQueryRequest[requestType] = myAjax({
-    url: '/statPro/report/chartDatas',
+    url: '/report/get-chart-data',
     // toadd: 条件data
     data: postChData,
     success: function (data) {
@@ -580,7 +581,7 @@ function ajaxGetChartDatas(requestType) {
         delay = 700 // 延迟delayms更新图表
 
       setTimeout(function () {
-        successFunc(data.data)
+        successFunc(data)
       }, delay - date.getTime() + _params.pageLoadTime.getTime())
     },
     error: function (data) {

@@ -26,14 +26,9 @@ function initReportList() {
             if (r) {
               window.reportListApp.reportList.splice(index, 1)
               myAjax({
-                url: '/statPro/report/apidatas',
+                url: '/report/delete-by-id',
                 data: {
-                  method: 'put',
-                  controller: 'reports',
-                  post: {
-                    reportid,
-                    isDelete: 1
-                  }
+                  report_id: reportid,
                 },
                 success: function (data) {}
               })
@@ -97,24 +92,15 @@ function initReportList() {
                 rids.push(report.reportid)
               }
             }
-            if (rids.length == 0) {
+            if (rids.length === 0) {
               clearInterval(reportListApp.queryFunc)
               reportListApp.queryFunc = undefined
               return true
             }
-            console.log('queryReportStatus----------')
             myAjax({
-              url: '/statPro/report/apidatas',
-              data: {
-                controller: 'reports',
-                method: 'get',
-                get: {
-                  reportid: rids.join(','),
-                  type: 'status'
-                }
-              },
+              url: '/report/status',
+              data: {reportIdList :rids},
               success: function (data) {
-                console.log('data:',data)
                 if (!data) {
                   return true
                 }
@@ -122,8 +108,8 @@ function initReportList() {
                 let flag = false
                 window.reportListApp.reportList.map(function (v) {
                   if (
-                    statusDatas[v.reportid] != undefined &&
-                    statusDatas[v.reportid] != v.status
+                    statusDatas[v.reportid] !== undefined &&
+                    statusDatas[v.reportid] !== v.status
                   ) {
                     flag = true
                     v.status = statusDatas[v.reportid]
@@ -288,7 +274,7 @@ function initReportList() {
       return parseInt(v.reportid)
     })
     if (
-      _activeLi.data('reportid') != '0' &&
+      _activeLi.data('reportid') !== '0' &&
       reportIds.indexOf(parseInt(_activeLi.data('reportid'))) < 0
     ) {
       // 報告刪除
@@ -299,7 +285,7 @@ function initReportList() {
           _activeLi = _ul
             .find('.report-li[data-reportid="' + activeReport + '"]')
             .addClass('active')
-          if (_activeLi.length == 0) {
+          if (_activeLi.length === 0) {
             return true
           }
           _icon.css({
@@ -319,32 +305,32 @@ function initReportList() {
   // 更新某一個report
   function updateReportById(reportid, sync) {
     // sync 是否 同步vue
-    var sync = arguments.length > 1 ? arguments[1] : true
-    myAjax({
-      url: '/statPro/report/apidatas',
-      data: {
-        mid: false,
-        controller: 'reports',
-        method: 'get',
-        get: {
-          mid: 0,
-          reportid
-        }
-      },
-      success: function (data) {
-        // 更新report
-        for (const i in window.reportListApp.reportList) {
-          const report = window.reportListApp.reportList[i]
-          if (report.reportid == reportid) {
-            if (sync) {
-              Vue.set(window.reportListApp.reportList, i, data)
-            } else {
-              window.reportListApp.reportList[i] = data
-            }
-            break
-          }
-        }
-      }
-    })
+    // sync = arguments.length > 1 ? arguments[1] : true
+    // myAjax({
+    //   url: '/report/update-report',
+    //   data: {
+    //     mid: false,
+    //     controller: 'reports',
+    //     method: 'get',
+    //     get: {
+    //       mid: 0,
+    //       reportid
+    //     }
+    //   },
+    //   success: function (data) {
+    //     // 更新report
+    //     for (const i in window.reportListApp.reportList) {
+    //       const report = window.reportListApp.reportList[i]
+    //       if (report.reportid === reportid) {
+    //         if (sync) {
+    //           Vue.set(window.reportListApp.reportList, i, data)
+    //         } else {
+    //           window.reportListApp.reportList[i] = data
+    //         }
+    //         break
+    //       }
+    //     }
+    //   }
+    // })
   }
 }

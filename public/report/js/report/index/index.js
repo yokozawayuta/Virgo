@@ -50,13 +50,13 @@ $(document).ready(function () {
  */
 function initReportForm() {
   const dateRange = ajaxGetCateDateRange()
-  const maxDate = dateRange.maxDate == '0000-00-00' || dateRange.maxDate == null || dateRange.maxDate == undefined ? new Date().Format('yyyy-mm-dd') : new Date(dateRange.maxDate).Format('yyyy-mm-dd')
-  let minDate = dateRange.minDate == '0000-00-00' || dateRange.minDate == null || dateRange.minDate == undefined ? '2018-01-01' : new Date(dateRange.minDate).Format('yyyy-mm-dd')
+  const maxDate = dateRange.maxDate === '0000-00-00' || dateRange.maxDate == null || dateRange.maxDate == undefined ? new Date().Format('yyyy-mm-dd') : new Date(dateRange.maxDate).Format('yyyy-mm-dd')
+  let minDate = dateRange.minDate === '0000-00-00' || dateRange.minDate == null || dateRange.minDate == undefined ? '2018-01-01' : new Date(dateRange.minDate).Format('yyyy-mm-dd')
   minDate = minDate >= '2018-01' ? minDate : '2018-01'
   window.defaultUserDateRange.maxDate = maxDate
   window.defaultUserDateRange.minDate = minDate
-  let date = new Date(),
-    dateFormat = 'yyyy-mm',
+  let date = new Date()
+  const dateFormat = 'yyyy-mm',
     day = date.getDate(),
     month = date.getMonth()
   // 10号前从两个月前开始，10号后从上个月开始
@@ -87,8 +87,8 @@ function initReportForm() {
       markets: [0, 1, 2],
       categories: [],
       makers: []
-    },
-    formJSON = JSON.stringify(formDatas)
+    }
+  const  formJSON = JSON.stringify(formDatas)
 
   /**
    * 一些狀態datas 在切換報告（updateReportFormApp()調用）時會被重置
@@ -172,6 +172,7 @@ function initReportForm() {
       return window.categoryApp.getCategoryNameChainHtml(category)
     },
     deleteCategory: function (index) {
+
       this.categories.splice(index, 1)
       // 重置datepicker
       let startDateStack = $('#startDate').val()
@@ -181,19 +182,19 @@ function initReportForm() {
         let maxDate = '9999-00-00'
         for (const i in this.categories) {
           const category = this.categories[i]
-          if (category.dataStart != '0000-00-00' && category.dataStart != null && category.dataStart != undefined) {
+          if (category.dataStart !== '0000-00-00' && category.dataStart != null && category.dataStart != undefined) {
             // minDate = minDate<category.dataStart?minDate:category.dataStart;
             minDate = minDate < category.dataStart ? category.dataStart : minDate
           }
-          if (category.dataEnd != '0000-00-00' && category.dataEnd != null && category.dataEnd != undefined) {
+          if (category.dataEnd !== '0000-00-00' && category.dataEnd != null && category.dataEnd != undefined) {
             // maxDate = maxDate>category.dataEnd?maxDate:category.dataEnd;
             maxDate = maxDate > category.dataEnd ? category.dataEnd : maxDate
           }
         }
-        if (minDate == '0000-00-00') {
+        if (minDate === '0000-00-00') {
           minDate = window.formApp.datePickRange.minDate
         }
-        if (maxDate == '9999-00-00') {
+        if (maxDate === '9999-00-00') {
           maxDate = window.formApp.datePickRange.maxDate
         }
         if (startDateStack < minDate) {
@@ -233,6 +234,7 @@ function initReportForm() {
     },
     // 添加類目 false 表示重複 true表示添加成功 category：cid,key,cname,market,type,cname_chain(數組形式),key_chain(数组)
     addCategory: function (category, alert) {
+      // debugger
       const needAlert = arguments.length > 1 ? arguments[1] : true
       const keyChainArr = category.key_chain // 這個類目的前面的所有父類目的key
       const market = category.market,
@@ -240,13 +242,13 @@ function initReportForm() {
         key = category.key
       // 檢查是否有一個類目既單個添加，也添加到一個分組中
       let categoryAdded = false
-      if (type == 0) {
+      if (type === 0) {
         if (this.allCategoryKeys.indexOf(key + '-' + market) >= 0) {
           categoryAdded = true
         }
       } else {
         const groupCategories = window.categoryApp.indexedCategoryGroups[key]
-        for (var i in groupCategories.categories) {
+        for (const i in groupCategories.categories) {
           const category = groupCategories.categories[i]
           if (this.allCategoryKeys.indexOf(category.key + '-' + category.market) >= 0) {
             categoryAdded = true
@@ -265,10 +267,10 @@ function initReportForm() {
       }
 
       // 檢查是否有他的父類目 或子類目
-      for (var i in this.categories) {
+      for (const i in this.categories) {
         const checkingCategory = this.categories[i]
         // 同市場 且 都是分組/單個類目
-        if (checkingCategory.market != market || type != checkingCategory.type) {
+        if (checkingCategory.market !== market || type !== checkingCategory.type) {
           continue
         }
         const checkingKey = checkingCategory.key
@@ -385,70 +387,7 @@ function initReportForm() {
       window.activateReportLi(0)
     },
     // 更新報告的信息
-    updateReport: function () {
-      if (this.updating == false) {
-        this.updating = true
-        setTimeout(function () {
-          $("#report-form input[name='startDate']").focus()
-        })
-      } else {
-        // 檢查報告格式
-        const result = this.checkForm()
-        if (result.flag == false) {
-          jBottomAlert(result.msg, { theme: 'danger', position: 'top' })
-          return true
-        }
-        // 更新報告
-        this.reportUpdating = true
-        const updatingReportId = this.reportid
-
-        myAjax({
-          url: '/statPro/report/apidatas',
-          data: {
-            controller: 'reports',
-            method: 'put',
-            get: {
-              reportid: this.reportid
-            },
-            post: {
-              startDate: this.startDate,
-              endDate: this.endDate
-            }
-          },
-          success: function (data) {
-            jBottomAlert('内容を保存しました。 &nbsp; <i class="ic ic-check"></i> ', {
-              theme: 'success',
-              position: 'top',
-              panelCss: {
-                fontWeight: 'bold'
-              }
-            })
-
-            // 重置狀態 更新report ul
-            if (window.formApp.reportid == updatingReportId) {
-              window.formApp.updating = false
-              window.formApp.reportUpdating = false
-            }
-            window.updateReportById(window.formApp.reportid)
-          },
-          error: function (data) {
-            jBottomAlert('保存できませんでした &nbsp; <i class="ic ic-frown"></i> ', {
-              theme: 'danger',
-              position: 'top',
-              panelCss: {
-                fontWeight: 'bold'
-              }
-            })
-            // 重置狀態 更新report ul
-            if (window.formApp.reportid == updatingReportId) {
-              window.formApp.updating = false
-              window.formApp.reportUpdating = false
-            }
-            window.updateReportById(window.formApp.reportid)
-          }
-        })
-      }
-    },
+    updateReport: function () {},
     // 根据maker显示top category
     showTopCategory: function (maker, $event) {
       const makercd = maker.makercd,
@@ -531,6 +470,7 @@ function initReportForm() {
     },
     // 市场选择变动
     marketChange: function (index, $event) {
+      // debugger
       if (this.markets.length == 1 && this.markets.indexOf(index) == 0) {
         jBottomAlert('モールを指定してください。', {
           theme: 'danger',
@@ -541,12 +481,12 @@ function initReportForm() {
     // 添加Maker分組到表單 group 要有 id name allmakers; Maker分组添加时需要拆开分组的maker逐个添加
     addMakerGroupToForm: function (group, $event) {
       let count = 0
-      if ($event != 'addflag') {
-        if ($event.target != $event.currentTarget && !_params.isPc) {
+      if ($event !== 'addflag') {
+        if ($event.target !== $event.currentTarget && !_params.isPc) {
           return true
         }
       }
-      if (group.allmaker == undefined) {
+      if (group.allmaker === undefined) {
         return false
       }
       // console.log(JSON.parse(JSON.stringify(group.allmaker)));
@@ -566,9 +506,9 @@ function initReportForm() {
         const maker = {
           makercd: parseInt(i),
           makernm: group.allmaker[i],
-          type: group.type == undefined ? 0 : group.type
+          type: group.type === undefined ? 0 : group.type
         }
-        if (this.addMaker(maker, false) == true) {
+        if (this.addMaker(maker, false) === true) {
           count++
         }
       }
@@ -644,18 +584,17 @@ function initReportForm() {
       }
       jConfirm('保存したメーカーを削除しようとしています。', options, function (r) {
         if (r) {
-          window.formApp.makerGroups.splice(index, 1)
           myAjax({
-            url: '/statPro/report/apidatas',
+            url: '/report/delete-maker-group',
             data: {
-              method: 'put',
-              controller: 'reports',
-              post: {
-                makergroup: makerGroup.id,
-                isDelete: 1
-              }
+              maker_group_id : makerGroup.id
             },
-            success: function (data) {}
+            success: function (data) {
+              window.formApp.makerGroups.splice(index, 1)
+            },
+            error: function (data) {
+              jBottomAlert(data.message, { theme: 'danger' })
+            }
           })
         }
       })
@@ -663,7 +602,7 @@ function initReportForm() {
     // 新增報告
     addReport: function () {
       const result = this.checkForm()
-      if (result.flag == false) {
+      if (result.flag === false) {
         switch (result.errorCode) {
           // case 2:
           //     //提示无权限
@@ -714,6 +653,7 @@ function initReportForm() {
         // js 解构赋值
         TmpMarkets.push(categoryMarket)
         // let {cid,cname,market,type,key,cname_chain,key_chain} = category ;
+        // debugger
         form.categories.push({
           cid: category.cid,
           cname: category.cname,
@@ -734,18 +674,17 @@ function initReportForm() {
         })
       }
       const postData = {
-        mid: _params.mid,
-        name: this.name,
-        condition: JSON.stringify(form)
+        name : this.name,
+        startDate : form.startDate,
+        endDate : form.endDate,
+        markets : form.markets,
+        categories: JSON.stringify(categories),
+        makers : JSON.stringify(form.makers),
       }
       updateReportFormApp({ reportUploading: true, reportChecking: false })
       myAjax({
-        url: '/statPro/report/apidatas',
-        data: {
-          method: 'POST',
-          controller: 'reports',
-          post: postData
-        },
+        url: '/report/add',
+        data:postData,
         success: function (data) {
           updateReportFormApp({ reportUploading: false })
           if (data) {
@@ -854,7 +793,7 @@ function initReportForm() {
     // 我的maker
     myMakers: function () {
       return this.makers.filter(function (v) {
-        return v.type == undefined || v.type == 0
+        return v.type === undefined || v.type === '0' || v.type === 0
       })
     },
     // 競爭maker
@@ -866,17 +805,31 @@ function initReportForm() {
     // 選中的所有類目（包括分組中的類目）的 key + '-' + market
     allCategoryKeys: function () {
       const result = []
+      let deleteCategoryKey = -1;
       this.categories.forEach(function (v) {
         if (v.type == 0) {
           result.push(v.key + '-' + v.market)
         } else {
           // 類目分組
           const group = window.categoryApp.indexedCategoryGroups[v.key]
-          group.categories.forEach(function (v) {
-            result.push(v.key + '-' + v.market)
-          })
+          if(group){
+            group.categories.forEach(function (v) {
+              result.push(v.key + '-' + v.market)
+            })
+          }else{
+            deleteCategoryKey= v.key
+          }
         }
       })
+      // 修改bug：如果 categoryGroup 被删掉，也从显示列表里去出掉
+      if(deleteCategoryKey > 0){
+        const num = this.categories.length
+        for(let i=0; i<num; i++){
+          if(deleteCategoryKey === this.categories[i].key){
+            this.categories.splice(i, 1)
+          }
+        }
+      }
       return result
     }
   }
@@ -924,28 +877,30 @@ function initReportForm() {
   initDatepicker(minDate, maxDate)
   // 更新表单data 只接受json格式的obj
   function updateReportFormApp(obj) {
-    let json
+    let json;
     // 重置表單的狀態
-    Object.assign(datas, statusDatas)
+    Object.assign(datas, statusDatas);
     if (obj != undefined) {
-      json = JSON.parse(JSON.stringify(obj))
+        json = JSON.parse(JSON.stringify(obj));
     }
     // 没有参数或传入undefined null 时 重置表单
     if (arguments.length == 0 || obj == undefined || obj == null) {
-      // 重置datas
-      Object.assign(datas, JSON.parse(formJSON))
+        // 重置datas
+        Object.assign(datas, JSON.parse(formJSON));
     } else {
-      Object.assign(datas, json)
-      if (json.name != undefined && json.name.trim() != '') {
-        datas.originalName = datas.name
-      }
-      // 表单默认不可编辑 不在更新中
-      if ((json.editable == undefined || json.editable == null) && json.reportid && json.reportid > 0) {
-        datas.editable = false
-      }
-      if ((json.updating == undefined || json.updating == null) && json.reportid && json.reportid > 0) {
-        datas.updating = false
-      }
+        Object.assign(datas, json);
+        if (json.name != undefined && json.name.trim() != '') {
+            datas.originalName = datas.name;
+        };
+        // 表单默认不可编辑 不在更新中
+        if ((json.editable == undefined || json.editable == null) && json.reportid && json.reportid > 0) {
+            datas.editable = false;
+        };
+        if ((json.updating == undefined || json.updating == null) && json.reportid && json.reportid > 0) {
+            datas.updating = false;
+        };
+        const flag = !datas.editable && !datas.updating
+        console.log(flag)
     }
   }
 }
@@ -974,7 +929,7 @@ function initDatepicker(minDate, maxDate) {
 function ajaxGetCateDateRange() {
   let result = { minDate: '0000-00-00', maxDate: '0000-00-00' }
   myAjax({
-    url: '/statPro/report/cate-date-range',
+    url: '/report/cate-date-range',
     data: null,
     context: result,
     async: false,
@@ -997,7 +952,7 @@ function ajaxGetCategories() {
     data: null,
     success: function (data) {
       window.updateCatagoryApp({
-        categories: data.treeDatas,
+        categories: data,
         dataLoaded: true
       })
       window.formApp.categoryDataLoaded = true
@@ -1073,26 +1028,42 @@ function initCategorySelector() {
         const component = this
         const successFunc = function (data) {
           // 处理多次请求只更新一次数据的情况
-          if (data == null || !data.treeDatas || component.loadingCids.indexOf(category.cid) < 0) {
+          if (data == null || data.length===0 || component.loadingCids.indexOf(category.cid) < 0) {
             return true
           }
           // 从正在查询的cid中删除
           component.loadingCids.splice(component.loadingCids.indexOf(category.cid), 1)
-          const market = parseInt(category.market)
+          const cidPathArr = (category.cid_path).split('@')
+          const levle0 = (cidPathArr[0]).split('#')
+          const market = levle0[0]-1
           // 树状结构子类目
-          category.categories = data.treeDatas[market]
+          category.categories = data[market]
         }
         // ajax加载类目信息
-        debugger
+        if(!category.cid_path){
+          jBottomAlert('ディレクトリデータエラー。', {
+            theme: 'danger',
+            position: 'top'
+          })
+          return true
+        }
+        const cidPathArr = (category.cid_path).split('@')
+        const levle0 =(cidPathArr[0]).split('#')
+        const postData={
+          'platform_id' : levle0[0],
+          'cid_path' : category.cid_path,
+          'key_chain' : category.key_chain,
+          'cname_chain' : category.cname_chain
+        }
         myAjax({
           url: '/report/categories',
-          data: category,
+          data: postData,
           success: successFunc
         })
       },
-      changeHandler: function (category, key_chain, market, $event) {
+      changeHandler: function (category, keyChain, market, $event) {
         $event.preventDefault()
-        this.$emit('change_category', category, key_chain, market, $event)
+        this.$emit('change_category', category, keyChain, market, $event)
       },
       // 判断是否选中
       isChecked: function (category) {
@@ -1100,6 +1071,7 @@ function initCategorySelector() {
       },
       // 判断是否过期、超期
       isDateOutRange: function (category) {
+        // debugger
         const dataStart = category.dataStart
         const dataEnd = category.dataEnd
         let flag = false
@@ -1213,6 +1185,7 @@ function initCategorySelector() {
     },
     // 添加類目到表單
     addCategoryToForm: function () {
+      // debugger
       let count = 0
       let tempC = 0
       let startDateStack = window.formApp.startDate
@@ -1356,8 +1329,8 @@ function initCategorySelector() {
                 market: v.market
               }
             }),
-            start: minDate,
-            end: maxDate
+            startDate: minDate,
+            endDate: maxDate
           }
           if (minDate < window.formApp.minDate) {
             minDate = window.formApp.minDate
@@ -1467,15 +1440,16 @@ function initCategorySelector() {
       }
     },
     getCategoryNameChainHtml: function (category, textBold) {
-      var textBold = arguments.length > 1 ? arguments[1] : true
-      if (category.cname_chain == undefined) {
+      // debugger
+      textBold = arguments.length > 1 ? arguments[1] : true
+      if (category.cname_chain === undefined) {
         category.cname_chain = [category.cname]
       }
-      if (category.cname_chain_html != undefined) {
+      if (category.cname_chain_html !== undefined) {
         return category.cname_chain_html
       }
       // 類目組
-      if (category.type == 1) {
+      if (category.type === 1) {
         return "<i class='icon-group margin-horizon'></i>" + "<span class='" + (textBold ? 'text-bold' : '') + "'>" + category.cname + '</span>'
       }
       // 对string做html转义
@@ -1489,6 +1463,7 @@ function initCategorySelector() {
     },
     // vue過度效果
     categoryLeave: function (el, done) {
+      // debugger
       const _container = $(el).parent(),
         _el = $(el)
       _el.css({
@@ -1513,6 +1488,7 @@ function initCategorySelector() {
 
     // 传入一个group对象并且添加到form中去
     addGroupByObject: function (group) {
+      // debugger
       // if(this.checkCategoryGroupNoAuthority(group)){
       //     jBottomAlert("アクセス出来ないカテゴリーがあるので追加はできません",{theme:'danger',position:'top'});
       //     return false;
@@ -1528,11 +1504,11 @@ function initCategorySelector() {
         market: -1,
         type: 1
       }
-      if (window.formApp.addCategory(category, false) == false) {
+      if (window.formApp.addCategory(category, false) === false) {
         jBottomAlert('ジャンル追加できませんでした。<br>(親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります)', { theme: 'info', duration: 3000, position: 'top' })
         // jBottomAlert("<span class='text-bold'>0</span>個メーカーを追加しました(重複メーカーは自動クリアされます)。",{theme:'info',duration:3000,position:'top'});
       } else {
-        if (group.dataEnd != '0000-00-00' && group.dataEnd != null && group.dataEnd != undefined && group.dataStart != '0000-00-00' && group.dataStart != null && group.dataStart != undefined) {
+        if (group.dataEnd !== '0000-00-00' && group.dataEnd != null && group.dataEnd !== undefined && group.dataStart !== '0000-00-00' && group.dataStart != null && group.dataStart !== undefined) {
           const startDateStack = $('#startDate').val()
           const endDateStack = $('#endDate').val()
           $('#startDate').myDatePicker('destroy')
@@ -1595,7 +1571,7 @@ function initCategorySelector() {
       $event.stopPropagation()
       const categoryGroup = this.categoryGroups[index]
       const _cid = parseInt(categoryGroup.id)
-      if (categoryGroup == undefined) {
+      if (categoryGroup === undefined) {
         return true
       }
       const options = {
@@ -1609,20 +1585,15 @@ function initCategorySelector() {
           // 从表单中删除类目组
           for (let i = 0; i < window.formApp.categories.length; i++) {
             const cate = window.formApp.categories[i]
-            if (_cid == cate.cid) {
+            if (_cid === cate.cid) {
               window.formApp.deleteCategory(i)
               break
             }
           }
           myAjax({
-            url: '/statPro/report/apidatas',
+            url: '/report/delete-category-group',
             data: {
-              method: 'put',
-              controller: 'reports',
-              post: {
-                categorygroup: _cid,
-                isDelete: 1
-              }
+              category_group_id: _cid
             },
             success: function (data) {}
           })
@@ -1636,6 +1607,7 @@ function initCategorySelector() {
       return window.formApp.markets
     },
     formCategories: function () {
+      // debugger
       return window.formApp.categories
     },
     // 用户查看的group下的全部category
@@ -1673,6 +1645,7 @@ function initCategorySelector() {
       computed
     }),
     updateCategories: function (obj) {
+      // debugger
       updateCatagoryApp({ categories: obj })
     },
     updateCatagoryApp: function (obj) {
@@ -1710,7 +1683,7 @@ function initOutRangeCategory() {
       }
     },
     success: function (data) {
-      // console.log(data);
+      // debugger
     }
   })
 }
@@ -1719,21 +1692,12 @@ function initOutRangeCategory() {
  * ajax 添加類目分組
  */
 function ajaxAddCategoryGroup(postData, datePickArr) {
-  postData.type = 'categorygroup'
+  postData.categories = JSON.stringify(postData.categories)
   myAjax({
-    url: '/statPro/report/apidatas',
-    data: {
-      context: datePickArr,
-      method: 'POST',
-      controller: 'reports',
-      get: {
-        type: 'categorygroup'
-      },
-      post: postData
-    },
+    url: '/report/add-category-group',
+    data: postData,
     success: function (data) {
       // 添加成功
-
       const category = {
         cid: parseInt(data),
         cname: postData.name,
@@ -1789,7 +1753,7 @@ function ajaxAddCategoryGroup(postData, datePickArr) {
         jBottomAlert('ジャンル追加できませんでした。<br>(親ジャンルと子ジャンルでジャンルが重複してる場合は自動クリアされ子ジャンルを優先する仕様となります)', { theme: 'info', duration: 3000, position: 'top' })
       }
     },
-    error: function () {
+    error: function (data) {
       window.categoryApp.groupSaveStatus = 0
       if (data.message) {
         jBottomAlert(data.message, { theme: 'danger', position: 'top' })
@@ -1838,16 +1802,17 @@ function addCategorySwiperAxis() {
  * 手動搜索類目
  */
 function addCategorySearch() {
+  // debugger
   const _input = $('#search-category-input')
-  let inputCount = 0,
-    timeFunc
+  let timeFunc
+  let inputCount = 0
   const _checkBoxs = $('#search-category-market-select')
-  if (_input.length == 0) {
+  if (_input.length === 0) {
     return true
   }
   const completeObj = _input.myComplete({
     // if dev,add base url here
-    url: '/api/report/searchCategories',
+    url: '/api/report/search-categories',
     minLength: 1, // 最少字符
     useAjax: true,
     ulCss: { borderRadius: '10px' },
@@ -1859,10 +1824,11 @@ function addCategorySearch() {
       _checkBoxs.find("input[type='checkbox']:checked").each(function () {
         markets.push(this.value)
       })
+
       return {
         data: {
-          name: _input.val(),
-          markets,
+          keyword: _input.val(),
+          platKeys: markets,
           startDate: $('#startDate').val(),
           endDate: $('#endDate').val()
         }
@@ -1873,9 +1839,8 @@ function addCategorySearch() {
       // return false;
     },
     // 不需要ajax時 參數為回調函數 renderUl的參數可以為html也可以為數組。。詳情myComplete.js
-    success: function (resdata) {
-      data = resdata.data
-      if (timeFunc != undefined) {
+    success: function (data) {
+      if (timeFunc !== undefined) {
         clearTimeout(timeFunc)
       }
       // 处理data
@@ -1963,7 +1928,7 @@ function initMakerSelector() {
     },
     // 無參數默認全刪
     deleteMaker: function (index) {
-      if (arguments.length == 0) {
+      if (arguments.length === 0) {
         this.makers.splice(0)
       } else {
         this.makers.splice(index, 1)
@@ -2024,7 +1989,7 @@ function initMakerSelector() {
           const postData = {
             type: window.makerApp.makerType, // 0 1 表示是我的maker還是競爭maker
             name: myTrim(_input.val()),
-            maker: makers
+            makers: makers
               .map(function (v) {
                 return v.makercd
               })
@@ -2033,39 +1998,35 @@ function initMakerSelector() {
           for (const i in makers) {
             _allmaker[makers[i].makercd] = makers[i].makernm
           }
-          const params_1 = {
-            controller: 'reports',
-            method: 'POST',
-            get: { type: 'makergroup' },
-            post: postData
-          }
-          GetApiData(
-            params_1,
-            function (data) {
-              window.makerApp.groupSaveStatus = 0
-              ajaxGetMakerGroups()
+          myAjax({
+                url: '/report/add-maker-group',
+                data: postData,
+                success: function (data) {
+                  window.makerApp.groupSaveStatus = 0
+                  ajaxGetMakerGroups()
 
-              jBottomAlert('グループを保存しました。', {
-                theme: 'success',
-                position: 'top'
+                  jBottomAlert('グループを保存しました。', {
+                    theme: 'success',
+                    position: 'top'
+                  })
+
+                  const _group = {
+                    allmaker: _allmaker,
+                    id: parseInt(data),
+                    name: postData.name,
+                    makercds: postData.maker,
+                    type: window.makerApp.makerType
+                  }
+                  window.formApp.addMakerGroupToForm(_group, 'addflag')
+                },
+                error :function (data){
+                  window.makerApp.groupSaveStatus = 0
+                  jBottomAlert(data.message ? data.message : 'グループ追加できませんでした。', {
+                    theme: 'danger',
+                    position: 'top'
+                  })
+                }
               })
-              const _group = {
-                allmaker: _allmaker,
-                id: parseInt(data),
-                name: postData.name,
-                makercds: postData.maker,
-                type: window.makerApp.makerType
-              }
-              window.formApp.addMakerGroupToForm(_group, 'addflag')
-            },
-            function (data) {
-              window.makerApp.groupSaveStatus = 0
-              jBottomAlert(data.message ? data.message : 'グループ追加できませんでした。', {
-                theme: 'danger',
-                position: 'top'
-              })
-            }
-          )
         }
       })
       // auto focus
@@ -2093,8 +2054,8 @@ function initMakerSelector() {
     methods
   })
   // 添加檢索
-  var completeObj = addMakerSearch()
-  window.makerApp.completeObj = completeObj
+  const completeObj = addMakerSearch();
+  window.makerApp.completeObj = completeObj;
 }
 
 function addMakerSearch() {
@@ -2103,9 +2064,9 @@ function addMakerSearch() {
   // let myWidth = window.formApp.isEnlarged?1000:600;
   const completeObj = _input.myComplete({
     // if dev,add base url here
-    url: '/api/report/searchMakers',
+    url: '/api/report/search-makers',
     ajaxData: function () {
-      return { data: { name: _input.val(), markets: window.formApp.markets } }
+      return { data: { keyword: _input.val(), platKeys: window.formApp.markets } }
     },
     parent: _input.parent(),
     liCss: { paddingLeft: '15px', fontSize: '12px' },
@@ -2141,17 +2102,12 @@ function addMakerSearch() {
  */
 
 function ajaxGetCategoryGroups() {
+  debugger
   window.categoryApp.groupLoaded = false
   myAjax({
-    url: '/statPro/report/apidatas',
+    url: '/report/get-category-group',
     type: 'POST',
-    data: {
-      method: 'GET',
-      controller: 'reports',
-      get: {
-        type: 'categorygroup'
-      }
-    },
+    data: {},
     success: function (data) {
       window.updateCatagoryApp({
         groupLoaded: true,
@@ -2172,45 +2128,41 @@ function ajaxGetMakerGroups() {
    *      makerGroupsDataLoaded:true,
    * });
    */
-  const params_1 = {
-    controller: 'reports',
-    method: 'GET',
-    get: {
-      type: 'makergroup'
-    },
-    post: {}
-  }
-  GetApiData(params_1, function (data) {
-    window.updateReportFormApp({
-      makerGroups: data != null && data.length > 0 ? data : [],
-      makerGroupsDataLoaded: true
+  myAjax({
+      url: '/report/get-maker-group',
+      data: {},
+      success: function (data) {
+        window.updateReportFormApp({
+        makerGroups: data != null && data.length > 0 ? data : [],
+        makerGroupsDataLoaded: true
     })
-  })
+      }
+    })
 }
 
 /**
  * window 滚动控制
  */
-function indexScrollControll() {
-  let _window = $(window),
-    _main = $('#main'),
-    timeFunc,
-    timeGap = 400
-  _window.on('scroll', function () {
-    if (timeFunc != undefined) {
-      clearTimeout(timeFunc)
-    }
-    timeFunc = setTimeout(controllScroll, timeGap)
-  })
+// function indexScrollControll() {
+//   const _window = $(window),
+//     _main = $('#main'),
+//     timeGap = 400
+//   let timeFunc
+//   _window.on('scroll', function () {
+//     if (timeFunc !== undefined) {
+//       clearTimeout(timeFunc)
+//     }
+//     timeFunc = setTimeout(controllScroll, timeGap)
+//   })
 
-  function controllScroll() {
-    const offset = parseInt(_main.offset().top),
-      scrollTop = parseInt(_window.scrollTop())
-    if (Math.abs(offset - scrollTop) < (offset * 2) / 3) {
-      _window.scrollTop(offset)
-    }
-  }
-}
+//   function controllScroll() {
+//     const offset = parseInt(_main.offset().top),
+//       scrollTop = parseInt(_window.scrollTop())
+//     if (Math.abs(offset - scrollTop) < (offset * 2) / 3) {
+//       _window.scrollTop(offset)
+//     }
+//   }
+// }
 
 /**
  * .report-li 增加3d旋转效果
@@ -2337,7 +2289,7 @@ function initReportFormButtonTip() {
 function initBaseData() {
   return new Promise((resolve) => {
     myAjax({
-      url: '/report/index',
+      url: '/report/config',
       data: {},
       success: function (data) {
         window.isSales = data.isSales

@@ -81,16 +81,16 @@
 </script> -->
 
   <script>
-    // const date = new Date()
+    const date = new Date()
 
     // 获取当前月份 1-9月在前面添加一个“0”
-    // const nowMonth =('0' + (date.getMonth() + 1)).slice(-2)
+    const nowMonth =('0' + (date.getMonth() + 1)).slice(-2)
 
     // 获取当前是几号 1-9号在前面添加一个“0”
-    // const strDate = ('0' +date.getDate()).slice(-2)
+    const strDate = ('0' +date.getDate()).slice(-2)
 
     // 最后拼接字符串，得到一个格式为(yyyy-MM-dd)的日期
-    // window.today = date.getFullYear() + '-' + nowMonth + '-' + strDate
+    window.today = date.getFullYear() + '-' + nowMonth + '-' + strDate
   </script>
 
   <body>
