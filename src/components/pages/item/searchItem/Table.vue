@@ -124,7 +124,6 @@ import {
 import { getLocal } from '@/pages/shop/list/compare/compare'
 import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
 import store from '@/store/index.js'
-import { downloadCsv, downloadExcel } from '@/util/'
 import { NDownLoad } from '@/util/download'
 import { getSmallImg } from '@/util/getSmallImg.js'
 import { useMixPagination } from '@/util/mixPagination.js'
@@ -836,16 +835,7 @@ export default defineComponent({
         queryData(1, true)
         clearAllCheckbox()
       } else if (type === 'download') {
-        if (state.market === 'amazon') {
-          NDownLoad(
-            { ...state.params, dl_type: info },
-            ITEM_URL.SEARCHITEM,
-            info
-          )
-        } else {
-          const downloadData = await getDownloadData()
-          download(downloadData, info)
-        }
+        NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
       } else if (type === 'search') {
         state.params.sort_type = defaultSort.value.prop
         state.params.order_type =
@@ -856,103 +846,6 @@ export default defineComponent({
         queryData(state.myCurPage, true)
         clearAllCheckbox()
       }
-    }
-
-    const download = (data, info) => {
-      if (info === 'csv') {
-        downloadCsv(data)
-      } else {
-        downloadExcel(data)
-      }
-    }
-
-    const getDownloadData = async () => {
-      const params = cloneDeep(state.params)
-      params.page_size = totalNum.value
-      const { data } = await searchItem(params)
-      state.params.pageSize = 20
-
-      const dlHasJanAuth = {
-        rakuten: 'JanOptionRakuten',
-        yahoo: 'JanOptionYahoo',
-        amazon: 'JanOptionAmazon'
-      }
-      const header = [
-        'JAN',
-        '商品名',
-        'ショップ名',
-        'ジャンル',
-        '価格',
-        $t('$price_date'),
-        '広告出稿',
-        '送料',
-        '在庫',
-        'ポイント',
-        '最近7日売上指数（千円）',
-        '最近7日販売量（個数）',
-        '最近14日売上指数（千円）',
-        '最近14日販売量（個数）',
-        '最近30日売上指数（千円）',
-        '最近30日販売量（個数）',
-        'レビュー数',
-        '商品評価',
-        'URL',
-        '画像URL',
-        state.market === 'rakuten' ? 'タグ' : ''
-      ]
-
-      if (!getAllAuth('StatSimple')) {
-        header.splice(8, 1)
-      }
-
-      if (!getAllAuth(dlHasJanAuth[state.market])) {
-        header.splice(0, 1)
-      }
-      const contentData = data.data.list.map((element) => {
-        let categoryString = ''
-        let categoryIndex = 0
-        Object.values(element.category).forEach(function (value) {
-          categoryString += value
-          categoryIndex += 1
-          if (categoryIndex === Object.values(element.category).length - 1) {
-            categoryString += ' » '
-          }
-        })
-
-        const result = [
-          String(element.jan),
-          element.item_title,
-          element.shop_title,
-          categoryString,
-          element.price,
-          element.price_date
-            ? dayjs(element.price_date).format('YYYY-MM-DD')
-            : '--',
-          element.has_ads ? '有' : '無',
-          element.free_postage ? '込' : '別',
-          element.has_inventory ? '有' : '無',
-          `${element.point}倍`,
-          Math.round(element.last_7_sales / 1000),
-          element.last_7_num,
-          Math.round(element.last_14_sales / 1000),
-          element.last_14_num,
-          Math.round(element.last_30_sales / 1000),
-          element.last_30_num,
-          element.review_num,
-          element.review_rate,
-          element.item_url,
-          element.item_image,
-          state.market === 'rakuten' ? element.tag : ''
-        ]
-        if (!getAllAuth('StatSimple')) {
-          result.splice(8, 1)
-        }
-        if (!getAllAuth(dlHasJanAuth[state.market])) {
-          result.splice(0, 1)
-        }
-        return result
-      })
-      return [header, ...contentData]
     }
 
     function insertLineBreaks(text, length) {
