@@ -467,7 +467,6 @@ export default {
         })
 
         emit('search', state.parentArr)
-        console.log('watch')
       }
     )
 

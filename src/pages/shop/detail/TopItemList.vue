@@ -657,7 +657,6 @@ export default {
       () => langStore.state.lang.language,
       (newVal) => {
         getTableName()
-        console.log(newVal)
       }
     )
     return {

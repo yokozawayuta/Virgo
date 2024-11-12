@@ -337,7 +337,6 @@ export default {
     watch(
       () => langStore.state.lang.language,
       () => {
-        console.log('getCalculationMapList')
         getCalculationMapList()
       }
     )
