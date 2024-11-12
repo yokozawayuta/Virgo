@@ -240,7 +240,7 @@ export default {
   $stat_asinHotItem: 'Popular Items by ASIN',
   $stat_asinHotItem_tooltip: 'This is a list of items aggregated by ASIN code.',
   $stat_stat: 'Industry Analysis',
-  $stat_show_category: 'Display Conditions',
+  $stat_show_category: 'Conditions',
   $stat_min: 'Minimum',
   $stat_max: 'Maximum',
   $stat_maker_num: 'Number of Manufacturers Displayed',

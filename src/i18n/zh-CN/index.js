@@ -1,17 +1,23 @@
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
+import numUnit from './numUnit.js'
+import personal from './personal.js'
+import plan from './plan.js'
 import purchase from './purchase.js'
 import shop from './shop.js'
 import stat from './stat.js'
 
 export default {
+  ...numUnit,
   ...stat,
   ...shop,
   ...item,
   ...dashboard,
   ...purchase,
   ...layout,
+  ...personal,
+  ...plan,
   $permissionDenied: '没有权限',
   $condition: '详细显示条件',
   $result: '结果',
@@ -283,5 +289,8 @@ export default {
   $uiTextAlgorism: '算法：',
   $uiTextAmazonV1: '（未知）',
   $uiTextAmazonV2: '（未知）',
-  $uiTextUnKnownAlgorism: '未知算法'
+  $uiTextUnKnownAlgorism: '未知算法',
+  $daily: '每日',
+  $noResults: '未找到符合搜索条件的商品。',
+  $enterKeyword: '请输入关键词，然后按“搜索”按钮。'
 }

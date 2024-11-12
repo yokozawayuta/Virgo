@@ -146,7 +146,8 @@ const list = {
   $shop_list_64: 'Succeeded',
   $shop_list_65: 'Failed (cannot delete within 30 days of adding to the list)',
   $shop_list_66:
-    'Growth Index shows the value on days when the sales index rose sharply from the 1st of the previous month to the latest update date on Yahoo.'
+    'Growth Index shows the value on days when the sales index rose sharply from the 1st of the previous month to the latest update date on Yahoo.',
+  $shop_not_added: 'Not yet added to the shop list.'
 }
 
 const compareShop = {

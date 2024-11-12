@@ -34,6 +34,7 @@
 <script>
 import { defineComponent, reactive, toRefs, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { $t } from '@/boot/i18n'
 import Render from '@/components/pages/item/RenderOld'
@@ -63,6 +64,8 @@ export default defineComponent({
     const router = useRouter()
     const route = useRoute()
     const market = route.query?.Cpage || 'rakuten'
+
+    const langStore = useStore()
 
     const linkTo = (name, param) => {
       const market = route.query?.Cpage || 'rakuten'
@@ -390,12 +393,11 @@ export default defineComponent({
     init()
 
     watch(
-      () => props.itemTitle,
-      (newVal) => {
-        state.data = []
-        init()
-      },
-      () => props.catalogTitle,
+      () => [
+        props.itemTitle,
+        props.catalogTitle,
+        langStore.state.lang.language
+      ],
       (newVal) => {
         state.data = []
         init()

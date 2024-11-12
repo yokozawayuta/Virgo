@@ -1,5 +1,6 @@
 export default {
   $all: '全部',
+  $allMalls: '所有商场',
   $asinAnalysis: 'ASIN分析',
   $asinList: 'ASIN列表',
   $asinAll: 'ASIN整体',
@@ -218,9 +219,17 @@ export default {
   $group_asin: '组ASIN',
   $group_asin_sales: '最近30天销售额',
   $group_asin_last_30_num: '数量',
+  $group_asin_last_30_sales: '销售额',
   $asin_no_shop_item: '其他（未指定店铺商品）销售前{value}/{value1}商品显示',
   $price_date: '价格获取日期',
   $price_date_tooltip: 'Nint基于排名、评价等信息获取的最新价格日期',
   $item_price_tooltip: '若未在当天获取到价格，将显示最近获取到的价格。',
-  $decision: '决定'
+  $decision: '决定',
+  $advancedSearch: '高级搜索',
+  $searchRange: '搜索范围',
+  $rankingSearch: '排行榜搜索',
+  $aggregationPeriod: '统计周期',
+  $clearSearchCriteria: '清除条件',
+  $firstAcquisitionDate: '首次获取日期',
+  $rankingEntryDate: '入榜日期'
 }

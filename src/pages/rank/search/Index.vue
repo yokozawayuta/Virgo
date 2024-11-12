@@ -2,11 +2,11 @@
   <div>
     <div class="index-search">
       <el-form label-width="300px" label-position="left" @submit.prevent>
-        <el-form-item label="検索範囲">
+        <el-form-item :label="$t('$searchRange')">
           <el-radio-group v-model="condition.key_word_type" class="ml-4">
-            <el-radio label="item" size="large">商品名</el-radio>
+            <el-radio label="item" size="large">{{ $t('$itemName') }}</el-radio>
             <el-radio label="shop" size="large" v-if="market !== 'amazon'">
-              ショップ名
+              {{ $t('$shopName') }}
             </el-radio>
           </el-radio-group>
         </el-form-item>
@@ -15,15 +15,15 @@
             v-model="condition.key_word"
             :placeholder="placeholderValue"
             size="middle"
-            style=" height: 30px;width: 300px"
+            style="height: 30px; width: 300px"
           ></el-input>
           <el-button @click="showDialog" class="detail-keyword-btn">
-            検索オプション
+            {{ $t('$stat_search_btn') }}
           </el-button>
         </el-form-item>
 
-        <el-form-item label="集計期間">
-          <el-radio :checked="true">デイリー</el-radio>
+        <el-form-item :label="$t('$aggregationPeriod')">
+          <el-radio :checked="true">{{ $t('$daily') }}</el-radio>
         </el-form-item>
       </el-form>
 
@@ -31,12 +31,12 @@
         <div class="b-flex b-align-center" style="margin-left: 40px">
           <el-button @click="search">
             <font-awesome-icon :icon="['fas', 'fa-search']" />
-            <span style="color: white">ランキング検索</span>
+            <span style="color: white">{{ $t('$rankingSearch') }}</span>
           </el-button>
           <div class="q-ml-lg b-pointer reset-btn" @click="reset">
             <span>
               <font-awesome-icon :icon="['fas', 'fa-undo']" />
-              検索をクリア
+              {{ $t('$clearSearchCriteria') }}
             </span>
           </div>
         </div>
@@ -52,7 +52,7 @@
       ></List>
     </div>
     <div v-show="!searched" class="b-flex b-justify-center">
-      {{ $t('キーワードを入力し、「検索」ボタンを押してください。') }}
+      {{ $t('$enterKeyword') }}
     </div>
   </div>
   <el-dialog-v2

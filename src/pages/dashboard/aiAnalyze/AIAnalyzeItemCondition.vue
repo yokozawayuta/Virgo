@@ -9,7 +9,7 @@
       ref="formRef"
     >
       <el-form-item :label="$t('$dashboard_report_type')">
-        <span class="condition-title1">AI商品分析レポート</span>
+        <span class="condition-title1">{{ $t('$productAnalysisReport') }}</span>
       </el-form-item>
 
       <el-form-item :label="$t('$dashboard_report_title')" prop="report_title">
@@ -130,7 +130,7 @@ const props = defineProps({
 })
 
 const condition = reactive({
-  report_title: 'AI商品分析レポート',
+  report_title: $t('$productAnalysisReport'),
   market: 'rakuten',
   cid_path: '',
   last_7_sales_start: 0,
@@ -186,9 +186,9 @@ const validatePass = (type) => {
     }
     if (type === 'rate') {
       if (!condition.rate) {
-        callback(new Error('販売量倍率(%)を入力してください'))
+        callback(new Error($t('$enterSalesMultiplier')))
       } else if (condition.rate <= 100) {
-        callback(new Error('101以上の値を入力してください'))
+        callback(new Error($t('$valueAbove101')))
       }
     }
     if (type === 'sales') {
@@ -284,7 +284,7 @@ function formatterNum(key) {
 onMounted(() => {
   initCondition()
   if (condition.report_title === '') {
-    condition.report_title = 'AI商品分析レポート'
+    condition.report_title = $t('$productAnalysisReport')
   }
 })
 

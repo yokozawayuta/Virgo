@@ -125,7 +125,6 @@
             </q-list>
           </q-btn-dropdown>
         </div>
-
         <!-- 使用期限 -->
         <div
           class="serviceTime"
@@ -196,6 +195,38 @@
                 <q-item-section>
                   <q-item-label>{{ $t('$layouts_logout') }}</q-item-label>
                 </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+        </div>
+        <!-- lang -->
+        <div>
+          <q-btn-dropdown
+            class="market noMinWidth"
+            no-caps
+            :menu-offset="[0, 3]"
+            content-class="lang-item"
+          >
+            <template #label>
+              <span style="text-transform: capitalize">
+                {{ langDisplay }}
+              </span>
+            </template>
+            <q-list class="langlist">
+              <q-item clickable v-close-popup>
+                <span @click="clickLang('ja')" class="noDecoration">
+                  日本語
+                </span>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <span @click="clickLang('en-us')" class="noDecoration">
+                  English
+                </span>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <span @click="clickLang('zh-cn')" class="noDecoration">
+                  中文
+                </span>
               </q-item>
             </q-list>
           </q-btn-dropdown>
@@ -631,8 +662,9 @@
 
 <script>
 import { ref, computed, watch } from 'vue'
-// import { useStore } from 'vuex'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
@@ -661,6 +693,24 @@ export default {
     const alert = ref(false)
     const form = ref(null)
     const market = ref(route.query.Cpage || 'rakuten')
+
+    const { locale } = useI18n()
+    const langStore = useStore()
+    const setLanguage = (language) => {
+      langStore.commit('lang/setLanguage', language)
+    }
+    locale.value = langStore.state.lang.language ? langStore.state.lang.language : locale.value
+
+    const lang = ref(locale.value)
+    const langDisplayMap = {
+      ja: '日本語',
+      'en-us': 'English',
+      'zh-cn': '中文'
+    }
+    const langDisplay = computed(() => {
+      return langDisplayMap[locale.value]
+    })
+
     if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
       router.push({ name: '404' })
     }
@@ -1057,6 +1107,11 @@ export default {
       }
     }
 
+    function clickLang(lang) {
+      setLanguage(lang)
+      locale.value = lang
+    }
+
     function onItemClick(newMarket) {
       market.value = newMarket
       if (
@@ -1143,6 +1198,7 @@ export default {
       } else {
         getDefaultPage(newMarket)
       }
+
       getActiveTab()
     }
 
@@ -1430,7 +1486,11 @@ export default {
 
       noticeMessageUrl,
       allPlatform,
-      keepPath
+      keepPath,
+
+      lang,
+      langDisplay,
+      clickLang
     }
   }
 }
@@ -1465,6 +1525,12 @@ export default {
   font-weight: normal;
   margin-right: 15px;
   width: 92px;
+}
+
+.lang-item {
+  opacity: 0.9;
+  width: 100px;
+  z-index: 999999999999;
 }
 
 .user {
@@ -1610,6 +1676,11 @@ export default {
 }
 
 .mlist {
+  margin-bottom: 5px;
+  margin-top: 5px;
+}
+
+.langlist {
   margin-bottom: 5px;
   margin-top: 5px;
 }

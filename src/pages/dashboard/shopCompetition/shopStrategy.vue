@@ -171,12 +171,12 @@ export default {
       checkAll: false,
       ad_type: 'web',
       adsList: [
-        { label: 'web広告', value: 'web' },
-        { label: 'RPP広告', value: 'search' },
-        { label: 'メルマガ', value: 'mail' },
-        { label: '価格変更', value: 'price' },
-        { label: 'ポイント変倍', value: 'point' },
-        { label: '改名', value: 'title' }
+        { label: $t('$webAd'), value: 'web' },
+        { label: $t('$rppAd'), value: 'search' },
+        { label: $t('$mailMagazine'), value: 'mail' },
+        { label: $t('$priceChange'), value: 'price' },
+        { label: $t('$pointMultiplier'), value: 'point' },
+        { label: $t('$rename'), value: 'title' }
       ],
       tableName: [],
       tableName1: []

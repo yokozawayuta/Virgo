@@ -1,5 +1,6 @@
 export default {
   $all: 'ALL',
+  $allMalls: 'All Malls',
   $asinAnalysis: 'ASIN Analysis',
   $asinList: 'ASIN List',
   $asinAll: 'All ASINs',
@@ -231,6 +232,7 @@ export default {
   $group_asin: 'Group ASIN',
   $group_asin_sales: 'Last 30 Days Sales',
   $group_asin_last_30_num: 'Quantity',
+  $group_asin_last_30_sales: 'Sales',
   $asin_no_shop_item:
     'Other Top-Selling Items (Unspecified Shop) - Displaying {value}/{value1} items',
   $price_date: 'Price Acquisition Date',
@@ -238,5 +240,8 @@ export default {
     'Latest date on which Nint could obtain price information based on rankings and multiple sources',
   $item_price_tooltip:
     'If price information was not obtained on the given date, the price for the nearest available date is displayed.',
-  $decision: 'Decision'
+  $decision: 'Decision',
+  $advancedSearch: 'Advanced Search',
+  $firstAcquisitionDate: 'First Acquisition Date',
+  $rankingEntryDate: 'Ranking Entry Date'
 }

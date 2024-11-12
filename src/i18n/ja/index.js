@@ -1,6 +1,9 @@
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
+import numUnit from './numUnit.js'
+import personal from './personal.js'
+import plan from './plan.js'
 import purchase from './purchase.js'
 import shop from './shop.js'
 import stat from './stat.js'
@@ -12,6 +15,9 @@ export default {
   ...dashboard,
   ...purchase,
   ...layout,
+  ...personal,
+  ...plan,
+  ...numUnit,
   // 报错msg
   $permissionDenied: '権限がありません',
   //
@@ -315,5 +321,13 @@ export default {
   $uiTextAmazonV2: '（不明）',
   // $uiTextAmazonV3: '正式版',
   // $uiTextAmazonV4: 'β版',
-  $uiTextUnKnownAlgorism: '不明なアルゴリズム'
+  $uiTextUnKnownAlgorism: '不明なアルゴリズム',
+  $advancedSearch: 'こだわり検索',
+  $daily: 'デイリー',
+  $noResults: '検索条件に一致する商品は見つかりませんでした',
+  $enterKeyword: 'キーワードを入力し、「検索」ボタンを押してください。',
+  $searchRange: '検索範囲',
+  $rankingSearch: 'ランキング検索',
+  $aggregationPeriod: '集計期間',
+  $clearSearchCriteria: '検索をクリア'
 }

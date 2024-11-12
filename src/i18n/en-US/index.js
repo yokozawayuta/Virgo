@@ -1,6 +1,9 @@
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
+import numUnit from './numUnit.js'
+import personal from './personal.js'
+import plan from './plan.js'
 import purchase from './purchase.js'
 import shop from './shop.js'
 import stat from './stat.js'
@@ -12,6 +15,9 @@ export default {
   ...dashboard,
   ...purchase,
   ...layout,
+  ...personal,
+  ...plan,
+  ...numUnit,
   // Error messageπ
   $permissionDenied: 'Permission Denied',
   //
@@ -297,5 +303,12 @@ export default {
   $uiTextAlgorism: 'Algorithm:',
   $uiTextAmazonV1: '(Unknown)',
   $uiTextAmazonV2: '(Unknown)',
-  $uiTextUnKnownAlgorism: 'Unknown Algorithm'
+  $uiTextUnKnownAlgorism: 'Unknown Algorithm',
+  $daily: 'Daily',
+  $noResults: 'No products matched your search criteria.',
+  $enterKeyword: "Please enter a keyword and press the 'Search' button.",
+  $searchRange: 'Search Range',
+  $rankingSearch: 'Ranking Search',
+  $aggregationPeriod: 'Aggregation Period',
+  $clearSearchCriteria: 'Clear'
 }
