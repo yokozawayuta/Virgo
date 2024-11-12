@@ -87,6 +87,9 @@ jobs:
 
           GIT_PAGER=cat git branch
 
+          echo "Installing dependencies"
+          npm install
+
           echo "Running build command: \$BUILD_CMD"
           npm run \$BUILD_CMD
 
