@@ -39,7 +39,6 @@ const UI_TEXT = {
   AllGenre: $t('$uiTextAllGenre'),
   NewestMonth: $t('$uiTextNewestMonth'),
   Algorism: $t('$uiTextAlgorism'),
-  RakutenV1: $t('$rakutenV1'),
   RakutenV2: $t('$rakutenV2'),
   RakutenV3: $t('$rakutenV3'),
   YahooV1: $t('$yahooV1'),
@@ -879,9 +878,7 @@ const getStoreCalc = (market, calculation) => {
   const storeCalculation = calculation || ''
   if (storeCalculation) {
     if (cPage === MALL.Rakuten) {
-      if ( storeCalculation === 'v1') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV1}`
-      } else if (storeCalculation === 'v2') {
+      if (storeCalculation === 'v2') {
         return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV2}`
       } else if (storeCalculation === 'v3') {
         return `${UI_TEXT.Algorism}${UI_TEXT.RakutenV3}`

@@ -27,10 +27,6 @@ function useCalculation(condition) {
 
     const rlist = []
     let rDefault = ''
-    if (getAllAuth('RakutenCalculationV1')) {
-      rlist.push({ label: $t('$rakutenV1'), value: 'v1' })
-      rDefault = 'v1'
-    }
     if (getAllAuth('RakutenCalculationV2')) {
       rlist.push({ label: $t('$rakutenV2'), value: 'v2' })
       rDefault = 'v2'

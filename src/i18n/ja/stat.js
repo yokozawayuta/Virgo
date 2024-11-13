@@ -203,7 +203,6 @@ const condition = {
 
   // Algo
   $condition37: '※ver2018は2024/11/15 廃止予定',
-  $rakutenV1: 'ver2018',
   $rakutenV2: 'ver2023',
   $rakutenV3: 'ver2024(β版)',
   $yahooV1: 'ver2014',
