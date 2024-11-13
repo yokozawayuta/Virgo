@@ -38,9 +38,6 @@ function useCalculation() {
 
     const ylist = []
 
-    if (getAllAuth('YahooCalculationV1')) {
-      ylist.push({ label: $t('$yahooV1'), value: 'v1' })
-    }
     if (getAllAuth('YahooCalculationV2')) {
       ylist.push({ label: $t('$yahooV2'), value: 'v2' })
     }
@@ -122,9 +119,6 @@ function useCalculation() {
     if (getAllAuth('YahooCalculationV3')) {
       arr.push('v3')
     }
-    if (getAllAuth('YahooCalculationV1')) {
-      arr.push('v1')
-    }
     if (arr.length > 0) {
       if (arr.includes(value)) {
         return value
@@ -198,7 +192,6 @@ function getCalculationName(market, cal) {
       v3: $t('$amazonV3'),
     },
     yahoo: {
-      v1: $t('$yahooV1'),
       v2: $t('$yahooV2'),
       v3: $t('$yahooV3'),
     },

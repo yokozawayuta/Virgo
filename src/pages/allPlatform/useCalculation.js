@@ -41,11 +41,6 @@ function useCalculation(condition) {
     const ylist = []
     let yDefault = ''
 
-    if (getAllAuth('YahooCalculationV1')) {
-      ylist.push({ label: $t('$yahooV1'), value: 'v1' })
-      yDefault = 'v1'
-    }
-
     if (getAllAuth('YahooCalculationV2')) {
       ylist.push({ label: $t('$yahooV2'), value: 'v2' })
       yDefault = 'v2'
