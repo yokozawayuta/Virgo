@@ -56,7 +56,7 @@ function useCalculation(condition) {
         'rakuten',
         {
           list: rlist,
-          tooltip: $t('$condition37'),
+          tooltip: '',
           default: rDefault,
           market: 'rakuten'
         }

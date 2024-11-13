@@ -75,7 +75,7 @@ function useCalculation() {
         'rakuten',
         {
           list: rlist,
-          tooltip: $t('$condition37'),
+          tooltip: '',
           default: rDefault
         }
       ],
