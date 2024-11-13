@@ -1187,7 +1187,7 @@ export default defineComponent({
                 }&unique_item_code=${encodeURIComponent(
                   scope.unique_item_code
                 )}&catalogTitle=${state.catalogTitle}&itemTitle=${
-                  scope.item_title
+                  encodeURIComponent(scope.item_title)
                 }`,
                 target: ''
               },
