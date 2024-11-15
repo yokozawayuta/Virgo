@@ -293,5 +293,6 @@ export default {
   $samePointChange: '积分变更的商品数量相同。',
   $pointUnits: '个商品。',
   $pointChangeComparison: '（积分变更的商品数量为',
-  $comparedWith: '与...相比'
+  $comparedWith: '与...相比',
+  $selectAlgorithm: '选择算法'
 }
