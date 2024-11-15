@@ -1,20 +1,17 @@
 <template>
   <div class="index">
     <div class="stat-breadCrumb">
-      <span>すべてのモール</span>
+      <span>{{ $t('$allMalls') }}</span>
       <span class="split">&gt;</span>
-      <span>Nint 仕入れ</span>
+      <span>{{ $t('$layouts_purchase') }}</span>
     </div>
     <div class="index__wrapper">
       <Condition
         currentTab="tracked-items"
-        @search = "search"
+        @search="search"
         ref="conditionRef"
       />
-      <PurchaseTable
-        @getRequestParams = "getRequestParams"
-        ref="purchaseTable"
-      />
+      <PurchaseTable @getRequestParams="getRequestParams" ref="purchaseTable" />
     </div>
   </div>
 </template>
@@ -32,9 +29,9 @@ export default defineComponent({
     PurchaseTable
   },
   setup() {
-    const conditionRef=ref(null)
-    const getRequestParams = (obj)=> {
-      obj.callback (conditionRef.value.getParams())
+    const conditionRef = ref(null)
+    const getRequestParams = (obj) => {
+      obj.callback(conditionRef.value.getParams())
     }
 
     const purchaseTable = ref(null)
@@ -46,7 +43,7 @@ export default defineComponent({
       conditionRef,
       purchaseTable,
       getRequestParams,
-      search,
+      search
     }
   }
 })

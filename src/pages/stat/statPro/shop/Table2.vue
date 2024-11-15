@@ -32,7 +32,7 @@
           CSV DL
         </NButton>
         <AddShopDialog
-          label="追跡"
+          :label="$t('$shop_search_12')"
           :checked="checked"
           @addSuccess="emitRefresh"
           class="addBtn"

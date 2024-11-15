@@ -243,8 +243,9 @@
 </template>
 
 <script>
-import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
+import { reactive, toRefs, onMounted, watch, nextTick, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash'
@@ -320,7 +321,7 @@ export default {
       dialogShow: false,
       categoryRef: null,
       formRef: null,
-      breadCrumb: [
+      breadCrumb: computed(() => [
         {
           title:
             route.query?.Cpage?.replace(
@@ -331,7 +332,7 @@ export default {
         { title: $t('$shop_search_21') },
         { title: $t('$shop_search_22') },
         { title: $t('$shop_search_23') }
-      ],
+      ]),
       mixParams: {}
     })
 
@@ -655,7 +656,7 @@ export default {
         // }
         // apiDialogState.apiDialogShow = true
 
-        ElMessage.warning('最低一件ショップを選択して下さい。')
+        ElMessage.warning($t('$shop_search_39'))
         return
       }
       state.dialogShow = true
@@ -847,6 +848,14 @@ export default {
       const el2 = document.getElementById('checkAll')
       el2.checked = type
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        getTableName()
+      }
+    )
     return {
       ...toRefs(state),
       ...toRefs(apiDialogState),

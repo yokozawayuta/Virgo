@@ -132,7 +132,7 @@ export default {
           }
           obj.list.push({
             cid_path: '',
-            cid_path_title: '条件に一致するカテゴリがありません。'
+            cid_path_title: $t('$dashboard_grow_title17 ')
           })
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
@@ -207,7 +207,7 @@ export default {
             } else {
               obj.list.unshift({
                 cid_path: '',
-                cid_path_title: '条件に一致するカテゴリがありません。'
+                cid_path_title: $t('$dashboard_grow_title17 ')
               })
             }
             state.categoryList.push(obj)
@@ -292,7 +292,7 @@ export default {
             list: [
               {
                 cid_path: '',
-                cid_path_title: '条件に一致するカテゴリがありません。'
+                cid_path_title: $t('$dashboard_grow_title17 ')
               }
             ],
             level: level + 1

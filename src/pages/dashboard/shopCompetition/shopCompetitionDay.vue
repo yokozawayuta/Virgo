@@ -22,14 +22,14 @@
         <span>{{ market.replace(market[0], market[0].toUpperCase()) }}</span>
       </span>
       <span v-if="market">
-        選択アルゴリズム:
+        {{ $t('$selectAlgorithm') }}:
         {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
       </span>
     </div>
     <div class="chart-table-content">
       <div
         :id="'shopCompetitionChart' + reportId"
-        style=" height: 100%; min-height: 350px;width: 100%"
+        style="height: 100%; min-height: 350px; width: 100%"
       ></div>
       <em
         v-if="!emptyReport && date_type === 'month'"

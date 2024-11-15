@@ -334,7 +334,7 @@ export default {
     })
 
     function switchBreadCrumb(type) {
-      const breadCrumb1 = [
+      const breadCrumb1 = computed(() => [
         {
           label:
             route.query?.Cpage?.replace(
@@ -344,8 +344,8 @@ export default {
         },
         { label: $t('$shop_search_21') },
         { label: $t('$shop_search_22') }
-      ]
-      const breadCrumb2 = [
+      ])
+      const breadCrumb2 = computed(() => [
         {
           label:
             route.query?.Cpage?.replace(
@@ -355,9 +355,9 @@ export default {
         },
         { label: $t('$shop_search_21') },
         { label: $t('$shop_search_22'), name: 'marketingList' }
-      ]
+      ])
       if (state.activeTab === 'shop') {
-        breadCrumb2[2].name = 'shopList'
+        breadCrumb2.value[2].name = 'shopList'
       }
       if (type === 1) {
         state.breadCrumb = breadCrumb1

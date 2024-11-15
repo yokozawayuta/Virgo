@@ -25,23 +25,23 @@
             content-style=" opacity:0.9;width:170px;z-index: 999999999999;"
           >
             <template #label>
-              <span>すべて</span>
+              <span>{{ $t('$layouts_market_all_platform') }}</span>
             </template>
             <q-list class="mlist">
               <q-item clickable v-close-popup :class="['mqitem']">
                 <span @click="onItemClick('rakuten')" class="noDecoration">
-                  Rakuten
+                  {{ $t('$layouts_market_rakuten') }}
                 </span>
               </q-item>
               <q-item clickable v-close-popup :class="['mqitem']">
                 <span @click="onItemClick('yahoo')" class="noDecoration">
-                  Yahoo
+                  {{ $t('$layouts_market_yahoo') }}
                 </span>
               </q-item>
 
               <q-item clickable v-close-popup :class="['mqitem']">
                 <span @click="onItemClick('amazon')" class="noDecoration">
-                  Amazon
+                  {{ $t('$layouts_market_amazon') }}
                 </span>
               </q-item>
               <q-item
@@ -54,7 +54,7 @@
                 "
               >
                 <a :href="url.url24" target="_blank" class="noDecoration">
-                  すべて
+                  {{ $t('$layouts_market_all_platform') }}
                 </a>
               </q-item>
               <q-item
@@ -68,7 +68,7 @@
                 "
               >
                 <a :href="url.url25" target="_blank" class="noDecoration">
-                  アドバンスレポート
+                  {{ $t('$layouts_advanced_report') }}
                 </a>
               </q-item>
             </q-list>
@@ -76,7 +76,7 @@
         </div>
         <!-- 使用期限 -->
         <div class="serviceTime">
-          <span>利用期限 {{ serviceTime }}</span>
+          <span>{{ $t('$layouts_expires_in') }} {{ serviceTime }}</span>
         </div>
         <!-- 下拉框 -->
         <div>
@@ -89,7 +89,7 @@
           >
             <template #label>
               {{ username }}
-              <span class="menu">&nbsp;メニュー</span>
+              <span class="menu">&nbsp;{{ $t('$layouts_user_menu') }}</span>
             </template>
             <q-list class="mlist">
               <q-item
@@ -99,7 +99,7 @@
                 v-if="getAllAuthOther('recommandVisiable')"
               >
                 <a :href="url.url26" target="_blank" class="noDecoration">
-                  お薦め購入内容
+                  {{ $t('$layouts_recommand_purchase_content') }}
                 </a>
               </q-item>
 
@@ -110,7 +110,7 @@
                 v-if="getAllAuthOther('priceSimulationVisiable')"
               >
                 <a :href="url.url27" target="_blank" class="noDecoration">
-                  価格シミュレーション
+                  {{ $t('$layouts_price_simulation') }}
                 </a>
               </q-item>
 
@@ -121,7 +121,7 @@
                 v-if="getAllAuthOther('addPriceSimulationVisiable')"
               >
                 <a :href="url.url28" target="_blank" class="noDecoration">
-                  追加購入
+                  {{ $t('$layouts_add_purchase') }}
                 </a>
               </q-item>
               <q-item
@@ -134,7 +134,7 @@
                 "
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">
-                  導入企業例
+                  {{ $t('$layouts_case_studies') }}
                 </a>
               </q-item>
               <q-item
@@ -144,7 +144,7 @@
                 v-if="getAllAuthOther('noticeVisiable')"
               >
                 <a :href="url.url30" target="_blank" class="noDecoration">
-                  お知らせ
+                  {{ $t('$layouts_news') }}
                 </a>
               </q-item>
 
@@ -155,8 +155,40 @@
                 class="mqitem logout"
               >
                 <q-item-section>
-                  <q-item-label>ログアウト</q-item-label>
+                  <q-item-label>{{ $t('$layouts_logout') }}</q-item-label>
                 </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+        </div>
+        <!-- lang -->
+        <div>
+          <q-btn-dropdown
+            class="lang noMinWidth"
+            no-caps
+            :menu-offset="[0, 3]"
+            content-class="lang-item"
+          >
+            <template #label>
+              <span style="text-transform: capitalize">
+                {{ langDisplay }}
+              </span>
+            </template>
+            <q-list class="langlist">
+              <q-item clickable v-close-popup>
+                <span @click="clickLang('ja')" class="noDecoration">
+                  日本語
+                </span>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <span @click="clickLang('en-us')" class="noDecoration">
+                  English
+                </span>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <span @click="clickLang('zh-cn')" class="noDecoration">
+                  中文
+                </span>
               </q-item>
             </q-list>
           </q-btn-dropdown>
@@ -168,14 +200,14 @@
           :href="url.url23"
           v-if="authVisibleMap.allPlatform.dashboard"
         >
-          ダッシュボード
+          {{ $t('$layouts_dashboard') }}
         </a>
         <a
           :class="['navItem', tab === 'allPlatform' ? 'navItemActive' : '']"
           :href="url.url24"
           v-if="authVisibleMap.allPlatform.allPlatform"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
       </div>
     </q-header>
@@ -233,7 +265,7 @@
         href="https://www.nint.jp/site/privacy"
         target="_blank"
       >
-        プライバシーポリシー
+        {{ $t('$layouts_privacy_policy') }}
       </a>
       <a
         flat
@@ -241,7 +273,7 @@
         href="https://www.nint.jp/site/anti-social-forces"
         target="_blank"
       >
-        反社会的勢力に対する基本方針
+        {{ $t('$layouts_anti_social_policy') }}
       </a>
       <a
         flat
@@ -249,7 +281,7 @@
         href="https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform"
         target="_blank"
       >
-        お問い合わせ
+        {{ $t('$layouts_contact') }}
       </a>
       <a
         flat
@@ -257,22 +289,30 @@
         href="https://www.nint.jp/site/company"
         target="_blank"
       >
-        会社紹介
-        
+        {{ $t('$layouts_company_description') }}
       </a>
-      <a flat class="footer-btn" :href="url.url1" target="_blank">利用規約</a>
+      <a flat class="footer-btn" :href="url.url1" target="_blank">
+        {{ $t('$layouts_terms_of_service') }}
+      </a>
     </q-footer>
     <!-- drawer -->
   </q-layout>
   <q-dialog v-model="alert">
     <q-card class="q-pa-lg">
-      <q-card-section>ログアウトしますか？</q-card-section>
+      <q-card-section>
+        {{ $t('$layouts_logout_confirm') }}
+      </q-card-section>
 
       <q-card-actions align="center">
-        <q-btn flat label="キャンセル" color="primary" v-close-popup />
         <q-btn
           flat
-          label="ログアウト"
+          label="$t('$layouts_cancel')"
+          color="primary"
+          v-close-popup
+        />
+        <q-btn
+          flat
+          label="{{ $t('$layouts_logout') }}"
           color="primary"
           v-close-popup
           @click="logout"
@@ -286,8 +326,9 @@
 
 <script>
 import { ref, computed, watch } from 'vue'
-// import { useStore } from 'vuex'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
 import Error from '@/pages/Error'
@@ -310,6 +351,23 @@ export default {
 
     const alert = ref(false)
     const form = ref(null)
+
+    const { locale } = useI18n()
+    const langStore = useStore()
+    const setLanguage = (language) => {
+      langStore.commit('lang/setLanguage', language)
+    }
+    locale.value = langStore.state.lang.language ? langStore.state.lang.language : locale.value
+
+    const lang = ref(locale.value)
+    const langDisplayMap = {
+      ja: '日本語',
+      'en-us': 'English',
+      'zh-cn': '中文'
+    }
+    const langDisplay = computed(() => {
+      return langDisplayMap[locale.value]
+    })
 
     const url = computed(() => {
       return {
@@ -369,6 +427,11 @@ export default {
           return false
         }
       }
+    }
+
+    function clickLang(lang) {
+      setLanguage(lang)
+      locale.value = lang
     }
 
     function checkSimpleExpired() {
@@ -725,7 +788,11 @@ export default {
       authVisibleMap,
       getAllAuthOther,
       scrollToTop,
-      allPlatform
+      allPlatform,
+
+      lang,
+      langDisplay,
+      clickLang
     }
   }
 }
@@ -756,6 +823,21 @@ export default {
   font-weight: normal;
   margin-right: 15px;
   width: 92px;
+}
+
+.lang {
+  background-color: white;
+  color: black;
+  font-size: 14px;
+  font-weight: normal;
+  margin-right: 15px;
+  width: 92px;
+}
+
+.lang-item {
+  opacity: 0.9;
+  width: 100px;
+  z-index: 999999999999;
 }
 
 .user {
@@ -880,6 +962,11 @@ export default {
 }
 
 .mlist {
+  margin-bottom: 5px;
+  margin-top: 5px;
+}
+
+.langlist {
   margin-bottom: 5px;
   margin-top: 5px;
 }

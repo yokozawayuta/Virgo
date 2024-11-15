@@ -58,6 +58,7 @@
 </template>
 <script>
 import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
+import { useStore } from 'vuex'
 
 import {
   getChildrenList,
@@ -337,7 +338,7 @@ export default {
                 item.isLeaf = !(item.is_parent * 1)
               })
               data.forEach((item) => {
-                if(item.cid_path !== "undefinedself@"){
+                if (item.cid_path !== 'undefinedself@') {
                   state.treeRef.append(item, node)
                 }
               })
@@ -448,17 +449,26 @@ export default {
       emit('search', state.parentArr)
     })
 
-    watch([() => props.type, () => props.market], async () => {
-      state.parentArr = []
-      await initOption()
-      state.parentArr.unshift({
-        title: $t('$condition5'),
-        cid_path: '',
-        unique_key: null
-      })
+    const langStore = useStore()
 
-      emit('search', state.parentArr)
-    })
+    watch(
+      [
+        () => props.type,
+        () => props.market,
+        () => langStore.state.lang.language
+      ],
+      async () => {
+        state.parentArr = []
+        await initOption()
+        state.parentArr.unshift({
+          title: $t('$condition5'),
+          cid_path: '',
+          unique_key: null
+        })
+
+        emit('search', state.parentArr)
+      }
+    )
 
     function getCurrentNodeData() {
       return state.treeRef.getCurrentNode()

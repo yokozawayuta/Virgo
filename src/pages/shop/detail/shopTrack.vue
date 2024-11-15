@@ -79,8 +79,9 @@
 </template>
 <script>
 // ショップ分析詳細 => ショップ追跡
-import { computed, reactive, toRefs } from 'vue'
+import { computed, reactive, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { debounce } from 'lodash'
 
@@ -204,6 +205,7 @@ export default {
     })
     getTableName()
     function getTableName() {
+      state.tableName = []
       if (params.track_type === 'price') {
         state.tableName = [
           // img 商品名 单品确认 category 旧价格 新价格 日期
@@ -472,9 +474,9 @@ export default {
       } else {
         let msg = ''
         if (params.track_type === 'new_item') {
-          msg = '初回取得日'
+          msg = $t('$firstAcquisitionDate')
         } else if (params.track_type === 'rank') {
-          msg = 'ランク入り日'
+          msg = $t('$rankingEntryDate')
         }
         state.tableName = [
           // img 商品名 category 日期
@@ -685,6 +687,14 @@ export default {
         } catch (error) {}
       }
     }, 1000)
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        getTableName()
+      }
+    )
     return {
       ...toRefs(state),
       loading,

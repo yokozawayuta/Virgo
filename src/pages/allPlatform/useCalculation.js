@@ -27,10 +27,6 @@ function useCalculation(condition) {
 
     const rlist = []
     let rDefault = ''
-    if (getAllAuth('RakutenCalculationV1')) {
-      rlist.push({ label: $t('$rakutenV1'), value: 'v1' })
-      rDefault = 'v1'
-    }
     if (getAllAuth('RakutenCalculationV2')) {
       rlist.push({ label: $t('$rakutenV2'), value: 'v2' })
       rDefault = 'v2'
@@ -44,11 +40,6 @@ function useCalculation(condition) {
 
     const ylist = []
     let yDefault = ''
-
-    if (getAllAuth('YahooCalculationV1')) {
-      ylist.push({ label: $t('$yahooV1'), value: 'v1' })
-      yDefault = 'v1'
-    }
 
     if (getAllAuth('YahooCalculationV2')) {
       ylist.push({ label: $t('$yahooV2'), value: 'v2' })
@@ -65,7 +56,7 @@ function useCalculation(condition) {
         'rakuten',
         {
           list: rlist,
-          tooltip: $t('$condition37'),
+          tooltip: '',
           default: rDefault,
           market: 'rakuten'
         }

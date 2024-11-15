@@ -268,13 +268,13 @@ export default {
     function getCategory(cid) {
       condition.cid_path = cid
       const map = {
-        1: '一',
-        2: '二',
-        3: '三',
-        4: '四',
-        5: '五',
-        6: '六',
-        7: '七'
+        1: $t('$one'),
+        2: $t('$two'),
+        3: $t('$three'),
+        4: $t('$four'),
+        5: $t('$five'),
+        6: $t('$six'),
+        7: $t('$seven')
       }
       level.value = map[categoryRef.value.categoryList.length]
     }
