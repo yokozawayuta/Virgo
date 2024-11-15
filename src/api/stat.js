@@ -2,6 +2,7 @@ import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import { _post } from '@/boot/axios'
+import { $t } from '@/boot/i18n'
 import { maxNumber } from '@/util'
 import { isDateIntervalExceedsOneYear } from '@/util/date'
 import { NDownLoad } from '@/util/download'
@@ -49,7 +50,7 @@ export function getTrendData(params) {
       params.shop_title
     )
   ) {
-    ElMessage.warning('ジャンルを選択してください。')
+    ElMessage.warning($t('$warning_category'))
     close()
     return Promise.reject('')
   }
@@ -57,9 +58,7 @@ export function getTrendData(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -68,9 +67,7 @@ export function getTrendData(params) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -93,9 +90,7 @@ export function getTrendData(params) {
             resolve(res)
           } else if (res.data.code === 20001) {
             if (timeout >= 20) {
-              ElMessage.warning(
-                'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-              )
+              ElMessage.warning($t('$requestTimeoutWarning'))
               close()
               reject('')
             } else {
@@ -128,9 +123,7 @@ export function dlGetTrendData(params, type) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -139,9 +132,7 @@ export function dlGetTrendData(params, type) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -155,9 +146,7 @@ export function dlGetTrendData(params, type) {
       const result = await NDownLoad(copyparams, STAT_URL.GETTRENDDATA, type)
       if (result === 20001) {
         if (timeout >= 20) {
-          ElMessage.warning(
-            'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-          )
+          ElMessage.warning($t('$requestTimeoutWarning'))
           close()
         } else {
           setTimeout(() => {
@@ -193,7 +182,7 @@ export function getScaleData(params) {
       params.shop_title
     )
   ) {
-    ElMessage.warning('ジャンルを選択してください。')
+    ElMessage.warning($t('$warning_category'))
     close()
     return Promise.reject('')
   }
@@ -201,9 +190,7 @@ export function getScaleData(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -212,9 +199,7 @@ export function getScaleData(params) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -227,7 +212,7 @@ export function getScaleData(params) {
     (params.price_start && !maxNumber(params.price_start)) ||
     (params.price_end && !maxNumber(params.price_end))
   ) {
-    ElMessage.warning('価格が最大値を超えています')
+    ElMessage.warning($t('$priceExceededWarning'))
     close()
     return Promise.reject('')
   }
@@ -245,9 +230,7 @@ export function getScaleData(params) {
             resolve(res)
           } else if (res.data.code === 20001) {
             if (timeout >= 20) {
-              ElMessage.warning(
-                'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-              )
+              ElMessage.warning($t('$requestTimeoutWarning'))
               close()
               reject('')
             } else {
@@ -280,9 +263,7 @@ export function dlGetScaleData(params, type) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -291,9 +272,7 @@ export function dlGetScaleData(params, type) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -307,9 +286,7 @@ export function dlGetScaleData(params, type) {
       const result = await NDownLoad(copyparams, STAT_URL.GETSCALEDATA, type)
       if (result === 20001) {
         if (timeout >= 20) {
-          ElMessage.warning(
-            'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-          )
+          ElMessage.warning($t('$requestTimeoutWarning'))
           close()
         } else {
           setTimeout(() => {
@@ -334,9 +311,7 @@ export function getDefaultMaxPrice(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -345,9 +320,7 @@ export function getDefaultMaxPrice(params) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -364,9 +337,7 @@ export function getPriceDifferData(params) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -375,9 +346,7 @@ export function getPriceDifferData(params) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -394,9 +363,7 @@ export function getPriceDifferData(params) {
             resolve(res)
           } else if (res.data.code === 20001) {
             if (timeout >= 20) {
-              ElMessage.warning(
-                'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-              )
+              ElMessage.warning($t('$requestTimeoutWarning'))
               close()
               reject('')
             } else {
@@ -429,9 +396,7 @@ export function dlGetPriceDifferData(params, type) {
   if (params.show_type === 's_item_count') {
     if ((params.cid_path + '').split('@').length <= 3) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -440,9 +405,7 @@ export function dlGetPriceDifferData(params, type) {
     }
     if (isDateIntervalExceedsOneYear(params.date_start, params.date_end)) {
       ElMessage({
-        message: `
-        商品点数の選択は、期間は1年間以内及び第二階層（LV2ジャンル）以下にしてください。
-        `,
+        message: $t('$selectItemsWarning'),
         dangerouslyUseHTMLString: true,
         type: 'warning'
       })
@@ -460,9 +423,7 @@ export function dlGetPriceDifferData(params, type) {
       )
       if (result === 20001) {
         if (timeout >= 20) {
-          ElMessage.warning(
-            'リクエストがタイムアウトしました。後でもう一度お試しください。!'
-          )
+          ElMessage.warning($t('$requestTimeoutWarning'))
           close()
         } else {
           setTimeout(() => {

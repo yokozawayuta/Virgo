@@ -77,6 +77,7 @@
 </template>
 <script>
 import { ref, onMounted, watch, onUnmounted } from 'vue'
+import { useStore } from 'vuex'
 
 import store from '@/store/index.js'
 import { useCalculation } from '@/util/calculation.js'
@@ -151,10 +152,11 @@ export default {
       }
     }
 
+    const langStore = useStore()
+
     onMounted(() => {
       calculationMap.value = getCalculationMapList()
       getDefaultCalculation()
-
       // 监听缓存中指定key的值变化
 
       window.addEventListener('storage', storageChangeHandle)
@@ -168,6 +170,12 @@ export default {
       () => {
         defaultCalculation.value = props.modelValue
         getDefaultCalculation()
+      }
+    )
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        calculationMap.value = getCalculationMapList()
       }
     )
 

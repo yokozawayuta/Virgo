@@ -17,7 +17,7 @@
         <span>{{ market.replace(market[0], market[0].toUpperCase()) }}</span>
       </span>
       <span v-if="market">
-        選択アルゴリズム:
+        {{ $t('$selectAlgorithm') }}:
         {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
       </span>
     </div>
@@ -414,9 +414,9 @@ export default {
             state.isNoticed = resp.is_notice
             let str = ''
             if (state.compare_type === 'yoy') {
-              str = '前年同月'
+              str = $t('$trend_line10')
             } else {
-              str = '前月'
+              str = $t('$previousMonth')
             }
             let dayTempStr = ''
             if (resp.more_day > 0) {
@@ -439,9 +439,9 @@ export default {
             let itemTempStr = ''
             if (resp.more_item > 0 || resp.more_item === '-') {
               itemTempStr =
-                resp.more_item + '商品が' + str + '比売上UPしました。'
+                resp.more_item + $t('$itemsUp') + str + $t('$salesIncreased')
             } else {
-              itemTempStr = str + '比売上UPした商品はありません。'
+              itemTempStr = str + $t('$noSalesIncrease')
             }
             state.dialogTableData[1].data = itemTempStr
 
@@ -449,30 +449,31 @@ export default {
             if (resp.more_ads > 0) {
               if (resp.more_ads > 100) {
                 adsTemp =
-                  '出稿件数は' +
+                  $t('adCountIncreased') +
                   str +
-                  'と比べて' +
+                  $t('$comparedWith') +
                   (resp.more_ads - 100) +
-                  '%多いです。'
+                  $t('$moreThanPercentage')
               } else if (resp.more_ads === 100) {
-                adsTemp = '出稿件数は' + str + 'と同じ件数です。'
+                adsTemp = $t('$adCountIncreased') + str + $t('$sameAdCount')
               } else {
                 adsTemp =
-                  '出稿件数は' +
+                  $t('$adCountIncreased') +
                   str +
-                  'と比べて' +
+                  $t('$comparedWith') +
                   (100 - resp.more_ads) +
-                  '%少ないです。'
+                  $t('$lessThanPercentage')
               }
             } else {
               adsTemp =
-                '出稿件数は' +
+                $t('adCountIncreased') +
                 resp.target_ads +
-                '件です。（' +
+                $t('$adCountUnits') +
+                '（' +
                 str +
-                '出稿件数は' +
+                $t('$adCountIncreased') +
                 resp.compare_ads +
-                '件）'
+                $t('$endParenthesis')
             }
             state.dialogTableData[2].data = adsTemp
 
@@ -480,61 +481,65 @@ export default {
             if (resp.more_price > 0) {
               if (resp.more_price > 100) {
                 priceTemp =
-                  '価格変更した商品数は' +
+                  $t('$priceChangeCount') +
                   str +
-                  'と比べて' +
+                  $t('$comparedWith') +
                   (resp.more_price - 100) +
-                  '%多いです。'
+                  $t('$moreThanPercentage')
               } else if (resp.more_price === 100) {
-                priceTemp = '価格変更した商品数は' + str + 'と同じ件数です。'
+                priceTemp = $t('$priceChangeCount') + str + $t('$$sameAdCount')
               } else {
                 priceTemp =
-                  '価格変更した商品数は' +
+                  $t('$priceChangeCount') +
                   str +
-                  'と比べて' +
+                  $t('$comparedWith') +
                   (100 - resp.more_price) +
-                  '%少ないです。'
+                  $t('$lessThanPercentage')
               }
             } else {
               priceTemp =
-                '価格変更した商品数は' +
+                $t('$priceChangeCount') +
                 resp.target_price +
-                '商品です。（' +
+                $t('$priceUnits') +
+                '（' +
                 str +
-                '価格変更した商品数は' +
+                $t('$priceChangeCount') +
                 resp.compare_price +
-                '商品）'
+                $t('$priceUnits') +
+                '）'
             }
             state.dialogTableData[3].data = priceTemp
             let pointTemp = ''
             if (resp.more_point > 0) {
               if (resp.more_point > 100) {
                 pointTemp =
-                  'ポイント変更した商品数は' +
+                  $t('$pointChangeCount') +
                   str +
                   'と比べて' +
                   (resp.more_point - 100) +
-                  '%多いです。'
+                  $t('$moreThanPercentage')
               } else if (resp.more_point === 100) {
                 pointTemp =
-                  'ポイント変更した商品数は' + str + 'と同じ件数です。'
+                  $t('$pointChangeCount') + str + $t('$samePointChange')
               } else {
                 pointTemp =
-                  'ポイント変更した商品数は' +
+                  $t('$pointChangeCount') +
                   str +
                   'と比べて' +
                   (100 - resp.more_point) +
-                  '%少ないです。'
+                  $t('$lessThanPercentage')
               }
             } else {
               pointTemp =
-                'ポイント変更した商品数は' +
+                $t('$pointChangeCount') +
                 resp.target_point +
-                '商品です。（' +
+                $t('$pointUnits') +
+                '（' +
                 str +
-                'ポイント変更した商品数は' +
+                $t('$pointChangeCount') +
                 resp.compare_point +
-                '商品）'
+                $t('$pointUnits') +
+                '）'
             }
             state.dialogTableData[4].data = pointTemp
           }

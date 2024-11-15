@@ -251,6 +251,9 @@ api.interceptors.request.use(
   function (config) {
     config.dl_type = config.data?.dl_type
 
+    // add lang
+    config.headers.Lang = store.state.lang.language || 'ja'
+
     const queryData = config.data
     if (queryData.market) {
       let market = queryData.market

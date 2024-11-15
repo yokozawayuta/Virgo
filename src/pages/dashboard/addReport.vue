@@ -40,7 +40,7 @@
   </el-row>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { Report } from './dashboard.js'
@@ -66,7 +66,13 @@ export default {
       reportList: [],
 
       market: route.query.Cpage || 'rakuten',
-      reportTypeList: [
+      reportTypeList: [],
+      breadCrumb: [],
+      activeId: '1'
+    })
+
+    const reportTypeList = computed(() => {
+      return [
         { label: $t('$dashboard_report_1'), type: 1 },
         { label: $t('$dashboard_report_2'), type: 2 },
         { label: $t('$dashboard_report_3'), type: 3 },
@@ -78,13 +84,17 @@ export default {
         { label: $t('$dashboard_report_11'), type: 9 },
         { label: $t('$dashboard_report_12'), type: 10 },
         { label: $t('$dashboard_report_13'), type: 11 }
-      ],
-      breadCrumb: [
+      ]
+    })
+    state.reportTypeList = reportTypeList
+
+    const breadCrumb = computed(() => {
+      return [
         { title: $t('$dashboard') },
         { title: $t('$dashboard_add_report') }
-      ],
-      activeId: '1'
+      ]
     })
+    state.breadCrumb = breadCrumb
 
     function goTo(path) {
       router.push({ name: path, Cpage: state.market })
@@ -133,6 +143,7 @@ export default {
         observer.observe(document.getElementById(item.type))
       })
     })
+
     return {
       ...toRefs(state),
       goTo,

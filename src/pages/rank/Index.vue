@@ -13,15 +13,18 @@
     <div class="right-content">
       <el-row>
         <div class="stat-breadCrumb">
-          <template v-if="breadCrumb.length === 0">
-            Loading...
-          </template>
+          <template v-if="breadCrumb.length === 0">Loading...</template>
           <template v-else>
             <span v-for="(item, index) in breadCrumb" :key="index">
               <span class="split" v-if="index !== 0">></span>
               <span
                 :class="{ active: index < breadCrumb.length - 2 && index > 0 }"
-                @click="() => { if(index < breadCrumb.length - 2 && index > 0) changeCid(item) }"
+                @click="
+                  () => {
+                    if (index < breadCrumb.length - 2 && index > 0)
+                      changeCid(item)
+                  }
+                "
               >
                 {{ item.title }}
               </span>
@@ -57,8 +60,9 @@
 import { ref, reactive, toRefs, watch, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import Category from './components/Category'
+import { $t } from 'src/boot/i18n'
 
+import Category from './components/Category'
 
 export default {
   name: 'RankIndex',
@@ -80,23 +84,24 @@ export default {
       conditionRef: null,
       loadFinish: false
     })
-    const TAB_LIST = [
+    const TAB_LIST = computed(() => [
       {
         type: 'index',
         routerName: 'rankIndex',
-        name: 'ランキング',
+        name: $t('$ranking'),
         icon: 'fa fa-th-list'
       },
       {
         type: 'search',
         routerName: 'rankSearch',
-        name: 'こだわり検索',
+        name: $t('$advancedSearch'),
         icon: 'fas fa-search'
       }
-    ]
+    ])
     // computed
-    const tab = computed(() => route.path.includes('search') ? 'search' : 'index')
-
+    const tab = computed(() =>
+      route.path.includes('search') ? 'search' : 'index'
+    )
 
     /**
      * 更新面包屑并执行搜索 / パンくずリストを更新し、検索実行
@@ -104,21 +109,20 @@ export default {
      */
     function changeBreadcrumbAndSearch(value) {
       changeBreadcrumb(value)
-      if(child.value){
+      if (child.value) {
         child.value.search()
       }
     }
-
 
     /**
      * 更新面包屑导航 / パンくずリストを更新する
      */
     function updateBreadcrumb() {
-      const title = tab.value === 'index' ? 'ランキング' : 'こだわり検索'
+      const title =
+        tab.value === 'index' ? $t('$ranking') : $t('$advancedSearch')
       breadCrumb.value.pop()
       breadCrumb.value.push({ title })
     }
-
 
     /**
      * 切换标签页 / タブを切り替える
@@ -128,7 +132,6 @@ export default {
       updateBreadcrumb()
       router.push({ name, query: { Cpage: route.query?.Cpage || 'rakuten' } })
     }
-
 
     /**
      * 跳转到搜索页面并更新搜索关键字 / 検索ページに遷移し、キーワードを更新
@@ -146,7 +149,6 @@ export default {
       }
     }
 
-
     /**
      * 创建面包屑内容 / パンくずリストの内容を作成する
      * @param {Object} value 更新用值 / 更新用の値
@@ -161,9 +163,9 @@ export default {
         },
         ...value,
         {
-          title: tab.value === 'index' ? 'ランキング' : 'こだわり検索'
+          title: tab.value === 'index' ? $t('$ranking') : $t('$advancedSearch')
         }
-      ];
+      ]
       state.loadFinish = true
     }
 
@@ -182,7 +184,6 @@ export default {
         )
       }
     }
-
 
     /**
      * 重置所有条件 / 条件リセット
@@ -216,14 +217,14 @@ export default {
       changeBreadcrumb,
       breadCrumb,
       changeCid,
-      reset,
+      reset
     }
   }
 }
 </script>
 <style lang="scss" scoped>
 .left-content {
-  margin-top: 20px
+  margin-top: 20px;
 }
 
 .tab-content {

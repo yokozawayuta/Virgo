@@ -26,9 +26,6 @@ function useCalculation() {
 
     const rlist = []
 
-    if (getAllAuth('RakutenCalculationV1')) {
-      rlist.push({ label: $t('$rakutenV1'), value: 'v1' })
-    }
     if (getAllAuth('RakutenCalculationV2')) {
       rlist.push({ label: $t('$rakutenV2'), value: 'v2' })
     }
@@ -41,9 +38,6 @@ function useCalculation() {
 
     const ylist = []
 
-    if (getAllAuth('YahooCalculationV1')) {
-      ylist.push({ label: $t('$yahooV1'), value: 'v1' })
-    }
     if (getAllAuth('YahooCalculationV2')) {
       ylist.push({ label: $t('$yahooV2'), value: 'v2' })
     }
@@ -81,7 +75,7 @@ function useCalculation() {
         'rakuten',
         {
           list: rlist,
-          tooltip: $t('$condition37'),
+          tooltip: '',
           default: rDefault
         }
       ],
@@ -107,9 +101,6 @@ function useCalculation() {
     if (true || getAllAuth('RakutenCalculationV3')) {
       arr.push('v3')
     }
-    if (getAllAuth('RakutenCalculationV1')) {
-      arr.push('v1')
-    }
     if (arr.length > 0) {
       if (arr.includes(value)) {
         return value
@@ -127,9 +118,6 @@ function useCalculation() {
     }
     if (getAllAuth('YahooCalculationV3')) {
       arr.push('v3')
-    }
-    if (getAllAuth('YahooCalculationV1')) {
-      arr.push('v1')
     }
     if (arr.length > 0) {
       if (arr.includes(value)) {
@@ -204,12 +192,10 @@ function getCalculationName(market, cal) {
       v3: $t('$amazonV3'),
     },
     yahoo: {
-      v1: $t('$yahooV1'),
       v2: $t('$yahooV2'),
       v3: $t('$yahooV3'),
     },
     rakuten: {
-      v1: $t('$rakutenV1'),
       v2: $t('$rakutenV2')
     }
   }

@@ -1,5 +1,9 @@
 import dashboard from './dashboard.js'
 import item from './item.js'
+import layout from './layout.js'
+import numUnit from './numUnit.js'
+import personal from './personal.js'
+import plan from './plan.js'
 import purchase from './purchase.js'
 import shop from './shop.js'
 import stat from './stat.js'
@@ -10,6 +14,10 @@ export default {
   ...item,
   ...dashboard,
   ...purchase,
+  ...layout,
+  ...personal,
+  ...plan,
+  ...numUnit,
   // 报错msg
   $permissionDenied: '権限がありません',
   //
@@ -269,10 +277,14 @@ export default {
   $planDetail: '内容',
   // ブランド分析
   $brandAnalysisUpgrade: 'アップグレード確認',
-  $brandAnalysisText: 'ブランドオプションをご契約いただくとブランド軸での分析が可能になります。',
-  $brandAnalysisText2: '※ご購入に関しましては、営業担当までお問い合わせください。',
-  $brandAnalysisText3: 'ブランド別の市場規模、売上トレンドの確認が可能になります。',
-  $brandAnalysisText4: 'ブランド毎の売上の高い商品及びショップの確認が可能になります。',
+  $brandAnalysisText:
+    'ブランドオプションをご契約いただくとブランド軸での分析が可能になります。',
+  $brandAnalysisText2:
+    '※ご購入に関しましては、営業担当までお問い合わせください。',
+  $brandAnalysisText3:
+    'ブランド別の市場規模、売上トレンドの確認が可能になります。',
+  $brandAnalysisText4:
+    'ブランド毎の売上の高い商品及びショップの確認が可能になります。',
   // レフトナビ条件保存
   $savedSearchCondition: '保存された検索条件',
   $load: '読込',
@@ -309,5 +321,13 @@ export default {
   $uiTextAmazonV2: '（不明）',
   // $uiTextAmazonV3: '正式版',
   // $uiTextAmazonV4: 'β版',
-  $uiTextUnKnownAlgorism: '不明なアルゴリズム'
+  $uiTextUnKnownAlgorism: '不明なアルゴリズム',
+  $advancedSearch: 'こだわり検索',
+  $daily: 'デイリー',
+  $noResults: '検索条件に一致する商品は見つかりませんでした',
+  $enterKeyword: 'キーワードを入力し、「検索」ボタンを押してください。',
+  $searchRange: '検索範囲',
+  $rankingSearch: 'ランキング検索',
+  $aggregationPeriod: '集計期間',
+  $clearSearchCriteria: '検索をクリア'
 }

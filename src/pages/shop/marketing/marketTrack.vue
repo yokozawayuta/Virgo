@@ -630,9 +630,9 @@ export default {
       } else {
         let msg = ''
         if (params.track_type === 'new_item') {
-          msg = '初回取得日'
+          msg = $t('$firstAcquisitionDate')
         } else if (params.track_type === 'rank') {
-          msg = 'ランク入り日'
+          msg = $t('$rankingEntryDate')
         }
         state.tableName = [
           // img 商品名 category 日期
