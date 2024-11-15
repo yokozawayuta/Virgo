@@ -204,18 +204,19 @@ export default {
       state.condition.show_type = params.show_type
       searchData()
     }
-    function getCategoryListArr(arr) {
-      if (arr?.length > 0) {
+    function getCategoryListArr(categoryArr) {
+      if (categoryArr?.length > 0) {
+        // マーケットの名前と業種分析を取得
+        const marketName = state.market[0]
         state.breadCrumb = [
           {
-            title: state.market.replace(
-              state.market[0],
-              state.market[0].toUpperCase()
-            )
+            title: state.market.replace(marketName, marketName.toUpperCase())
           },
           { title: $t('$stat_stat') }
         ]
-        state.breadCrumb.push(...arr)
+        // カテゴリーのパンくずを追加
+        state.breadCrumb.push(...categoryArr)
+        //  現在のタブの名前をパンくずに追加
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
             state.breadCrumb.push({ title: item.name })
