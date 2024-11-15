@@ -128,8 +128,17 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, ref, computed, nextTick, onMounted } from 'vue'
+import {
+  reactive,
+  toRefs,
+  ref,
+  computed,
+  nextTick,
+  onMounted,
+  watch
+} from 'vue'
 import { useRouter } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { debounce } from 'lodash'
 
@@ -177,10 +186,7 @@ export default {
       type: route.currentRoute.value.query?.type || 'price',
       showDialog: false,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      typeList: [
-        { value: 'price', label: $t('$trend_index9') },
-        { value: 'title', label: $t('$shop_change_name') }
-      ],
+      typeList: [],
       tableName: [],
       compareRef: null,
       shopUrl: route.currentRoute.value.query?.shop_url || '',
@@ -200,10 +206,18 @@ export default {
           getTableName()
         })()
       }
+      initTypeList()
     })
     if (state.market !== 'rakuten' && state.market !== 'yahoo') {
       // 权限判断
       router.push({ name: 'error' })
+    }
+
+    const initTypeList = () => {
+      state.typeList = [
+        { value: 'price', label: $t('$trend_index9') },
+        { value: 'title', label: $t('$shop_change_name') }
+      ]
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
@@ -755,6 +769,15 @@ export default {
     const submit = debounce(function () {
       getData('search', '')
     }, 500)
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        getTableName()
+        initTypeList()
+      }
+    )
     return {
       ...toRefs(state),
       loading,

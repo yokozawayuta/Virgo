@@ -29,7 +29,8 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
+import { useStore } from 'vuex'
 
 import { debounce } from 'quasar'
 export default {
@@ -167,6 +168,14 @@ export default {
         state.categoryOptions.push(formatOption)
       }
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        init()
+      }
+    )
 
     return {
       state,

@@ -111,8 +111,17 @@
   ></ItemNoticePanel>
 </template>
 <script>
-import { computed, reactive, toRefs, ref, nextTick, onMounted } from 'vue'
+import {
+  computed,
+  reactive,
+  toRefs,
+  ref,
+  nextTick,
+  onMounted,
+  watch
+} from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { debounce } from 'lodash'
 
@@ -200,30 +209,24 @@ export default {
       }
     })
     function getTableName() {
+      state.tableName = []
       state.tableName = [
         // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
         {
           label: $t('$itemName'),
           width: 80,
           render(h, scope) {
-            return h(
-              'div',
-              { class: 'img-div' },
-              [
-                h(
-                  'img',
-                  {
-                    class: 'img-pointer',
-                    src: scope.item_image,
-                    width: '60',
-                    height: '60',
-                    onClick: () => {
-                      addItem(scope)
-                    }
-                  }
-                )
-              ]
-            )
+            return h('div', { class: 'img-div' }, [
+              h('img', {
+                class: 'img-pointer',
+                src: scope.item_image,
+                width: '60',
+                height: '60',
+                onClick: () => {
+                  addItem(scope)
+                }
+              })
+            ])
           }
         },
         {
@@ -904,6 +907,14 @@ export default {
     const submit = debounce(function () {
       getData('search', '')
     }, 500)
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        getTableName()
+      }
+    )
     return {
       ...toRefs(state),
       getAllAuth,
