@@ -3,7 +3,7 @@
     <div class="my-shop">
       <el-row>
         <el-col :span="24">
-          <h4>自社ショップ</h4>
+          <h4>{{ $t('$ownShop') }}</h4>
         </el-col>
       </el-row>
 
@@ -21,7 +21,7 @@
                   {{ shop.shop_title }}
                 </li>
               </ul>
-              <div v-else>登録している自社ショップがありません</div>
+              <div v-else>{{ $t('$noRegisteredShop') }}</div>
             </div>
           </el-card>
         </el-col>
@@ -39,7 +39,7 @@
                   {{ shop.shop_title }}
                 </li>
               </ul>
-              <div v-else>登録している自社ショップがありません</div>
+              <div v-else>{{ $t('$noRegisteredShop') }}</div>
             </div>
           </el-card>
         </el-col>
@@ -56,7 +56,7 @@
                   {{ shop.shop_title }}
                 </li>
               </ul>
-              <div v-else>登録している自社ショップがありません</div>
+              <div v-else>{{ $t('$noRegisteredShop') }}</div>
             </div>
           </el-card>
         </el-col>
@@ -64,7 +64,7 @@
       <el-divider />
       <el-row justify="center">
         <el-col :span="8" :offset="8">
-          <NButton @click="openTicket">変更申請</NButton>
+          <NButton @click="openTicket">{{ $t('$changeRequest') }}</NButton>
         </el-col>
       </el-row>
     </div>
@@ -77,8 +77,8 @@ import { onMounted, ref } from 'vue'
 import { ElMessage, ElRow, ElCol } from 'element-plus'
 
 import { getMyShop } from '@/api/company'
+import { $t } from '@/boot/i18n'
 import { NButton } from '@/components'
-
 // const Mock = require('mockjs')
 const rakutenShops = ref([])
 const amazonShops = ref([])
@@ -93,7 +93,7 @@ const getMyShops = async () => {
     amazonShops.value = data.data.amazon
     yahooShops.value = data.data.yahoo
   } catch (e) {
-    ElMessage.error('通信に失敗しました。')
+    ElMessage.error($t('$errorMessage'))
   }
   isLoading.value = false
 }

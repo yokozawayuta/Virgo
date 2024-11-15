@@ -1,3 +1,4 @@
+import { $t } from '@/boot/i18n'
 // decimals 小数点后保存的位数
 function numFormat(num, decimals = 0) {
   if (num === undefined || num === null || num === '-') {
@@ -117,43 +118,43 @@ function getUpOrDown(num) {
 
 function formatSalesUnit(item, decimals = 0, isAxisUnit = false) {
   if (item >= 100000000 && isAxisUnit) {
-    return numFormat(item / 100000000, decimals) + '億円'
+    return numFormat(item / 100000000, decimals) + $t('$billionYen')
   } else if (item > 1000000) {
-    return numFormat(item / 1000000, decimals) + '百万円'
+    return numFormat(item / 1000000, decimals) + $t('$millionYen')
   } else if (item >= 1000) {
-    return numFormat(item / 1000, decimals) + '千円'
+    return numFormat(item / 1000, decimals) + $t('$thousandYen')
   } else if (isAxisUnit) {
-    return numFormat(item, decimals) + '円'
+    return numFormat(item, decimals) + $t('$yen')
   } else {
-    return numFormat(item) + '円'
+    return numFormat(item) + $t('$yen')
   }
 }
 
 function formatNumUnit(item, decimals = 0, isAxisUnit = false) {
   if (item >= 100000000 && isAxisUnit) {
-    return numFormat(item / 100000000, decimals) + '億個'
+    return numFormat(item / 100000000, decimals) + $t('$billionUnits')
   } else if (item > 1000000) {
-    return numFormat(item / 1000000, decimals) + '百万個'
+    return numFormat(item / 1000000, decimals) + $t('$millionUnits')
   } else if (item >= 1000) {
-    return numFormat(item / 1000, decimals) + '千個'
+    return numFormat(item / 1000, decimals) + $t('$thousandUnits')
   } else if (isAxisUnit) {
-    return numFormat(item, decimals) + '個'
+    return numFormat(item, decimals) + $t('$units')
   } else {
-    return numFormat(item) + '個'
+    return numFormat(item) + $t('$units')
   }
 }
 
 function formatSkuUnit(item, decimals = 0, isAxisUnit = false) {
   if (item >= 100000000 && isAxisUnit) {
-    return numFormat(item / 100000000, decimals) + '億点'
+    return numFormat(item / 100000000, decimals) + $t('$billionPoints')
   } else if (item > 1000000) {
-    return numFormat(item / 1000000, decimals) + '百万点'
+    return numFormat(item / 1000000, decimals) + $t('$millionPoints')
   } else if (item >= 1000) {
-    return numFormat(item / 1000, decimals) + '千点'
+    return numFormat(item / 1000, decimals) + $t('$thousandPoints')
   } else if (isAxisUnit) {
-    return numFormat(item, decimals) + '点'
+    return numFormat(item, decimals) + $t('$points')
   } else {
-    return numFormat(item) + '点'
+    return numFormat(item) + $t('$points')
   }
 }
 

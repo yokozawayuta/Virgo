@@ -56,7 +56,7 @@
         >
           <template #empty>
             <div style="color: #000">
-              まだショップ一覧には追加されていません。
+              {{ $t('$shop_not_added') }}
             </div>
           </template>
         </NTable>
@@ -74,8 +74,9 @@
   </ChartFrame>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash'
@@ -135,35 +136,60 @@ export default {
             let paypay = ''
             if (row.is_paypay * 1) {
               paypay = h('span', [
-                h('span', {
-                  class: 'badge',
-                  style: 'background-color:#F0AD4E'
-                }, 'P'),
-                h(QTooltip, {
-                  class: 'bg-pink text-black',
-                  maxWidth: '300px'
-                }, $t('$shop_list_43'))
+                h(
+                  'span',
+                  {
+                    class: 'badge',
+                    style: 'background-color:#F0AD4E'
+                  },
+                  'P'
+                ),
+                h(
+                  QTooltip,
+                  {
+                    class: 'bg-pink text-black',
+                    maxWidth: '300px'
+                  },
+                  $t('$shop_list_43')
+                )
               ])
             }
-            return h('div', {
-              style: 'width: 100%; display: flex; align-items: center; white-space: break-spaces;'
-            }, [
-              h('div', {
-                style: 'display: block;width: 80%;'
-              }, [
-                paypay,
-                h('a', {
-                  class: 'shop-hover-underline',
-                  href: row.shop_url,
-                  target: '_blank'
-                },row.shop_title)
-              ]),
-              h(NButton, {
-                colorType: 'orange',
-                style: 'float:right',
-                onClick: (e) => addToCompare(e, row)
-              }, $t('$shop_list_44'))
-            ])
+            return h(
+              'div',
+              {
+                style:
+                  'width: 100%; display: flex; align-items: center; white-space: break-spaces;'
+              },
+              [
+                h(
+                  'div',
+                  {
+                    style: 'display: block;width: 80%;'
+                  },
+                  [
+                    paypay,
+                    h(
+                      'a',
+                      {
+                        class: 'shop-hover-underline',
+                        href: row.shop_url,
+                        target: '_blank'
+                      },
+                      row.shop_title
+                    )
+                  ]
+                ),
+                h(
+                  NButton,
+                  {
+                    colorType: 'orange',
+                    style: 'float:right',
+                    onClick: (e) => addToCompare(e, row)
+                  },
+                  $t('$shop_list_44')
+                )
+              ]
+            )
           }
         },
         // ジャンル
@@ -200,9 +226,13 @@ export default {
             ])
           },
           render(h, row) {
-            return h('div', {
-              class: colorExplosive(row.explosive_index)
-            }, row.explosive_index)
+            return h(
+              'div',
+              {
+                class: colorExplosive(row.explosive_index)
+              },
+              row.explosive_index
+            )
           }
         },
         // 上昇時間
@@ -332,7 +362,7 @@ export default {
             return h('div', [
               h('span', $t('$shop_list_62')),
               h('br'),
-              h('span', $t('$shop_list_63')),
+              h('span', $t('$shop_list_63'))
             ])
           },
           render(h, row) {
@@ -340,7 +370,7 @@ export default {
               h(Chart, {
                 key: row,
                 data: row.trend
-              }),
+              })
             ])
           }
         },
@@ -349,14 +379,22 @@ export default {
           label: $t('$shop_list_41'),
           width: 80,
           render(h, row) {
-            return h('div', {
-              style: 'display: flex;justify-content: center;',
-            }, [
-              h(NButton, {
-                colorType: 'white',
-                onClick: (e) => jumpToDetail(e, row)
-              }, $t('$shop_list_42')),
-            ])
+            return h(
+              'div',
+              {
+                style: 'display: flex;justify-content: center;'
+              },
+              [
+                h(
+                  NButton,
+                  {
+                    colorType: 'white',
+                    onClick: (e) => jumpToDetail(e, row)
+                  },
+                  $t('$shop_list_42')
+                )
+              ]
+            )
           }
         },
         // selector Checkbox
@@ -365,14 +403,15 @@ export default {
             return h('div', [
               h('input', {
                 onChange: (e) => {
-                  selectAllCheckBox(e.target.checked);
+                  selectAllCheckBox(e.target.checked)
                 },
                 id: 'checkAll',
                 type: 'checkbox',
                 class: 'all-check',
-                style: 'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);',
+                style:
+                  'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
               }),
-              h('label', { for: 'checkAll' }, $t('$choose')),
+              h('label', { for: 'checkAll' }, $t('$choose'))
             ])
           },
           label: $t('$choose'),
@@ -384,21 +423,18 @@ export default {
                 class: 'each-check',
                 style: 'transform: scale(1.4);',
                 onChange: (e) => {
-                  selectEachCheckBox(
-                    scope.platform_shop_code,
-                    e.target.checked
-                  )
+                  selectEachCheckBox(scope.platform_shop_code, e.target.checked)
                 }
               })
             } else {
               return h('div', [
                 h('input', {
                   type: 'checkbox',
-                  disabled: true,
+                  disabled: true
                 }),
                 h(ToolTip, {
-                  msg: messageFor31days(scope.notice_date),
-                }),
+                  msg: messageFor31days(scope.notice_date)
+                })
               ])
             }
           }
@@ -464,11 +500,7 @@ export default {
           } else if (row.index === totalNum.value * 1) {
             return h('div', [top, up])
           } else {
-            return h('div', [
-              top, up,
-              h('br'),
-              bottom, down
-            ])
+            return h('div', [top, up, h('br'), bottom, down])
           }
         }
       }
@@ -663,6 +695,15 @@ export default {
     function getAllAuth(auth) {
       return store.getters['example/getAllAuth'](auth)
     }
+
+    const langstore = useStore()
+    //  Watchlanguage change
+    watch(
+      () => langstore.state.lang.language,
+      (newVal) => {
+        getTableName()
+      }
+    )
 
     return {
       ...toRefs(state),

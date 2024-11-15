@@ -108,19 +108,25 @@
         </el-select>
         <div v-if="makerLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="height: 15px; width: 15px;"></div>
+            <div class="loader-inline" style="height: 15px; width: 15px"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div v-if="authVisibleMap.get('brand').value" class="brand-container q-mt-md">
+    <div
+      v-if="authVisibleMap.get('brand').value"
+      class="brand-container q-mt-md"
+    >
       <div
         class="overlay"
         v-if="
-          condition.market === 'rakuten' && !getAllAuth('StatEntRakutenBrandAnalysis')
-          || condition.market === 'yahoo' && !getAllAuth('StatEntYahooBrandAnalysis')
-          || condition.market === 'amazontree' && !getAllAuth('StatEntAmazonBrandAnalysis')
+          (condition.market === 'rakuten' &&
+            !getAllAuth('StatEntRakutenBrandAnalysis')) ||
+          (condition.market === 'yahoo' &&
+            !getAllAuth('StatEntYahooBrandAnalysis')) ||
+          (condition.market === 'amazontree' &&
+            !getAllAuth('StatEntAmazonBrandAnalysis'))
         "
         @click="handleOpenDialog"
       >
@@ -151,7 +157,7 @@
         </el-select>
         <div v-if="brandLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="height: 15px; width: 15px; "></div>
+            <div class="loader-inline" style="height: 15px; width: 15px"></div>
           </div>
         </div>
       </div>
@@ -184,7 +190,7 @@
 
         <div v-if="shopLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="height: 15px; width: 15px;"></div>
+            <div class="loader-inline" style="height: 15px; width: 15px"></div>
           </div>
         </div>
       </div>
@@ -208,10 +214,7 @@
 
     <div v-if="authVisibleMap.get('gender').value" class="q-mt-md">
       <p>{{ $t('$condition21') }}</p>
-      <el-select
-        v-model="condition.gender"
-        placeholder=""
-      >
+      <el-select v-model="condition.gender" placeholder="">
         <el-option
           v-for="option in options"
           :key="option.value"
@@ -271,11 +274,22 @@
       </div>
     </div>
   </div>
-  <button id="dummy-btn" style="position: absolute; top: -9999px;">Dummy Button</button>
+  <button id="dummy-btn" style="position: absolute; top: -9999px">
+    Dummy Button
+  </button>
 </template>
 <script>
-import { ref, toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
+import {
+  ref,
+  toRefs,
+  reactive,
+  computed,
+  onMounted,
+  watch,
+  nextTick
+} from 'vue'
 import { useRouter } from 'vue-router'
+import { useStore } from 'vuex'
 
 import Tag from './Tag'
 
@@ -321,9 +335,9 @@ export default {
     const route = useRouter()
 
     const options = [
-      { label: $t('$condition22'), value: "0" },
-      { label: $t('$condition23'), value: "1" },
-      { label: $t('$condition24'), value: "2" }
+      { label: $t('$condition22'), value: '0' },
+      { label: $t('$condition23'), value: '1' },
+      { label: $t('$condition24'), value: '2' }
     ]
 
     if (props.type === 'ent') {
@@ -434,8 +448,8 @@ export default {
     function getAllParent(obj) {
       if (obj.data.cid_path && obj.data.title) {
         state.parentArr.unshift({
-          cid_path: obj.data.cid_path,
           title: geneTreeLabel(obj.data.title, obj.data.status),
+          cid_path: obj.data.cid_path,
           unique_key: obj.data.unique_key
         })
       }
@@ -448,7 +462,7 @@ export default {
       delete condition.value.calculation
       if (!force) {
         if (authVisibleMap.get('gender').value) {
-          condition.value.gender = condition.value.gender || "0"
+          condition.value.gender = condition.value.gender || '0'
         }
         if (authVisibleMap.get('date').value) {
           if (!condition.value.date_start) {
@@ -470,7 +484,7 @@ export default {
         })
 
         if (authVisibleMap.get('gender').value) {
-          condition.value.gender = "0"
+          condition.value.gender = '0'
         }
 
         if (authVisibleMap.get('date').value) {
@@ -708,31 +722,31 @@ export default {
     async function remoteBrand(value) {
       if (value.length < 2) {
         return
-      };
+      }
 
-      state.brandLoading = true;
+      state.brandLoading = true
 
       const params = {
         keyword: value.trim(),
-        market: props.market === 'amazon' ? 'amazontree' : props.market,
-      };
+        market: props.market === 'amazon' ? 'amazontree' : props.market
+      }
 
       state.brandOptions = []
 
       try {
-        const res = await searchBrand(params);
+        const res = await searchBrand(params)
         if (res.data.code === 20000) {
-          const list = res.data.data.list;
-          state.brandOptions = list.map(item => {
+          const list = res.data.data.list
+          state.brandOptions = list.map((item) => {
             return {
               label: item.name,
               value: item.id,
               inner: setHightLight(item.name, value.trim())
             }
-          });
+          })
         }
       } finally {
-        state.brandLoading = false;
+        state.brandLoading = false
       }
     }
 
@@ -769,7 +783,7 @@ export default {
         await initTreeAndDate()
         state.parentArr = []
         state.parentArr.unshift({
-          title: $t('$condition5'),
+          title: $t(''),
           cid_path:
             !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
@@ -1002,7 +1016,6 @@ export default {
         tagInfo: {}
       }
       emit('search')
-      emit('changeBreadcrumb', state.parentArr)
     }
 
     function handleGetTag(params) {
@@ -1157,7 +1170,7 @@ export default {
       amazontree: getAllAuth('AmazonStatEntController')
     }
 
-    onMounted(async () => {
+    async function initComponentData() {
       if (condition.value.cid_path) {
         setTreeHeightAuto()
         await initTreeByCid(condition.value.cid_path)
@@ -1186,7 +1199,7 @@ export default {
       } else {
         await initOption()
         state.parentArr.unshift({
-          title: $t('$condition5'),
+          title: computed(() => $t('$condition5')),
           cid_path:
             !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
@@ -1208,23 +1221,25 @@ export default {
       }
 
       emit('search', state.parentArr)
+    }
+
+    onMounted(async () => {
+      initComponentData()
     })
 
-    watch(
-      [() => props.type, () => props.market], async () => {
-        await initOption()
-        if (props.type === 'pro') {
-          if (entMap[condition.value.market]) {
-            await getLinkTreeOption('ent')
-          }
-        } else {
-          if (statMap[condition.value.market]) {
-            await getLinkTreeOption('pro')
-          }
+    watch([() => props.type, () => props.market], async () => {
+      await initOption()
+      if (props.type === 'pro') {
+        if (entMap[condition.value.market]) {
+          await getLinkTreeOption('ent')
         }
-        initCondition()
+      } else {
+        if (statMap[condition.value.market]) {
+          await getLinkTreeOption('pro')
+        }
       }
-    )
+      initCondition()
+    })
 
     watch(
       () => condition.value.market,
@@ -1238,9 +1253,20 @@ export default {
     watch(
       () => state.treeLoading,
       (newVal) => {
-        if (newVal === false ) {
+        if (newVal === false) {
           emit('updateTreeOption', state.treeOption)
         }
+      }
+    )
+
+    const langStore = useStore()
+    langStore.watch(
+      (state) => langStore.state.lang.language,
+      (newValue, oldValue) => {
+        initComponentData()
+      },
+      {
+        deep: true
       }
     )
 
@@ -1624,10 +1650,10 @@ export default {
 
   .overlay {
     align-items: center;
-    background-color: #A9A9A9;
+    background-color: #a9a9a9;
     cursor: pointer;
     display: flex;
-    height:100%;
+    height: 100%;
     justify-content: center;
     opacity: 0.5;
     position: absolute;

@@ -18,25 +18,25 @@
       <tbody>
         <tr>
           <td>■</td>
-          <td>会員ID (ショップID)</td>
+          <td>{{ $t('$memberId') }}</td>
           <td>{{ data?.name }}</td>
           <td></td>
         </tr>
         <tr>
           <td>■</td>
-          <td>会社名</td>
+          <td>{{ $t('$company') }}</td>
           <td>{{ data?.company }}</td>
           <td></td>
         </tr>
         <tr>
           <td>■</td>
-          <td>Email</td>
+          <td>{{ $t('$email') }}</td>
           <td>{{ data?.email }}</td>
           <td></td>
         </tr>
         <tr>
           <td>■</td>
-          <td>利用中の機能</td>
+          <td>{{ $t('$featureInUse') }}</td>
           <td>{{ data?.role }}</td>
           <td></td>
         </tr>
@@ -72,13 +72,13 @@
         </tr>
         <tr>
           <td>■</td>
-          <td>利用開始日</td>
+          <td>{{ $t('$startDate') }}</td>
           <td>{{ data?.created }}</td>
           <td></td>
         </tr>
         <tr>
           <td>■</td>
-          <td>利用終了日</td>
+          <td>{{ $t('$endDate') }}</td>
           <td>{{ data?.expire_time }}</td>
           <td></td>
         </tr>
@@ -87,10 +87,12 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, ref } from 'vue'
+import { reactive, toRefs, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { getInformation } from '@/api/personalInformation.js'
+import { $t } from '@/boot/i18n'
 export default {
   name: 'NoticeLog',
   components: {},
@@ -107,95 +109,111 @@ export default {
 
     const loading = ref(true)
 
-    getInformation().then((res) => {
-      if (res.data.code === 20000) {
-        state.data = res.data.data
-        state.rakutenItems.push(
-          {
-            title: '楽天業種分析(Professional版)',
-            value: state.data.rakuten_pro_category,
-            unit: '本'
-          },
-          {
-            title: '楽天業種分析(Enterprise版)',
-            value: state.data.rakuten_ent_category,
-            unit: '本'
-          },
-          {
-            title: 'ショップ分析',
-            value: state.data.rakuten_shop,
-            unit: '本'
-          },
-          {
-            title: '商品分析',
-            value: state.data.rakuten_item,
-            unit: 'アイテム'
-          },
-          {
-            title: '広告分析',
-            value: state.data.rakuten_marketing,
-            unit: '本'
-          }
-        )
+    const getInformationData = () => {
+      getInformation().then((res) => {
+        if (res.data.code === 20000) {
+          state.data = res.data.data
+          state.rakutenItems = []
+          state.yahooItems = []
+          state.amazonItems = []
 
-        state.yahooItems.push(
-          {
-            title: 'Yahoo業種分析(Professional版)',
-            value: state.data.yahoo_pro_category,
-            unit: '本'
-          },
-          {
-            title: 'Yahoo業種分析(Enterprise版)',
-            value: state.data.yahoo_ent_category,
-            unit: '本'
-          },
-          {
-            title: 'Yahooショップ分析',
-            value: state.data.yahoo_shop,
-            unit: '本'
-          },
-          {
-            title: 'Yahoo商品分析',
-            value: state.data.yahoo_item,
-            unit: 'アイテム'
-          },
-          {
-            title: 'Yahoo広告分析',
-            value: state.data.yahoo_marketing,
-            unit: '本'
-          }
-        )
+          state.rakutenItems.push(
+            {
+              title: $t('$rakutenIndustryAnalysisPro'),
+              value: state.data.rakuten_pro_category,
+              unit: $t('$unitBook')
+            },
+            {
+              title: $t('$rakutenIndustryAnalysisEnt'),
+              value: state.data.rakuten_ent_category,
+              unit: $t('$unitBook')
+            },
+            {
+              title: $t('$shopAnalysis'),
+              value: state.data.rakuten_shop,
+              unit: $t('$unitBook')
+            },
+            {
+              title: $t('$productAnalysis'),
+              value: state.data.rakuten_item,
+              unit: $t('$unitItem')
+            },
+            {
+              title: $t('$adAnalysis'),
+              value: state.data.rakuten_marketing,
+              unit: $t('$unitBook')
+            }
+          )
 
-        state.amazonItems.push(
-          {
-            title: 'Amazon業種分析(Professional版)',
-            value: state.data.amazon_pro_category,
-            unit: '本'
-          },
-          {
-            title: 'Amazon業種分析(Enterprise版)',
-            value: state.data.amazon_ent_category,
-            unit: '本'
-          },
-          {
-            title: 'Amazonショップ分析',
-            value: state.data.amazon_shop,
-            unit: '本'
-          },
-          {
-            title: 'Amazon商品分析',
-            value: state.data.amazon_item,
-            unit: 'アイテム'
-          },
-          {
-            title: 'Amazon広告分析',
-            value: state.data.amazon_marketing,
-            unit: '本'
-          }
-        )
+          state.yahooItems.push(
+            {
+              title: $t('$yahooIndustryAnalysisPro'),
+              value: state.data.yahoo_pro_category,
+              unit: $t('$unitBook')
+            },
+            {
+              title: $t('$yahooIndustryAnalysisEnt'),
+              value: state.data.yahoo_ent_category,
+              unit: $t('$unitBook')
+            },
+            {
+              title: $t('$yahooShopAnalysis'),
+              value: state.data.yahoo_shop,
+              unit: $t('$unitBook')
+            },
+            {
+              title: $t('$yahooProductAnalysis'),
+              value: state.data.yahoo_item,
+              unit: $t('$unitItem')
+            },
+            {
+              title: $t('$yahooAdAnalysis'),
+              value: state.data.yahoo_marketing,
+              unit: $t('$unitBook')
+            }
+          )
+
+          state.amazonItems.push(
+            {
+              title: $t('$amazonIndustryAnalysisPro'),
+              value: state.data.amazon_pro_category,
+              unit: $t('$unitBook')
+            },
+            {
+              title: $t('$amazonIndustryAnalysisEnt'),
+              value: state.data.amazon_ent_category,
+              unit: $t('$unitBook')
+            },
+            {
+              title: $t('$amazonShopAnalysis'),
+              value: state.data.amazon_shop,
+              unit: $t('$unitBook')
+            },
+            {
+              title: $t('$amazonProductAnalysis'),
+              value: state.data.amazon_item,
+              unit: $t('$unitItem')
+            },
+            {
+              title: $t('$amazonAdAnalysis'),
+              value: state.data.amazon_marketing,
+              unit: $t('$unitBook')
+            }
+          )
+        }
+        loading.value = false
+      })
+    }
+
+    getInformationData()
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        getInformationData()
       }
-      loading.value = false
-    })
+    )
 
     return {
       loading,

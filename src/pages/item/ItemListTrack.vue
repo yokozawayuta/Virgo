@@ -107,6 +107,7 @@
 <script>
 import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import dayjs from 'dayjs'
 
@@ -209,6 +210,7 @@ export default {
     }
 
     function getNameList() {
+      state.tableName = []
       state.tableName = [
         {
           width: 80,
@@ -757,6 +759,17 @@ export default {
         )
       }
     )
+
+    const langStore = useStore()
+
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        getNameList()
+        console.log(newVal)
+      }
+    )
+
     onMounted(() => {
       const status = JSON.parse(
         localStorage.getItem(state.market + 'CompareItems') || '[]'

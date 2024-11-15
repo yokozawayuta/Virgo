@@ -14,7 +14,7 @@
         <span>{{ market.replace(market[0], market[0].toUpperCase()) }}</span>
       </span>
       <span v-if="market">
-        選択アルゴリズム:
+        {{ $t('$selectAlgorithm') }}:
         {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
       </span>
     </div>

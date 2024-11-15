@@ -1,9 +1,9 @@
 <template>
   <div>
     <el-row class="index-search">
-      <div class="index-search-item" style=" height: 36px;padding: 0 11px">
+      <div class="index-search-item" style="height: 36px; padding: 0 11px">
         <font-awesome-icon :icon="['fas', 'fa-trophy']" class="q-mr-md" />
-        <span>デイリー</span>
+        <span>{{ $t('$daily') }}</span>
       </div>
 
       <div :span="8" style="margin-left: 40px">

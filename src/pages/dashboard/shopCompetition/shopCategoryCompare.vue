@@ -7,7 +7,7 @@
       </span>
     </template>
     <div style="margin-left: 5px; margin-top: 5px">
-      選択アルゴリズム:
+      {{ $t('$selectAlgorithm') }}:
       {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
     </div>
   </div>
