@@ -81,8 +81,6 @@ export default defineComponent({
     const columnList = ref([])
     columnList.value = cloneDeep(prop.tableName)
     const TableRef = ref(null)
-    // 保存选择的数据
-    const codeList = ref([])
     // 排序
     function changeSort(row) {
       if (
@@ -96,42 +94,6 @@ export default defineComponent({
         order: row.order
       }
       context.emit('changeSort', cloneDeep(param))
-    }
-    // 单选
-    function selectHandle(val, row) {
-      if (val.indexOf(row) > -1) {
-        // 选中
-        if (!codeList.value.includes(row)) {
-          codeList.value.push(row)
-        }
-      } else {
-        // 取消勾选
-        if (codeList.value.includes(row)) {
-          codeList.value.splice(codeList.value.indexOf(row), 1)
-        }
-      }
-      context.emit('checkSelect', codeList.value)
-    }
-    // 全选
-    function selectAllHandle(val) {
-      if (val.length > 0) {
-        // 勾选上全选按钮
-        prop.tableData.forEach((item) => {
-          // 遍历表格数据
-          if (!codeList.value.includes(item)) {
-            codeList.value.push(item)
-          }
-        })
-      } else {
-        // 取消全选勾选
-        prop.tableData.forEach((item) => {
-          // 遍历表格数据
-          if (codeList.value.includes(item)) {
-            codeList.value.splice(codeList.value.indexOf(item), 1)
-          }
-        })
-      }
-      context.emit('checkSelect', codeList.value)
     }
 
     function getSelectionRows() {
@@ -213,35 +175,7 @@ export default defineComponent({
       })
       // toggleRow()
     }
-    // 默认勾选
-    // function toggleRow() {
-    //   if (!prop.multipleSelect) {
-    //     codeList.value = []
-    //   } else {
-    //     prop.tableData.forEach((item) => {
-    //       if (item.checked) {
-    //         let flag = true
-    //         codeList.value.forEach((items) => {
-    //           if (prop.selectFunc(item, items)) {
-    //             flag = false
-    //           }
-    //         })
-    //         if (flag) {
-    //           codeList.value.push(item)
-    //         }
-    //       }
-    //     })
-    //     codeList.value.forEach((item) => {
-    //       prop.tableData.forEach((items) => {
-    //         if (prop.selectFunc(item, items)) {
-    //           nextTick(() => {
-    //             TableRef.value.toggleRowSelection(items, true)
-    //           })
-    //         }
-    //       })
-    //     })
-    //   }
-    // }
+
     watch(
       () => prop.tableName,
       (newVal, oldVal) => {
@@ -259,8 +193,6 @@ export default defineComponent({
     return {
       TableRef,
       columnList,
-      selectHandle,
-      selectAllHandle,
       changeSort,
       clearSelection,
       toggleAllSelection,
