@@ -2102,7 +2102,6 @@ function addMakerSearch() {
  */
 
 function ajaxGetCategoryGroups() {
-  debugger
   window.categoryApp.groupLoaded = false
   myAjax({
     url: '/report/get-category-group',
