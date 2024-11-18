@@ -70,8 +70,12 @@ export default defineComponent({
     const route = useRoute()
     const defaultSort = ref({
       prop: 'jan',
-      order: 'descending'
+      order: null
     })
+    const orderMap = {
+      ascending: 'asc',
+      descending: 'desc'
+    }
     const resize = () => {
       const size = document.documentElement.offsetWidth / 5.6
       state.formSize = size
@@ -333,8 +337,7 @@ export default defineComponent({
         callback: (param) => {
           // set params
           mixParams.params = {
-            order_type:
-              defaultSort.value.order === 'ascending' ? 'asc' : 'desc',
+            order_type: orderMap[defaultSort.value.order] || null,
             sort_type: defaultSort.value.prop,
             ...param
           }
