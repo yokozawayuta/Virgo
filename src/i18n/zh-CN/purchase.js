@@ -36,5 +36,6 @@ export default {
   $noSavedSettings: '没有保存的设置。',
   $yes: '可',
   $no: '否',
-  $searchAndDownload: '同时搜索并下载了文件。'
+  $searchAndDownload: '同时搜索并下载了文件。',
+  $remaining: '剩余次数'
 }
