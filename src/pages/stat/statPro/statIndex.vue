@@ -206,11 +206,12 @@ export default {
     }
     function getCategoryListArr(categoryArr) {
       if (categoryArr?.length > 0) {
-        // マーケットの名前と業種分析を取得
-        const marketName = state.market[0]
         state.breadCrumb = [
           {
-            title: state.market.replace(marketName, marketName.toUpperCase())
+            title: state.market.replace(
+              state.market[0],
+              state.market[0].toUpperCase()
+            )
           },
           { title: $t('$stat_stat') }
         ]
