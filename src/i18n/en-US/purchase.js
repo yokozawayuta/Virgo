@@ -37,5 +37,6 @@ export default {
   $noSavedSettings: 'No saved settings.',
   $yes: 'Yes',
   $no: 'No',
-  $searchAndDownload: 'Searched and downloaded the file simultaneously.'
+  $searchAndDownload: 'Searched and downloaded the file simultaneously.',
+  $remaining: 'Remaining'
 }
