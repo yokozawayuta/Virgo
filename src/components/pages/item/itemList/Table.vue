@@ -54,13 +54,13 @@
         <div class="q-mr-md" v-if="!editRemarkStatus">
           <NButton colorType="white" @Click="changeRemarkStatus">
             <q-icon name="far fa-edit "></q-icon>
-            編集
+            {{ $t('$edit') }}
           </NButton>
         </div>
         <div class="q-mr-md" v-else>
           <NButton colorType="white" @Click="changeRemarkStatus">
             <q-icon name="fas fa-save"></q-icon>
-            保存
+            {{ $t('$save') }}
           </NButton>
         </div>
       </template>
@@ -1186,9 +1186,9 @@ export default defineComponent({
                   state.catalogId
                 }&unique_item_code=${encodeURIComponent(
                   scope.unique_item_code
-                )}&catalogTitle=${state.catalogTitle}&itemTitle=${
-                  encodeURIComponent(scope.item_title)
-                }`,
+                )}&catalogTitle=${
+                  state.catalogTitle
+                }&itemTitle=${encodeURIComponent(scope.item_title)}`,
                 target: ''
               },
               $t('$shop_operate')
