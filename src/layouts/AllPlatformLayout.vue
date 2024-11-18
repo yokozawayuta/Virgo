@@ -300,19 +300,19 @@
   <q-dialog v-model="alert">
     <q-card class="q-pa-lg">
       <q-card-section>
-        {{ $t('$layouts_logout_confirm') }}
+        {{ $t('$layouts_confirm_logout') }}
       </q-card-section>
 
       <q-card-actions align="center">
         <q-btn
           flat
-          label="$t('$layouts_cancel')"
+          :label="$t('$layouts_cancel')"
           color="primary"
           v-close-popup
         />
         <q-btn
           flat
-          label="{{ $t('$layouts_logout') }}"
+          :label="$t('$layouts_logout')"
           color="primary"
           v-close-popup
           @click="logout"
