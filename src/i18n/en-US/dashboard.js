@@ -314,5 +314,6 @@ export default {
   $selectItemsWarning:
     'For item selection, the period should be within one year and below the second level (LV2 genre).',
   $priceExceededWarning: 'The price has exceeded the maximum value',
-  $requestTimeoutWarning: 'The request has timed out. Please try again later!'
+  $requestTimeoutWarning: 'The request has timed out. Please try again later!',
+  $selectAlgorithm: 'Select Algorithm'
 }

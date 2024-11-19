@@ -329,5 +329,7 @@ export default {
   $searchRange: '検索範囲',
   $rankingSearch: 'ランキング検索',
   $aggregationPeriod: '集計期間',
-  $clearSearchCriteria: '検索をクリア'
+  $clearSearchCriteria: '検索をクリア',
+  $edit: '編集',
+  $comment: 'コメント'
 }

@@ -327,9 +327,9 @@ export default defineComponent({
           competing_store_num: purchase.competitorStoreMax,
           amazon_retail_ratio: purchase.amazonDirectSalesRatio
         })
-        ElMessage.success($t('settingsSaved'))
+        ElMessage.success($t('$settingsSaved'))
       } catch (e) {
-        ElMessage.error($t('dataFetchFailed'))
+        ElMessage.error($t('$dataFetchFailed'))
       }
 
       isLockSetting.value = true
