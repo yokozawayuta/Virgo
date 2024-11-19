@@ -37,5 +37,6 @@ export default {
   $noSavedSettings: '保存された設定はありません。',
   $yes: '可',
   $no: '否',
-  $searchAndDownload: '検索と同時にファイルをダウンロードしました。'
+  $searchAndDownload: '検索と同時にファイルをダウンロードしました。',
+  $noItem: '該当商品なし'
 }

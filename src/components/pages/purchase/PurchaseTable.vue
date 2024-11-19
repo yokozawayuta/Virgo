@@ -111,12 +111,15 @@ export default defineComponent({
           prop: 'can_purchase',
           sortable: 'custom',
           render(h, scope) {
+            console.log(scope.can_purchase)
             return h(
               'span',
               {
-                class: scope.can_purchase > 0 ? 'postage-green' : 'postage-red'
+                class: !('can_purchase' in scope) ? "" :
+                 scope.can_purchase > 0 ? 'postage-green' : 'postage-red'
               },
-              scope.can_purchase > 0 ? $t('$yes') : $t('$no')
+                !('can_purchase' in scope) ? "" :
+                  scope.can_purchase > 0 ? $t('$yes') : $t('$no')
             )
           }
         },
@@ -130,9 +133,9 @@ export default defineComponent({
               'span',
               {
                 style: 'font-size: 13px;',
-                title: scope.name
+                title: !('name' in scope) ? 'none' : scope.name
               },
-              trim(scope.name, 48)
+              trim(!('name' in scope) ? $t('$noItem') : scope.name, 48)
             )
           }
         },
