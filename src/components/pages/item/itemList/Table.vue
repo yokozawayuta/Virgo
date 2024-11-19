@@ -1186,9 +1186,9 @@ export default defineComponent({
                   state.catalogId
                 }&unique_item_code=${encodeURIComponent(
                   scope.unique_item_code
-                )}&catalogTitle=${
-                  state.catalogTitle
-                }&itemTitle=${encodeURIComponent(scope.item_title)}`,
+                  )}&catalogTitle=${state.catalogTitle}&itemTitle=${
+                  encodeURIComponent(scope.item_title)
+                }`,
                 target: ''
               },
               $t('$shop_operate')
