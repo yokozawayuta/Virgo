@@ -38,5 +38,6 @@ export default {
   $yes: 'Yes',
   $no: 'No',
   $searchAndDownload: 'Searched and downloaded the file simultaneously.',
-  $noItem: 'No item'
+  $noItem: 'No item',
+  $remaining: 'Remaining'
 }
