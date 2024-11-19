@@ -44,8 +44,9 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, computed, nextTick } from 'vue'
+import { defineComponent, reactive, toRefs, computed, nextTick, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
 
@@ -69,7 +70,7 @@ export default defineComponent({
   setup(props, { emit }) {
     const route = useRouter()
     const state = reactive({
-      breadCrumb: ['Rakuten', $t('$growthAnalysis'), $t('$makerGrowthLoss')],
+      breadCrumb: [],
 
       condition: null,
       result: {
@@ -91,6 +92,10 @@ export default defineComponent({
       }
       delete params.amazontree
       return params
+    }
+
+    function initBreadCrumb() {
+      state.breadCrumb = ['Rakuten', $t('$growthAnalysis'), $t('$makerGrowthLoss')]
     }
     function handleSearch(condition, level, snapShot) {
       state.loading = true
@@ -362,6 +367,25 @@ export default defineComponent({
         auth: {}
       }
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        if (state.snapShot) {
+          geneCategoryColumns()
+          // todo
+          geneBreadCrumb()
+        } else {
+          initBreadCrumb()
+        }
+      }
+    )
+
+    onMounted(() => {
+      initBreadCrumb()
+    })
+
     return {
       ...toRefs(state),
       handleSearch,
