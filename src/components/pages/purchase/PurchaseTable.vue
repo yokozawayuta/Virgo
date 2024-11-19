@@ -111,7 +111,6 @@ export default defineComponent({
           prop: 'can_purchase',
           sortable: 'custom',
           render(h, scope) {
-            console.log(scope.can_purchase)
             return h(
               'span',
               {
