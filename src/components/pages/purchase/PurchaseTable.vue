@@ -114,11 +114,14 @@ export default defineComponent({
             return h(
               'span',
               {
-                class: !('can_purchase' in scope) ? "" :
+                class: scope.can_purchase === null ? '' :
                  scope.can_purchase > 0 ? 'postage-green' : 'postage-red'
               },
-                !('can_purchase' in scope) ? "" :
-                  scope.can_purchase > 0 ? $t('$yes') : $t('$no')
+              scope.can_purchase === null
+                ? ''
+                : scope.can_purchase > 0
+                  ? $t('$yes')
+                  : $t('$no')
             )
           }
         },
