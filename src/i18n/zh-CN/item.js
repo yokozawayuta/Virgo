@@ -231,5 +231,7 @@ export default {
   $aggregationPeriod: '统计周期',
   $clearSearchCriteria: '清除条件',
   $firstAcquisitionDate: '首次获取日期',
-  $rankingEntryDate: '入榜日期'
+  $rankingEntryDate: '入榜日期',
+  $edit: '编辑',
+  $comment: '评论'
 }

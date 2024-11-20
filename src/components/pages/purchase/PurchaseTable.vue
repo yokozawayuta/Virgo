@@ -70,8 +70,12 @@ export default defineComponent({
     const route = useRoute()
     const defaultSort = ref({
       prop: 'jan',
-      order: 'descending'
+      order: null
     })
+    const orderMap = {
+      ascending: 'asc',
+      descending: 'desc'
+    }
     const resize = () => {
       const size = document.documentElement.offsetWidth / 5.6
       state.formSize = size
@@ -110,9 +114,11 @@ export default defineComponent({
             return h(
               'span',
               {
-                class: scope.can_purchase > 0 ? 'postage-green' : 'postage-red'
+                class: !('can_purchase' in scope) ? "" :
+                 scope.can_purchase > 0 ? 'postage-green' : 'postage-red'
               },
-              scope.can_purchase > 0 ? $t('$yes') : $t('$no')
+                !('can_purchase' in scope) ? "" :
+                  scope.can_purchase > 0 ? $t('$yes') : $t('$no')
             )
           }
         },
@@ -126,9 +132,9 @@ export default defineComponent({
               'span',
               {
                 style: 'font-size: 13px;',
-                title: scope.name
+                title: !('name' in scope) ? 'none' : scope.name
               },
-              trim(scope.name, 48)
+              trim(!('name' in scope) ? $t('$noItem') : scope.name, 48)
             )
           }
         },
@@ -333,8 +339,7 @@ export default defineComponent({
         callback: (param) => {
           // set params
           mixParams.params = {
-            order_type:
-              defaultSort.value.order === 'ascending' ? 'asc' : 'desc',
+            order_type: orderMap[defaultSort.value.order] || null,
             sort_type: defaultSort.value.prop,
             ...param
           }

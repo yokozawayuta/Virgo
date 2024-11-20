@@ -310,5 +310,7 @@ export default {
   $searchRange: 'Search Range',
   $rankingSearch: 'Ranking Search',
   $aggregationPeriod: 'Aggregation Period',
-  $clearSearchCriteria: 'Clear'
+  $clearSearchCriteria: 'Clear',
+  $edit: 'Edit',
+  $comment: 'Comment'
 }
