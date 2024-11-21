@@ -121,17 +121,17 @@ export default defineComponent({
               'span',
               {
                 class:
-                  scope.can_purchase === canPurchaseNum.NOTFOUND
-                    ? ''
-                    : scope.can_purchase === canPurchaseNum.CAN_PURCHASE
-                      ? 'postage-green'
-                      : 'postage-red'
+                  scope.can_purchase === canPurchaseNum.CAN_PURCHASE
+                    ? 'postage-green'
+                    : scope.can_purchase === canPurchaseNum.NO_PURCHASE
+                      ? 'postage-red'
+                      : ''
               },
-              scope.can_purchase === canPurchaseNum.NOTFOUND
-                ? ''
-                : scope.can_purchase === canPurchaseNum.CAN_PURCHASE
-                  ? $t('$yes')
-                  : $t('$no')
+              scope.can_purchase === canPurchaseNum.CAN_PURCHASE
+                ? $t('$yes')
+                : scope.can_purchase === canPurchaseNum.NO_PURCHASE
+                  ? $t('$no')
+                  : ''
             )
           }
         },
