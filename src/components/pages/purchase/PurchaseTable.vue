@@ -89,6 +89,12 @@ export default defineComponent({
       isShow: false
     })
 
+    const canPurchaseNum = {
+      NOTFOUND: -1,
+      NO_PURCHASE: 0,
+      CAN_PURCHASE: 1
+    }
+
     const initTableName = () => {
       state.tableName = []
       state.tableName.push(
@@ -114,11 +120,18 @@ export default defineComponent({
             return h(
               'span',
               {
-                class: !('can_purchase' in scope) ? "" :
-                 scope.can_purchase > 0 ? 'postage-green' : 'postage-red'
+                class:
+                  scope.can_purchase === canPurchaseNum.CAN_PURCHASE
+                    ? 'postage-green'
+                    : scope.can_purchase === canPurchaseNum.NO_PURCHASE
+                      ? 'postage-red'
+                      : ''
               },
-                !('can_purchase' in scope) ? "" :
-                  scope.can_purchase > 0 ? $t('$yes') : $t('$no')
+              scope.can_purchase === canPurchaseNum.CAN_PURCHASE
+                ? $t('$yes')
+                : scope.can_purchase === canPurchaseNum.NO_PURCHASE
+                  ? $t('$no')
+                  : ''
             )
           }
         },
