@@ -36,7 +36,7 @@ const trend = {
 
   $trend_index1: 'Segment',
   $trend_index2: 'Price Comparison Split',
-  $trend_index3: 'Display Unit',
+  $trend_index3: 'Display Option',
   $trend_index4: 'Rank',
   $trend_index5: 'Category',
   $trend_index6: 'Top 20 Manufacturers',
@@ -50,7 +50,7 @@ const trend = {
   $trend_index14: 'Total',
   $trend_index15: 'Price Comparison {num} Split',
   $trend_index16: 'Select Period',
-  $trend_index17: 'Display Content',
+  $trend_index17: 'Display Option',
   $trend_index18: 'Top 20 Brands',
 
   $trend_line8: 'Transaction Amount Trend',
@@ -169,8 +169,8 @@ const condition = {
   $condition4: 'Category',
   $condition5: 'All Categories',
   $condition6: 'Search',
-  $condition7: 'Expand',
-  $condition8: 'Collapse',
+  $condition7: 'View all',
+  $condition8: 'View less',
   $condition9: 'Select Period',
   $condition10: 'Manufacturer',
   $condition11: 'Shop',
@@ -227,12 +227,12 @@ const maker = {
 }
 
 export default {
-  $stat_shopSituation: 'Category Situation',
+  $stat_shopSituation: 'Category Trends',
   $stat_shopScale: 'Category Scale',
-  $stat_hotItem: 'Popular Items',
+  $stat_hotItem: 'Top Selling Products',
   $stat_hotItem_tooltip:
     'Even the same item appears as a separate entry in the list if sellers differ.',
-  $stat_hotShop: 'Popular Shops',
+  $stat_hotShop: 'Top Selling Shops',
   $stat_shopPrice: 'Category Price Distribution',
   $stat_janHotItem: 'Popular Items by JAN',
   $stat_janHotItem_tooltip:
@@ -245,7 +245,7 @@ export default {
   $stat_max: 'Maximum',
   $stat_maker_num: 'Number of Manufacturers Displayed',
   $stat_brand_num: 'Number of Brands Displayed',
-  $stat_show_unit: 'Display Unit',
+  $stat_show_unit: 'Display Option',
   $stat_sale: 'Sales',
   $stat_sale_num: 'Sales Volume',
   $stat_cut_way: 'Division Method',
