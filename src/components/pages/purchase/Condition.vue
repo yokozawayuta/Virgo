@@ -261,7 +261,8 @@ export default defineComponent({
       isUploadSuccess: false
     })
 
-    const janCodeList = new Set()
+    const CLEAR_ARRAY_NUM = 0
+    const janCodeList = []
     const radioParam = reactive({
       itemList: [],
       radioPicked: 7
@@ -347,7 +348,9 @@ export default defineComponent({
 
     // upload file
     const uploadFile = (file) => {
-      janCodeList.clear()
+
+      // clear janlist
+      janCodeList.length = CLEAR_ARRAY_NUM
       // 1.check file size
       if (file.size / 1024 / 1024 > 0.1) {
         ElMessage.error($t('$uploadFileSizeTip'))
@@ -382,15 +385,16 @@ export default defineComponent({
             )
             return false
           }
-          janCodeList.add(code)
+          janCodeList.push(code)
         }
         // set tip
-        if (janCodeList.size > 0) {
+        if (janCodeList.length > 0) {
           upload.isUploadSuccess = true
           ElMessage.success($t('$fileUploadSuccess'))
         }
       }
 
+      console.log(janCodeList, 'janCodeList')
       reader.readAsArrayBuffer(file)
       return false
     }
@@ -429,7 +433,7 @@ export default defineComponent({
       return params
     }
     const checkJanCodeList = () => {
-      if (janCodeList.size < 1) {
+      if (janCodeList.length < 1) {
         ElMessage.error('.xlsxファイルを選択してください。')
         return false
       }
