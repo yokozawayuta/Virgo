@@ -145,7 +145,8 @@ import {
   getCatalogList,
   deleteItems,
   moveItem,
-  RESPONSE_CODE_SUCCESS
+  RESPONSE_CODE_SUCCESS,
+  ITEM_URL
 } from '@/api/item.js'
 import { $t } from '@/boot/i18n'
 import {
@@ -165,10 +166,9 @@ import store from '@/store/index.js'
 import {
   getSmallImg,
   useMixPagination,
-  downloadCsv,
-  downloadExcel,
   numFormat
 } from '@/util/'
+import { NDownLoad } from '@/util/download'
 
 export default defineComponent({
   name: 'ItemList',
@@ -499,8 +499,8 @@ export default defineComponent({
           queryData(1, true)
         })
       } else if (type === 'download') {
-        const itemListData = await getItemListData()
-        download(itemListData, info)
+        params.dl_type = info
+        NDownLoad( params, ITEM_URL.GETITEMLIST, info)
       } else if (type === 'search') {
         params.title = info
         nextTick(() => {
@@ -512,84 +512,6 @@ export default defineComponent({
         nextTick(() => {
           queryData(1, true)
         })
-      }
-    }
-
-    const getItemListData = async () => {
-      params.page_size = totalNum.value
-
-      const { data } = await getItemList(params)
-      params.page_size = 20
-
-      const header = [
-        'asin',
-        '商品名',
-        '商品URL',
-        'ジャンル',
-        '価格',
-        '最近7日売上指数（千円）',
-        '最近7日販売量（個数）',
-        '最近14日売上指数（千円）',
-        '最近14日販売量（個数）',
-        '最近30日売上指数（千円）',
-        '最近30日販売量（個数）',
-        'レビュー数',
-        '商品評価',
-        '出品者数',
-        'FBA数',
-        'グループASIN',
-        'グループASIN最近30日売上指数（千円）',
-        'グループASIN最近30日販売量（個数）',
-        'データ更新日時',
-        '追加日時',
-        '画像URL',
-        'Remark'
-      ]
-      const contentData = data.data.list.map((element) => {
-        let categoryString = ''
-        if (element.category) {
-          let categoryIndex = 0
-          Object.values(element.category).forEach(function (value) {
-            categoryString += value
-            categoryIndex += 1
-            if (categoryIndex === Object.values(element.category).length - 1) {
-              categoryString += ' » '
-            }
-          })
-        }
-        return [
-          element.asin,
-          element.item_title,
-          element.item_url,
-          categoryString,
-          element.avg_price,
-          Math.round(element.last_7_sales / 1000),
-          element.last_7_num,
-          Math.round(element.last_14_sales / 1000),
-          element.last_14_num,
-          Math.round(element.last_30_sales / 1000),
-          element.last_30_num,
-          element.review_num,
-          element.review_rate,
-          Number(element.shop_count),
-          Number(element.shop_fba_count),
-          element.parent_asin,
-          Math.round(element.group_last_30_sales / 1000),
-          element.group_last_30_num,
-          element.updated_at === '0000-00-00' ? '--' : element.updated_at,
-          element.notice_date,
-          element.item_image,
-          element.content
-        ]
-      })
-      return [header, ...contentData]
-    }
-
-    const download = (data, info) => {
-      if (info === 'csv') {
-        downloadCsv(data)
-      } else {
-        downloadExcel(data)
       }
     }
 
