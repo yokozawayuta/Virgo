@@ -39,5 +39,6 @@ export default {
   $no: '否',
   $searchAndDownload: '検索と同時にファイルをダウンロードしました。',
   $noItem: '該当商品なし',
-  $remaining: '残り回数'
+  $remaining: '残り回数',
+  $startDateAfterEndDate: '開始日が終了日よりも後になっています。'
 }

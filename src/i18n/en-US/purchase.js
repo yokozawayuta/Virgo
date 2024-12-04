@@ -39,5 +39,6 @@ export default {
   $no: 'No',
   $searchAndDownload: 'Searched and downloaded the file simultaneously.',
   $noItem: 'No item',
-  $remaining: 'Remaining'
+  $remaining: 'Remaining',
+  $startDateAfterEndDate: 'Start date is after the end date.'
 }

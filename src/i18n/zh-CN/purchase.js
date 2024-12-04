@@ -38,5 +38,6 @@ export default {
   $no: '否',
   $searchAndDownload: '同时搜索并下载了文件。',
   $noItem: '该商品不存在',
-  $remaining: '剩余次数'
+  $remaining: '剩余次数',
+  $startDateAfterEndDate: '开始日比结束日晚。'
 }
