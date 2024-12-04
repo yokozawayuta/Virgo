@@ -290,8 +290,6 @@ export default defineComponent({
 
       purchase.date_end = getFormatDate(endTime)
       purchase.date_start = getFormatDate(startTime)
-      console.log(purchase.date_start, purchase.date_end, 'purchase.date_start, purchase.date_end')
-
     }
 
     const toHalfWidth = (str) => {
