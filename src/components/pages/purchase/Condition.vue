@@ -248,6 +248,7 @@ import * as XLSX from 'xlsx'
 import { PURCHASE_URL, queryParam, saveParam, getLimit } from '@/api/purchase.js'
 import { $t } from '@/boot/i18n'
 import { NInput, NButton } from '@/components/'
+import { disabledDatePurchase } from '@/util/date'
 import { NDownLoad } from '@/util/download'
 
 export default defineComponent({
@@ -271,12 +272,6 @@ export default defineComponent({
     const DEFAULT_DATE_PERIOD = {
       START_DAY_AGO: -11,
       END_DAY_AGO: -5
-    }
-
-    const Period = {
-      year: 'year',
-      month: 'month',
-      day: 'day'
     }
 
     const initDatePeriod = () => {
@@ -314,10 +309,6 @@ export default defineComponent({
 
     const CLEAR_ARRAY_NUM = 0
     const janCodeList = []
-    const radioParam = reactive({
-      itemList: [],
-      radioPicked: 7
-    })
 
     const balance = ref(0)
     const limit = ref(0)
@@ -330,40 +321,6 @@ export default defineComponent({
       return `${y}-${m}-${d}`
     }
     
-    const getCalcDate = (date, period, number) => {
-      const retDate = structuredClone(date)
-      if (number === 0) {
-        return retDate
-      }
-      switch (period) {
-        case Period.year:
-          retDate.setFullYear(date.getFullYear() + number)
-          break
-        case Period.month:
-          retDate.setMonth(date.getMonth() + number)
-          retDate.getDate() < date.getDate() && retDate.setDate(0)
-          break
-        case Period.day:
-          retDate.setDate(date.getDate() + number)
-          break
-        default:
-          retDate.setDate(date.getDate() + number)
-          break
-      }
-
-      return retDate
-    }
-
-    const disabledDatePurchase = (time) => {
-      const now = new Date()
-      const sixDaysAgo = getCalcDate(now, Period.day, -4)
-      const oneYearAgo = getCalcDate(sixDaysAgo, Period.year, -1)
-      const fiveDaysAgo = getCalcDate(now, Period.day, -5)
-      return time.getTime() < oneYearAgo.getTime() || time.getTime() > fiveDaysAgo.getTime()
-    }
-
-
-
     const saveSettings = () => {
       if (purchase.recommendedPurchaseMin === '') {
         ElMessage.warning($t('$recommendedPurchaseMin') + $t('$fillTip'))
@@ -578,7 +535,6 @@ export default defineComponent({
     return {
       ...toRefs(purchase),
       ...toRefs(upload),
-      ...toRefs(radioParam),
       uploadFile,
       handleDownload,
       formatterNum,

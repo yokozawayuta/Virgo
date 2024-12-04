@@ -209,6 +209,54 @@ const today = () => {
   return `${year}-${month}-${day}`
 }
 
+
+/**
+ * 日付を非破壊的に加減算する
+ *
+ * @param {Date} date
+ * @param {'year' | 'month' | 'day'} period
+ * @param {number} number
+ * @return Date
+ */
+
+const Period = {
+  year: 'year',
+  month: 'month',
+  day: 'day'
+}
+const getCalcDate = (date, period, number) => {
+  const retDate = structuredClone(date)
+  if (number === 0) {
+    return retDate
+  }
+  switch (period) {
+    case Period.year:
+      retDate.setFullYear(date.getFullYear() + number)
+      break
+    case Period.month:
+      retDate.setMonth(date.getMonth() + number)
+      retDate.getDate() < date.getDate() && retDate.setDate(0)
+      break
+    case Period.day:
+      retDate.setDate(date.getDate() + number)
+      break
+    default:
+      retDate.setDate(date.getDate() + number)
+      break
+  }
+
+  return retDate
+}
+
+const disabledDatePurchase = (time) => {
+  const now = new Date()
+  const sixDaysAgo = getCalcDate(now, Period.day, -4)
+  const oneYearAgo = getCalcDate(sixDaysAgo, Period.year, -1)
+  const fiveDaysAgo = getCalcDate(now, Period.day, -5)
+  return time.getTime() < oneYearAgo.getTime() || time.getTime() > fiveDaysAgo.getTime()
+}
+
+
 export {
   getAddDate,
   getMonthsInRange,
@@ -217,4 +265,6 @@ export {
   isDateIntervalExceedsOneYear,
   getNewestMonth,
   today,
+  getCalcDate,
+  disabledDatePurchase
 }
