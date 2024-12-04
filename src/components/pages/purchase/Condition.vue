@@ -72,6 +72,15 @@
         <el-row justify="start">
           <el-col class="pur__cond__btn">
             <div class="label_period">{{ $t('$periodDesignation') }}</div>
+
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="5日前から最大1年前の期間を指定できます。"
+              placement="top"
+            >
+              <span class="help_icon">?</span>
+            </el-tooltip>
             <el-form-item
             >
               <el-date-picker
@@ -776,4 +785,16 @@ export default defineComponent({
   font-weight: bold;
   line-height: 32px;
 }
+
+.help_icon {
+  margin: 5px 2px 2px 4px;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #46b8da;
+  color: white;
+  text-align: center;
+  line-height: 20px;
+  font-weight: bold;}
 </style>
