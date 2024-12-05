@@ -76,7 +76,7 @@
             <el-tooltip
               class="box-item"
               effect="dark"
-              content="5日前から最大1年前の期間を指定できます。"
+              :content="tooltipContent"
               placement="top"
             >
               <span class="help_icon">?</span>
@@ -94,6 +94,7 @@
                   :editable="false" 
                   :disabled-date="disabledDatePurchase"
                   :disabled="isLockSetting"
+                  @change="checkPurchasePeriod('start')"
                   />
             </el-form-item>
             <span style="margin: 5px 0;">
@@ -111,6 +112,7 @@
                   :editable="false" 
                   :disabled-date="disabledDatePurchase"
                   :disabled="isLockSetting"
+                  @change="checkPurchasePeriod('end')"
                 />
             </el-form-item>
           </el-col>
@@ -238,7 +240,8 @@ import {
   reactive,
   toRefs,
   onMounted,
-  ref
+  ref,
+  computed
 } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -270,42 +273,23 @@ export default defineComponent({
 
     // デフォルトの日付範囲
     const DEFAULT_DATE_PERIOD = {
-      START_DAY_AGO: -11,
-      END_DAY_AGO: -5
+      PURCHASE_START_DAY_AGO: -11,
+      PURCHASE_END_DAY_AGO: -5
     }
+    // 1日のミリ秒
+    const MILLISECONDS_IN_A_DAY = 24 * 60 * 60 * 1000
 
-    const initDatePeriod = () => {
-      // 現在時刻
-      const current = new Date().getTime()
-      // 1日のミリ秒
-      const dayInMillis = 24 * 60 * 60 * 1000
-      
-      const startTime = current + DEFAULT_DATE_PERIOD.START_DAY_AGO * dayInMillis
-      const endTime = current + DEFAULT_DATE_PERIOD.END_DAY_AGO * dayInMillis
-
-      purchase.date_end = getFormatDate(endTime)
-      purchase.date_start = getFormatDate(startTime)
-    }
-
-    const toHalfWidth = (str) => {
-      return str.replace(/[\uff10-\uff19]/g, function (c) {
-        return String.fromCharCode(c.charCodeAt(0) - 0xfee0)
-      })
-    }
-    const formatterNum = (key) => {
-      if (purchase[key] !== undefined) {
-        // ここでundefinedチェックを追加
-        let str = purchase[key] + ''
-        str = toHalfWidth(str)
-        purchase[key] = str.replace(/\D/g, '')
-      }
-    }
+    const MAX_PERIOD_DAYS = 90
 
     const isLockSetting = ref(false)
 
     const upload = reactive({
       isUploadSuccess: false
     })
+
+    const tooltipContent = computed(() => {
+      return $t('$max90DaysAllowed') + $t('$periodLimitExplanation');
+    });
 
     const CLEAR_ARRAY_NUM = 0
     const janCodeList = []
@@ -320,7 +304,72 @@ export default defineComponent({
       const d = ('0' + target.getDate()).slice(-2)
       return `${y}-${m}-${d}`
     }
-    
+
+    const initPurchaseDatePeriod = () => {
+      // 現在時刻
+      const current = new Date().getTime()
+      
+      const startTime = current + DEFAULT_DATE_PERIOD.PURCHASE_START_DAY_AGO * MILLISECONDS_IN_A_DAY
+      const endTime = current + DEFAULT_DATE_PERIOD.PURCHASE_END_DAY_AGO * MILLISECONDS_IN_A_DAY
+
+      purchase.date_end = getFormatDate(endTime)
+      purchase.date_start = getFormatDate(startTime)
+    }
+
+    const checkPurchasePeriod = (id) => {
+
+      // 期間の差を計算
+      const purchasePeriodDays = (
+        new Date(purchase.date_end) - new Date(purchase.date_start)) / MILLISECONDS_IN_A_DAY
+      
+      //  validate
+      if (purchasePeriodDays < 0) {
+        ElMessage.warning($t('$startDateAfterEndDate'))
+        return
+      }
+      if (purchasePeriodDays <= MAX_PERIOD_DAYS) {
+        return
+      }
+
+      // 期間の差が90日を超えた場合は、期間を90日に設定
+      if (id === 'start') {
+        const endDate = new Date(purchase.date_start).getTime() + MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY
+        // 終了日を90日前に設定 
+        purchase.date_end = getFormatDate(endDate)
+      } else {
+        // 開始日を90日先に設定
+        const startDate = new Date(purchase.date_end).getTime() - MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY
+        purchase.date_start = getFormatDate(startDate)
+      }
+
+      const errorPeriodMessageMap = {
+        start: $t('$purchaseEndDate'),
+        end: $t('$purchaseStartDate')
+      }
+
+      ElMessage.warning(
+        $t('$periodExceededPrefix')
+        + errorPeriodMessageMap[id]
+        + $t('$periodExceededSuffix')
+      )
+
+    }
+
+    const toHalfWidth = (str) => {
+      return str.replace(/[\uff10-\uff19]/g, function (c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xfee0)
+      })
+    }
+
+    const formatterNum = (key) => {
+      if (purchase[key] !== undefined) {
+        // ここでundefinedチェックを追加
+        let str = purchase[key] + ''
+        str = toHalfWidth(str)
+        purchase[key] = str.replace(/\D/g, '')
+      }
+    }
+
     const saveSettings = () => {
       if (purchase.recommendedPurchaseMin === '') {
         ElMessage.warning($t('$recommendedPurchaseMin') + $t('$fillTip'))
@@ -484,7 +533,7 @@ export default defineComponent({
     }, 500)
     onMounted(async () => {
       // 1.Calculate date range
-      initDatePeriod()
+      initPurchaseDatePeriod()
 
       // 2.query param from db
       try {
@@ -554,6 +603,8 @@ export default defineComponent({
       balance,
       limit,
       disabledDatePurchase,
+      checkPurchasePeriod,
+      tooltipContent  
     }
   }
 })
