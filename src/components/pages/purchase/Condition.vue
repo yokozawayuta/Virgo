@@ -97,7 +97,7 @@
                   @change="checkPurchasePeriod('start')"
                   />
             </el-form-item>
-            <span style="margin: 5px 0;">
+            <span class="period-separator">
               〜
             </span>
             <el-form-item>
@@ -806,4 +806,8 @@ export default defineComponent({
   text-align: center;
   line-height: 20px;
   font-weight: bold;}
+
+.period-separator {
+  margin: 5px 0;
+}
 </style>
