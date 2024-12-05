@@ -318,7 +318,7 @@ export default defineComponent({
 
     const checkPurchasePeriod = (id) => {
 
-      // 期間の差を計算
+       // Calculate the difference in the period
       const purchasePeriodDays = (
         new Date(purchase.date_end) - new Date(purchase.date_start)) / MILLISECONDS_IN_A_DAY
       
@@ -331,14 +331,18 @@ export default defineComponent({
         return
       }
 
-      // 期間の差が90日を超えた場合は、期間を90日に設定
+      // If the difference in the period exceeds 90 days, set the period to 90 days
       if (id === 'start') {
-        const endDate = new Date(purchase.date_start).getTime() + MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY
-        // 終了日を90日前に設定 
+        // Calculate the maximum period (add 1 day to the maximum period)
+        const addPeriod = (MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY) - MILLISECONDS_IN_A_DAY       
+        const endDate = new Date(purchase.date_start).getTime() + addPeriod
+        // Set the end date to 90 days from now
         purchase.date_end = getFormatDate(endDate)
       } else {
-        // 開始日を90日先に設定
-        const startDate = new Date(purchase.date_end).getTime() - MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY
+        // Calculate the maximum period
+        const minusPeriod = MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY
+        const startDate = new Date(purchase.date_end).getTime() - minusPeriod
+        // Set the start date to 90 days ago
         purchase.date_start = getFormatDate(startDate)
       }
 
