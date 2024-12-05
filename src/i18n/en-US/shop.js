@@ -408,9 +408,7 @@ export default {
   $shop_tableName22:
     'Displays the best ranking position when the item entered the ranking in the Level {value} category.',
   $shop_tableName23: 'Item Image',
-  $shop_tableName24: 'Search Word',
-  $shop_tableName25: 'Pay-Per-Click',
-  $shop_tableName26: 'RPP Type',
+  $shop_tableName26: 'RPP・RMP Exposure Keywords',
   $shop_tableName27: 'Price Trend',
   $shop_tableName28: 'RANK_ASIN',
   $shop_tableName29: 'Category Rank',
