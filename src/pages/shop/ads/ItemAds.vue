@@ -375,39 +375,28 @@ export default {
         )
         if (state.market === 'rakuten') {
           state.tableName.push({
-            label: $t('$shop_tableName24'),
-            minWidth: 120,
-            children: [
-              {
-                label: $t('$shop_tableName25'),
-                minWidth: 150,
-                prop: 'charge_word'
-              },
-              {
-                label: $t('$shop_tableName26'),
-                minWidth: 180,
-                prop: 'rpp_word',
-                render(h, scope) {
-                  return h(
-                    <span
-                      title={
-                        scope.rpp_word_list?.length > 20
-                          ? scope.rpp_word_list.join(',')
-                          : ''
-                      }
-                    >
-                      {scope.rpp_word}
-                      <span
-                        onClick={() => openDialog(scope.rpp_word_list)}
-                        class="blue"
-                      >
-                        {scope.rpp_word_list?.length > 20 ? 'MORE' : ''}
-                      </span>
-                    </span>
-                  )
-                }
-              }
-            ]
+            label: $t('$shop_tableName26'),
+            minWidth: 90,
+            prop: 'rpp_word',
+            render(h, scope) {
+              return h(
+                <span
+                  title={
+                    scope.rpp_word_list?.length > 20
+                      ? scope.rpp_word_list.join(',')
+                      : ''
+                  }
+                >
+                  {scope.rpp_word}
+                  <span
+                    onClick={() => openDialog(scope.rpp_word_list)}
+                    class="blue"
+                  >
+                    {scope.rpp_word_list?.length > 20 ? 'MORE' : ''}
+                  </span>
+                </span>
+              )
+            }
           })
         }
       }
