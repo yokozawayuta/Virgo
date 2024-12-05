@@ -334,7 +334,14 @@
           "
         >
           SEO分析
-        </a> -->
+        </a>
+         -->
+        <a
+          :class="['navItem', tab === 'I' ? 'navItemActive' : '']"
+          :href="url.url39"
+        >
+          {{ $t('$layouts_seo') }}
+        </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url23"
@@ -751,9 +758,8 @@ export default {
         url38: `${process.env.BASEURL}/v/dashboard/my-shop`,
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
         url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
-
+        url39: `${process.env.BASEURL}/v/seo/tracked-items`,
         url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`,
-
         url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`
       }
     })
@@ -1195,6 +1201,11 @@ export default {
           name: 'news',
           query: { Cpage: newMarket }
         })
+      } else if (route.path.indexOf('/seo') > -1) {
+        router.push({
+          name: 'seo',
+          query: { Cpage: newMarket }
+        })
       } else {
         getDefaultPage(newMarket)
       }
@@ -1299,6 +1310,10 @@ export default {
       } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap.value[newMarket].person
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/seo') > -1
       ) {
         return true
       } else {

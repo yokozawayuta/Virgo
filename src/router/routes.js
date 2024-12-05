@@ -9,6 +9,33 @@ const routes = [
     redirect: { name: 'makerGrowth' },
     children: [
       {
+        path: '/seo',
+        name: 'seo',
+        redirect: { name: 'tracked-items' },
+        children: [
+          {
+            path: 'tracked-items',
+            name: 'tracked-items',
+            component: () => import('pages/seo/index.vue')
+          },
+          {
+            path: 'search',
+            name: 'search',
+            component: () => import('pages/seo/Search.vue')
+          },
+          {
+            path: 'sales',
+            name: 'sales',
+            component: () => import('pages/seo/Sales.vue')
+          },
+          {
+            path: 'keyword-register',
+            name: 'keyword-register',
+            component: () => import('pages/seo/KeywordRegister.vue')
+          },
+        ]
+      },
+      {
         path: '/purchase',
         name: 'purchase',
         component: () => import('pages/purchase/index.vue')

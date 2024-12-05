@@ -5,6 +5,7 @@ import numUnit from './numUnit.js'
 import personal from './personal.js'
 import plan from './plan.js'
 import purchase from './purchase.js'
+import seo from './seo.js'
 import shop from './shop.js'
 import stat from './stat.js'
 
@@ -18,6 +19,7 @@ export default {
   ...layout,
   ...personal,
   ...plan,
+  ...seo,
   $permissionDenied: '没有权限',
   $condition: '详细显示条件',
   $result: '结果',

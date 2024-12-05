@@ -40,5 +40,6 @@ export default {
   $layouts_unread_notifications: 'Unread Notifications',
   $layouts_add_purchase: 'Add Purchase',
   $layouts_recommand_purchase_content: 'Recommended Purchase Content',
-  $layouts_asin_analysis: 'ASIN Analysis'
+  $layouts_asin_analysis: 'ASIN Analysis',
+  $layouts_seo: 'SEO Analysis'
 }

@@ -40,5 +40,6 @@ export default {
   $layouts_unread_notifications: '未読通知数',
   $layouts_add_purchase: '追加購入',
   $layouts_recommand_purchase_content: 'お薦め購入内容',
-  $layouts_asin_analysis: 'ASIN分析'
+  $layouts_asin_analysis: 'ASIN分析',
+  $layouts_seo: 'SEO分析'
 }

@@ -5,9 +5,9 @@ import numUnit from './numUnit.js'
 import personal from './personal.js'
 import plan from './plan.js'
 import purchase from './purchase.js'
+import seo from './seo.js'
 import shop from './shop.js'
 import stat from './stat.js'
-
 export default {
   ...stat,
   ...shop,
@@ -18,6 +18,7 @@ export default {
   ...personal,
   ...plan,
   ...numUnit,
+  ...seo,
   // Error messageπ
   $permissionDenied: 'Permission Denied',
   //
