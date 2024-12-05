@@ -39,5 +39,11 @@ export default {
   $searchAndDownload: '同时搜索并下载了文件。',
   $noItem: '该商品不存在',
   $remaining: '剩余次数',
-  $startDateAfterEndDate: '开始日比结束日晚。'
+  $startDateAfterEndDate: '开始日比结束日晚。',
+  $purchaseStartDate: '开始日',
+  $purchaseEndDate: '结束日',
+  $periodExceededPrefix: '期间超过了90天，因此 ',
+  $periodExceededSuffix: '已设置为90天。',
+  $max90DaysAllowed: '在一年内，可以指定最长90天的期间。',
+  $periodLimitExplanation: '（由于推算数据的计算，选择的期间为“从5天前开始的365天”。）'
 }

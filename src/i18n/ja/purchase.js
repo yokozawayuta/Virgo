@@ -40,5 +40,12 @@ export default {
   $searchAndDownload: '検索と同時にファイルをダウンロードしました。',
   $noItem: '該当商品なし',
   $remaining: '残り回数',
-  $startDateAfterEndDate: '開始日が終了日よりも後になっています。'
+  $startDateAfterEndDate: '開始日が終了日よりも後になっています。',
+  $purchaseStartDate: '開始日',
+  $purchaseEndDate: '終了日',
+  $periodExceededPrefix: '期間が90日を超えているので、',
+  $periodExceededSuffix: 'を90日間で設定しました。',
+  $max90DaysAllowed: '1年間の中で、最大90日間の期間指定ができます。',
+  $periodLimitExplanation:
+    '（推計データ算出のため、選択期間は「5日前を起点にした365日」となっております。）'
 }

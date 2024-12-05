@@ -40,5 +40,12 @@ export default {
   $searchAndDownload: 'Searched and downloaded the file simultaneously.',
   $noItem: 'No item',
   $remaining: 'Remaining',
-  $startDateAfterEndDate: 'Start date is after the end date.'
+  $startDateAfterEndDate: 'Start date is after the end date.',
+  $purchaseStartDate: 'Start Date',
+  $purchaseEndDate: 'End Date',
+  $periodExceededPrefix: 'The period exceeds 90 days, so ',
+  $periodExceededSuffix: 'has been set to 90 days.',
+  $max90DaysAllowed: 'Within one year, a maximum period of 90 days can be specified.',
+  $periodLimitExplanation:
+    '(For estimated data calculation, the selectable period is "365 days starting from 5 days ago".)'
 }
