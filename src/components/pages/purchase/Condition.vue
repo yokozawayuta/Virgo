@@ -416,6 +416,7 @@ export default defineComponent({
       purchase.recommendedPurchaseMin = 5
       purchase.competitorStoreMax = 30
       purchase.amazonDirectSalesRatio = 50
+      initPurchaseDatePeriod()
 
       isLockSetting.value = false
       handleRemove()
