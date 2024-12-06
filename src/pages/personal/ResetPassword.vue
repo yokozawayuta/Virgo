@@ -1,51 +1,54 @@
 <template>
   <div class="title">
     <q-icon name="fas fa-sliders-h"></q-icon>
-    <span class="personalInformationTitle">&nbsp;&nbsp;パスワード変更</span>
+    <span class="personalInformationTitle">
+      &nbsp;&nbsp;{{ $t('$passwordChange') }}
+    </span>
   </div>
   <div class="main" v-loading2="loading">
     <el-row>
       <el-col :span="3" class="label"></el-col>
       <el-col :span="16">
         <label :class="[newError ? 'tootip active' : 'tootip', 'fz-12']">
-          ※パスワードは、英文字 （ 大文字、小文字
-          ）、数字、記号の内、3種類以上を組み合わせて、8文字以上20文字以内で作成してください。
+          {{ $t('$passwordRequirements') }}
         </label>
       </el-col>
     </el-row>
     <el-row>
       <el-col :span="3" class="label">
-        <label class="add-label add-label1">■ 現在のパスワード</label>
+        <label class="add-label add-label1">
+          ■{{ $t('$currentPassword') }}
+        </label>
       </el-col>
       <el-col :span="16">
         <el-input
           v-model="passwordObj.old"
-          placeholder="現在のパスワードを入力"
+          :placeholder="$t('$currentPasswordPlaceholder')"
           type="password"
           maxlength="20"
         ></el-input>
         <p class="error" v-show="oldError">
           <q-icon name="error"></q-icon>
-          現在のパスワードを確認してください。
+          {{ $t('$currentPasswordError') }}
         </p>
       </el-col>
     </el-row>
 
     <el-row>
       <el-col :span="3" class="label">
-        <label class="add-label">■ 新しいパスワード</label>
+        <label class="add-label">■{{ $t('$newPassword') }}</label>
       </el-col>
       <el-col :span="16">
         <el-input
           v-model="passwordObj.new"
-          placeholder="新しいパスワード"
+          :placeholder="$t('$newPasswordPlaceholder')"
           type="password"
           maxlength="20"
           @input="number"
         ></el-input>
         <p class="error" v-show="newError1">
           <q-icon name="error"></q-icon>
-          新しいパスワードを入力してください。
+          {{ $t('$newPasswordError') }}
         </p>
       </el-col>
     </el-row>
@@ -54,8 +57,12 @@
       <el-col :span="3" class="label"></el-col>
       <el-col :span="16">
         <span>
-          パスワードの安全性：{{
-            strength > 2 ? '强' : strength > 1 ? '中' : '弱'
+          {{ $t('$passwordStrength') }}:{{
+            strength > 2
+              ? $t('$strong')
+              : strength > 1
+              ? $t('$medium')
+              : $t('$weak')
           }}
         </span>
       </el-col>
@@ -73,29 +80,29 @@
 
     <el-row>
       <el-col :span="3" class="label">
-        <label class="add-label">■ 新しいパスワード再入力</label>
+        <label class="add-label">■{{ $t('$newPasswordConfirm') }}</label>
       </el-col>
       <el-col :span="16">
         <el-input
           v-model="passwordObj.newAgain"
-          placeholder="新しいパスワード(確認)"
+          :placeholder="$t('$newPasswordConfirmPlaceholder')"
           type="password"
           maxlength="20"
         ></el-input>
         <p class="error" v-show="againError === 'error'">
           <q-icon name="error"></q-icon>
-          ※パスワードが一致しません。
+          {{ $t('$passwordMismatchError') }}
         </p>
         <p class="error" v-show="againError === 'null'">
           <q-icon name="error"></q-icon>
-          新しいパスワードを確認として入力してください。
+          {{ $t('$newPasswordConfirmError') }}
         </p>
       </el-col>
     </el-row>
 
     <el-row class="b-flex b-align-center b-flex-direction-column">
       <div>
-        上記の内容変更で間違いない場合は、「決定」ボタンを押して下さい。
+        {{ $t('$confirmMessage') }}
       </div>
 
       <NButton
@@ -104,7 +111,7 @@
         class="q-ml-md"
         style="width: 160px"
       >
-        決 定
+        {{ $t('$confirmButton') }}
       </NButton>
     </el-row>
   </div>
@@ -114,9 +121,9 @@ import { reactive, toRefs } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { modifyPwd } from 'src/api/personalInformation'
-
-import NButton from 'src/components/NButton'
+import { modifyPwd } from '@/api/personalInformation'
+import { $t } from '@/boot/i18n'
+import NButton from '@/components/NButton'
 
 export default {
   name: 'resetPassword',
@@ -183,7 +190,7 @@ export default {
       modifyPwd(param).then((res) => {
         if (res?.data?.code === 20000) {
           if (res.data.data.success) {
-            ElMessage.success('パスワード変更しました。')
+            ElMessage.success($t('$passwordChangeSuccess'))
             state.passwordObj = {
               old: '',
               new: '',
@@ -237,23 +244,28 @@ export default {
   font-weight: 300;
   letter-spacing: 0.01em;
   line-height: 1.6;
+
   .border {
+    border: 1px solid #ccc;
     display: inline-block;
+    height: 8px;
     margin-right: 10px;
     width: 70px;
-    height: 8px;
-    border: 1px solid #ccc;
   }
+
   .low {
     background-color: red;
   }
+
   .normal {
     background-color: yellow;
   }
+
   .strong {
     background-color: green;
   }
 }
+
 .main {
   background-color: #fafafa;
   border: solid 1px #eee;
@@ -263,31 +275,38 @@ export default {
   // width: 100%;
   padding: 15px;
 }
+
 .title {
   color: #777;
   font-size: 18px;
   margin: 20px 0;
 }
+
 .fz-12 {
   font-size: 12px;
 }
+
 .label {
-  min-width: 260px;
-  display: flex;
   align-items: center;
+  display: flex;
+  min-width: 260px;
 }
+
 .el-row {
   margin: 5px 0;
 }
+
 .el-input {
   width: 260px;
 }
+
 .error {
   color: #f47459;
   font-size: 12px;
-  margin-left: 10px;
-  margin: 7px 0 0 0;
   font-weight: 700;
+  margin: 7px 0 0;
+  margin-left: 10px;
+
   i {
     color: #f47459;
     font-size: 14px;

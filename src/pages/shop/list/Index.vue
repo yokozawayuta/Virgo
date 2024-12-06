@@ -169,14 +169,14 @@
           <span class="add-text">{{ noticeLimit - noticeNum }}</span>
           {{ $t('$shop_search_17') }}
         </p>
-        <p style="marign-bottom: none" v-if="activeTab === 'shop'">
+        <p style="margin-bottom: none" v-if="activeTab === 'shop'">
           {{ $t('$shop_search_48') }}
           <br />
           ( {{ $t('$shop_search_19') }}
           <span class="add-text">30</span>
           {{ $t('$shop_search_20') }})
         </p>
-        <p style="marign-bottom: none" v-else>
+        <p style="margin-bottom: none" v-else>
           [{{ shopName }}]{{ $t('$shop_list_14') }}
           <br />
           ({{ $t('$shop_search_19') }}
@@ -248,30 +248,30 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
+import MarkeingTable from './MarketingTable'
+import NoticeShopTable from './NoticeShopTable'
+import Compare from './compare/Compare.vue'
+
 import {
   orderShop as marketingOrderShop,
   deleteNoticeShop as marketingDeleteNoticeShopApi,
   addNoticeShop as marketingAddNoticeShopApi
-} from 'src/api/marketing.js'
-import { getShopTitle } from 'src/api/shop'
+} from '@/api/marketing.js'
+import { getShopTitle } from '@/api/shop'
 import {
   orderShop,
   deleteNoticeShop as deleteNoticeShopApi,
   addNoticeShop as addNoticeShopApi
-} from 'src/api/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
+} from '@/api/shop.js'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NInputWithBtn from '@/components/NInputWithBtn'
+import ResultFrame from '@/components/ResultFrame'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 
-import Calculation from 'src/components/Calculation'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NInputWithBtn from 'src/components/NInputWithBtn'
-import ResultFrame from 'src/components/ResultFrame'
-
-import MarkeingTable from './MarketingTable'
-import NoticeShopTable from './NoticeShopTable'
-import Compare from './compare/Compare.vue'
 export default {
   name: 'Index',
   components: {
@@ -334,7 +334,7 @@ export default {
     })
 
     function switchBreadCrumb(type) {
-      const breadCrumb1 = [
+      const breadCrumb1 = computed(() => [
         {
           label:
             route.query?.Cpage?.replace(
@@ -344,8 +344,8 @@ export default {
         },
         { label: $t('$shop_search_21') },
         { label: $t('$shop_search_22') }
-      ]
-      const breadCrumb2 = [
+      ])
+      const breadCrumb2 = computed(() => [
         {
           label:
             route.query?.Cpage?.replace(
@@ -355,9 +355,9 @@ export default {
         },
         { label: $t('$shop_search_21') },
         { label: $t('$shop_search_22'), name: 'marketingList' }
-      ]
+      ])
       if (state.activeTab === 'shop') {
-        breadCrumb2[2].name = 'shopList'
+        breadCrumb2.value[2].name = 'shopList'
       }
       if (type === 1) {
         state.breadCrumb = breadCrumb1

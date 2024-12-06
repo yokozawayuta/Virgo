@@ -1,4 +1,4 @@
-import { _post } from 'boot/axios'
+import { _post } from '@/boot/axios'
 
 export const ITEM_URL = {
   ITEMFOLDERLISTFOLDER: 'item/get-catalog-list',

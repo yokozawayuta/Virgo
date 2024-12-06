@@ -1,26 +1,24 @@
 <template>
   <div class="chart-table">
     <el-card v-if="result.list.length == 0" class="box-card">
-      <p>表示できる結果がありません。</p>
-      <p>ショップを変更してください。</p>
+      <p>{{ $t('$noResult') }}</p>
+      <p>{{ $t('$changeShop') }}</p>
     </el-card>
     <el-card v-else class="box-card">
       <el-scrollbar height="450px">
         <div>
           <p>
             <span v-if="result.info.company_title">
-              {{ result.info.company_title }}様の運営する
+              {{ result.info.company_title }}{{ $t('$companyOperates') }}
             </span>
-            {{ result.info.shop_title }}は、{{
+            {{ result.info.shop_title }}{{ $t('$shopResult') }}、{{
               result.info.target_month
-            }}において以下の結果となりました。
+            }}{{ $t('$resultSummary') }}
           </p>
-          <p>
-            {{ result.info.market }}モール推定売上トップ3の第3階層を表示します。
-          </p>
+          <p>{{ result.info.market }}{{ $t('$top3SalesDisplay') }}</p>
           <br />
           <p>
-            なお、ショップ名、商品名をクリックいただけると、ショップ分析、商品分析へ遷移します。
+            {{ $t('$clickForAnalysis') }}
           </p>
           <br />
           <div
@@ -44,20 +42,22 @@
               }}
             </p>
             <p v-if="item.competition_shop.length > 0">
-              ・最も近い上位ショップは
+              {{ $t('$nearestTopShop') }}
               <span
                 v-for="shop in item.competition_shop"
                 :key="shop.platform_shop_code"
               >
-                、{{ shop.cur_rank }}位の
+                {{ $t('$rankedAt') }}
+                {{ shop.cur_rank }}{{ $t('$rankedAt') }}
                 <el-link type="primary" @click="pushShopPage(shop.shop_title)">
                   {{ shop.shop_title }}
                 </el-link>
               </span>
-              となりました
+              {{ $t('$resultBecame') }}
             </p>
             <p>
-              ・当該ジャンルで{{ result.info.shop_title }}を除く上位売上商品は
+              {{ $t('$excludingTopSales') }}
+              {{ result.info.shop_title }}{{ $t('$excludingItem') }}
               <el-link
                 type="primary"
                 @click="
@@ -69,7 +69,7 @@
               >
                 <span v-html="item.competition_item.item_title"></span>
               </el-link>
-              となりました
+              {{ $t('$salesRank') }}
             </p>
           </div>
         </div>
@@ -89,28 +89,30 @@
       <div>
         <p v-if="dialogType === 'item'">
           <span v-if="result.info.company_title">
-            {{ result.info.company_title }}様は
+            {{ result.info.company_title }}{{ $t('$companyOperates') }}
           </span>
-          商品分析を契約していません
+          {{ $t('$itemAnalysis') }}
         </p>
         <p v-else-if="dialogType === 'shop'">
           <span v-if="result.info.company_title">
-            {{ result.info.company_title }}様は
+            {{ result.info.company_title }}{{ $t('$companyOperates') }}
           </span>
-          ショップ分析を契約していません
+          {{ $t('$shopAnalysis') }}
         </p>
         <br />
         <p v-if="dialogType === 'item'">
-          商品の詳細を確認するには、商品分析のご契約が必要です。
+          {{ $t('$itemAnalysis') }}
         </p>
         <p v-else-if="dialogType === 'shop'">
-          ショップの詳細を確認するにはショップ分析のご契約が必要です。
+          {{ $t('$shopAnalysis') }}
         </p>
         <br />
         <p>
-          契約内容のご確認・ご相談は
-          <el-button type="text" @click="openGoogleForm">こちら</el-button>
-          までお気軽にお問い合わせください。
+          {{ $t('$checkContract') }}
+          <el-button type="text" @click="openGoogleForm">
+            {{ $t('$clickHere') }}
+          </el-button>
+          {{ $t('$contactUs') }}
         </p>
       </div>
     </NDialog>
@@ -120,10 +122,10 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 
-import { collect } from 'src/api/collect'
-import { NDialog } from 'src/components'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
+import { collect } from '@/api/collect'
+import { NDialog } from '@/components'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 
 const props = defineProps(['isMain', 'data'])
 

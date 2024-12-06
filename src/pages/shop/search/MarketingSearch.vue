@@ -300,40 +300,39 @@
 </template>
 
 <script>
-import { reactive, toRefs, onMounted, watch } from 'vue'
+import { reactive, toRefs, onMounted, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash'
 
-import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
+import { colorExplosive } from '../commonJs/colorExplosive.js'
+import AdIcon from '../component/adIcon/AdIcon.vue'
+import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
+
+import { getChildrenList as getCategoryApi } from '@/api/genre.js'
 import {
   searchShop,
   addNoticeShop as addNoticeShopApi,
   getRakutenEvent,
   MARKETING_URL
-} from 'src/api/marketing.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { getMonthsInRange } from 'src/util/date.js'
-import { isAmazonSelfShop } from 'src/util/diff.js'
-import { NDownLoad } from 'src/util/download'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
+} from '@/api/marketing.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { getMonthsInRange } from '@/util/date.js'
+import { isAmazonSelfShop } from '@/util/diff.js'
+import { NDownLoad } from '@/util/download'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat.js'
+// import { open, close } from '@/util/loading.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip'
-
-import { colorExplosive } from '../commonJs/colorExplosive.js'
-import AdIcon from '../component/adIcon/AdIcon.vue'
-import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
-
-// import { open, close } from 'src/util/loading.js'
 export default {
   name: 'MarketingSearch',
   components: {
@@ -370,7 +369,7 @@ export default {
       checked: [],
       pageTotal: 0,
       dialogShow: false,
-      breadCrumb: [
+      breadCrumb: computed(() => [
         {
           title:
             route.query?.Cpage?.replace(
@@ -381,7 +380,7 @@ export default {
         { title: $t('$shop_search_21') },
         { title: $t('$shop_search_22') },
         { title: $t('$shop_search_55') }
-      ],
+      ]),
       mixParams: {},
       screenWidth: window.innerWidth / 1218,
       tableNameList: []

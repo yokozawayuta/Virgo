@@ -40,15 +40,16 @@
   </el-row>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-
 import { Report } from './dashboard.js'
+
+import { $t } from '@/boot/i18n'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 // import titleTrackCondition from './titleTrack/titleTrackCondition.vue'
+
 export default {
   components: { Report },
   setup() {
@@ -65,7 +66,13 @@ export default {
       reportList: [],
 
       market: route.query.Cpage || 'rakuten',
-      reportTypeList: [
+      reportTypeList: [],
+      breadCrumb: [],
+      activeId: '1'
+    })
+
+    const reportTypeList = computed(() => {
+      return [
         { label: $t('$dashboard_report_1'), type: 1 },
         { label: $t('$dashboard_report_2'), type: 2 },
         { label: $t('$dashboard_report_3'), type: 3 },
@@ -77,13 +84,17 @@ export default {
         { label: $t('$dashboard_report_11'), type: 9 },
         { label: $t('$dashboard_report_12'), type: 10 },
         { label: $t('$dashboard_report_13'), type: 11 }
-      ],
-      breadCrumb: [
+      ]
+    })
+    state.reportTypeList = reportTypeList
+
+    const breadCrumb = computed(() => {
+      return [
         { title: $t('$dashboard') },
         { title: $t('$dashboard_add_report') }
-      ],
-      activeId: '1'
+      ]
     })
+    state.breadCrumb = breadCrumb
 
     function goTo(path) {
       router.push({ name: path, Cpage: state.market })
@@ -132,6 +143,7 @@ export default {
         observer.observe(document.getElementById(item.type))
       })
     })
+
     return {
       ...toRefs(state),
       goTo,
@@ -143,11 +155,12 @@ export default {
 </script>
 <style scoped lang="scss">
 .active {
-  color: rgb(13, 84, 172);
-  border-left: 5px solid rgb(13, 84, 172) !important;
+  border-left: 5px solid #0d54ac !important;
+  color: #0d54ac;
 }
+
 .tagItem {
+  border-left: 5px solid #0d54ac;
   padding: 0 15px;
-  border-left: 5px solid rgba(13, 84, 172, 0);
 }
 </style>

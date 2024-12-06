@@ -1,6 +1,7 @@
 import { reactive, toRefs } from 'vue'
 
-import { setItemContent } from 'src/api/item'
+import { setItemContent } from '@/api/item'
+import { $t } from '@/boot/i18n'
 
 const useRemark = (options = {}) => {
   const state = reactive({
@@ -61,13 +62,13 @@ const useRemark = (options = {}) => {
       if (!state.editRemarkStatus) {
         return (
           <div>
-            <span>コメント</span>
+            <span>{$t('$comment')}</span>
           </div>
         )
       } else {
         return (
           <div>
-            <span>コメント</span>
+            <span>{$t('$comment')}</span>
           </div>
         )
       }

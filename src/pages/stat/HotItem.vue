@@ -68,26 +68,25 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
-import { getTrendData, _handleParams } from 'src/api/stat'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { isAmazonSelfShop } from 'src/util'
-import { NDownLoad } from 'src/util/download'
-import { statScatterOption } from 'src/util/echartsOption'
-import { numFormat } from 'src/util/numFormat'
-
-import ChartFrame from 'src/components/ChartFrame'
-import JanDialog from 'src/components/JanDialog.vue'
-import MakerDialog from 'src/components/MakerDialog.vue'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-
 import CategoryList from './component/CategoryList'
 import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
 import AddItemDialogVue from './component/addItemDialog.vue'
 import AddShopDialogVue from './component/addShopDialog.vue'
+
+import { getTrendData, _handleParams } from '@/api/stat'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import JanDialog from '@/components/JanDialog.vue'
+import MakerDialog from '@/components/MakerDialog.vue'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip.vue'
+import store from '@/store/index.js'
+import { isAmazonSelfShop } from '@/util'
+import { NDownLoad } from '@/util/download'
+import { statScatterOption } from '@/util/echartsOption'
+import { numFormat } from '@/util/numFormat'
 
 export default {
   name: 'HotItem',
@@ -1012,7 +1011,7 @@ export default {
     display: inline-block;
     font-size: 14px;
     font-weight: normal;
-    line-height: 1.42857;
+    line-height: 1.4286;
     padding: 6px 12px 7px;
     padding: 6px 12px;
     text-align: center;

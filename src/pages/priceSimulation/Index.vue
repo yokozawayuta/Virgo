@@ -163,7 +163,7 @@
           <el-col :span="21" :offset="3" class="text-left">
             ※プレミアムショップについては
             <a
-              href="https://www.nint.jp/cs-support/ja/knowledge/%e6%96%b0%e3%81%97%e3%81%84%e3%83%97%e3%83%ac%e3%83%9f%e3%82%a2%e3%83%a0%e3%82%b7%e3%83%a7%e3%83%83%e3%83%97%e3%83%a9%e3%83%b3%e3%82%af%e3%81%af%e3%81%84%e3%81%a4%e3%81%8b%e3%82%89%e9%81%a9%e7%94%a8"
+              href="https://helpcenter.nint.jp/faq/show/4/"
               target="_blank"
             >
               こちら
@@ -353,7 +353,7 @@
           <el-col :span="21" :offset="3" class="text-left">
             ※プレミアムショップについては
             <a
-              href="https://www.nint.jp/cs-support/ja/knowledge/%e6%96%b0%e3%81%97%e3%81%84%e3%83%97%e3%83%ac%e3%83%9f%e3%82%a2%e3%83%a0%e3%82%b7%e3%83%a7%e3%83%83%e3%83%97%e3%83%a9%e3%83%b3%e3%82%af%e3%81%af%e3%81%84%e3%81%a4%e3%81%8b%e3%82%89%e9%81%a9%e7%94%a8"
+              href="https://helpcenter.nint.jp/faq/show/4/"
               target="_blank"
             >
               こちら
@@ -543,7 +543,7 @@
           <el-col :span="21" :offset="3" class="text-left">
             ※プレミアムショップについては
             <a
-              href="https://www.nint.jp/cs-support/ja/knowledge/%e6%96%b0%e3%81%97%e3%81%84%e3%83%97%e3%83%ac%e3%83%9f%e3%82%a2%e3%83%a0%e3%82%b7%e3%83%a7%e3%83%83%e3%83%97%e3%83%a9%e3%83%b3%e3%82%af%e3%81%af%e3%81%84%e3%81%a4%e3%81%8b%e3%82%89%e9%81%a9%e7%94%a8"
+              href="https://helpcenter.nint.jp/faq/show/4/"
               target="_blank"
             >
               こちら
@@ -730,7 +730,7 @@
 <script>
 import { reactive, toRefs, computed, watch } from 'vue'
 
-import { numFormat } from 'src/util/numFormat.js'
+import { numFormat } from '@/util/numFormat.js'
 export default {
   name: 'Index',
   setup() {
@@ -915,40 +915,50 @@ export default {
   background: url('src/assets/img/bg-group.png') repeat-x scroll 0 0 #dbebf0;
   border: 1px solid #e1e1e1;
   border-radius: 5px 5px 0 0;
-  text-align: center;
   font-weight: bold;
   padding: 10px 0 6px;
+  text-align: center;
 }
+
 .red {
   color: red;
 }
+
 .text-center {
   text-align: center;
 }
+
 .text-right {
   text-align: right;
 }
+
 p {
   margin: 0 0 10px;
 }
+
 :deep(.el-row) {
   margin: 10px 0;
 }
+
 .num {
   padding-left: 50px;
 }
+
 .market {
   border-bottom: 1px dashed #d9e5ed;
 }
+
 .bg {
-  max-width: 1200px;
   margin: 0 auto;
+  max-width: 1200px;
   padding-top: 20px;
 }
+
 .list {
-  border: 1px solid #eaeaea;
   background: #f3feff;
+  border: 1px solid #eaeaea;
 }
+
 .split-line {
   // height: 1px;
   border-bottom: 1px solid #eaeaea;

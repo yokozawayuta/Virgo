@@ -58,15 +58,15 @@
 </template>
 <script>
 import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
+import { useStore } from 'vuex'
 
 import {
   getChildrenList,
   searchCategory as searchCategoryApi,
   getAllList
-} from 'src/api/genre.js'
-import { $t } from 'src/boot/i18n'
-
-import NInputWithBtn from 'src/components/NInputWithBtn'
+} from '@/api/genre.js'
+import { $t } from '@/boot/i18n'
+import NInputWithBtn from '@/components/NInputWithBtn'
 
 export default {
   name: 'Category',
@@ -103,8 +103,8 @@ export default {
 
     const customNodeClass = (data, node) => {
       if (
-        data.label.includes($t('$condition26')) ||
-        data.label.includes($t('$condition27'))
+        data?.label?.includes($t('$condition26')) ||
+        data?.label?.includes($t('$condition27'))
       ) {
         return 'is-hidden'
       }
@@ -166,14 +166,14 @@ export default {
     }
 
     function geneTreeLabel(label, status) {
-      if (status.type === 0) {
+      if (status?.type === 0) {
         return label
-      } else if (status.type === 1) {
+      } else if (status?.type === 1) {
         // state.time  = '2014-09-01'
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition26') + ')'
-      } else if (status.type === 2) {
+      } else if (status?.type === 2) {
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition27') + ')'
@@ -192,7 +192,6 @@ export default {
       state.expandKeysArr = []
       try {
         const res = await getChildrenList(params)
-
         if (res.data.code === 20000) {
           const data = res.data.data.children
           data.forEach((item) => {
@@ -339,7 +338,9 @@ export default {
                 item.isLeaf = !(item.is_parent * 1)
               })
               data.forEach((item) => {
-                state.treeRef.append(item, node)
+                if (item.cid_path !== 'undefinedself@') {
+                  state.treeRef.append(item, node)
+                }
               })
 
               Object.keys(state.treeRef.store.nodesMap).forEach((key) => {
@@ -446,20 +447,28 @@ export default {
       }
 
       emit('search', state.parentArr)
-      emit('loadFinish', true)
     })
 
-    watch([() => props.type, () => props.market], async () => {
-      state.parentArr = []
-      await initOption()
-      state.parentArr.unshift({
-        title: $t('$condition5'),
-        cid_path: '',
-        unique_key: null
-      })
+    const langStore = useStore()
 
-      emit('search', state.parentArr)
-    })
+    watch(
+      [
+        () => props.type,
+        () => props.market,
+        () => langStore.state.lang.language
+      ],
+      async () => {
+        state.parentArr = []
+        await initOption()
+        state.parentArr.unshift({
+          title: $t('$condition5'),
+          cid_path: '',
+          unique_key: null
+        })
+
+        emit('search', state.parentArr)
+      }
+    )
 
     function getCurrentNodeData() {
       return state.treeRef.getCurrentNode()
@@ -587,7 +596,6 @@ export default {
   border: 0 solid transparent;
   border-radius: 4px;
   box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
-  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   margin-bottom: 20px;
   padding: 15px;
   width: 100%;
@@ -604,16 +612,16 @@ export default {
     }
   }
 
-  div p {
-    align-items: center;
-    display: flex;
-  }
-
   p {
     color: #333;
     font-size: 14px;
     font-weight: bold;
     margin-bottom: 0;
+  }
+
+  div p {
+    align-items: center;
+    display: flex;
   }
 
   :deep(.el-input__wrapper) {

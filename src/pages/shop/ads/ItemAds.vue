@@ -68,21 +68,21 @@ import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash'
 
-import { getAnalysisItemAd } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
-import { dateIsSameOrBefore, dayRangInMonth } from 'src/util'
-import { NDownLoad } from 'src/util/download'
-
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-
 import { initDate } from '../commonJs/date.js'
 import { getAdTypeList } from '../commonJs/shopAdType'
 import { getLocal } from '../list/compare/compare.js'
+
+import { getAnalysisItemAd } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import NSelect from '@/components/form/NSelect.vue'
+import { dateIsSameOrBefore, dayRangInMonth } from '@/util'
+import { NDownLoad } from '@/util/download'
+
 export default {
   //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
   components: {
@@ -375,39 +375,28 @@ export default {
         )
         if (state.market === 'rakuten') {
           state.tableName.push({
-            label: $t('$shop_tableName24'),
-            minWidth: 120,
-            children: [
-              {
-                label: $t('$shop_tableName25'),
-                minWidth: 150,
-                prop: 'charge_word'
-              },
-              {
-                label: $t('$shop_tableName26'),
-                minWidth: 180,
-                prop: 'rpp_word',
-                render(h, scope) {
-                  return h(
-                    <span
-                      title={
-                        scope.rpp_word_list?.length > 20
-                          ? scope.rpp_word_list.join(',')
-                          : ''
-                      }
-                    >
-                      {scope.rpp_word}
-                      <span
-                        onClick={() => openDialog(scope.rpp_word_list)}
-                        class="blue"
-                      >
-                        {scope.rpp_word_list?.length > 20 ? 'MORE' : ''}
-                      </span>
-                    </span>
-                  )
-                }
-              }
-            ]
+            label: $t('$shop_tableName26'),
+            minWidth: 90,
+            prop: 'rpp_word',
+            render(h, scope) {
+              return h(
+                <span
+                  title={
+                    scope.rpp_word_list?.length > 20
+                      ? scope.rpp_word_list.join(',')
+                      : ''
+                  }
+                >
+                  {scope.rpp_word}
+                  <span
+                    onClick={() => openDialog(scope.rpp_word_list)}
+                    class="blue"
+                  >
+                    {scope.rpp_word_list?.length > 20 ? 'MORE' : ''}
+                  </span>
+                </span>
+              )
+            }
           })
         }
       }

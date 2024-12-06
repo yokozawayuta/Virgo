@@ -85,11 +85,12 @@
         <strong>{{ $t('$dashboard_index_6') }}</strong>
         <br />
         <strong>
+          <!--// FIXME: article for dashboard URL-->
           <a
-            href="https://www.nint.jp/cs-support/ja/knowledge/dashboard"
+            href="https://helpcenter.nint.jp/"
             target="_blank"
           >
-            https://www.nint.jp/cs-support/ja/knowledge/dashboard
+            https://helpcenter.nint.jp/
           </a>
         </strong>
       </div>
@@ -100,15 +101,15 @@
 import { reactive, toRefs, computed, ref, nextTick, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import Report from './Report'
+
 import {
   setDashboardLayout,
   listReport as listReportApi
-} from 'src/api/dashboard.js'
-import store from 'src/store/index.js'
+} from '@/api/dashboard.js'
+import { Tooltip, NButton } from '@/components/index.js'
+import store from '@/store/index.js'
 
-import { Tooltip, NButton } from 'src/components/index.js'
-
-import Report from './Report'
 export default {
   name: 'Index',
   components: {
@@ -122,7 +123,7 @@ export default {
     const getAllAuth = (auth) => {
       return store.getters['example/getAllAuth'](auth)
     }
-    if (!getAllAuth('DashboardController') || route.query.Cpage === 'amazon') {
+    if (!getAllAuth('DashboardController')) {
       router.push({ name: '404' })
     }
     const reports = ref([])

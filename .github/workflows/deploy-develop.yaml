@@ -1,0 +1,42 @@
+name: Deploy Develop Branch
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - develop
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'feature/')
+
+    steps:
+      - name: Validate merged branch
+        run: |
+          echo "The branch that was merged is ${{ github.event.pull_request.head.ref }}"
+          if [[ "${{ github.event.pull_request.head.ref }}" != feature/* ]]; then
+            echo "Error: Only feature branches are allowed to be merged into develop."
+            exit 1
+          fi
+
+      - name: Deploy to Server
+        env:
+          TEST_DEPLOY_KEY: ${{ secrets.TEST_DEPLOY_KEY }}
+          TEST_DEPLOY_HOST: ${{ secrets.TEST_DEPLOY_HOST }}
+        run: |
+          echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key && chmod 600 /tmp/deploy_key
+          ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@${TEST_DEPLOY_HOST} "
+            sudo su - <<'EOF'
+            whoami
+            cd /var/www/Virgo
+            echo 'Pulling latest changes from develop branch'
+            GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git fetch origin
+            git checkout develop
+            GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git reset --hard origin/develop
+            GIT_PAGER=cat git branch
+            echo "Running build command: build:testb"
+            npm run build:testb
+            exit
+            EOF
+          "

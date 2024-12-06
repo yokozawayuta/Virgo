@@ -1,4 +1,4 @@
-import { _post } from 'boot/axios'
+import { _post } from '@/boot/axios'
 
 const NOTICESETTING_URL = {
   GETCHANNEL: '/notification/get-channel',

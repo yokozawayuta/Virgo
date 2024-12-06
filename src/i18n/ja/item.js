@@ -1,5 +1,6 @@
 export default {
   $all: 'ALL',
+  $allMalls: 'すべてのモール',
   $asinAnalysis: 'ASIN分析',
   $asinList: 'ASIN一覧 ',
   $asinAll: 'ASIN全体',
@@ -228,11 +229,15 @@ export default {
   $group_asin: 'グループASIN',
   $group_asin_sales: '直近30日売上',
   $group_asin_last_30_num: '個数',
+  $group_asin_last_30_sales: '売上高',
   $asin_no_shop_item:
     'その他（ショップ不特定商品）売上上位　{value}/{value1}商品を表示',
   $price_date: '価格の取得日',
   $price_date_tooltip:
     'ランキング掲載や複数の情報を元にNintが価格を取得できた最新日',
   $item_price_tooltip:
-    '該当日に価格が取得できていない場合があります。その場合は直近で取得できた日の価格を表示しています。'
+    '該当日に価格が取得できていない場合があります。その場合は直近で取得できた日の価格を表示しています。',
+  $decision: '決定',
+  $firstAcquisitionDate: '初回取得日',
+  $rankingEntryDate: 'ランク入り日'
 }

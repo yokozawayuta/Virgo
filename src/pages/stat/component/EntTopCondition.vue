@@ -87,10 +87,8 @@
     <el-col :span="4">
       <NStatSelect
         :title="
-          group_type === 'maker'
-            ? $t('$stat_maker_num')
-            : $t('$stat_brand_num')
-          "
+          group_type === 'maker' ? $t('$stat_maker_num') : $t('$stat_brand_num')
+        "
         :disabled="disabled"
         size="4"
         v-model="show_num"
@@ -150,7 +148,7 @@
           group_type === 'maker'
             ? $t('$stat_other_maker')
             : $t('$stat_other_brand')
-          "
+        "
         size="2"
         v-model="is_include_others"
         :dataList="priceList"
@@ -263,17 +261,17 @@
   </el-dialog-v2>
 </template>
 <script>
-import { reactive, computed, toRefs, watch, ref } from 'vue'
+import { reactive, computed, toRefs, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 import { trim, cloneDeep, debounce } from 'lodash'
 
-import { getDefaultMaxPrice } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { numFormat } from 'src/util/numFormat'
+import { getDefaultMaxPrice } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import NStatSelect from '@/components/NStatSelect.vue'
+import store from '@/store/index.js'
+import { numFormat } from '@/util/numFormat'
 
-import NStatSelect from 'src/components/NStatSelect.vue'
 export default {
   components: { NStatSelect },
   props: ['tab', 'condition'],
@@ -292,35 +290,58 @@ export default {
       show_num: cloneDeep(props.condition.show_num) || 10,
       makerList: [],
       cutType: cloneDeep(props.condition.cutType) || 0,
-      cutList: [
+      cutList: computed(() => [
         { label: $t('$stat_cut_auto_calculate'), value: '0' },
         { label: $t('$stat_cut_auto_max'), value: '1' },
         { label: $t('$stat_cut_auto_num'), value: '2' },
         { label: $t('$stat_cut_money'), value: '3' }
-      ],
+      ]),
       differ_num: cloneDeep(props.condition.differ_num) || 10,
-      differList: [],
+      differList: computed(() => {
+        return Array.from({ length: 9 }, (_, i) => {
+          const value = i + 2
+          return { value, label: value + $t('$stat_cut') }
+        })
+      }),
       differ_price: cloneDeep(props.condition.differ_price) || 0,
       other_price: cloneDeep(props.condition.other_price) || 0,
-      priceList: [
+      priceList: computed(() => [
         { label: $t('$stat_include'), value: 1 },
         { label: $t('$stat_not_include'), value: 0 }
-      ],
+      ]),
       is_include_others: cloneDeep(props.condition.is_include_others) || 0,
       group_type: cloneDeep(props.condition.group_type) || 'maker',
-      groupTypeList: [
-        { label: 'メーカー', value: 'maker' },
-        { label: 'ブランド', value: 'brand' }
-      ],
+      groupTypeList: computed(() => {
+        const initialGroupTypeList = [
+          { label: $t('$condition10'), value: 'maker' },
+          { label: $t('$condition3'), value: 'brand' }
+        ]
+
+        return initialGroupTypeList.filter((item) => {
+          if (item.value === 'brand') {
+            return !(
+              (props.condition.market === 'rakuten' &&
+                !getAllAuth('StatEntRakutenBrandAnalysis')) ||
+              (props.condition.market === 'yahoo' &&
+                !getAllAuth('StatEntYahooBrandAnalysis')) ||
+              (props.condition.market === 'amazon' &&
+                !getAllAuth('StatEntAmazonBrandAnalysis')) ||
+              (props.condition.market === 'amazontree' &&
+                !getAllAuth('StatEntAmazonBrandAnalysis'))
+            )
+          }
+          return true
+        })
+      }),
       priceMaxDisabled: false,
       differNumDisabled: false,
       differPriceDisabled: false,
       sort_type: cloneDeep(props.condition.sort_type) || 'total',
-      sortList: [
+      sortList: computed(() => [
         { value: 'first_month', label: $t('$stat_first_month') },
         { value: 'last_month', label: $t('$stat_last_month') },
         { value: 'total', label: $t('$stat_total') }
-      ],
+      ]),
       keyword: {},
       keywordList: [],
       showKey: false,
@@ -330,8 +351,8 @@ export default {
       () => props.condition.maker_title,
       (newVal, oldVal) => {
         if (
-          props.condition.maker_title
-          && props.condition.segment_type === 'maker'
+          props.condition.maker_title &&
+          props.condition.segment_type === 'maker'
         ) {
           state.show_num = 1
           state.disabled = true
@@ -366,10 +387,8 @@ export default {
     for (let i = 1; i <= 20; i++) {
       state.makerList.push({ value: i, label: i })
     }
-    for (let i = 2; i <= 10; i++) {
-      state.differList.push({ value: i, label: i + $t('$stat_cut') })
-    }
-    const segment = ref([
+
+    const segment = computed(() => [
       {
         value: 'category',
         label: $t('$trend_index5')
@@ -386,21 +405,26 @@ export default {
 
     const filteredSegments = computed(() => {
       // ブランド権限でセグメントをフィルター
-      const filteredSegmentsByBrandAuth = (
-        (props.condition.market === 'rakuten' && !getAllAuth('StatEntRakutenBrandAnalysis'))
-        || (props.condition.market === 'yahoo' && !getAllAuth('StatEntYahooBrandAnalysis'))
-        || (props.condition.market === 'amazon' && !getAllAuth('StatEntAmazonBrandAnalysis'))
-        || (props.condition.market === 'amazontree' && !getAllAuth('StatEntAmazonBrandAnalysis'))
-      )
-        ? segment.value.filter(item => item.value !== 'brand')
-        : segment.value;
+      const filteredSegmentsByBrandAuth =
+        (props.condition.market === 'rakuten' &&
+          !getAllAuth('StatEntRakutenBrandAnalysis')) ||
+        (props.condition.market === 'yahoo' &&
+          !getAllAuth('StatEntYahooBrandAnalysis')) ||
+        (props.condition.market === 'amazon' &&
+          !getAllAuth('StatEntAmazonBrandAnalysis')) ||
+        (props.condition.market === 'amazontree' &&
+          !getAllAuth('StatEntAmazonBrandAnalysis'))
+          ? segment.value.filter((item) => item.value !== 'brand')
+          : segment.value
 
-       const updatedSegments = [
+      const updatedSegments = [
         ...filteredSegmentsByBrandAuth,
         // 楽天の場合は、性別を選択可能にする
-        ...(props.condition.market === 'rakuten' ? [{ value: 'gender', label: $t('$trend_index8') }] : []),
+        ...(props.condition.market === 'rakuten'
+          ? [{ value: 'gender', label: $t('$trend_index8') }]
+          : []),
         { value: 'price_segment', label: $t('$trend_index9') }
-      ];
+      ]
 
       return updatedSegments
     })
@@ -1024,10 +1048,12 @@ export default {
     outline: none;
   }
 }
+
 .el-col {
   font-size: 12px;
   padding: 0 15px;
 }
+
 .btn {
   align-items: center;
   display: flex;
@@ -1049,6 +1075,7 @@ export default {
     border: 1px solid #46b8da;
     margin-right: 20px;
   }
+
   span:first-child:hover {
     background: #5bc0de;
     color: #fff;
@@ -1058,15 +1085,15 @@ export default {
     background: #5bc0de;
     color: #fff;
   }
+
   span:last-child:hover {
     background-color: #31b0d5;
   }
 }
+
 .search-key {
-  width: 120px;
   background: #f0f0f0;
   background-image: none;
-  margin-top: 20px;
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
@@ -1074,13 +1101,16 @@ export default {
   font-size: 14px;
   font-weight: normal;
   line-height: 1.4286;
+  margin-top: 20px;
   padding: 6px 12px 7px;
   padding: 6px 12px;
   text-align: center;
   touch-action: manipulation;
   vertical-align: middle;
   white-space: nowrap;
+  width: 120px;
 }
+
 .key-dialog {
   align-items: flex-end;
   display: flex;
@@ -1156,22 +1186,24 @@ export default {
     margin-left: 15px;
   }
 }
+
 .keyWord {
   align-items: center;
   display: flex;
   flex-flow: row;
+  height: 34px;
   justify-content: flex-start;
   margin-top: 20px;
   width: 100%;
-  height: 34px;
 
   .el-input {
     min-width: 285px;
     width: 100%;
   }
+
   :deep(.el-input__wrapper) {
-    height: 40px;
     border-radius: 6px;
+    height: 40px;
   }
 }
 </style>

@@ -20,9 +20,9 @@ import { reactive, toRefs, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { getShopCrossCategory } from 'src/api/dashboard.js'
-import { $t } from 'src/boot/i18n'
-import { close, open } from 'src/util/loading'
+import { getShopCrossCategory } from '@/api/dashboard.js'
+import { $t } from '@/boot/i18n'
+import { close, open } from '@/util/loading'
 export default {
   props: [
     'cidPath',
@@ -132,7 +132,7 @@ export default {
           }
           obj.list.push({
             cid_path: '',
-            cid_path_title: '条件に一致するカテゴリがありません。'
+            cid_path_title: $t('$dashboard_grow_title17 ')
           })
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
@@ -207,7 +207,7 @@ export default {
             } else {
               obj.list.unshift({
                 cid_path: '',
-                cid_path_title: '条件に一致するカテゴリがありません。'
+                cid_path_title: $t('$dashboard_grow_title17 ')
               })
             }
             state.categoryList.push(obj)
@@ -292,7 +292,7 @@ export default {
             list: [
               {
                 cid_path: '',
-                cid_path_title: '条件に一致するカテゴリがありません。'
+                cid_path_title: $t('$dashboard_grow_title17 ')
               }
             ],
             level: level + 1

@@ -1,5 +1,5 @@
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
 
 function useCalculation() {
   function getAllAuth(auth) {
@@ -9,41 +9,40 @@ function useCalculation() {
     const alist = []
 
     if (getAllAuth('AmazonCalculationV3')) {
-      alist.push({ label: $t('$condition32'), value: 'v3' })
+      alist.push({ label: $t('$amazonV3'), value: 'v3' })
     }
     if (getAllAuth('AmazonCalculationV4')) {
-      alist.push({ label: 'β版', value: 'v4' })
+      alist.push({ label: $t('$amazonV4'), value: 'v4' })
     }
     const aDefault = getADefaultCalculation()
 
     const anetlist = []
 
     if (getAllAuth('AmazonCalculationV4')) {
-      anetlist.push({ label: $t('$condition32'), value: 'v3' })
+      anetlist.push({ label: $t('$amazonV4'), value: 'v3' })
     }
 
     const aNetDefault = getANetDefaultCalculation()
 
     const rlist = []
 
-    if (getAllAuth('RakutenCalculationV1')) {
-      rlist.push({ label: $t('$condition31'), value: 'v1' })
-    }
     if (getAllAuth('RakutenCalculationV2')) {
-      rlist.push({ label: $t('$condition32'), value: 'v2' })
+      rlist.push({ label: $t('$rakutenV2'), value: 'v2' })
+    }
+    // FIXME: Fix after auth being set
+    // eslint-disable-next-line no-constant-condition
+    if (true || getAllAuth('RakutenCalculationV3')) {
+      rlist.push({ label: $t('$rakutenV3'), value: 'v3' })
     }
     const rDefault = getRDefaultCalculation()
 
     const ylist = []
 
-    if (getAllAuth('YahooCalculationV1')) {
-      ylist.push({ label: $t('$condition35'), value: 'v1' })
-    }
     if (getAllAuth('YahooCalculationV2')) {
-      ylist.push({ label: $t('$condition36'), value: 'v2' })
+      ylist.push({ label: $t('$yahooV2'), value: 'v2' })
     }
     if (getAllAuth('YahooCalculationV3')) {
-      ylist.push({ label: 'β版', value: 'v3' })
+      ylist.push({ label: $t('$yahooV3'), value: 'v3' })
     }
     const yDefault = getYDefaultCalculation()
 
@@ -76,7 +75,7 @@ function useCalculation() {
         'rakuten',
         {
           list: rlist,
-          tooltip: $t('$condition37'),
+          tooltip: '',
           default: rDefault
         }
       ],
@@ -97,8 +96,10 @@ function useCalculation() {
     if (getAllAuth('RakutenCalculationV2')) {
       arr.push('v2')
     }
-    if (getAllAuth('RakutenCalculationV1')) {
-      arr.push('v1')
+    // FIXME: Fix after auth being set
+    // eslint-disable-next-line no-constant-condition
+    if (true || getAllAuth('RakutenCalculationV3')) {
+      arr.push('v3')
     }
     if (arr.length > 0) {
       if (arr.includes(value)) {
@@ -117,9 +118,6 @@ function useCalculation() {
     }
     if (getAllAuth('YahooCalculationV3')) {
       arr.push('v3')
-    }
-    if (getAllAuth('YahooCalculationV1')) {
-      arr.push('v1')
     }
     if (arr.length > 0) {
       if (arr.includes(value)) {
@@ -183,24 +181,22 @@ function initVuexCalculation(market, route) {
 function getCalculationName(market, cal) {
   const nameMap = {
     amazon: {
-      v3: $t('$condition32'),
-      v4: 'β版'
+      v3: $t('$amazonV3'),
+      v4: $t('$amazonV4'),
     },
     amazontree: {
-      v3: $t('$condition32'),
-      v4: 'β版'
+      v3: $t('$amazonV3'),
+      v4: $t('$amazonV4'),
     },
     amazonNet: {
-      v3: $t('$condition32')
+      v3: $t('$amazonV3'),
     },
     yahoo: {
-      v1: $t('$condition35'),
-      v2: $t('$condition36'),
-      v3: 'β版'
+      v2: $t('$yahooV2'),
+      v3: $t('$yahooV3'),
     },
     rakuten: {
-      v1: $t('$condition31'),
-      v2: $t('$condition32')
+      v2: $t('$rakutenV2')
     }
   }
 

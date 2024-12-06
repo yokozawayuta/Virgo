@@ -41,7 +41,7 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
 const router = useRouter()
 const route = useRoute()
 const props = defineProps(['selectedTab'])

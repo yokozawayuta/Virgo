@@ -1,24 +1,25 @@
 <template>
-  <!--// FIXME: Can I delete? -->
-  <!-- <div class="condition-history" @click="openDialog">
-    <i class="fas fa-history"></i>
-  </div> -->
-  <!-- <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="true">
-    <p
-      @click="selectCondition(item)"
-      v-for="(item, index) in persistReloadRef"
-      :key="index"
-      class="condition-content"
-    >
-      {{ item }}
-    </p>
-  </el-dialog-v2> -->
   <div class="main-content">
     <div class="left-content">
-      <p class="category-search">
-        <i class="fa fa-fw fa-search"></i>
-        {{ $t('$stat_show_category') }}
-      </p>
+      <div class="left-content__title header">
+        <h4 class="category-search">
+          <i class="fa fa-fw fa-search"></i>
+          {{ $t('$stat_show_category') }}
+        </h4>
+        <div class="button-group">
+          <SaveLoadResetCondition
+            ref="saveSearchConditionRef"
+            :condition="condition"
+            :saveDatas="saveDatas"
+            :breadCrumb="breadCrumb"
+            @saveCondition="saveCondition"
+            @updateCondition="updateCondition"
+            @updateSaveData="updateSaveData"
+            @deleteSaveData="deleteSaveData"
+            @loadSaveData="loadSaveData"
+          ></SaveLoadResetCondition>
+        </div>
+      </div>
       <LeftCondition
         ref="conditionRef"
         type="ent"
@@ -27,6 +28,7 @@
         @search="getReload"
         @changeBreadcrumb="changeBreadcrumb"
         @handleOpenDialog="handleOpenDialog"
+        @updateTreeOption="updateTreeOption"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -101,18 +103,15 @@
             ></CategoryPrice>
             <JanHotItem
               v-if="
-                tab === TabType.JAN_HOT_ITEM
-                && (market === 'rakuten' || market === 'yahoo')
+                tab === TabType.JAN_HOT_ITEM &&
+                (market === 'rakuten' || market === 'yahoo')
               "
               :condition="condition"
               ref="janItemRef"
               @refresh="refresh($event)"
             ></JanHotItem>
             <AsinHotItem
-              v-if="
-                tab === TabType.JAN_HOT_ITEM  &&
-                market === 'amazon'
-              "
+              v-if="tab === TabType.JAN_HOT_ITEM && market === 'amazon'"
               :condition="condition"
               ref="asinItemRef"
               @refresh="refresh($event)"
@@ -148,19 +147,9 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, ref, computed } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { saveConditionList, isSet, loadPrevious } from 'src/util/entStat'
-
-import BrandAnalysisDialog from 'src/components/BrandAnalysisDialog'
-import ConditionFrame from 'src/components/ConditionFrame.vue'
-import Tooltip from 'src/components/Tooltip.vue'
-import MakerScale from 'src/components/pages/stat/scale/MakerScaleIndex'
-import MakerTrend from 'src/components/pages/stat/trend/MakerTrendIndex'
+import { useStore } from 'vuex'
 
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
@@ -172,11 +161,32 @@ import ScaleIndex from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
 
+import { $t } from '@/boot/i18n'
+import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
+import ConditionFrame from '@/components/ConditionFrame.vue'
+import Tooltip from '@/components/Tooltip.vue'
+import SaveLoadResetCondition from '@/components/pages/stat/ent/SaveLoadResetCondition.vue'
+import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
+import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import {
+  saveConditionList,
+  isSet,
+  loadPrevious,
+  checkLoadDataUtil,
+  updateConditionUtil,
+  saveSearchCondition,
+  syncLocalStorage,
+  loadLocalStorage
+} from '@/util/'
+
 export default {
   components: {
     Tooltip,
     CategoryPrice,
     LeftCondition,
+    SaveLoadResetCondition,
     JanHotItem,
     AsinHotItem,
     Trend,
@@ -213,6 +223,7 @@ export default {
     const state = reactive({
       isFinished: false,
       conditionRef: null,
+      saveSearchConditionRef: null,
       scaleRef: null,
       trendRef: null,
       hotShopRef: null,
@@ -220,11 +231,10 @@ export default {
       janItemRef: null,
       makerScaleRef: null,
       makerTrendRef: null,
-      dialogRef:null,
+      dialogRef: null,
       asinItemRef: null,
       priceRef: null,
       topConditionRef: null,
-      // showDialog: false,
       breadCrumb: [],
       condition: {},
       market: route.query?.Cpage || 'rakuten',
@@ -240,8 +250,11 @@ export default {
           name: $t('$stat_shopSituation'),
           icon: 'fas fa-chart-line'
         }
-      ]
+      ],
+      saveDatas: []
     })
+
+    const categoryArr = ref([])
 
     /**
      * LocalStorage に保存される条件名
@@ -252,11 +265,11 @@ export default {
      * 不正な価格指定を削除する関数
      * @return {void}
      */
-     const adjustCondition = () => {
-      if (state.condition.price_start === "") {
+    const adjustCondition = () => {
+      if (state.condition.price_start === '') {
         delete state.condition.price_start
       }
-      if (state.condition.price_end === "") {
+      if (state.condition.price_end === '') {
         delete state.condition.price_end
       }
     }
@@ -272,7 +285,8 @@ export default {
     })
 
     if (persistReloadRef.value.length > 0) {
-      state.condition = persistReloadRef.value[persistReloadRef.value.length - 1]
+      state.condition =
+        persistReloadRef.value[persistReloadRef.value.length - 1]
     }
 
     // ジャンル価格分布
@@ -396,7 +410,11 @@ export default {
             }
           }
         })
-        state.breadCrumb.splice(2, 0, ...arr)
+
+        // パンくずリスタとが１番目がマーケット名、２番目が現在いるタブ名、３番目が現在いるタブ内のタブ名
+        // ３番目に現在のジャンルの配列を挿入し、パンくずリストを作成する
+        const BREADCRUMB_CATEGORY_INDEX = 2 // 挿入する位置を明示
+        state.breadCrumb.splice(BREADCRUMB_CATEGORY_INDEX, 0, ...arr)
       } else {
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
@@ -428,7 +446,7 @@ export default {
         sort_type: params.sort_type,
         keyword: params.keyword,
         cutType: params.cutType,
-        defaultPrice: params.defaultPrice,
+        defaultPrice: params.defaultPrice
       }
       adjustCondition()
 
@@ -456,11 +474,10 @@ export default {
     // タグID、タググループIDのどちらかありの場合は、人気商品に遷移させる
     // タグID、タググループIDどちらもなしの場合かつタグ情勢とタグシェアの場合は、ジャンル規模に遷移させる
     function switchTabForTagSearch() {
-      const nextTabType = (isTagGroup.value || isTag.value)
-        ? TabType.HOT_ITEM
-        : (state.tab === TabType.MAKER_SCALE || state.tab === TabType.MAKER_TREND)
-          ? TabType.SCALE
-          : state.tab
+      const nextTabType = (isTagGroup.value || isTag.value )
+          ? TabType.HOT_ITEM
+          : (state.tab === TabType.MAKER_SCALE || state.tab === TabType.MAKER_TREND)
+            ? TabType.SCALE : state.tab
 
       if (state.tab !== nextTabType) {
         state.tab = nextTabType
@@ -476,6 +493,7 @@ export default {
     let a = 0
     async function getReload($event) {
       switchTabForTagSearch()
+      categoryArr.value = $event
 
       if (a === 0) {
         state.isFinished = true
@@ -538,7 +556,7 @@ export default {
         state.condition.maker_title = params.info.maker_title
         state.topConditionRef.segment_type = 'category'
         state.condition.segment_type = 'category'
-      } else if (params.segmentType === 'brand'){
+      } else if (params.segmentType === 'brand') {
         state.condition.brand_title = params.info.brand_name
         state.condition.brand_id = params.info.brand_id
         state.topConditionRef.segment_type = 'category'
@@ -562,16 +580,18 @@ export default {
 
     // タブ名を取得する
     function getTabName() {
-      const commonTabs = [{
-        type: TabType.HOT_ITEM,
-        name: $t('$stat_hotItem'),
-        icon: 'fas fa-shopping-cart'
-      },
-      {
-        type: TabType.SHOP,
-        name: $t('$stat_hotShop'),
-        icon: 'fas fa-store'
-      }]
+      const commonTabs = [
+        {
+          type: TabType.HOT_ITEM,
+          name: $t('$stat_hotItem'),
+          icon: 'fas fa-shopping-cart'
+        },
+        {
+          type: TabType.SHOP,
+          name: $t('$stat_hotShop'),
+          icon: 'fas fa-store'
+        }
+      ]
 
       if (isTagGroup.value) {
         state.tabList = [
@@ -620,16 +640,14 @@ export default {
             icon: 'fas fa-table'
           },
           state.market === 'amazon'
-            ?
-              {
+            ? {
                 type: TabType.JAN_HOT_ITEM,
                 name: $t('$stat_asinHotItem'),
                 icon: 'fa fa-fw fa-barcode',
                 tooltip: true,
                 msg: $t('$stat_asinHotItem_tooltip')
               }
-            :
-              {
+            : {
                 type: TabType.JAN_HOT_ITEM,
                 name: $t('$stat_janHotItem'),
                 icon: ' fa fa-fw fa-barcode',
@@ -652,15 +670,15 @@ export default {
           state.priceRef.getData()
         })
       } else if (
-        state.tab === TabType.JAN_HOT_ITEM
-        && state.market === 'amazon'
+        state.tab === TabType.JAN_HOT_ITEM &&
+        state.market === 'amazon'
       ) {
         nextTick(() => {
           state.asinItemRef.getData('')
         })
       } else if (
-        state.tab === TabType.JAN_HOT_ITEM
-        && (state.market === 'rakuten' || state.market === 'yahoo')
+        state.tab === TabType.JAN_HOT_ITEM &&
+        (state.market === 'rakuten' || state.market === 'yahoo')
       ) {
         nextTick(() => {
           state.janItemRef.getData('')
@@ -674,12 +692,10 @@ export default {
           state.trendRef.getData('')
         })
       } else if (
-        state.tab === TabType.SHOP
-        && (
-          state.market === 'rakuten'
-          || state.market === 'yahoo'
-          || state.market === 'amazon'
-        )
+        state.tab === TabType.SHOP &&
+        (state.market === 'rakuten' ||
+          state.market === 'yahoo' ||
+          state.market === 'amazon')
       ) {
         nextTick(() => {
           state.hotShopRef.getData('')
@@ -819,29 +835,6 @@ export default {
     function changeBreadcrumb(categoryArr) {
       getCategoryListArr(categoryArr)
     }
-    // FIXME: Can I delete?
-    // function openDialog() {
-    //   state.showDialog = true
-    //   persistReloadRef.value = localStorage.getItem(
-    //     key
-    //   )
-    //     ? JSON.parse(localStorage.getItem(key))
-    //     : []
-    // }
-    // function selectCondition(params) {
-    //   state.showDialog = false
-    //   state.isFinished = false
-    //   state.condition = params
-    //   nextTick(() => {
-    //     if (params.cid_path) {
-    //       state.conditionRef.initTreeByCid(params.cid_path)
-    //     } else {
-    //       state.conditionRef.initOption()
-    //     }
-
-    //     state.isFinished = true
-    //   })
-    // }
 
     const allCategoryClickAble = computed(() => {
       if (getAllAuth('AllCategory')) {
@@ -849,6 +842,86 @@ export default {
       } else {
         return 2
       }
+    })
+
+    // index 内部からの参照
+    const updateCondition = (saveData) => {
+      state.condition = updateConditionUtil(state.condition, saveData)
+      if (state.condition.cid_path) {
+        state.conditionRef.initTreeByCid(state.condition.cid_path)
+        searchData()
+      }
+    }
+
+    // SaveLoadResetCondition からの emit
+    const updateSaveData = (newData) => {
+      state.saveDatas = newData
+      syncLocalStorage(state.saveDatas, state.market)
+    }
+
+    // SaveLoadResetCondition からの emit
+    const deleteSaveData = (index) => {
+      if (index === null) {
+        // index: 0 は使います
+        return
+      }
+      state.saveDatas.splice(index, 1)
+      syncLocalStorage(state.saveDatas, state.market)
+    }
+
+    // SaveLoadResetCondition からの emit
+    const loadSaveData = (index) => {
+      const data = state.saveDatas[index].saveData
+      const checkedData = checkLoadDataUtil(data)
+      updateCondition(checkedData)
+      store.commit('example/setCalculation', {
+        market: state.market,
+        calculation: checkedData?.storeCalculation ?? ''
+      })
+      if (state.conditionRef) {
+        state.conditionRef.getDefaultCalculation()
+      }
+      // ロード後に不要なparamsを投げない。
+      delete state.condition.storeCalculation
+    }
+
+    // SaveLoadResetCondition からの emit
+    const saveCondition = (name, description, categoryName) => {
+      const saveDatas = loadLocalStorage(state.market) ?? []
+      const storeCalculation =
+        store.state.example.calculation[state.market] || ''
+      state.saveDatas = saveSearchCondition(
+        name,
+        description,
+        state.condition,
+        saveDatas,
+        storeCalculation,
+        categoryName
+      )
+      syncLocalStorage(state.saveDatas, state.market)
+    }
+
+    // LeftContidionからの emit
+    const updateTreeOption = (treeOption) => {
+      state.saveSearchConditionRef.checkUrl(treeOption)
+    }
+
+    const langStore = useStore()
+
+    langStore.watch(
+      (state) => langStore.state.lang.language,
+      (newValue, oldValue) => {
+        getTabName()
+        getCategoryListArr(categoryArr.value)
+      },
+      {
+        deep: true
+      }
+    )
+
+    // life cycle
+    onMounted(() => {
+      state.saveDatas = loadLocalStorage(state.market) ?? []
     })
 
     return {
@@ -868,52 +941,117 @@ export default {
       changeBreadcrumb,
       changeCondition,
       getReload,
-      // selectCondition,
       persistReloadRef,
       allCategoryClickAble,
       refresh,
-      handleOpenDialog
-      // openDialog
+      handleOpenDialog,
+      updateCondition,
+      updateSaveData,
+      deleteSaveData,
+      saveCondition,
+      loadSaveData,
+      updateTreeOption
     }
   }
 }
 </script>
 
 <style scoped lang="scss">
-  .tab-content {
-    background: #fff;
-    box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
-    min-height: 666px;
-    padding: 20px 10px 60px;
-  }
+.tab-content {
+  background: #fff;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  min-height: 666px;
+  padding: 20px 10px 60px;
+}
 
-  .blue {
-    color: #337ab7;
+.blue {
+  color: #337ab7;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.blue:hover {
+  text-decoration: underline;
+}
+
+.condition-history {
+  position: absolute;
+  right: 20px;
+  top: 30px;
+
+  i {
     cursor: pointer;
-    text-decoration: none;
+    font-size: 20px;
   }
 
-  .blue:hover {
-    text-decoration: underline;
-  }
-
-  .condition-history {
-    position: absolute;
-    right: 20px;
-    top: 30px;
-
-    i {
-      cursor: pointer;
-      font-size: 20px;
-    }
-
-    i:hover {
-      color: #337ab7;
-    }
-  }
-
-  .condition-content {
+  i:hover {
     color: #337ab7;
-    cursor: pointer;
   }
+}
+
+.condition-content {
+  color: #337ab7;
+  cursor: pointer;
+}
+
+.left-content {
+  &__title {
+    &.header {
+      align-items: center;
+      background-image: linear-gradient(
+        to right bottom,
+        #116bdb 0%,
+        #0d54ac 100%
+      );
+      background-repeat: repeat-x;
+      border-radius: 8px 8px 0 0;
+      box-sizing: border-box;
+      display: flex;
+      height: 52px;
+
+      .category-search {
+        color: white;
+        font-size: 18px;
+        font-weight: 500;
+        margin: 0;
+        margin-left: 10px;
+        position: relative;
+        top: 1px;
+
+        i {
+          margin-right: -5px;
+        }
+      }
+
+      .button-group {
+        margin-right: 10px;
+      }
+    }
+  }
+}
+
+@media (width >= 1px) and (width <= 1600px) {
+  .left-content {
+    &__title {
+      &.header {
+        height: 42px;
+
+        .category-search {
+          font-size: 16px;
+          margin-left: 5px;
+          top: 0;
+
+          i {
+            font-size: 16px;
+            margin-right: -4px;
+          }
+        }
+
+        .button-group {
+          margin-right: 5px;
+        }
+      }
+    }
+  }
+}
 </style>

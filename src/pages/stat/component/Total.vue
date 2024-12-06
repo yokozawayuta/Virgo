@@ -10,7 +10,7 @@
   </div>
 </template>
 <script>
-import Tooltip from 'src/components/Tooltip'
+import Tooltip from '@/components/Tooltip'
 export default {
   name: 'Total',
   components: { Tooltip },
@@ -48,7 +48,6 @@ h3 {
   height: 80px;
   padding: 10px 2px;
   text-decoration: none;
-  transition: all 0.3s;
   transition: all 0.3s;
 }
 

@@ -7,7 +7,10 @@
         style="padding-left: 15px; padding-right: 0"
       >
         <!-- Logo -->
-        <div class="vertical-center imgPadding">
+        <div
+          v-if="$route.fullPath.indexOf('/purchase') === -1"
+          class="vertical-center imgPadding"
+        >
           <img
             class="logo b-pointer"
             src="~assets/img/logoEC_white_landscape.png"
@@ -17,6 +20,13 @@
                 getDefaultPage(market)
               }
             "
+          />
+        </div>
+        <div v-else class="vertical-center imgPadding2">
+          <img
+            class="logo2 b-pointer"
+            src="~assets/img/purchase/purchase_logo.svg"
+            alt="Logo"
           />
         </div>
         <q-space />
@@ -31,7 +41,7 @@
           {{ noticeMessage[market].title }}
         </a>
 
-        <div>
+        <div v-if="$route.fullPath.indexOf('/purchase') === -1">
           <q-btn-dropdown
             class="market noMinWidth"
             no-caps
@@ -39,48 +49,63 @@
             content-style=" opacity:0.9;width:170px;z-index: 999999999999;"
           >
             <template #label>
-              <span style="text-transform: capitalize">{{ market }}</span>
+              <span v-if="allPlatform">
+                {{ $t('$layouts_all') }}
+              </span>
+              <span style="text-transform: capitalize" v-else>
+                {{ market }}
+              </span>
             </template>
             <q-list class="mlist">
               <q-item
                 clickable
                 v-close-popup
-                :class="['mqitem', market === 'rakuten' ? 'marketActive' : '']"
+                :class="[
+                  'mqitem',
+                  market === 'rakuten' && !allPlatform ? 'marketActive' : ''
+                ]"
               >
                 <span @click="onItemClick('rakuten')" class="noDecoration">
-                  Rakuten
+                  {{ $t('$layouts_market_rakuten') }}
                 </span>
               </q-item>
               <q-item
                 clickable
                 v-close-popup
-                :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
+                :class="[
+                  'mqitem',
+                  market === 'yahoo' && !allPlatform ? 'marketActive' : ''
+                ]"
               >
                 <span @click="onItemClick('yahoo')" class="noDecoration">
-                  Yahoo
+                  {{ $t('$layouts_market_yahoo') }}
                 </span>
               </q-item>
 
               <q-item
                 clickable
                 v-close-popup
-                :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
+                :class="[
+                  'mqitem',
+                  market === 'amazon' && !allPlatform ? 'marketActive' : ''
+                ]"
               >
                 <span @click="onItemClick('amazon')" class="noDecoration">
-                  Amazon
+                  {{ $t('$layouts_market_amazon') }}
                 </span>
               </q-item>
               <q-item
                 clickable
                 v-close-popup
-                class="mqitem"
+                :class="['mqitem', allPlatform ? 'marketActive' : '']"
                 v-if="
                   getAllAuth('StatEntAllPlatform') &&
-                  $route.fullPath.indexOf('/statEnt') > -1
+                  ($route.fullPath.indexOf('/statEnt') > -1 ||
+                    $route.fullPath.indexOf('/attributeAll') > -1)
                 "
               >
                 <a :href="url.url24" target="_blank" class="noDecoration">
-                  すべて
+                  {{ $t('$layouts_market_all_platform') }}
                 </a>
               </q-item>
               <q-item
@@ -89,21 +114,25 @@
                 class="mqitem"
                 v-if="
                   getAllAuth('StatEntReport') &&
-                  $route.fullPath.indexOf('/statEnt') > -1
+                  ($route.fullPath.indexOf('/statEnt') > -1 ||
+                    $route.fullPath.indexOf('/attributeAll') > -1)
                 "
               >
                 <a :href="url.url25" target="_blank" class="noDecoration">
-                  アドバンスレポート
+                  {{ $t('$layouts_advanced_report') }}
                 </a>
               </q-item>
             </q-list>
           </q-btn-dropdown>
         </div>
-
         <!-- 使用期限 -->
-        <div class="serviceTime">
-          <span>利用期限 {{ serviceTime }}</span>
+        <div
+          class="serviceTime"
+          v-if="$route.fullPath.indexOf('/purchase') === -1"
+        >
+          <span>{{ $t('$layouts_expires_in') }} {{ serviceTime }}</span>
         </div>
+        <!-- // FIXME: Nint仕入れの利用期限を表示する。-->
         <!-- 下拉框 -->
         <div>
           <q-btn-dropdown
@@ -115,12 +144,12 @@
           >
             <template #label>
               {{ username }}
-              <span class="menu">&nbsp;メニュー</span>
+              <span class="menu">&nbsp;{{ $t('$layouts_user_menu') }}</span>
             </template>
             <q-list class="mlist">
               <q-item clickable v-close-popup class="mqitem">
                 <a :href="url.url27" target="_blank" class="noDecoration">
-                  価格シミュレーション
+                  {{ $t('$layouts_price_simulation') }}
                 </a>
               </q-item>
               <q-item
@@ -129,11 +158,12 @@
                 class="mqitem"
                 v-if="
                   $route.fullPath.indexOf('/growth') > -1 ||
-                  $route.fullPath.indexOf('/statEnt') > -1
+                  $route.fullPath.indexOf('/statEnt') > -1 ||
+                  $route.fullPath.indexOf('/attributeAll') > -1
                 "
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">
-                  導入企業例
+                  {{ $t('$layouts_case_studies') }}
                 </a>
               </q-item>
               <q-item
@@ -143,7 +173,7 @@
                 v-if="getAllAuth('NewsController')"
               >
                 <a :href="url.url30" target="_blank" class="noDecoration">
-                  お知らせ
+                  {{ $t('$layouts_news') }}
                 </a>
               </q-item>
               <q-item
@@ -153,7 +183,7 @@
                 v-if="getAllAuth('StatSimple')"
               >
                 <a :href="url.url38" target="_blank" class="noDecoration">
-                  自社ショップ確認／変更
+                  {{ $t('$layouts_shop_settings') }}
                 </a>
               </q-item>
               <q-item
@@ -163,8 +193,40 @@
                 class="mqitem logout"
               >
                 <q-item-section>
-                  <q-item-label>ログアウト</q-item-label>
+                  <q-item-label>{{ $t('$layouts_logout') }}</q-item-label>
                 </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+        </div>
+        <!-- lang -->
+        <div>
+          <q-btn-dropdown
+            class="market noMinWidth"
+            no-caps
+            :menu-offset="[0, 3]"
+            content-class="lang-item"
+          >
+            <template #label>
+              <span style="text-transform: capitalize">
+                {{ langDisplay }}
+              </span>
+            </template>
+            <q-list class="langlist">
+              <q-item clickable v-close-popup>
+                <span @click="clickLang('ja')" class="noDecoration">
+                  日本語
+                </span>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <span @click="clickLang('en-us')" class="noDecoration">
+                  English
+                </span>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <span @click="clickLang('zh-cn')" class="noDecoration">
+                  中文
+                </span>
               </q-item>
             </q-list>
           </q-btn-dropdown>
@@ -174,9 +236,12 @@
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url2"
-          v-if="authVisibleMap.rakuten.share"
+          v-if="
+            authVisibleMap.rakuten.share &&
+            $route.fullPath.indexOf('/purchase') === -1
+          "
         >
-          ランク分析
+          {{ $t('$layouts_rank_analysis') }}
         </a>
 
         <a
@@ -184,7 +249,7 @@
           :href="url.url130"
           v-if="authVisibleMap.rakuten.dashboard"
         >
-          ダッシュボードβ版
+          {{ $t('$layouts_dashboard_beta') }}
         </a>
 
         <a
@@ -192,7 +257,7 @@
           :href="url.url100"
           v-if="authVisibleMap.rakuten.stat"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
 
         <a
@@ -200,7 +265,7 @@
           :href="url.url101"
           v-if="!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
 
         <a
@@ -208,7 +273,7 @@
           :href="url.url32"
           v-if="authVisibleMap.rakuten.analysis"
         >
-          成長機会分析
+          {{ $t('$layouts_growth_opportunity_analysis') }}
         </a>
 
         <a
@@ -216,21 +281,27 @@
           :href="url.url35"
           v-if="authVisibleMap.rakuten.shop"
         >
-          ショップ分析
+          {{ $t('$layouts_shop_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url37"
           v-if="authVisibleMap.rakuten.item"
         >
-          商品分析
+          {{ $t('$layouts_item_analysis') }}
+        </a>
+        <a
+          :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
+          :href="url.url50"
+        >
+          {{ $t('$layouts_purchase') }}
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.rakuten.notification"
         >
-          通知設定
+          {{ $t('$layouts_notification_settings') }}
         </a>
         <!-- <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
@@ -269,20 +340,20 @@
           :href="url.url23"
           v-if="authVisibleMap.rakuten.person"
         >
-          アカウント
+          {{ $t('$layouts_account') }}
         </a>
         <a
           :class="['navItem']"
-          href="https://www.nint.jp/cs-support/"
+          href="https://helpcenter.nint.jp/"
           target="_blank"
         >
-          ヘルプセンター
+          {{ $t('$layouts_help_center') }}
         </a>
         <a
           :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
           :href="url.url40"
         >
-          改善計画
+          {{ $t('$layouts_improvement_plan') }}
           <el-badge
             v-if="unreadCount > 0"
             :value="unreadCount"
@@ -297,7 +368,7 @@
           :href="url.url2"
           v-if="authVisibleMap.yahoo.share"
         >
-          ランク分析
+          {{ $t('$layouts_rank_analysis') }}
         </a>
 
         <a
@@ -305,28 +376,28 @@
           :href="url.url130"
           v-if="authVisibleMap.yahoo.dashboard"
         >
-          ダッシュボードβ版
+          {{ $t('$layouts_dashboard_beta') }}
         </a>
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
           v-if="authVisibleMap.yahoo.stat"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'ent' ? 'navItemActive' : '']"
           :href="url.url101"
           v-if="!authVisibleMap.yahoo.stat && authVisibleMap.yahoo.ent"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
           v-if="authVisibleMap.yahoo.analysis"
         >
-          成長機会分析
+          {{ $t('$layouts_growth_opportunity_analysis') }}
         </a>
 
         <a
@@ -334,41 +405,47 @@
           :href="url.url35"
           v-if="authVisibleMap.yahoo.shop"
         >
-          ショップ分析
+          {{ $t('$layouts_shop_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url37"
           v-if="authVisibleMap.yahoo.item"
         >
-          商品分析
+          {{ $t('$layouts_item_analysis') }}
+        </a>
+        <a
+          :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
+          :href="url.url50"
+        >
+          {{ $t('$layouts_purchase') }}
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.yahoo.notification"
         >
-          通知設定
+          {{ $t('$layouts_notification_settings') }}
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url23"
           v-if="authVisibleMap.yahoo.person"
         >
-          アカウント
+          {{ $t('$layouts_account') }}
         </a>
         <a
           :class="['navItem']"
-          href="https://www.nint.jp/cs-support/"
+          href="https://helpcenter.nint.jp/"
           target="_blank"
         >
-          ヘルプセンター
+          {{ $t('$layouts_help_center') }}
         </a>
         <a
           :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
           :href="url.url40"
         >
-          改善計画
+          {{ $t('$layouts_improvement_plan') }}
           <el-badge
             v-if="unreadCount > 0"
             :value="unreadCount"
@@ -380,24 +457,25 @@
       <div class="nav" v-else-if="market === 'amazon'">
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
-          :href="url.url2_old_amazon"
+          :href="url.url2"
           v-if="authVisibleMap.amazon.share"
         >
-          ランク分析
+          {{ $t('$layouts_rank_analysis') }}
         </a>
         <a
-          :class="['navItem']"
-          :href="url.url19"
+          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
+          :href="url.url130"
           v-if="authVisibleMap.amazon.dashboard"
         >
-          ダッシュボード
+          {{ $t('$layouts_dashboard_beta') }}
         </a>
+
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
           v-if="authVisibleMap.amazon.stat"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
 
         <a
@@ -405,7 +483,7 @@
           :href="url.url101"
           v-if="!authVisibleMap.amazon.stat && authVisibleMap.amazon.ent"
         >
-          業種分析
+          {{ $t('$layouts_industry_analysis') }}
         </a>
 
         <a
@@ -413,7 +491,7 @@
           :href="url.url32"
           v-if="authVisibleMap.amazon.analysis"
         >
-          成長機会分析
+          {{ $t('$layouts_growth_opportunity_analysis') }}
         </a>
 
         <a
@@ -421,41 +499,47 @@
           :href="url.url35"
           v-if="authVisibleMap.amazon.shop"
         >
-          ショップ分析
+          {{ $t('$layouts_shop_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url36"
           v-if="authVisibleMap.amazon.item"
         >
-          ASIN分析
+          {{ $t('$layouts_asin_analysis') }}
+        </a>
+        <a
+          :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
+          :href="url.url50"
+        >
+          {{ $t('$layouts_purchase') }}
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.amazon.notification"
         >
-          通知設定
+          {{ $t('$layouts_notification_settings') }}
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url23"
           v-if="authVisibleMap.amazon.person"
         >
-          アカウント
+          {{ $t('$layouts_account') }}
         </a>
         <a
           :class="['navItem']"
-          href="https://www.nint.jp/cs-support/"
+          href="https://helpcenter.nint.jp/"
           target="_blank"
         >
-          ヘルプセンター
+          {{ $t('$layouts_help_center') }}
         </a>
         <a
           :class="['navItem', tab === 'plan' ? 'navItemActive' : '']"
           :href="url.url40"
         >
-          改善計画
+          {{ $t('$layouts_improvement_plan') }}
           <el-badge
             v-if="unreadCount > 0"
             :value="unreadCount"
@@ -519,7 +603,7 @@
         href="https://www.nint.jp/site/privacy"
         target="_blank"
       >
-        プライバシーポリシー
+        {{ $t('$layouts_privacy_policy') }}
       </a>
       <a
         flat
@@ -527,7 +611,7 @@
         href="https://www.nint.jp/site/anti-social-forces"
         target="_blank"
       >
-        反社会的勢力に対する基本方針
+        {{ $t('$layouts_anti_social_policy') }}
       </a>
       <a
         flat
@@ -535,7 +619,7 @@
         href="https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform"
         target="_blank"
       >
-        お問い合わせ
+        {{ $t('$layouts_contact') }}
       </a>
       <a
         flat
@@ -543,21 +627,28 @@
         href="https://www.nint.jp/site/company"
         target="_blank"
       >
-        会社紹介
+        {{ $t('$layouts_company_description') }}
       </a>
-      <a flat class="footer-btn" :href="url.url1" target="_blank">利用規約</a>
+      <a flat class="footer-btn" :href="url.url1" target="_blank">
+        {{ $t('$layouts_terms_of_service') }}
+      </a>
     </q-footer>
     <!-- drawer -->
   </q-layout>
   <q-dialog v-model="alert">
     <q-card class="q-pa-lg">
-      <q-card-section>ログアウトしますか？</q-card-section>
+      <q-card-section>{{ $t('$layouts_confirm_logout') }}</q-card-section>
 
       <q-card-actions align="center">
-        <q-btn flat label="キャンセル" color="primary" v-close-popup />
         <q-btn
           flat
-          label="ログアウト"
+          :label="$t('$layouts_cancel')"
+          color="primary"
+          v-close-popup
+        />
+        <q-btn
+          flat
+          :label="$t('$layouts_logout')"
           color="primary"
           v-close-popup
           @click="logout"
@@ -570,22 +661,22 @@
 </template>
 
 <script>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-// import { useStore } from 'vuex'
+import { ref, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAllAuth as getAllAuthApi, getNotices } from 'src/api/base.js'
-import { getDateRange } from 'src/api/shop/shop.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { initVuexCalculation } from 'src/util/calculation.js'
-import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
-
-import Error from 'src/pages/Error'
-import ErrorExpired from 'src/pages/ErrorExpired'
-import ErrorNoAuth from 'src/pages/ErrorNoAuth'
+import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
+import { getDateRange } from '@/api/shop/shop.js'
+import Error from '@/pages/Error'
+import ErrorExpired from '@/pages/ErrorExpired'
+import ErrorNoAuth from '@/pages/ErrorNoAuth'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { initVuexCalculation } from '@/util/calculation.js'
+import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
 export default {
   name: 'MainLayout',
@@ -602,6 +693,24 @@ export default {
     const alert = ref(false)
     const form = ref(null)
     const market = ref(route.query.Cpage || 'rakuten')
+
+    const { locale } = useI18n()
+    const langStore = useStore()
+    const setLanguage = (language) => {
+      langStore.commit('lang/setLanguage', language)
+    }
+    locale.value = langStore.state.lang.language ? langStore.state.lang.language : locale.value
+
+    const lang = ref(locale.value)
+    const langDisplayMap = {
+      ja: '日本語',
+      'en-us': 'English',
+      'zh-cn': '中文'
+    }
+    const langDisplay = computed(() => {
+      return langDisplayMap[locale.value]
+    })
+
     if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
       router.push({ name: '404' })
     }
@@ -609,23 +718,20 @@ export default {
 
     const url = computed(() => {
       return {
-        url1: `${process.env.BASEURL}/site/page?view=rule`,
+        url1: 'https://www.nint.jp/corp/terms-of-nint-common/',
 
         url2: `${process.env.BASEURL}/v/rank/index?Cpage=${market.value}`,
-        url2_old_amazon: `${process.env.BASEURL}/share?market=2`,
 
         url7: `${process.env.BASEURL}/history`,
         url8: `${process.env.BASEURL}/brand`,
         url9: `${process.env.BASEURL}/edc`,
         url10: `${process.env.BASEURL}/rank`,
 
-        url19: `${process.env.BASEURL}/top?Cpage=amazon`,
-
         url15: `${process.env.BASEURL}/personal?Cpage=amazon`,
         url14: `${process.env.BASEURL}/personal?Cpage=yahoo`,
         url13: `${process.env.BASEURL}/personal`,
 
-        url24: `${process.env.BASEURL}/statPro/attributeAll/index`,
+        url24: `${process.env.BASEURL}/v/attributeAll`,
         url25: `${process.env.BASEURL}/v/report/index`,
 
         url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
@@ -646,7 +752,9 @@ export default {
         url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
         url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
 
-        url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`
+        url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`,
+
+        url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`
       }
     })
 
@@ -654,17 +762,7 @@ export default {
       clearLocalStorageExceptReadItem()
       form.value.submit()
     }
-    const zoom = ref('')
-    const keyDown = (e) => {
-      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
-    }
-    onMounted(() => {
-      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
-      window.addEventListener('resize', keyDown)
-    })
-    onUnmounted(() => {
-      window.removeEventListener('resize', keyDown, false)
-    })
+
     const serviceTime = ref('')
     const username = ref('')
 
@@ -963,7 +1061,7 @@ export default {
         }
       } else {
         if (authVisibleMap.value.amazon.dashboard) {
-          window.location.href = url.value.url19
+          router.push({ name: 'dashboard', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.value.amazon.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
@@ -984,7 +1082,10 @@ export default {
             query: { Cpage: 'amazon' }
           })
         } else if (authVisibleMap.value.amazon.share) {
-          window.location.href = url.value.url2_old_amazon
+          router.push({
+            name: 'rankIndex',
+            query: { Cpage: 'amazon' }
+          })
         } else if (authVisibleMap.value.amazon.analysis) {
           router.push({
             name: 'makerGrowth',
@@ -1006,29 +1107,23 @@ export default {
       }
     }
 
+    function clickLang(lang) {
+      setLanguage(lang)
+      locale.value = lang
+    }
+
     function onItemClick(newMarket) {
       market.value = newMarket
       if (
         route.path.indexOf('/rank') > -1 &&
         authVisibleMap.value[newMarket].share
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url2_old_amazon
-        } else {
-          router.push({ name: 'rankIndex', query: { Cpage: newMarket } })
-        }
+        router.push({ name: 'rankIndex', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url19.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market.value}`
-          )
-        } else {
-          router.push({ name: 'dashboard', query: { Cpage: newMarket } })
-        }
+        router.push({ name: 'dashboard', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/shop/') > -1 &&
         authVisibleMap.value[newMarket].shop
@@ -1064,6 +1159,8 @@ export default {
           name: 'priceSimulation',
           query: { Cpage: newMarket }
         })
+      } else if (route.path.indexOf('/purchase') > -1) {
+        router.push({ name: 'purchase', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap.value[newMarket].person
@@ -1101,6 +1198,7 @@ export default {
       } else {
         getDefaultPage(newMarket)
       }
+
       getActiveTab()
     }
 
@@ -1114,14 +1212,7 @@ export default {
         route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap.value[newMarket].dashboard
       ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url19.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market.value}`
-          )
-        } else {
-          return true
-        }
+        return true
       } else if (
         route.path.indexOf('/shop/') > -1 &&
         authVisibleMap.value[newMarket].shop
@@ -1174,7 +1265,8 @@ export default {
         // }
         return true
       } else if (
-        route.path.indexOf('/statEnt') > -1 &&
+        (route.path.indexOf('/statEnt') > -1 ||
+          route.path.indexOf('/attributeAll') > -1) &&
         authVisibleMap.value[newMarket].ent
       ) {
         return true
@@ -1202,6 +1294,8 @@ export default {
         getAllAuth('NewsController')
       ) {
         return true
+      } else if (route.path.indexOf('/purchase') > -1) {
+        return true
       } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap.value[newMarket].person
@@ -1223,7 +1317,10 @@ export default {
         tab.value = 'shop'
       } else if (route.path.indexOf('/item/') > -1) {
         tab.value = 'item'
-      } else if (route.path.indexOf('/statEnt') > -1) {
+      } else if (
+        route.fullPath.indexOf('/statEnt') > -1 ||
+        route.fullPath.indexOf('/attributeAll') > -1
+      ) {
         if (
           !authVisibleMap.value[market.value].stat &&
           authVisibleMap.value[market.value].ent
@@ -1242,6 +1339,8 @@ export default {
         tab.value = 'plan'
       } else if (route.path.indexOf('/personal') > -1) {
         tab.value = 'person'
+      } else if (route.path.indexOf('/purchase') > -1) {
+        tab.value = 'purchase'
       } else {
         tab.value = ''
       }
@@ -1357,6 +1456,10 @@ export default {
       }
     )
 
+    const allPlatform = computed(() => {
+      return route.fullPath.indexOf('/attributeAll') > -1
+    })
+
     return {
       url,
       onItemClick,
@@ -1380,9 +1483,14 @@ export default {
       getAllAuthOther,
       getDefaultPage,
       scrollToTop,
-      zoom,
+
       noticeMessageUrl,
-      keepPath
+      allPlatform,
+      keepPath,
+
+      lang,
+      langDisplay,
+      clickLang
     }
   }
 }
@@ -1406,6 +1514,10 @@ export default {
   height: 30px;
 }
 
+.logo2 {
+  height: 40px;
+}
+
 .market {
   background-color: white;
   color: black;
@@ -1413,6 +1525,12 @@ export default {
   font-weight: normal;
   margin-right: 15px;
   width: 92px;
+}
+
+.lang-item {
+  opacity: 0.9;
+  width: 100px;
+  z-index: 999999999999;
 }
 
 .user {
@@ -1425,6 +1543,7 @@ export default {
 .user:hover {
   color: white;
 }
+
 .user::before {
   box-shadow: unset;
 }
@@ -1449,15 +1568,20 @@ export default {
 }
 
 .imgPadding {
-  padding: 10px 15px 5px 0;
   margin-right: 20px;
+  padding: 10px 15px 5px 0;
+}
+
+.imgPadding2 {
+  margin-right: 20px;
+  padding: 5px 15px 0 0;
 }
 
 .serviceTime {
   color: #9d9d9d;
   font-size: 13px;
-  padding: 15px;
   min-width: 165px;
+  padding: 15px;
   width: 165px;
 }
 
@@ -1530,7 +1654,7 @@ export default {
   padding: 14px 0;
   text-align: center;
   text-decoration: none;
-  width: 8.33333%;
+  width: 8.3333%;
 }
 
 .nav .navItem:hover {
@@ -1556,10 +1680,18 @@ export default {
   margin-top: 5px;
 }
 
+.langlist {
+  margin-bottom: 5px;
+  margin-top: 5px;
+}
+
 .marketActive {
   background-color: #0d54ac;
 
   span {
+    color: #fff;
+  }
+  a {
     color: #fff;
   }
 }
@@ -1584,9 +1716,9 @@ export default {
 
 .splitLine {
   border-right: 2px solid #95abd0;
-  width: 1px;
   height: 40px;
   margin-left: 10px;
   margin-right: 10px;
+  width: 1px;
 }
 </style>

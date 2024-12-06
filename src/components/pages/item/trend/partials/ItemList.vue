@@ -20,9 +20,9 @@
 import { defineComponent } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'src/boot/i18n'
+import { $t } from '@/boot/i18n'
+import NTable from '@/components/NTable.vue'
 
-import NTable from 'src/components/NTable.vue'
 export default defineComponent({
   name: 'trackItemList',
   components: {

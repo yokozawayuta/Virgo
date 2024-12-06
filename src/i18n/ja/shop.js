@@ -145,7 +145,8 @@ const list = {
   $shop_list_64: '件成功しました',
   $shop_list_65: '失敗しました(一覧追加後30日間は削除ができません)',
   $shop_list_66:
-    '上昇指数は、前月の1日からYahooの最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。'
+    '上昇指数は、前月の1日からYahooの最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。',
+  $shop_not_added: 'まだショップ一覧には追加されていません。'
 }
 const compareShop = {
   $shop_compareShop_1: '競合ジャンル 売上指数(千円)',
@@ -400,9 +401,7 @@ export default {
   $shop_tableName22:
     '該当商品がジャンル第{value}階層ランキングでランク入りした際の最高順位を確認することができます。',
   $shop_tableName23: '商品画像',
-  $shop_tableName24: 'サーチワード',
-  $shop_tableName25: 'クリック課金型',
-  $shop_tableName26: 'RPP型',
+  $shop_tableName26: 'RPP・RMP 露出キーワード',
   $shop_tableName27: '価格動向',
   $shop_tableName28: 'RANK_ASIN',
   $shop_tableName29: 'ジャンルランク',

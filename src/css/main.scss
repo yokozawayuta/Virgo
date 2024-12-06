@@ -4,7 +4,6 @@
   display: flex;
   flex-flow: row nowrap;
   justify-content: center;
-  min-width: 1200px;
   padding-top: 20px;
   width: 100%;
 }
@@ -12,7 +11,14 @@
 .left-content {
   margin: 0 15px;
   max-width: 285px;
+  min-width: 250px;
   width: 17%;
+
+  &__title {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+  }
 }
 
 .right-content {
@@ -28,6 +34,7 @@
     color: #ccc;
     margin: 0 5px;
   }
+
   .active {
     color: #337ab7;
     text-decoration: none;
@@ -49,9 +56,7 @@
     font-size: 18px;
   }
 }
-// .stat-tab-content{
-//   border-top: ;
-// }
+
 .stat-tab {
   align-items: center;
   border: 1px solid transparent;
@@ -59,15 +64,16 @@
   color: #777;
   cursor: pointer;
   display: flex;
-  // box-shadow:0 -1px 1px rgb(0 0 0 / 8%);
   font-weight: 700;
-  line-height: 1.42857;
+  line-height: 1.4286;
   margin-right: 2px;
   padding: 10px;
   position: relative;
+
   a {
     color: #777;
   }
+
   i {
     color: #777;
     font-size: 12px;
@@ -81,13 +87,16 @@
   border-top: solid 2px #0f55ad;
   box-shadow: 0 -1px 2px rgb(0 0 0 / 20%);
   color: #0f55ad;
+
   a {
     color: #0f55ad;
   }
+
   i {
     color: #0f55ad;
   }
 }
+
 .stat-tab:hover {
   opacity: 0.7;
 }
@@ -97,12 +106,13 @@
   box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   margin-bottom: 20px;
 }
-/*超出4行显示省略号*/
+
+/* 超出4行显示省略号 */
 .line-clamp-4 {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
   display: -webkit-box;
   -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
   line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

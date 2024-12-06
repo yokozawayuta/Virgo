@@ -243,35 +243,36 @@
 </template>
 
 <script>
-import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
+import { reactive, toRefs, onMounted, watch, nextTick, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash'
+
+import Category from './Category'
 
 import {
   searchShop,
   addNoticeShop as addNoticeShopApi,
   SHOP_URL
-} from 'src/api/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { isAmazonSelfShop } from 'src/util'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
+} from '@/api/shop.js'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { isAmazonSelfShop } from '@/util'
+import { NDownLoad } from '@/util/download'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat.js'
 
-import Calculation from 'src/components/Calculation'
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip'
-
-import Category from './Category'
 export default {
   name: 'shopSearch',
   components: {
@@ -320,7 +321,7 @@ export default {
       dialogShow: false,
       categoryRef: null,
       formRef: null,
-      breadCrumb: [
+      breadCrumb: computed(() => [
         {
           title:
             route.query?.Cpage?.replace(
@@ -331,7 +332,7 @@ export default {
         { title: $t('$shop_search_21') },
         { title: $t('$shop_search_22') },
         { title: $t('$shop_search_23') }
-      ],
+      ]),
       mixParams: {}
     })
 
@@ -655,7 +656,7 @@ export default {
         // }
         // apiDialogState.apiDialogShow = true
 
-        ElMessage.warning('最低一件ショップを選択して下さい。')
+        ElMessage.warning($t('$shop_search_39'))
         return
       }
       state.dialogShow = true
@@ -847,6 +848,14 @@ export default {
       const el2 = document.getElementById('checkAll')
       el2.checked = type
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        getTableName()
+      }
+    )
     return {
       ...toRefs(state),
       ...toRefs(apiDialogState),

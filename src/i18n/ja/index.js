@@ -1,12 +1,23 @@
 import dashboard from './dashboard.js'
 import item from './item.js'
+import layout from './layout.js'
+import numUnit from './numUnit.js'
+import personal from './personal.js'
+import plan from './plan.js'
+import purchase from './purchase.js'
 import shop from './shop.js'
 import stat from './stat.js'
+
 export default {
   ...stat,
   ...shop,
   ...item,
   ...dashboard,
+  ...purchase,
+  ...layout,
+  ...personal,
+  ...plan,
+  ...numUnit,
   // 报错msg
   $permissionDenied: '権限がありません',
   //
@@ -266,8 +277,59 @@ export default {
   $planDetail: '内容',
   // ブランド分析
   $brandAnalysisUpgrade: 'アップグレード確認',
-  $brandAnalysisText: 'ブランドオプションをご契約いただくとブランド軸での分析が可能になります。',
-  $brandAnalysisText2: '※ご購入に関しましては、営業担当までお問い合わせください。',
-  $brandAnalysisText3: 'ブランド別の市場規模、売上トレンドの確認が可能になります。',
-  $brandAnalysisText4: 'ブランド毎の売上の高い商品及びショップの確認が可能になります。',
+  $brandAnalysisText:
+    'ブランドオプションをご契約いただくとブランド軸での分析が可能になります。',
+  $brandAnalysisText2:
+    '※ご購入に関しましては、営業担当までお問い合わせください。',
+  $brandAnalysisText3:
+    'ブランド別の市場規模、売上トレンドの確認が可能になります。',
+  $brandAnalysisText4:
+    'ブランド毎の売上の高い商品及びショップの確認が可能になります。',
+  // レフトナビ条件保存
+  $savedSearchCondition: '保存された検索条件',
+  $load: '読込',
+  $moreEdit: 'もっと見る・編集',
+  $publishSharedUrl: '共有用URLを発行',
+  $copiedUrlToClipboard: 'URLをクリップボードにコピーしました。',
+  $failedToCopyUrl: '共有用URLの取得に失敗しました',
+  $saveSearchCondition: '検索条件を「 {name} 」として保存しました。',
+  $loadSearchConditionFromUrl: '検索条件をURLから読み込みました',
+  $failToLoadSearchConditionFromUrl: '検索条件をURLから読み込めませんでした',
+  $exceededLimit: '{MAX}件以上登録することはできません。',
+  $stringIsAlreadyExist: '{string}は既に存在します。',
+  $savedConditions: '保存された検索条件',
+  $statType1: 'ジャンル規模',
+  $statType2: 'ジャンル情勢',
+  $statType3: '人気製品',
+  $statType4: '人気ショップ',
+  $statType5: '人気商品',
+  $statType7: 'ジャンル価格分布',
+  $uiTextGender: '性別：',
+  $uiTextNone: '指定なし',
+  $uiTextFemale: '女性',
+  $uiTextMale: '男性',
+  $uiTextUnknown: '性別情報はありません',
+  $uiTextAllGenre: '全てのジャンル',
+  $uiTextNewestMonth: '最新月',
+  $uiTextAlgorism: 'アルゴリズム：',
+  // $uiTextRakutenV1: 'ver2018',
+  // $uiTextRakutenV2: '正式版',
+  // $uiTextYahooV1: '旧',
+  // $uiTextYahooV2: 'ver4.0',
+  // $uiTextYahooV3: 'β版',
+  $uiTextAmazonV1: '（不明）',
+  $uiTextAmazonV2: '（不明）',
+  // $uiTextAmazonV3: '正式版',
+  // $uiTextAmazonV4: 'β版',
+  $uiTextUnKnownAlgorism: '不明なアルゴリズム',
+  $advancedSearch: 'こだわり検索',
+  $daily: 'デイリー',
+  $noResults: '検索条件に一致する商品は見つかりませんでした',
+  $enterKeyword: 'キーワードを入力し、「検索」ボタンを押してください。',
+  $searchRange: '検索範囲',
+  $rankingSearch: 'ランキング検索',
+  $aggregationPeriod: '集計期間',
+  $clearSearchCriteria: '検索をクリア',
+  $edit: '編集',
+  $comment: 'コメント'
 }

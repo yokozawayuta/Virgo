@@ -185,22 +185,22 @@ import {
   computed
 } from 'vue'
 
-import { $t } from 'boot/i18n.js'
 import { cloneDeep } from 'lodash'
+
+import AddMaker from './AddMaker'
 
 import {
   getChildCategories,
   getInitCondition as makerGetInitCondition
-} from 'src/api/makerGrowth.js'
-import { getInitCondition as shopGetInitCondition } from 'src/api/shopGrowth.js'
+} from '@/api/makerGrowth.js'
+import { getInitCondition as shopGetInitCondition } from '@/api/shopGrowth.js'
+import { $t } from '@/boot/i18n.js'
+import Calculation from '@/components/Calculation'
+import Category from '@/components/Category'
+import ConditionFrame from '@/components/ConditionFrame'
+import DateRange from '@/components/DateRange'
+import NormalBtn from '@/components/NormalBtn'
 
-import Calculation from 'src/components/Calculation'
-import Category from 'src/components/Category'
-import ConditionFrame from 'src/components/ConditionFrame'
-import DateRange from 'src/components/DateRange'
-import NormalBtn from 'src/components/NormalBtn'
-
-import AddMaker from './AddMaker'
 export default defineComponent({
   name: 'Condition',
   components: {

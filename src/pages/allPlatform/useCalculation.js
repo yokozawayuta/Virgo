@@ -1,0 +1,111 @@
+import { reactive, toRefs, onMounted } from 'vue'
+
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
+
+function useCalculation(condition) {
+  function getAllAuth(auth) {
+    return store.getters['example/getAllAuth'](auth)
+  }
+  const state = reactive({
+    calculationOptions: []
+  })
+  let calculationMap = null
+  function getCalculationMapList() {
+    const alist = []
+    let aDefault = ''
+
+    if (getAllAuth('AmazonCalculationV3')) {
+      alist.push({ label: $t('$amazonV3'), value: 'v3' })
+      aDefault = 'v3'
+    }
+
+    if (getAllAuth('AmazonCalculationV4')) {
+      alist.push({ label: $t('$amazonV4'), value: 'v4' })
+      aDefault = 'v3'
+    }
+
+    const rlist = []
+    let rDefault = ''
+    if (getAllAuth('RakutenCalculationV2')) {
+      rlist.push({ label: $t('$rakutenV2'), value: 'v2' })
+      rDefault = 'v2'
+    }
+    // FIXME: Fix after auth being set
+    // eslint-disable-next-line no-constant-condition
+    if (true || getAllAuth('RakutenCalculationV3')) {
+      rlist.push({ label: $t('$rakutenV3'), value: 'v3' })
+      rDefault = 'v2'
+    }
+
+    const ylist = []
+    let yDefault = ''
+
+    if (getAllAuth('YahooCalculationV2')) {
+      ylist.push({ label: $t('$yahooV2'), value: 'v2' })
+      yDefault = 'v2'
+    }
+
+    if (getAllAuth('YahooCalculationV3')) {
+      ylist.push({ label: $t('$yahooV3'), value: 'v3' })
+      yDefault = 'v2'
+    }
+
+    calculationMap = new Map([
+      [
+        'rakuten',
+        {
+          list: rlist,
+          tooltip: '',
+          default: rDefault,
+          market: 'rakuten'
+        }
+      ],
+      [
+        'yahoo',
+        {
+          list: ylist,
+          tooltip: '',
+          default: yDefault,
+          market: 'yahoo'
+        }
+      ],
+      [
+        'amazon',
+        {
+          list: alist,
+          tooltip: '',
+          default: aDefault,
+          market: 'amazon'
+        }
+      ]
+    ])
+  }
+  getCalculationMapList()
+
+  function initCondition() {
+    const marketArr = ['rakuten', 'yahoo', 'amazon']
+    marketArr.forEach((market) => {
+      if (calculationMap.get(market).default) {
+        condition.value[market.slice(0, 1) + '_calculation'] =
+          calculationMap.get(market).default
+      }
+    })
+  }
+
+  function filterCalculation() {
+    state.calculationOptions = Array.from(calculationMap.values()).filter(
+      (item) => item.list.length > 1
+    )
+  }
+
+  onMounted(() => {
+    filterCalculation()
+    initCondition()
+  })
+
+  return {
+    ...toRefs(state)
+  }
+}
+export { useCalculation }

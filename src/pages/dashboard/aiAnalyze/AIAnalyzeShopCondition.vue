@@ -123,12 +123,12 @@
 import { defineProps, defineExpose, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { getNoticeShopList } from 'src/api/dashboard.js'
-import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import { getMonthsInRange } from 'src/util/date.js'
-
 import Category from '../compentent/category.vue'
+
+import { getNoticeShopList } from '@/api/dashboard.js'
+import { getDateRange as getDateRangeApi } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import { getMonthsInRange } from '@/util/date.js'
 
 const route = useRoute()
 
@@ -142,7 +142,6 @@ const props = defineProps({
 })
 
 const mallUpdated = () => {
-  console.log(condition.market)
   if (condition.market === 'rakuten') {
     if (rakutenShops.value.length > 0) {
       condition.platform_shop_code = rakutenShops.value[0].platform_shop_code
@@ -304,7 +303,6 @@ const changeCondition = (type) => {
       condition.sales_rise_end = ''
     }
   }
-  console.log(condition)
 }
 
 onMounted(() => {

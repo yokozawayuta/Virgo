@@ -21,7 +21,7 @@
         </span>
       </span>
       <span v-if="data.info.market">
-        選択アルゴリズム:
+        {{ $t('$selectAlgorithm') }}:
         {{
           getCalculationName(
             data.info.market,
@@ -70,17 +70,16 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
-import imgURL from 'src/assets/img/sample_img_4@1x.png'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
+import imgURL from '@/assets/img/sample_img_4@1x.png'
+import { $t } from '@/boot/i18n'
+import NTable from '@/components/NTable.vue'
+import store from '@/store/index.js'
 import {
   getCalculationName,
   getDashboardDefaultValue
-} from 'src/util/calculation.js'
-import { getSmallImg } from 'src/util/index.js'
-import { numFormat } from 'src/util/numFormat'
-
-import NTable from 'src/components/NTable.vue'
+} from '@/util/calculation.js'
+import { getSmallImg } from '@/util/index.js'
+import { numFormat } from '@/util/numFormat'
 
 export default {
   components: { NTable },

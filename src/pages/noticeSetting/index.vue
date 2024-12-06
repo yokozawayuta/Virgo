@@ -43,18 +43,24 @@
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed, ref } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  computed,
+  ref,
+  watchEffect
+} from 'vue'
 import { useRouter } from 'vue-router'
-
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-
-import Calculation from 'src/components/Calculation'
 
 import NoticeItem from './NoticeItem.vue'
 import NoticeLog from './NoticeLog.vue'
 import NoticeSetting from './NoticeSetting.vue'
+
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
 
 export default defineComponent({
   components: { NoticeSetting, NoticeItem, NoticeLog, Calculation },
@@ -83,30 +89,27 @@ export default defineComponent({
       store.commit('example/setErrorNoAuth')
     }
 
-    if (route.currentRoute.value.fullPath.indexOf('setting') > -1) {
-      state.tab = 'setting'
-      state.breadCrumb.push(
-        state.market.replace(state.market[0], state.market[0].toUpperCase()),
-        $t('$noticeSetting')
-      )
-    } else if (
-      route.currentRoute.value.fullPath.indexOf('item') > -1 &&
-      itemAuth.value
-    ) {
-      state.tab = 'item'
-      state.breadCrumb.push(
-        state.market.replace(state.market[0], state.market[0].toUpperCase()),
-        $t('$itemNoticeSetting')
-      )
-    } else if (route.currentRoute.value.fullPath.indexOf('log') > -1) {
-      state.tab = 'log'
-      state.breadCrumb.push(
-        state.market.replace(state.market[0], state.market[0].toUpperCase()),
-        $t('$noticeLog')
-      )
-    } else {
-      store.commit('example/setErrorNoAuth')
-    }
+    watchEffect(() => {
+      state.breadCrumb = [
+        state.market.replace(state.market[0], state.market[0].toUpperCase())
+      ]
+      if (route.currentRoute.value.fullPath.indexOf('setting') > -1) {
+        state.tab = 'setting'
+        state.breadCrumb.push($t('$noticeSetting'))
+      } else if (
+        route.currentRoute.value.fullPath.indexOf('item') > -1 &&
+        itemAuth.value
+      ) {
+        state.tab = 'item'
+        state.breadCrumb.push($t('$itemNoticeSetting'))
+      } else if (route.currentRoute.value.fullPath.indexOf('log') > -1) {
+        state.tab = 'log'
+        state.breadCrumb.push($t('$noticeLog'))
+      } else {
+        store.commit('example/setErrorNoAuth')
+      }
+    })
+
     function switchTab(newTab) {
       if (newTab === 'setting') {
         router.push({ name: 'setting', query: { Cpage: state.market } })

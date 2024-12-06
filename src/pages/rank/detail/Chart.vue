@@ -5,11 +5,11 @@
   <div
     :id="chartId + 'line'"
     style="
-      height: 600px;
-      position: relative;
-      border: 1px solid #eee;
       background: white;
-      margin: 0px;
+      border: 1px solid #eee;
+      height: 600px;
+      margin: 0;
+      position: relative;
     "
     v-if="!showNoData"
   ></div>
@@ -20,9 +20,8 @@ import { reactive, onMounted, toRefs } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
-import { useChart } from 'src/util/chart.js'
-
-import { calChartAxis } from 'src/pages/dashboard/shopCategory/calChartAxis.js'
+import { calChartAxis } from '@/pages/dashboard/shopCategory/calChartAxis.js'
+import { useChart } from '@/util/chart.js'
 
 export default {
   name: 'RankLine',
@@ -203,32 +202,35 @@ export default {
 </script>
 <style lang="scss" scoped>
 .link-arrow {
-  position: relative;
-  width: 115px;
-  font-size: 15px;
+  background: white;
   border: 1px solid #eee;
   border-bottom: unset;
+  bottom: -4px;
+  font-size: 15px;
   height: 38px;
+
   /* padding: 2px; */
+
   /* padding-left: 16px; */
   line-height: 38px;
+  position: relative;
   text-align: center;
-  bottom: -4px;
+  width: 115px;
   z-index: 999;
-  background: white;
 }
-.link-arrow:after {
-  right: -9px;
+
+.link-arrow::after {
+  background: white;
+  border-bottom: 1px solid white;
   border-right: 1px solid #eee;
-  transform: skew(18deg);
   content: '';
   display: inline-block;
-  position: absolute;
-  top: 0;
-  width: 20px;
-  background: white;
   height: 35px;
+  position: absolute;
+  right: -9px;
+  top: 0;
+  transform: skew(18deg);
+  width: 20px;
   z-index: 99;
-  border-bottom: 1px solid white;
 }
 </style>

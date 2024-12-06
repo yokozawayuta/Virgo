@@ -10,12 +10,12 @@
           class="tableBody"
           ref="planListTablePlaning"
           highlight-current-row
-          empty-text="計画中のタスクはありません。"
+          :empty-text="$t('$noPlannedTasks')"
           :data="currentPlanListPlaning"
           @row-click="fetchPlanDetailPlanning"
         >
           <!-- el-table-column width can only be set here-->
-          <el-table-column prop="title" label="タイトル">
+          <el-table-column prop="title" :label="$t('$title')">
             <template #default="scope">
               <span v-if="!scope.row.isRead">
                 <b>{{ scope.row.title }}</b>
@@ -26,14 +26,14 @@
 
           <el-table-column
             prop="date"
-            label="公開日"
+            :label="$t('$publicationDate')"
             width="92px"
             fixed="right"
             align="center"
           />
           <el-table-column
             prop="label"
-            label="種類"
+            :label="$t('$type')"
             width="100px"
             fixed="right"
             align="center"
@@ -68,12 +68,12 @@
           class="tableBody"
           ref="planListTableDone"
           highlight-current-row
-          empty-text="完了したタスクはありません。"
+          :empty-text="$t('$noCompletedTasks')"
           :data="currentPlanListDone"
           @row-click="fetchPlanDetailDone"
         >
           <!-- el-table-column properties width can only be set here-->
-          <el-table-column prop="title" label="タイトル">
+          <el-table-column prop="title" :label="$t('$title')">
             <template #default="scope">
               <span v-if="!scope.row.isRead">
                 <b>{{ scope.row.title }}</b>
@@ -83,14 +83,14 @@
           </el-table-column>
           <el-table-column
             prop="date"
-            label="公開日"
+            :label="$t('$publicationDate')"
             width="92px"
             fixed="right"
             align="center"
           />
           <el-table-column
             prop="label"
-            label="種類"
+            :label="$t('$type')"
             width="100px"
             fixed="right"
             align="center"
@@ -118,8 +118,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 
-import store from 'src/store/index.js'
-import { getTagType } from 'src/util/plan.js'
+import store from '@/store/index.js'
+import { getTagType } from '@/util/plan.js'
 
 const planListTablePlaning = ref()
 const planListTableDone = ref()
@@ -149,16 +149,16 @@ const fetchPlanDetail = (plan) => {
   store.dispatch('plan/getData', plan.id)
 }
 
-const fetchPlanDetailPlanning = (plan) => {
+const fetchPlanDetailPlanning = (row) => {
   // unselect planListTableDone
   planListTableDone.value.setCurrentRow()
-  fetchPlanDetail(plan)
+  fetchPlanDetail(row)
 }
 
-const fetchPlanDetailDone = (plan) => {
+const fetchPlanDetailDone = (row) => {
   // unselect planListTablePlaning
   planListTablePlaning.value.setCurrentRow()
-  fetchPlanDetail(plan)
+  fetchPlanDetail(row)
 }
 
 watch(

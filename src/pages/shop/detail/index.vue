@@ -56,16 +56,6 @@
 import { reactive, toRefs, watch, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { $t } from 'boot/i18n.js'
-
-import { getItemInfo } from 'src/api/item'
-import { getShopDetail, getShopTitle } from 'src/api/shop'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { filterParams, getShopSession } from 'src/util/diff'
-
-import Calculation from 'src/components/Calculation'
-
 import ItemList from './ItemList.vue'
 import SalesTotal from './SalesTotal.vue'
 import ShopAds from './ShopAds'
@@ -74,6 +64,14 @@ import TopItemList from './TopItemList.vue'
 import CategoryAnalysis from './categoryAnalysis/Index'
 import ShopTrack from './shopTrack.vue'
 import ShopTrend from './shopTrend/Index'
+
+import { getItemInfo } from '@/api/item'
+import { getShopDetail, getShopTitle } from '@/api/shop'
+import { $t } from '@/boot/i18n.js'
+import Calculation from '@/components/Calculation'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { filterParams, getShopSession } from '@/util/diff'
 
 export default {
   components: {

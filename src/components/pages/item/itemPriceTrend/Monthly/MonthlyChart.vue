@@ -30,14 +30,13 @@
 <script>
 import { defineComponent, onMounted, nextTick, watch } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { useChart } from 'src/util/chart.js'
-import { formatSalesUnit } from 'src/util/numFormat'
-import { numFormat } from 'src/util/numFormat.js'
-
-import ChartFrame from 'src/components/ChartFrame.vue'
-import NButton from 'src/components/NButton.vue'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame.vue'
+import NButton from '@/components/NButton.vue'
+import store from '@/store/index.js'
+import { useChart } from '@/util/chart.js'
+import { formatSalesUnit } from '@/util/numFormat'
+import { numFormat } from '@/util/numFormat.js'
 
 export default defineComponent({
   components: {

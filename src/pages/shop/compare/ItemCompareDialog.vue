@@ -1,6 +1,6 @@
 <template>
   <el-dialog-v2
-    title="商品比較方法"
+    :title="$t('$wayOfCompareItems')"
     @keyup.enter="callback"
     modal-class="nint-dialog"
     v-bind="$attrs"

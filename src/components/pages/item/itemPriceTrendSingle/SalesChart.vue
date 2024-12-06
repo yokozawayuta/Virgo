@@ -6,10 +6,10 @@
 <script>
 import { defineComponent, reactive, watch } from 'vue'
 
-import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
-import { formatSalesUnit } from 'src/util/numFormat'
-import { numFormat } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n'
+import { useChart } from '@/util/chart.js'
+import { formatSalesUnit } from '@/util/numFormat'
+import { numFormat } from '@/util/numFormat.js'
 export default defineComponent({
   props: {
     resultState: {

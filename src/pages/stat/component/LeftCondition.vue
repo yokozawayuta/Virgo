@@ -108,19 +108,25 @@
         </el-select>
         <div v-if="makerLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="height: 15px; width: 15px;"></div>
+            <div class="loader-inline" style="height: 15px; width: 15px"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div v-if="authVisibleMap.get('brand').value" class="brand-container q-mt-md">
+    <div
+      v-if="authVisibleMap.get('brand').value"
+      class="brand-container q-mt-md"
+    >
       <div
         class="overlay"
         v-if="
-          condition.market === 'rakuten' && !getAllAuth('StatEntRakutenBrandAnalysis')
-          || condition.market === 'yahoo' && !getAllAuth('StatEntYahooBrandAnalysis')
-          || condition.market === 'amazontree' && !getAllAuth('StatEntAmazonBrandAnalysis')
+          (condition.market === 'rakuten' &&
+            !getAllAuth('StatEntRakutenBrandAnalysis')) ||
+          (condition.market === 'yahoo' &&
+            !getAllAuth('StatEntYahooBrandAnalysis')) ||
+          (condition.market === 'amazontree' &&
+            !getAllAuth('StatEntAmazonBrandAnalysis'))
         "
         @click="handleOpenDialog"
       >
@@ -151,7 +157,7 @@
         </el-select>
         <div v-if="brandLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="height: 15px; width: 15px; "></div>
+            <div class="loader-inline" style="height: 15px; width: 15px"></div>
           </div>
         </div>
       </div>
@@ -184,7 +190,7 @@
 
         <div v-if="shopLoading" class="b-flex b-align-center">
           <div class="loaderWrapper-inline">
-            <div class="loader-inline" style="height: 15px; width: 15px;"></div>
+            <div class="loader-inline" style="height: 15px; width: 15px"></div>
           </div>
         </div>
       </div>
@@ -208,10 +214,13 @@
 
     <div v-if="authVisibleMap.get('gender').value" class="q-mt-md">
       <p>{{ $t('$condition21') }}</p>
-      <el-select v-model="condition.gender" placeholder=" ">
-        <el-option :label="$t('$condition22')" :value="0" />
-        <el-option :label="$t('$condition23')" :value="1" />
-        <el-option :label="$t('$condition24')" :value="2" />
+      <el-select v-model="condition.gender" placeholder="">
+        <el-option
+          v-for="option in options"
+          :key="option.value"
+          :label="option.label"
+          :value="option.value"
+        />
       </el-select>
     </div>
 
@@ -220,6 +229,7 @@
       :market="market"
       :syncLocal="true"
       classType="stat"
+      ref="calculationComponent"
     ></Calculation>
   </div>
   <Tag
@@ -264,29 +274,40 @@
       </div>
     </div>
   </div>
+  <button id="dummy-btn" style="position: absolute; top: -9999px">
+    Dummy Button
+  </button>
 </template>
 <script>
-import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
+import {
+  ref,
+  toRefs,
+  reactive,
+  computed,
+  onMounted,
+  watch,
+  nextTick
+} from 'vue'
 import { useRouter } from 'vue-router'
+import { useStore } from 'vuex'
+
+import Tag from './Tag'
 
 import {
   getChildrenList,
   searchCategory as searchCategoryApi,
   getAllList,
   getAmazonNetTree
-} from 'src/api/genre.js'
-import { searchShop, searchMaker, searchBrand, getTags } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { maxNumber } from 'src/util'
-import { getMonthsInRange } from 'src/util/date.js'
-
-import Calculation from 'src/components/Calculation'
-import DateRange from 'src/components/DateRange'
-import NInputWithBtn from 'src/components/NInputWithBtn'
-
-import Tag from './Tag'
+} from '@/api/genre.js'
+import { searchShop, searchMaker, searchBrand, getTags } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import Calculation from '@/components/Calculation'
+import DateRange from '@/components/DateRange'
+import NInputWithBtn from '@/components/NInputWithBtn'
+import router from '@/router/index.js'
+import store from '@/store/index.js'
+import { maxNumber } from '@/util'
+import { getMonthsInRange } from '@/util/date.js'
 
 export default {
   name: 'LeftCondition',
@@ -308,10 +329,16 @@ export default {
     modelValue: {}
   },
 
-  emits: ['search', 'addTagBreadcrumb', 'changeBreadcrumb'],
+  emits: ['search', 'addTagBreadcrumb', 'changeBreadcrumb', 'updateTreeOption'],
   setup(props, { emit }) {
     // 如果是亚马逊amazon 网状结构，跳回老的ec
     const route = useRouter()
+
+    const options = [
+      { label: $t('$condition22'), value: '0' },
+      { label: $t('$condition23'), value: '1' },
+      { label: $t('$condition24'), value: '2' }
+    ]
 
     if (props.type === 'ent') {
       if (route.currentRoute.value.query.amazontree !== undefined) {
@@ -366,6 +393,7 @@ export default {
       filterTreeLabel: false,
       tagRef: null
     })
+
     const customNodeClass = (data, node) => {
       if (
         data.label.includes($t('$condition26')) ||
@@ -420,8 +448,8 @@ export default {
     function getAllParent(obj) {
       if (obj.data.cid_path && obj.data.title) {
         state.parentArr.unshift({
-          cid_path: obj.data.cid_path,
           title: geneTreeLabel(obj.data.title, obj.data.status),
+          cid_path: obj.data.cid_path,
           unique_key: obj.data.unique_key
         })
       }
@@ -434,7 +462,7 @@ export default {
       delete condition.value.calculation
       if (!force) {
         if (authVisibleMap.get('gender').value) {
-          condition.value.gender = condition.value.gender || 0
+          condition.value.gender = condition.value.gender || '0'
         }
         if (authVisibleMap.get('date').value) {
           if (!condition.value.date_start) {
@@ -456,7 +484,7 @@ export default {
         })
 
         if (authVisibleMap.get('gender').value) {
-          condition.value.gender = 0
+          condition.value.gender = '0'
         }
 
         if (authVisibleMap.get('date').value) {
@@ -694,31 +722,31 @@ export default {
     async function remoteBrand(value) {
       if (value.length < 2) {
         return
-      };
+      }
 
-      state.brandLoading = true;
+      state.brandLoading = true
 
       const params = {
         keyword: value.trim(),
-        market: props.market === 'amazon' ? 'amazontree' : props.market,
-      };
+        market: props.market === 'amazon' ? 'amazontree' : props.market
+      }
 
       state.brandOptions = []
 
       try {
-        const res = await searchBrand(params);
+        const res = await searchBrand(params)
         if (res.data.code === 20000) {
-          const list = res.data.data.list;
-          state.brandOptions = list.map(item => {
+          const list = res.data.data.list
+          state.brandOptions = list.map((item) => {
             return {
               label: item.name,
               value: item.id,
               inner: setHightLight(item.name, value.trim())
             }
-          });
+          })
         }
       } finally {
-        state.brandLoading = false;
+        state.brandLoading = false
       }
     }
 
@@ -755,7 +783,7 @@ export default {
         await initTreeAndDate()
         state.parentArr = []
         state.parentArr.unshift({
-          title: $t('$condition5'),
+          title: $t(''),
           cid_path:
             !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
@@ -988,7 +1016,6 @@ export default {
         tagInfo: {}
       }
       emit('search')
-      emit('changeBreadcrumb', state.parentArr)
     }
 
     function handleGetTag(params) {
@@ -1143,7 +1170,7 @@ export default {
       amazontree: getAllAuth('AmazonStatEntController')
     }
 
-    onMounted(async () => {
+    async function initComponentData() {
       if (condition.value.cid_path) {
         setTreeHeightAuto()
         await initTreeByCid(condition.value.cid_path)
@@ -1172,7 +1199,7 @@ export default {
       } else {
         await initOption()
         state.parentArr.unshift({
-          title: $t('$condition5'),
+          title: computed(() => $t('$condition5')),
           cid_path:
             !getAllAuth('AllCategory') && props.type === 'ent'
               ? state.treeOption[0].cid_path
@@ -1194,6 +1221,10 @@ export default {
       }
 
       emit('search', state.parentArr)
+    }
+
+    onMounted(async () => {
+      initComponentData()
     })
 
     watch([() => props.type, () => props.market], async () => {
@@ -1216,6 +1247,26 @@ export default {
         if (newVal === 'amazon' && props.type === 'ent') {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
         }
+      }
+    )
+
+    watch(
+      () => state.treeLoading,
+      (newVal) => {
+        if (newVal === false) {
+          emit('updateTreeOption', state.treeOption)
+        }
+      }
+    )
+
+    const langStore = useStore()
+    langStore.watch(
+      (state) => langStore.state.lang.language,
+      (newValue, oldValue) => {
+        initComponentData()
+      },
+      {
+        deep: true
       }
     )
 
@@ -1378,6 +1429,14 @@ export default {
       return false
     })
 
+    const calculationComponent = ref(null)
+
+    function getDefaultCalculation() {
+      if (calculationComponent.value) {
+        calculationComponent.value.getDefaultCalculation()
+      }
+    }
+
     return {
       ...toRefs(state),
       defaultProps,
@@ -1415,7 +1474,10 @@ export default {
       initOption,
       getAllAuth,
       clearOption,
-      handleOpenDialog
+      handleOpenDialog,
+      options,
+      calculationComponent,
+      getDefaultCalculation
     }
   }
 }
@@ -1478,10 +1540,7 @@ export default {
   :deep(.el-tree-node) {
     padding-left: 16px;
     position: relative;
-  }
-
-  :deep(.el-tree-node__children) {
-    // padding-left: 16px;
+    white-space: normal;
   }
 
   :deep(.el-tree-node :last-child::before) {
@@ -1497,37 +1556,32 @@ export default {
   }
 
   :deep(.el-tree-node::before) {
-    border-width: 1px;
-    content: '';
-    left: 10px;
-    position: absolute;
-    right: auto;
-  }
-
-  :deep(.el-tree-node::after) {
-    border-width: 1px;
-    content: '';
-    left: 10px;
-    position: absolute;
-    right: auto;
-  }
-
-  :deep(.el-tree-node::before) {
     border-left: 1px dashed #ddd;
+    border-left-width: 1px;
     bottom: 0;
+    content: '';
     height: 100%;
+    left: 10px;
+    position: absolute;
     top: -26px;
     width: 1px;
   }
 
   :deep(.el-tree-node::after) {
     border-top: 1px dashed #ddd;
+    border-width: 1px;
+    content: '';
     height: 20px;
+    left: 10px;
+    position: absolute;
+    right: auto;
     top: 12px;
     width: 10px;
   }
 
   :deep(.el-tree-node__content) {
+    align-items: flex-start;
+    height: unset;
     padding-left: 0 !important;
   }
 
@@ -1535,35 +1589,13 @@ export default {
     margin-left: -14px;
   }
 
-  // :deep(.el-tree-node__expand-icon:before) {
-  //   content: '+';
-  //   font-size: 15px;
-  //   font-style: normal;
-  //   font-weight: bold;
-  //   color: #0d54ac;
-  // }
-  // :deep(.expanded:before) {
-  //   content: '-';
-  //   font-size: 15px;
-  //   font-style: normal;
-  //   font-weight: bold;
-  //   color: #0d54ac;
-  // }
   :deep(.is-leaf) {
     padding: 0 3px;
     visibility: hidden;
     width: 0;
   }
 
-  // :deep(.el-tree-node__expand-icon.expanded) {
-  //   transform: unset;
-  // }
-
   :deep(.el-tree-node__expand-icon) {
-    // svg {
-    //   display: none;
-    // }
-    // padding-top: 3px;
     color: #0d54ac;
     padding: 2px 4px;
   }
@@ -1591,7 +1623,6 @@ export default {
   }
 
   :deep(.tree) {
-    // 26*5 = 130
     max-height: 130px;
     overflow: hidden;
     transition: height 1s;
@@ -1618,25 +1649,16 @@ export default {
   }
 
   .overlay {
-    display: flex;
     align-items: center;
-    justify-content: center;
-    position: absolute;
-    height:100%;
-    width: 100%;
-    background-color: #A9A9A9;
-    z-index: 100;
-    opacity: 0.5;
+    background-color: #a9a9a9;
     cursor: pointer;
-  }
-
-  :deep(.el-tree-node) {
-    white-space: normal;
-  }
-
-  :deep(.el-tree-node__content) {
-    align-items: flex-start;
-    height: unset;
+    display: flex;
+    height: 100%;
+    justify-content: center;
+    opacity: 0.5;
+    position: absolute;
+    width: 100%;
+    z-index: 100;
   }
 }
 
@@ -1660,10 +1682,11 @@ export default {
 
 .unClickAble {
   color: black !important;
+
   &:hover {
-    text-decoration: none !important;
     color: black !important;
     cursor: unset !important;
+    text-decoration: none !important;
   }
 }
 </style>

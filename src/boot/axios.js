@@ -3,11 +3,11 @@ import { ElMessage } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
-import { BASE_URL } from 'src/api/base.js'
-import { DASHBOARDURL } from 'src/api/dashboard'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { clearLocalStorageExceptReadItem } from 'src/util/localstorage.js'
+import { BASE_URL } from '@/api/base.js'
+import { DASHBOARDURL } from '@/api/dashboard'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
+import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
 // elmessage 单例
 let messageInstance = null
@@ -121,6 +121,31 @@ const api = axios.create({
     // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
+
+const getQueryParams = () => {
+  const params = {}
+  const queryString = window.location.search.substring(1)
+  const pairs = queryString.split('&')
+  pairs.forEach(pair => {
+    const [key, value] = pair.split('=').map(decodeURIComponent)
+    if (key && value !== undefined) {
+      params[key] = value
+    }
+  })
+  return params
+}
+const queryParams = getQueryParams()
+const reloadWithoutLoop = () => {
+  const loopCount = parseInt(queryParams.loopCount, 10) || 0
+  if (loopCount >= 3) {
+    console.error('最大ループ回数に達しました。APIレスポンスを確認して下さい');
+    ElMessage.error('サービスに障害が発生しています。')
+  } else {
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.set('loopCount', loopCount + 1)
+    window.location.href = currentUrl.toString()
+  }
+}
 let authAlertCount = 0
 
 api.interceptors.response.use(
@@ -134,7 +159,7 @@ api.interceptors.response.use(
     ) {
       authAlertCount++
       clearLocalStorageExceptReadItem()
-      window.location.reload(true)
+      reloadWithoutLoop()
       return
     }
     return Promise.resolve(response)
@@ -159,7 +184,7 @@ api.interceptors.response.use(
       ) {
         authAlertCount++
         clearLocalStorageExceptReadItem()
-        window.location.reload(true)
+        reloadWithoutLoop()
         return
       }
       const code = err.response.data.code
@@ -225,6 +250,9 @@ api.interceptors.response.use(
 api.interceptors.request.use(
   function (config) {
     config.dl_type = config.data?.dl_type
+
+    // add lang
+    config.headers.Lang = store.state.lang.language || 'ja'
 
     const queryData = config.data
     if (queryData.market) {

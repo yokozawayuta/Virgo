@@ -80,19 +80,20 @@ import Oldie from 'highcharts/modules/oldie'
 import Variwide from 'highcharts/modules/variwide'
 import Xrange from 'highcharts/modules/xrange'
 
-import { getPriceDifferData, dlGetPriceDifferData } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { colorArr } from 'src/util/chart'
-import { numFormat, formatSkuUnit } from 'src/util/numFormat'
+import { getPriceDifferData, dlGetPriceDifferData } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import store from '@/store/index.js'
+import { colorArr } from '@/util/chart'
+import { numFormat, formatSkuUnit } from '@/util/numFormat'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
 Xrange(Highcharts)
 Exporting(Highcharts)
 Oldie(Highcharts)
 Variwide(Highcharts)
+
 export default {
   components: { ResultFrame, ChartFrame, NTable },
   name: 'CategoryPrice',
@@ -173,11 +174,11 @@ export default {
         {
           label:
             prop.condition.show_type === 'sales'
-              ? (prop.condition.group_type === 'maker'
+            ? (prop.condition.group_type === 'maker'
                 ? `${$t('$stat_maker')}/${$t('$stat_sale')}(${$t('$stat_thousand_money')})`
                 : `${$t('$stat_brand_name')}/${$t('$stat_sale')}(${$t('$stat_thousand_money')})`)
               : prop.condition.show_type === 's_item_count'
-                ? (prop.condition.group_type === 'maker'
+              ? (prop.condition.group_type === 'maker'
                   ? `${$t('$stat_maker')}/${$t('$sku')}(${$t('$sku_unit')})`
                   : `${$t('$stat_brand_name')}/${$t('$sku')}(${$t('$sku_unit')})`)
                 : (prop.condition.group_type === 'maker'
@@ -263,7 +264,7 @@ export default {
         group_type: prop.condition.group_type,
         dl_type: downloadType, // 下载方式
         brand_id: prop.condition?.brand_id, // ブランドID
-        brand_title: prop.condition?.brand_title, // ブランド名
+        brand_title: prop.condition?.brand_title // ブランド名
       }
       return obj
     }
@@ -453,14 +454,12 @@ export default {
                 const price = e.point.name.split('-')
                 price[1] = price[1].split('(')[0]
                 if (
-                  e.point.series.name !== 'その他メーカー'
-                  && e.point.series.name !== 'その他ブランド'
+                  e.point.series.name !== 'その他メーカー' &&
+                  e.point.series.name !== 'その他ブランド'
                 ) {
-                  if(prop.condition?.group_type === 'brand') {
-                    console.log(11111,jumpName)
+                  if (prop.condition?.group_type === 'brand') {
                     openDialogWithBrand(jumpName, price[0], price[1])
                   } else {
-                    console.log(22222,jumpName)
                     openDialogWithMaker(jumpName, price[0], price[1])
                   }
                 }
@@ -657,8 +656,8 @@ export default {
     padding: 6px 12px 7px;
   }
 }
-</style>
-<style>
+
+// maybe global style
 .highcharts-point-hover {
   cursor: pointer;
 }

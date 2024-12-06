@@ -95,16 +95,16 @@ import { useStore } from 'vuex'
 
 import { cloneDeep } from 'lodash'
 
-import { useChart } from 'src/util/chart.js'
+import ChartFrame from '@/components/ChartFrame'
+import NButton from '@/components/NButton'
+import { useChart } from '@/util/chart.js'
 import {
   getShare,
   formatSalesUnit,
   formatNumUnit,
   numFormat
-} from 'src/util/numFormat.js'
+} from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
 export default {
   name: 'Pie1',
   components: {
@@ -146,7 +146,7 @@ export default {
                             </tr>
                             </tbody>
                         </table>
-                      
+
                         `
           const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html

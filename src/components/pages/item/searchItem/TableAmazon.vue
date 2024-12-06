@@ -88,6 +88,7 @@
 <script>
 import { defineComponent, inject, reactive, toRefs, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
@@ -98,27 +99,26 @@ import {
   getCatalogList,
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { NDownLoad, getSmallImg, useMixPagination, numFormat } from 'src/util/'
-
+} from '@/api/item.js'
+import { $t } from '@/boot/i18n'
 import {
   ChartFrame,
   NButton,
   NTable,
   ResultFrame,
   Tooltip
-} from 'src/components/'
-import NSelect from 'src/components/form/NSelect'
+} from '@/components/'
+import NSelect from '@/components/form/NSelect'
 import {
   ItemNoticeDialog,
   ItemNoticePanel,
   Vhtml
-} from 'src/components/pages/item/'
+} from '@/components/pages/item/'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
+import store from '@/store/index.js'
+import { NDownLoad, getSmallImg, useMixPagination, numFormat } from '@/util/'
 
-import { getLocal } from 'src/pages/shop/list/compare/compare'
-import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   inheritAttrs: false,
   name: 'searchItemTableAmazon',
@@ -172,7 +172,26 @@ export default defineComponent({
       formSize: inject('formSize'),
       myCurPage: 1,
       compareRef: null,
-      tableName: [
+      tableName: []
+    })
+    if (getLocal(state.market + 'itemSearchCondition')) {
+      state.myCurPage = getLocal(state.market + 'itemSearchCondition').curPage
+    }
+    // const checkInclude = (code) => {
+    //   const arr = pickupItems.value || []
+    //   return (
+    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+    //   )
+    // }
+    // const pushItems = (params) => {
+    //   if (pickupItems.value?.length < 20) {
+    //     state.compareRef.addItem(params)
+    //   }
+    // }
+
+    const getTableName = () => {
+      state.tableName = []
+      state.tableName.push(
         {
           label: $t('$asin'),
           width: 120,
@@ -658,22 +677,11 @@ export default defineComponent({
             return vueElement
           }
         }
-      ]
-    })
-    if (getLocal(state.market + 'itemSearchCondition')) {
-      state.myCurPage = getLocal(state.market + 'itemSearchCondition').curPage
+      )
     }
-    // const checkInclude = (code) => {
-    //   const arr = pickupItems.value || []
-    //   return (
-    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
-    //   )
-    // }
-    // const pushItems = (params) => {
-    //   if (pickupItems.value?.length < 20) {
-    //     state.compareRef.addItem(params)
-    //   }
-    // }
+
+    getTableName()
+
     const clearItems = () => {
       pickupItems.value = []
     }
@@ -919,6 +927,14 @@ export default defineComponent({
         }
       }
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        getTableName()
+      }
+    )
     return {
       cellStyle,
       headerCellStyle,

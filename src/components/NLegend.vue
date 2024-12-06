@@ -33,7 +33,7 @@
   </div>
 </template>
 <script>
-import { colorArr } from 'src/util/chart.js'
+import { colorArr } from '@/util/chart.js'
 export default {
   name: 'NLegend',
   props: {

@@ -110,25 +110,24 @@ import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 
-import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
+import { ITEM_URL, getItemTrackData, getItemInfo } from '@/api/item'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame.vue'
+import ConditionFrame from '@/components/ConditionFrame.vue'
+import NButton from '@/components/NButton.vue'
+import NTable from '@/components/NTable.vue'
+import ResultFrame from '@/components/ResultFrame.vue'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import NSelect from '@/components/form/NSelect.vue'
+import { TableRow } from '@/components/pages/item/track/TableRow'
+import store from '@/store/index.js'
 import {
   arrayToString,
   filterParams,
   getAddDate,
   NDownLoad,
   usePagination
-} from 'src/util'
-
-import ChartFrame from 'src/components/ChartFrame.vue'
-import ConditionFrame from 'src/components/ConditionFrame.vue'
-import NButton from 'src/components/NButton.vue'
-import NTable from 'src/components/NTable.vue'
-import ResultFrame from 'src/components/ResultFrame.vue'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-import { TableRow } from 'src/components/pages/item/track/TableRow'
+} from '@/util'
 
 const router = useRouter()
 const route = useRoute()
@@ -371,8 +370,8 @@ const validate = () => {
 
 .errorMsg1 {
   color: red;
+  font-size: 12px;
   height: 12px;
   line-height: 12px;
-  font-size: 12px;
 }
 </style>

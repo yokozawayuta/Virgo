@@ -5,8 +5,8 @@ import {
   handleBlock,
   getReadList,
   addReadList
-} from 'src/util/plan.js'
-import 'src/types/plan.js'
+} from '@/util/plan.js'
+import '@/types/plan.js'
 
 export const fetchDataPlanning = async (context) => {
   try {
@@ -207,7 +207,7 @@ export const getData = async (context, blockId) => {
   try {
     const renderer = new MyNotionRenderer()
     context.commit('loading', true)
-    context.commit('initBlock', '')
+    context.commit('updateBlock', '')
     const data = await getNotionData(blockId)
     const blockList = data.results
     // use Promise.all() to make responses in right order
@@ -228,10 +228,13 @@ export const getData = async (context, blockId) => {
       })
     )
     context.commit('loading', false)
+
+    let result = ''
     responses.forEach((response) => {
-      const result = response.replace(/<a href=/g, '<a target="_blank" href=')
-      context.commit('addBlock', result)
+      const block = response.replace(/<a href=/g, '<a target="_blank" href=')
+      result += block
     })
+    context.commit('updateBlock', result)
   } catch (e) {
     throw new Error('handle data blocks error:' + e)
   }

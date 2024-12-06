@@ -53,7 +53,6 @@ const trend = {
   $trend_index17: '表示内容',
   $trend_index18: 'Top20ブランド',
 
-
   $trend_line8: '流通額推移',
   $trend_line9: '前月比',
   $trend_line10: '前年同月比',
@@ -67,7 +66,7 @@ const trend = {
   $trend_table9: '先月比',
   $trend_table10: '全ジャンル情勢',
   $trend_table11: '販売量（個）',
-  $trend_table12: 'タグ名',
+  $trend_table12: 'タグ名'
 }
 
 const hotShop = {
@@ -196,15 +195,19 @@ const condition = {
 
   $condition29: 'ver2017',
   $condition30: '正式版',
-  $condition31: 'ver2018',
-  $condition32: '正式版',
   $condition33: '※ver2017は2023/11/15 廃止予定',
+
   $condition34: '価格フォーマットエラー',
-  $condition35: '旧',
-  $condition36: 'ver4.0',
-  $condition37: '※ver2018は2024/11/15 廃止予定',
   $condition38: 'タグ情報を解除',
-  $condition39: 'ブランド'
+  $condition39: 'ブランド',
+
+  // Algo
+  $rakutenV2: 'ver2023',
+  $rakutenV3: 'ver2024(β版)',
+  $yahooV2: 'ver2023',
+  $yahooV3: 'ver2024(β版)',
+  $amazonV3: 'ver2023',
+  $amazonV4: 'ver2024(β版)',
 }
 
 const maker = {
@@ -363,7 +366,7 @@ export default {
 
   $stat_brand_tooltip:
     'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
-  $stat_category_constitute: 'ジャンルー構成',
+  $stat_category_constitute: 'ジャンル構成',
   $stat_category_tooltip:
     '表示されている数値は、期間選択、メーカー、ショップ、価格等の条件組み合わせには一部対応しておりません。',
   $stat_category_tooltip1:
@@ -423,9 +426,32 @@ export default {
   $stat_add_item_title17: '登録ができません',
   $stat_add_item_title18: '削除のジャンルを見る',
   $stat_add_item_title19: 'データありません',
+  $showType: '表示形式',
+  $keywordSearch: '検索キーワード',
+  $searchType_market: 'プラットフォーム別',
+  $segmentType_market: 'プラットフォーム',
+  $searchType_jan: ' すべて',
+  $switchBar: '合せて表示',
+  $switchBar2: '分けて表示',
+  $dateRange: '期間',
+  $compareDateRange: '比較期間',
+  $compareDateRange2: '比較期間選択',
+  $compareChart: '比較グラフ',
+  $percent: 'シェア',
+  $all2: '全体',
+  $share: '比率',
+  $categorySetting: 'ジャンル設定',
+  $categorySetting_save: '保存する',
+  $categorySetting_close: '閉鎖する',
+  $categorySetting_length: 'ジャンル数',
+  $categorySetting_max: 'ジャンルは最大20個設定できます。',
+  $category_add: 'ジャンル追加',
+  $category_del: 'ジャンル削除',
   $stat_latest_price: '最新価格(円)',
   $stat_latest_price_tooltip: 'Nintが保有するクロールデータの最新価格',
   $stat_avg_price_tooltip: '指定期間売上÷指定期間販売量',
+  $stat_10_maker: 'TOP10メーカー',
+  $stat_new: '新',
   ...trend,
   ...hotShop,
   ...scale,

@@ -31,12 +31,11 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'quasar'
 
-import { getMonthsInRange } from 'src/util/date.js'
 
-import { ConditionFrame, NButton } from 'src/components/'
-import NSelect from 'src/components/form/NSelect'
-
-import { getLocal } from 'src/pages/shop/list/compare/compare'
+import { ConditionFrame, NButton } from '@/components/'
+import NSelect from '@/components/form/NSelect'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import { getMonthsInRange } from '@/util/date.js'
 export default defineComponent({
   name: 'RankingCondition',
   components: {

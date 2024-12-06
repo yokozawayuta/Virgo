@@ -105,34 +105,34 @@ import {
   onMounted
 } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { debounce } from 'lodash'
-
-import { getTopItemList } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
-import { getMonthsInRange } from 'src/util/date'
-import { filterParams, setShopSession } from 'src/util/diff'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
-
-import CategoryCascade from 'src/components/CategoryCascade.vue'
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-import { ItemNoticePanel } from 'src/components/pages/item/'
 
 import { getAdTypeList } from '../commonJs/shopAdType'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
 import { getLocal } from '../list/compare/compare'
 import ItemCompare from '../list/compare/itemCompare.vue'
 
+import { getTopItemList } from '@/api/shop/shop.js'
+import { $t } from '@/boot/i18n'
+import CategoryCascade from '@/components/CategoryCascade.vue'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NTable from '@/components/NTable'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip.vue'
+import NSelect from '@/components/form/NSelect.vue'
+import { ItemNoticePanel } from '@/components/pages/item/'
+import router from '@/router/index.js'
+import { getMonthsInRange } from '@/util/date'
+import { filterParams, setShopSession } from '@/util/diff'
+import { NDownLoad } from '@/util/download'
+import { getSmallImg } from '@/util/getSmallImg.js'
+import { useMixPagination } from '@/util/mixPagination.js'
+import { numFormat } from '@/util/numFormat'
 // import RakutenPlanIconVue from '../component/rakutenPlanIcon/RakutenPlanIcon.vue'
+
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，item_title, ad_type, date, sort_type,order_type
 export default {
   components: {
@@ -224,6 +224,7 @@ export default {
       order: params.order_type === 'desc' ? 'descending' : 'ascending'
     })
     function getTableName() {
+      state.tableData = []
       state.tableName = [
         // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
         {
@@ -650,6 +651,14 @@ export default {
     const submit = debounce(function () {
       getData('search', '')
     }, 500)
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        getTableName()
+      }
+    )
     return {
       ...toRefs(state),
       loading,

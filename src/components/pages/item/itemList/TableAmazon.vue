@@ -54,13 +54,13 @@
         <div class="q-mr-md" v-if="!editRemarkStatus">
           <NButton colorType="white" @Click="changeRemarkStatus">
             <q-icon name="far fa-edit "></q-icon>
-            編集
+            {{ $t('$edit') }}
           </NButton>
         </div>
         <div class="q-mr-md" v-else>
           <NButton colorType="white" @Click="changeRemarkStatus">
             <q-icon name="fas fa-save"></q-icon>
-            保存
+            {{ $t('$save') }}
           </NButton>
         </div>
       </template>
@@ -137,6 +137,8 @@ import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
+import { useRemark } from './useRemark.js'
+
 import {
   getItemList,
   getCatalogs,
@@ -144,33 +146,30 @@ import {
   deleteItems,
   moveItem,
   RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import {
-  getSmallImg,
-  useMixPagination,
-  downloadCsv,
-  downloadExcel,
-  numFormat
-} from 'src/util/'
-
+} from '@/api/item.js'
+import { $t } from '@/boot/i18n'
 import {
   ChartFrame,
   NButton,
   NTable,
   ResultFrame,
   Tooltip
-} from 'src/components/'
-import NSelect from 'src/components/form/NSelect'
-import { ItemNoticePanel, Vhtml } from 'src/components/pages/item/'
-import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
-import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
+} from '@/components/'
+import NSelect from '@/components/form/NSelect'
+import { ItemNoticePanel, Vhtml } from '@/components/pages/item/'
+import ItemConfirmDialog from '@/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
+import ItemDeleteItemDialog from '@/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
+import ItemCompareDialog from '@/pages/shop/compare/ItemCompareDialog.vue'
+import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
+import store from '@/store/index.js'
+import {
+  getSmallImg,
+  useMixPagination,
+  downloadCsv,
+  downloadExcel,
+  numFormat
+} from '@/util/'
 
-import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
-import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
-
-import { useRemark } from './useRemark.js'
 export default defineComponent({
   name: 'ItemList',
   components: {
@@ -454,7 +453,7 @@ export default defineComponent({
       const delParams = {
         market: state.market,
         unique_item_codes: cloneDeep(state.unique_item_codes),
-        catalog_id: 0
+        catalog_id: route.query?.catalogId ?? 0
       }
       deleteItems(delParams)
         .then((res) => {

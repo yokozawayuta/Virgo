@@ -103,14 +103,14 @@
 <script>
 import { reactive, toRefs, toRaw, ref, computed, watch } from 'vue'
 
-import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import { maxNumber } from 'src/util'
-import { getMonthsInRange } from 'src/util/date.js'
-
-import { getLocal } from 'src/pages/shop/list/compare/compare'
-
 import Category from '../compentent/category.vue'
+
+import { getDateRange as getDateRangeApi } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import { maxNumber } from '@/util'
+import { getMonthsInRange } from '@/util/date.js'
+
 export default {
   name: 'ShopCategoryCondition',
   components: { Category },
@@ -268,13 +268,13 @@ export default {
     function getCategory(cid) {
       condition.cid_path = cid
       const map = {
-        1: '一',
-        2: '二',
-        3: '三',
-        4: '四',
-        5: '五',
-        6: '六',
-        7: '七'
+        1: $t('$one'),
+        2: $t('$two'),
+        3: $t('$three'),
+        4: $t('$four'),
+        5: $t('$five'),
+        6: $t('$six'),
+        7: $t('$seven')
       }
       level.value = map[categoryRef.value.categoryList.length]
     }

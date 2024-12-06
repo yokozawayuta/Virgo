@@ -30,19 +30,21 @@
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, watch } from 'vue'
+import { computed, defineComponent, reactive, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
-
-import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
+import { useStore } from 'vuex'
 
 import PersonalInformation from './PersonalInformation.vue'
 import ResetPassword from './ResetPassword.vue'
+
+import { $t } from '@/boot/i18n'
+import router from '@/router/index.js'
+
 export default defineComponent({
   components: { PersonalInformation, ResetPassword },
   setup() {
     const route = useRoute()
-
+    const langStore = useStore()
     const state = reactive({
       breadCrumb: [],
       market: route.query?.Cpage || 'rakuten',
@@ -62,25 +64,25 @@ export default defineComponent({
       }
     }
 
-    const tabList = [
+    const tabList = computed(() => [
       {
         type: 'information',
-        name: '会員情報',
+        name: $t('$personalInformation'),
         icon: ['fas', 'fa-cubes'],
         path: 'personalInformation',
         href: `${process.env.BASEURL}/v/personal/information?Cpage=${state.market}`
       },
       {
         type: 'password',
-        name: 'パスワード変更',
+        name: $t('$personalPassword'),
         icon: ['fas', 'fa-cubes'],
         path: 'personalPassword',
         href: `${process.env.BASEURL}/v/personal/password?Cpage=${state.market}`
       }
-    ]
+    ])
 
     watch(
-      () => route.path,
+      [() => route.path, () => langStore.state.lang.language],
       (newVal, oldval) => {
         state.breadCrumb = []
         state.breadCrumb.push(
@@ -94,10 +96,10 @@ export default defineComponent({
         )
         if (route.path.indexOf('/personal/information') > -1) {
           state.tab = 'information'
-          state.breadCrumb.push({ title: '会員情報' })
+          state.breadCrumb.push({ title: $t('$personalInformation') })
         } else if (route.path.indexOf('/personal/password') > -1) {
           state.tab = 'password'
-          state.breadCrumb.push({ title: 'パスワード変更' })
+          state.breadCrumb.push({ title: $t('$personalPassword') })
         }
       },
       {
@@ -114,4 +116,3 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss"></style>

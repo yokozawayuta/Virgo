@@ -12,9 +12,11 @@
     ></Bar1>
     <Pie1
       v-if="
-        finish && !loading && (dataSegmentType === 'maker' || dataSegmentType === 'brand')
+        finish &&
+        !loading &&
+        (dataSegmentType === 'maker' || dataSegmentType === 'brand')
       "
-      :title="segmentTypeMap[dataSegmentType] + $t('$scale_pie1')"
+      :title="title"
       :containOther="true"
       :data="data"
       :segmentType="dataSegmentType"
@@ -25,14 +27,7 @@
     ></Pie1>
     <Pie1
       v-if="finish && !loading"
-      :title="
-        segmentTypeMap[dataSegmentType] +
-        (
-          (dataSegmentType === 'maker' || dataSegmentType === 'brand')
-            ? $t('$scale_index1')
-            : $t('$scale_pie1')
-        )
-      "
+      :title="title"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -52,16 +47,15 @@
   </ResultFrame>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
-
-import { getScaleData, dlGetScaleData } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-
-import ResultFrame from 'src/components/ResultFrame'
+import { computed, reactive, toRefs } from 'vue'
 
 import Bar1 from './Bar1.vue'
 import Pie1 from './Pie1.vue'
 import Table1 from './Table1.vue'
+
+import { getScaleData, dlGetScaleData } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import ResultFrame from '@/components/ResultFrame'
 
 export default {
   name: 'TrendIndex',
@@ -79,13 +73,25 @@ export default {
       finish: false,
       data: {},
       dataSegmentType: '',
-      dataShowType: '',
-      segmentTypeMap: {
-        category: $t('$trend_tablep4'),
-        maker: $t('$trend_tablep5'),
-        gender: $t('$trend_tablep6'),
-        price_segment: $t('$trend_tablep7'),
-        brand: $t('$trend_tablep8'),
+      dataShowType: ''
+    })
+
+    const segmentTypeMap = computed(() => ({
+      category: $t('$trend_tablep4'),
+      maker: $t('$trend_tablep5'),
+      gender: $t('$trend_tablep6'),
+      price_segment: $t('$trend_tablep7'),
+      brand: $t('$trend_tablep8')
+    }))
+
+    const title = computed(() => {
+      if (
+        state.dataSegmentType === 'maker' ||
+        state.dataSegmentType === 'brand'
+      ) {
+        return segmentTypeMap.value[state.dataSegmentType] + $t('$scale_index1')
+      } else {
+        return segmentTypeMap.value[state.dataSegmentType] + $t('$scale_pie1')
       }
     })
 
@@ -128,7 +134,8 @@ export default {
       ...toRefs(state),
       getData,
       handleDownload,
-      handleResearch
+      handleResearch,
+      title
     }
   }
 }

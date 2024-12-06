@@ -40,19 +40,18 @@ import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
-import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
-import { $t } from 'src/boot/i18n'
-import { dateIsSameOrBefore, dayRangInMonth } from 'src/util/diff.js'
-import { NDownLoad } from 'src/util/download'
-
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
-import NDatePicker from 'src/components/form/NDatePicker'
-
 import { disabledDate, initDate } from '../../commonJs/date.js'
 import { getLocal } from '../../list/compare/compare'
 import Chart from './Chart'
+
+import { getShopTrendSales, SHOP_URL } from '@/api/shop.js'
+import { $t } from '@/boot/i18n'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import ResultFrame from '@/components/ResultFrame'
+import NDatePicker from '@/components/form/NDatePicker'
+import { dateIsSameOrBefore, dayRangInMonth } from '@/util/diff.js'
+import { NDownLoad } from '@/util/download'
 
 export default {
   name: 'Index',

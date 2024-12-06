@@ -135,20 +135,19 @@
 import { computed, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { getReportConfig, getShopStrategyData } from 'src/api/dashboard'
-import { $t } from 'src/boot/i18n'
-import { NDownLoad, getSmallImg, useMixPagination, getHtml } from 'src/util/'
+import { getReportConfig, getShopStrategyData } from '@/api/dashboard'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable.vue'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip.vue'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import NSelect from '@/components/form/NSelect.vue'
+import HtmlText from '@/pages/shop/component/htmlText.vue'
+import { NDownLoad, getSmallImg, useMixPagination, getHtml } from '@/util/'
 
-import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable.vue'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-
-import HtmlText from 'src/pages/shop/component/htmlText.vue'
 export default {
   components: {
     ConditionFrame,
@@ -172,12 +171,12 @@ export default {
       checkAll: false,
       ad_type: 'web',
       adsList: [
-        { label: 'web広告', value: 'web' },
-        { label: 'RPP広告', value: 'search' },
-        { label: 'メルマガ', value: 'mail' },
-        { label: '価格変更', value: 'price' },
-        { label: 'ポイント変倍', value: 'point' },
-        { label: '改名', value: 'title' }
+        { label: $t('$webAd'), value: 'web' },
+        { label: $t('$rppAd'), value: 'search' },
+        { label: $t('$mailMagazine'), value: 'mail' },
+        { label: $t('$priceChange'), value: 'price' },
+        { label: $t('$pointMultiplier'), value: 'point' },
+        { label: $t('$rename'), value: 'title' }
       ],
       tableName: [],
       tableName1: []
@@ -460,6 +459,7 @@ export default {
 .red {
   color: rgb(255 0 0);
 }
+
 .main-box {
   background: #fff;
   border: 1px solid transparent;

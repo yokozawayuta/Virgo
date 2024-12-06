@@ -61,22 +61,22 @@ import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { getNoticeInfo, getMarketingNoticeInfo } from 'src/api/shop'
-import { getScaleData, _handleParams } from 'src/api/stat'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { isAmazonSelfShop } from 'src/util'
-import { NDownLoad } from 'src/util/download'
-import { numFormat } from 'src/util/numFormat'
-
-import ChartFrame from 'src/components/ChartFrame.vue'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable.vue'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-
 import Total from './component/Total.vue'
 import addShopDialogVue from './component/addShopDialog.vue'
+
+import { getNoticeInfo, getMarketingNoticeInfo } from '@/api/shop'
+import { getScaleData, _handleParams } from '@/api/stat'
+import { $t } from '@/boot/i18n'
+import ChartFrame from '@/components/ChartFrame.vue'
+import NButton from '@/components/NButton'
+import NTable from '@/components/NTable.vue'
+import ResultFrame from '@/components/ResultFrame'
+import Tooltip from '@/components/Tooltip.vue'
+import store from '@/store/index.js'
+import { isAmazonSelfShop } from '@/util'
+import { NDownLoad } from '@/util/download'
+import { numFormat } from '@/util/numFormat'
+
 export default {
   name: 'SimpleHotItem',
   components: {
@@ -679,6 +679,7 @@ export default {
 .select-sales {
   min-height: 93px !important;
 }
+
 :deep(
     .el-table__body-wrapper .el-table-column--selection > .cell,
     .el-table__header-wrapper .el-table-column--selection > .cell

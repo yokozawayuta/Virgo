@@ -1,28 +1,30 @@
-# EC (ec)
+# Virgo
 
-A Quasar Project
+ECommerce frontend
 
-## Install the dependencies
-```bash
-yarn
-# or
-npm install
+# Development Environment Setup
+
+[環境構築ドキュメント](https://www.notion.so/nint/Virgo-github-fff173b0087880f2a984c8f1c6a4fd43)
+
+## Start containers
+```
+make up
+```
+## Stop containers
+```
+make down
 ```
 
-### Start the app in development mode (hot-code reloading, error reporting, etc.)
-```bash
-quasar dev
-```
+# Release procedure Setup
 
+[リリースドキュメント](https://www.notion.so/nint/12fe197d6d5f442381796c12d08dcb5d)
 
-### Lint the files
+## Lint the files
 ```bash
 yarn lint
 # or
 npm run lint
 ```
-
-
 
 ### Build the app for production
 ```bash

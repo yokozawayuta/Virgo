@@ -133,10 +133,10 @@
 <script>
 import { defineComponent, reactive, ref, nextTick, toRefs, watch } from 'vue'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton.vue'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import Top10PieChart from 'src/components/pages/item/itemPriceTrend/Top10PieChart.vue'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton.vue'
+import NDatePicker from '@/components/form/NDatePicker.vue'
+import Top10PieChart from '@/components/pages/item/itemPriceTrend/Top10PieChart.vue'
 export default defineComponent({
   components: {
     ConditionFrame,
@@ -223,6 +223,7 @@ export default defineComponent({
 .item-image {
   height: 150px;
 }
+
 .asin-more-dialog-body {
   display: grid;
   gap: 5px;
@@ -249,6 +250,7 @@ export default defineComponent({
   grid-template-columns: repeat(3, 1fr);
   margin-bottom: 5px;
 }
+
 .open-more-dialog {
   color: #337ab7;
   height: auto !important;
@@ -275,6 +277,7 @@ export default defineComponent({
   height: 44px;
   line-height: 44px;
 }
+
 p {
   margin-bottom: 5px;
 }

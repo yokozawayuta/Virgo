@@ -337,26 +337,12 @@
 </template>
 
 <script>
-import { computed, toRefs, reactive, onMounted } from 'vue'
+import { computed, toRefs, reactive, onMounted, watch } from 'vue'
+import { useStore } from 'vuex'
 
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { debounce } from 'quasar'
-
-import {
-  setReport as setReportApi,
-  DASHBOARDURL,
-  deleteReport as deleteReportApi,
-  getReportConfig,
-  getReportData,
-  copyReport as copyReportApi,
-  updateReportTitle as renameReportApi
-} from 'src/api/dashboard.js'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/index.js'
-
-import { NButton, NInput } from 'src/components/index.js'
 
 import {
   TitleTrack,
@@ -380,6 +366,20 @@ import {
 import fakeData from './fakeData.json'
 import ShopCompetitionCondition from './shopCompetition/shopCompetitionCondition.vue'
 import ShopCompetitionDay from './shopCompetition/shopCompetitionDay.vue'
+
+import {
+  setReport as setReportApi,
+  DASHBOARDURL,
+  deleteReport as deleteReportApi,
+  getReportConfig,
+  getReportData,
+  copyReport as copyReportApi,
+  updateReportTitle as renameReportApi
+} from '@/api/dashboard.js'
+import { $t } from '@/boot/i18n'
+import { NButton, NInput } from '@/components/index.js'
+import store from '@/store/index.js'
+import { NDownLoad } from '@/util/index.js'
 
 export default {
   name: 'Report',
@@ -426,19 +426,21 @@ export default {
     }
   },
   setup(props, { emit }) {
-    const type2TitleMap = {
-      1: '【 ' + $t('$dashboard_report_1') + '】',
-      2: '【 ' + $t('$dashboard_report_2') + '】',
-      3: '【 ' + $t('$dashboard_report_3') + '】',
-      4: '【 ' + $t('$dashboard_report_4') + '】',
-      5: '【 ' + $t('$dashboard_report_5') + '】',
-      6: '【 ' + $t('$dashboard_report_6') + '】',
-      7: '【 ' + $t('$dashboard_report_7') + '】',
-      8: '【 ' + $t('$dashboard_report_8') + '】',
-      9: '【 ' + $t('$dashboard_report_11') + '】',
-      10: 'AIショップ分析レポート',
-      11: 'AI商品分析レポート'
-    }
+    const type2TitleMap = computed(() => {
+      return {
+        1: '【 ' + $t('$dashboard_report_1') + '】',
+        2: '【 ' + $t('$dashboard_report_2') + '】',
+        3: '【 ' + $t('$dashboard_report_3') + '】',
+        4: '【 ' + $t('$dashboard_report_4') + '】',
+        5: '【 ' + $t('$dashboard_report_5') + '】',
+        6: '【 ' + $t('$dashboard_report_6') + '】',
+        7: '【 ' + $t('$dashboard_report_7') + '】',
+        8: '【 ' + $t('$dashboard_report_8') + '】',
+        9: '【 ' + $t('$dashboard_report_11') + '】',
+        10: '【 ' + $t('$dashboard_report_12') + '】',
+        11: '【 ' + $t('$dashboard_report_13') + '】'
+      }
+    })
 
     // 如果传入reportId 就是有条件已生成的report 否则就是一个空report
     const emptyReport = computed(() => {
@@ -799,7 +801,7 @@ export default {
 
     function init() {
       if (emptyReport.value) {
-        state.reportTitleVal = type2TitleMap[props.reportType]
+        state.reportTitleVal = type2TitleMap.value[props.reportType]
       } else {
         state.reportTitleVal = props.reportTitle
       }
@@ -833,6 +835,14 @@ export default {
     const getAllAuth = (auth) => {
       return store.getters['example/getAllAuth'](auth)
     }
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        init()
+      }
+    )
 
     return {
       ...toRefs(state),

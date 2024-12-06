@@ -9,7 +9,7 @@
       ref="formRef"
     >
       <el-form-item :label="$t('$dashboard_report_type')">
-        <span class="condition-title">レポート簡易分析</span>
+        <span class="condition-title">{{ $t('$simpleAnalysisReport') }}</span>
       </el-form-item>
       <el-form-item :label="$t('$dashboard_report_title')" prop="report_title">
         <el-input
@@ -19,7 +19,7 @@
           maxlength="50"
         ></el-input>
       </el-form-item>
-      <el-form-item label="モール" prop="market">
+      <el-form-item :label="$t('$mall')" prop="market">
         <el-select
           v-model="condition.market"
           @change="updateMall"
@@ -29,7 +29,7 @@
           <el-option label="Yahoo" value="yahoo"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="自社ショップ" prop="platform_shop_code">
+      <el-form-item :label="$t('$ownShop')" prop="platform_shop_code">
         <el-select v-model="condition.platform_shop_code">
           <span v-if="condition.market === 'rakuten'">
             <el-option
@@ -62,9 +62,9 @@ import { defineProps, onMounted, reactive, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { getMyShop } from 'src/api/company'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
+import { getMyShop } from '@/api/company'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
 const props = defineProps({
   defaultCondition: {}
 })
@@ -72,7 +72,7 @@ const props = defineProps({
 const formRef = ref(null)
 
 const condition = reactive({
-  report_title: '【 ショップ簡易分析】',
+  report_title: $t('$simpleAnalysisReport'),
   market: 'rakuten',
   ...props.defaultCondition
 })
@@ -106,7 +106,7 @@ const validatePass = (type) => {
       callback(new Error($t('$warning_market')))
     }
     if (!isStatTrendValid && type === 'report_title') {
-      ElMessage.error('権限がありません')
+      ElMessage.error($t('$permissionDenied'))
       callback(new Error(''))
     }
     callback()
@@ -154,7 +154,7 @@ const getMyShops = async () => {
       }
     }
   } catch (e) {
-    ElMessage('通信に失敗しました。')
+    ElMessage($t('$communicationFailed'))
   }
 }
 

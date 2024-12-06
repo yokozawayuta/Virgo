@@ -26,13 +26,13 @@ import {
   watch
 } from 'vue'
 
-import { $t } from 'boot/i18n.js'
 import * as echarts from 'echarts'
 
-import { getRotate } from 'src/util/chartsRotate.js'
-import { numFormat, formatSalesUnit } from 'src/util/numFormat.js'
+import { $t } from '@/boot/i18n.js'
+import ChartFrame from '@/components/ChartFrame'
+import { getRotate } from '@/util/chartsRotate.js'
+import { numFormat, formatSalesUnit } from '@/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
 export default defineComponent({
   name: 'Chart',
   components: {

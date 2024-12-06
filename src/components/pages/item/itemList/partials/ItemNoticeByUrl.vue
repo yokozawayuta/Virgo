@@ -24,8 +24,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash'
 
-import { noticeItemByUrl, noticeItems } from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
+import { noticeItemByUrl, noticeItems } from '@/api/item.js'
+import { $t } from '@/boot/i18n'
 export default defineComponent({
   name: 'FilterForm',
   components: {},
@@ -97,7 +97,7 @@ export default defineComponent({
         item_url: trimmed(state.inputUrl),
         catalog_id: state.catalogId
       }).then((res) => {
-        if (state.ngList.includes(state.inputUrl)) {
+        if (state.ngList.includes(trimmed(state.inputUrl))) {
           ElMessage.error($t('$alreadyTracked'))
         } else if (res.data.data.failure) {
           ElMessage.error($t('$noSalesInLastThirtyDays'))
