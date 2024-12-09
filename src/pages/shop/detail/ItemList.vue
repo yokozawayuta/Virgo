@@ -111,8 +111,9 @@
   ></ItemNoticePanel>
 </template>
 <script>
-import { computed, reactive, toRefs, ref, nextTick, onMounted } from 'vue'
+import { computed, reactive, toRefs, ref, nextTick, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import { debounce } from 'lodash'
 
@@ -904,6 +905,13 @@ export default {
     const submit = debounce(function () {
       getData('search', '')
     }, 500)
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => getTableName()
+    )
+
     return {
       ...toRefs(state),
       getAllAuth,
