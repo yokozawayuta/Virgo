@@ -85,7 +85,7 @@ const list = {
   $shop_list_10: 'Renaming Tracking List',
   $shop_list_11: 'Growth Shop Search',
   $shop_list_12: 'Sales Summary',
-  $shop_list_13: 'Ad and Strategy Status',
+  $shop_list_13: 'Ad, Price and Promotions',
   $shop_list_14: 'Add to Ad Analysis?',
   $shop_list_15: 'Are you sure you want to remove it from tracking?',
   $shop_list_16: 'Enter the URL of the shop you want to track',
