@@ -147,7 +147,8 @@ import {
   getCatalogList,
   deleteItems,
   moveItem,
-  RESPONSE_CODE_SUCCESS
+  RESPONSE_CODE_SUCCESS,
+  ITEM_URL
 } from '@/api/item.js'
 import { $t } from '@/boot/i18n'
 import {
@@ -171,10 +172,9 @@ import store from '@/store/index.js'
 import {
   getSmallImg,
   useMixPagination,
-  numFormat,
-  downloadCsv,
-  downloadExcel
+  numFormat
 } from '@/util/'
+import { NDownLoad } from '@/util/download'
 
 export default defineComponent({
   name: 'ItemList',
@@ -510,90 +510,13 @@ export default defineComponent({
       } else if (type === 'category') {
         params.cid_path = info
       } else if (type === 'download') {
-        const outputData = await getItemListData()
-        download(outputData, info)
+        params.dl_type = info
+        NDownLoad( params, ITEM_URL.GETITEMLIST, info)
       } else if (type === 'search') {
         params.title = info
       }
       queryData(1, true)
       clearAllCheckboxStyle()
-    }
-
-    const getItemListData = async () => {
-      params.page_size = totalNum.value
-      const { data } = await getItemList(params)
-      params.page_size = 20
-      const header = [
-        'item_code',
-        '商品名',
-        'URL',
-        'ショップ名',
-        'ジャンル',
-        '価格',
-        $t('$price_date'),
-        '広告出稿',
-        '送料',
-        '在庫',
-        'ポイント',
-        '最近7日売上指数（千円）',
-        '最近7日販売量（個数）',
-        '最近14日売上指数（千円）',
-        '最近14日販売量（個数）',
-        '最近30日売上指数（千円）',
-        '最近30日販売量（個数）',
-        'レビュー数',
-        '商品評価',
-        '画像URL',
-        'Remark'
-      ]
-      const contentData = data.data.list.map((element) => {
-        let categoryString = ''
-        let categoryIndex = 0
-        Object.values(element.category).forEach(function (value) {
-          categoryString += value
-          categoryIndex += 1
-          if (categoryIndex === Object.values(element.category).length - 1) {
-            categoryString += ' » '
-          }
-        })
-
-        const result = [
-          element.item_code,
-          element.item_title,
-          element.item_url,
-          element.shop_title,
-          categoryString,
-          element.price,
-          element.price_date
-            ? dayjs(element.price_date).format('YYYY-MM-DD')
-            : '--',
-          element.has_ads ? '有' : '無',
-          element.free_postage ? '込' : '別',
-          element.has_inventory ? '有' : '無',
-          `${element.point}倍`,
-          Math.round(element.last_7_sales / 1000),
-          element.last_7_num,
-          Math.round(element.last_14_sales / 1000),
-          element.last_14_num,
-          Math.round(element.last_30_sales / 1000),
-          element.last_30_num,
-          element.review_num,
-          element.review_rate,
-          element.item_image,
-          element.content
-        ]
-
-        return result
-      })
-      return [header, ...contentData]
-    }
-
-    const download = (data, info) => {
-      if (info === 'csv') {
-        downloadCsv(data)
-      } else {
-        downloadExcel(data)
-      }
     }
 
     const generateNgList = (data) => {
