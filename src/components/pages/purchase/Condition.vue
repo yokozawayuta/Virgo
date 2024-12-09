@@ -268,7 +268,8 @@ export default defineComponent({
       competitorStoreMax: 30, // 競合店舗数 上限の初期値
       amazonDirectSalesRatio: 50, // Amazon直販割合の初期値
       date_start: '',
-      date_end: ''
+      date_end: '',
+      canPuchaseLevel:"low"
     })
 
     // デフォルトの日付範囲
