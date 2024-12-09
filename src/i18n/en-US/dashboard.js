@@ -4,7 +4,7 @@ const dashboard = {
   $dashboard_reportFrame_23: 'Settings',
   $dashboard_reportFrame_3: 'Duplicate',
   $dashboard_reportFrame_4: 'Rename',
-  $dashboard_reportFrame_5: 'Remove from Dashboard',
+  $dashboard_reportFrame_5: 'Remove from',
   $dashboard_reportFrame_6: 'Dashboard',
   $dashboard_reportFrame_7:
     'You do not have permission for the selected setting.',
@@ -314,5 +314,6 @@ export default {
   $selectItemsWarning:
     'For item selection, the period should be within one year and below the second level (LV2 genre).',
   $priceExceededWarning: 'The price has exceeded the maximum value',
-  $requestTimeoutWarning: 'The request has timed out. Please try again later!'
+  $requestTimeoutWarning: 'The request has timed out. Please try again later!',
+  $selectAlgorithm: 'Select Algorithm'
 }

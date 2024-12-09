@@ -37,5 +37,6 @@ export default {
   $yes: '可',
   $no: '否',
   $searchAndDownload: '同时搜索并下载了文件。',
+  $noItem: '该商品不存在',
   $remaining: '剩余次数'
 }

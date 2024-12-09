@@ -21,7 +21,7 @@ export default {
   // Error messageπ
   $permissionDenied: 'Permission Denied',
   //
-  $condition: 'Detailed Display Conditions',
+  $condition: 'Display Option',
   $result: 'Result',
   $market: 'Mall',
   $maker: 'Specified Manufacturer',
@@ -88,7 +88,7 @@ export default {
   $chanceLossTip2: `For subscribed categories, opportunity loss values are displayed. Unsubscribed categories are blank. For contracted subcategories, symbols are displayed. The opportunity loss size (Large / Medium / Small) is determined as follows. Categories with an opportunity loss ratio of 50% or more are displayed as "Large," 10-49% as "Medium," and less than 10% as "Small."`,
   $operation: 'Operation',
   $next: 'To Lower Level',
-  $hotShop: 'Popular Shops',
+  $hotShop: 'Top Selling Shops',
   $hotJan: 'Popular Products by JAN',
   $price: 'Price Distribution',
   $clevel: 'Level {num}',
@@ -288,10 +288,10 @@ export default {
   $stringIsAlreadyExist: '{string} already exists.',
   $savedConditions: 'Saved Search Conditions',
   $statType1: 'Category Size',
-  $statType2: 'Category Situation',
+  $statType2: 'Category Trends',
   $statType3: 'Popular Products',
-  $statType4: 'Popular Shops',
-  $statType5: 'Popular Items',
+  $statType4: 'Top Selling Shops',
+  $statType5: 'Top Selling Products',
   $statType7: 'Category Price Distribution',
   $uiTextGender: 'Gender:',
   $uiTextNone: 'Not Specified',
@@ -307,8 +307,10 @@ export default {
   $daily: 'Daily',
   $noResults: 'No products matched your search criteria.',
   $enterKeyword: "Please enter a keyword and press the 'Search' button.",
-  $searchRange: 'Search Range',
-  $rankingSearch: 'Ranking Search',
+  $searchRange: 'Search Filter',
+  $rankingSearch: 'Search',
   $aggregationPeriod: 'Aggregation Period',
-  $clearSearchCriteria: 'Clear'
+  $clearSearchCriteria: 'Clear',
+  $edit: 'Edit',
+  $comment: 'Comment'
 }

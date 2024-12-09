@@ -70,8 +70,12 @@ export default defineComponent({
     const route = useRoute()
     const defaultSort = ref({
       prop: 'jan',
-      order: 'descending'
+      order: null
     })
+    const orderMap = {
+      ascending: 'asc',
+      descending: 'desc'
+    }
     const resize = () => {
       const size = document.documentElement.offsetWidth / 5.6
       state.formSize = size
@@ -84,6 +88,12 @@ export default defineComponent({
       compareRef: null,
       isShow: false
     })
+
+    const canPurchaseNum = {
+      NOTFOUND: -1,
+      NO_PURCHASE: 0,
+      CAN_PURCHASE: 1
+    }
 
     const initTableName = () => {
       state.tableName = []
@@ -110,9 +120,18 @@ export default defineComponent({
             return h(
               'span',
               {
-                class: scope.can_purchase > 0 ? 'postage-green' : 'postage-red'
+                class:
+                  scope.can_purchase >= canPurchaseNum.CAN_PURCHASE
+                    ? 'postage-green'
+                    : scope.can_purchase === canPurchaseNum.NO_PURCHASE
+                      ? 'postage-red'
+                      : ''
               },
-              scope.can_purchase > 0 ? $t('$yes') : $t('$no')
+              scope.can_purchase >= canPurchaseNum.CAN_PURCHASE
+                ? $t('$yes')
+                : scope.can_purchase === canPurchaseNum.NO_PURCHASE
+                  ? $t('$no')
+                  : ''
             )
           }
         },
@@ -126,9 +145,9 @@ export default defineComponent({
               'span',
               {
                 style: 'font-size: 13px;',
-                title: scope.name
+                title: !('name' in scope) ? 'none' : scope.name
               },
-              trim(scope.name, 48)
+              trim(!('name' in scope) ? $t('$noItem') : scope.name, 48)
             )
           }
         },
@@ -333,8 +352,7 @@ export default defineComponent({
         callback: (param) => {
           // set params
           mixParams.params = {
-            order_type:
-              defaultSort.value.order === 'ascending' ? 'asc' : 'desc',
+            order_type: orderMap[defaultSort.value.order] || null,
             sort_type: defaultSort.value.prop,
             ...param
           }
