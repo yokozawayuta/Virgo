@@ -532,6 +532,7 @@ export default defineComponent({
         amazon_direct_sales_ratio: purchase.amazonDirectSalesRatio,
         date_start: purchase.date_start,
         date_end: purchase.date_end,
+        can_purchese_level: purchase.canPuchaseLevel,
         dl_type: dlType
       }
       if (!dlType) {
