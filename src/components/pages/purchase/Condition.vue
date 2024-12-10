@@ -120,12 +120,12 @@
             <el-form-item :label="$t('$purchaseDecisionLevel')">
               <el-radio-group v-model="canPuchaseLevel">
                 <el-radio
-                  v-for="purcaseLevelItem in purcaseLevelItems"
-                  :key="purcaseLevelItem.value"
-                  :label="purcaseLevelItem.value"
+                  v-for="purchaseLevelItem in purchaseLevelItems"
+                  :key="purchaseLevelItem.value"
+                  :label="purchaseLevelItem.value"
                   :disabled="isLockSetting"
                 >
-                  {{ purcaseLevelItem.label }}
+                  {{ purchaseLevelItem.label }}
                 </el-radio>
               </el-radio-group>
             </el-form-item>
@@ -319,14 +319,13 @@ export default defineComponent({
     const balance = ref(0)
     const limit = ref(0)
 
-    const purcaseLevelItems = ref([])
-    const initcanPurcaseLevelItemList = () => {
-      purcaseLevelItems.value = [
+    const purchaseLevelItems = ref([])
+    const initcanPurchaseLevelItemList = () => {
+      purchaseLevelItems.value = [
         { value: 'low', label: $t('$lowCanPurchaseLevel') },
         { value: 'middle', label: $t('$middleCanPurchaseLevel') },
         { value: 'high', label: $t('$highCanPurchaseLevel') }
       ]
-      console.log(purcaseLevelItems.value)
     }
 
     const getFormatDate = (targeTime) => {
@@ -453,7 +452,7 @@ export default defineComponent({
       purchase.competitorStoreMax = 30
       purchase.amazonDirectSalesRatio = 50
       initPurchaseDatePeriod()
-
+      purchase.canPuchaseLevel= "low"
       isLockSetting.value = false
       handleRemove()
       removeUploadFile()
@@ -571,7 +570,7 @@ export default defineComponent({
     }, 500)
 
     onMounted(() => {
-      initcanPurcaseLevelItemList()
+      initcanPurchaseLevelItemList()
     })
     onMounted(async () => {
       // 1.Calculate date range
@@ -628,7 +627,7 @@ export default defineComponent({
     watch(
       () => langStore.state.lang.language,
       (newVal) => {
-        initcanPurcaseLevelItemList()
+        initcanPurchaseLevelItemList()
       }
     )
 
@@ -656,7 +655,7 @@ export default defineComponent({
       disabledDatePurchase,
       checkPurchasePeriod,
       tooltipContent,
-      purcaseLevelItems
+      purchaseLevelItems
     }
   }
 })
