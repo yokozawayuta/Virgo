@@ -401,9 +401,7 @@ export default {
   $shop_tableName22:
     '該当商品がジャンル第{value}階層ランキングでランク入りした際の最高順位を確認することができます。',
   $shop_tableName23: '商品画像',
-  $shop_tableName24: 'サーチワード',
-  $shop_tableName25: 'クリック課金型',
-  $shop_tableName26: 'RPP型',
+  $shop_tableName26: 'RPP・RMP 露出キーワード',
   $shop_tableName27: '価格動向',
   $shop_tableName28: 'RANK_ASIN',
   $shop_tableName29: 'ジャンルランク',

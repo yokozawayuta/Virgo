@@ -68,23 +68,52 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <!-- 期間指定 -->
         <el-row justify="start">
-          <el-col :span="24" class="pur__cond__num lower">
-            <!-- 期間指定 -->
-            <el-form-item :label="$t('$periodDesignation')">
-              <el-radio-group
-                v-model="radioPicked"
-                @change="handlePeriodChange"
-              >
-                <el-radio
-                  v-for="item in itemList"
-                  :key="item.value"
-                  :label="item.value"
+          <el-col class="pur__cond__btn">
+            <div class="label_period">{{ $t('$periodDesignation') }}</div>
+
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              :content="tooltipContent"
+              placement="top"
+            >
+              <span class="help_icon">?</span>
+            </el-tooltip>
+            <el-form-item
+            >
+              <el-date-picker
+                  id="start_date"
+                  v-model="date_start"
+                  name="start_date"
+                  v-bind="$attrs"
+                  format="YYYY-MM-DD"
+                  value-format="YYYY-MM-DD"
+                  :clearable="false"
+                  :editable="false" 
+                  :disabled-date="disabledDatePurchase"
                   :disabled="isLockSetting"
-                >
-                  {{ item.label }}
-                </el-radio>
-              </el-radio-group>
+                  @change="checkPurchasePeriod('start')"
+                  />
+            </el-form-item>
+            <span class="period-separator">
+              〜
+            </span>
+            <el-form-item>
+              <el-date-picker
+                  id="end_date"
+                  v-model="date_end"
+                  name="end_date"
+                  format="YYYY-MM-DD"
+                  value-format="YYYY-MM-DD"
+                  type="date"
+                  :clearable="false"
+                  :editable="false" 
+                  :disabled-date="disabledDatePurchase"
+                  :disabled="isLockSetting"
+                  @change="checkPurchasePeriod('end')"
+                />
             </el-form-item>
           </el-col>
         </el-row>
@@ -212,9 +241,8 @@ import {
   toRefs,
   onMounted,
   ref,
-  watch
+  computed
 } from 'vue'
-import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash'
@@ -223,6 +251,7 @@ import * as XLSX from 'xlsx'
 import { PURCHASE_URL, queryParam, saveParam, getLimit } from '@/api/purchase.js'
 import { $t } from '@/boot/i18n'
 import { NInput, NButton } from '@/components/'
+import { disabledDatePurchase } from '@/util/date'
 import { NDownLoad } from '@/util/download'
 
 export default defineComponent({
@@ -241,19 +270,16 @@ export default defineComponent({
       date_start: '',
       date_end: ''
     })
-    const toHalfWidth = (str) => {
-      return str.replace(/[\uff10-\uff19]/g, function (c) {
-        return String.fromCharCode(c.charCodeAt(0) - 0xfee0)
-      })
+
+    // デフォルトの日付範囲
+    const DEFAULT_DATE_PERIOD = {
+      PURCHASE_START_DAY_AGO: -11,
+      PURCHASE_END_DAY_AGO: -5
     }
-    const formatterNum = (key) => {
-      if (purchase[key] !== undefined) {
-        // ここでundefinedチェックを追加
-        let str = purchase[key] + ''
-        str = toHalfWidth(str)
-        purchase[key] = str.replace(/\D/g, '')
-      }
-    }
+    // 1日のミリ秒
+    const MILLISECONDS_IN_A_DAY = 24 * 60 * 60 * 1000
+
+    const MAX_PERIOD_DAYS = 90
 
     const isLockSetting = ref(false)
 
@@ -261,34 +287,13 @@ export default defineComponent({
       isUploadSuccess: false
     })
 
+    const tooltipContent = computed(() => {
+      return $t('$max90DaysAllowed') + $t('$periodLimitExplanation');
+    });
+
     const CLEAR_ARRAY_NUM = 0
     const janCodeList = []
-    const radioParam = reactive({
-      itemList: [],
-      radioPicked: 7
-    })
 
-    const initRadioParamItemList = () => {
-      radioParam.itemList = []
-      radioParam.itemList.push(
-        { value: 7, label: $t('$7days') },
-        { value: 30, label: $t('$30days') },
-        { value: 90, label: $t('$90days') }
-      )
-    }
-
-    onMounted(() => {
-      initRadioParamItemList()
-    })
-
-    const langStore = useStore()
-
-    watch(
-      () => langStore.state.lang.language,
-      (newVal) => {
-        initRadioParamItemList()
-      }
-    )
     const balance = ref(0)
     const limit = ref(0)
 
@@ -299,16 +304,76 @@ export default defineComponent({
       const d = ('0' + target.getDate()).slice(-2)
       return `${y}-${m}-${d}`
     }
-    // Calculate date range
-    const handlePeriodChange = (value) => {
-      const current = new Date().getTime()
-      const dayInMillis = 24 * 60 * 60 * 1000
 
-      const endTime = current - 5 * dayInMillis
-      const startTime = endTime - (value - 1) * dayInMillis
+    const initPurchaseDatePeriod = () => {
+      // 現在時刻
+      const current = new Date().getTime()
+      
+      const startTime = current + DEFAULT_DATE_PERIOD.PURCHASE_START_DAY_AGO * MILLISECONDS_IN_A_DAY
+      const endTime = current + DEFAULT_DATE_PERIOD.PURCHASE_END_DAY_AGO * MILLISECONDS_IN_A_DAY
+
       purchase.date_end = getFormatDate(endTime)
       purchase.date_start = getFormatDate(startTime)
     }
+
+    const checkPurchasePeriod = (id) => {
+
+       // Calculate the difference in the period
+      const purchasePeriodDays = (
+        new Date(purchase.date_end) - new Date(purchase.date_start)) / MILLISECONDS_IN_A_DAY
+      
+      //  validate
+      if (purchasePeriodDays < 0) {
+        ElMessage.warning($t('$startDateAfterEndDate'))
+        return
+      }
+      if (purchasePeriodDays <= MAX_PERIOD_DAYS) {
+        return
+      }
+
+      // If the difference in the period exceeds 90 days, set the period to 90 days
+      if (id === 'start') {
+        // Calculate the maximum period (add 1 day to the maximum period)
+        const addPeriod = (MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY) - MILLISECONDS_IN_A_DAY       
+        const endDate = new Date(purchase.date_start).getTime() + addPeriod
+        // Set the end date to 90 days from now
+        purchase.date_end = getFormatDate(endDate)
+      } else {
+        // Calculate the maximum period
+        const minusPeriod = MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY
+        const startDate = new Date(purchase.date_end).getTime() - minusPeriod
+        // Set the start date to 90 days ago
+        purchase.date_start = getFormatDate(startDate)
+      }
+
+      const errorPeriodMessageMap = {
+        start: $t('$purchaseEndDate'),
+        end: $t('$purchaseStartDate')
+      }
+
+      ElMessage.warning(
+        $t('$periodExceededPrefix')
+        + errorPeriodMessageMap[id]
+        + $t('$periodExceededSuffix')
+      )
+
+    }
+
+    const toHalfWidth = (str) => {
+      return str.replace(/[\uff10-\uff19]/g, function (c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xfee0)
+      })
+    }
+
+    const formatterNum = (key) => {
+      if (purchase[key] !== undefined) {
+        // ここでundefinedチェックを追加
+        let str = purchase[key] + ''
+        str = toHalfWidth(str)
+        purchase[key] = str.replace(/\D/g, '')
+      }
+    }
+
     const saveSettings = () => {
       if (purchase.recommendedPurchaseMin === '') {
         ElMessage.warning($t('$recommendedPurchaseMin') + $t('$fillTip'))
@@ -322,6 +387,17 @@ export default defineComponent({
         ElMessage.warning($t('$amazonDirectSalesRatio') + $t('$fillTip'))
         return
       }
+
+      if (purchase.date_start === null || purchase.date_end === null) {
+        ElMessage.warning($t('$periodDesignation') + $t('$fillTip'))
+        return
+      }
+
+      if (purchase.date_start > purchase.date_end) {
+        ElMessage.warning($t('$startDateAfterEndDate'))
+        return
+      }
+
       try {
         saveParam({
           purchase_num: purchase.recommendedPurchaseMin,
@@ -340,6 +416,7 @@ export default defineComponent({
       purchase.recommendedPurchaseMin = 5
       purchase.competitorStoreMax = 30
       purchase.amazonDirectSalesRatio = 50
+      initPurchaseDatePeriod()
 
       isLockSetting.value = false
       handleRemove()
@@ -393,8 +470,6 @@ export default defineComponent({
           ElMessage.success($t('$fileUploadSuccess'))
         }
       }
-
-      console.log(janCodeList, 'janCodeList')
       reader.readAsArrayBuffer(file)
       return false
     }
@@ -463,7 +538,7 @@ export default defineComponent({
     }, 500)
     onMounted(async () => {
       // 1.Calculate date range
-      handlePeriodChange(radioParam.radioPicked)
+      initPurchaseDatePeriod()
 
       // 2.query param from db
       try {
@@ -514,13 +589,11 @@ export default defineComponent({
     return {
       ...toRefs(purchase),
       ...toRefs(upload),
-      ...toRefs(radioParam),
       uploadFile,
       handleDownload,
       formatterNum,
       resetSettings,
       saveSettings,
-      handlePeriodChange,
       downLoadTemplate,
       getParams,
       search,
@@ -533,7 +606,10 @@ export default defineComponent({
       dialogVisible,
       handleClose,
       balance,
-      limit
+      limit,
+      disabledDatePurchase,
+      checkPurchasePeriod,
+      tooltipContent  
     }
   }
 })
@@ -710,5 +786,29 @@ export default defineComponent({
 .slide-fade-leave {
   opacity: 1;
   transform: translateY(0);
+}
+
+.label_period {
+  font-size: 14px;
+  color: #606266;
+  height: 32px;
+  font-weight: bold;
+  line-height: 32px;
+}
+
+.help_icon {
+  margin: 5px 2px 2px 4px;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #46b8da;
+  color: white;
+  text-align: center;
+  line-height: 20px;
+  font-weight: bold;}
+
+.period-separator {
+  margin: 5px 0;
 }
 </style>

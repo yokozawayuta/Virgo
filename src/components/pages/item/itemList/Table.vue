@@ -129,9 +129,11 @@ import {
   inject,
   ref,
   watch,
-  nextTick
+  nextTick,
+  onMounted
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useStore } from 'vuex'
 
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
@@ -145,7 +147,8 @@ import {
   getCatalogList,
   deleteItems,
   moveItem,
-  RESPONSE_CODE_SUCCESS
+  RESPONSE_CODE_SUCCESS,
+  ITEM_URL
 } from '@/api/item.js'
 import { $t } from '@/boot/i18n'
 import {
@@ -169,10 +172,9 @@ import store from '@/store/index.js'
 import {
   getSmallImg,
   useMixPagination,
-  numFormat,
-  downloadCsv,
-  downloadExcel
+  numFormat
 } from '@/util/'
+import { NDownLoad } from '@/util/download'
 
 export default defineComponent({
   name: 'ItemList',
@@ -508,90 +510,13 @@ export default defineComponent({
       } else if (type === 'category') {
         params.cid_path = info
       } else if (type === 'download') {
-        const outputData = await getItemListData()
-        download(outputData, info)
+        params.dl_type = info
+        NDownLoad( params, ITEM_URL.GETITEMLIST, info)
       } else if (type === 'search') {
         params.title = info
       }
       queryData(1, true)
       clearAllCheckboxStyle()
-    }
-
-    const getItemListData = async () => {
-      params.page_size = totalNum.value
-      const { data } = await getItemList(params)
-      params.page_size = 20
-      const header = [
-        'item_code',
-        '商品名',
-        'URL',
-        'ショップ名',
-        'ジャンル',
-        '価格',
-        $t('$price_date'),
-        '広告出稿',
-        '送料',
-        '在庫',
-        'ポイント',
-        '最近7日売上指数（千円）',
-        '最近7日販売量（個数）',
-        '最近14日売上指数（千円）',
-        '最近14日販売量（個数）',
-        '最近30日売上指数（千円）',
-        '最近30日販売量（個数）',
-        'レビュー数',
-        '商品評価',
-        '画像URL',
-        'Remark'
-      ]
-      const contentData = data.data.list.map((element) => {
-        let categoryString = ''
-        let categoryIndex = 0
-        Object.values(element.category).forEach(function (value) {
-          categoryString += value
-          categoryIndex += 1
-          if (categoryIndex === Object.values(element.category).length - 1) {
-            categoryString += ' » '
-          }
-        })
-
-        const result = [
-          element.item_code,
-          element.item_title,
-          element.item_url,
-          element.shop_title,
-          categoryString,
-          element.price,
-          element.price_date
-            ? dayjs(element.price_date).format('YYYY-MM-DD')
-            : '--',
-          element.has_ads ? '有' : '無',
-          element.free_postage ? '込' : '別',
-          element.has_inventory ? '有' : '無',
-          `${element.point}倍`,
-          Math.round(element.last_7_sales / 1000),
-          element.last_7_num,
-          Math.round(element.last_14_sales / 1000),
-          element.last_14_num,
-          Math.round(element.last_30_sales / 1000),
-          element.last_30_num,
-          element.review_num,
-          element.review_rate,
-          element.item_image,
-          element.content
-        ]
-
-        return result
-      })
-      return [header, ...contentData]
-    }
-
-    const download = (data, info) => {
-      if (info === 'csv') {
-        downloadCsv(data)
-      } else {
-        downloadExcel(data)
-      }
     }
 
     const generateNgList = (data) => {
@@ -634,6 +559,18 @@ export default defineComponent({
         clearAllCheckboxStyle()
       }
     )
+
+    const langStore = useStore()
+    watch(
+      () => langStore.state.lang.language,
+      () => {
+        getTableName()
+      }
+    )
+
+    onMounted(() => {
+      getTableName()
+    })
 
     const unescapeHtml = (str) => {
       if (typeof str !== 'string') return str
@@ -687,592 +624,593 @@ export default defineComponent({
       queryData,
       curPage
     })
-
-    state.tableName.push(
-      {
-        width: 80,
-        prop: 'item_image',
-        fixed: 'left',
-        render(h, scope) {
-          const img = scope.item_image ? scope.item_image : ''
-          const url = getSmallImg(state.market, img)
-          return h(() => [
-            h('img', {
-              src: url,
-              class: 'img-pointer search-image',
-              onClick: () => {
-                state.compareRef.addItem(scope)
-              }
-            })
-          ])
-        }
-      },
-      {
-        label: $t('$itemName'),
-        minWidth: 140,
-        fixed: 'left',
-        prop: 'item_title',
-        sortable: 'custom',
-        render(h, scope) {
-          const trimmed =
-            scope?.item_title?.length > 70
-              ? scope?.item_title?.substring(0, 70) + '...'
-              : scope.item_title
-          return h(() => [
-            h(
-              'a',
-              {
-                href: scope.item_url,
-                target: '_blank',
-                class: 'table-title',
-                title: scope?.item_title
-              },
-              [
-                h(Vhtml, {
-                  msg: trimmed
-                })
-              ]
-            )
-          ])
-        }
-      },
-      {
-        label: $t('$category'),
-        minWidth: 80,
-        prop: 'cid_path',
-        sortable: 'custom',
-        render(h, scope) {
-          const html = () => {
-            if (scope.category) {
-              return Object.keys(scope?.category)?.map((item, index) =>
-                h('span', { key: index }, [
-                  index > 0 ? h('span', { class: 'red' }, ' » ') : '',
-                  h(
-                    'span',
-                    {
-                      class: 'table-title',
-                      onClick: () => {
-                        const query = () => {
-                          const split = item.split('@')
-                          const lv1cid = split[0] + '@' + split[1] + '@'
-                          const lv2cid = lv1cid + split[2] + '@'
-                          const lv3cid = lv2cid + split[3] + '@'
-                          const lv4cid = lv3cid + split[4] + '@'
-                          if (index === 0) {
-                            ElMessage.success($t('$filteredByCategoryLv1'))
-                            return {
-                              Cpage: state.market,
-                              cid_path: lv1cid,
-                              page: 1,
-                              catalogId: state.catalogId
-                            }
-                          } else if (index === 1) {
-                            ElMessage.success($t('$filteredByCategoryLv2'))
-                            return {
-                              Cpage: state.market,
-                              cid_path: lv2cid,
-                              page: 1,
-                              catalogId: state.catalogId
-                            }
-                          } else if (index === 2) {
-                            ElMessage.success($t('$filteredByCategoryLv3'))
-                            return {
-                              Cpage: state.market,
-                              cid_path: lv3cid,
-                              page: 1,
-                              catalogId: state.catalogId
-                            }
-                          } else if (index === 3) {
-                            ElMessage.success($t('$filteredByCategoryLv4'))
-                            return {
-                              Cpage: state.market,
-                              cid_path: lv4cid,
-                              page: 1,
-                              catalogId: state.catalogId
-                            }
-                          } else if (index === 4) {
-                            ElMessage.success($t('$filteredByCategoryLv5'))
-                            return {
-                              Cpage: state.market,
-                              cid_path: item,
-                              page: 1,
-                              catalogId: state.catalogId
+    const getTableName = () => {
+      state.tableName = [
+        {
+          width: 80,
+          prop: 'item_image',
+          fixed: 'left',
+          render(h, scope) {
+            const img = scope.item_image ? scope.item_image : ''
+            const url = getSmallImg(state.market, img)
+            return h(() => [
+              h('img', {
+                src: url,
+                class: 'img-pointer search-image',
+                onClick: () => {
+                  state.compareRef.addItem(scope)
+                }
+              })
+            ])
+          }
+        },
+        {
+          label: $t('$itemName'),
+          minWidth: 140,
+          fixed: 'left',
+          prop: 'item_title',
+          sortable: 'custom',
+          render(h, scope) {
+            const trimmed =
+              scope?.item_title?.length > 70
+                ? scope?.item_title?.substring(0, 70) + '...'
+                : scope.item_title
+            return h(() => [
+              h(
+                'a',
+                {
+                  href: scope.item_url,
+                  target: '_blank',
+                  class: 'table-title',
+                  title: scope?.item_title
+                },
+                [
+                  h(Vhtml, {
+                    msg: trimmed
+                  })
+                ]
+              )
+            ])
+          }
+        },
+        {
+          label: $t('$category'),
+          minWidth: 80,
+          prop: 'cid_path',
+          sortable: 'custom',
+          render(h, scope) {
+            const html = () => {
+              if (scope.category) {
+                return Object.keys(scope?.category)?.map((item, index) =>
+                  h('span', { key: index }, [
+                    index > 0 ? h('span', { class: 'red' }, ' » ') : '',
+                    h(
+                      'span',
+                      {
+                        class: 'table-title',
+                        onClick: () => {
+                          const query = () => {
+                            const split = item.split('@')
+                            const lv1cid = split[0] + '@' + split[1] + '@'
+                            const lv2cid = lv1cid + split[2] + '@'
+                            const lv3cid = lv2cid + split[3] + '@'
+                            const lv4cid = lv3cid + split[4] + '@'
+                            if (index === 0) {
+                              ElMessage.success($t('$filteredByCategoryLv1'))
+                              return {
+                                Cpage: state.market,
+                                cid_path: lv1cid,
+                                page: 1,
+                                catalogId: state.catalogId
+                              }
+                            } else if (index === 1) {
+                              ElMessage.success($t('$filteredByCategoryLv2'))
+                              return {
+                                Cpage: state.market,
+                                cid_path: lv2cid,
+                                page: 1,
+                                catalogId: state.catalogId
+                              }
+                            } else if (index === 2) {
+                              ElMessage.success($t('$filteredByCategoryLv3'))
+                              return {
+                                Cpage: state.market,
+                                cid_path: lv3cid,
+                                page: 1,
+                                catalogId: state.catalogId
+                              }
+                            } else if (index === 3) {
+                              ElMessage.success($t('$filteredByCategoryLv4'))
+                              return {
+                                Cpage: state.market,
+                                cid_path: lv4cid,
+                                page: 1,
+                                catalogId: state.catalogId
+                              }
+                            } else if (index === 4) {
+                              ElMessage.success($t('$filteredByCategoryLv5'))
+                              return {
+                                Cpage: state.market,
+                                cid_path: item,
+                                page: 1,
+                                catalogId: state.catalogId
+                              }
                             }
                           }
+                          linkTo('itemListItem', {}, query())
                         }
-                        linkTo('itemListItem', {}, query())
-                      }
-                    },
-                    scope?.category[item]
-                  )
-                ])
-              )
+                      },
+                      scope?.category[item]
+                    )
+                  ])
+                )
+              }
             }
+            return h(() => [
+              h('div', { class: 'table-category genre' }, [h(html)])
+            ])
           }
-          return h(() => [
-            h('div', { class: 'table-category genre' }, [h(html)])
-          ])
-        }
-      },
-      {
-        label: $t('$shopName'),
-        minWidth: 90,
-        prop: 'shop_title',
-        render(h, scope) {
-          const name = scope.shop_title !== '' ? scope.shop_title : '-'
-          const url = scope.shop_url !== '' ? scope.shop_url : '#'
-          return h(() => [
-            h('div', {}, [
-              h('a', { target: '_blank', class: 'table-title', href: url }, [
-                h(Vhtml, {
-                  msg: name
-                })
+        },
+        {
+          label: $t('$shopName'),
+          minWidth: 90,
+          prop: 'shop_title',
+          render(h, scope) {
+            const name = scope.shop_title !== '' ? scope.shop_title : '-'
+            const url = scope.shop_url !== '' ? scope.shop_url : '#'
+            return h(() => [
+              h('div', {}, [
+                h('a', { target: '_blank', class: 'table-title', href: url }, [
+                  h(Vhtml, {
+                    msg: name
+                  })
+                ])
               ])
             ])
-          ])
-        }
-      },
-      {
-        label: route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
-        minWidth: 60,
-        prop: 'price',
-        align: 'right',
-        fitColumn: true,
-        sortable: 'custom',
-        render(_, scope) {
-          return numFormat(scope.price)
-        }
-      },
-      {
-        label: $t('$price_date'),
-        minWidth: 60,
-        align: 'right',
-        fitColumn: true,
-        render(h, scope) {
-          if (!scope.price_date) {
-            return '--'
-          } else {
-            return dayjs(scope.price_date).format('YYYY-MM-DD')
           }
         },
-        headerRender(h) {
-          return (
-            <div>
-              <span> {$t('$price_date')}</span>
-              <Tooltip msg={$t('$price_date_tooltip')}></Tooltip>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$advertise'),
-        minWidth: 30,
-        prop: 'has_ads',
-        render(h, scope) {
-          return h('div', {}, [
-            h(
-              'span',
-              {
-                class: scope.has_ads === true ? 'postage-yellow' : ''
-              },
-              scope.has_ads === true ? $t('$have') : ''
+        {
+          label:
+            route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
+          minWidth: 60,
+          prop: 'price',
+          align: 'right',
+          fitColumn: true,
+          sortable: 'custom',
+          render(_, scope) {
+            return numFormat(scope.price)
+          }
+        },
+        {
+          label: $t('$price_date'),
+          minWidth: 60,
+          align: 'right',
+          fitColumn: true,
+          render(h, scope) {
+            if (!scope.price_date) {
+              return '--'
+            } else {
+              return dayjs(scope.price_date).format('YYYY-MM-DD')
+            }
+          },
+          headerRender(h) {
+            return (
+              <div>
+                <span> {$t('$price_date')}</span>
+                <Tooltip msg={$t('$price_date_tooltip')}></Tooltip>
+              </div>
             )
-          ])
-        }
-      }
-    )
-    state.tableName.push({
-      label: $t('$freePostage'),
-      minWidth: 30,
-      prop: 'free_postage',
-      render(h, scope) {
-        return h('div', {}, [
-          h(
-            'span',
+          }
+        },
+        {
+          label: $t('$advertise'),
+          minWidth: 30,
+          prop: 'has_ads',
+          render(h, scope) {
+            return h('div', {}, [
+              h(
+                'span',
+                {
+                  class: scope.has_ads === true ? 'postage-yellow' : ''
+                },
+                scope.has_ads === true ? $t('$have') : ''
+              )
+            ])
+          }
+        },
+        {
+          label: $t('$freePostage'),
+          minWidth: 30,
+          prop: 'free_postage',
+          render(h, scope) {
+            return h('div', {}, [
+              h(
+                'span',
+                {
+                  class:
+                    scope.free_postage === true ? 'postage-red' : 'postage-blue'
+                },
+                scope.free_postage === true
+                  ? $t('$isFreePostage')
+                  : $t('$notFreePostage')
+              )
+            ])
+          }
+        },
+        {
+          label: $t('$inventory'),
+          minWidth: 30,
+          prop: 'has_inventory',
+          render(h, scope) {
+            return h('div', {}, [
+              h(
+                'span',
+                {
+                  class:
+                    scope.has_inventory === true
+                      ? 'postage-green'
+                      : 'postage-red'
+                },
+                scope.has_inventory === true
+                  ? $t('$isInventory')
+                  : $t('$notInventory')
+              )
+            ])
+          }
+        },
+        {
+          label: $t('$point'),
+          minWidth: 25,
+          prop: 'point',
+          sortable: 'custom',
+          render(h, scope) {
+            return h('div', {}, [
+              h(
+                'span',
+                {},
+                scope.point !== '' ? scope.point + $t('$pointUnit') : ''
+              )
+            ])
+          }
+        },
+        {
+          label: $t('$lastSaleAll'),
+          prop: 'last_total',
+          children: [
             {
-              class:
-                scope.free_postage === true ? 'postage-red' : 'postage-blue'
-            },
-            scope.free_postage === true
-              ? $t('$isFreePostage')
-              : $t('$notFreePostage')
-          )
-        ])
-      }
-    })
-
-    state.tableName.push(
-      {
-        label: $t('$inventory'),
-        minWidth: 30,
-        prop: 'has_inventory',
-        render(h, scope) {
-          return h('div', {}, [
-            h(
-              'span',
-              {
-                class:
-                  scope.has_inventory === true ? 'postage-green' : 'postage-red'
-              },
-              scope.has_inventory === true
-                ? $t('$isInventory')
-                : $t('$notInventory')
-            )
-          ])
-        }
-      },
-      {
-        label: $t('$point'),
-        minWidth: 25,
-        prop: 'point',
-        sortable: 'custom',
-        render(h, scope) {
-          return h('div', {}, [
-            h(
-              'span',
-              {},
-              scope.point !== '' ? scope.point + $t('$pointUnit') : ''
-            )
-          ])
-        }
-      },
-      {
-        label: $t('$lastSaleAll'),
-        prop: 'last_total',
-        children: [
-          {
-            label: $t('$7days'),
-            headerRender(h, _) {
-              const messageFor7days = () => {
-                switch (state.market) {
-                  case 'rakuten':
-                    return $t('$salesDescription', {
-                      market: $t('$rakuten'),
-                      date: '7'
-                    })
-                  case 'yahoo':
-                    return $t('$salesDescription', {
-                      market: 'Yahoo',
-                      date: '7'
-                    })
-                  default:
-                    return $t('$salesDescription', {
-                      market: 'Amazon',
-                      date: '7'
-                    })
+              label: $t('$7days'),
+              headerRender(h, _) {
+                const messageFor7days = () => {
+                  switch (state.market) {
+                    case 'rakuten':
+                      return $t('$salesDescription', {
+                        market: $t('$rakuten'),
+                        date: '7'
+                      })
+                    case 'yahoo':
+                      return $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '7'
+                      })
+                    default:
+                      return $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '7'
+                      })
+                  }
                 }
-              }
-              return (
-                'span',
-                {},
-                [
-                  h('span', { style: 'line-height:20px;' }, $t('$7days')),
-                  h(Tooltip, {
-                    msg: messageFor7days()
-                  })
-                ]
-              )
-            },
-            children: [
-              {
-                label: $t('$sales'),
-                minWidth: 70,
-                align: 'right',
-                prop: 'last_7_sales',
-                sortable: 'custom',
-                fitColumn: true,
-                render(_, scope) {
-                  return numFormat((scope.last_7_sales * 1) / 1000)
-                }
-              },
-              {
-                label: $t('$quantity'),
-                minWidth: 70,
-                align: 'right',
-                prop: 'last_7_num',
-                sortable: 'custom',
-                fitColumn: true,
-                render(_, scope) {
-                  return numFormat(scope.last_7_num)
-                }
-              }
-            ]
-          },
-          {
-            label: $t('$14days'),
-            headerRender(h, _) {
-              const messageFor14days = () => {
-                switch (state.market) {
-                  case 'rakuten':
-                    return $t('$salesDescription', {
-                      market: $t('$rakuten'),
-                      date: '14'
+                return (
+                  'span',
+                  {},
+                  [
+                    h('span', { style: 'line-height:20px;' }, $t('$7days')),
+                    h(Tooltip, {
+                      msg: messageFor7days()
                     })
-                  case 'yahoo':
-                    return $t('$salesDescription', {
-                      market: 'Yahoo',
-                      date: '14'
-                    })
-                  default:
-                    return $t('$salesDescription', {
-                      market: 'Amazon',
-                      date: '14'
-                    })
-                }
-              }
-              return (
-                'span',
-                {},
-                [
-                  h('span', { style: 'line-height:20px;' }, $t('$14days')),
-                  h(Tooltip, {
-                    msg: messageFor14days()
-                  })
-                ]
-              )
-            },
-            children: [
-              {
-                label: $t('$sales'),
-                minWidth: 70,
-                align: 'right',
-                prop: 'last_14_sales',
-                sortable: 'custom',
-                fitColumn: true,
-                render(_, scope) {
-                  return numFormat((scope.last_14_sales * 1) / 1000)
-                }
-              },
-              {
-                label: $t('$quantity'),
-                minWidth: 70,
-                align: 'right',
-                prop: 'last_14_num',
-                sortable: 'custom',
-                fitColumn: true,
-                render(_, scope) {
-                  return numFormat(scope.last_14_num)
-                }
-              }
-            ]
-          },
-          {
-            label: $t('$30days'),
-            headerRender(h, _) {
-              const messageFor30days = () => {
-                switch (state.market) {
-                  case 'rakuten':
-                    return $t('$salesDescription', {
-                      market: $t('$rakuten'),
-                      date: '30'
-                    })
-                  case 'yahoo':
-                    return $t('$salesDescription', {
-                      market: 'Yahoo',
-                      date: '30'
-                    })
-                  default:
-                    return $t('$salesDescription', {
-                      market: 'Amazon',
-                      date: '30'
-                    })
-                }
-              }
-              return h('span', {}, [
-                h('span', { style: 'line-height:20px;' }, $t('$30days')),
-                h(Tooltip, {
-                  msg: messageFor30days()
-                })
-              ])
-            },
-            children: [
-              {
-                label: $t('$sales'),
-                minWidth: 70,
-                align: 'right',
-                prop: 'last_30_sales',
-                sortable: 'custom',
-                fitColumn: true,
-                render(_, scope) {
-                  return numFormat((scope.last_30_sales * 1) / 1000)
-                }
-              },
-              {
-                label: $t('$quantity'),
-                minWidth: 70,
-                align: 'right',
-                prop: 'last_30_num',
-                sortable: 'custom',
-                fitColumn: true,
-                render(_, scope) {
-                  return numFormat(scope.last_30_num)
-                }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: $t('$reviewNum2'),
-        minWidth: 45,
-        fitColumn: true,
-        align: 'right',
-        prop: 'review_num',
-        sortable: 'custom',
-        render(_, scope) {
-          return numFormat(scope.review_num)
-        }
-      },
-      {
-        label: $t('$evaluation'),
-        minWidth: 45,
-        fitColumn: true,
-        align: 'right',
-        prop: 'review_rate',
-        sortable: 'custom'
-      },
-      {
-        label: $t('$addTime'),
-        minWidth: 45,
-        prop: 'notice_date',
-        sortable: 'custom',
-        render(h, scope) {
-          if (scope.notice_date === '0000-00-00') {
-            return '--'
-          } else {
-            return dayjs(scope.notice_date).format('YYYY-MM-DD')
-          }
-        }
-      },
-      {
-        label: $t('$track'),
-        width: 80,
-        prop: 'index',
-        render(h, scope) {
-          return h('div', {}, [
-            h(ItemSetTrackItemBtn, {
-              market: state.market,
-              unique_item_code: scope.unique_item_code,
-              track_type: 'title',
-              value: scope.status?.price_title ? $t('$open') : $t('$close'),
-              bool: scope.status?.title_track,
-              type: $t('$nameOmit'),
-              key: scope
-            }),
-            h(ItemSetTrackItemBtn, {
-              market: state.market,
-              unique_item_code: scope.unique_item_code,
-              track_type: 'price',
-              value: scope.status?.price_track ? $t('$open') : $t('$close'),
-              bool: scope.status?.price_track,
-              type: $t('$priceOmit'),
-              key: scope
-            })
-          ])
-        }
-      },
-      {
-        label: $t('$operate'),
-        width: 55,
-        render(h, scope) {
-          return h(() => [
-            h(
-              'a',
-              {
-                class: 'shop-operate',
-                href: `${process.env.BASEURL}/v/item/detail?Cpage=${
-                  state.market
-                }&catalogId=${
-                  state.catalogId
-                }&unique_item_code=${encodeURIComponent(
-                  scope.unique_item_code
-                  )}&catalogTitle=${state.catalogTitle}&itemTitle=${
-                  encodeURIComponent(scope.item_title)
-                }`,
-                target: ''
-              },
-              $t('$shop_operate')
-            )
-          ])
-        }
-      },
-      remarkCol,
-      {
-        headerRender(h) {
-          const vnode = h('div', [
-            h(
-              'label',
-              {
-                style:
-                  'display: inline-block; margin-bottom: 4px;margin-right: 5px;',
-                for: 'checkAll'
-              },
-              $t('$choose')
-            ),
-            h('input', {
-              type: 'checkbox',
-              id: 'checkAll',
-              onChange(event) {
-                selectAllCheckBox(event.srcElement.checked)
-              },
-              class: 'all-check',
-              style: 'margin-right: 0px; transform: scale(1.4);',
-              name: 'checkbox'
-            })
-          ])
-          return vnode
-        },
-        label: $t('$choose'),
-        width: 60,
-        render(h, scope) {
-          if (scope.can_delete) {
-            const vnode = h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectEachCheckBox(
-                  scope.item_title,
-                  scope.unique_item_code,
-                  event.srcElement.checked
+                  ]
                 )
               },
-              value: scope.item_code,
-              class: 'each-check',
-              style: 'transform: scale(1.4);',
-              name: 'checkbox'
-            })
-            return vnode
-          } else {
-            const vnode = h(
-              'div',
-              {
-                style:
-                  'display:flex;flex-flow: row nowrap;  align-items: center;justify-content:center ;'
-              },
-              [
-                h('input', {
-                  type: 'checkbox',
-                  onChange(event) {
-                    selectEachCheckBox(
-                      scope.item_title,
-                      scope.unique_item_code,
-                      event.srcElement.checked
-                    )
-                  },
-                  value: scope.item_code,
-                  class: 'each-check',
-                  style: 'transform: scale(1.4);',
-                  name: 'checkbox'
-                }),
-                h(Tooltip, {
-                  msg: messageFor30days(scope.notice_date)
-                })
+              children: [
+                {
+                  label: $t('$sales'),
+                  minWidth: 70,
+                  align: 'right',
+                  prop: 'last_7_sales',
+                  sortable: 'custom',
+                  fitColumn: true,
+                  render(_, scope) {
+                    return numFormat((scope.last_7_sales * 1) / 1000)
+                  }
+                },
+                {
+                  label: $t('$quantity'),
+                  minWidth: 70,
+                  align: 'right',
+                  prop: 'last_7_num',
+                  sortable: 'custom',
+                  fitColumn: true,
+                  render(_, scope) {
+                    return numFormat(scope.last_7_num)
+                  }
+                }
               ]
-            )
+            },
+            {
+              label: $t('$14days'),
+              headerRender(h, _) {
+                const messageFor14days = () => {
+                  switch (state.market) {
+                    case 'rakuten':
+                      return $t('$salesDescription', {
+                        market: $t('$rakuten'),
+                        date: '14'
+                      })
+                    case 'yahoo':
+                      return $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '14'
+                      })
+                    default:
+                      return $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '14'
+                      })
+                  }
+                }
+                return (
+                  'span',
+                  {},
+                  [
+                    h('span', { style: 'line-height:20px;' }, $t('$14days')),
+                    h(Tooltip, {
+                      msg: messageFor14days()
+                    })
+                  ]
+                )
+              },
+              children: [
+                {
+                  label: $t('$sales'),
+                  minWidth: 70,
+                  align: 'right',
+                  prop: 'last_14_sales',
+                  sortable: 'custom',
+                  fitColumn: true,
+                  render(_, scope) {
+                    return numFormat((scope.last_14_sales * 1) / 1000)
+                  }
+                },
+                {
+                  label: $t('$quantity'),
+                  minWidth: 70,
+                  align: 'right',
+                  prop: 'last_14_num',
+                  sortable: 'custom',
+                  fitColumn: true,
+                  render(_, scope) {
+                    return numFormat(scope.last_14_num)
+                  }
+                }
+              ]
+            },
+            {
+              label: $t('$30days'),
+              headerRender(h, _) {
+                const messageFor30days = () => {
+                  switch (state.market) {
+                    case 'rakuten':
+                      return $t('$salesDescription', {
+                        market: $t('$rakuten'),
+                        date: '30'
+                      })
+                    case 'yahoo':
+                      return $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '30'
+                      })
+                    default:
+                      return $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '30'
+                      })
+                  }
+                }
+                return h('span', {}, [
+                  h('span', { style: 'line-height:20px;' }, $t('$30days')),
+                  h(Tooltip, {
+                    msg: messageFor30days()
+                  })
+                ])
+              },
+              children: [
+                {
+                  label: $t('$sales'),
+                  minWidth: 70,
+                  align: 'right',
+                  prop: 'last_30_sales',
+                  sortable: 'custom',
+                  fitColumn: true,
+                  render(_, scope) {
+                    return numFormat((scope.last_30_sales * 1) / 1000)
+                  }
+                },
+                {
+                  label: $t('$quantity'),
+                  minWidth: 70,
+                  align: 'right',
+                  prop: 'last_30_num',
+                  sortable: 'custom',
+                  fitColumn: true,
+                  render(_, scope) {
+                    return numFormat(scope.last_30_num)
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          label: $t('$reviewNum2'),
+          minWidth: 45,
+          fitColumn: true,
+          align: 'right',
+          prop: 'review_num',
+          sortable: 'custom',
+          render(_, scope) {
+            return numFormat(scope.review_num)
+          }
+        },
+        {
+          label: $t('$evaluation'),
+          minWidth: 45,
+          fitColumn: true,
+          align: 'right',
+          prop: 'review_rate',
+          sortable: 'custom'
+        },
+        {
+          label: $t('$addTime'),
+          minWidth: 45,
+          prop: 'notice_date',
+          sortable: 'custom',
+          render(h, scope) {
+            if (scope.notice_date === '0000-00-00') {
+              return '--'
+            } else {
+              return dayjs(scope.notice_date).format('YYYY-MM-DD')
+            }
+          }
+        },
+        {
+          label: $t('$track'),
+          width: 80,
+          prop: 'index',
+          render(h, scope) {
+            return h('div', {}, [
+              h(ItemSetTrackItemBtn, {
+                market: state.market,
+                unique_item_code: scope.unique_item_code,
+                track_type: 'title',
+                value: scope.status?.price_title ? $t('$open') : $t('$close'),
+                bool: scope.status?.title_track,
+                type: $t('$nameOmit'),
+                key: scope
+              }),
+              h(ItemSetTrackItemBtn, {
+                market: state.market,
+                unique_item_code: scope.unique_item_code,
+                track_type: 'price',
+                value: scope.status?.price_track ? $t('$open') : $t('$close'),
+                bool: scope.status?.price_track,
+                type: $t('$priceOmit'),
+                key: scope
+              })
+            ])
+          }
+        },
+        {
+          label: $t('$operate'),
+          width: 55,
+          render(h, scope) {
+            return h(() => [
+              h(
+                'a',
+                {
+                  class: 'shop-operate',
+                  href: `${process.env.BASEURL}/v/item/detail?Cpage=${
+                    state.market
+                  }&catalogId=${
+                    state.catalogId
+                  }&unique_item_code=${encodeURIComponent(
+                    scope.unique_item_code
+                  )}&catalogTitle=${
+                    state.catalogTitle
+                  }&itemTitle=${encodeURIComponent(scope.item_title)}`,
+                  target: ''
+                },
+                $t('$shop_operate')
+              )
+            ])
+          }
+        },
+        remarkCol,
+        {
+          headerRender(h) {
+            const vnode = h('div', [
+              h(
+                'label',
+                {
+                  style:
+                    'display: inline-block; margin-bottom: 4px;margin-right: 5px;',
+                  for: 'checkAll'
+                },
+                $t('$choose')
+              ),
+              h('input', {
+                type: 'checkbox',
+                id: 'checkAll',
+                onChange(event) {
+                  selectAllCheckBox(event.srcElement.checked)
+                },
+                class: 'all-check',
+                style: 'margin-right: 0px; transform: scale(1.4);',
+                name: 'checkbox'
+              })
+            ])
             return vnode
+          },
+          label: $t('$choose'),
+          width: 60,
+          render(h, scope) {
+            if (scope.can_delete) {
+              const vnode = h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectEachCheckBox(
+                    scope.item_title,
+                    scope.unique_item_code,
+                    event.srcElement.checked
+                  )
+                },
+                value: scope.item_code,
+                class: 'each-check',
+                style: 'transform: scale(1.4);',
+                name: 'checkbox'
+              })
+              return vnode
+            } else {
+              const vnode = h(
+                'div',
+                {
+                  style:
+                    'display:flex;flex-flow: row nowrap;  align-items: center;justify-content:center ;'
+                },
+                [
+                  h('input', {
+                    type: 'checkbox',
+                    onChange(event) {
+                      selectEachCheckBox(
+                        scope.item_title,
+                        scope.unique_item_code,
+                        event.srcElement.checked
+                      )
+                    },
+                    value: scope.item_code,
+                    class: 'each-check',
+                    style: 'transform: scale(1.4);',
+                    name: 'checkbox'
+                  }),
+                  h(Tooltip, {
+                    msg: messageFor30days(scope.notice_date)
+                  })
+                ]
+              )
+              return vnode
+            }
           }
         }
-      }
-    )
+      ]
+    }
 
     watch(
       () => curPage,

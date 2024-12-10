@@ -4,7 +4,7 @@ const dashboard = {
   $dashboard_reportFrame_23: 'Settings',
   $dashboard_reportFrame_3: 'Duplicate',
   $dashboard_reportFrame_4: 'Rename',
-  $dashboard_reportFrame_5: 'Remove from Dashboard',
+  $dashboard_reportFrame_5: 'Remove from',
   $dashboard_reportFrame_6: 'Dashboard',
   $dashboard_reportFrame_7:
     'You do not have permission for the selected setting.',

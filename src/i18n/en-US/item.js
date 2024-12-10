@@ -184,7 +184,7 @@ export default {
   $report: 'Report',
   $salesPeriod: 'Sales Period',
   $rankPeriod: 'Rank Period',
-  $ranking: 'Ranking',
+  $ranking: 'Top Ranking',
   $emptyIsNotAllowed: 'Empty fields are not allowed.',
   $trackFromItemList: 'Price Adjustment History',
   $itemNumber: 'Item No',
