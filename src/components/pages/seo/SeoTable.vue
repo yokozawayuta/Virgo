@@ -19,7 +19,7 @@
           effect="light"
           :offset="1"
         >
-          ({{ totalItemNum }}/{{ seoItemLimit }})({{ seoKeywordLimit }}/{{ totalKeywordNum }})
+          {{$t('$item')}}({{ totalItemNum }}/{{ seoItemLimit }})&nbsp;&nbsp;{{$t('$keyword')}}({{ totalKeywordNum }}/{{ seoKeywordLimit }})
         </el-tooltip>
       </template>
       <template #btns>
@@ -322,7 +322,18 @@ export default defineComponent({
 
               const option = {
                 tooltip: {
-                  trigger: 'axis'
+                  trigger: 'axis',
+                  confine:true,
+                  textStyle:{align:'left'},
+                  formatter: (params) => {
+                    const dateStr = params[0].axisValue
+                    const data = params[0].data ?? 0
+                    const dataStr = $t('$salesIndexUnitOfYen')+ ':' +data
+                    return `<div >
+                      <div style="font-weight: 700;">${dateStr}:</div>
+                      <div >${dataStr}</div>
+                    </div>`
+                  }
                 },
                 xAxis: {
                   type: 'category',
@@ -361,7 +372,7 @@ export default defineComponent({
             },
             style: {
               width: '150px',
-              height: '100px',
+              height: '150px',
               margin: '0 auto'
             }
           })

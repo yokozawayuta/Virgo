@@ -29,7 +29,7 @@
                   colorType="blue"
                   @click.stop="postSeoItems"
                 >
-                  {{ $t('add') }}
+                  {{ $t('$add') }}
                 </NButton>
               </el-form-item>
             </el-col>
