@@ -320,7 +320,7 @@ export default defineComponent({
     const limit = ref(0)
 
     const purchaseLevelItems = ref([])
-    const initcanPurchaseLevelItemList = () => {
+    const initCanPurchaseLevelItemList = () => {
       purchaseLevelItems.value = [
         { value: 'low', label: $t('$lowCanPurchaseLevel') },
         { value: 'middle', label: $t('$middleCanPurchaseLevel') },
@@ -569,13 +569,10 @@ export default defineComponent({
       emit('search', getParams())
     }, 500)
 
-    onMounted(() => {
-      initcanPurchaseLevelItemList()
-    })
     onMounted(async () => {
       // 1.Calculate date range
       initPurchaseDatePeriod()
-
+      initCanPurchaseLevelItemList()
       // 2.query param from db
       try {
         const res = await queryParam()
@@ -627,7 +624,7 @@ export default defineComponent({
     watch(
       () => langStore.state.lang.language,
       (newVal) => {
-        initcanPurchaseLevelItemList()
+        initCanPurchaseLevelItemList()
       }
     )
 
