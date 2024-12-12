@@ -50,6 +50,6 @@ export default {
     '（推計データ算出のため、選択期間は「5日前を起点にした365日」となっております。）',
   $highCanPurchaseLevel: '高',
   $middleCanPurchaseLevel: '中',
-  $lowCanPurchaseLevel: '低',
+  $lowCanPurchaseLevel: '低い',
   $purchaseDecisionLevel: '仕入れ判定レベル'
 }
