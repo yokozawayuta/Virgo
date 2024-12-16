@@ -297,6 +297,12 @@
           {{ $t('$layouts_purchase') }}
         </a>
         <a
+          :class="['navItem', tab === 'chat' ? 'navItemActive' : '']"
+          :href="url.url_chat"
+        >
+          {{ $t('$layouts_chat_commerce') }}
+        </a>
+        <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.rakuten.notification"
@@ -421,6 +427,12 @@
           {{ $t('$layouts_purchase') }}
         </a>
         <a
+          :class="['navItem', tab === 'chat' ? 'navItemActive' : '']"
+          :href="url.url_chat"
+        >
+          {{ $t('$layouts_chat_commerce') }}
+        </a>
+        <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
           v-if="authVisibleMap.yahoo.notification"
@@ -513,6 +525,12 @@
           :href="url.url50"
         >
           {{ $t('$layouts_purchase') }}
+        </a>
+        <a
+          :class="['navItem', tab === 'chat' ? 'navItemActive' : '']"
+          :href="url.url_chat"
+        >
+          {{ $t('$layouts_chat_commerce') }}
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
@@ -754,7 +772,8 @@ export default {
 
         url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`,
 
-        url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`
+        url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`,
+        url_chat: 'https://chat.nint.jp/',
       }
     })
 
