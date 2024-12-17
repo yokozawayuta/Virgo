@@ -59,5 +59,5 @@ export default {
   $recommendedKeywords:'推荐关键字',
   $seeMore:'更多',
   $recommendKeyword:'要显示推荐关键词，请在顶部的 “搜索过滤器 ”菜单中输入 “类目”或 “产品名称”，然后单击 “搜索 ”按钮。',
-
+  $daysAgo:'{num}天前'
 }

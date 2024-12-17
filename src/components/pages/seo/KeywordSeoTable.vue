@@ -202,7 +202,18 @@ export default defineComponent({
               } = transformData(state.keywordItemInfo, uniqueItemCode)
               const option = {
                 tooltip: {
-                  trigger: 'axis'
+                  trigger: 'axis',
+                  confine:true,
+                  textStyle:{align:'left'},
+                  formatter: (params) => {
+                    const dateStr = $t('$daysAgo',{num : params[0].name})
+                    const data = params[0].data ?? 0
+                    const dataStr = $t('$salesIndexUnitOfYen')+ ':' +data
+                    return `<div >
+                      <div style="font-weight: 700;">${dateStr}:</div>
+                      <div >${dataStr}</div>
+                    </div>`
+                  }
                 },
                 xAxis: {
                   type: 'category',
@@ -534,7 +545,7 @@ export default defineComponent({
           series: []
         };
       }
-      const dates = selectedItem.trend.map(t => t.date)
+      const dates = selectedItem.trend.map(t => t.day)
       const series = [{
         name: selectedItem.item_info.item_title,
         type: 'line',

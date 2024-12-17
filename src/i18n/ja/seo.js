@@ -59,4 +59,5 @@ export default {
   $recommendedKeywords:'おすすめキーワード',
   $seeMore:'もっと見る',
   $recommendKeyword:'おすすめキーワードを表示するには上部の「検索フィルタ」メニューで「ジャンル」もしくは「商品名」を入力し[検索]ボタンをクリックしてください。',
+  $daysAgo:'{num}日前'
 }

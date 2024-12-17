@@ -59,5 +59,5 @@ export default {
   $recommendedKeywords:'Recommended keywords',
   $seeMore:'See more',
   $recommendKeyword:'To display recommended keywords, enter “genre” or “product name” in the “Search Filter” menu at the top and click the “Search” button.',
-
+  $daysAgo:'{num} days ago'
 }
