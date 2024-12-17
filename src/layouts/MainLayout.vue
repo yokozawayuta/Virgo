@@ -299,6 +299,7 @@
         <a
           :class="['navItem', tab === 'chat' ? 'navItemActive' : '']"
           :href="url.url_chat"
+          target="_blank"
         >
           {{ $t('$layouts_chat_commerce') }}
         </a>
@@ -429,6 +430,7 @@
         <a
           :class="['navItem', tab === 'chat' ? 'navItemActive' : '']"
           :href="url.url_chat"
+          target="_blank"
         >
           {{ $t('$layouts_chat_commerce') }}
         </a>
@@ -529,6 +531,7 @@
         <a
           :class="['navItem', tab === 'chat' ? 'navItemActive' : '']"
           :href="url.url_chat"
+          target="_blank"
         >
           {{ $t('$layouts_chat_commerce') }}
         </a>
