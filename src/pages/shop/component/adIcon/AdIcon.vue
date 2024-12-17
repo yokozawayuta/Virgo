@@ -121,9 +121,6 @@ export default {
             {
               label: 'サーチ広告',
               value: 'cpc'
-            }, {
-              label: 'サーチ広告(スマホ)',
-              value: 'm_cpc'
             }
           ]
         }

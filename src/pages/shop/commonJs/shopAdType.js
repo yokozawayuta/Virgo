@@ -26,8 +26,7 @@ export const getAdTypeList = function (market, type) {
     } else {
       return [
         { label: '全て', value: 'all' },
-        { label: 'サーチ広告', value: 'cpc' },
-        { label: 'サーチ広告(スマホ)', value: 'm_cpc' }
+        { label: 'サーチ広告', value: 'cpc' }
       ]
     }
   } else if (market === 'yahoo') {

@@ -68,7 +68,7 @@ export default {
     NButton
   },
   props: {
-    shopNumberMax: { default: 5 }
+    shopNumberMax: { default: 10 }
   },
   emits: ['compare'],
   setup(props, { emit }) {
