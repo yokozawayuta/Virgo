@@ -49,8 +49,8 @@ export default {
     'Within one year, a maximum period of 90 days can be specified.',
   $periodLimitExplanation:
     '(For estimated data calculation, the selectable period is "365 days starting from 5 days ago".)',
-  $highCanPurchaseLevel: 'High',
-  $middleCanPurchaseLevel: 'Middle',
-  $lowCanPurchaseLevel: 'Low',
+  $highPurchaseRiskLevel: 'High',
+  $middlePurchaseRiskLevel: 'Middle',
+  $lowPurchaseRiskLevel: 'Low',
   $purchaseDecisionLevel: 'Purchase Decision Level'
 }

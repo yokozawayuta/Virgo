@@ -118,14 +118,14 @@
           <el-col :span="24" class="pur__cond__num lower">
             <!-- 仕入れレベル -->
             <el-form-item :label="$t('$purchaseDecisionLevel')">
-              <el-radio-group v-model="canPuchaseLevel">
+              <el-radio-group v-model="puchaseRiskLevel">
                 <el-radio
-                  v-for="purchaseLevelItem in purchaseLevelItems"
-                  :key="purchaseLevelItem.value"
-                  :label="purchaseLevelItem.value"
+                  v-for="purchaseRiskLevelItem in purchaseRiskLevelItems"
+                  :key="purchaseRiskLevelItem.value"
+                  :label="purchaseRiskLevelItem.value"
                   :disabled="isLockSetting"
                 >
-                  {{ purchaseLevelItem.label }}
+                  {{ purchaseRiskLevelItem.label }}
                 </el-radio>
               </el-radio-group>
             </el-form-item>
@@ -290,7 +290,7 @@ export default defineComponent({
       amazonDirectSalesRatio: 50, // Amazon直販割合の初期値
       date_start: '',
       date_end: '',
-      canPuchaseLevel: 'low'
+      puchaseRiskLevel: 'low'
     })
 
     // デフォルトの日付範囲
@@ -319,12 +319,12 @@ export default defineComponent({
     const balance = ref(0)
     const limit = ref(0)
 
-    const purchaseLevelItems = ref([])
-    const initCanPurchaseLevelItemList = () => {
-      purchaseLevelItems.value = [
-        { value: 'low', label: $t('$lowCanPurchaseLevel') },
-        { value: 'middle', label: $t('$middleCanPurchaseLevel') },
-        { value: 'high', label: $t('$highCanPurchaseLevel') }
+    const purchaseRiskLevelItems = ref([])
+    const initPurchaseRiskLevelItemList = () => {
+      purchaseRiskLevelItems.value = [
+        { value: 'low', label: $t('$lowPurchaseRiskLevel') },
+        { value: 'middle', label: $t('$middlePurchaseRiskLevel') },
+        { value: 'high', label: $t('$highPurchaseRiskLevel') }
       ]
     }
 
@@ -452,7 +452,7 @@ export default defineComponent({
       purchase.competitorStoreMax = 30
       purchase.amazonDirectSalesRatio = 50
       initPurchaseDatePeriod()
-      purchase.canPuchaseLevel= "low"
+      purchase.puchaseRiskLevel= "low"
       isLockSetting.value = false
       handleRemove()
       removeUploadFile()
@@ -531,7 +531,7 @@ export default defineComponent({
         amazon_direct_sales_ratio: purchase.amazonDirectSalesRatio,
         date_start: purchase.date_start,
         date_end: purchase.date_end,
-        can_purchese_level: purchase.canPuchaseLevel,
+        purchese_risk_level: purchase.puchaseRiskLevel,
         dl_type: dlType
       }
       if (!dlType) {
@@ -572,7 +572,7 @@ export default defineComponent({
     onMounted(async () => {
       // 1.Calculate date range
       initPurchaseDatePeriod()
-      initCanPurchaseLevelItemList()
+      initPurchaseRiskLevelItemList()
       // 2.query param from db
       try {
         const res = await queryParam()
@@ -624,7 +624,7 @@ export default defineComponent({
     watch(
       () => langStore.state.lang.language,
       (newVal) => {
-        initCanPurchaseLevelItemList()
+        initPurchaseRiskLevelItemList()
       }
     )
 
@@ -652,7 +652,7 @@ export default defineComponent({
       disabledDatePurchase,
       checkPurchasePeriod,
       tooltipContent,
-      purchaseLevelItems
+      purchaseRiskLevelItems
     }
   }
 })

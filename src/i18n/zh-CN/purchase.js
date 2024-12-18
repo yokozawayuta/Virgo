@@ -47,8 +47,8 @@ export default {
   $max90DaysAllowed: '在一年内，可以指定最长90天的期间。',
   $periodLimitExplanation:
     '（由于推算数据的计算，选择的期间为“从5天前开始的365天”。）',
-  $highCanPurchaseLevel: '高',
-  $middleCanPurchaseLevel: '中',
-  $lowCanPurchaseLevel: '低',
+  $highPurchaseRiskLevel: '高',
+  $middlePurchaseRiskLevel: '中',
+  $lowPurchaseRiskLevel: '低',
   $purchaseDecisionLevel: '采购判断级别'
 }
