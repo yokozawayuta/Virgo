@@ -287,7 +287,6 @@ export default defineComponent({
                 label: item.catalog_title
               })
             }
-            state.catalogList.reverse()
             state.catalog = state.catalogList[0].value
           }
         })

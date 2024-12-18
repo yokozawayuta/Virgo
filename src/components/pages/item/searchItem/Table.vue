@@ -729,7 +729,6 @@ export default defineComponent({
                 label: item.catalog_title
               })
             }
-            state.catalogList.reverse()
             const catalog = route?.query?.catalogId
             if (catalog && catalog > 0) {
               state.catalog = catalog
