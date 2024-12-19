@@ -290,7 +290,7 @@ export default defineComponent({
       amazonDirectSalesRatio: 50, // Amazon直販割合の初期値
       date_start: '',
       date_end: '',
-      puchaseRiskLevel: 'low'
+      puchaseRiskLevel: 'middle'
     })
 
     // デフォルトの日付範囲
