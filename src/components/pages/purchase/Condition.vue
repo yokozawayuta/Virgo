@@ -452,7 +452,7 @@ export default defineComponent({
       purchase.competitorStoreMax = 30
       purchase.amazonDirectSalesRatio = 50
       initPurchaseDatePeriod()
-      purchase.puchaseRiskLevel= "low"
+      purchase.puchaseRiskLevel= "middle"
       isLockSetting.value = false
       handleRemove()
       removeUploadFile()
