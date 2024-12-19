@@ -47,5 +47,9 @@ export default {
   $periodExceededSuffix: 'を90日間で設定しました。',
   $max90DaysAllowed: '1年間の中で、最大90日間の期間指定ができます。',
   $periodLimitExplanation:
-    '（推計データ算出のため、選択期間は「5日前を起点にした365日」となっております。）'
+    '（推計データ算出のため、選択期間は「5日前を起点にした365日」となっております。）',
+  $highPurchaseRiskLevel: '高',
+  $middlePurchaseRiskLevel: '中',
+  $lowPurchaseRiskLevel: '低',
+  $purchaseDecisionLevel: '仕入れ判定レベル'
 }
