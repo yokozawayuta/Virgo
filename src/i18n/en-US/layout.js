@@ -20,7 +20,7 @@ export default {
   $layouts_shop_analysis: 'Shop Analysis',
   $layouts_item_analysis: 'Item Analysis',
   $layouts_purchase: 'Nint Purchase',
-  $layouts_chat_commerce: 'Chat Commerce',
+  $layouts_chat_commerce: 'Nint AI Beta',
   $layouts_notification_settings: 'Notification Settings',
   $layouts_account: 'Account',
   $layouts_help_center: 'Help Center',
