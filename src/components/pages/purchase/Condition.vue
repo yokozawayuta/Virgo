@@ -81,39 +81,53 @@
             >
               <span class="help_icon">?</span>
             </el-tooltip>
-            <el-form-item
-            >
-              <el-date-picker
-                  id="start_date"
-                  v-model="date_start"
-                  name="start_date"
-                  v-bind="$attrs"
-                  format="YYYY-MM-DD"
-                  value-format="YYYY-MM-DD"
-                  :clearable="false"
-                  :editable="false" 
-                  :disabled-date="disabledDatePurchase"
-                  :disabled="isLockSetting"
-                  @change="checkPurchasePeriod('start')"
-                  />
-            </el-form-item>
-            <span class="period-separator">
-              〜
-            </span>
             <el-form-item>
               <el-date-picker
-                  id="end_date"
-                  v-model="date_end"
-                  name="end_date"
-                  format="YYYY-MM-DD"
-                  value-format="YYYY-MM-DD"
-                  type="date"
-                  :clearable="false"
-                  :editable="false" 
-                  :disabled-date="disabledDatePurchase"
+                id="start_date"
+                v-model="date_start"
+                name="start_date"
+                v-bind="$attrs"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                :clearable="false"
+                :editable="false"
+                :disabled-date="disabledDatePurchase"
+                :disabled="isLockSetting"
+                @change="checkPurchasePeriod('start')"
+              />
+            </el-form-item>
+            <span class="period-separator">〜</span>
+            <el-form-item>
+              <el-date-picker
+                id="end_date"
+                v-model="date_end"
+                name="end_date"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                type="date"
+                :clearable="false"
+                :editable="false"
+                :disabled-date="disabledDatePurchase"
+                :disabled="isLockSetting"
+                @change="checkPurchasePeriod('end')"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row justify="start">
+          <el-col :span="24" class="pur__cond__num lower">
+            <!-- 仕入れレベル -->
+            <el-form-item :label="$t('$purchaseDecisionLevel')">
+              <el-radio-group v-model="puchaseRiskLevel">
+                <el-radio
+                  v-for="purchaseRiskLevelItem in purchaseRiskLevelItems"
+                  :key="purchaseRiskLevelItem.value"
+                  :label="purchaseRiskLevelItem.value"
                   :disabled="isLockSetting"
-                  @change="checkPurchasePeriod('end')"
-                />
+                >
+                  {{ purchaseRiskLevelItem.label }}
+                </el-radio>
+              </el-radio-group>
             </el-form-item>
           </el-col>
         </el-row>
@@ -205,7 +219,7 @@
         <el-row :gutter="10">
           <el-col :span="24" class="uploader__btn">
             <p class="execute-left">
-              {{$t('$remaining')}}: {{ balance }}/{{ limit }}
+              {{ $t('$remaining') }}: {{ balance }}/{{ limit }}
             </p>
             <NButton
               type="default"
@@ -241,14 +255,21 @@ import {
   toRefs,
   onMounted,
   ref,
-  computed
+  computed,
+  watch
 } from 'vue'
+import { useStore } from 'vuex'
 
 import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash'
 import * as XLSX from 'xlsx'
 
-import { PURCHASE_URL, queryParam, saveParam, getLimit } from '@/api/purchase.js'
+import {
+  PURCHASE_URL,
+  queryParam,
+  saveParam,
+  getLimit
+} from '@/api/purchase.js'
 import { $t } from '@/boot/i18n'
 import { NInput, NButton } from '@/components/'
 import { disabledDatePurchase } from '@/util/date'
@@ -268,7 +289,8 @@ export default defineComponent({
       competitorStoreMax: 30, // 競合店舗数 上限の初期値
       amazonDirectSalesRatio: 50, // Amazon直販割合の初期値
       date_start: '',
-      date_end: ''
+      date_end: '',
+      puchaseRiskLevel: 'middle'
     })
 
     // デフォルトの日付範囲
@@ -288,14 +310,23 @@ export default defineComponent({
     })
 
     const tooltipContent = computed(() => {
-      return $t('$max90DaysAllowed') + $t('$periodLimitExplanation');
-    });
+      return $t('$max90DaysAllowed') + $t('$periodLimitExplanation')
+    })
 
     const CLEAR_ARRAY_NUM = 0
     const janCodeList = []
 
     const balance = ref(0)
     const limit = ref(0)
+
+    const purchaseRiskLevelItems = ref([])
+    const initPurchaseRiskLevelItemList = () => {
+      purchaseRiskLevelItems.value = [
+        { value: 'low', label: $t('$lowPurchaseRiskLevel') },
+        { value: 'middle', label: $t('$middlePurchaseRiskLevel') },
+        { value: 'high', label: $t('$highPurchaseRiskLevel') }
+      ]
+    }
 
     const getFormatDate = (targeTime) => {
       const target = new Date(targeTime)
@@ -308,20 +339,24 @@ export default defineComponent({
     const initPurchaseDatePeriod = () => {
       // 現在時刻
       const current = new Date().getTime()
-      
-      const startTime = current + DEFAULT_DATE_PERIOD.PURCHASE_START_DAY_AGO * MILLISECONDS_IN_A_DAY
-      const endTime = current + DEFAULT_DATE_PERIOD.PURCHASE_END_DAY_AGO * MILLISECONDS_IN_A_DAY
+
+      const startTime =
+        current +
+        DEFAULT_DATE_PERIOD.PURCHASE_START_DAY_AGO * MILLISECONDS_IN_A_DAY
+      const endTime =
+        current +
+        DEFAULT_DATE_PERIOD.PURCHASE_END_DAY_AGO * MILLISECONDS_IN_A_DAY
 
       purchase.date_end = getFormatDate(endTime)
       purchase.date_start = getFormatDate(startTime)
     }
 
     const checkPurchasePeriod = (id) => {
+      // Calculate the difference in the period
+      const purchasePeriodDays =
+        (new Date(purchase.date_end) - new Date(purchase.date_start)) /
+        MILLISECONDS_IN_A_DAY
 
-       // Calculate the difference in the period
-      const purchasePeriodDays = (
-        new Date(purchase.date_end) - new Date(purchase.date_start)) / MILLISECONDS_IN_A_DAY
-      
       //  validate
       if (purchasePeriodDays < 0) {
         ElMessage.warning($t('$startDateAfterEndDate'))
@@ -334,7 +369,8 @@ export default defineComponent({
       // If the difference in the period exceeds 90 days, set the period to 90 days
       if (id === 'start') {
         // Calculate the maximum period (add 1 day to the maximum period)
-        const addPeriod = (MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY) - MILLISECONDS_IN_A_DAY       
+        const addPeriod =
+          MAX_PERIOD_DAYS * MILLISECONDS_IN_A_DAY - MILLISECONDS_IN_A_DAY
         const endDate = new Date(purchase.date_start).getTime() + addPeriod
         // Set the end date to 90 days from now
         purchase.date_end = getFormatDate(endDate)
@@ -352,11 +388,10 @@ export default defineComponent({
       }
 
       ElMessage.warning(
-        $t('$periodExceededPrefix')
-        + errorPeriodMessageMap[id]
-        + $t('$periodExceededSuffix')
+        $t('$periodExceededPrefix') +
+          errorPeriodMessageMap[id] +
+          $t('$periodExceededSuffix')
       )
-
     }
 
     const toHalfWidth = (str) => {
@@ -417,7 +452,7 @@ export default defineComponent({
       purchase.competitorStoreMax = 30
       purchase.amazonDirectSalesRatio = 50
       initPurchaseDatePeriod()
-
+      purchase.puchaseRiskLevel= "middle"
       isLockSetting.value = false
       handleRemove()
       removeUploadFile()
@@ -425,7 +460,6 @@ export default defineComponent({
 
     // upload file
     const uploadFile = (file) => {
-
       // clear janlist
       janCodeList.length = CLEAR_ARRAY_NUM
       // 1.check file size
@@ -477,29 +511,27 @@ export default defineComponent({
     const getDownloadLimit = async () => {
       try {
         const res = await getLimit()
-        const {
-          data = 0,
-          code = 0
-        } = res.data || {}
-        if(code === 20000){
+        const { data = 0, code = 0 } = res.data || {}
+        if (code === 20000) {
           balance.value = data.balance
           limit.value = data.limit
         } else {
           throw new Error('ダウンロード回数の取得に失敗しました')
         }
-      } catch(e) {
+      } catch (e) {
         ElMessage.error('ダウンロード回数の取得に失敗しました')
       }
     }
 
-    const getParams=(dlType=null)=>{
-      const params= {
+    const getParams = (dlType = null) => {
+      const params = {
         jans: Array.from(janCodeList),
         purchase_num: purchase.recommendedPurchaseMin,
         competitor_store_max: purchase.competitorStoreMax,
         amazon_direct_sales_ratio: purchase.amazonDirectSalesRatio,
         date_start: purchase.date_start,
         date_end: purchase.date_end,
+        purchase_risk_level: purchase.puchaseRiskLevel,
         dl_type: dlType
       }
       if (!dlType) {
@@ -536,10 +568,11 @@ export default defineComponent({
       // show 仕入れリスト
       emit('search', getParams())
     }, 500)
+
     onMounted(async () => {
       // 1.Calculate date range
       initPurchaseDatePeriod()
-
+      initPurchaseRiskLevelItemList()
       // 2.query param from db
       try {
         const res = await queryParam()
@@ -586,6 +619,15 @@ export default defineComponent({
       done()
     }
 
+    const langStore = useStore()
+
+    watch(
+      () => langStore.state.lang.language,
+      (newVal) => {
+        initPurchaseRiskLevelItemList()
+      }
+    )
+
     return {
       ...toRefs(purchase),
       ...toRefs(upload),
@@ -609,7 +651,8 @@ export default defineComponent({
       limit,
       disabledDatePurchase,
       checkPurchasePeriod,
-      tooltipContent  
+      tooltipContent,
+      purchaseRiskLevelItems
     }
   }
 })
@@ -806,7 +849,8 @@ export default defineComponent({
   color: white;
   text-align: center;
   line-height: 20px;
-  font-weight: bold;}
+  font-weight: bold;
+}
 
 .period-separator {
   margin: 5px 0;

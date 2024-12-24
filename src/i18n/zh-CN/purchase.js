@@ -45,5 +45,10 @@ export default {
   $periodExceededPrefix: '期间超过了90天，因此 ',
   $periodExceededSuffix: '已设置为90天。',
   $max90DaysAllowed: '在一年内，可以指定最长90天的期间。',
-  $periodLimitExplanation: '（由于推算数据的计算，选择的期间为“从5天前开始的365天”。）'
+  $periodLimitExplanation:
+    '（由于推算数据的计算，选择的期间为“从5天前开始的365天”。）',
+  $highPurchaseRiskLevel: '高',
+  $middlePurchaseRiskLevel: '中',
+  $lowPurchaseRiskLevel: '低',
+  $purchaseDecisionLevel: '采购判断级别'
 }
