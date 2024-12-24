@@ -57,7 +57,7 @@ export default {
     const state = reactive({
       showNoData: false,
       chartId: props.type === 'month' ? 'month' : 'day',
-      height: 400,
+      height: 430,
       market: route.query.Cpage || 'rakuten'
     })
 
@@ -139,7 +139,7 @@ export default {
         show: true,
         bottom: 10
       }
-      mergedOption.grid.bottom = '100px'
+      mergedOption.grid.bottom = '130px'
       mergedOption.grid.left = 110
       mergedOption.grid.containLabel = false
       mergedOption.yAxis = {
