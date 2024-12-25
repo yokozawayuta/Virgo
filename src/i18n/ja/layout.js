@@ -20,6 +20,7 @@ export default {
   $layouts_shop_analysis: 'ショップ分析',
   $layouts_item_analysis: '商品分析',
   $layouts_purchase: 'Nint 仕入れ',
+  $layouts_chat_commerce: 'Nint AI（β版）',
   $layouts_notification_settings: '通知設定',
   $layouts_account: 'アカウント',
   $layouts_help_center: 'ヘルプセンター',
