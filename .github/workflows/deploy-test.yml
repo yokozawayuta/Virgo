@@ -73,17 +73,17 @@ jobs:
           echo "$TEST_DEPLOY_KEY" > /tmp/deploy_key && chmod 600 /tmp/deploy_key
 
           ssh -o StrictHostKeyChecking=no -i /tmp/deploy_key test.deploy@${TEST_DEPLOY_HOST} "
-            sudo su - <<'EOF'
+            sudo su - deploy<<'EOF'
           whoami
           DIRECTORY=\"$DIRECTORY\"
           BRANCH=\"$BRANCH\"
           BUILD_CMD=\"$BUILD_CMD\"
           cd /var/www/\$DIRECTORY
-          GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git fetch
+          git fetch
 
           echo "Checking out branch: \$BRANCH"
           git checkout -f \$BRANCH
-          GIT_SSH_COMMAND='ssh -i /home/deploy/.ssh/deploy_user' git pull origin \$BRANCH
+          git pull origin \$BRANCH
 
           GIT_PAGER=cat git branch
 
