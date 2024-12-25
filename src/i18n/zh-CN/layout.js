@@ -20,6 +20,7 @@ export default {
   $layouts_shop_analysis: '店铺分析',
   $layouts_item_analysis: '商品分析',
   $layouts_purchase: 'Nint 采购',
+  $layouts_chat_commerce: 'Nint AI（β版）',
   $layouts_notification_settings: '通知设置',
   $layouts_account: '账号',
   $layouts_help_center: '帮助中心',
