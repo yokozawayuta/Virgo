@@ -1,28 +1,81 @@
 <template>
   <div class="mainBox" v-show="!loading">
     <ResultFrame>
-      <ChartFrame
-        :chartId="chartId"
-        @resize="resize"
-        @download="getData"
-        class="n-margin-bottom20"
-        :collapse="true"
-      >
-        <template #title>
-          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
-          {{ $t('$stat_shopPrice') }}
-        </template>
-        <template #content>
-          <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
-          <div
-            id="guer"
-            v-if="tableData.length > 0"
-            style="height: 700px"
-          ></div>
-          <div v-else style="height: 700px"></div>
-          <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
-        </template>
-      </ChartFrame>
+      <!-- 比較チャート用の el-checkbox を ResultFrame の comparison スロットに渡す -->
+      <template #comparison>
+        <el-checkbox v-model="showComparisonChart" class="b-margin-right20">
+          {{ $t('$stat_comparison') }}
+        </el-checkbox>
+      </template>
+
+      <div class="chart-container">
+        <!-- 比較先のチャート -->
+        <ChartFrame
+          v-if="showComparisonChart"
+          :chartId="chartId"
+          @resize="resize"
+          @download="getData"
+          class="n-margin-bottom20 half-width"
+          :collapse="true"
+        >
+          <template #title>
+            <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+            <el-select
+              v-model="selectedComparisonOption"
+              placeholder=""
+              @click.stop
+            >
+              <el-option
+                v-for="comparison in getComparisonOptions()"
+                :key="comparison.value"
+                :label="comparison.label"
+                :value="comparison.value"
+              />
+            </el-select>
+            <el-button @click.stop="handleComparison">
+              {{ $t('$stat_comparison_apply') }}
+            </el-button>
+          </template>
+          <template #content>
+            <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
+            <div
+              id="guer2"
+              v-if="tableData.length > 0"
+              style="height: 700px"
+            ></div>
+            <div v-else style="height: 700px"></div>
+            <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
+          </template>
+        </ChartFrame>
+
+        <!-- 比較元のチャート -->
+        <ChartFrame
+          :chartId="chartId"
+          @resize="resize"
+          @download="getData"
+          :class="[
+            'n-margin-bottom20',
+            showComparisonChart ? 'half-width' : 'full-width'
+          ]"
+          :collapse="true"
+        >
+          <template #title>
+            <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+            {{ $t('$stat_shopPrice') }}
+          </template>
+          <template #content>
+            <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
+            <div
+              id="guer"
+              v-if="tableData.length > 0"
+              style="height: 700px"
+            ></div>
+            <div v-else style="height: 700px"></div>
+            <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
+          </template>
+        </ChartFrame>
+      </div>
+
       <ChartFrame
         :chartId="chartId"
         @resize="resize"
@@ -70,7 +123,7 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs } from 'vue'
+import { nextTick, reactive, toRefs, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -100,6 +153,26 @@ export default {
   props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
+
+    const ComparisonOption = {
+      YOY: '1',
+      RECENT: '2'
+    }
+    Object.freeze(ComparisonOption);
+
+    function getComparisonOptions() {
+      return [
+        {
+          label: $t('$stat_comparison_option_yoy'),
+          value: ComparisonOption.YOY
+        },
+        {
+          label: $t('$stat_comparison_option_recent'),
+          value: ComparisonOption.RECENT
+        },
+      ]
+    }
+
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [],
@@ -112,8 +185,19 @@ export default {
       tableData: [],
       url3: '',
       url4: '',
-      url5: ''
+      url5: '',
+      showComparisonChart: false, // チェックボックスの状態を管理するプロパティ
+      getComparisonOptions,
+      selectedComparisonOption: ComparisonOption.YOY // デフォルトで「前年の同月期間と比較」を選択
     })
+
+    // 選択されたオプションに基づく処理
+    function handleComparison() {
+      if (state.selectedComparisonOption !== null) {
+        getData();
+      }
+    }
+
     function getData(downloadType) {
       if (downloadType) {
         dlGetPriceDifferData(formatter(downloadType), downloadType)
@@ -400,6 +484,7 @@ export default {
           color: colorArr[index1]
         })
       })
+
       Highcharts.chart('guer', {
         credits: {
           enabled: false
@@ -469,7 +554,92 @@ export default {
         },
         series: seriesData
       })
+
+      // showComparisonChart が true の場合のみ guer2 チャートを描画する
+      if (state.showComparisonChart) {
+        Highcharts.chart('guer2', {
+          credits: {
+            enabled: false
+          },
+          exporting: {
+            enabled: false
+          },
+          chart: {
+            type: 'variwide'
+          },
+          title: {
+            text: texts,
+            style: {
+              fontWeight: 'bold'
+            }
+          },
+          tooltip: {
+            shared: true,
+            useHTML: true, // 是否使用HTML编辑提示信息
+            borderColor: 'transparent',
+            headerFormat:
+              '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
+
+            footerFormat: '</tbody></table></div>',
+            valueDecimals: 2 // 数据值保留小数位数
+          },
+          xAxis: {
+            type: 'category',
+            labels: {
+              rotation: -45
+            }
+          },
+          yAxis: {
+            max: 100,
+            title: {
+              text: 'シェア(%)'
+            }
+          },
+          legend: {
+            enabled: true,
+            reversed: true
+          },
+          color: colorArr,
+          plotOptions: {
+            variwide: {
+              stacking: 'normal'
+            },
+            series: {
+              events: {
+                click: function (e) {
+                  const jumpName = e.point.series.name
+                  const price = e.point.name.split('-')
+                  price[1] = price[1].split('(')[0]
+                  if (
+                    e.point.series.name !== 'その他メーカー' &&
+                    e.point.series.name !== 'その他ブランド'
+                  ) {
+                    if (prop.condition?.group_type === 'brand') {
+                      openDialogWithBrand(jumpName, price[0], price[1])
+                    } else {
+                      openDialogWithMaker(jumpName, price[0], price[1])
+                    }
+                  }
+                }
+              }
+            }
+          },
+          series: seriesData
+        })
+      }
     }
+
+    // 比較先のチャートが表示されたとき
+    watch(() => state.showComparisonChart, (newValue) => {
+        nextTick(() => {
+          Highcharts.charts.forEach((chart) => {
+            if (chart) {
+              chart.reflow() // チャートをリサイズ
+            }
+          });
+        });
+      },
+    )
 
     function openDialogWithBrand(name, price1, price2) {
       state.brandName = name
@@ -535,6 +705,7 @@ export default {
     return {
       ...toRefs(state),
       getData,
+      handleComparison,
       getSummaries,
       goTo,
       getAllAuth
@@ -543,6 +714,19 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+.chart-container {
+  display: flex;
+  gap: 20px; /* チャート間のスペースを設定 */
+}
+
+.full-width {
+  width: 100%;
+}
+
+.half-width {
+  width: 50%;
+}
+
 .mainBox {
   :deep(.main) {
     padding: 0;

@@ -464,5 +464,10 @@ export default {
   $sku_compare_avg: '比较店铺销售平均值',
   $sku_diff: '商品数差分',
   $sku_diff_tooltip: '相对于最大值的商品数差分',
-  $sku_tooltip: '商品数按商品的URL计数。'
+  $sku_tooltip: '商品数按商品的URL计数。',
+
+  $stat_comparison: '比较',
+  $stat_comparison_option_yoy: '同比比较',
+  $stat_comparison_option_recent: '最近同期比较',
+  $stat_comparison_apply: '应用',
 }

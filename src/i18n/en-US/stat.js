@@ -482,5 +482,10 @@ export default {
   $sku_compare_avg: 'Average Sales for Competing Stores',
   $sku_diff: 'Difference in Number of Items',
   $sku_diff_tooltip: 'Difference in number of items compared to the maximum',
-  $sku_tooltip: 'The number of items is counted based on item URLs.'
+  $sku_tooltip: 'The number of items is counted based on item URLs.',
+
+  $stat_comparison: 'Compare',
+  $stat_comparison_option_yoy: 'Year-over-Year comparison',
+  $stat_comparison_option_recent: 'Recent same period comparison',
+  $stat_comparison_apply: 'Apply',
 }

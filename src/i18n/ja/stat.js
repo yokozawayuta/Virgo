@@ -473,5 +473,10 @@ export default {
   $sku_compare_avg: '比較店舗売上平均値',
   $sku_diff: '商品点数差分',
   $sku_diff_tooltip: '最大値に対する商品点数差分',
-  $sku_tooltip: '商品点数は商品のURLでカウントしています。'
+  $sku_tooltip: '商品点数は商品のURLでカウントしています。',
+
+  $stat_comparison: '比較する',
+  $stat_comparison_option_yoy: '前年の同月期間と比較',
+  $stat_comparison_option_recent: '直近の同月期間と比較',
+  $stat_comparison_apply: '適用',
 }
