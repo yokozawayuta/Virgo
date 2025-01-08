@@ -323,6 +323,7 @@ export default {
         }
       }
     }
+
     function formatter(downloadType) {
       const obj = {
         market:
@@ -397,6 +398,7 @@ export default {
       })
       return Object.values(sumDic)
     }
+
     function getOption(data) {
       let texts = ''
       let total = 0
@@ -485,7 +487,17 @@ export default {
         })
       })
 
-      Highcharts.chart('guer', {
+      // ジャンル価格分布
+      Highcharts.chart(generateHighchartsConfig('guer', texts, seriesData, colorArr));
+
+      // showComparisonChart が true の場合のみ guer2 チャートを描画する
+      if (state.showComparisonChart) {
+        Highcharts.chart(generateHighchartsConfig('guer2', texts, seriesData, colorArr));
+      }
+    }
+
+    function generateHighchartsConfig(containerId, texts, seriesData, colorArr) {
+      return {
         credits: {
           enabled: false
         },
@@ -493,7 +505,8 @@ export default {
           enabled: false
         },
         chart: {
-          type: 'variwide'
+          type: 'variwide',
+          renderTo: containerId,
         },
         title: {
           text: texts,
@@ -507,7 +520,6 @@ export default {
           borderColor: 'transparent',
           headerFormat:
             '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
-
           footerFormat: '</tbody></table></div>',
           valueDecimals: 2 // 数据值保留小数位数
         },
@@ -553,79 +565,6 @@ export default {
           }
         },
         series: seriesData
-      })
-
-      // showComparisonChart が true の場合のみ guer2 チャートを描画する
-      if (state.showComparisonChart) {
-        Highcharts.chart('guer2', {
-          credits: {
-            enabled: false
-          },
-          exporting: {
-            enabled: false
-          },
-          chart: {
-            type: 'variwide'
-          },
-          title: {
-            text: texts,
-            style: {
-              fontWeight: 'bold'
-            }
-          },
-          tooltip: {
-            shared: true,
-            useHTML: true, // 是否使用HTML编辑提示信息
-            borderColor: 'transparent',
-            headerFormat:
-              '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
-
-            footerFormat: '</tbody></table></div>',
-            valueDecimals: 2 // 数据值保留小数位数
-          },
-          xAxis: {
-            type: 'category',
-            labels: {
-              rotation: -45
-            }
-          },
-          yAxis: {
-            max: 100,
-            title: {
-              text: 'シェア(%)'
-            }
-          },
-          legend: {
-            enabled: true,
-            reversed: true
-          },
-          color: colorArr,
-          plotOptions: {
-            variwide: {
-              stacking: 'normal'
-            },
-            series: {
-              events: {
-                click: function (e) {
-                  const jumpName = e.point.series.name
-                  const price = e.point.name.split('-')
-                  price[1] = price[1].split('(')[0]
-                  if (
-                    e.point.series.name !== 'その他メーカー' &&
-                    e.point.series.name !== 'その他ブランド'
-                  ) {
-                    if (prop.condition?.group_type === 'brand') {
-                      openDialogWithBrand(jumpName, price[0], price[1])
-                    } else {
-                      openDialogWithMaker(jumpName, price[0], price[1])
-                    }
-                  }
-                }
-              }
-            }
-          },
-          series: seriesData
-        })
       }
     }
 
