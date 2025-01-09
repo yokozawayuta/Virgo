@@ -1,30 +1,74 @@
 <template>
   <div>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      @download="emitDownload"
-      :collapse="true"
-    >
-      <template #title>
-        <div class="title">
-          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
-          {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
-        </div>
-      </template>
-      <template #content>
-        <div
-          :id="chartId + 'line1'"
-          style="height: 300px"
-          v-if="!showNoData"
-        ></div>
-        <div v-else class="showNoData">{{ $t('$noData') }}</div>
-      </template>
-    </ChartFrame>
+    <div class="chart-container">
+      <!-- 比較対象のチャート -->
+      <ChartFrame
+        v-if="isComparisonActive"
+        :chartId="compChartId"
+        @resize="resize"
+        @download="emitDownload"
+        :collapse="true"
+        class="half-width"
+      >
+        <template #title>
+          <div class="title">
+            <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
+            <el-select
+              v-model="selectedComparisonOption"
+              placeholder=""
+              class="b-mr-10"
+              @click.stop
+            >
+              <el-option
+                v-for="comparison in getComparisonOptions()"
+                :key="comparison.value"
+                :label="comparison.label"
+                :value="comparison.value"
+              />
+            </el-select>
+            <NButton colorType="white" class="btn">
+              {{ $t('$stat_comparison_apply') }}
+            </NButton>
+          </div>
+        </template>
+        <template #content>
+          <div
+            :id="compChartId + 'line1'"
+            style="height: 300px"
+            v-if="!showNoData"
+          ></div>
+          <div v-else class="showNoData">{{ $t('$noData') }}</div>
+        </template>
+      </ChartFrame>
+
+      <!-- 比較元（オリジナル）のチャート -->
+      <ChartFrame
+        :chartId="chartId"
+        @resize="resize"
+        @download="emitDownload"
+        :collapse="true"
+        :class="[isComparisonActive ? 'half-width' : 'full-width']"
+      >
+        <template #title>
+          <div class="title">
+            <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
+            {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
+          </div>
+        </template>
+        <template #content>
+          <div
+            :id="chartId + 'line1'"
+            style="height: 300px"
+            v-if="!showNoData"
+          ></div>
+          <div v-else class="showNoData">{{ $t('$noData') }}</div>
+        </template>
+      </ChartFrame>
+    </div>
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -32,24 +76,37 @@ import { symbolList } from '../../component/lineSymbol.js'
 
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
+import NButton from '@/components/NButton'
 import { useChart } from '@/util/chart.js'
 import { numFormat } from '@/util/numFormat.js'
 
 export default {
   name: 'Line1',
   components: {
-    ChartFrame
+    ChartFrame,
+    NButton
   },
   props: {
     data: {},
     segmentType: {},
-    showType: {}
+    showType: {},
+    isComparisonActive: {
+      type: Boolean,
+      default: false
+    }
   },
   emits: ['emit'],
   setup(props, { emit }) {
+    const ComparisonOption = {
+      YOY: '1',
+      RECENT: '2'
+    }
+    Object.freeze(ComparisonOption)
+
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
+      compChartId: 'trend_comp',
       legend: [],
       segmentTypeMap: {
         category: $t('$trend_tablep4'),
@@ -57,8 +114,23 @@ export default {
         gender: $t('$trend_tablep6'),
         price_segment: $t('$trend_tablep7'),
         brand: $t('$trend_tablep8')
-      }
+      },
+      getComparisonOptions,
+      selectedComparisonOption: ComparisonOption.YOY
     })
+
+    function getComparisonOptions() {
+      return [
+        {
+          label: $t('$stat_comparison_option_yoy'),
+          value: ComparisonOption.YOY
+        },
+        {
+          label: $t('$stat_comparison_option_recent'),
+          value: ComparisonOption.RECENT
+        }
+      ]
+    }
 
     const {
       mergeOption,
@@ -99,6 +171,19 @@ export default {
       xAxis: { data: [] },
       series: []
     }
+
+    // 比較先のチャートが表示・非表示されたとき、チャートをリサイズする
+    watch(
+      () => props.isComparisonActive,
+      (_) => {
+        nextTick(() => {
+          // DOM の更新が完了するのを確実に待つために setTimeoutを使用
+          setTimeout(() => {
+            resizeComparisonChart()
+          }, 0)
+        })
+      }
+    )
 
     function geneData() {
       const legend = []
@@ -215,11 +300,20 @@ export default {
         return numFormat(value) + $t('$trend_bar5')
       }
     }
+
+    function resizeComparisonChart() {
+      const mergedOption = getOption()
+      const height = getLegendHeight()
+      mergedOption.grid.bottom = height
+      setOption(mergedOption)
+      init()
+    }
     return {
       ...toRefs(state),
 
       resize,
-      emitDownload
+      emitDownload,
+      resizeComparisonChart
     }
   }
 }
@@ -237,5 +331,18 @@ export default {
       color: white !important;
     }
   }
+}
+
+.chart-container {
+  display: flex;
+  gap: 20px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.half-width {
+  width: 50%;
 }
 </style>
