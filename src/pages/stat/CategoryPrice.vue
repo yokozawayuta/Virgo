@@ -567,14 +567,18 @@ export default {
     }
 
     // 比較先のチャートが表示されたとき
-    watch(() => state.showComparisonChart, (newValue) => {
-        nextTick(() => {
-          Highcharts.charts.forEach((chart) => {
-            if (chart) {
-              chart.reflow() // チャートをリサイズ
-            }
-          });
+    watch(() => state.showComparisonChart, (value) => {
+      if (value) {
+        getData();
+      }
+
+      nextTick(() => {
+        Highcharts.charts.forEach((chart) => {
+          if (chart) {
+            chart.reflow() // チャートをリサイズ
+          }
         });
+      });
       },
     )
 
