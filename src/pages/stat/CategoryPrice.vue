@@ -41,9 +41,9 @@
             <div
               id="guer2"
               v-if="tableData.length > 0"
-              style="height: 700px"
+              class="chart-content"
             ></div>
-            <div v-else style="height: 700px"></div>
+            <div v-else class="chart-content"></div>
             <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
           </template>
         </ChartFrame>
@@ -68,9 +68,9 @@
             <div
               id="guer"
               v-if="tableData.length > 0"
-              style="height: 700px"
+              class="chart-content"
             ></div>
-            <div v-else style="height: 700px"></div>
+            <div v-else class="chart-content"></div>
             <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
           </template>
         </ChartFrame>
@@ -664,6 +664,10 @@ export default {
 
 .half-width {
   width: 50%;
+}
+
+.chart-content {
+  height: 700px;
 }
 
 .mainBox {
