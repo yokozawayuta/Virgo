@@ -191,11 +191,9 @@ export default {
       selectedComparisonOption: ComparisonOption.YOY // デフォルトで「前年の同月期間と比較」を選択
     })
 
-    // 選択されたオプションに基づく処理
+    // 「比較する」がチェックされた時の処理
     function handleComparison() {
-      if (state.selectedComparisonOption !== null) {
-        getData();
-      }
+      getData();
     }
 
     function getData(downloadType) {
