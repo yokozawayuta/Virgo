@@ -37,7 +37,7 @@
           <template #content>
             <div
               :id="compChartId + 'line1'"
-              style="height: 300px"
+              class="chart-content"
               v-if="!showNoData"
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -65,7 +65,7 @@
           <template #content>
             <div
               :id="chartId + 'line1'"
-              style="height: 300px"
+              class="chart-content"
               v-if="!showNoData"
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -126,7 +126,8 @@ export default {
         brand: $t('$trend_tablep8')
       },
       getComparisonOptions,
-      selectedComparisonOption: ComparisonOption.YOY
+      selectedComparisonOption: ComparisonOption.YOY,
+      chartInitHeight: '300px'
     })
 
     function getComparisonOptions() {
@@ -341,5 +342,9 @@ export default {
       color: white !important;
     }
   }
+}
+
+.chart-content {
+  height: 500px;
 }
 </style>
