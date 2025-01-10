@@ -40,7 +40,7 @@
             <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
             <div
               id="guer2"
-              v-if="tableData.length > 0"
+              v-if="comparisonData.length > 0"
               class="chart-content"
             ></div>
             <div v-else class="chart-content"></div>
@@ -183,6 +183,7 @@ export default {
       maxPrice: '',
       showDialog: false,
       tableData: [],
+      comparisonData: [],
       url3: '',
       url4: '',
       url5: '',
@@ -272,9 +273,15 @@ export default {
         dlGetPriceDifferData(parameters, downloadType)
       } else {
         state.loading = true
+
+        let stateName = 'tableData';
+        if (state.selectedComparisonChart) {
+          stateName = 'comparisonData'
+        }
+
         getPriceDifferData(parameters)
           .then((res) => {
-            state.tableData = []
+            state[stateName] = []
             if (res.data.code === 20000) {
               if (res.data.data.list?.length > 0) {
                 let dataColNum = 0
@@ -288,7 +295,7 @@ export default {
                     obj['data' + index] = items[prop.condition.show_type]
                     obj.total += items[prop.condition.show_type] * 1
                   })
-                  state.tableData.push(obj)
+                  state[stateName].push(obj)
                 })
 
                 const totalObj = {
@@ -298,15 +305,15 @@ export default {
 
                 for (let i = 0; i < dataColNum; i++) {
                   totalObj['data' + i] = 0
-                  state.tableData.forEach((item) => {
+                  state[stateName].forEach((item) => {
                     totalObj['data' + i] += item['data' + i] * 1
                   })
                 }
 
-                state.tableData.forEach((item) => {
+                state[stateName].forEach((item) => {
                   totalObj.total += item.total * 1
                 })
-                state.tableData.push(totalObj)
+                state[stateName].push(totalObj)
 
                 nextTick(() => {
                   getOption(res.data.data.list)
@@ -319,6 +326,14 @@ export default {
             } else {
               ElMessage.error(res.data.message)
             }
+          })
+          .catch(() => {
+            nextTick(() => {
+              if (state.selectedComparisonChart) {
+                state.selectedComparisonChart = false;
+                state.comparisonData = [];
+              }
+            })
           })
           .finally(() => {
             state.loading = false
@@ -619,12 +634,7 @@ export default {
       })
 
       // selectedComparisonChart が true の場合のみ guer2 チャートを描画する
-      if (state.selectedComparisonChart) {
-        Highcharts.chart(generateHighchartsConfig('guer2', texts, seriesData, colorArr));
-      } else {
-        // ジャンル価格分布
-        Highcharts.chart(generateHighchartsConfig('guer', texts, seriesData, colorArr));
-      }
+      Highcharts.chart(generateHighchartsConfig(state.selectedComparisonChart ? 'guer2' : 'guer', texts, seriesData, colorArr));
     }
 
     function generateHighchartsConfig(containerId, texts, seriesData, colorArr) {
