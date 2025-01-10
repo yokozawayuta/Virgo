@@ -187,21 +187,122 @@ export default {
       url4: '',
       url5: '',
       showComparisonChart: false, // チェックボックスの状態を管理するプロパティ
+      ComparisonOption,
       getComparisonOptions,
-      selectedComparisonOption: ComparisonOption.YOY // デフォルトで「前年の同月期間と比較」を選択
+      selectedComparisonChart: false,
+      selectedComparisonOption: ComparisonOption.YOY, // デフォルトで「前年の同月期間と比較」を選択
     })
 
     // 「比較する」がチェックされた時の処理
     function handleComparison() {
+      state.selectedComparisonChart = true;
       getData();
+    }
+
+    function getComparisonYoyDate(start, end) {
+      const parseDate = (dateStr) => {
+        const [year, month] = dateStr.split('-').map(Number);
+        return { year, month };
+      };
+
+      const formatDate = ({ year, month }) => {
+        const m = month < 10 ? `0${month}` : `${month}`;
+        return `${year}-${m}`;
+      };
+
+      const startDate = parseDate(start);
+      const endDate = parseDate(end);
+
+      // 開始年月と終了年月を1年前にする
+      const beginStart = { year: startDate.year - 1, month: startDate.month };
+      const beginEnd = { year: endDate.year - 1, month: endDate.month };
+
+      return {
+        date_start: formatDate(beginStart),
+        date_end: formatDate(beginEnd)
+      };
+    }
+
+    function getComparisonRecentDate(start, end) {
+      const parseDate = (dateStr) => {
+        const [year, month] = dateStr.split('-').map(Number);
+        return { year, month };
+      };
+
+      const formatDate = ({ year, month }) => {
+        const m = month < 10 ? `0${month}` : `${month}`;
+        return `${year}-${m}`;
+      };
+
+      const addMonths = (year, month, num) => {
+        let newYear = year;
+        let newMonth = month + num;
+        while (newMonth > 12) {
+          newMonth -= 12;
+          newYear += 1;
+        }
+        while (newMonth < 1) {
+          newMonth += 12;
+          newYear -= 1;
+        }
+        return { year: newYear, month: newMonth };
+      };
+
+      const startDate = parseDate(start);
+      const endDate = parseDate(end);
+
+      // 月数の計算
+      const monthDiff = (endDate.year - startDate.year) * 12 + (endDate.month - startDate.month) + 1;
+
+      // 比較期間の開始月を計算
+      const comparisonStart = addMonths(startDate.year, startDate.month, -monthDiff);
+
+      // 比較期間の終了月を計算
+      const comparisonEnd = addMonths(comparisonStart.year, comparisonStart.month, monthDiff - 1);
+
+      return {
+        date_start: formatDate(comparisonStart),
+        date_end: formatDate(comparisonEnd)
+      };
     }
 
     function getData(downloadType) {
       if (downloadType) {
-        dlGetPriceDifferData(formatter(downloadType), downloadType)
+        const params = formatter(downloadType)
+
+        dlGetPriceDifferData(params, downloadType)
       } else {
         state.loading = true
-        getPriceDifferData(formatter())
+
+        const params = formatter()
+
+        // 比較先のチャートが表示されたとき
+        if (state.selectedComparisonChart) {
+          switch (state.selectedComparisonOption) {
+            case state.ComparisonOption.YOY: {
+              const comparisonDate = getComparisonYoyDate(
+                params.date_start,
+                params.date_end
+              );
+
+              params.date_start = comparisonDate.date_start
+              params.date_end = comparisonDate.date_end
+              break;
+            }
+            case state.ComparisonOption.RECENT: {
+              const comparisonDate = getComparisonRecentDate(
+                params.date_start,
+                params.date_end
+              );
+
+              params.date_start = comparisonDate.date_start
+              params.date_end = comparisonDate.date_end
+              break;
+            }
+          }
+        }
+
+        getPriceDifferData(params)
           .then((res) => {
             state.tableData = []
             if (res.data.code === 20000) {
@@ -239,6 +340,7 @@ export default {
 
                 nextTick(() => {
                   getOption(res.data.data.list)
+                  state.selectedComparisonChart = false;
                 })
               }
               formatterTableName(res.data.data.list)
@@ -485,12 +587,12 @@ export default {
         })
       })
 
-      // ジャンル価格分布
-      Highcharts.chart(generateHighchartsConfig('guer', texts, seriesData, colorArr));
-
-      // showComparisonChart が true の場合のみ guer2 チャートを描画する
-      if (state.showComparisonChart) {
+      // selectedComparisonChart が true の場合のみ guer2 チャートを描画する
+      if (state.selectedComparisonChart) {
         Highcharts.chart(generateHighchartsConfig('guer2', texts, seriesData, colorArr));
+      } else {
+        // ジャンル価格分布
+        Highcharts.chart(generateHighchartsConfig('guer', texts, seriesData, colorArr));
       }
     }
 
@@ -569,6 +671,7 @@ export default {
     // 比較先のチャートが表示されたとき
     watch(() => state.showComparisonChart, (value) => {
       if (value) {
+        state.selectedComparisonChart = true;
         getData();
       }
 
