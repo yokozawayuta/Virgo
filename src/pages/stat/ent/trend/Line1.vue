@@ -76,7 +76,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -183,19 +183,6 @@ export default {
       series: []
     }
 
-    // 比較先のチャートが表示・非表示されたとき、チャートをリサイズする
-    watch(
-      () => props.isComparisonActive,
-      (_) => {
-        nextTick(() => {
-          // DOM の更新が完了するのを確実に待つために setTimeoutを使用
-          setTimeout(() => {
-            resizeComparisonChart()
-          }, 0)
-        })
-      }
-    )
-
     function geneData() {
       const legend = []
       const seriesData = []
@@ -253,16 +240,7 @@ export default {
       const { height } = legendView.group.getBoundingRect()
       return height + 40
     }
-    function resizeLegendPosition() {
-      const mergedOption = getOption()
-      const height = getLegendHeight()
-      mergedOption.grid.bottom = height
-      mergedOption.grid.left = 80
-      const div = document.getElementById(state.chartId + 'line1')
-      div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
-      setOption(mergedOption)
-      init()
-    }
+
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
@@ -298,8 +276,16 @@ export default {
       init()
       const mychart = getMyChart()
       mychart.on('finished', () => {
-        resizeLegendPosition()
+        adjustLegendPosition()
       })
+
+      const element = document.getElementById(state.chartId + 'line1')
+      if (element) {
+        const resizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition()
+        })
+        resizeObserver.observe(element)
+      }
     })
 
     function getTooltipText(value) {
@@ -312,7 +298,7 @@ export default {
       }
     }
 
-    function resizeComparisonChart() {
+    function adjustLegendPosition() {
       const mergedOption = getOption()
       const height = getLegendHeight()
       mergedOption.grid.bottom = height
@@ -323,8 +309,7 @@ export default {
       ...toRefs(state),
 
       resize,
-      emitDownload,
-      resizeComparisonChart
+      emitDownload
     }
   }
 }
