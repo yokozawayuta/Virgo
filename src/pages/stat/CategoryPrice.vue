@@ -267,6 +267,7 @@ export default {
     }
 
     function fetcher(downloadType, parameters) {
+      console.log(parameters);
       if (downloadType) {
         dlGetPriceDifferData(parameters, downloadType)
       } else {
@@ -309,7 +310,9 @@ export default {
 
                 nextTick(() => {
                   getOption(res.data.data.list)
-                  state.selectedComparisonChart = false;
+                  if (state.selectedComparisonChart) {
+                    state.selectedComparisonChart = false;
+                  }
                 })
               }
               formatterTableName(res.data.data.list)
@@ -325,36 +328,35 @@ export default {
 
     function getData(downloadType) {
       console.log('getData() log!');
-      /*
-      console.log(formatter());
+
       console.log(state.showComparisonChart);
       console.log(state.selectedComparisonChart);
       console.log(state.selectedComparisonOption);
-       */
 
       if (downloadType) {
         fetcher(downloadType, formatter(downloadType));
       } else {
         fetcher(downloadType, formatter());
       }
+
+      if (state.showComparisonChart) {
+        state.selectedComparisonChart = true;
+        getData2()
+      }
     }
 
     function getData2(downloadType) {
       console.log('getData2() log!');
-      /*
+
       console.log(state.showComparisonChart);
       console.log(state.selectedComparisonChart);
       console.log(state.selectedComparisonOption);
-       */
 
       let params = formatter();
 
       if (downloadType) {
         params = formatter(downloadType);
       }
-      /*
-      console.log(params);
-       */
 
       switch (state.selectedComparisonOption) {
         case state.ComparisonOption.YOY: {
