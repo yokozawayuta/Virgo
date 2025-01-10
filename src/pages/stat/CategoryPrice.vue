@@ -12,9 +12,9 @@
         <!-- 比較先のチャート -->
         <ChartFrame
           v-if="showComparisonChart"
-          :chartId="chartId"
+          :chartId="Comparison"
           @resize="resize"
-          @download="getData"
+          @download="getData2"
           class="n-margin-bottom20 half-width"
           :collapse="true"
         >
@@ -50,7 +50,7 @@
 
         <!-- 比較元のチャート -->
         <ChartFrame
-          :chartId="chartId"
+          :chartId="Original"
           @resize="resize"
           @download="getData"
           :class="[
@@ -77,7 +77,7 @@
       </div>
 
       <ChartFrame
-        :chartId="chartId"
+        :chartId="Original"
         @resize="resize"
         @download="getData"
         class="n-margin-bottom20"
@@ -196,7 +196,7 @@ export default {
     // 「比較する」がチェックされた時の処理
     function handleComparison() {
       state.selectedComparisonChart = true;
-      getData();
+      getData2();
     }
 
     function getComparisonYoyDate(start, end) {
@@ -266,43 +266,12 @@ export default {
       };
     }
 
-    function getData(downloadType) {
+    function fetcher(downloadType, parameters) {
       if (downloadType) {
-        const params = formatter(downloadType)
-
-        dlGetPriceDifferData(params, downloadType)
+        dlGetPriceDifferData(parameters, downloadType)
       } else {
         state.loading = true
-
-        const params = formatter()
-
-        // 比較先のチャートが表示されたとき
-        if (state.selectedComparisonChart) {
-          switch (state.selectedComparisonOption) {
-            case state.ComparisonOption.YOY: {
-              const comparisonDate = getComparisonYoyDate(
-                params.date_start,
-                params.date_end
-              );
-
-              params.date_start = comparisonDate.date_start
-              params.date_end = comparisonDate.date_end
-              break;
-            }
-            case state.ComparisonOption.RECENT: {
-              const comparisonDate = getComparisonRecentDate(
-                params.date_start,
-                params.date_end
-              );
-
-              params.date_start = comparisonDate.date_start
-              params.date_end = comparisonDate.date_end
-              break;
-            }
-          }
-        }
-
-        getPriceDifferData(params)
+        getPriceDifferData(parameters)
           .then((res) => {
             state.tableData = []
             if (res.data.code === 20000) {
@@ -353,6 +322,66 @@ export default {
           })
       }
     }
+
+    function getData(downloadType) {
+      console.log('getData() log!');
+      /*
+      console.log(formatter());
+      console.log(state.showComparisonChart);
+      console.log(state.selectedComparisonChart);
+      console.log(state.selectedComparisonOption);
+       */
+
+      if (downloadType) {
+        fetcher(downloadType, formatter(downloadType));
+      } else {
+        fetcher(downloadType, formatter());
+      }
+    }
+
+    function getData2(downloadType) {
+      console.log('getData2() log!');
+      /*
+      console.log(state.showComparisonChart);
+      console.log(state.selectedComparisonChart);
+      console.log(state.selectedComparisonOption);
+       */
+
+      let params = formatter();
+
+      if (downloadType) {
+        params = formatter(downloadType);
+      }
+      /*
+      console.log(params);
+       */
+
+      switch (state.selectedComparisonOption) {
+        case state.ComparisonOption.YOY: {
+          const comparisonDate = getComparisonYoyDate(
+            params.date_start,
+            params.date_end,
+          );
+
+          params.date_start = comparisonDate.date_start
+          params.date_end = comparisonDate.date_end
+          break;
+        }
+        case state.ComparisonOption.RECENT: {
+          const comparisonDate = getComparisonRecentDate(
+            params.date_start,
+            params.date_end,
+          );
+
+          params.date_start = comparisonDate.date_start
+          params.date_end = comparisonDate.date_end
+          break;
+        }
+      }
+
+      fetcher(downloadType, params);
+    }
+
     function formatterTableName(data) {
       state.tableName = [
         {
@@ -672,7 +701,7 @@ export default {
     watch(() => state.showComparisonChart, (value) => {
       if (value) {
         state.selectedComparisonChart = true;
-        getData();
+        getData2();
       }
 
       nextTick(() => {
@@ -746,9 +775,11 @@ export default {
     function getAllAuth(auth) {
       return store.getters['example/getAllAuth'](auth)
     }
+
     return {
       ...toRefs(state),
       getData,
+      getData2,
       handleComparison,
       getSummaries,
       goTo,
