@@ -9,12 +9,12 @@
       </template>
 
       <div class="chart-container">
-        <!-- 比較先のチャート -->
+        <!-- 比較チャート -->
         <ChartFrame
           v-if="showComparisonChart"
           :chartId="Comparison"
           @resize="resize"
-          @download="getData2"
+          @download="getComparisonData"
           class="n-margin-bottom20 half-width"
           :collapse="true"
         >
@@ -39,7 +39,7 @@
           <template #content>
             <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
             <div
-              id="guer2"
+              :id="Charts.comparison"
               v-if="comparisonData.length > 0"
               class="chart-content"
             ></div>
@@ -48,7 +48,7 @@
           </template>
         </ChartFrame>
 
-        <!-- 比較元のチャート -->
+        <!-- オリジナルのチャート -->
         <ChartFrame
           :chartId="Original"
           @resize="resize"
@@ -66,7 +66,7 @@
           <template #content>
             <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
             <div
-              id="guer"
+              :id="Charts.original"
               v-if="tableData.length > 0"
               class="chart-content"
             ></div>
@@ -154,6 +154,12 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
 
+    const Charts = {
+      original: 'guer',
+      comparison: 'guer2',
+    };
+    Object.freeze(Charts);
+
     const ComparisonOption = {
       YOY: '1',
       RECENT: '2'
@@ -188,16 +194,15 @@ export default {
       url4: '',
       url5: '',
       showComparisonChart: false, // チェックボックスの状態を管理するプロパティ
+      Charts,
       ComparisonOption,
       getComparisonOptions,
-      selectedComparisonChart: false,
       selectedComparisonOption: ComparisonOption.YOY, // デフォルトで「前年の同月期間と比較」を選択
     })
 
     // 「比較する」がチェックされた時の処理
     function handleComparison() {
-      state.selectedComparisonChart = true;
-      getData2();
+      getComparisonData();
     }
 
     function getComparisonYoyDate(start, end) {
@@ -267,15 +272,14 @@ export default {
       };
     }
 
-    function fetcher(downloadType, parameters) {
-      console.log(parameters);
+    function fetcher(chartId, downloadType, parameters) {
       if (downloadType) {
         dlGetPriceDifferData(parameters, downloadType)
       } else {
         state.loading = true
 
         let stateName = 'tableData';
-        if (state.selectedComparisonChart) {
+        if (Charts.comparison === chartId) {
           stateName = 'comparisonData'
         }
 
@@ -316,10 +320,7 @@ export default {
                 state[stateName].push(totalObj)
 
                 nextTick(() => {
-                  getOption(res.data.data.list)
-                  if (state.selectedComparisonChart) {
-                    state.selectedComparisonChart = false;
-                  }
+                  getOption(chartId, res.data.data.list)
                 })
               }
               formatterTableName(res.data.data.list)
@@ -329,8 +330,7 @@ export default {
           })
           .catch(() => {
             nextTick(() => {
-              if (state.selectedComparisonChart) {
-                state.selectedComparisonChart = false;
+              if (Charts.comparison === chartId) {
                 state.comparisonData = [];
               }
             })
@@ -342,36 +342,19 @@ export default {
     }
 
     function getData(downloadType) {
-      console.log('getData() log!');
-
-      console.log(state.showComparisonChart);
-      console.log(state.selectedComparisonChart);
-      console.log(state.selectedComparisonOption);
-
       if (downloadType) {
-        fetcher(downloadType, formatter(downloadType));
+        fetcher(Charts.original, downloadType, formatter(downloadType));
       } else {
-        fetcher(downloadType, formatter());
+        fetcher(Charts.original, downloadType, formatter(), false);
       }
 
       if (state.showComparisonChart) {
-        state.selectedComparisonChart = true;
-        getData2()
+        getComparisonData()
       }
     }
 
-    function getData2(downloadType) {
-      console.log('getData2() log!');
-
-      console.log(state.showComparisonChart);
-      console.log(state.selectedComparisonChart);
-      console.log(state.selectedComparisonOption);
-
-      let params = formatter();
-
-      if (downloadType) {
-        params = formatter(downloadType);
-      }
+    function getComparisonData(downloadType) {
+      const params = formatter(downloadType);
 
       switch (state.selectedComparisonOption) {
         case state.ComparisonOption.YOY: {
@@ -396,7 +379,7 @@ export default {
         }
       }
 
-      fetcher(downloadType, params);
+      fetcher(Charts.comparison, downloadType, params);
     }
 
     function formatterTableName(data) {
@@ -545,7 +528,7 @@ export default {
       return Object.values(sumDic)
     }
 
-    function getOption(data) {
+    function getOption(chartId, data) {
       let texts = ''
       let total = 0
       const seriesData = []
@@ -633,8 +616,7 @@ export default {
         })
       })
 
-      // selectedComparisonChart が true の場合のみ guer2 チャートを描画する
-      Highcharts.chart(generateHighchartsConfig(state.selectedComparisonChart ? 'guer2' : 'guer', texts, seriesData, colorArr));
+      Highcharts.chart(generateHighchartsConfig(Charts.original === chartId ? Charts.original : Charts.comparison, texts, seriesData, colorArr));
     }
 
     function generateHighchartsConfig(containerId, texts, seriesData, colorArr) {
@@ -712,8 +694,7 @@ export default {
     // 比較先のチャートが表示されたとき
     watch(() => state.showComparisonChart, (value) => {
       if (value) {
-        state.selectedComparisonChart = true;
-        getData2();
+        getComparisonData();
       }
 
       nextTick(() => {
@@ -791,7 +772,7 @@ export default {
     return {
       ...toRefs(state),
       getData,
-      getData2,
+      getComparisonData,
       handleComparison,
       getSummaries,
       goTo,
