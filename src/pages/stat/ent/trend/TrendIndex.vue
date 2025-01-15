@@ -7,7 +7,7 @@
     </template>
 
     <Line1
-      v-if="finish && !loading"
+      v-if="finish && !loading && !loadingCompData"
       :data="data"
       :comparisonData="comparisonData"
       :segmentType="dataSegmentType"
@@ -19,7 +19,7 @@
       class="q-mt-md"
     ></Line1>
     <Line2
-      v-if="finish && !loading"
+      v-if="finish && !loading && !loadingCompData"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -27,7 +27,7 @@
       class="q-mt-md"
     ></Line2>
     <Bar1
-      v-if="finish && !loading"
+      v-if="finish && !loading && !loadingCompData"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -35,7 +35,7 @@
       class="q-mt-md"
     ></Bar1>
     <Table1
-      v-if="finish && !loading"
+      v-if="finish && !loading && !loadingCompData"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -68,6 +68,7 @@ export default {
   setup(props) {
     const state = reactive({
       loading: false,
+      loadingCompData: false,
       finish: false,
       data: {},
       comparisonData: {},
@@ -82,18 +83,28 @@ export default {
         ...props.condition
       }
 
+      // 比較チャートが表示された状態で再検索された場合、通常データに合わせて比較データも取得・更新する
+      if (!comparisonOption && state.isComparisonActive) {
+        getData(state.fetchedComparisonOption)
+      }
+
       if (comparisonOption) {
         params = updateDatesOfCondition(params, comparisonOption)
         state.fetchedComparisonOption = comparisonOption
       }
 
       // fetch前にデータ初期化
-      comparisonOption ? (state.comparisonData = {}) : (state.data = {})
+      if (comparisonOption) {
+        state.comparisonData = {}
+        state.loadingCompData = true
+      } else {
+        state.data = {}
+        state.loading = true
+        state.finish = false
+      }
 
       state.dataSegmentType = params.segment_type
       state.dataShowType = params.show_type
-      state.loading = true
-      state.finish = false
       if (params.segment_type === 'maker') {
         params.sort_type = props.condition.sort_type
       } else {
@@ -102,14 +113,18 @@ export default {
       getTrendData(params)
         .then((res) => {
           if (res.data.code === 20000) {
-            comparisonOption
-              ? (state.comparisonData = res.data.data)
-              : (state.data = res.data.data)
-            state.finish = true
+            if (comparisonOption) {
+              state.comparisonData = res.data.data
+            } else {
+              state.data = res.data.data
+              state.finish = true
+            }
           }
         })
         .finally(() => {
-          state.loading = false
+          comparisonOption
+            ? (state.loadingCompData = false)
+            : (state.loading = false)
         })
     }
 
