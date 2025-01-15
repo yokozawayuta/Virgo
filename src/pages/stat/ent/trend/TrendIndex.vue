@@ -1,11 +1,18 @@
 <template>
   <ResultFrame>
+    <template #comparison>
+      <el-checkbox v-model="isComparisonActive" class="b-margin-right20">
+        {{ $t('$stat_comparison') }}
+      </el-checkbox>
+    </template>
+
     <Line1
       v-if="finish && !loading"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      :isComparisonActive="isComparisonActive"
       class="q-mt-md"
     ></Line1>
     <Line2
@@ -61,7 +68,8 @@ export default {
       finish: false,
       data: {},
       dataSegmentType: '',
-      dataShowType: ''
+      dataShowType: '',
+      isComparisonActive: false // 比較のチェックボックスのフラグ
     })
 
     function getData() {
