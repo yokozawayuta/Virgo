@@ -78,45 +78,12 @@ export default {
     })
 
     function getData(comparisonOption) {
-      const params = {
+      let params = {
         ...props.condition
       }
 
-      switch (comparisonOption) {
-        // 前年比
-        case ComparisonOption.YOY: {
-          const startDate = new Date(props.condition.date_start)
-          const endDate = new Date(props.condition.date_end)
-          startDate.setFullYear(startDate.getFullYear() - 1)
-          endDate.setFullYear(endDate.getFullYear() - 1)
-          params.date_start = `${startDate.getFullYear()}-${String(
-            startDate.getMonth() + 1
-          ).padStart(2, '0')}`
-          params.date_end = `${endDate.getFullYear()}-${String(
-            endDate.getMonth() + 1
-          ).padStart(2, '0')}`
-          break
-        }
-        // 前期比
-        case ComparisonOption.RECENT: {
-          const startDate = new Date(props.condition.date_start)
-          const endDate = new Date(props.condition.date_end)
-          const diffTime = endDate.getTime() - startDate.getTime()
-          startDate.setTime(startDate.getTime() - diffTime)
-          endDate.setTime(endDate.getTime() - diffTime)
-          params.date_start = `${startDate.getFullYear()}-${String(
-            startDate.getMonth() + 1
-          ).padStart(2, '0')}`
-          params.date_end = `${endDate.getFullYear()}-${String(
-            endDate.getMonth() + 1
-          ).padStart(2, '0')}`
-          break
-        }
-        default:
-          break
-      }
-
       if (comparisonOption) {
+        params = updateDatesOfCondition(params, comparisonOption)
         state.fetchedComparisonOption = comparisonOption
       }
 
@@ -146,11 +113,16 @@ export default {
         })
     }
 
-    function handleDownload(type) {
-      const params = {
+    function handleDownload(type, comparisonOption) {
+      let params = {
         ...props.condition,
         dl_type: type
       }
+
+      if (comparisonOption) {
+        params = updateDatesOfCondition(params, comparisonOption)
+      }
+
       dlGetTrendData(params, type)
     }
 
@@ -160,6 +132,43 @@ export default {
       handleDownload
     }
   }
+}
+
+function updateDatesOfCondition(params, comparisonOption) {
+  switch (comparisonOption) {
+    // 前年比
+    case ComparisonOption.YOY: {
+      const startDate = new Date(params.date_start)
+      const endDate = new Date(params.date_end)
+      startDate.setFullYear(startDate.getFullYear() - 1)
+      endDate.setFullYear(endDate.getFullYear() - 1)
+      params.date_start = `${startDate.getFullYear()}-${String(
+        startDate.getMonth() + 1
+      ).padStart(2, '0')}`
+      params.date_end = `${endDate.getFullYear()}-${String(
+        endDate.getMonth() + 1
+      ).padStart(2, '0')}`
+      break
+    }
+    // 前期比
+    case ComparisonOption.RECENT: {
+      const startDate = new Date(params.date_start)
+      const endDate = new Date(params.date_end)
+      const diffTime = endDate.getTime() - startDate.getTime()
+      startDate.setTime(startDate.getTime() - diffTime)
+      endDate.setTime(endDate.getTime() - diffTime)
+      params.date_start = `${startDate.getFullYear()}-${String(
+        startDate.getMonth() + 1
+      ).padStart(2, '0')}`
+      params.date_end = `${endDate.getFullYear()}-${String(
+        endDate.getMonth() + 1
+      ).padStart(2, '0')}`
+      break
+    }
+    default:
+      break
+  }
+  return params
 }
 </script>
 
