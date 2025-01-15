@@ -9,10 +9,13 @@
     <Line1
       v-if="finish && !loading"
       :data="data"
+      :comparisonData="comparisonData"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
       :isComparisonActive="isComparisonActive"
+      :fetchedComparisonOption="fetchedComparisonOption"
+      @getData="getData"
       class="q-mt-md"
     ></Line1>
     <Line2
@@ -45,7 +48,7 @@
 import { reactive, toRefs } from 'vue'
 
 import Bar1 from './Bar1'
-import Line1 from './Line1'
+import Line1, { ComparisonOption } from './Line1'
 import Line2 from './Line2'
 import Table1 from './Table1'
 
@@ -67,17 +70,59 @@ export default {
       loading: false,
       finish: false,
       data: {},
+      comparisonData: {},
       dataSegmentType: '',
       dataShowType: '',
+      fetchedComparisonOption: ComparisonOption.YOY,
       isComparisonActive: false // 比較のチェックボックスのフラグ
     })
 
-    function getData() {
+    function getData(comparisonOption) {
       const params = {
         ...props.condition
       }
 
-      state.data = {}
+      switch (comparisonOption) {
+        // 前年比
+        case ComparisonOption.YOY: {
+          const startDate = new Date(props.condition.date_start)
+          const endDate = new Date(props.condition.date_end)
+          startDate.setFullYear(startDate.getFullYear() - 1)
+          endDate.setFullYear(endDate.getFullYear() - 1)
+          params.date_start = `${startDate.getFullYear()}-${String(
+            startDate.getMonth() + 1
+          ).padStart(2, '0')}`
+          params.date_end = `${endDate.getFullYear()}-${String(
+            endDate.getMonth() + 1
+          ).padStart(2, '0')}`
+          break
+        }
+        // 前期比
+        case ComparisonOption.RECENT: {
+          const startDate = new Date(props.condition.date_start)
+          const endDate = new Date(props.condition.date_end)
+          const diffTime = endDate.getTime() - startDate.getTime()
+          startDate.setTime(startDate.getTime() - diffTime)
+          endDate.setTime(endDate.getTime() - diffTime)
+          params.date_start = `${startDate.getFullYear()}-${String(
+            startDate.getMonth() + 1
+          ).padStart(2, '0')}`
+          params.date_end = `${endDate.getFullYear()}-${String(
+            endDate.getMonth() + 1
+          ).padStart(2, '0')}`
+          break
+        }
+        default:
+          break
+      }
+
+      if (comparisonOption) {
+        state.fetchedComparisonOption = comparisonOption
+      }
+
+      // fetch前にデータ初期化
+      comparisonOption ? (state.comparisonData = {}) : (state.data = {})
+
       state.dataSegmentType = params.segment_type
       state.dataShowType = params.show_type
       state.loading = true
@@ -90,7 +135,9 @@ export default {
       getTrendData(params)
         .then((res) => {
           if (res.data.code === 20000) {
-            state.data = res.data.data
+            comparisonOption
+              ? (state.comparisonData = res.data.data)
+              : (state.data = res.data.data)
             state.finish = true
           }
         })
