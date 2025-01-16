@@ -1,26 +1,78 @@
 <template>
   <div>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      @download="emitDownload"
-      :collapse="true"
-    >
-      <template #title>
-        <div class="title">
-          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
-          {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
-        </div>
+    <ComparisonChartsCommonLayout :showComparisonChart="isComparisonActive">
+      <template #comparison-chart>
+        <!-- 比較対象のチャート -->
+        <ChartFrame
+          v-if="isComparisonActive"
+          :chartId="compChartId"
+          @resize="resize"
+          @download="emitDownload"
+          :collapse="true"
+        >
+          <template #title>
+            <div class="title">
+              <font-awesome-icon
+                :icon="['fas', 'chart-line']"
+                class="b-mr-10"
+              />
+              <el-select
+                v-model="selectedComparisonOption"
+                placeholder=""
+                class="b-mr-10"
+                @click.stop
+              >
+                <el-option
+                  v-for="comparison in getComparisonOptions()"
+                  :key="comparison.value"
+                  :label="comparison.label"
+                  :value="comparison.value"
+                />
+              </el-select>
+              <NButton colorType="white" class="btn">
+                {{ $t('$stat_comparison_apply') }}
+              </NButton>
+            </div>
+          </template>
+          <template #content>
+            <div
+              :id="compChartId + 'line1'"
+              class="chart-content"
+              v-if="!showNoData"
+            ></div>
+            <div v-else class="showNoData">{{ $t('$noData') }}</div>
+          </template>
+        </ChartFrame>
       </template>
-      <template #content>
-        <div
-          :id="chartId + 'line1'"
-          style="height: 300px"
-          v-if="!showNoData"
-        ></div>
-        <div v-else class="showNoData">{{ $t('$noData') }}</div>
+
+      <template #main-chart>
+        <!-- 比較元（オリジナル）のチャート -->
+        <ChartFrame
+          :chartId="chartId"
+          @resize="resize"
+          @download="emitDownload"
+          :collapse="true"
+        >
+          <template #title>
+            <div class="title">
+              <font-awesome-icon
+                :icon="['fas', 'chart-line']"
+                class="b-mr-10"
+              />
+              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
+            </div>
+          </template>
+          <template #content>
+            <div
+              :id="chartId + 'line1'"
+              class="chart-content"
+              v-if="!showNoData"
+            ></div>
+            <div v-else class="showNoData">{{ $t('$noData') }}</div>
+          </template>
+        </ChartFrame>
       </template>
-    </ChartFrame>
+    </ComparisonChartsCommonLayout>
   </div>
 </template>
 <script>
@@ -32,24 +84,39 @@ import { symbolList } from '../../component/lineSymbol.js'
 
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
+import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
+import NButton from '@/components/NButton'
 import { useChart } from '@/util/chart.js'
 import { numFormat } from '@/util/numFormat.js'
 
 export default {
   name: 'Line1',
   components: {
-    ChartFrame
+    ChartFrame,
+    NButton,
+    ComparisonChartsCommonLayout
   },
   props: {
     data: {},
     segmentType: {},
-    showType: {}
+    showType: {},
+    isComparisonActive: {
+      type: Boolean,
+      default: false
+    }
   },
   emits: ['emit'],
   setup(props, { emit }) {
+    const ComparisonOption = {
+      YOY: '1',
+      RECENT: '2'
+    }
+    Object.freeze(ComparisonOption)
+
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
+      compChartId: 'trend_comp',
       legend: [],
       segmentTypeMap: {
         category: $t('$trend_tablep4'),
@@ -57,8 +124,24 @@ export default {
         gender: $t('$trend_tablep6'),
         price_segment: $t('$trend_tablep7'),
         brand: $t('$trend_tablep8')
-      }
+      },
+      getComparisonOptions,
+      selectedComparisonOption: ComparisonOption.YOY,
+      chartInitHeight: '300px'
     })
+
+    function getComparisonOptions() {
+      return [
+        {
+          label: $t('$stat_comparison_option_yoy'),
+          value: ComparisonOption.YOY
+        },
+        {
+          label: $t('$stat_comparison_option_recent'),
+          value: ComparisonOption.RECENT
+        }
+      ]
+    }
 
     const {
       mergeOption,
@@ -157,16 +240,7 @@ export default {
       const { height } = legendView.group.getBoundingRect()
       return height + 40
     }
-    function resizeLegendPosition() {
-      const mergedOption = getOption()
-      const height = getLegendHeight()
-      mergedOption.grid.bottom = height
-      mergedOption.grid.left = 80
-      const div = document.getElementById(state.chartId + 'line1')
-      div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
-      setOption(mergedOption)
-      init()
-    }
+
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
@@ -202,8 +276,16 @@ export default {
       init()
       const mychart = getMyChart()
       mychart.on('finished', () => {
-        resizeLegendPosition()
+        adjustLegendPosition()
       })
+
+      const element = document.getElementById(state.chartId + 'line1')
+      if (element) {
+        const resizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition()
+        })
+        resizeObserver.observe(element)
+      }
     })
 
     function getTooltipText(value) {
@@ -214,6 +296,14 @@ export default {
       } else {
         return numFormat(value) + $t('$trend_bar5')
       }
+    }
+
+    function adjustLegendPosition() {
+      const mergedOption = getOption()
+      const height = getLegendHeight()
+      mergedOption.grid.bottom = height
+      setOption(mergedOption)
+      init()
     }
     return {
       ...toRefs(state),
@@ -237,5 +327,9 @@ export default {
       color: white !important;
     }
   }
+}
+
+.chart-content {
+  height: 500px;
 }
 </style>

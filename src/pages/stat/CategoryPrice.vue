@@ -8,74 +8,74 @@
         </el-checkbox>
       </template>
 
-      <div class="chart-container">
-        <!-- 比較チャート -->
-        <ChartFrame
-          v-if="showComparisonChart"
-          :chartId="Comparison"
-          @resize="resize"
-          @download="getComparisonData"
-          class="n-margin-bottom20 half-width"
-          :collapse="true"
-        >
-          <template #title>
-            <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
-            <el-select
-              v-model="selectedComparisonOption"
-              placeholder=""
-              @click.stop
-              class="chart-select-menu-margin"
-            >
-              <el-option
-                v-for="comparison in getComparisonOptions()"
-                :key="comparison.value"
-                :label="comparison.label"
-                :value="comparison.value"
-              />
-            </el-select>
-            <el-button @click.stop="handleComparison">
-              {{ $t('$stat_comparison_apply') }}
-            </el-button>
-          </template>
-          <template #content>
-            <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
-            <div
-              :id="Charts.comparison"
-              v-if="comparisonData.length > 0"
-              class="chart-content"
-            ></div>
-            <div v-else class="chart-content"></div>
-            <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
-          </template>
-        </ChartFrame>
+      <ComparisonChartsCommonLayout :showComparisonChart="showComparisonChart">
+        <template #comparison-chart>
+          <!-- 比較チャート -->
+          <ChartFrame
+            :chartId="Comparison"
+            @resize="resize"
+            @download="getComparisonData"
+            class="n-margin-bottom20"
+            :collapse="true"
+          >
+            <template #title>
+              <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+              <el-select
+                v-model="selectedComparisonOption"
+                placeholder=""
+                @click.stop
+                class="chart-select-menu-margin"
+              >
+                <el-option
+                  v-for="comparison in getComparisonOptions()"
+                  :key="comparison.value"
+                  :label="comparison.label"
+                  :value="comparison.value"
+                />
+              </el-select>
+              <el-button @click.stop="handleComparison">
+                {{ $t('$stat_comparison_apply') }}
+              </el-button>
+            </template>
+            <template #content>
+              <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
+              <div
+                :id="Charts.comparison"
+                v-if="comparisonData.length > 0"
+                class="chart-content"
+              ></div>
+              <div v-else class="chart-content"></div>
+              <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
+            </template>
+          </ChartFrame>
+        </template>
 
-        <!-- オリジナルのチャート -->
-        <ChartFrame
-          :chartId="Original"
-          @resize="resize"
-          @download="getData"
-          :class="[
-            'n-margin-bottom20',
-            showComparisonChart ? 'half-width' : 'full-width'
-          ]"
-          :collapse="true"
-        >
-          <template #title>
-            <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
-            {{ $t('$stat_shopPrice') }}
-          </template>
-          <template #content>
-            <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
-            <div
-              :id="Charts.original"
-              v-if="tableData.length > 0"
-              class="chart-content"
-            ></div>
-            <div v-else class="chart-content"></div>
-            <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
-          </template>
-        </ChartFrame>
-      </div>
+        <template #main-chart>
+          <!-- オリジナルのチャート -->
+          <ChartFrame
+            :chartId="Original"
+            @resize="resize"
+            @download="getData"
+            :class="['n-margin-bottom20']"
+            :collapse="true"
+          >
+            <template #title>
+              <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+              {{ $t('$stat_shopPrice') }}
+            </template>
+            <template #content>
+              <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
+              <div
+                :id="Charts.original"
+                v-if="tableData.length > 0"
+                class="chart-content"
+              ></div>
+              <div v-else class="chart-content"></div>
+              <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
+            </template>
+          </ChartFrame>
+        </template>
+      </ComparisonChartsCommonLayout>
 
       <ChartFrame
         :chartId="Original"
@@ -137,6 +137,7 @@ import Xrange from 'highcharts/modules/xrange'
 import { getPriceDifferData, dlGetPriceDifferData } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
+import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
 import NTable from '@/components/NTable'
 import ResultFrame from '@/components/ResultFrame'
 import store from '@/store/index.js'
@@ -150,7 +151,7 @@ Oldie(Highcharts)
 Variwide(Highcharts)
 
 export default {
-  components: { ResultFrame, ChartFrame, NTable },
+  components: { ResultFrame, ChartFrame, NTable, ComparisonChartsCommonLayout },
   name: 'CategoryPrice',
   props: ['condition'],
   setup(prop, { emit }) {
