@@ -141,6 +141,7 @@ import NTable from '@/components/NTable'
 import ResultFrame from '@/components/ResultFrame'
 import store from '@/store/index.js'
 import { colorArr } from '@/util/chart'
+import { getYoyDate, getRecentDate } from '@/util/date'
 import { numFormat, formatSkuUnit } from '@/util/numFormat'
 
 Xrange(Highcharts)
@@ -205,74 +206,6 @@ export default {
     function handleComparison() {
       getComparisonData();
     }
-
-    function getComparisonYoyDate(start, end) {
-      const parseDate = (dateStr) => {
-        const [year, month] = dateStr.split('-').map(Number);
-        return { year, month };
-      };
-
-      const formatDate = ({ year, month }) => {
-        const m = month < 10 ? `0${month}` : `${month}`;
-        return `${year}-${m}`;
-      };
-
-      const startDate = parseDate(start);
-      const endDate = parseDate(end);
-
-      // 開始年月と終了年月を1年前にする
-      const beginStart = { year: startDate.year - 1, month: startDate.month };
-      const beginEnd = { year: endDate.year - 1, month: endDate.month };
-
-      return {
-        date_start: formatDate(beginStart),
-        date_end: formatDate(beginEnd)
-      };
-    }
-
-    function getComparisonRecentDate(start, end) {
-      const parseDate = (dateStr) => {
-        const [year, month] = dateStr.split('-').map(Number);
-        return { year, month };
-      };
-
-      const formatDate = ({ year, month }) => {
-        const m = month < 10 ? `0${month}` : `${month}`;
-        return `${year}-${m}`;
-      };
-
-      const addMonths = (year, month, num) => {
-        let newYear = year;
-        let newMonth = month + num;
-        while (newMonth > 12) {
-          newMonth -= 12;
-          newYear += 1;
-        }
-        while (newMonth < 1) {
-          newMonth += 12;
-          newYear -= 1;
-        }
-        return { year: newYear, month: newMonth };
-      };
-
-      const startDate = parseDate(start);
-      const endDate = parseDate(end);
-
-      // 月数の計算
-      const monthDiff = (endDate.year - startDate.year) * 12 + (endDate.month - startDate.month) + 1;
-
-      // 比較期間の開始月を計算
-      const comparisonStart = addMonths(startDate.year, startDate.month, -monthDiff);
-
-      // 比較期間の終了月を計算
-      const comparisonEnd = addMonths(comparisonStart.year, comparisonStart.month, monthDiff - 1);
-
-      return {
-        date_start: formatDate(comparisonStart),
-        date_end: formatDate(comparisonEnd)
-      };
-    }
-
     function fetcher(chartId, downloadType, parameters) {
       if (downloadType) {
         dlGetPriceDifferData(parameters, downloadType)
@@ -359,7 +292,7 @@ export default {
 
       switch (state.selectedComparisonOption) {
         case state.ComparisonOption.YOY: {
-          const comparisonDate = getComparisonYoyDate(
+          const comparisonDate = getYoyDate(
             params.date_start,
             params.date_end,
           );
@@ -369,7 +302,7 @@ export default {
           break;
         }
         case state.ComparisonOption.RECENT: {
-          const comparisonDate = getComparisonRecentDate(
+          const comparisonDate = getRecentDate(
             params.date_start,
             params.date_end,
           );
