@@ -19,7 +19,7 @@
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
-                class="b-mr-10"
+                class="comparison-option-select"
                 @click.stop
               >
                 <el-option
@@ -29,13 +29,9 @@
                   :value="comparison.value"
                 />
               </el-select>
-              <NButton
-                colorType="white"
-                class="btn"
-                @click.stop="getComparisonChartData"
-              >
+              <el-button @click.stop="getComparisonChartData">
                 {{ $t('$stat_comparison_apply') }}
-              </NButton>
+              </el-button>
             </div>
           </template>
           <template #content>
@@ -89,7 +85,6 @@ import { symbolList } from '../../component/lineSymbol.js'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
-import NButton from '@/components/NButton'
 import { useChart } from '@/util/chart.js'
 import { numFormat } from '@/util/numFormat.js'
 
@@ -103,7 +98,6 @@ export default {
   name: 'Line1',
   components: {
     ChartFrame,
-    NButton,
     ComparisonChartsCommonLayout
   },
   props: {
@@ -404,5 +398,9 @@ export default {
 
 .chart-content {
   height: 500px;
+}
+
+.comparison-option-select {
+  margin-right: 3px;
 }
 </style>
