@@ -24,6 +24,7 @@
               v-model="selectedComparisonOption"
               placeholder=""
               @click.stop
+              class="chart-select-menu-margin"
             >
               <el-option
                 v-for="comparison in getComparisonOptions()"
@@ -793,6 +794,10 @@ export default {
 
 .half-width {
   width: 50%;
+}
+
+.chart-select-menu-margin {
+  margin-right: 3px;
 }
 
 .chart-content {
