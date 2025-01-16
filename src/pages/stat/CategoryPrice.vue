@@ -207,6 +207,7 @@ export default {
     function handleComparison() {
       getComparisonData();
     }
+
     function fetcher(chartId, downloadType, parameters) {
       if (downloadType) {
         dlGetPriceDifferData(parameters, downloadType)
@@ -629,6 +630,7 @@ export default {
     // 比較先のチャートが表示されたとき
     watch(() => state.showComparisonChart, (value) => {
       if (value) {
+        getData();
         getComparisonData();
       }
 
