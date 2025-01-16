@@ -280,8 +280,11 @@ export default {
     watch(
       () => props.isComparisonActive,
       (updatedValue) => {
-        if (updatedValue) getComparisonChartData()
-        else state.compResizeObserver.disconnect()
+        if (updatedValue) {
+          getComparisonChartData()
+        } else {
+          state.compResizeObserver.disconnect()
+        }
       }
     )
 
