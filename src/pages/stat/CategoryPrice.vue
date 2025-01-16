@@ -10,11 +10,11 @@
 
       <ComparisonChartsCommonLayout :showComparisonChart="showComparisonChart">
         <template #comparison-chart>
-          <!-- 比較先のチャート -->
+          <!-- 比較チャート -->
           <ChartFrame
-            :chartId="chartId"
+            :chartId="Comparison"
             @resize="resize"
-            @download="getData"
+            @download="getComparisonData"
             class="n-margin-bottom20"
             :collapse="true"
           >
@@ -24,6 +24,7 @@
                 v-model="selectedComparisonOption"
                 placeholder=""
                 @click.stop
+                class="chart-select-menu-margin"
               >
                 <el-option
                   v-for="comparison in getComparisonOptions()"
@@ -39,8 +40,8 @@
             <template #content>
               <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
               <div
-                id="guer2"
-                v-if="tableData.length > 0"
+                :id="Charts.comparison"
+                v-if="comparisonData.length > 0"
                 class="chart-content"
               ></div>
               <div v-else class="chart-content"></div>
@@ -50,9 +51,9 @@
         </template>
 
         <template #main-chart>
-          <!-- 比較元のチャート -->
+          <!-- オリジナルのチャート -->
           <ChartFrame
-            :chartId="chartId"
+            :chartId="Original"
             @resize="resize"
             @download="getData"
             :class="['n-margin-bottom20']"
@@ -65,7 +66,7 @@
             <template #content>
               <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
               <div
-                id="guer"
+                :id="Charts.original"
                 v-if="tableData.length > 0"
                 class="chart-content"
               ></div>
@@ -77,7 +78,7 @@
       </ComparisonChartsCommonLayout>
 
       <ChartFrame
-        :chartId="chartId"
+        :chartId="Original"
         @resize="resize"
         @download="getData"
         class="n-margin-bottom20"
@@ -141,6 +142,7 @@ import NTable from '@/components/NTable'
 import ResultFrame from '@/components/ResultFrame'
 import store from '@/store/index.js'
 import { colorArr } from '@/util/chart'
+import { getYoyDate, getRecentDate } from '@/util/date'
 import { numFormat, formatSkuUnit } from '@/util/numFormat'
 
 Xrange(Highcharts)
@@ -154,6 +156,12 @@ export default {
   props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
+
+    const Charts = {
+      original: 'guer',
+      comparison: 'guer2',
+    };
+    Object.freeze(Charts);
 
     const ComparisonOption = {
       YOY: '1',
@@ -184,27 +192,36 @@ export default {
       maxPrice: '',
       showDialog: false,
       tableData: [],
+      comparisonData: [],
       url3: '',
       url4: '',
       url5: '',
       showComparisonChart: false, // チェックボックスの状態を管理するプロパティ
+      Charts,
+      ComparisonOption,
       getComparisonOptions,
-      selectedComparisonOption: ComparisonOption.YOY // デフォルトで「前年の同月期間と比較」を選択
+      selectedComparisonOption: ComparisonOption.YOY, // デフォルトで「前年の同月期間と比較」を選択
     })
 
     // 「比較する」がチェックされた時の処理
     function handleComparison() {
-      getData();
+      getComparisonData();
     }
 
-    function getData(downloadType) {
+    function fetcher(chartId, downloadType, parameters) {
       if (downloadType) {
-        dlGetPriceDifferData(formatter(downloadType), downloadType)
+        dlGetPriceDifferData(parameters, downloadType)
       } else {
         state.loading = true
-        getPriceDifferData(formatter())
+
+        let stateName = 'tableData';
+        if (Charts.comparison === chartId) {
+          stateName = 'comparisonData'
+        }
+
+        getPriceDifferData(parameters)
           .then((res) => {
-            state.tableData = []
+            state[stateName] = []
             if (res.data.code === 20000) {
               if (res.data.data.list?.length > 0) {
                 let dataColNum = 0
@@ -218,7 +235,7 @@ export default {
                     obj['data' + index] = items[prop.condition.show_type]
                     obj.total += items[prop.condition.show_type] * 1
                   })
-                  state.tableData.push(obj)
+                  state[stateName].push(obj)
                 })
 
                 const totalObj = {
@@ -228,18 +245,18 @@ export default {
 
                 for (let i = 0; i < dataColNum; i++) {
                   totalObj['data' + i] = 0
-                  state.tableData.forEach((item) => {
+                  state[stateName].forEach((item) => {
                     totalObj['data' + i] += item['data' + i] * 1
                   })
                 }
 
-                state.tableData.forEach((item) => {
+                state[stateName].forEach((item) => {
                   totalObj.total += item.total * 1
                 })
-                state.tableData.push(totalObj)
+                state[stateName].push(totalObj)
 
                 nextTick(() => {
-                  getOption(res.data.data.list)
+                  getOption(chartId, res.data.data.list)
                 })
               }
               formatterTableName(res.data.data.list)
@@ -247,11 +264,60 @@ export default {
               ElMessage.error(res.data.message)
             }
           })
+          .catch(() => {
+            nextTick(() => {
+              if (Charts.comparison === chartId) {
+                state.comparisonData = [];
+              }
+            })
+          })
           .finally(() => {
             state.loading = false
           })
       }
     }
+
+    function getData(downloadType) {
+      if (downloadType) {
+        fetcher(Charts.original, downloadType, formatter(downloadType));
+      } else {
+        fetcher(Charts.original, downloadType, formatter(), false);
+      }
+
+      if (state.showComparisonChart) {
+        getComparisonData()
+      }
+    }
+
+    function getComparisonData(downloadType) {
+      const params = formatter(downloadType);
+
+      switch (state.selectedComparisonOption) {
+        case state.ComparisonOption.YOY: {
+          const comparisonDate = getYoyDate(
+            params.date_start,
+            params.date_end,
+          );
+
+          params.date_start = comparisonDate.date_start
+          params.date_end = comparisonDate.date_end
+          break;
+        }
+        case state.ComparisonOption.RECENT: {
+          const comparisonDate = getRecentDate(
+            params.date_start,
+            params.date_end,
+          );
+
+          params.date_start = comparisonDate.date_start
+          params.date_end = comparisonDate.date_end
+          break;
+        }
+      }
+
+      fetcher(Charts.comparison, downloadType, params);
+    }
+
     function formatterTableName(data) {
       state.tableName = [
         {
@@ -398,7 +464,7 @@ export default {
       return Object.values(sumDic)
     }
 
-    function getOption(data) {
+    function getOption(chartId, data) {
       let texts = ''
       let total = 0
       const seriesData = []
@@ -486,13 +552,7 @@ export default {
         })
       })
 
-      // ジャンル価格分布
-      Highcharts.chart(generateHighchartsConfig('guer', texts, seriesData, colorArr));
-
-      // showComparisonChart が true の場合のみ guer2 チャートを描画する
-      if (state.showComparisonChart) {
-        Highcharts.chart(generateHighchartsConfig('guer2', texts, seriesData, colorArr));
-      }
+      Highcharts.chart(generateHighchartsConfig(Charts.original === chartId ? Charts.original : Charts.comparison, texts, seriesData, colorArr));
     }
 
     function generateHighchartsConfig(containerId, texts, seriesData, colorArr) {
@@ -568,14 +628,19 @@ export default {
     }
 
     // 比較先のチャートが表示されたとき
-    watch(() => state.showComparisonChart, (newValue) => {
-        nextTick(() => {
-          Highcharts.charts.forEach((chart) => {
-            if (chart) {
-              chart.reflow() // チャートをリサイズ
-            }
-          });
+    watch(() => state.showComparisonChart, (value) => {
+      if (value) {
+        getData();
+        getComparisonData();
+      }
+
+      nextTick(() => {
+        Highcharts.charts.forEach((chart) => {
+          if (chart) {
+            chart.reflow() // チャートをリサイズ
+          }
         });
+      });
       },
     )
 
@@ -640,9 +705,11 @@ export default {
     function getAllAuth(auth) {
       return store.getters['example/getAllAuth'](auth)
     }
+
     return {
       ...toRefs(state),
       getData,
+      getComparisonData,
       handleComparison,
       getSummaries,
       goTo,
@@ -652,6 +719,23 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+.chart-container {
+  display: flex;
+  gap: 20px; /* チャート間のスペースを設定 */
+}
+
+.full-width {
+  width: 100%;
+}
+
+.half-width {
+  width: 50%;
+}
+
+.chart-select-menu-margin {
+  margin-right: 3px;
+}
+
 .chart-content {
   height: 700px;
 }
