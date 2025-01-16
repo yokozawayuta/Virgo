@@ -146,15 +146,15 @@ function formatNumUnit(item, decimals = 0, isAxisUnit = false) {
 
 function formatSkuUnit(item, decimals = 0, isAxisUnit = false) {
   if (item >= 100000000 && isAxisUnit) {
-    return numFormat(item / 100000000, decimals) + $t('$billionPoints')
+    return numFormat(item / 100000000, decimals) + $t('$billionItems')
   } else if (item > 1000000) {
-    return numFormat(item / 1000000, decimals) + $t('$millionPoints')
+    return numFormat(item / 1000000, decimals) + $t('$millionItems')
   } else if (item >= 1000) {
-    return numFormat(item / 1000, decimals) + $t('$thousandPoints')
+    return numFormat(item / 1000, decimals) + $t('$thousandItems')
   } else if (isAxisUnit) {
-    return numFormat(item, decimals) + $t('$points')
+    return numFormat(item, decimals) + $t('$items')
   } else {
-    return numFormat(item) + $t('$points')
+    return numFormat(item) + $t('$items')
   }
 }
 
