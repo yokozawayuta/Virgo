@@ -54,6 +54,7 @@ import Table1 from './Table1'
 
 import { getTrendData, dlGetTrendData } from '@/api/stat.js'
 import ResultFrame from '@/components/ResultFrame'
+import { getYoyDate, getRecentDate } from '@/util/date'
 
 export default {
   name: 'TrendIndex',
@@ -153,31 +154,16 @@ function updateDatesOfCondition(params, comparisonOption) {
   switch (comparisonOption) {
     // 前年比
     case ComparisonOption.YOY: {
-      const startDate = new Date(params.date_start)
-      const endDate = new Date(params.date_end)
-      startDate.setFullYear(startDate.getFullYear() - 1)
-      endDate.setFullYear(endDate.getFullYear() - 1)
-      params.date_start = `${startDate.getFullYear()}-${String(
-        startDate.getMonth() + 1
-      ).padStart(2, '0')}`
-      params.date_end = `${endDate.getFullYear()}-${String(
-        endDate.getMonth() + 1
-      ).padStart(2, '0')}`
+      const yoyDates = getYoyDate(params.date_start, params.date_end)
+      params.date_start = yoyDates.date_start
+      params.date_end = yoyDates.date_end
       break
     }
     // 前期比
     case ComparisonOption.RECENT: {
-      const startDate = new Date(params.date_start)
-      const endDate = new Date(params.date_end)
-      const diffTime = endDate.getTime() - startDate.getTime()
-      startDate.setTime(startDate.getTime() - diffTime)
-      endDate.setTime(endDate.getTime() - diffTime)
-      params.date_start = `${startDate.getFullYear()}-${String(
-        startDate.getMonth() + 1
-      ).padStart(2, '0')}`
-      params.date_end = `${endDate.getFullYear()}-${String(
-        endDate.getMonth() + 1
-      ).padStart(2, '0')}`
+      const recentDates = getRecentDate(params.date_start, params.date_end)
+      params.date_start = recentDates.date_start
+      params.date_end = recentDates.date_end
       break
     }
     default:
