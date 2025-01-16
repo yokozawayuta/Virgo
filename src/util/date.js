@@ -268,16 +268,6 @@ const disabledDatePurchase = (time) => {
  * @returns {{date_start: string, date_end: string}}
  */
 const getYoyDate = (start, end) => {
-  const parseDate = (dateStr) => {
-    const [year, month] = dateStr.split('-').map(Number);
-    return { year, month };
-  };
-
-  const formatDate = ({ year, month }) => {
-    const m = month < 10 ? `0${month}` : `${month}`;
-    return `${year}-${m}`;
-  };
-
   const startDate = parseDate(start);
   const endDate = parseDate(end);
 
@@ -305,16 +295,6 @@ const getYoyDate = (start, end) => {
  * @returns {{date_start: string, date_end: string}}
  */
 const getRecentDate = (start, end) => {
-  const parseDate = (dateStr) => {
-    const [year, month] = dateStr.split('-').map(Number);
-    return { year, month };
-  };
-
-  const formatDate = ({ year, month }) => {
-    const m = month < 10 ? `0${month}` : `${month}`;
-    return `${year}-${m}`;
-  };
-
   const addMonths = (year, month, num) => {
     let newYear = year;
     let newMonth = month + num;
@@ -346,6 +326,29 @@ const getRecentDate = (start, end) => {
     date_end: formatDate(comparisonEnd)
   };
 }
+
+/**
+ * YYYY-MM 形式の文字列を YYYY と MM に分割する
+ *
+ * @param dateStr
+ * @returns {{year: *, month: *}}
+ */
+const parseDate = (dateStr) => {
+  const [year, month] = dateStr.split('-').map(Number);
+  return { year, month };
+};
+
+/**
+ * YYYY と MM の文字列を YYYY-MM 形式に結合する
+ *
+ * @param year
+ * @param month
+ * @returns {`${string}-${string}`}
+ */
+const formatDate = ({ year, month }) => {
+  const m = month < 10 ? `0${month}` : `${month}`;
+  return `${year}-${m}`;
+};
 
 export {
   getAddDate,
