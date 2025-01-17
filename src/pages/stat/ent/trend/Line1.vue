@@ -6,8 +6,8 @@
         <ChartFrame
           v-if="isComparisonActive"
           :chartId="compChartId"
-          @resize="resize"
-          @download="emitDownload"
+          @resize="resizeComparisonChart"
+          @download="emitComparisonDataDownload"
           :collapse="true"
         >
           <template #title>
@@ -19,7 +19,7 @@
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
-                class="b-mr-10"
+                class="comparison-option-select"
                 @click.stop
               >
                 <el-option
@@ -29,9 +29,9 @@
                   :value="comparison.value"
                 />
               </el-select>
-              <NButton colorType="white" class="btn">
+              <el-button @click.stop="getComparisonChartData">
                 {{ $t('$stat_comparison_apply') }}
-              </NButton>
+              </el-button>
             </div>
           </template>
           <template #content>
@@ -49,7 +49,7 @@
         <!-- 比較元（オリジナル）のチャート -->
         <ChartFrame
           :chartId="chartId"
-          @resize="resize"
+          @resize="resizeMainChart"
           @download="emitDownload"
           :collapse="true"
         >
@@ -76,7 +76,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, onBeforeUnmount, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -85,15 +85,19 @@ import { symbolList } from '../../component/lineSymbol.js'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
-import NButton from '@/components/NButton'
 import { useChart } from '@/util/chart.js'
 import { numFormat } from '@/util/numFormat.js'
+
+export const ComparisonOption = {
+  YOY: '1',
+  RECENT: '2'
+}
+Object.freeze(ComparisonOption)
 
 export default {
   name: 'Line1',
   components: {
     ChartFrame,
-    NButton,
     ComparisonChartsCommonLayout
   },
   props: {
@@ -103,16 +107,18 @@ export default {
     isComparisonActive: {
       type: Boolean,
       default: false
+    },
+    fetchedComparisonOption: {
+      type: String,
+      default: ComparisonOption.YOY
+    },
+    comparisonData: {
+      type: Array,
+      default: () => []
     }
   },
   emits: ['emit'],
   setup(props, { emit }) {
-    const ComparisonOption = {
-      YOY: '1',
-      RECENT: '2'
-    }
-    Object.freeze(ComparisonOption)
-
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
@@ -126,8 +132,9 @@ export default {
         brand: $t('$trend_tablep8')
       },
       getComparisonOptions,
-      selectedComparisonOption: ComparisonOption.YOY,
-      chartInitHeight: '300px'
+      selectedComparisonOption: props.fetchedComparisonOption,
+      mainResizeObserver: null,
+      compResizeObserver: null
     })
 
     function getComparisonOptions() {
@@ -143,17 +150,14 @@ export default {
       ]
     }
 
-    const {
-      mergeOption,
-      init,
-
-      resize,
-      getOption,
-      setOption,
-      getMyChart
-    } = useChart({
+    const mainChartInstance = useChart({
       type: 'line',
       id: state.chartId + 'line1',
+      unitType: props.showType
+    })
+    const comparisonChartInstance = useChart({
+      type: 'line',
+      id: state.compChartId + 'line1',
       unitType: props.showType
     })
 
@@ -183,12 +187,12 @@ export default {
       series: []
     }
 
-    function geneData() {
+    function geneData(listData) {
       const legend = []
       const seriesData = []
       const xAxisData = []
       let xAxisHasGened = false
-      const list = cloneDeep(props.data.list)
+      const list = cloneDeep(listData)
       if (props.segmentType === 'maker') {
         if (props.data.total_data) {
           list.push(props.data.total_data.other_sum)
@@ -233,7 +237,15 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
-    function getLegendHeight() {
+    function emitComparisonDataDownload(type) {
+      emit('download', type, state.selectedComparisonOption)
+    }
+
+    function getComparisonChartData() {
+      emit('getData', state.selectedComparisonOption)
+    }
+    function getLegendHeight(chartInstance) {
+      const { getMyChart } = chartInstance
       const mychart = getMyChart()
       const legendModel = mychart.getModel().getComponent('legend')
       const legendView = mychart.getViewOfComponentModel(legendModel)
@@ -242,7 +254,52 @@ export default {
     }
 
     onMounted(() => {
-      const { legend, seriesData, xAxisData } = geneData()
+      drawChart()
+
+      if (props.comparisonData.list?.length > 0) {
+        drawChart(true)
+      }
+    })
+
+    onBeforeUnmount(() => {
+      if (state.mainResizeObserver) {
+        state.mainResizeObserver.disconnect()
+      }
+      if (state.compResizeObserver) {
+        state.compResizeObserver.disconnect()
+      }
+    })
+
+    // when check box is checked, fetch comparison data
+    watch(
+      () => props.isComparisonActive,
+      (updatedValue) => {
+        if (updatedValue) {
+          getComparisonChartData()
+        } else {
+          state.compResizeObserver.disconnect()
+        }
+      }
+    )
+
+    function drawChart(isCompDrawing = false) {
+      let chartInstance
+      let listData
+      let chartId
+      if (isCompDrawing) {
+        chartInstance = comparisonChartInstance
+        listData = props.comparisonData.list
+        chartId = state.compChartId
+      } else {
+        chartInstance = mainChartInstance
+        listData = props.data.list
+        chartId = state.chartId
+      }
+
+      const { mergeOption, getOption, setOption, init, getMyChart } =
+        chartInstance
+
+      const { legend, seriesData, xAxisData } = geneData(listData)
       option.series = seriesData
       option.xAxis.data = xAxisData
       state.legend = legend
@@ -276,17 +333,23 @@ export default {
       init()
       const mychart = getMyChart()
       mychart.on('finished', () => {
-        adjustLegendPosition()
+        adjustLegendPosition(chartInstance)
       })
 
-      const element = document.getElementById(state.chartId + 'line1')
-      if (element) {
-        const resizeObserver = new ResizeObserver(() => {
-          adjustLegendPosition()
+      // チャートのサイズ変更を検知
+      const element = document.getElementById(chartId + 'line1')
+      if (isCompDrawing) {
+        state.compResizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition(chartInstance)
         })
-        resizeObserver.observe(element)
+        state.compResizeObserver.observe(element)
+      } else {
+        state.mainResizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition(chartInstance)
+        })
+        state.mainResizeObserver.observe(element)
       }
-    })
+    }
 
     function getTooltipText(value) {
       if (props.showType === 'sales') {
@@ -298,9 +361,10 @@ export default {
       }
     }
 
-    function adjustLegendPosition() {
+    function adjustLegendPosition(chartInstance) {
+      const { getOption, setOption, init } = chartInstance
       const mergedOption = getOption()
-      const height = getLegendHeight()
+      const height = getLegendHeight(chartInstance)
       mergedOption.grid.bottom = height
       setOption(mergedOption)
       init()
@@ -308,8 +372,11 @@ export default {
     return {
       ...toRefs(state),
 
-      resize,
-      emitDownload
+      resizeMainChart: mainChartInstance.resize,
+      resizeComparisonChart: comparisonChartInstance.resize,
+      emitDownload,
+      emitComparisonDataDownload,
+      getComparisonChartData
     }
   }
 }
@@ -331,5 +398,9 @@ export default {
 
 .chart-content {
   height: 500px;
+}
+
+.comparison-option-select {
+  margin-right: 3px;
 }
 </style>
