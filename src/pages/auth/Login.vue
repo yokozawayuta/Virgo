@@ -90,11 +90,55 @@
       <footer class="login-footer">© 2020 Nint inc.</footer>
     </div>
     <div class="side-info">
-      <p>
-        <strong>【お知らせ】</strong>
-        <br />
-        2024年4月1日をもちまして、株式会社Nintとその完全親会社であるNintホールディングス株式会社は合併することになりました。
+      <div class="login-logo">
+        <img src="~/assets/img/logoEC_white_landscape.png" alt="Nint Logo" />
+      </div>
+      <p
+        style="
+          color: white;
+          font-size: 1.8em;
+          margin-bottom: 10px;
+          text-align: center;
+        "
+      >
+        市場・競合の売上
+        <span style="font-size: 0.2em; padding-bottom: 5px">※</span>
+        を見える化。
       </p>
+      <p
+        style="
+          color: white;
+          font-size: 1.2em;
+          margin-bottom: 10px;
+          text-align: center;
+        "
+      >
+        革新的ECリサーチツール
+      </p>
+      <p
+        style="
+          color: white;
+          font-size: 1em;
+          text-align: center;
+          margin-bottom: 20px;
+        "
+      >
+        ※当サービスにおける「売上」は弊社独自の統計技術により算出された「推計データ」です。
+      </p>
+      <div
+        style="
+          background-color: rgba(255, 255, 255, 0.5);
+          border-radius: 10px;
+          padding: 20px;
+          margin: 20px;
+        "
+      >
+        <p style="color: black; font-size: 0.9em; margin-bottom: 0">
+          <strong>【お知らせ】</strong>
+          <br />
+          2024年4月1日をもちまして、株式会社Nintとその完全親会社であるNintホールディングス株式会社は合併することになりました。
+        </p>
+      </div>
     </div>
   </div>
 </template>
@@ -229,9 +273,16 @@ export default {
     color: #666;
     font-size: 14px;
     padding: 10px;
-    background: #eef;
-    border-radius: 10px;
+    background-color: rgba(34, 73, 150, 0.5);
     //max-width: 400px;
+    .login-logo {
+      margin-top: 100px;
+      margin-bottom: 20px;
+
+      img {
+        width: 400px;
+      }
+    }
   }
 
   @media (min-width: 1024px) {
