@@ -71,9 +71,13 @@ export default defineComponent({
       findNameInMenuData(props.menuData, props.value)
     )
 
+    function closeMenu() {
+      state.isOpen = false
+    }
+
     function handleSelect(value) {
       emit('onSelect', value)
-      state.isOpen = false
+      closeMenu()
     }
 
     function toggleOpen() {
@@ -82,7 +86,7 @@ export default defineComponent({
 
     function handleClickOutside(event) {
       if (!event.target.closest('.dropdown-container')) {
-        state.isOpen = false
+        closeMenu()
       }
     }
 
