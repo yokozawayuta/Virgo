@@ -64,7 +64,7 @@
             <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
           </div>
         </div>
-        <SelectedModeRadio :currentSetectedPlan="selectedPlan"/> 
+        <SelectedModeRadio :currentSelectedPlan="selectedPlan"/> 
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
