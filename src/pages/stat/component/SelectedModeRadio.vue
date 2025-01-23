@@ -19,7 +19,7 @@ import { useRouter } from 'vue-router'
 export default {
 
 props: {
-    currentSetectedPlan: {
+    currentSelectedPlan: {
         type: String,
         required: true
     }
@@ -27,11 +27,10 @@ props: {
 
 setup(props) {
 
-    const selectedPlan = ref(props.currentSetectedPlan);
+    const selectedPlan = ref(props.currentSelectedPlan);
     const router = useRouter();
 
     function changeSelectedMode(value){
-        console.log(value)
     // Cpage（選択しているモール）をパラメータに引き継ぐ（typeは引き続ぐと表示できなくなるので除外）
     const cpageQuery = router.currentRoute.value.query?.Cpage ? 
                         { Cpage: router.currentRoute.value.query.Cpage } : {};
