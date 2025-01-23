@@ -125,7 +125,9 @@ import { cloneDeep, isEqual } from 'lodash'
 
 import LeftCondition from '../component/LeftCondition.vue'
 import ProTopCondition from '../component/ProTopCondition.vue'
-import SelectedModeRadio from '../component/SelectedModeRadio.vue'
+import SelectedModeRadio, {
+  RADIO_PLAN_MAP
+} from '../component/SelectedModeRadio.vue'
 import SimpleHotItem from '../simpleHotItem.vue'
 import Scale from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
@@ -172,8 +174,9 @@ export default {
         show_type: 'sales'
       },
       monthOption: [],
-      selectedPlan: 'pro'
+      selectedPlan: RADIO_PLAN_MAP.pro
     })
+
     const list = localStorage.getItem(state.market + 'proSearchCondition')
       ? JSON.parse(localStorage.getItem(state.market + 'proSearchCondition'))
       : []

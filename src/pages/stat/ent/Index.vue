@@ -160,7 +160,9 @@ import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
 import EntTopCondition from '../component/EntTopCondition.vue'
 import LeftCondition from '../component/LeftCondition.vue'
-import SelectedModeRadio from '../component/SelectedModeRadio.vue'
+import SelectedModeRadio, {
+  RADIO_PLAN_MAP
+} from '../component/SelectedModeRadio.vue'
 import ScaleIndex from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
@@ -258,7 +260,7 @@ export default {
         }
       ],
       saveDatas: [],
-      selectedPlan: 'enter'
+      selectedPlan: RADIO_PLAN_MAP.ent
     })
 
     const categoryArr = ref([])
