@@ -53,7 +53,7 @@
       </div>
       <div class="b-flex-between stat-tab-content">
         <div class="b-flex">
-            <div
+          <div
             v-for="item in tabList"
             :key="item.type"
             :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
@@ -64,7 +64,7 @@
             <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
           </div>
         </div>
-        <SelectedModeRadio :currentSelectedPlan="selectedPlan"/> 
+        <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
@@ -151,7 +151,7 @@
 </template>
 <script>
 import { nextTick, reactive, toRefs, ref, computed, onMounted } from 'vue'
-import { useRoute,useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
 import AsinHotItem from '../AsinHotItem.vue'
@@ -258,7 +258,7 @@ export default {
         }
       ],
       saveDatas: [],
-      selectedPlan: 'enter',
+      selectedPlan: 'enter'
     })
 
     const categoryArr = ref([])
@@ -481,10 +481,13 @@ export default {
     // タグID、タググループIDのどちらかありの場合は、人気商品に遷移させる
     // タグID、タググループIDどちらもなしの場合かつタグ情勢とタグシェアの場合は、ジャンル規模に遷移させる
     function switchTabForTagSearch() {
-      const nextTabType = (isTagGroup.value || isTag.value )
+      const nextTabType =
+        isTagGroup.value || isTag.value
           ? TabType.HOT_ITEM
-          : (state.tab === TabType.MAKER_SCALE || state.tab === TabType.MAKER_TREND)
-            ? TabType.SCALE : state.tab
+          : state.tab === TabType.MAKER_SCALE ||
+            state.tab === TabType.MAKER_TREND
+          ? TabType.SCALE
+          : state.tab
 
       if (state.tab !== nextTabType) {
         state.tab = nextTabType
@@ -1037,9 +1040,8 @@ export default {
   }
 }
 
-
 .custom-radio {
-  margin-right: 10px; 
+  margin-right: 10px;
 }
 
 @media (width >= 1px) and (width <= 1600px) {

@@ -48,7 +48,7 @@
             <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
           </div>
         </div>
-        <SelectedModeRadio :currentSelectedPlan="selectedPlan"/> 
+        <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
@@ -131,8 +131,6 @@ import Scale from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
 
-
-
 import { getDateRange as getDateRangeApi } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
 import ConditionFrame from '@/components/ConditionFrame.vue'
@@ -174,8 +172,8 @@ export default {
         show_type: 'sales'
       },
       monthOption: [],
-      selectedPlan: 'pro',
-    })  
+      selectedPlan: 'pro'
+    })
     const list = localStorage.getItem(state.market + 'proSearchCondition')
       ? JSON.parse(localStorage.getItem(state.market + 'proSearchCondition'))
       : []
@@ -396,7 +394,10 @@ export default {
           }
           router.push({
             name: 'stat',
-            query: { ...router.currentRoute.value.query, ...{ type: state.tab } }
+            query: {
+              ...router.currentRoute.value.query,
+              ...{ type: state.tab }
+            }
           })
         }
       }
