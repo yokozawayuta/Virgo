@@ -51,17 +51,20 @@
           </span>
         </template>
       </div>
-      <div class="b-flex stat-tab-content">
-        <div
-          v-for="item in tabList"
-          :key="item.type"
-          :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab1(item.type, $event)"
-        >
-          <i :class="item.icon" class="b-mr-5"></i>
-          {{ item.name }}
-          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+      <div class="b-flex-between stat-tab-content">
+        <div class="b-flex">
+          <div
+            v-for="item in tabList"
+            :key="item.type"
+            :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+            @click="switchTab1(item.type, $event)"
+          >
+            <i :class="item.icon" class="b-mr-5"></i>
+            {{ item.name }}
+            <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+          </div>
         </div>
+        <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
@@ -148,7 +151,7 @@
 </template>
 <script>
 import { nextTick, reactive, toRefs, ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
 import AsinHotItem from '../AsinHotItem.vue'
@@ -157,6 +160,9 @@ import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
 import EntTopCondition from '../component/EntTopCondition.vue'
 import LeftCondition from '../component/LeftCondition.vue'
+import SelectedModeRadio, {
+  RADIO_PLAN_MAP
+} from '../component/SelectedModeRadio.vue'
 import ScaleIndex from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
@@ -168,7 +174,6 @@ import Tooltip from '@/components/Tooltip.vue'
 import SaveLoadResetCondition from '@/components/pages/stat/ent/SaveLoadResetCondition.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
-import router from '@/router/index.js'
 import store from '@/store/index.js'
 import {
   saveConditionList,
@@ -197,7 +202,8 @@ export default {
     EntTopCondition,
     MakerScale,
     MakerTrend,
-    BrandAnalysisDialog
+    BrandAnalysisDialog,
+    SelectedModeRadio
   },
   setup() {
     const TabType = {
@@ -220,6 +226,8 @@ export default {
     }
     Object.freeze(TabType)
     const route = useRoute()
+    const router = useRouter()
+
     const state = reactive({
       isFinished: false,
       conditionRef: null,
@@ -251,7 +259,8 @@ export default {
           icon: 'fas fa-chart-line'
         }
       ],
-      saveDatas: []
+      saveDatas: [],
+      selectedPlan: RADIO_PLAN_MAP.ent
     })
 
     const categoryArr = ref([])
@@ -474,10 +483,13 @@ export default {
     // タグID、タググループIDのどちらかありの場合は、人気商品に遷移させる
     // タグID、タググループIDどちらもなしの場合かつタグ情勢とタグシェアの場合は、ジャンル規模に遷移させる
     function switchTabForTagSearch() {
-      const nextTabType = (isTagGroup.value || isTag.value )
+      const nextTabType =
+        isTagGroup.value || isTag.value
           ? TabType.HOT_ITEM
-          : (state.tab === TabType.MAKER_SCALE || state.tab === TabType.MAKER_TREND)
-            ? TabType.SCALE : state.tab
+          : state.tab === TabType.MAKER_SCALE ||
+            state.tab === TabType.MAKER_TREND
+          ? TabType.SCALE
+          : state.tab
 
       if (state.tab !== nextTabType) {
         state.tab = nextTabType
@@ -1028,6 +1040,10 @@ export default {
       }
     }
   }
+}
+
+.custom-radio {
+  margin-right: 10px;
 }
 
 @media (width >= 1px) and (width <= 1600px) {

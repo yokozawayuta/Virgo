@@ -35,17 +35,20 @@
           </span>
         </template>
       </div>
-      <div class="b-flex stat-tab-content">
-        <div
-          v-for="item in tabList"
-          :key="item.type"
-          :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab(item.type, $event)"
-        >
-          <i :class="item.icon" class="b-mr-5"></i>
-          {{ item.name }}
-          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+      <div class="b-flex-between stat-tab-content">
+        <div class="b-flex">
+          <div
+            v-for="item in tabList"
+            :key="item.type"
+            :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+            @click="switchTab(item.type, $event)"
+          >
+            <i :class="item.icon" class="b-mr-5"></i>
+            {{ item.name }}
+            <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+          </div>
         </div>
+        <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
@@ -122,6 +125,9 @@ import { cloneDeep, isEqual } from 'lodash'
 
 import LeftCondition from '../component/LeftCondition.vue'
 import ProTopCondition from '../component/ProTopCondition.vue'
+import SelectedModeRadio, {
+  RADIO_PLAN_MAP
+} from '../component/SelectedModeRadio.vue'
 import SimpleHotItem from '../simpleHotItem.vue'
 import Scale from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
@@ -147,10 +153,11 @@ export default {
     MakerTrend,
     SimpleHotItem,
     ConditionFrame,
-    ProTopCondition
+    ProTopCondition,
+    SelectedModeRadio
   },
   setup() {
-    const route = useRouter()
+    const router = useRouter()
     const state = reactive({
       conditionFinish: false,
       conditionRef: null,
@@ -160,38 +167,40 @@ export default {
       hotShopRef: null,
       trendRef: null,
       breadCrumb: [],
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      tab: route.currentRoute.value.query?.type || '1',
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      tab: router.currentRoute.value.query?.type || '1',
       tabList: [],
       condition: {
         show_type: 'sales'
       },
-      monthOption: []
+      monthOption: [],
+      selectedPlan: RADIO_PLAN_MAP.pro
     })
+
     const list = localStorage.getItem(state.market + 'proSearchCondition')
       ? JSON.parse(localStorage.getItem(state.market + 'proSearchCondition'))
       : []
     if (list.length > 0) {
       state.condition = list[list.length - 1]
     }
-    if (route.currentRoute.value.query?.date_start) {
+    if (router.currentRoute.value.query?.date_start) {
       state.condition.date_start = cloneDeep(
-        route.currentRoute.value.query?.date_start
+        router.currentRoute.value.query?.date_start
       )
     }
-    if (route.currentRoute.value.query?.date_end) {
+    if (router.currentRoute.value.query?.date_end) {
       state.condition.date_end = cloneDeep(
-        route.currentRoute.value.query?.date_end
+        router.currentRoute.value.query?.date_end
       )
     }
     const isSimple = store.getters['example/getAllAuth']('StatSimple')
     state.condition.product_type = 'pro'
-    if (route.currentRoute.value.query?.cid_path) {
+    if (router.currentRoute.value.query?.cid_path) {
       if (
-        state.condition.cid_path !== route.currentRoute.value.query.cid_path
+        state.condition.cid_path !== router.currentRoute.value.query.cid_path
       ) {
         state.condition.cid_path = decodeURIComponent(
-          route.currentRoute.value.query.cid_path
+          router.currentRoute.value.query.cid_path
         )
         state.condition.tagInfo = {}
         state.condition.tag_id = ''
@@ -204,6 +213,7 @@ export default {
       state.condition.show_type = params.show_type
       searchData()
     }
+
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
         state.breadCrumb = [
@@ -233,12 +243,12 @@ export default {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(
           `${process.env.BASEURL}/v/statPro?Cpage=${
-            route.currentRoute.value.query?.Cpage || 'rakuten'
+            router.currentRoute.value.query?.Cpage || 'rakuten'
           }&type=${type}`
         )
       } else {
         state.tab = type
-        route.push({
+        router.push({
           name: 'stat',
           query: { type: state.tab, Cpage: state.market }
         })
@@ -263,10 +273,10 @@ export default {
     let a = 0
     async function getReload($event) {
       if (isTagGroup.value) {
-        route.push({
+        router.push({
           name: 'stat',
           query: {
-            ...route.currentRoute.value.query,
+            ...router.currentRoute.value.query,
             ...{ type: state.tab }
           }
         })
@@ -274,10 +284,10 @@ export default {
         if (state.tab !== '4' && state.tab !== '5') {
           state.tab = '5'
         }
-        route.push({
+        router.push({
           name: 'stat',
           query: {
-            ...route.currentRoute.value.query,
+            ...router.currentRoute.value.query,
             ...{ type: state.tab }
           }
         })
@@ -385,9 +395,12 @@ export default {
           if (state.tab === '1') {
             state.tab = '2'
           }
-          route.push({
+          router.push({
             name: 'stat',
-            query: { ...route.currentRoute.value.query, ...{ type: state.tab } }
+            query: {
+              ...router.currentRoute.value.query,
+              ...{ type: state.tab }
+            }
           })
         }
       }
@@ -473,10 +486,10 @@ export default {
         if (isSimple) {
           state.tab = '2'
         }
-        route.push({
+        router.push({
           name: 'stat',
           query: {
-            ...route.currentRoute.value.query,
+            ...router.currentRoute.value.query,
             ...{ type: state.tab }
           }
         })

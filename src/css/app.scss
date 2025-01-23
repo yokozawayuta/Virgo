@@ -24,8 +24,14 @@ body {
   height: 100%;
 }
 
+
 .b-flex {
   display: flex;
+}
+
+.b-flex-between {
+  display: flex;
+  justify-content: space-between;
 }
 
 .b-row {

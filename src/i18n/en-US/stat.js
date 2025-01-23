@@ -210,7 +210,9 @@ const condition = {
   $yahooV2: 'ver2023',
   $yahooV3: 'ver2024 (Beta)',
   $amazonV3: 'ver2023',
-  $amazonV4: 'ver2024 (Beta)'
+  $amazonV4: 'ver2024 (Beta)',
+
+  $mode: 'Mode'
 }
 
 const maker = {

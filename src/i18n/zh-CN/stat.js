@@ -205,7 +205,9 @@ const condition = {
   $yahooV2: 'ver2023',
   $yahooV3: 'ver2024(β版)',
   $amazonV3: 'ver2023',
-  $amazonV4: 'ver2024(β版)'
+  $amazonV4: 'ver2024(β版)',
+
+  $mode: '模式'
 }
 
 const maker = {
