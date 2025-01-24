@@ -20,8 +20,8 @@
       <slot />
 
       <div class="b-flex-center execute-search-buttons">
-        <NButton colorType="white">初期値に戻す</NButton>
-        <NButton>検索</NButton>
+        <NButton colorType="white">{{ $t('$stat_reset') }}</NButton>
+        <NButton>{{ $t('$stat_search') }}</NButton>
       </div>
     </template>
   </ChartFrame>
