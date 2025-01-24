@@ -62,17 +62,17 @@ export default {
 }
 
 .slide-fade-leave-active {
-  transition: all 0.1s ease;
+  transition: all 0.3s ease;
 }
 
 .slide-fade-enter {
   opacity: 0;
-  transform: translateY(-50px);
+  transform: translateY(-10px);
 }
 
 .slide-fade-leave-to {
   opacity: 0;
-  transform: translateY(-50px);
+  transform: translateY(-10px);
 }
 
 .toggle-content {
