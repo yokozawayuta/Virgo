@@ -44,8 +44,10 @@ export default {
     })
 
     const toggleOpen = () => {
-      if (hasChildren.value) {
-        state.isOpen = !state.isOpen
+      if (hasChildren.value && !state.isOpen) {
+        state.isOpen = true
+      } else if (hasChildren.value && state.isOpen) {
+        state.isOpen = false
       }
     }
 

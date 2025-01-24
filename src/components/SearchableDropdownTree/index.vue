@@ -1,5 +1,8 @@
 <template>
-  <div class="searchable-dropdown-tree-container">
+  <div
+    class="searchable-dropdown-tree-container"
+    :aria-expanded="isOpen.toString()"
+  >
     <div class="search-container">
       <input
         type="text"
