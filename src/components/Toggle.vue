@@ -15,7 +15,7 @@
           <span class="colon">:</span>
         </div>
         <div class="selected">
-          {{ selectedContidion }}
+          {{ selectedCondition }}
         </div>
       </div>
     </div>
@@ -28,19 +28,19 @@
 </template>
 
 <script>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 export default {
   props: {
     selected: {
       type: String,
-      required: true
+      default: ''
     }
   },
   setup(props) {
     const isOpen = ref(true)
-    const selectedContidion = ref(props.selected)
-
+    const selectedCondition = computed(() => props.selected)
+    console.log(selectedCondition.value)
     const toggle = () => {
       isOpen.value = !isOpen.value
     }
@@ -48,7 +48,7 @@ export default {
     return {
       isOpen,
       toggle,
-      selectedContidion
+      selectedCondition
     }
   }
 }
