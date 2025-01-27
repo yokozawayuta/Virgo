@@ -1,9 +1,9 @@
 <template>
   <div class="toggle-component">
     <div class="toggle-header" @click="toggle">
-      <div :class="{ rotated: isOpen }" class="toggle">
+      <div :class="{ rotated: isOpenToggle }" class="toggle">
         <img
-          :class="{ rotated: isOpen }"
+          :class="{ rotated: isOpenToggle }"
           class="icon"
           src="@/assets/img/chevron.svg"
           alt="Icon"
@@ -20,7 +20,7 @@
       </div>
     </div>
     <transition name="slide-fade">
-      <div v-if="isOpen" class="toggle-content">
+      <div v-if="isOpenToggle" class="toggle-content">
         <slot name="content"></slot>
       </div>
     </transition>
@@ -35,17 +35,21 @@ export default {
     selected: {
       type: String,
       default: ''
+    },
+    isOpen: {
+      type: Boolean,
+      default: true
     }
   },
   setup(props) {
-    const isOpen = ref(true)
+    const isOpenToggle = ref(props.isOpen)
     const selectedCondition = computed(() => props.selected)
     const toggle = () => {
-      isOpen.value = !isOpen.value
+      isOpenToggle.value = !isOpenToggle.value
     }
 
     return {
-      isOpen,
+      isOpenToggle,
       toggle,
       selectedCondition
     }
