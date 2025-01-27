@@ -53,14 +53,6 @@
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
           <div class="frame-title">
-            <Toggle>
-              <template #header>
-                <div>test</div>
-              </template>
-              <template #content>
-                <div>test content</div>
-              </template>
-            </Toggle>
             <ConditionFrame icon="fas fa-sliders-h">
               <ProTopCondition
                 v-if="conditionFinish"
@@ -144,7 +136,6 @@ import Trend from './trend/TrendIndex'
 import { getDateRange as getDateRangeApi } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
 import ConditionFrame from '@/components/ConditionFrame.vue'
-import Toggle from '@/components/Toggle.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
@@ -163,8 +154,7 @@ export default {
     SimpleHotItem,
     ConditionFrame,
     ProTopCondition,
-    SelectedModeRadio,
-    Toggle
+    SelectedModeRadio
   },
   setup() {
     const router = useRouter()
