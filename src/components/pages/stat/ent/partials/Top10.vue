@@ -3,13 +3,10 @@ import { ref, computed } from 'vue'
 
 const props = defineProps({
   items: {},
-  buttonRef: null,
+  buttonRef: null
 })
 
-const emits = defineEmits([
-  'loadSaveData',
-  'openDialog',
-])
+const emits = defineEmits(['loadSaveData', 'openDialog'])
 
 const popoverRef = ref(null)
 
@@ -18,9 +15,8 @@ const popoverRef = ref(null)
  * @returns {Array}
  */
 const limited = computed(() => {
-  return Object.values(props.items).slice(0, 50);
+  return Object.values(props.items).slice(0, 50)
 })
-
 
 /**
  * 保存されたデータをロードする
@@ -35,7 +31,6 @@ const loadSaveData = (index) => {
   emits('loadSaveData', index)
 }
 
-
 /**
  * ダイアログを開く
  * @emits openDialog
@@ -43,7 +38,6 @@ const loadSaveData = (index) => {
 const openDialog = () => {
   emits('openDialog')
 }
-
 </script>
 <template>
   <el-popover
@@ -54,10 +48,14 @@ const openDialog = () => {
     :width="200"
     :offset="1"
   >
-    <div v-if="props.items.length > 0">
+    <div v-if="props.items && props.items.length > 0">
       <ul class="popover" :class="props.items.length > 10 ? 'upper' : ''">
         <li v-for="(item, index) in limited" :key="index" class="popover__list">
-          <a href="#" @click.prevent="loadSaveData(index)" class="popover__list__link">
+          <a
+            href="#"
+            @click.prevent="loadSaveData(index)"
+            class="popover__list__link"
+          >
             <span class="popover__list__link__text">
               {{ item.title }}
             </span>
@@ -68,7 +66,7 @@ const openDialog = () => {
       <ul class="popover">
         <li class="popover__list--more">
           <a href="#" @click.prevent="openDialog()" class="popover__list__link">
-            <span class="popover__list__link__text"> {{ $t('$moreEdit') }}</span>
+            <span class="popover__list__link__text">{{ $t('$moreEdit') }}</span>
           </a>
         </li>
       </ul>
@@ -84,7 +82,7 @@ const openDialog = () => {
   margin: 0;
   padding: 0;
 
-  &.upper{
+  &.upper {
     height: 272px;
     overflow-y: scroll;
 
@@ -97,15 +95,15 @@ const openDialog = () => {
     line-height: 200%;
     list-style: none;
 
-    &--more{
-          text-align: center;
-        }
+    &--more {
+      text-align: center;
+    }
 
-    &__link{
+    &__link {
       &__text {
         text-wrap: nowrap;
 
-        &--more{
+        &--more {
           text-align: center;
         }
       }

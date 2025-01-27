@@ -24,7 +24,6 @@ body {
   height: 100%;
 }
 
-
 .b-flex {
   display: flex;
 }
@@ -32,6 +31,11 @@ body {
 .b-flex-between {
   display: flex;
   justify-content: space-between;
+}
+.b-flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .b-row {
