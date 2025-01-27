@@ -1,5 +1,5 @@
 <template>
-  <ChartFrame>
+  <CommonFrame>
     <template #title>
       <div class="b-flex">
         <div>
@@ -11,34 +11,28 @@
         </div>
       </div>
     </template>
-    <template #btns>
-      <!-- ボタンを空要素をいれて非表示にする -->
-      <div class="q-mr-xs"></div>
-      <div class="q-mr-xs"></div>
-    </template>
     <template #content>
       <slot />
-
       <div class="b-flex-center execute-search-buttons">
         <NButton colorType="white">{{ $t('$stat_reset') }}</NButton>
         <NButton>{{ $t('$stat_search') }}</NButton>
       </div>
     </template>
-  </ChartFrame>
+  </CommonFrame>
 </template>
 
 <script>
 import { defineComponent } from 'vue'
 
-import { ChartFrame } from 'src/components/'
+import CommonFrame from 'src/components/CommonFrame.vue'
 import NButton from 'src/components/NButton.vue'
 
 import SaveLoadResetCondition from '@/components/pages/stat/ent/SaveLoadResetCondition.vue'
 export default defineComponent({
   inheritAttrs: false,
-  name: 'PurchaseTable',
+  name: 'SearchConditonFrame',
   components: {
-    ChartFrame,
+    CommonFrame,
     NButton,
     SaveLoadResetCondition
   }
