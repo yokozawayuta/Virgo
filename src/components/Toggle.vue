@@ -19,11 +19,13 @@
         </div>
       </div>
     </div>
-    <transition name="slide-fade">
-      <div v-if="isOpenToggle" class="toggle-content">
-        <slot name="content"></slot>
-      </div>
-    </transition>
+    <div class="toggle-content-box">
+      <transition name="slide-fade">
+        <div v-if="isOpenToggle" class="toggle-content">
+          <slot name="content"></slot>
+        </div>
+      </transition>
+    </div>
   </div>
 </template>
 
@@ -61,22 +63,21 @@ export default {
 .toggle-component {
   overflow: hidden;
   margin-bottom: 1rem;
+  width: fit-content;
 }
 
 .toggle-header {
   display: flex;
   justify-content: flex-start;
-  /* align-items: center; */
+  width: 100%;
   cursor: pointer;
 }
 
 .toggle-header .title-box {
-  /* ここにスタイルを追加 */
-  display: flex;
+  display: inline-flex;
   align-items: center;
   border-bottom: 1px solid #dcdfe6;
   width: 100%;
-  /* 他のスタイルも追加可能 */
 }
 
 .toggle-header .title {
@@ -138,5 +139,6 @@ export default {
 .toggle-content {
   padding: 1rem;
   background-color: #fff;
+  width: 100%;
 }
 </style>
