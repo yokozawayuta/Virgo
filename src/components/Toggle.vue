@@ -2,11 +2,10 @@
   <div class="toggle-component">
     <div class="toggle-header" @click="toggle">
       <div :class="{ rotated: isOpenToggle }" class="toggle">
-        <img
+        <font-awesome-icon
+          :icon="['fas', 'angle-down']"
           :class="{ rotated: isOpenToggle }"
           class="icon"
-          src="@/assets/img/chevron.svg"
-          alt="Icon"
         />
       </div>
       <div class="title-box">
