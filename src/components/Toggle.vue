@@ -40,7 +40,6 @@ export default {
   setup(props) {
     const isOpen = ref(true)
     const selectedCondition = computed(() => props.selected)
-    console.log(selectedCondition.value)
     const toggle = () => {
       isOpen.value = !isOpen.value
     }
