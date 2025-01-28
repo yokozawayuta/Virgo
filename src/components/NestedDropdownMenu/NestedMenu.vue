@@ -73,7 +73,6 @@ export default defineComponent({
     }
 
     function handleClickMenu(value) {
-      console.log('handleClickMenu', value)
       emit('onSelect', value)
     }
 
