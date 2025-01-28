@@ -409,7 +409,6 @@ export default {
         url: `${process.env.BASEURL}/survey/surveystatus`,
         headers: {'Content-Type': 'application/json'}
       }).then(function (res) {
-        console.log(res.data)
         if(res.data?.status){
           state.showSurveyFlag = true;
         }
