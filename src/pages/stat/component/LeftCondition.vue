@@ -274,6 +274,11 @@
       </div>
     </div>
   </div>
+  <div class="condition" v-if="showSurveyFlag" style="padding: 1px;">
+    <a :href="surveyUrl" target="_blank" >
+      <img src="../../../assets/img/survey.png" alt="アンケート" title="アンケート" style="width: 100%;"/>
+    </a>
+  </div>
   <button id="dummy-btn" style="position: absolute; top: -9999px">
     Dummy Button
   </button>
@@ -287,7 +292,7 @@ import {
   onMounted,
   watch,
   nextTick
-} from 'vue'
+, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -391,8 +396,26 @@ export default {
       amazontreeOptions: [],
       parentArr: [],
       filterTreeLabel: false,
-      tagRef: null
+      tagRef: null,
+      surveyUrl : `${process.env.BASEURL}/survey/survey`,
+      showSurveyFlag : false
     })
+
+    // Get the user's survey status
+    function getSurveyStatus(){
+      const instance = getCurrentInstance();
+      instance?.appContext.config.globalProperties.$axios({
+        method: 'get',
+        url: `${process.env.BASEURL}/survey/surveystatus`,
+        headers: {'Content-Type': 'application/json'}
+      }).then(function (res) {
+        console.log(res.data)
+        if(res.data?.status){
+          state.showSurveyFlag = true;
+        }
+      })
+    }
+    getSurveyStatus()
 
     const customNodeClass = (data, node) => {
       if (
