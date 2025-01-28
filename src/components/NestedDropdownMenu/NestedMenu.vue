@@ -17,7 +17,7 @@
           v-else-if="item.hasChildren"
           :icon="['fas', 'caret-right']"
           class="nested-icon"
-          @click.stop="handleExpand(item)"
+          @click.stop.prevent="handleExpand(item)"
         />
       </span>
       <!-- 子要素が存在する場合、再帰的にレンダリング -->
