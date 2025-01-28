@@ -8,7 +8,12 @@
       :placeholder="placeholder"
     />
     <div class="nested-menu-container" v-if="isOpen">
-      <NestedMenu :menuData="menuData" @onSelect="handleSelect" />
+      <NestedMenu
+        :menuData="menuData"
+        :loadingValue="loadingValue"
+        @onSelect="handleSelect"
+        @onExpandMenuData="handleExpandMenuData"
+      />
     </div>
   </div>
 </template>
@@ -45,8 +50,13 @@ export default defineComponent({
     value: {
       type: String,
       default: ''
+    },
+    loadingValue: {
+      type: String,
+      default: ''
     }
   },
+  emits: ['onSelect', 'onExpandMenuData'],
   setup(props, { emit }) {
     const state = reactive({
       isOpen: false
@@ -90,6 +100,10 @@ export default defineComponent({
       }
     }
 
+    function handleExpandMenuData(value) {
+      emit('onExpandMenuData', value)
+    }
+
     onMounted(() => {
       document.addEventListener('click', handleClickOutside)
     })
@@ -103,7 +117,8 @@ export default defineComponent({
       selectedName,
       handleSelect,
       toggleOpen,
-      selectedValue: props.value
+      selectedValue: props.value,
+      handleExpandMenuData
     }
   }
 })

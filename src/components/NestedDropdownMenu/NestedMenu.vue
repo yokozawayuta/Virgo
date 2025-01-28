@@ -1,25 +1,32 @@
 <template>
   <ul class="menu">
     <li
-      v-for="(item, index) in menuData"
+      v-for="item in menuData"
       :key="item.value"
-      @mouseenter="toggleDropdown(index)"
-      @mouseleave="toggleDropdown(index)"
       @click="handleClickMenu(item.value)"
     >
       <span class="nested-label">
         {{ item.name }}
         <font-awesome-icon
-          v-if="item.children"
+          v-if="item.value === loadingValue"
+          :icon="['fas', 'spinner']"
+          class="nested-icon"
+          spin
+        />
+        <font-awesome-icon
+          v-else-if="item.hasChildren"
           :icon="['fas', 'caret-right']"
           class="nested-icon"
+          @click.stop="handleExpand(item)"
         />
       </span>
       <!-- 子要素が存在する場合、再帰的にレンダリング -->
       <NestedMenu
-        v-if="item.children && dropdownIndex === index"
+        v-if="item.children && dropdownValue === item.value"
         :menuData="item.children"
+        :loadingValue="loadingValue"
         @onSelect="handleClickMenu"
+        @onExpandMenuData="emitExpandMenuData"
         class="menu sub-menu"
       />
     </li>
@@ -27,7 +34,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, watch } from 'vue'
 
 export default defineComponent({
   name: 'NestedMenu',
@@ -35,25 +42,55 @@ export default defineComponent({
     menuData: {
       type: Array,
       required: true
+    },
+    loadingValue: {
+      type: String,
+      default: ''
     }
   },
+  emits: ['onSelect', 'onExpandMenuData'],
   setup(props, { emit }) {
     const state = reactive({
-      dropdownIndex: null
+      dropdownValue: null,
+      expandingValue: null
     })
 
-    function toggleDropdown(index) {
-      state.dropdownIndex = state.dropdownIndex === index ? null : index
+    function toggleDropdown(value) {
+      state.dropdownValue = state.dropdownValue === value ? null : value
+    }
+
+    function emitExpandMenuData(value) {
+      emit('onExpandMenuData', value)
+    }
+
+    function handleExpand(item) {
+      if (item.children?.length > 0) {
+        toggleDropdown(item.value)
+      } else {
+        state.expandingValue = item.value
+        emit('onExpandMenuData', item.value)
+      }
     }
 
     function handleClickMenu(value) {
+      console.log('handleClickMenu', value)
       emit('onSelect', value)
     }
 
+    watch(
+      () => props.loadingValue,
+      (newVal, oldVal) => {
+        if (oldVal && !newVal && state.expandingValue) {
+          toggleDropdown(state.expandingValue)
+        }
+      }
+    )
+
     return {
       ...toRefs(state),
-      toggleDropdown,
-      handleClickMenu
+      handleExpand,
+      handleClickMenu,
+      emitExpandMenuData
     }
   }
 })
@@ -80,7 +117,7 @@ export default defineComponent({
   cursor: pointer;
   display: flex;
   justify-content: space-between;
-  padding: 8px 16px;
+  padding: 8px 0 8px 16px;
   white-space: normal;
   word-wrap: break-word;
 }
@@ -91,6 +128,7 @@ export default defineComponent({
 
 .nested-icon {
   margin-left: auto;
+  padding: 8px 12px 8px 8px;
 }
 
 /* サブメニューのスタイル */
