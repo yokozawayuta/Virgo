@@ -52,6 +52,81 @@
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
+          <SeatchCoditionFrame>
+            <div class="search-condition-frame">
+              <Toggle>
+                <template #title>基本項目</template>
+                <template #content>
+                  <div>
+                    <div class="grid-container">
+                      <div class="grid-item-flex">
+                        <label for="genre">ジャンル</label>
+                        <NestedDropDownMenu :menuData="menuData" />
+                      </div>
+                      <div class="grid-item-flex">
+                        <label for="start-date">開始期間</label>
+                        <NSelect
+                          v-model="condition.date_start"
+                          :options="monthOption"
+                        />
+                      </div>
+                      <div class="grid-item">
+                        <SearchableDropdownTree />
+                      </div>
+                      <div class="grid-item-flex">
+                        <label for="end-date">終了期間</label>
+                        <NSelect
+                          v-model="condition.date_end"
+                          :options="monthOption"
+                        />
+                      </div>
+                      <div
+                        class="grid-item grid-item-column-1"
+                        style="grid-column: 1"
+                      >
+                        <div class="grid-item-flex-end">
+                          <el-switch
+                            size="small"
+                            active-text=""
+                            inactive-text=""
+                          />
+                          <div>削除ジャンルを表示</div>
+                        </div>
+                      </div>
+                      <div class="grid-item-flex grid-item-column-1">
+                        <label for="tag-info">タグ情報</label>
+                        <NSelect />
+                      </div>
+                      <div class="grid-item-flex-end grid-item-column-1">
+                        選択解除
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </Toggle>
+              <Toggle>
+                <template #title>詳細条件</template>
+                <template #content>
+                  <div class="grid-container">
+                    <div
+                      class="grid-item-flex"
+                      style="justify-content: space-between"
+                    >
+                      <div>
+                        <label>推測アルゴリズム</label>
+                      </div>
+                      <div>
+                        <el-radio-group v-model="condition.show_type">
+                          <el-radio label="sales" />
+                          <el-radio label="sales" />
+                        </el-radio-group>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </Toggle>
+            </div>
+          </SeatchCoditionFrame>
           <div class="frame-title">
             <ConditionFrame icon="fas fa-sliders-h">
               <ProTopCondition
@@ -123,8 +198,11 @@ import { useRouter } from 'vue-router'
 
 import { cloneDeep, isEqual } from 'lodash'
 
+import NSelect from 'src/components/form/NSelect.vue'
+
 import LeftCondition from '../component/LeftCondition.vue'
 import ProTopCondition from '../component/ProTopCondition.vue'
+import SeatchCoditionFrame from '../component/SearchConditonFrame.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
 } from '../component/SelectedModeRadio.vue'
@@ -136,6 +214,9 @@ import Trend from './trend/TrendIndex'
 import { getDateRange as getDateRangeApi } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
 import ConditionFrame from '@/components/ConditionFrame.vue'
+import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
+import SearchableDropdownTree from '@/components/SearchableDropdownTree/index.vue'
+import Toggle from '@/components/Toggle.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
@@ -154,7 +235,12 @@ export default {
     SimpleHotItem,
     ConditionFrame,
     ProTopCondition,
-    SelectedModeRadio
+    SelectedModeRadio,
+    SeatchCoditionFrame,
+    NSelect,
+    NestedDropDownMenu,
+    SearchableDropdownTree,
+    Toggle
   },
   setup() {
     const router = useRouter()
@@ -174,7 +260,8 @@ export default {
         show_type: 'sales'
       },
       monthOption: [],
-      selectedPlan: RADIO_PLAN_MAP.pro
+      selectedPlan: RADIO_PLAN_MAP.pro,
+      menuData: ['test', 'test2']
     })
 
     const list = localStorage.getItem(state.market + 'proSearchCondition')
@@ -655,5 +742,48 @@ export default {
 
 .el-col {
   padding: 0 15px;
+}
+
+.search-condition-frame {
+  padding: 20px;
+}
+
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  // grid-template-columns: 2fr 2fr 1fr 1fr; /* 1列目: 1fr, 2列目: 2fr */
+  gap: 10px;
+}
+
+.grid-item {
+  text-align: center;
+}
+
+.grid-item-flex {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.grid-item-flex-end {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.grid-item-column-1 {
+  grid-column: 1;
+}
+
+.grid-item-flex label {
+  font-weight: bold;
+}
+
+.grid-item input {
+  width: 100%;
+  padding: 5px;
+  box-sizing: border-box;
 }
 </style>
