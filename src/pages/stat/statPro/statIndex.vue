@@ -1,20 +1,16 @@
 <template>
   <div class="main-content">
-    <div class="left-content">
-      <p class="category-search">
-        <i class="fa fa-fw fa-search"></i>
-        {{ $t('$stat_show_category') }}
-      </p>
-      <LeftCondition
-        :market="market"
-        type="pro"
-        v-model="condition"
-        ref="conditionRef"
-        @search="getReload"
-        @addTagBreadcrumb="addTagBreadcrumb"
-        @changeBreadcrumb="changeBreadcrumb"
-      ></LeftCondition>
-    </div>
+    <ConditionInitializer
+      :market="market"
+      type="pro"
+      v-model="condition"
+      :categoryArr="categoryArr"
+      ref="conditionRef"
+      @search="getReload"
+      @addTagBreadcrumb="addTagBreadcrumb"
+      @changeBreadcrumb="changeBreadcrumb"
+      @onUpdateCategoryArr="handleUpdateCategoryArr"
+    />
     <div class="right-content">
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
@@ -123,7 +119,7 @@ import { useRouter } from 'vue-router'
 
 import { cloneDeep, isEqual } from 'lodash'
 
-import LeftCondition from '../component/LeftCondition.vue'
+import ConditionInitializer from '../component/ConditionInitializer.vue'
 import ProTopCondition from '../component/ProTopCondition.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
@@ -144,7 +140,7 @@ import { getMonthsInRange } from '@/util/date.js'
 
 export default {
   components: {
-    LeftCondition,
+    ConditionInitializer,
     Tooltip,
     Trend,
     HotShop,
@@ -174,8 +170,14 @@ export default {
         show_type: 'sales'
       },
       monthOption: [],
-      selectedPlan: RADIO_PLAN_MAP.pro
+      selectedPlan: RADIO_PLAN_MAP.pro,
+      menuData: [],
+      categoryArr: []
     })
+
+    function handleUpdateCategoryArr(arr) {
+      state.categoryArr = arr
+    }
 
     const list = localStorage.getItem(state.market + 'proSearchCondition')
       ? JSON.parse(localStorage.getItem(state.market + 'proSearchCondition'))
@@ -494,10 +496,15 @@ export default {
           }
         })
       } else {
-        const data = state.conditionRef.getCurrentNode(param.unique_key).data
-        const node = state.conditionRef.getCurrentNode(param.unique_key)
-        await state.conditionRef.loadChildTree(data, node)
-        state.conditionRef.handleNodeClick(data, node)
+        const newCategoryArr = []
+        for (const item of state.categoryArr) {
+          newCategoryArr.push(item)
+          if (item.unique_key === param.unique_key) {
+            break
+          }
+        }
+        state.categoryArr = newCategoryArr
+        searchData(newCategoryArr)
       }
     }
 
@@ -583,6 +590,10 @@ export default {
       state.condition.show_type = type
     }
 
+    function initializeMenuData(data) {
+      state.menuData = data
+    }
+
     return {
       ...toRefs(state),
       switchTab,
@@ -597,7 +608,9 @@ export default {
       clickBreadcrumb,
       changeBreadcrumb,
       changeCondition,
-      fixShowType
+      fixShowType,
+      initializeMenuData,
+      handleUpdateCategoryArr
     }
   }
 }
@@ -608,17 +621,6 @@ export default {
   display: flex;
   flex-flow: row nowrap;
   justify-content: center;
-
-  .left-content {
-    margin: 0 15px 0 0;
-    width: 285px;
-
-    .category-search {
-      color: #777;
-      font-size: 18px;
-      margin: 26px 0 10px;
-    }
-  }
 
   .right-content {
     flex: 1;
