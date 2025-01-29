@@ -1,0 +1,357 @@
+<template>
+  <div></div>
+</template>
+<script>
+import { reactive, computed, onMounted, watch } from 'vue'
+import { useStore } from 'vuex'
+
+import { getChildrenList, getAllList, getAmazonNetTree } from '@/api/genre.js'
+import { getTags } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
+
+export default {
+  name: 'ConditionInitializer',
+
+  props: {
+    type: {
+      // pro ent
+    },
+    market: {
+      // rakuten yahoo amazon
+    },
+
+    modelValue: {}
+  },
+
+  emits: [
+    'search',
+    'addTagBreadcrumb',
+    'changeBreadcrumb',
+    'updateTreeOption',
+    'initializeMenuData'
+  ],
+  setup(props, { emit }) {
+    const state = reactive({
+      treeLoading: false,
+      treeOption: [],
+      expand: false,
+      tags: [],
+      parentArr: [],
+      expandMenuArr: []
+    })
+
+    const condition = computed({
+      get: () => props.modelValue,
+      set: (newVal) => {
+        emit('update:modelValue', newVal)
+      }
+    })
+
+    const authVisibleMap = new Map([
+      [
+        'amazontree',
+        computed(
+          () =>
+            ['amazon'].includes(props.market) &&
+            ['ent'].includes(props.type) &&
+            getAllAuth('StatEntAmazonTree')
+        )
+      ],
+      [
+        'gender',
+        computed(
+          () =>
+            ['rakuten'].includes(props.market) && ['ent'].includes(props.type)
+        )
+      ],
+      ['brand', computed(() => ['ent'].includes(props.type))],
+      ['maker', computed(() => ['ent'].includes(props.type))],
+      ['shop', computed(() => ['ent'].includes(props.type))],
+      ['date', computed(() => ['ent'].includes(props.type))],
+      ['price', computed(() => ['ent'].includes(props.type))]
+    ])
+
+    function initCondition(force = 0) {
+      delete condition.value.calculation
+      if (!force) {
+        if (authVisibleMap.get('gender').value) {
+          condition.value.gender = condition.value.gender || '0'
+        }
+        if (authVisibleMap.get('date').value) {
+          if (!condition.value.date_start) {
+            if (state.monthOption.length >= 6 && props.type === 'pro') {
+              condition.value.date_start =
+                state.monthOption[state.monthOption.length - 6]
+            } else {
+              condition.value.date_start =
+                state.monthOption[state.monthOption.length - 1]
+            }
+          }
+          condition.value.date_end =
+            condition.value.date_end ||
+            state.monthOption[state.monthOption.length - 1]
+        }
+      } else {
+        Object.keys(condition.value).forEach((key) => {
+          delete condition.value[key]
+        })
+
+        if (authVisibleMap.get('gender').value) {
+          condition.value.gender = '0'
+        }
+
+        if (authVisibleMap.get('date').value) {
+          if (state.monthOption.length >= 6) {
+            condition.value.date_start =
+              state.monthOption[state.monthOption.length - 6]
+          } else {
+            condition.value.date_start = state.monthOption[0]
+          }
+
+          condition.value.date_end =
+            state.monthOption[state.monthOption.length - 1]
+        }
+      }
+    }
+
+    function geneTreeLabel(label, status) {
+      if (status.type === 0) {
+        return label
+      } else if (status.type === 1) {
+        // state.time  = '2014-09-01'
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition26') + ')'
+      } else if (status.type === 2) {
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition27') + ')'
+      }
+    }
+
+    function getAmazontreeOption() {
+      if (props.market === 'amazon') {
+        condition.value.market = 'amazontree'
+      } else {
+        condition.value.market = props.market
+      }
+
+      if (props.type === 'pro' && props.market === 'amazon') {
+        condition.value.market = 'amazontree'
+      }
+    }
+
+    getAmazontreeOption()
+
+    function traverseTree(node) {
+      if (node.is_checked) {
+        state.expandMenuArr.push(node)
+      }
+      if (node.children && node.children.length > 0) {
+        // 如果有子节点
+        for (let i = 0; i < node.children.length; i++) {
+          traverseTree(node.children[i]) // 递归遍历每个子节点
+        }
+      }
+    }
+
+    async function getLinkTreeOption(type) {
+      if (
+        ['amazon', 'amazontree'].includes(condition.value.market) &&
+        type === 'ent' &&
+        !getAllAuth('StatEntAmazonTree')
+      ) {
+        const res = await getAmazonNetTree()
+        if (res.data.code === 20000) {
+          const data = res.data.data.list
+          data.forEach((item) => {
+            item.label = item.title
+            item.cid_path = '1_' + item.cid
+            item.jumpToType = 'oldNet'
+          })
+        }
+
+        return
+      }
+
+      const params = {
+        market: condition.value.market,
+        product_type: type
+      }
+      const res = await getChildrenList(params)
+      if (res.data.code === 20000) {
+        const data = res.data.data.children
+        data.forEach((item) => {
+          item.label = geneTreeLabel(item.title, item.status)
+          item.isLeaf = !(item.is_parent * 1)
+        })
+      }
+    }
+
+    function getAllAuth(auth) {
+      return store.getters['example/getAllAuth'](auth)
+    }
+
+    async function initTreeByCid(cidPath) {
+      const params = {
+        market: condition.value.market,
+        product_type: props.type,
+        cid_path: cidPath
+      }
+      state.treeLoading = true
+      state.expandKeysArr = []
+      state.parentArr = []
+      try {
+        const res = await getAllList(params)
+
+        if (res.data.code === 20000) {
+          const data = res.data.data.list
+          data.forEach((item) => {
+            traverseTree(item)
+          })
+          state.treeOption = data
+          emit('initializeMenuData', data)
+
+          const parentMenuArr = state.expandMenuArr.map((menu) => ({
+            title: geneTreeLabel(menu.title, menu.status),
+            cid_path: menu.cid_path,
+            unique_key: menu.unique_key
+          }))
+
+          state.parentArr = parentMenuArr
+          state.parentArr.unshift({
+            title: $t('$condition5'),
+            cid_path:
+              !getAllAuth('AllCategory') && props.type === 'ent'
+                ? state.treeOption[0].cid_path
+                : '',
+            unique_key: null
+          })
+          emit('changeBreadcrumb', state.parentArr)
+        } else {
+          state.treeOption = []
+        }
+      } catch (e) {
+        console.log(e)
+      } finally {
+        state.treeLoading = false
+      }
+    }
+
+    const statMap = {
+      rakuten: getAllAuth('RakutenStatProController'),
+
+      yahoo: getAllAuth('YahooStatProController'),
+
+      amazon: getAllAuth('AmazonStatProController'),
+
+      amazontree: getAllAuth('AmazonStatProController')
+    }
+
+    const entMap = {
+      rakuten: getAllAuth('RakutenStatEntController'),
+      yahoo: getAllAuth('YahooStatEntController'),
+      amazon: getAllAuth('AmazonStatEntController'),
+      amazontree: getAllAuth('AmazonStatEntController')
+    }
+
+    async function initComponentData() {
+      if (condition.value.cid_path) {
+        await initTreeByCid(condition.value.cid_path)
+        if (props.market === 'rakuten') {
+          getTags({
+            cid_path: condition.value.cid_path,
+            product_type: props.type
+          })
+            .then((res) => {
+              if (res.data.code === 20000) {
+                state.tags = res.data.data.list
+              }
+            })
+            .catch(() => {
+              state.tags = []
+            })
+        } else {
+          state.tags = []
+        }
+      } else {
+        state.parentArr.unshift({
+          title: computed(() => $t('$condition5')),
+          cid_path:
+            !getAllAuth('AllCategory') && props.type === 'ent'
+              ? state.treeOption[0].cid_path
+              : '',
+          unique_key: null
+        })
+      }
+
+      initCondition()
+
+      if (props.type === 'pro') {
+        if (entMap[condition.value.market]) {
+          await getLinkTreeOption('ent')
+        }
+      } else {
+        if (statMap[condition.value.market]) {
+          await getLinkTreeOption('pro')
+        }
+      }
+
+      emit('search', state.parentArr)
+    }
+
+    onMounted(async () => {
+      initComponentData()
+    })
+
+    watch([() => props.type, () => props.market], async () => {
+      if (props.type === 'pro') {
+        if (entMap[condition.value.market]) {
+          await getLinkTreeOption('ent')
+        }
+      } else {
+        if (statMap[condition.value.market]) {
+          await getLinkTreeOption('pro')
+        }
+      }
+      initCondition()
+    })
+
+    watch(
+      () => condition.value.market,
+      (newVal) => {
+        if (newVal === 'amazon' && props.type === 'ent') {
+          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
+        }
+      }
+    )
+
+    watch(
+      () => state.treeLoading,
+      (newVal) => {
+        if (newVal === false) {
+          emit('updateTreeOption', state.treeOption)
+        }
+      }
+    )
+
+    const langStore = useStore()
+    langStore.watch(
+      (state) => langStore.state.lang.language,
+      (newValue, oldValue) => {
+        initComponentData()
+      },
+      {
+        deep: true
+      }
+    )
+
+    return {}
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+/* No styles here */
+</style>
