@@ -8,7 +8,7 @@
           class="icon"
         />
       </div>
-      <div class="title-box">
+      <div class="title-box" :style="{ width: titleWidth }">
         <div class="title">
           <slot name="title"></slot>
           <span class="colon">:</span>
@@ -20,7 +20,7 @@
     </div>
     <div class="toggle-content-box">
       <transition name="slide-fade">
-        <div v-if="isOpenToggle" class="toggle-content">
+        <div v-if="isOpenToggle" class="toggle-content" ref="contentBoxRef">
           <slot name="content"></slot>
         </div>
       </transition>
@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 
 export default {
   props: {
@@ -45,14 +45,36 @@ export default {
   setup(props) {
     const isOpenToggle = ref(props.isOpen)
     const selectedCondition = computed(() => props.selected)
+    const contentBoxRef = ref(null)
+    const titleWidth = ref('auto')
+
     const toggle = () => {
       isOpenToggle.value = !isOpenToggle.value
     }
 
+    const updateTitleWidth = () => {
+      if (contentBoxRef.value) {
+        titleWidth.value = `${contentBoxRef.value.scrollWidth}px`
+      }
+    }
+
+    onMounted(() => {
+      // 初回読み込み時に幅を設定
+      updateTitleWidth()
+    })
+
+    watch(isOpenToggle, (newVal) => {
+      if (newVal) {
+        updateTitleWidth()
+      }
+    })
+
     return {
       isOpenToggle,
       toggle,
-      selectedCondition
+      selectedCondition,
+      contentBoxRef,
+      titleWidth
     }
   }
 }
@@ -76,7 +98,7 @@ export default {
   display: inline-flex;
   align-items: center;
   border-bottom: 1px solid #dcdfe6;
-  width: 100%;
+  width: auto;
 }
 
 .toggle-header .title {
