@@ -21,7 +21,12 @@ export default {
       // rakuten yahoo amazon
     },
 
-    modelValue: {}
+    modelValue: {},
+
+    categoryArr: {
+      type: Array,
+      default: () => []
+    }
   },
 
   emits: [
@@ -29,7 +34,8 @@ export default {
     'addTagBreadcrumb',
     'changeBreadcrumb',
     'updateTreeOption',
-    'initializeMenuData'
+    'initializeMenuData',
+    'onUpdateCategoryArr'
   ],
   setup(props, { emit }) {
     const state = reactive({
@@ -37,7 +43,6 @@ export default {
       treeOption: [],
       expand: false,
       tags: [],
-      parentArr: [],
       expandMenuArr: []
     })
 
@@ -201,7 +206,7 @@ export default {
       }
       state.treeLoading = true
       state.expandKeysArr = []
-      state.parentArr = []
+      emit('onUpdateCategoryArr', [])
       try {
         const res = await getAllList(params)
 
@@ -219,8 +224,7 @@ export default {
             unique_key: menu.unique_key
           }))
 
-          state.parentArr = parentMenuArr
-          state.parentArr.unshift({
+          parentMenuArr.unshift({
             title: $t('$condition5'),
             cid_path:
               !getAllAuth('AllCategory') && props.type === 'ent'
@@ -228,7 +232,8 @@ export default {
                 : '',
             unique_key: null
           })
-          emit('changeBreadcrumb', state.parentArr)
+          emit('onUpdateCategoryArr', parentMenuArr)
+          emit('changeBreadcrumb', parentMenuArr)
         } else {
           state.treeOption = []
         }
@@ -276,7 +281,9 @@ export default {
           state.tags = []
         }
       } else {
-        state.parentArr.unshift({
+        const newArr = [...props.categoryArr]
+
+        newArr.unshift({
           title: computed(() => $t('$condition5')),
           cid_path:
             !getAllAuth('AllCategory') && props.type === 'ent'
@@ -284,6 +291,8 @@ export default {
               : '',
           unique_key: null
         })
+
+        emit('onUpdateCategoryArr', newArr)
       }
 
       initCondition()
@@ -298,7 +307,7 @@ export default {
         }
       }
 
-      emit('search', state.parentArr)
+      emit('search', props.categoryArr)
     }
 
     onMounted(async () => {
@@ -347,7 +356,27 @@ export default {
       }
     )
 
-    return {}
+    async function clickAll() {
+      state.isTreeByName = false
+      delete condition.value.tag_group_id
+      delete condition.value.tag_id
+      state.tags = []
+      const newArr = []
+      newArr.unshift({
+        title: $t('$condition5'),
+        cid_path:
+          !getAllAuth('AllCategory') && props.type === 'ent'
+            ? state.treeOption[0].cid_path
+            : '',
+        unique_key: null
+      })
+      emit('onUpdateCategoryArr', newArr)
+      emit('search', newArr)
+    }
+
+    return {
+      clickAll
+    }
   }
 }
 </script>

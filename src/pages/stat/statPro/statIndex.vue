@@ -4,12 +4,13 @@
       :market="market"
       type="pro"
       v-model="condition"
+      :categoryArr="categoryArr"
+      ref="conditionRef"
       @search="getReload"
       @addTagBreadcrumb="addTagBreadcrumb"
       @changeBreadcrumb="changeBreadcrumb"
-      @initializeMenuData="initializeMenuData"
-    ></ConditionInitializer>
-
+      @onUpdateCategoryArr="handleUpdateCategoryArr"
+    />
     <div class="right-content">
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
@@ -170,8 +171,13 @@ export default {
       },
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
-      menuData: []
+      menuData: [],
+      categoryArr: []
     })
+
+    function handleUpdateCategoryArr(arr) {
+      state.categoryArr = arr
+    }
 
     const list = localStorage.getItem(state.market + 'proSearchCondition')
       ? JSON.parse(localStorage.getItem(state.market + 'proSearchCondition'))
@@ -210,7 +216,6 @@ export default {
       searchData()
     }
 
-    // これがないとトップのbreadcrumbが表示されない
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
         state.breadCrumb = [
@@ -491,10 +496,15 @@ export default {
           }
         })
       } else {
-        const data = state.conditionRef.getCurrentNode(param.unique_key).data
-        const node = state.conditionRef.getCurrentNode(param.unique_key)
-        await state.conditionRef.loadChildTree(data, node)
-        state.conditionRef.handleNodeClick(data, node)
+        const newCategoryArr = []
+        for (const item of state.categoryArr) {
+          newCategoryArr.push(item)
+          if (item.unique_key === param.unique_key) {
+            break
+          }
+        }
+        state.categoryArr = newCategoryArr
+        searchData(newCategoryArr)
       }
     }
 
@@ -599,7 +609,8 @@ export default {
       changeBreadcrumb,
       changeCondition,
       fixShowType,
-      initializeMenuData
+      initializeMenuData,
+      handleUpdateCategoryArr
     }
   }
 }
