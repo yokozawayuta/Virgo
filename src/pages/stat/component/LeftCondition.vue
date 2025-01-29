@@ -291,8 +291,8 @@ import {
   computed,
   onMounted,
   watch,
-  nextTick
-, getCurrentInstance } from 'vue'
+  nextTick,
+  getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
