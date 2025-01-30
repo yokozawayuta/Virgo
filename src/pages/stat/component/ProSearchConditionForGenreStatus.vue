@@ -26,8 +26,8 @@
           </div>
           <div>
             <SearchConditonDateRange
-              v-model:startMonth="startDate"
-              v-model:endMonth="endDate"
+              v-model:startMonth="selectedStartDate"
+              v-model:endMonth="selectedEndDate"
               :monthArr="monthList"
             />
           </div>
@@ -72,7 +72,7 @@ export default {
       default: () => []
     }
   },
-  emits: ['changeCondition'],
+  emits: ['changeConditionForGenreStatus'],
 
   setup(props, { emit }) {
     const state = reactive({
@@ -88,7 +88,7 @@ export default {
       get: () => state.startDate,
       set: (newVal) => {
         state.startDate = newVal
-        emit('changeCondition', state)
+        emit('changeConditionForGenreStatus', state)
       }
     })
 
@@ -96,7 +96,7 @@ export default {
       get: () => state.endDate,
       set: (newVal) => {
         state.endDate = newVal
-        emit('changeCondition', state)
+        emit('changeConditionForGenreStatus', state)
       }
     })
 
@@ -104,7 +104,7 @@ export default {
       get: () => state.genreData,
       set: (newVal) => {
         state.genreData = newVal
-        emit('changeCondition', state)
+        emit('chanchangeConditionForGenreStatusgeCondition', state)
       }
     })
 
@@ -112,7 +112,7 @@ export default {
       get: () => state.tagData,
       set: (newVal) => {
         state.tagData = newVal
-        emit('changeCondition', state)
+        emit('changeConditionForGenreStatus', state)
       }
     })
 

@@ -52,7 +52,7 @@
             v-if="conditionFinish"
             :condition="condition"
             :monthOption="monthOption"
-            @changeCondition="changeCondition"
+            @changeConditionForGenreStatus="changeConditionForGenreStatus"
           />
 
           <div class="frame-title">
@@ -220,10 +220,7 @@ export default {
         state.condition.tag_group_id = ''
       }
     }
-    function changeCondition(params) {
-      // ここはグローバルに管理すべき？
-      //  今だと指定されたパラメータのみにConditionが更新される
-
+    function changeConditionForGenreStatus(params) {
       state.condition.date_start = params.startDate
       state.condition.date_end = params.endDate
       state.condition.genreData = params.genreData
@@ -622,7 +619,7 @@ export default {
       addTagBreadcrumb,
       clickBreadcrumb,
       changeBreadcrumb,
-      changeCondition,
+      changeConditionForGenreStatus,
       fixShowType,
       initializeMenuData,
       handleUpdateCategoryArr
