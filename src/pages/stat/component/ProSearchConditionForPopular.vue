@@ -91,7 +91,7 @@ export default {
       default: ''
     }
   },
-  emits: ['changeCondition'],
+  emits: ['changeConditionForPopular'],
 
   setup(props, { emit }) {
     const POPULAR_ITEM_TABTYPE = '5'
