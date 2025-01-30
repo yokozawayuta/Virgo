@@ -7,6 +7,7 @@
     >
       <span class="nested-label">
         {{ item.name }}
+        {{ item.isDeleted ? ' (削除済)' : '' }}
         <font-awesome-icon
           v-if="item.value === loadingValue"
           :icon="['fas', 'spinner']"

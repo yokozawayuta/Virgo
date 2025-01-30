@@ -22,7 +22,7 @@
     </div>
 
     <div class="grid-item-flex flex-end spacing">
-      <el-switch size="small" active-text="" inactive-text="" />
+      <el-switch size="small" v-model="showDeleted" />
       <div>{{ $t('$trend_index21') }}</div>
     </div>
   </div>
@@ -65,7 +65,8 @@ export default defineComponent({
       menuData: props.initialMenuData,
       loadingCid: '',
       searchedMenuData: [],
-      searching: false
+      searching: false,
+      showDeleted: false
     })
 
     watch(
@@ -80,14 +81,22 @@ export default defineComponent({
         return []
       }
 
-      return apiMenuData.map((item) => {
+      const converted = apiMenuData.map((item) => {
+        const isDeleted = item.status?.type === 1
+        if (isDeleted && !state.showDeleted) {
+          return null
+        }
+
         return {
           name: item.title,
           value: item.cid_path,
           hasChildren: item.is_parent === 1,
-          children: convertMenuData(item.children)
+          children: convertMenuData(item.children),
+          isDeleted
         }
       })
+
+      return converted.filter((item) => item)
     }
 
     function handleSelect(menuItem) {
