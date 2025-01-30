@@ -209,7 +209,13 @@ const condition = {
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024(β版)',
 
-  $mode: 'モード'
+  $mode: 'モード',
+  $search_startDate: '開始期間',
+  $search_endDate: '終了期間',
+  $deleteGenre: '削除ジャンルを表示',
+  $tagInfo: 'タグ情報',
+  $deleteTag: '選択解除',
+  $standardParams: '基本項目'
 }
 
 const maker = {

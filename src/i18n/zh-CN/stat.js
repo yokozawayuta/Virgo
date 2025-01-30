@@ -207,7 +207,13 @@ const condition = {
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024(β版)',
 
-  $mode: '模式'
+  $mode: '模式',
+  $search_startDate: '开始日期',
+  $search_endDate: '结束日期',
+  $deleteGenre: '删除类别',
+  $tagInfo: '标签信息',
+  $deleteTag: '选择取消',
+  $standardParams: '基本参数'
 }
 
 const maker = {
