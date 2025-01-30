@@ -80,7 +80,7 @@ export default defineComponent({
       () => props.loadingValue,
       (newVal, oldVal) => {
         if (oldVal && !newVal && state.expandingValue) {
-          toggleDropdown(state.expandingValue)
+          state.dropdownValue = state.expandingValue
         }
       }
     )
