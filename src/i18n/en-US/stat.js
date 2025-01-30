@@ -212,7 +212,12 @@ const condition = {
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024 (Beta)',
 
-  $mode: 'Mode'
+  $mode: 'Mode',
+  $search_startDate: 'Start Date',
+  $search_endDate: 'End Date',
+  $deleteGenre: 'Delete Genre',
+  $tagInfo: 'Tag Information',
+  $deleteTag: 'Select Cancel'
 }
 
 const maker = {
