@@ -81,7 +81,6 @@ export default {
       monthList: cloneDeep(props.monthOption),
       genreData: cloneDeep(props.condition.genreData),
       tagData: cloneDeep(props.condition.tagData),
-      isCanSearch: true,
       isShowDeleteGenre: false
     })
 
