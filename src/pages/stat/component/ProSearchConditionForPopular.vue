@@ -26,8 +26,8 @@
           </div>
           <div>
             <SearchConditonDateRange
-              v-model:startMonth="startDate"
-              v-model:endMonth="endDate"
+              v-model:startMonth="selectedStartDate"
+              v-model:endMonth="selectedEndDate"
               :monthArr="monthList"
             />
           </div>
@@ -38,7 +38,7 @@
                 <br />
                 ({{ $t('$indicator') }})
               </label>
-              <Nselect :dataList="dataList" v-model="selectIndicator" />
+              <Nselect :dataList="dataList" v-model="selectShowType" />
             </div>
           </div>
         </div>
@@ -78,7 +78,8 @@ export default {
         date_end: '',
         monthList: [],
         genreData: [],
-        tagData: []
+        tagData: [],
+        show_type: ''
       })
     },
     monthOption: {
@@ -99,7 +100,7 @@ export default {
       monthList: cloneDeep(props.monthOption),
       genreData: cloneDeep(props.condition.genreData),
       tagData: cloneDeep(props.condition.tagData),
-      indicator: 'sales',
+      showType: cloneDeep(props.condition.show_type),
       isShowDeleteGenre: false,
       dataList: [],
       tabType: props.tabType
@@ -140,6 +141,7 @@ export default {
     const selectedStartDate = computed({
       get: () => state.startDate,
       set: (newVal) => {
+        console.log('newVal', newVal)
         state.startDate = newVal
         emit('changeConditionForPopular', state)
       }
@@ -169,12 +171,12 @@ export default {
       }
     })
 
-    const selectIndicator = computed({
-      get: () => state.indicator,
+    const selectShowType = computed({
+      get: () => state.showType,
       set: (newVal) => {
-        state.indicator = newVal
-        console.log('state.indicator', state.indicator)
-        emit('changeCondition', state)
+        state.showType = newVal
+        console.log('state.showType', state.showType)
+        emit('changeConditionForPopular', state)
       }
     })
 
@@ -204,7 +206,7 @@ export default {
       selectedEndDate,
       selectedGenre,
       selectedTag,
-      selectIndicator
+      selectShowType
     }
   }
 }
