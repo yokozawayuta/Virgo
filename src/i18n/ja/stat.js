@@ -209,6 +209,9 @@ const condition = {
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024(β版)',
 
+  $salesEstimation: '販売推計',
+  $indicator: '指標',
+
   $mode: 'モード'
 }
 

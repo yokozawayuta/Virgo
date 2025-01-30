@@ -212,6 +212,9 @@ const condition = {
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024 (Beta)',
 
+  $salesEstimation: 'Sales Estimation',
+  $indicator: 'Indicator',
+
   $mode: 'Mode'
 }
 
