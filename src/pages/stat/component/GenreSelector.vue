@@ -1,0 +1,153 @@
+<template>
+  <div class="genre-selector" id="genre-selector">
+    <div class="grid-item-flex spacing">
+      <label class="label">{{ $t('$trend_index5') }}</label>
+      <NestedDropDownMenu
+        :menuData="convertMenuData(menuData)"
+        :placeholder="$t('$trend_index19')"
+        :value="selectedCid"
+        @onSelect="handleSelectCid"
+        @onExpandMenuData="handleExpandMenuData"
+        :loadingValue="loadingCid"
+      />
+    </div>
+    <div class="spacing">
+      <SearchableDropdownTree :placeholder="$t('$trend_index20')" />
+    </div>
+
+    <div class="grid-item-flex flex-end spacing">
+      <el-switch size="small" active-text="" inactive-text="" />
+      <div>{{ $t('$trend_index21') }}</div>
+    </div>
+  </div>
+</template>
+<script>
+import { reactive, toRefs, defineComponent, watch } from 'vue'
+
+// import { $t } from '@/boot/i18n'
+import { getChildrenList } from '@/api/genre.js'
+import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
+import SearchableDropdownTree from '@/components/SearchableDropdownTree/index.vue'
+
+export default defineComponent({
+  name: 'GenreSelector',
+  components: { NestedDropDownMenu, SearchableDropdownTree },
+
+  props: {
+    selectedCid: {
+      type: String,
+      default: ''
+    },
+    initialMenuData: {
+      type: Array,
+      required: true
+    },
+    market: {
+      type: String,
+      required: true
+    },
+    isEnt: {
+      type: Boolean,
+      required: false
+    }
+  },
+
+  emits: ['onSelect'],
+
+  setup(props, { emit }) {
+    const state = reactive({
+      menuData: props.initialMenuData,
+      loadingCid: ''
+    })
+
+    watch(
+      () => props.initialMenuData,
+      (newMenuData) => {
+        state.menuData = newMenuData
+      }
+    )
+
+    function convertMenuData(apiMenuData) {
+      if (!apiMenuData || apiMenuData.length === 0) {
+        return undefined
+      }
+
+      return apiMenuData.map((item) => {
+        return {
+          name: item.title,
+          value: item.cid_path,
+          hasChildren: item.is_parent === 1,
+          children: convertMenuData(item.children)
+        }
+      })
+    }
+
+    function handleSelectCid(value) {
+      emit('onSelect', value)
+    }
+
+    async function handleExpandMenuData(cid) {
+      try {
+        const params = {
+          market: props.market,
+          product_type: props.isEnt ? 'ent' : 'pro',
+          cid_path: cid
+        }
+        state.loadingCid = cid
+        const res = await getChildrenList(params)
+
+        if (res.data.code === 20000) {
+          const data = res.data.data.children
+
+          function insertMenuData(menuData) {
+            return menuData.map((item) => {
+              if (item.cid_path === cid) {
+                item.children = data
+              } else if (item.children) {
+                item.children = insertMenuData(item.children)
+              }
+              return item
+            })
+          }
+
+          state.menuData = insertMenuData(state.menuData)
+        }
+      } catch (e) {
+      } finally {
+        state.loadingCid = ''
+      }
+    }
+    return {
+      ...toRefs(state),
+      convertMenuData,
+      handleSelectCid,
+      handleExpandMenuData
+    }
+  }
+})
+</script>
+<style scoped>
+.genre-selector {
+  width: 200px;
+}
+
+.spacing {
+  margin-bottom: 10px;
+}
+
+.grid-item-flex {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.flex-end {
+  justify-content: flex-end;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: bold;
+  word-break: keep-all;
+}
+</style>

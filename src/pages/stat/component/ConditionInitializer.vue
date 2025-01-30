@@ -187,6 +187,7 @@ export default {
       const res = await getChildrenList(params)
       if (res.data.code === 20000) {
         const data = res.data.data.children
+        emit('initializeMenuData', data)
         data.forEach((item) => {
           item.label = geneTreeLabel(item.title, item.status)
           item.isLeaf = !(item.is_parent * 1)
