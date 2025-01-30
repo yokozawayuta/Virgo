@@ -12,7 +12,12 @@
       />
     </div>
     <div class="spacing">
-      <SearchableDropdownTree :placeholder="$t('$trend_index20')" />
+      <SearchableDropdownTree
+        :menuData="convertMenuData(searchedMenuData)"
+        :loading="searching"
+        :placeholder="$t('$trend_index20')"
+        @onSearch="handleSearch"
+      />
     </div>
 
     <div class="grid-item-flex flex-end spacing">
@@ -24,8 +29,7 @@
 <script>
 import { reactive, toRefs, defineComponent, watch } from 'vue'
 
-// import { $t } from '@/boot/i18n'
-import { getChildrenList } from '@/api/genre.js'
+import { getChildrenList, searchCategory } from '@/api/genre.js'
 import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import SearchableDropdownTree from '@/components/SearchableDropdownTree/index.vue'
 
@@ -57,7 +61,9 @@ export default defineComponent({
   setup(props, { emit }) {
     const state = reactive({
       menuData: props.initialMenuData,
-      loadingCid: ''
+      loadingCid: '',
+      searchedMenuData: [],
+      searching: false
     })
 
     watch(
@@ -69,7 +75,7 @@ export default defineComponent({
 
     function convertMenuData(apiMenuData) {
       if (!apiMenuData || apiMenuData.length === 0) {
-        return undefined
+        return []
       }
 
       return apiMenuData.map((item) => {
@@ -117,11 +123,32 @@ export default defineComponent({
         state.loadingCid = ''
       }
     }
+
+    async function handleSearch(keyword) {
+      try {
+        const params = {
+          market: props.market,
+          product_type: props.isEnt ? 'ent' : 'pro',
+          keyword
+        }
+        state.searching = true
+        const res = await searchCategory(params)
+
+        if (res.data.code === 20000) {
+          state.searchedMenuData = res.data.data.list
+        }
+      } catch (e) {
+      } finally {
+        state.searching = false
+      }
+    }
+
     return {
       ...toRefs(state),
       convertMenuData,
       handleSelectCid,
-      handleExpandMenuData
+      handleExpandMenuData,
+      handleSearch
     }
   }
 })
