@@ -214,7 +214,8 @@ const condition = {
   $search_endDate: '終了期間',
   $deleteGenre: '削除ジャンルを表示',
   $tagInfo: 'タグ情報',
-  $deleteTag: '選択解除'
+  $deleteTag: '選択解除',
+  $standardParams: '基本項目'
 }
 
 const maker = {

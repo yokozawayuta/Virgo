@@ -212,7 +212,8 @@ const condition = {
   $search_endDate: '结束日期',
   $deleteGenre: '删除类别',
   $tagInfo: '标签信息',
-  $deleteTag: '选择取消'
+  $deleteTag: '选择取消',
+  $standardParams: '基本参数'
 }
 
 const maker = {

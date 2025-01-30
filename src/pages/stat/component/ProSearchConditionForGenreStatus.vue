@@ -1,6 +1,6 @@
 <template>
   <Toggle>
-    <template #title>基本項目</template>
+    <template #title>{{ $t('$standardParams') }}</template>
     <template #content>
       <div>
         <div class="grid-container-2column">

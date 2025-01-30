@@ -217,7 +217,8 @@ const condition = {
   $search_endDate: 'End Date',
   $deleteGenre: 'Delete Genre',
   $tagInfo: 'Tag Information',
-  $deleteTag: 'Select Cancel'
+  $deleteTag: 'Select Cancel',
+  $standardParams: 'Basic Parameters'
 }
 
 const maker = {
