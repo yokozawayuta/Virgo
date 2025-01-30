@@ -106,7 +106,7 @@ export default defineComponent({
   padding: 0;
   position: relative;
   white-space: nowrap;
-  width: 215px;
+  width: 230px;
 }
 
 .nested-label {
@@ -128,6 +128,7 @@ export default defineComponent({
 .nested-icon {
   margin-left: auto;
   padding: 8px 12px 8px 8px;
+  width: 15px;
 }
 
 /* サブメニューのスタイル */

@@ -135,6 +135,6 @@ export default defineComponent({
   margin-top: 2px;
   position: absolute;
   top: 100%;
-  z-index: 1000;
+  z-index: 3000;
 }
 </style>

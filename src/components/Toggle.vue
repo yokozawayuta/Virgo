@@ -82,7 +82,6 @@ export default {
 
 <style scoped>
 .toggle-component {
-  overflow: hidden;
   margin-bottom: 1rem;
   width: fit-content;
 }
