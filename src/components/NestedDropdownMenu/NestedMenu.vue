@@ -3,7 +3,7 @@
     <li
       v-for="item in menuData"
       :key="item.value"
-      @click="handleClickMenu(item.value)"
+      @click="handleClickMenu(item)"
     >
       <span class="nested-label">
         {{ item.name }}
@@ -72,8 +72,8 @@ export default defineComponent({
       }
     }
 
-    function handleClickMenu(value) {
-      emit('onSelect', value)
+    function handleClickMenu(menuItem) {
+      emit('onSelect', menuItem)
     }
 
     watch(

@@ -5,8 +5,8 @@
       <NestedDropDownMenu
         :menuData="convertMenuData(menuData)"
         :placeholder="$t('$trend_index19')"
-        :value="selectedCid"
-        @onSelect="handleSelectCid"
+        :selectedMenu="selectedMenu"
+        @onSelect="handleSelect"
         @onExpandMenuData="handleExpandMenuData"
         :loadingValue="loadingCid"
       />
@@ -16,6 +16,7 @@
         :menuData="convertMenuData(searchedMenuData)"
         :loading="searching"
         :placeholder="$t('$trend_index20')"
+        @onSelect="handleSelect"
         @onSearch="handleSearch"
       />
     </div>
@@ -38,10 +39,6 @@ export default defineComponent({
   components: { NestedDropDownMenu, SearchableDropdownTree },
 
   props: {
-    selectedCid: {
-      type: String,
-      default: ''
-    },
     initialMenuData: {
       type: Array,
       required: true
@@ -52,6 +49,11 @@ export default defineComponent({
     },
     isEnt: {
       type: Boolean,
+      required: false
+    },
+    // {name: string, value: string}
+    selectedMenu: {
+      type: Object,
       required: false
     }
   },
@@ -88,8 +90,8 @@ export default defineComponent({
       })
     }
 
-    function handleSelectCid(value) {
-      emit('onSelect', value)
+    function handleSelect(menuItem) {
+      emit('onSelect', menuItem)
     }
 
     async function handleExpandMenuData(cid) {
@@ -146,7 +148,7 @@ export default defineComponent({
     return {
       ...toRefs(state),
       convertMenuData,
-      handleSelectCid,
+      handleSelect,
       handleExpandMenuData,
       handleSearch
     }
