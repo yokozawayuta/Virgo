@@ -48,6 +48,13 @@
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
+          <ProSearchConditionForGenreStatus
+            v-if="conditionFinish"
+            :condition="condition"
+            :monthOption="monthOption"
+            @changeCondition="changeCondition"
+          />
+
           <div class="frame-title">
             <ConditionFrame icon="fas fa-sliders-h">
               <ProTopCondition
@@ -120,6 +127,7 @@ import { useRouter } from 'vue-router'
 import { cloneDeep, isEqual } from 'lodash'
 
 import ConditionInitializer from '../component/ConditionInitializer.vue'
+import ProSearchConditionForGenreStatus from '../component/ProSearchConditionForGenreStatus.vue'
 import ProTopCondition from '../component/ProTopCondition.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
@@ -141,6 +149,7 @@ import { getMonthsInRange } from '@/util/date.js'
 export default {
   components: {
     ConditionInitializer,
+    ProSearchConditionForGenreStatus,
     Tooltip,
     Trend,
     HotShop,
@@ -167,7 +176,9 @@ export default {
       tab: router.currentRoute.value.query?.type || '1',
       tabList: [],
       condition: {
-        show_type: 'sales'
+        show_type: 'sales',
+        genreData: [],
+        tagData: []
       },
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
@@ -210,10 +221,13 @@ export default {
       }
     }
     function changeCondition(params) {
-      state.condition.date_start = params.date_start
-      state.condition.date_end = params.date_end
-      state.condition.show_type = params.show_type
-      searchData()
+      // ここはグローバルに管理すべき？
+      //  今だと指定されたパラメータのみにConditionが更新される
+
+      state.condition.date_start = params.startDate
+      state.condition.date_end = params.endDate
+      state.condition.genreData = params.genreData
+      state.condition.tagData = params.tagData
     }
 
     function getCategoryListArr(arr) {
@@ -579,6 +593,7 @@ export default {
             state.monthOption[state.monthOption.length - 1]
         }
       }
+      // ここで条件が更新されたことを通知する
       state.conditionFinish = true
     }
 
