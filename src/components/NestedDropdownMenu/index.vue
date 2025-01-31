@@ -47,9 +47,9 @@ export default defineComponent({
       type: String,
       default: ''
     },
-    value: {
-      type: String,
-      default: ''
+    selectedMenu: {
+      type: Object,
+      default: null
     },
     loadingValue: {
       type: String,
@@ -62,31 +62,14 @@ export default defineComponent({
       isOpen: false
     })
 
-    function findNameInMenuData(menuData, value) {
-      for (const item of menuData) {
-        if (item.value === value) {
-          return item.name
-        }
-        if (item.children) {
-          const name = findNameInMenuData(item.children, value)
-          if (name) {
-            return name
-          }
-        }
-      }
-      return null
-    }
-
-    const selectedName = computed(() =>
-      findNameInMenuData(props.menuData, props.value)
-    )
+    const selectedName = computed(() => props.selectedMenu?.name || '')
 
     function closeMenu() {
       state.isOpen = false
     }
 
-    function handleSelect(value) {
-      emit('onSelect', value)
+    function handleSelect(menuItem) {
+      emit('onSelect', menuItem)
       closeMenu()
     }
 
@@ -135,6 +118,6 @@ export default defineComponent({
   margin-top: 2px;
   position: absolute;
   top: 100%;
-  z-index: 1000;
+  z-index: 3000;
 }
 </style>

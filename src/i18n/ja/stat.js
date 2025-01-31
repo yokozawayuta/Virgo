@@ -52,6 +52,9 @@ const trend = {
   $trend_index16: '期間選択',
   $trend_index17: '表示内容',
   $trend_index18: 'Top20ブランド',
+  $trend_index19: 'ジャンルを選択...',
+  $trend_index20: 'ジャンルを検索',
+  $trend_index21: '削除ジャンルを表示',
 
   $trend_line8: '流通額推移',
   $trend_line9: '前月比',

@@ -9,6 +9,7 @@
       </div>
       <div @click="handleSelect" class="tree-menu-label">
         {{ menuData.name }}
+        {{ menuData.isDeleted ? ' (削除済)' : '' }}
       </div>
     </div>
     <div v-if="isOpen" class="tree-menu-children">

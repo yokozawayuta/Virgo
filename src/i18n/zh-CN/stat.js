@@ -51,6 +51,9 @@ const trend = {
   $trend_index16: '选择期间',
   $trend_index17: '显示内容',
   $trend_index18: '前20名品牌',
+  $trend_index19: '选择类别...',
+  $trend_index20: '搜索类别',
+  $trend_index21: '显示已删除类别',
 
   $trend_line8: '流通金额推移',
   $trend_line9: '环比',
