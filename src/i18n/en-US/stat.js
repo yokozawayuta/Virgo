@@ -52,6 +52,9 @@ const trend = {
   $trend_index16: 'Select Period',
   $trend_index17: 'Display Option',
   $trend_index18: 'Top 20 Brands',
+  $trend_index19: 'Select genre...',
+  $trend_index20: 'Search genre',
+  $trend_index21: 'Show deleted genre',
 
   $trend_line8: 'Transaction Amount Trend',
   $trend_line9: 'Month-over-Month',
@@ -212,10 +215,17 @@ const condition = {
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024 (Beta)',
 
+
   $salesEstimation: 'Sales Estimation',
   $indicator: 'Indicator',
 
-  $mode: 'Mode'
+  $mode: 'Mode',
+  $search_startDate: 'Start Date',
+  $search_endDate: 'End Date',
+  $deleteGenre: 'Delete Genre',
+  $tagInfo: 'Tag Information',
+  $deleteTag: 'Select Cancel',
+  $standardParams: 'Basic Parameters'
 }
 
 const maker = {

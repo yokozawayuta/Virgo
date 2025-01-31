@@ -3,10 +3,11 @@
     <li
       v-for="item in menuData"
       :key="item.value"
-      @click="handleClickMenu(item.value)"
+      @click="handleClickMenu(item)"
     >
       <span class="nested-label">
         {{ item.name }}
+        {{ item.isDeleted ? ' (削除済)' : '' }}
         <font-awesome-icon
           v-if="item.value === loadingValue"
           :icon="['fas', 'spinner']"
@@ -72,15 +73,15 @@ export default defineComponent({
       }
     }
 
-    function handleClickMenu(value) {
-      emit('onSelect', value)
+    function handleClickMenu(menuItem) {
+      emit('onSelect', menuItem)
     }
 
     watch(
       () => props.loadingValue,
       (newVal, oldVal) => {
         if (oldVal && !newVal && state.expandingValue) {
-          toggleDropdown(state.expandingValue)
+          state.dropdownValue = state.expandingValue
         }
       }
     )
@@ -106,7 +107,7 @@ export default defineComponent({
   padding: 0;
   position: relative;
   white-space: nowrap;
-  width: 215px;
+  width: 230px;
 }
 
 .nested-label {
@@ -128,6 +129,7 @@ export default defineComponent({
 .nested-icon {
   margin-left: auto;
   padding: 8px 12px 8px 8px;
+  width: 15px;
 }
 
 /* サブメニューのスタイル */

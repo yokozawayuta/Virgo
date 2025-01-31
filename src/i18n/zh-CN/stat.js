@@ -51,6 +51,9 @@ const trend = {
   $trend_index16: '选择期间',
   $trend_index17: '显示内容',
   $trend_index18: '前20名品牌',
+  $trend_index19: '选择类别...',
+  $trend_index20: '搜索类别',
+  $trend_index21: '显示已删除类别',
 
   $trend_line8: '流通金额推移',
   $trend_line9: '环比',
@@ -210,7 +213,13 @@ const condition = {
   $salesEstimation: '販売推計',
   $indicator: '指標',
 
-  $mode: '模式'
+  $mode: '模式',
+  $search_startDate: '开始日期',
+  $search_endDate: '结束日期',
+  $deleteGenre: '删除类别',
+  $tagInfo: '标签信息',
+  $deleteTag: '选择取消',
+  $standardParams: '基本参数'
 }
 
 const maker = {
