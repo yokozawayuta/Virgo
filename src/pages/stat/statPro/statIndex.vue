@@ -56,6 +56,7 @@
             :genreMenuData="genreMenuData"
             :market="market"
             @changeConditionForGenreStatus="changeConditionForGenreStatus"
+            :initialGenreData="getInitialGenreData()"
           />
 
           <div class="frame-title">
@@ -227,6 +228,7 @@ export default {
       state.condition.date_end = params.endDate
       state.condition.cid_path = params.genreData.value
       state.condition.tagData = params.tagData
+      state.categoryArr = params.genreArr
       searchData(params.genreArr)
     }
 
@@ -511,6 +513,7 @@ export default {
         })
       } else {
         const newCategoryArr = []
+        console.log('state.categoryArr', state.categoryArr)
         for (const item of state.categoryArr) {
           newCategoryArr.push(item)
           if (item.unique_key === param.unique_key) {
@@ -609,6 +612,19 @@ export default {
       state.genreMenuData = data
     }
 
+    function getInitialGenreData() {
+      const tailGenre = state.categoryArr[state.categoryArr.length - 1]
+      if (!tailGenre?.cid_path) {
+        return null
+      }
+
+      return {
+        name: tailGenre?.title,
+        value: tailGenre?.cid_path,
+        uniqueKey: tailGenre?.unique_key
+      }
+    }
+
     return {
       ...toRefs(state),
       switchTab,
@@ -625,7 +641,8 @@ export default {
       changeConditionForGenreStatus,
       fixShowType,
       initializeMenuData,
-      handleUpdateCategoryArr
+      handleUpdateCategoryArr,
+      getInitialGenreData
     }
   }
 }

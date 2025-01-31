@@ -35,7 +35,7 @@
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs, computed } from 'vue'
+import { reactive, toRefs, computed, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -78,6 +78,10 @@ export default {
     market: {
       type: String,
       required: true
+    },
+    initialGenreData: {
+      type: Object,
+      default: () => null
     }
   },
   emits: ['changeConditionForGenreStatus'],
@@ -87,10 +91,18 @@ export default {
       startDate: cloneDeep(props.condition.date_start),
       endDate: cloneDeep(props.condition.date_end),
       monthList: cloneDeep(props.monthOption),
-      genreData: null, // todo 初期化
+      genreData: cloneDeep(props.initialGenreData),
       tagData: cloneDeep(props.condition.tagData),
       isShowDeleteGenre: false
     })
+
+    watch(
+      () => props.initialGenreData,
+      (newGenreData) => {
+        state.genreData = newGenreData
+        console.log('newGenreData', newGenreData)
+      }
+    )
 
     const selectedStartDate = computed({
       get: () => state.startDate,
