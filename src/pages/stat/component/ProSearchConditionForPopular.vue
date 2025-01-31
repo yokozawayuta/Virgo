@@ -95,7 +95,6 @@ export default {
 
   setup(props, { emit }) {
     const POPULAR_ITEM_TABTYPE = '5'
-
     const state = reactive({
       startDate: cloneDeep(props.condition.date_start),
       endDate: cloneDeep(props.condition.date_end),
@@ -110,7 +109,6 @@ export default {
 
     function generateDataList() {
       state.tabType = props.tabType
-      console.log('state.tabType', state.tabType)
       if (state.tabType === POPULAR_ITEM_TABTYPE) {
         return [
           {
@@ -143,7 +141,6 @@ export default {
     const selectedStartDate = computed({
       get: () => state.startDate,
       set: (newVal) => {
-        console.log('newVal', newVal)
         state.startDate = newVal
         emit('changeConditionForPopular', state)
       }
@@ -177,7 +174,6 @@ export default {
       get: () => state.showType,
       set: (newVal) => {
         state.showType = newVal
-        console.log('state.showType', state.showType)
         emit('changeConditionForPopular', state)
       }
     })
