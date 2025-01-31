@@ -1,36 +1,17 @@
 <template>
   <div class="main-content">
-    <div class="left-content">
-      <div class="left-content__title header">
-        <h4 class="category-search">
-          <i class="fa fa-fw fa-search"></i>
-          {{ $t('$stat_show_category') }}
-        </h4>
-        <div class="button-group">
-          <SaveLoadResetCondition
-            ref="saveSearchConditionRef"
-            :condition="condition"
-            :saveDatas="saveDatas"
-            :breadCrumb="breadCrumb"
-            @saveCondition="saveCondition"
-            @updateCondition="updateCondition"
-            @updateSaveData="updateSaveData"
-            @deleteSaveData="deleteSaveData"
-            @loadSaveData="loadSaveData"
-          ></SaveLoadResetCondition>
-        </div>
-      </div>
-      <LeftCondition
-        ref="conditionRef"
-        type="ent"
-        :market="market"
-        v-model="condition"
-        @search="getReload"
-        @changeBreadcrumb="changeBreadcrumb"
-        @handleOpenDialog="handleOpenDialog"
-        @updateTreeOption="updateTreeOption"
-      ></LeftCondition>
-    </div>
+    <ConditionInitializer
+      ref="conditionRef"
+      type="ent"
+      :market="market"
+      v-model="condition"
+      :categoryArr="categoryArr"
+      @search="getReload"
+      @changeBreadcrumb="changeBreadcrumb"
+      @handleOpenDialog="handleOpenDialog"
+      @updateTreeOption="updateTreeOption"
+      @onUpdateCategoryArr="handleUpdateCategoryArr"
+    />
     <div class="right-content">
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
@@ -158,8 +139,9 @@ import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
 import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
+import ConditionInitializer from '../component/ConditionInitializer.vue'
 import EntTopCondition from '../component/EntTopCondition.vue'
-import LeftCondition from '../component/LeftCondition.vue'
+// import LeftCondition from '../component/LeftCondition.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
 } from '../component/SelectedModeRadio.vue'
@@ -171,7 +153,7 @@ import { $t } from '@/boot/i18n'
 import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
 import ConditionFrame from '@/components/ConditionFrame.vue'
 import Tooltip from '@/components/Tooltip.vue'
-import SaveLoadResetCondition from '@/components/pages/stat/ent/SaveLoadResetCondition.vue'
+// import SaveLoadResetCondition from '@/components/pages/stat/ent/SaveLoadResetCondition.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
 import store from '@/store/index.js'
@@ -190,8 +172,8 @@ export default {
   components: {
     Tooltip,
     CategoryPrice,
-    LeftCondition,
-    SaveLoadResetCondition,
+    // LeftCondition,
+    // SaveLoadResetCondition,
     JanHotItem,
     AsinHotItem,
     Trend,
@@ -203,7 +185,8 @@ export default {
     MakerScale,
     MakerTrend,
     BrandAnalysisDialog,
-    SelectedModeRadio
+    SelectedModeRadio,
+    ConditionInitializer
   },
   setup() {
     const TabType = {
@@ -260,11 +243,11 @@ export default {
         }
       ],
       saveDatas: [],
-      selectedPlan: RADIO_PLAN_MAP.ent
+      selectedPlan: RADIO_PLAN_MAP.ent,
+      categoryArr: []
     })
 
     const categoryArr = ref([])
-
     /**
      * LocalStorage に保存される条件名
      */
@@ -506,7 +489,6 @@ export default {
     async function getReload($event) {
       switchTabForTagSearch()
       categoryArr.value = $event
-
       if (a === 0) {
         state.isFinished = true
         getCategoryListArr($event)
@@ -918,8 +900,11 @@ export default {
       state.saveSearchConditionRef.checkUrl(treeOption)
     }
 
-    const langStore = useStore()
+    function handleUpdateCategoryArr(arr) {
+      state.categoryArr = arr
+    }
 
+    const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
       (newValue, oldValue) => {
@@ -962,7 +947,8 @@ export default {
       deleteSaveData,
       saveCondition,
       loadSaveData,
-      updateTreeOption
+      updateTreeOption,
+      handleUpdateCategoryArr
     }
   }
 }
