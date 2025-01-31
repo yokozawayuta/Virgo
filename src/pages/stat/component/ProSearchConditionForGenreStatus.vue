@@ -1,50 +1,49 @@
 <template>
-  <Toggle>
-    <template #title>{{ $t('$standardParams') }}</template>
-    <template #content>
-      <div>
-        <div class="grid-container-2column">
-          <div class="grid-item-column-1-vertical">
-            <div class="grid-item-flex">
-              <label for="genre">{{ $t('$stat_category') }}</label>
-              <NestedDropDownMenu :menuData="genreData" />
+  <SearchConditonFrame @onSearch="handleSearch">
+    <Toggle>
+      <template #title>{{ $t('$standardParams') }}</template>
+      <template #content>
+        <div>
+          <div class="grid-container-2column">
+            <div class="grid-item-column-1-vertical">
+              <GenreSelector
+                :initialMenuData="genreMenuData"
+                :selectedMenu="genreData"
+                :market="market"
+                :isEnt="false"
+                @onSelect="handleSelectGenre"
+              />
+              <div class="grid-item-flex">
+                <label for="tag-info">{{ $t('$tagInfo') }}</label>
+                <NestedDropDownMenu :menuData="tagData" />
+              </div>
+              <div class="grid-item-flex-end blue-text">
+                {{ $t('$deleteTag') }}
+              </div>
             </div>
-            <div class="grid-item">
-              <SearchableDropdownTree :menuData="tagData" />
+            <div>
+              <SearchConditonDateRange
+                v-model:startMonth="selectedStartDate"
+                v-model:endMonth="selectedEndDate"
+                :monthArr="monthList"
+              />
             </div>
-            <div class="grid-item-flex-end">
-              <el-switch size="small" v-model="isShowDeleteGenre" />
-              <div>{{ $t('$deleteGenre') }}</div>
-            </div>
-            <div class="grid-item-flex">
-              <label for="tag-info">{{ $t('$tagInfo') }}</label>
-              <NestedDropDownMenu :menuData="tagData" />
-            </div>
-            <div class="grid-item-flex-end blue-text">
-              {{ $t('$deleteTag') }}
-            </div>
-          </div>
-          <div>
-            <SearchConditonDateRange
-              v-model:startMonth="selectedStartDate"
-              v-model:endMonth="selectedEndDate"
-              :monthArr="monthList"
-            />
           </div>
         </div>
-      </div>
-    </template>
-  </Toggle>
+      </template>
+    </Toggle>
+  </SearchConditonFrame>
 </template>
 <script>
 import { reactive, toRefs, computed } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
+import GenreSelector from '../component/GenreSelector.vue'
 import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
+import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 
 import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
-import SearchableDropdownTree from '@/components/SearchableDropdownTree/index.vue'
 import Toggle from '@/components/Toggle.vue'
 
 export default {
@@ -52,8 +51,9 @@ export default {
   components: {
     Toggle,
     NestedDropDownMenu,
-    SearchableDropdownTree,
-    SearchConditonDateRange
+    SearchConditonDateRange,
+    GenreSelector,
+    SearchConditonFrame
   },
 
   props: {
@@ -70,6 +70,14 @@ export default {
     monthOption: {
       type: Array,
       default: () => []
+    },
+    genreMenuData: {
+      type: Array,
+      default: () => []
+    },
+    market: {
+      type: String,
+      required: true
     }
   },
   emits: ['changeConditionForGenreStatus'],
@@ -88,7 +96,6 @@ export default {
       get: () => state.startDate,
       set: (newVal) => {
         state.startDate = newVal
-        emit('changeConditionForGenreStatus', state)
       }
     })
 
@@ -96,32 +103,31 @@ export default {
       get: () => state.endDate,
       set: (newVal) => {
         state.endDate = newVal
-        emit('changeConditionForGenreStatus', state)
       }
     })
 
-    const selectedGenre = computed({
-      get: () => state.genreData,
-      set: (newVal) => {
-        state.genreData = newVal
-        emit('chanchangeConditionForGenreStatusgeCondition', state)
-      }
-    })
+    function handleSelectGenre(selectedGenre) {
+      state.genreData = selectedGenre
+    }
 
     const selectedTag = computed({
       get: () => state.tagData,
       set: (newVal) => {
         state.tagData = newVal
-        emit('changeConditionForGenreStatus', state)
       }
     })
+
+    function handleSearch() {
+      emit('changeConditionForGenreStatus', state)
+    }
 
     return {
       ...toRefs(state),
       selectedStartDate,
       selectedEndDate,
-      selectedGenre,
-      selectedTag
+      handleSelectGenre,
+      selectedTag,
+      handleSearch
     }
   }
 }

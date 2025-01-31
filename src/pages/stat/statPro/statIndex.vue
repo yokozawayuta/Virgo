@@ -10,6 +10,7 @@
       @addTagBreadcrumb="addTagBreadcrumb"
       @changeBreadcrumb="changeBreadcrumb"
       @onUpdateCategoryArr="handleUpdateCategoryArr"
+      @initializeMenuData="initializeMenuData"
     />
     <div class="right-content">
       <div class="stat-breadCrumb">
@@ -52,6 +53,8 @@
             v-if="conditionFinish"
             :condition="condition"
             :monthOption="monthOption"
+            :genreMenuData="genreMenuData"
+            :market="market"
             @changeConditionForGenreStatus="changeConditionForGenreStatus"
           />
 
@@ -182,7 +185,7 @@ export default {
       },
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
-      menuData: [],
+      genreMenuData: [],
       categoryArr: []
     })
 
@@ -225,6 +228,7 @@ export default {
       state.condition.date_end = params.endDate
       state.condition.genreData = params.genreData
       state.condition.tagData = params.tagData
+      searchData()
     }
 
     function getCategoryListArr(arr) {
@@ -603,7 +607,7 @@ export default {
     }
 
     function initializeMenuData(data) {
-      state.menuData = data
+      state.genreMenuData = data
     }
 
     return {
