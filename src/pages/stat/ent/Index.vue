@@ -246,8 +246,6 @@ export default {
       selectedPlan: RADIO_PLAN_MAP.ent,
       categoryArr: []
     })
-
-    const categoryArr = ref([])
     /**
      * LocalStorage に保存される条件名
      */
@@ -488,7 +486,7 @@ export default {
     let a = 0
     async function getReload($event) {
       switchTabForTagSearch()
-      categoryArr.value = $event
+      state.categoryArr = $event
       if (a === 0) {
         state.isFinished = true
         getCategoryListArr($event)
@@ -909,7 +907,7 @@ export default {
       (state) => langStore.state.lang.language,
       (newValue, oldValue) => {
         getTabName()
-        getCategoryListArr(categoryArr.value)
+        getCategoryListArr(state.categoryArr)
       },
       {
         deep: true
