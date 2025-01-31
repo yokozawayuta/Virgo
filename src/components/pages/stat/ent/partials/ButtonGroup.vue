@@ -129,7 +129,7 @@ const publishSharedUrl = () => {
   --el-button-size: inherit!important;
 }
 
-@media (width >= 1px) and (width <= 1600px) {
+@media (width >= 1px) {
   :deep(.el-button--small) {
     font-size: 12px!important;
     padding: 7px 6px 5px!important;
