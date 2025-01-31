@@ -1,5 +1,5 @@
 <template>
-  <SearchConditonFrame @onSearch="handleSearch">
+  <SearchConditonFrame @onSearch="handleSearch" @onReset="handleReset">
     <Toggle>
       <template #title>{{ $t('$standardParams') }}</template>
       <template #content>
@@ -88,14 +88,17 @@ export default {
   emits: ['changeConditionForGenreStatus'],
 
   setup(props, { emit }) {
-    const state = reactive({
-      startDate: cloneDeep(props.condition.date_start),
-      endDate: cloneDeep(props.condition.date_end),
-      monthList: cloneDeep(props.monthOption),
-      genreData: cloneDeep(props.initialGenreData),
-      tagData: cloneDeep(props.condition.tagData),
-      isShowDeleteGenre: false
-    })
+    function getInitialState() {
+      return {
+        startDate: cloneDeep(props.condition.date_start),
+        endDate: cloneDeep(props.condition.date_end),
+        monthList: cloneDeep(props.monthOption),
+        genreData: cloneDeep(props.initialGenreData),
+        tagData: cloneDeep(props.condition.tagData)
+      }
+    }
+
+    const state = reactive(getInitialState(props))
 
     watch(
       () => props.initialGenreData,
@@ -146,13 +149,19 @@ export default {
       emit('changeConditionForGenreStatus', state)
     }
 
+    function handleReset() {
+      const initialState = getInitialState(props)
+      Object.assign(state, initialState)
+    }
+
     return {
       ...toRefs(state),
       selectedStartDate,
       selectedEndDate,
       handleSelectGenre,
       selectedTag,
-      handleSearch
+      handleSearch,
+      handleReset
     }
   }
 }
