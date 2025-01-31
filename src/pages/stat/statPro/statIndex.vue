@@ -513,7 +513,6 @@ export default {
         })
       } else {
         const newCategoryArr = []
-        console.log('state.categoryArr', state.categoryArr)
         for (const item of state.categoryArr) {
           newCategoryArr.push(item)
           if (item.unique_key === param.unique_key) {

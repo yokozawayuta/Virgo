@@ -32,6 +32,7 @@
         </div>
       </template>
     </Toggle>
+    <div>【TODO: アルゴリズム選択コンポーネントをここに挿入】</div>
   </SearchConditonFrame>
 </template>
 <script>
@@ -100,7 +101,6 @@ export default {
       () => props.initialGenreData,
       (newGenreData) => {
         state.genreData = newGenreData
-        console.log('newGenreData', newGenreData)
       }
     )
 
