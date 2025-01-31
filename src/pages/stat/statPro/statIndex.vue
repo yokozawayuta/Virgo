@@ -180,8 +180,7 @@ export default {
       tabList: [],
       condition: {
         show_type: 'sales',
-        genreData: [],
-        tagData: []
+        cid_path: []
       },
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
@@ -226,9 +225,9 @@ export default {
     function changeConditionForGenreStatus(params) {
       state.condition.date_start = params.startDate
       state.condition.date_end = params.endDate
-      state.condition.genreData = params.genreData
+      state.condition.cid_path = params.genreData.value
       state.condition.tagData = params.tagData
-      searchData()
+      searchData(params.genreArr)
     }
 
     function getCategoryListArr(arr) {

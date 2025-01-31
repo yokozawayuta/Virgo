@@ -43,6 +43,7 @@ import GenreSelector from '../component/GenreSelector.vue'
 import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 
+import { $t } from '@/boot/i18n'
 import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import Toggle from '@/components/Toggle.vue'
 
@@ -63,8 +64,7 @@ export default {
         date_start: '',
         date_end: '',
         monthList: [],
-        genreData: [],
-        tagData: []
+        cid_path: ''
       })
     },
     monthOption: {
@@ -87,7 +87,7 @@ export default {
       startDate: cloneDeep(props.condition.date_start),
       endDate: cloneDeep(props.condition.date_end),
       monthList: cloneDeep(props.monthOption),
-      genreData: cloneDeep(props.condition.genreData),
+      genreData: null, // todo 初期化
       tagData: cloneDeep(props.condition.tagData),
       isShowDeleteGenre: false
     })
@@ -106,8 +106,21 @@ export default {
       }
     })
 
-    function handleSelectGenre(selectedGenre) {
-      state.genreData = selectedGenre
+    function handleSelectGenre(selectedMenu, menuArr) {
+      state.genreData = selectedMenu
+
+      const newGenreArr = menuArr.map((item) => ({
+        cid_path: item.value,
+        unique_key: item.uniqueKey,
+        title: item.name
+      }))
+      newGenreArr.unshift({
+        cid_path: '',
+        unique_key: '',
+        title: $t('$condition5')
+      })
+
+      state.genreArr = newGenreArr
     }
 
     const selectedTag = computed({

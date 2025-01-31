@@ -73,8 +73,32 @@ export default defineComponent({
       state.isOpen = false
     }
 
+    function getMenuArr(menuItem) {
+      const path = []
+      function traverse(items) {
+        for (const item of items) {
+          path.push({
+            name: item.name,
+            value: item.value,
+            uniqueKey: item.uniqueKey
+          })
+          if (item.value === menuItem.value) {
+            return true
+          }
+          if (item.children && traverse(item.children)) {
+            return true
+          }
+          path.pop()
+        }
+        return false
+      }
+      traverse(props.menuData)
+      return path
+    }
+
     function handleSelect(menuItem) {
-      emit('onSelect', menuItem)
+      const menuArr = getMenuArr(menuItem)
+      emit('onSelect', menuItem, menuArr)
       closeMenu()
     }
 
