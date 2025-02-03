@@ -241,7 +241,6 @@ export default {
 
     function handleChangeShowType(value) {
       state.show_type = value
-      console.log('show_type', value)
     }
 
     return {
