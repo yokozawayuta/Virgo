@@ -685,6 +685,11 @@ const routes = [
     name: 'login',
     component: () => import('pages/auth/Login.vue')
   },
+  {
+    path: '/findPassword',
+    name: 'findPassword',
+    component: () => import('pages/auth/FindPassword.vue')
+  },
   // Always leave this as last one,
   // but you can also remove it
   {

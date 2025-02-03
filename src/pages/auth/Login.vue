@@ -59,12 +59,16 @@
       </form>
       <div style="text-align: center; margin-top: 10px">
         <a
-          href="#"
+          href="/v/findPassword"
           style="font-size: 0.9em; text-decoration: none; margin-right: 10px"
         >
           ＞ パスワードを忘れた方はこちら
         </a>
-        <a href="#" style="font-size: 0.9em; text-decoration: none">
+        <a
+          href="https://helpcenter.nint.jp/faq/show/62?site_domain=default"
+          style="font-size: 0.9em; text-decoration: none"
+          target="_blank"
+        >
           ＞ ログイン出来ない方はこちら
         </a>
       </div>
