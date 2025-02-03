@@ -59,21 +59,6 @@
             :initialGenreData="getInitialGenreData()"
           />
 
-          <div class="frame-title">
-            <ConditionFrame icon="fas fa-sliders-h">
-              <ProTopCondition
-                v-if="conditionFinish"
-                :isSimple="isSimple"
-                :isTagGroup="isTagGroup"
-                :tab="tab"
-                :monthOption="monthOption"
-                :condition="condition"
-                ref="TopconditionRef"
-                @changeCondition="changeCondition"
-                @fixShowType="fixShowType"
-              ></ProTopCondition>
-            </ConditionFrame>
-          </div>
           <div>
             <template v-if="isTagGroup">
               <MakerScale
@@ -132,7 +117,6 @@ import { cloneDeep, isEqual } from 'lodash'
 
 import ConditionInitializer from '../component/ConditionInitializer.vue'
 import ProSearchConditionForGenreStatus from '../component/ProSearchConditionForGenreStatus.vue'
-import ProTopCondition from '../component/ProTopCondition.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
 } from '../component/SelectedModeRadio.vue'
@@ -143,7 +127,6 @@ import Trend from './trend/TrendIndex'
 
 import { getDateRange as getDateRangeApi } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
-import ConditionFrame from '@/components/ConditionFrame.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
@@ -161,8 +144,6 @@ export default {
     MakerScale,
     MakerTrend,
     SimpleHotItem,
-    ConditionFrame,
-    ProTopCondition,
     SelectedModeRadio
   },
   setup() {
