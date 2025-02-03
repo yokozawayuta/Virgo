@@ -274,7 +274,7 @@
       </div>
     </div>
   </div>
-  <div class="condition" v-if="showSurveyFlag">
+  <div class="condition" v-if="showSurveyFlag" style="padding: 0px;">
     <a :href="surveyUrl" target="_blank" >
       <img src="../../../assets/img/survey.png" alt="アンケート" style="width: 100%;border-radius:4px"/>
     </a>
