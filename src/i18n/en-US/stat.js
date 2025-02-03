@@ -223,7 +223,8 @@ const condition = {
   $deleteTag: 'Select Cancel',
   $standardParams: 'Basic Parameters',
   $salesEstimate: 'Sales Estimate',
-  $indicator: 'Indicator'
+  $indicator: 'Indicator',
+  $detailParams: 'Advanced Parameters'
 }
 
 const maker = {

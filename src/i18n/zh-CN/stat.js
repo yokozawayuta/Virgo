@@ -218,7 +218,8 @@ const condition = {
   $deleteTag: '选择取消',
   $standardParams: '基本参数',
   $salesEstimate: '销售估计',
-  $indicator: '指标'
+  $indicator: '指标',
+  $detailParams: '详细参数'
 }
 
 const maker = {

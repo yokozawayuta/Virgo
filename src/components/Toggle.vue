@@ -1,5 +1,5 @@
 <template>
-  <div class="toggle-component">
+  <div :class="['toggle-component', fullWidth ? 'full-width' : 'fit-width']">
     <div class="toggle-header" @click="toggle">
       <div :class="{ rotated: isOpenToggle }" class="toggle">
         <font-awesome-icon
@@ -40,6 +40,10 @@ export default {
     isOpen: {
       type: Boolean,
       default: true
+    },
+    fullWidth: {
+      type: Boolean,
+      default: false
     }
   },
   setup(props) {
@@ -83,7 +87,14 @@ export default {
 <style scoped>
 .toggle-component {
   margin-bottom: 1rem;
+}
+
+.fit-width {
   width: fit-content;
+}
+
+.full-width {
+  width: 100%;
 }
 
 .toggle-header {
