@@ -218,7 +218,9 @@ const condition = {
   $deleteGenre: '削除ジャンルを表示',
   $tagInfo: 'タグ情報',
   $deleteTag: '選択解除',
-  $standardParams: '基本項目'
+  $standardParams: '基本項目',
+  $salesEstimate: '販売推計',
+  $indicator: '指標'
 }
 
 const maker = {

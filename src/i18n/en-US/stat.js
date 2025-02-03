@@ -221,7 +221,9 @@ const condition = {
   $deleteGenre: 'Delete Genre',
   $tagInfo: 'Tag Information',
   $deleteTag: 'Select Cancel',
-  $standardParams: 'Basic Parameters'
+  $standardParams: 'Basic Parameters',
+  $salesEstimate: 'Sales Estimate',
+  $indicator: 'Indicator'
 }
 
 const maker = {

@@ -57,6 +57,8 @@
             :market="market"
             @changeConditionForGenreStatus="changeConditionForGenreStatus"
             :initialGenreData="getInitialGenreData()"
+            :tab="tab"
+            :isSimple="isSimple"
           />
 
           <div>
@@ -210,6 +212,7 @@ export default {
       state.condition.cid_path = params.genreData?.value ?? ''
       state.condition.tagData = params.tagData
       state.categoryArr = params.genreArr
+      state.condition.show_type = params.show_type
       searchData(params.genreArr)
     }
 
