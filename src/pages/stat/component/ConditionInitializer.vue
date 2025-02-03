@@ -3,12 +3,14 @@
 </template>
 <script>
 import { reactive, computed, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
 import { getChildrenList, getAllList, getAmazonNetTree } from '@/api/genre.js'
 import { getTags } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
 import store from '@/store/index.js'
+import { getMonthsInRange } from '@/util/date.js'
 
 export default {
   name: 'ConditionInitializer',
@@ -39,6 +41,7 @@ export default {
   ],
   setup(props, { emit }) {
     const state = reactive({
+      monthOption: [],
       treeLoading: false,
       treeOption: [],
       expand: false,
@@ -76,6 +79,8 @@ export default {
       ['date', computed(() => ['ent'].includes(props.type))],
       ['price', computed(() => ['ent'].includes(props.type))]
     ])
+
+    const router = useRouter()
 
     function initCondition(force = 0) {
       delete condition.value.calculation
@@ -238,10 +243,52 @@ export default {
         } else {
           state.treeOption = []
         }
+        if (props.type === 'ent') {
+          await new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const nodeData = state.treeRef.getNode(
+                state.expandKeysArr[state.expandKeysArr.length - 1]
+              )
+              const startDate = new Date(nodeData?.data?.date_start)
+              const endDate = new Date(nodeData?.data?.date_end)
+              state.monthOption = getMonthsInRange(startDate, endDate)
+              correctDate()
+
+              resolve()
+            }, 100)
+          })
+        }
       } catch (e) {
         console.log(e)
       } finally {
         state.treeLoading = false
+      }
+    }
+
+    function correctDate() {
+      const optionStartDate = new Date(state.monthOption[0])
+      const optionEndDate = new Date(
+        state.monthOption[state.monthOption.length - 1]
+      )
+      if (condition.value.date_start) {
+        const startDate = new Date(condition.value.date_start)
+        if (startDate < optionStartDate) {
+          condition.value.date_start = state.monthOption[0]
+        }
+        if (startDate > optionEndDate) {
+          condition.value.date_start =
+            state.monthOption[state.monthOption.length - 1]
+        }
+      }
+      if (condition.value.date_end) {
+        const endDate = new Date(condition.value.date_end)
+        if (endDate < optionStartDate) {
+          condition.value.date_end = state.monthOption[0]
+        }
+        if (endDate > optionEndDate) {
+          condition.value.date_end =
+            state.monthOption[state.monthOption.length - 1]
+        }
       }
     }
 
@@ -260,6 +307,57 @@ export default {
       yahoo: getAllAuth('YahooStatEntController'),
       amazon: getAllAuth('AmazonStatEntController'),
       amazontree: getAllAuth('AmazonStatEntController')
+    }
+
+    async function initOption() {
+      state.shopOptions = []
+      state.makerOptions = []
+      state.tags = []
+      // 缺算法
+      if (router.query?.cid_path) {
+        await initTreeAndDate(decodeURIComponent(router.query?.cid_path))
+      } else {
+        await initTreeAndDate()
+      }
+    }
+
+    async function initTreeAndDate() {
+      const params = {
+        market: condition.value.market,
+        product_type: props.type
+      }
+      state.treeLoading = true
+      delete condition.value.cid_path
+      state.expandKeysArr = []
+      try {
+        const res = await getChildrenList(params)
+        if (res.data.code === 20000) {
+          const data = res.data.data.children
+          data.forEach((item) => {
+            item.label = geneTreeLabel(item.title, item.status)
+            item.isLeaf = !(item.is_parent * 1)
+          })
+          state.treeOption = data
+
+          if (props.type === 'ent') {
+            const startDate = new Date(res.data.data.children[0].date_start)
+            const endDate = new Date(res.data.data.children[0].date_end)
+            state.monthOption = getMonthsInRange(startDate, endDate)
+            correctDate()
+          }
+
+          if (!getAllAuth('AllCategory') && props.type === 'ent') {
+            condition.value.cid_path = data[0].cid_path
+            const startDate = new Date(res.data.data.children[0].date_start)
+            const endDate = new Date(res.data.data.children[0].date_end)
+            state.monthOption = getMonthsInRange(startDate, endDate)
+            correctDate()
+          }
+        }
+      } catch (e) {
+      } finally {
+        state.treeLoading = false
+      }
     }
 
     async function initComponentData() {
@@ -282,6 +380,7 @@ export default {
           state.tags = []
         }
       } else {
+        await initOption()
         const newArr = [...props.categoryArr]
 
         newArr.unshift({
@@ -362,6 +461,7 @@ export default {
       delete condition.value.tag_group_id
       delete condition.value.tag_id
       state.tags = []
+      await initTreeAndDate()
       const newArr = []
       newArr.unshift({
         title: $t('$condition5'),
