@@ -1,50 +1,51 @@
 <template>
-  <Toggle>
-    <template #title>{{ $t('$standardParams') }}</template>
-    <template #content>
-      <div>
-        <div class="grid-container-2column">
-          <div class="grid-item-column-1-vertical">
-            <div class="grid-item-flex">
-              <label for="genre">{{ $t('$stat_category') }}</label>
-              <NestedDropDownMenu :menuData="genreData" />
+  <SearchConditonFrame @onSearch="handleSearch" @onReset="handleReset">
+    <Toggle>
+      <template #title>{{ $t('$standardParams') }}</template>
+      <template #content>
+        <div>
+          <div class="grid-container-2column">
+            <div class="grid-item-column-1-vertical">
+              <GenreSelector
+                :initialMenuData="genreMenuData"
+                :selectedMenu="genreData"
+                :market="market"
+                :isEnt="false"
+                @onSelect="handleSelectGenre"
+              />
+              <div class="grid-item-flex">
+                <label for="tag-info">{{ $t('$tagInfo') }}</label>
+                <NestedDropDownMenu :menuData="tagData" />
+              </div>
+              <div class="grid-item-flex-end blue-text">
+                {{ $t('$deleteTag') }}
+              </div>
             </div>
-            <div class="grid-item">
-              <SearchableDropdownTree :menuData="tagData" />
+            <div>
+              <SearchConditonDateRange
+                v-model:startMonth="selectedStartDate"
+                v-model:endMonth="selectedEndDate"
+                :monthArr="monthList"
+              />
             </div>
-            <div class="grid-item-flex-end">
-              <el-switch size="small" v-model="isShowDeleteGenre" />
-              <div>{{ $t('$deleteGenre') }}</div>
-            </div>
-            <div class="grid-item-flex">
-              <label for="tag-info">{{ $t('$tagInfo') }}</label>
-              <NestedDropDownMenu :menuData="tagData" />
-            </div>
-            <div class="grid-item-flex-end blue-text">
-              {{ $t('$deleteTag') }}
-            </div>
-          </div>
-          <div>
-            <SearchConditonDateRange
-              v-model:startMonth="selectedStartDate"
-              v-model:endMonth="selectedEndDate"
-              :monthArr="monthList"
-            />
           </div>
         </div>
-      </div>
-    </template>
-  </Toggle>
+      </template>
+    </Toggle>
+    <div>【TODO: アルゴリズム選択コンポーネントをここに挿入】</div>
+  </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs, computed } from 'vue'
+import { reactive, toRefs, computed, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
+import GenreSelector from '../component/GenreSelector.vue'
 import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
+import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 
+import { $t } from '@/boot/i18n'
 import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
-import SearchableDropdownTree from '@/components/SearchableDropdownTree/index.vue'
 import Toggle from '@/components/Toggle.vue'
 
 export default {
@@ -52,8 +53,9 @@ export default {
   components: {
     Toggle,
     NestedDropDownMenu,
-    SearchableDropdownTree,
-    SearchConditonDateRange
+    SearchConditonDateRange,
+    GenreSelector,
+    SearchConditonFrame
   },
 
   props: {
@@ -63,32 +65,52 @@ export default {
         date_start: '',
         date_end: '',
         monthList: [],
-        genreData: [],
-        tagData: []
+        cid_path: ''
       })
     },
     monthOption: {
       type: Array,
       default: () => []
+    },
+    genreMenuData: {
+      type: Array,
+      default: () => []
+    },
+    market: {
+      type: String,
+      required: true
+    },
+    initialGenreData: {
+      type: Object,
+      default: () => null
     }
   },
   emits: ['changeConditionForGenreStatus'],
 
   setup(props, { emit }) {
-    const state = reactive({
-      startDate: cloneDeep(props.condition.date_start),
-      endDate: cloneDeep(props.condition.date_end),
-      monthList: cloneDeep(props.monthOption),
-      genreData: cloneDeep(props.condition.genreData),
-      tagData: cloneDeep(props.condition.tagData),
-      isShowDeleteGenre: false
-    })
+    function getInitialState() {
+      return {
+        startDate: cloneDeep(props.condition.date_start),
+        endDate: cloneDeep(props.condition.date_end),
+        monthList: cloneDeep(props.monthOption),
+        genreData: cloneDeep(props.initialGenreData),
+        tagData: cloneDeep(props.condition.tagData)
+      }
+    }
+
+    const state = reactive(getInitialState(props))
+
+    watch(
+      () => props.initialGenreData,
+      (newGenreData) => {
+        state.genreData = newGenreData
+      }
+    )
 
     const selectedStartDate = computed({
       get: () => state.startDate,
       set: (newVal) => {
         state.startDate = newVal
-        emit('changeConditionForGenreStatus', state)
       }
     })
 
@@ -96,32 +118,50 @@ export default {
       get: () => state.endDate,
       set: (newVal) => {
         state.endDate = newVal
-        emit('changeConditionForGenreStatus', state)
       }
     })
 
-    const selectedGenre = computed({
-      get: () => state.genreData,
-      set: (newVal) => {
-        state.genreData = newVal
-        emit('chanchangeConditionForGenreStatusgeCondition', state)
-      }
-    })
+    function handleSelectGenre(selectedMenu, menuArr) {
+      state.genreData = selectedMenu
+
+      const newGenreArr = menuArr.map((item) => ({
+        cid_path: item.value,
+        unique_key: item.uniqueKey,
+        title: item.name
+      }))
+      newGenreArr.unshift({
+        cid_path: '',
+        unique_key: '',
+        title: $t('$condition5')
+      })
+
+      state.genreArr = newGenreArr
+    }
 
     const selectedTag = computed({
       get: () => state.tagData,
       set: (newVal) => {
         state.tagData = newVal
-        emit('changeConditionForGenreStatus', state)
       }
     })
+
+    function handleSearch() {
+      emit('changeConditionForGenreStatus', state)
+    }
+
+    function handleReset() {
+      const initialState = getInitialState(props)
+      Object.assign(state, initialState)
+    }
 
     return {
       ...toRefs(state),
       selectedStartDate,
       selectedEndDate,
-      selectedGenre,
-      selectedTag
+      handleSelectGenre,
+      selectedTag,
+      handleSearch,
+      handleReset
     }
   }
 }

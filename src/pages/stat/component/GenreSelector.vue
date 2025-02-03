@@ -90,6 +90,7 @@ export default defineComponent({
         return {
           name: item.title,
           value: item.cid_path,
+          uniqueKey: item.unique_key,
           hasChildren: item.is_parent === 1,
           children: convertMenuData(item.children),
           isDeleted
@@ -99,8 +100,8 @@ export default defineComponent({
       return converted.filter((item) => item)
     }
 
-    function handleSelect(menuItem) {
-      emit('onSelect', menuItem)
+    function handleSelect(menuItem, menuArr) {
+      emit('onSelect', menuItem, menuArr)
     }
 
     async function handleExpandMenuData(cid) {

@@ -10,6 +10,7 @@
       @addTagBreadcrumb="addTagBreadcrumb"
       @changeBreadcrumb="changeBreadcrumb"
       @onUpdateCategoryArr="handleUpdateCategoryArr"
+      @initializeMenuData="initializeMenuData"
     />
     <div class="right-content">
       <div class="stat-breadCrumb">
@@ -52,24 +53,12 @@
             v-if="conditionFinish"
             :condition="condition"
             :monthOption="monthOption"
+            :genreMenuData="genreMenuData"
+            :market="market"
             @changeConditionForGenreStatus="changeConditionForGenreStatus"
+            :initialGenreData="getInitialGenreData()"
           />
 
-          <div class="frame-title">
-            <ConditionFrame icon="fas fa-sliders-h">
-              <ProTopCondition
-                v-if="conditionFinish"
-                :isSimple="isSimple"
-                :isTagGroup="isTagGroup"
-                :tab="tab"
-                :monthOption="monthOption"
-                :condition="condition"
-                ref="TopconditionRef"
-                @changeCondition="changeCondition"
-                @fixShowType="fixShowType"
-              ></ProTopCondition>
-            </ConditionFrame>
-          </div>
           <div>
             <template v-if="isTagGroup">
               <MakerScale
@@ -128,7 +117,6 @@ import { cloneDeep, isEqual } from 'lodash'
 
 import ConditionInitializer from '../component/ConditionInitializer.vue'
 import ProSearchConditionForGenreStatus from '../component/ProSearchConditionForGenreStatus.vue'
-import ProTopCondition from '../component/ProTopCondition.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
 } from '../component/SelectedModeRadio.vue'
@@ -139,7 +127,6 @@ import Trend from './trend/TrendIndex'
 
 import { getDateRange as getDateRangeApi } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
-import ConditionFrame from '@/components/ConditionFrame.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
@@ -157,8 +144,6 @@ export default {
     MakerScale,
     MakerTrend,
     SimpleHotItem,
-    ConditionFrame,
-    ProTopCondition,
     SelectedModeRadio
   },
   setup() {
@@ -177,12 +162,11 @@ export default {
       tabList: [],
       condition: {
         show_type: 'sales',
-        genreData: [],
-        tagData: []
+        cid_path: []
       },
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
-      menuData: [],
+      genreMenuData: [],
       categoryArr: []
     })
 
@@ -223,8 +207,10 @@ export default {
     function changeConditionForGenreStatus(params) {
       state.condition.date_start = params.startDate
       state.condition.date_end = params.endDate
-      state.condition.genreData = params.genreData
+      state.condition.cid_path = params.genreData?.value ?? ''
       state.condition.tagData = params.tagData
+      state.categoryArr = params.genreArr
+      searchData(params.genreArr)
     }
 
     function getCategoryListArr(arr) {
@@ -603,7 +589,20 @@ export default {
     }
 
     function initializeMenuData(data) {
-      state.menuData = data
+      state.genreMenuData = data
+    }
+
+    function getInitialGenreData() {
+      const tailGenre = state.categoryArr?.[state.categoryArr.length - 1]
+      if (!tailGenre?.cid_path) {
+        return null
+      }
+
+      return {
+        name: tailGenre?.title,
+        value: tailGenre?.cid_path,
+        uniqueKey: tailGenre?.unique_key
+      }
     }
 
     return {
@@ -622,7 +621,8 @@ export default {
       changeConditionForGenreStatus,
       fixShowType,
       initializeMenuData,
-      handleUpdateCategoryArr
+      handleUpdateCategoryArr,
+      getInitialGenreData
     }
   }
 }

@@ -6,16 +6,18 @@
           <font-awesome-icon :icon="['fas', 'fa-sliders-h']" class="b-mr-10" />
           {{ $t('$stat_show_category') }}
         </div>
-        <div class="save-search-conditon-buttons">
+        <div class="save-search-conditon-buttons" v-if="showSaveLoadButtons">
           <SaveLoadResetCondition></SaveLoadResetCondition>
         </div>
       </div>
     </template>
     <template #content>
-      <slot />
+      <div class="main-wrapper"><slot /></div>
       <div class="b-flex-center execute-search-buttons">
-        <NButton colorType="white">{{ $t('$stat_reset') }}</NButton>
-        <NButton>{{ $t('$stat_search') }}</NButton>
+        <NButton @click="emitReset" colorType="white">
+          {{ $t('$stat_reset') }}
+        </NButton>
+        <NButton @click="emitSearch">{{ $t('$stat_search') }}</NButton>
       </div>
     </template>
   </CommonFrame>
@@ -35,17 +37,44 @@ export default defineComponent({
     CommonFrame,
     NButton,
     SaveLoadResetCondition
+  },
+  props: {
+    showSaveLoadButtons: {
+      type: Boolean,
+      default: false
+    }
+  },
+  emits: ['onSearch', 'onReset'],
+
+  setup(props, { emit }) {
+    const emitSearch = () => {
+      emit('onSearch')
+    }
+
+    const emitReset = () => {
+      emit('onReset')
+    }
+
+    return {
+      emitSearch,
+      emitReset
+    }
   }
 })
 </script>
 <style scoped>
 .execute-search-buttons {
   gap: 10px;
-  padding: 10px 0 20px 0;
+  padding: 10px 0 20px;
 }
+
 .save-search-conditon-buttons {
-  margin-left: 20px;
-  display: flex;
   align-items: center;
+  display: flex;
+  margin-left: 20px;
+}
+
+.main-wrapper {
+  padding: 20px 20px 0;
 }
 </style>
