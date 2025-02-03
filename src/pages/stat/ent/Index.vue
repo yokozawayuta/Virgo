@@ -9,7 +9,6 @@
       @search="getReload"
       @changeBreadcrumb="changeBreadcrumb"
       @handleOpenDialog="handleOpenDialog"
-      @updateTreeOption="updateTreeOption"
       @onUpdateCategoryArr="handleUpdateCategoryArr"
     />
     <div class="right-content">
@@ -891,10 +890,15 @@ export default {
       syncLocalStorage(state.saveDatas, state.market)
     }
 
+    // ２０２５０２０３真鍋メモ
     // LeftContidionからの emit
-    const updateTreeOption = (treeOption) => {
-      state.saveSearchConditionRef.checkUrl(treeOption)
-    }
+    // @updateTreeOption="updateTreeOption"
+    // 使用コンポーネントVirgo/src/components/pages/stat/ent/SaveLoadResetCondition.vue
+    // 検索条件の保存のために必要で、leftconditonでEmitsされていた
+    // 後の検索条件の実装で使用しそうなのでいったんコメントauto
+    // const updateTreeOption = (treeOption) => {
+    //   state.saveSearchConditionRef.checkUrl(treeOption)
+    // }
 
     function handleUpdateCategoryArr(arr) {
       state.categoryArr = arr
@@ -943,7 +947,6 @@ export default {
       deleteSaveData,
       saveCondition,
       loadSaveData,
-      updateTreeOption,
       handleUpdateCategoryArr
     }
   }
