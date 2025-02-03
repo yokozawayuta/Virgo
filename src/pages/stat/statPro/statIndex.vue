@@ -49,7 +49,7 @@
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
-          <ProSearchConditionForGenreStatus
+          <ProSearchConditionPanel
             v-if="conditionFinish"
             :condition="condition"
             :monthOption="monthOption"
@@ -118,7 +118,7 @@ import { useRouter } from 'vue-router'
 import { cloneDeep, isEqual } from 'lodash'
 
 import ConditionInitializer from '../component/ConditionInitializer.vue'
-import ProSearchConditionForGenreStatus from '../component/ProSearchConditionForGenreStatus.vue'
+import ProSearchConditionPanel from '../component/ProSearchConditionPanel.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
 } from '../component/SelectedModeRadio.vue'
@@ -138,7 +138,7 @@ import { getMonthsInRange } from '@/util/date.js'
 export default {
   components: {
     ConditionInitializer,
-    ProSearchConditionForGenreStatus,
+    ProSearchConditionPanel,
     Tooltip,
     Trend,
     HotShop,

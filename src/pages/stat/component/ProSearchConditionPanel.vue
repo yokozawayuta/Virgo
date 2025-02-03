@@ -69,7 +69,7 @@ import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import Toggle from '@/components/Toggle.vue'
 
 export default {
-  name: 'ProSearchConditionForGenreStatus',
+  name: 'ProSearchConditionPanel',
   components: {
     Toggle,
     NestedDropDownMenu,
