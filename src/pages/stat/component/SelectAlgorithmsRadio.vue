@@ -86,7 +86,6 @@ export default {
       }
       if (e.key && e.key === keyMap[props.market] && e.newValue) {
         update(e.newValue)
-        change()
       }
     }
 
@@ -116,14 +115,10 @@ export default {
       }
     )
 
-    function change() {
-      emit('change')
-    }
     return {
       update,
       calculationMap,
       defaultCalculation,
-      change,
       getDefaultCalculation
     }
   }

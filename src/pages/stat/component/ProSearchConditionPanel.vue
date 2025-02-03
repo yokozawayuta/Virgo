@@ -73,6 +73,7 @@ import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
 import { $t } from '@/boot/i18n'
 import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import Toggle from '@/components/Toggle.vue'
+import store from '@/store/index.js'
 
 export default {
   name: 'ProSearchConditionPanel',
@@ -178,7 +179,15 @@ export default {
       }
     })
 
+    function reflectAlgorithmToStore() {
+      store.commit('example/setCalculation', {
+        market: props.market,
+        calculation: state.algorithm
+      })
+    }
+
     function handleSearch() {
+      reflectAlgorithmToStore()
       emit('changeConditionForGenreStatus', state)
     }
 
