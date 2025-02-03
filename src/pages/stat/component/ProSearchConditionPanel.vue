@@ -52,7 +52,7 @@
         </div>
       </template>
     </Toggle>
-    <Toggle fullWidth="true">
+    <Toggle :fullWidth="true" :isOpen="false">
       <template #title>{{ $t('$detailParams') }}</template>
       <template #content>
         <SelectAlgorithmsRadio :market="market" v-model="algorithm" />

@@ -50,14 +50,14 @@ export default {
     const isOpenToggle = ref(props.isOpen)
     const selectedCondition = computed(() => props.selected)
     const contentBoxRef = ref(null)
-    const titleWidth = ref('auto')
+    const titleWidth = ref(props.fullWidth ? '100%' : 'auto')
 
     const toggle = () => {
       isOpenToggle.value = !isOpenToggle.value
     }
 
     const updateTitleWidth = () => {
-      if (contentBoxRef.value) {
+      if (contentBoxRef.value && !props.fullWidth) {
         titleWidth.value = `${contentBoxRef.value.scrollWidth}px`
       }
     }
