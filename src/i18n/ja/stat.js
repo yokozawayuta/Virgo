@@ -220,7 +220,8 @@ const condition = {
   $deleteTag: '選択解除',
   $standardParams: '基本項目',
   $salesEstimate: '販売推計',
-  $indicator: '指標'
+  $indicator: '指標',
+  $detailParams: '詳細条件'
 }
 
 const maker = {

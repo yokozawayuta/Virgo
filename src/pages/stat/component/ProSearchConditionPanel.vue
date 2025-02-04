@@ -52,7 +52,12 @@
         </div>
       </template>
     </Toggle>
-    <div>【TODO: アルゴリズム選択コンポーネントをここに挿入】</div>
+    <Toggle :fullWidth="true" :isOpen="false">
+      <template #title>{{ $t('$detailParams') }}</template>
+      <template #content>
+        <SelectAlgorithmsRadio :market="market" v-model="algorithm" />
+      </template>
+    </Toggle>
   </SearchConditonFrame>
 </template>
 <script>
@@ -63,10 +68,12 @@ import { cloneDeep } from 'lodash'
 import GenreSelector from '../component/GenreSelector.vue'
 import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
+import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
 
 import { $t } from '@/boot/i18n'
 import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import Toggle from '@/components/Toggle.vue'
+import store from '@/store/index.js'
 
 export default {
   name: 'ProSearchConditionPanel',
@@ -75,7 +82,8 @@ export default {
     NestedDropDownMenu,
     SearchConditonDateRange,
     GenreSelector,
-    SearchConditonFrame
+    SearchConditonFrame,
+    SelectAlgorithmsRadio
   },
 
   props: {
@@ -119,7 +127,8 @@ export default {
         monthList: cloneDeep(props.monthOption),
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
-        tagData: cloneDeep(props.condition.tagData)
+        tagData: cloneDeep(props.condition.tagData),
+        algorithm: ''
       }
     }
 
@@ -170,7 +179,15 @@ export default {
       }
     })
 
+    function reflectAlgorithmToStore() {
+      store.commit('example/setCalculation', {
+        market: props.market,
+        calculation: state.algorithm
+      })
+    }
+
     function handleSearch() {
+      reflectAlgorithmToStore()
       emit('changeConditionForGenreStatus', state)
     }
 
