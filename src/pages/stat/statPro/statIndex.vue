@@ -210,7 +210,17 @@ export default {
       state.condition.date_start = params.startDate
       state.condition.date_end = params.endDate
       state.condition.cid_path = params.genreData?.value ?? ''
-      state.condition.tagData = params.tagData
+
+      state.condition.tag_group_id = null
+      state.condition.tag_id = null
+      if (params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_group_id = params.tagData.value
+      } else if (!params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_id = params.tagData.value
+      }
+
+      console.log('params', params)
+
       state.categoryArr = params.genreArr
       state.condition.show_type = params.show_type
       searchData(params.genreArr)

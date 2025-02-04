@@ -9,9 +9,11 @@
               <GenreSelector
                 :initialMenuData="genreMenuData"
                 :selectedMenu="genreData"
+                :selectedTagMenu="tagData"
                 :market="market"
                 :isEnt="false"
                 @onSelect="handleSelectGenre"
+                @onSelectTag="handleSelectTag"
               />
             </div>
             <div>
@@ -118,7 +120,7 @@ export default {
         monthList: cloneDeep(props.monthOption),
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
-        tagData: cloneDeep(props.condition.tagData),
+        tagData: cloneDeep(props.condition.initialTagData),
         algorithm: ''
       }
     }
@@ -162,13 +164,6 @@ export default {
 
       state.genreArr = newGenreArr
     }
-
-    const selectedTag = computed({
-      get: () => state.tagData,
-      set: (newVal) => {
-        state.tagData = newVal
-      }
-    })
 
     function reflectAlgorithmToStore() {
       store.commit('example/setCalculation', {
@@ -251,12 +246,16 @@ export default {
       state.show_type = value
     }
 
+    function handleSelectTag(tagData) {
+      state.tagData = tagData
+    }
+
     return {
       ...toRefs(state),
       selectedStartDate,
       selectedEndDate,
       handleSelectGenre,
-      selectedTag,
+      handleSelectTag,
       handleSearch,
       handleReset,
       showList,
