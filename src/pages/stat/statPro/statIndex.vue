@@ -210,19 +210,31 @@ export default {
       state.condition.date_start = params.startDate
       state.condition.date_end = params.endDate
       state.condition.cid_path = params.genreData?.value ?? ''
+      state.categoryArr = params.genreArr
+      state.condition.show_type = params.show_type
 
+      // タグの処理
       state.condition.tag_group_id = null
       state.condition.tag_id = null
       if (params.tagData?.isTagGroup && params.tagData?.value) {
         state.condition.tag_group_id = params.tagData.value
+        state.condition.tagInfo = {
+          tgId: params.tagData.value,
+          tgLabel: params.tagData.name,
+          type: 'tag_group_id'
+        }
       } else if (!params.tagData?.isTagGroup && params.tagData?.value) {
         state.condition.tag_id = params.tagData.value
+        state.condition.tagInfo = {
+          tId: params.tagData.value,
+          tLabel: params.tagData.name,
+          type: 'tag_id',
+          value: params.tagData.value,
+          tgId: params.tagData.tagGroupId,
+          tgLabel: params.tagData.tagGroupLabel
+        }
       }
 
-      console.log('params', params)
-
-      state.categoryArr = params.genreArr
-      state.condition.show_type = params.show_type
       searchData(params.genreArr)
     }
 

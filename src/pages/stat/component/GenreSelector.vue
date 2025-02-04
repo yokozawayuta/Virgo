@@ -224,7 +224,7 @@ export default defineComponent({
       state.loadingTag = false
     }
 
-    function convertTagMenuData(apiMenuData) {
+    function convertTagMenuData(apiMenuData, tagGroupId, tagGroupLabel) {
       if (!apiMenuData || apiMenuData.length === 0) {
         return []
       }
@@ -235,9 +235,11 @@ export default defineComponent({
           value: item.tg_id ?? item.id,
           uniqueKey: item.tg_id ?? item.id,
           hasChildren: !!item.tags,
-          children: convertTagMenuData(item.tags),
+          children: convertTagMenuData(item.tags, item.tg_id, item.tg_title),
           isDeleted: false,
-          isTagGroup: !!item.tg_id
+          isTagGroup: !!item.tg_id,
+          tagGroupId,
+          tagGroupLabel
         }
       })
     }
