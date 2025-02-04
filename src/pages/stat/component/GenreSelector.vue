@@ -137,6 +137,7 @@ export default defineComponent({
     }
 
     function handleSelect(menuItem, menuArr) {
+      resetTagData()
       emit('onSelect', menuItem, menuArr)
     }
 
@@ -197,7 +198,6 @@ export default defineComponent({
 
     async function fetchTagData() {
       state.tagData = []
-      resetTagData()
 
       const cid = props.selectedMenu.value
       if (!cid) return
@@ -249,7 +249,7 @@ export default defineComponent({
     }
 
     function resetTagData() {
-      emit('onSelectTag', [])
+      emit('onSelectTag', null)
     }
 
     return {

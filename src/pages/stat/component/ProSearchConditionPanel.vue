@@ -105,6 +105,10 @@ export default {
       type: Object,
       default: () => null
     },
+    initialTagData: {
+      type: Object,
+      default: () => null
+    },
     tab: {
       type: String,
       default: ''
@@ -120,7 +124,7 @@ export default {
         monthList: cloneDeep(props.monthOption),
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
-        tagData: cloneDeep(props.condition.initialTagData),
+        tagData: cloneDeep(props.initialTagData),
         algorithm: ''
       }
     }
@@ -131,6 +135,12 @@ export default {
       () => props.initialGenreData,
       (newGenreData) => {
         state.genreData = newGenreData
+      }
+    )
+    watch(
+      () => props.initialTagData,
+      (newTagData) => {
+        state.tagData = newTagData
       }
     )
 

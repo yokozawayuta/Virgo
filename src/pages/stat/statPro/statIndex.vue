@@ -57,6 +57,7 @@
             :market="market"
             @changeConditionForGenreStatus="changeConditionForGenreStatus"
             :initialGenreData="getInitialGenreData()"
+            :initialTagData="getInitialTagData()"
             :tab="tab"
             :isSimple="isSimple"
           />
@@ -630,6 +631,24 @@ export default {
       }
     }
 
+    function getInitialTagData() {
+      if (!state.condition.tagInfo || !getInitialGenreData()) {
+        return null
+      }
+
+      if (state.condition.tagInfo.type === 'tag_group_id') {
+        return {
+          value: state.condition.tagInfo.tgId,
+          name: state.condition.tagInfo.tgLabel
+        }
+      }
+
+      return {
+        value: state.condition.tagInfo.tId,
+        name: state.condition.tagInfo.tLabel
+      }
+    }
+
     return {
       ...toRefs(state),
       switchTab,
@@ -647,7 +666,8 @@ export default {
       fixShowType,
       initializeMenuData,
       handleUpdateCategoryArr,
-      getInitialGenreData
+      getInitialGenreData,
+      getInitialTagData
     }
   }
 }
