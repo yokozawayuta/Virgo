@@ -9,8 +9,8 @@
 
 <style scoped>
 .chatbot-dialog {
-  position: absolute;
-  bottom: 0;
+  position: fixed;
+  bottom: 50px;
   right: 0;
   width: 420px;
   height: 300px;
