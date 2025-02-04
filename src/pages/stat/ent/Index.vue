@@ -48,6 +48,12 @@
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
+          <EntSearchConditionPanel
+            v-if="conditionRef"
+            :condition="condition"
+            :market="market"
+            :authVisibleMap="conditionRef.authVisibleMap"
+          />
           <div class="frame-title">
             <ConditionFrame icon="fas fa-sliders-h">
               <EntTopCondition
@@ -139,6 +145,7 @@ import CategoryPrice from '../CategoryPrice.vue'
 import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
 import ConditionInitializer from '../component/ConditionInitializer.vue'
+import EntSearchConditionPanel from '../component/EntSearchConditionPanel.vue'
 import EntTopCondition from '../component/EntTopCondition.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
@@ -183,7 +190,8 @@ export default {
     MakerTrend,
     BrandAnalysisDialog,
     SelectedModeRadio,
-    ConditionInitializer
+    ConditionInitializer,
+    EntSearchConditionPanel
   },
   setup() {
     const TabType = {
@@ -1031,7 +1039,7 @@ export default {
   margin-right: 10px;
 }
 
-@media (width >= 1px) and (width <= 1600px) {
+@media (width >= 1px) {
   .left-content {
     &__title {
       &.header {
