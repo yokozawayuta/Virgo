@@ -229,7 +229,8 @@ const condition = {
   $enterBrandName: 'Enter Brand Name',
   $minPrice_filter: 'Minimum Price',
   $maxPrice_filter: 'Maximum Price',
-  $genderCategory: 'Gender Category'
+  $genderCategory: 'Gender Category',
+  $detailParams: 'Advanced Parameters'
 }
 
 const maker = {

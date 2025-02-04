@@ -226,7 +226,8 @@ const condition = {
   $enterBrandName: 'ブランド名を入力',
   $minPrice_filter: '最小価格',
   $maxPrice_filter: '最大価格',
-  $genderCategory: '性別区分'
+  $genderCategory: '性別区分',
+  $detailParams: '詳細条件'
 }
 
 const maker = {

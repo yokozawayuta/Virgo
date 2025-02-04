@@ -224,7 +224,8 @@ const condition = {
   $enterBrandName: '输入品牌名称',
   $minPrice_filter: '最低价格',
   $maxPrice_filter: '最高价格',
-  $genderCategory: '性别分类'
+  $genderCategory: '性别分类',
+  $detailParams: '详细参数'
 }
 
 const maker = {
