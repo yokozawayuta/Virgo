@@ -25,6 +25,14 @@
       <el-switch size="small" v-model="showDeleted" />
       <div>{{ $t('$trend_index21') }}</div>
     </div>
+
+    <div class="grid-item-flex">
+      <label class="label">{{ $t('$tagInfo') }}</label>
+      <NestedDropDownMenu :menuData="tagData" />
+    </div>
+    <div class="grid-item-flex flex-end">
+      <button class="delete-tag-button">{{ $t('$deleteTag') }}</button>
+    </div>
   </div>
 </template>
 <script>
@@ -188,5 +196,12 @@ export default defineComponent({
   font-size: 12px;
   font-weight: bold;
   word-break: keep-all;
+}
+
+.delete-tag-button {
+  color: #007bff;
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
 }
 </style>

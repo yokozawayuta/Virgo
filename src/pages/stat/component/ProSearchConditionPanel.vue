@@ -13,13 +13,6 @@
                 :isEnt="false"
                 @onSelect="handleSelectGenre"
               />
-              <div class="grid-item-flex">
-                <label for="tag-info">{{ $t('$tagInfo') }}</label>
-                <NestedDropDownMenu :menuData="tagData" />
-              </div>
-              <div class="grid-item-flex-end blue-text">
-                {{ $t('$deleteTag') }}
-              </div>
             </div>
             <div>
               <SearchConditonDateRange
@@ -71,7 +64,6 @@ import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
 
 import { $t } from '@/boot/i18n'
-import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import Toggle from '@/components/Toggle.vue'
 import store from '@/store/index.js'
 
@@ -79,7 +71,6 @@ export default {
   name: 'ProSearchConditionPanel',
   components: {
     Toggle,
-    NestedDropDownMenu,
     SearchConditonDateRange,
     GenreSelector,
     SearchConditonFrame,
