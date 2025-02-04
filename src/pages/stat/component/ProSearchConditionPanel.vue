@@ -4,7 +4,7 @@
       <template #title>{{ $t('$standardParams') }}</template>
       <template #content>
         <div>
-          <div class="grid-container-2column">
+          <div class="grid-container-3column">
             <div class="grid-item-column-1-vertical">
               <GenreSelector
                 :initialMenuData="genreMenuData"
@@ -28,6 +28,26 @@
                 :monthArr="monthList"
               />
             </div>
+            <div>
+              <div class="grid-item-flex" v-if="showList.length > 0">
+                <label>
+                  {{ $t('$salesEstimate') }}
+                  <br />
+                  ({{ $t('$indicator') }})
+                </label>
+                <el-select
+                  :modelValue="show_type"
+                  @update:modelValue="handleChangeShowType"
+                >
+                  <el-option
+                    v-for="item in showList"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </div>
+            </div>
           </div>
         </div>
       </template>
@@ -49,7 +69,7 @@ import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import Toggle from '@/components/Toggle.vue'
 
 export default {
-  name: 'ProSearchConditionForGenreStatus',
+  name: 'ProSearchConditionPanel',
   components: {
     Toggle,
     NestedDropDownMenu,
@@ -83,6 +103,10 @@ export default {
     initialGenreData: {
       type: Object,
       default: () => null
+    },
+    tab: {
+      type: String,
+      default: ''
     }
   },
   emits: ['changeConditionForGenreStatus'],
@@ -94,6 +118,7 @@ export default {
         endDate: cloneDeep(props.condition.date_end),
         monthList: cloneDeep(props.monthOption),
         genreData: cloneDeep(props.initialGenreData),
+        show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.condition.tagData)
       }
     }
@@ -154,6 +179,70 @@ export default {
       Object.assign(state, initialState)
     }
 
+    const showList = computed(() => {
+      // 人気ショップタブ
+      if (props.tab === '4') {
+        if (props.isSimple) {
+          return [
+            {
+              value: 'sales',
+              label: $t('$trend_index10')
+            },
+            {
+              value: 'num',
+              label: $t('$trend_index11')
+            },
+            {
+              value: 's_item_count',
+              label: $t('$sku'),
+              tooltip: $t('$sku_tooltip')
+            }
+          ]
+        } else {
+          return [
+            {
+              value: 'sales',
+              label: $t('$trend_index10')
+            },
+            {
+              value: 'num',
+              label: $t('$trend_index11')
+            }
+          ]
+        }
+      }
+
+      // 人気商品タブ
+      if (props.tab === '5') {
+        return [
+          {
+            value: 'sales',
+            label: $t('$trend_index10')
+          },
+          {
+            value: 'num',
+            label: $t('$trend_index11')
+          }
+        ]
+      } else {
+        return []
+      }
+    })
+
+    watch(
+      () => props.tab,
+      (newVal, oldVal) => {
+        // ジャンル情勢タブ
+        if (props.tab === '2') {
+          state.show_type = 'sales'
+        }
+      }
+    )
+
+    function handleChangeShowType(value) {
+      state.show_type = value
+    }
+
     return {
       ...toRefs(state),
       selectedStartDate,
@@ -161,7 +250,9 @@ export default {
       handleSelectGenre,
       selectedTag,
       handleSearch,
-      handleReset
+      handleReset,
+      showList,
+      handleChangeShowType
     }
   }
 }
@@ -171,10 +262,10 @@ export default {
   padding: 20px;
 }
 
-.grid-container-2column {
+.grid-container-3column {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
 }
 
 .grid-item {
@@ -183,7 +274,7 @@ export default {
 
 .grid-item-flex {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 10px;
   align-items: center;
 }

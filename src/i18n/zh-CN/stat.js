@@ -216,7 +216,9 @@ const condition = {
   $deleteGenre: '删除类别',
   $tagInfo: '标签信息',
   $deleteTag: '选择取消',
-  $standardParams: '基本参数'
+  $standardParams: '基本参数',
+  $salesEstimate: '销售估计',
+  $indicator: '指标'
 }
 
 const maker = {
