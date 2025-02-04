@@ -1,5 +1,6 @@
 <template>
   <div class="main-content">
+    <VideoAvatar />
     <div class="left-content">
       <p class="category-search">
         <i class="fa fa-fw fa-search"></i>
@@ -122,6 +123,7 @@ import { cloneDeep, isEqual } from 'lodash'
 
 import LeftCondition from '../component/LeftCondition.vue'
 import ProTopCondition from '../component/ProTopCondition.vue'
+import VideoAvatar from '../component/VideoAvatar.vue'
 import SimpleHotItem from '../simpleHotItem.vue'
 import Scale from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
@@ -147,7 +149,8 @@ export default {
     MakerTrend,
     SimpleHotItem,
     ConditionFrame,
-    ProTopCondition
+    ProTopCondition,
+    VideoAvatar
   },
   setup() {
     const route = useRouter()
