@@ -9,17 +9,12 @@
               <GenreSelector
                 :initialMenuData="genreMenuData"
                 :selectedMenu="genreData"
+                :selectedTagMenu="tagData"
                 :market="market"
                 :isEnt="false"
                 @onSelect="handleSelectGenre"
+                @onSelectTag="handleSelectTag"
               />
-              <div class="grid-item-flex">
-                <label for="tag-info">{{ $t('$tagInfo') }}</label>
-                <NestedDropDownMenu :menuData="tagData" />
-              </div>
-              <div class="grid-item-flex-end blue-text">
-                {{ $t('$deleteTag') }}
-              </div>
             </div>
             <div>
               <SearchConditonDateRange
@@ -71,7 +66,6 @@ import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
 
 import { $t } from '@/boot/i18n'
-import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import Toggle from '@/components/Toggle.vue'
 import store from '@/store/index.js'
 
@@ -79,7 +73,6 @@ export default {
   name: 'ProSearchConditionPanel',
   components: {
     Toggle,
-    NestedDropDownMenu,
     SearchConditonDateRange,
     GenreSelector,
     SearchConditonFrame,
@@ -112,6 +105,10 @@ export default {
       type: Object,
       default: () => null
     },
+    initialTagData: {
+      type: Object,
+      default: () => null
+    },
     tab: {
       type: String,
       default: ''
@@ -127,7 +124,7 @@ export default {
         monthList: cloneDeep(props.monthOption),
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
-        tagData: cloneDeep(props.condition.tagData),
+        tagData: cloneDeep(props.initialTagData),
         algorithm: ''
       }
     }
@@ -138,6 +135,12 @@ export default {
       () => props.initialGenreData,
       (newGenreData) => {
         state.genreData = newGenreData
+      }
+    )
+    watch(
+      () => props.initialTagData,
+      (newTagData) => {
+        state.tagData = newTagData
       }
     )
 
@@ -171,13 +174,6 @@ export default {
 
       state.genreArr = newGenreArr
     }
-
-    const selectedTag = computed({
-      get: () => state.tagData,
-      set: (newVal) => {
-        state.tagData = newVal
-      }
-    })
 
     function reflectAlgorithmToStore() {
       store.commit('example/setCalculation', {
@@ -260,12 +256,16 @@ export default {
       state.show_type = value
     }
 
+    function handleSelectTag(tagData) {
+      state.tagData = tagData
+    }
+
     return {
       ...toRefs(state),
       selectedStartDate,
       selectedEndDate,
       handleSelectGenre,
-      selectedTag,
+      handleSelectTag,
       handleSearch,
       handleReset,
       showList,

@@ -25,12 +25,28 @@
       <el-switch size="small" v-model="showDeleted" />
       <div>{{ $t('$trend_index21') }}</div>
     </div>
+
+    <div class="grid-item-flex">
+      <label class="label">{{ $t('$tagInfo') }}</label>
+      <NestedDropDownMenu
+        :menuData="tagData"
+        :selectedMenu="selectedTagMenu"
+        @onSelect="handleSelectTag"
+        :disabled="loadingTag || tagData.length === 0"
+      />
+    </div>
+    <div class="grid-item-flex flex-end">
+      <button class="delete-tag-button" @click="resetTagData">
+        {{ $t('$deleteTag') }}
+      </button>
+    </div>
   </div>
 </template>
 <script>
 import { reactive, toRefs, defineComponent, watch } from 'vue'
 
 import { getChildrenList, searchCategory } from '@/api/genre.js'
+import { getTags } from '@/api/stat.js'
 import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import SearchableDropdownTree from '@/components/SearchableDropdownTree/index.vue'
 
@@ -55,10 +71,14 @@ export default defineComponent({
     selectedMenu: {
       type: Object,
       required: false
+    },
+    selectedTagMenu: {
+      type: Object,
+      required: false
     }
   },
 
-  emits: ['onSelect'],
+  emits: ['onSelect', 'onSelectTag'],
 
   setup(props, { emit }) {
     const state = reactive({
@@ -66,7 +86,9 @@ export default defineComponent({
       loadingCid: '',
       searchedMenuData: [],
       searching: false,
-      showDeleted: false
+      showDeleted: false,
+      tagData: [],
+      loadingTag: false
     })
 
     watch(
@@ -75,6 +97,20 @@ export default defineComponent({
         state.menuData = newMenuData
       }
     )
+
+    watch(
+      () => props.selectedMenu,
+      (newSelectedMenu, oldSelectedMenu) => {
+        if (
+          JSON.stringify(newSelectedMenu) !== JSON.stringify(oldSelectedMenu)
+        ) {
+          fetchTagData()
+        }
+      }
+    )
+    if (props.selectedMenu) {
+      fetchTagData()
+    }
 
     function convertMenuData(apiMenuData) {
       if (!apiMenuData || apiMenuData.length === 0) {
@@ -101,6 +137,7 @@ export default defineComponent({
     }
 
     function handleSelect(menuItem, menuArr) {
+      resetTagData()
       emit('onSelect', menuItem, menuArr)
     }
 
@@ -108,7 +145,7 @@ export default defineComponent({
       try {
         const params = {
           market: props.market,
-          product_type: props.isEnt ? 'ent' : 'pro',
+          product_type: getProduceType(),
           cid_path: cid
         }
         state.loadingCid = cid
@@ -140,7 +177,7 @@ export default defineComponent({
       try {
         const params = {
           market: props.market,
-          product_type: props.isEnt ? 'ent' : 'pro',
+          product_type: getProduceType(),
           keyword
         }
         state.searching = true
@@ -155,12 +192,74 @@ export default defineComponent({
       }
     }
 
+    function getProduceType() {
+      return props.isEnt ? 'ent' : 'pro'
+    }
+
+    async function fetchTagData() {
+      state.tagData = []
+
+      const cid = props.selectedMenu.value
+      if (!cid) return
+
+      if (props.market !== 'rakuten') {
+        return
+      }
+
+      state.loadingTag = true
+
+      try {
+        const res = await getTags({
+          cid_path: cid,
+          product_type: getProduceType()
+        })
+
+        if (res.data.code === 20000) {
+          state.tagData = convertTagMenuData(res.data.data.list)
+        }
+      } catch (e) {
+        state.tagData = []
+      }
+
+      state.loadingTag = false
+    }
+
+    function convertTagMenuData(apiMenuData, tagGroupId, tagGroupLabel) {
+      if (!apiMenuData || apiMenuData.length === 0) {
+        return []
+      }
+
+      return apiMenuData.map((item) => {
+        return {
+          name: item.tg_title ?? item.title,
+          value: item.tg_id ?? item.id,
+          uniqueKey: item.tg_id ?? item.id,
+          hasChildren: !!item.tags,
+          children: convertTagMenuData(item.tags, item.tg_id, item.tg_title),
+          isDeleted: false,
+          isTagGroup: !!item.tg_id,
+          tagGroupId,
+          tagGroupLabel
+        }
+      })
+    }
+
+    function handleSelectTag(menuItem) {
+      emit('onSelectTag', menuItem)
+    }
+
+    function resetTagData() {
+      emit('onSelectTag', null)
+    }
+
     return {
       ...toRefs(state),
       convertMenuData,
       handleSelect,
       handleExpandMenuData,
-      handleSearch
+      handleSearch,
+      handleSelectTag,
+      resetTagData
     }
   }
 })
@@ -188,5 +287,12 @@ export default defineComponent({
   font-size: 12px;
   font-weight: bold;
   word-break: keep-all;
+}
+
+.delete-tag-button {
+  color: #007bff;
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
 }
 </style>

@@ -57,6 +57,7 @@
             :market="market"
             @changeConditionForGenreStatus="changeConditionForGenreStatus"
             :initialGenreData="getInitialGenreData()"
+            :initialTagData="getInitialTagData()"
             :tab="tab"
             :isSimple="isSimple"
           />
@@ -210,9 +211,31 @@ export default {
       state.condition.date_start = params.startDate
       state.condition.date_end = params.endDate
       state.condition.cid_path = params.genreData?.value ?? ''
-      state.condition.tagData = params.tagData
       state.categoryArr = params.genreArr
       state.condition.show_type = params.show_type
+
+      // タグの処理
+      state.condition.tag_group_id = null
+      state.condition.tag_id = null
+      if (params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_group_id = params.tagData.value
+        state.condition.tagInfo = {
+          tgId: params.tagData.value,
+          tgLabel: params.tagData.name,
+          type: 'tag_group_id'
+        }
+      } else if (!params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_id = params.tagData.value
+        state.condition.tagInfo = {
+          tId: params.tagData.value,
+          tLabel: params.tagData.name,
+          type: 'tag_id',
+          value: params.tagData.value,
+          tgId: params.tagData.tagGroupId,
+          tgLabel: params.tagData.tagGroupLabel
+        }
+      }
+
       searchData(params.genreArr)
     }
 
@@ -608,6 +631,24 @@ export default {
       }
     }
 
+    function getInitialTagData() {
+      if (!state.condition.tagInfo || !getInitialGenreData()) {
+        return null
+      }
+
+      if (state.condition.tagInfo.type === 'tag_group_id') {
+        return {
+          value: state.condition.tagInfo.tgId,
+          name: state.condition.tagInfo.tgLabel
+        }
+      }
+
+      return {
+        value: state.condition.tagInfo.tId,
+        name: state.condition.tagInfo.tLabel
+      }
+    }
+
     return {
       ...toRefs(state),
       switchTab,
@@ -625,7 +666,8 @@ export default {
       fixShowType,
       initializeMenuData,
       handleUpdateCategoryArr,
-      getInitialGenreData
+      getInitialGenreData,
+      getInitialTagData
     }
   }
 }

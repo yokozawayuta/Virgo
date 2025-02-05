@@ -6,8 +6,9 @@
       @focus="toggleOpen"
       readonly
       :placeholder="placeholder"
+      :NDisabled="disabled"
     />
-    <div class="nested-menu-container" v-if="isOpen">
+    <div class="nested-menu-container" v-if="isOpen && !disabled">
       <NestedMenu
         :menuData="menuData"
         :loadingValue="loadingValue"
@@ -54,6 +55,10 @@ export default defineComponent({
     loadingValue: {
       type: String,
       default: ''
+    },
+    disabled: {
+      type: Boolean,
+      default: false
     }
   },
   emits: ['onSelect', 'onExpandMenuData'],
