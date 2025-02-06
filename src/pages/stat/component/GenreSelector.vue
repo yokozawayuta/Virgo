@@ -23,7 +23,7 @@
 
     <div class="grid-item-flex flex-end spacing">
       <el-switch size="small" v-model="showDeleted" />
-      <div>{{ $t('$trend_index21') }}</div>
+      <div class="switch-label">{{ $t('$trend_index21') }}</div>
     </div>
 
     <div class="grid-item-flex">
@@ -289,10 +289,15 @@ export default defineComponent({
   word-break: keep-all;
 }
 
+.switch-label {
+  font-size: 12px;
+}
+
 .delete-tag-button {
   color: #007bff;
   cursor: pointer;
   background-color: transparent;
   border: none;
+  font-size: 12px;
 }
 </style>

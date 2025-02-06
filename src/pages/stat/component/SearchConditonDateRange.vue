@@ -1,36 +1,44 @@
 <template>
   <div>
     <div class="dateRangeLayout_vertical">
-      <div>
-        <label for="start-date" class="margin_10">
-          {{ $t('$search_startDate') }}
-        </label>
-        <el-select
-          :modelValue="startMonth"
-          @update:modelValue="updateStartMonth"
-        >
-          <el-option
-            v-for="item in monthArr"
-            :key="item"
-            :label="item"
-            :value="item"
-            @click="validate"
-          />
-        </el-select>
+      <div class="field-wrapper">
+        <div class="field-label">
+          <label for="start-date" class="margin_10">
+            {{ $t('$search_startDate') }}
+          </label>
+        </div>
+        <div>
+          <el-select
+            :modelValue="startMonth"
+            @update:modelValue="updateStartMonth"
+          >
+            <el-option
+              v-for="item in monthArr"
+              :key="item"
+              :label="item"
+              :value="item"
+              @click="validate"
+            />
+          </el-select>
+        </div>
       </div>
-      <div>
-        <label for="end-date" class="margin_10">
-          {{ $t('$search_endDate') }}
-        </label>
-        <el-select :modelValue="endMonth" @update:modelValue="updateEndMonth">
-          <el-option
-            v-for="item in monthArr"
-            :key="item"
-            :label="item"
-            :value="item"
-            @click="validate"
-          />
-        </el-select>
+      <div class="field-wrapper">
+        <div>
+          <label for="end-date" class="margin_10 field-label">
+            {{ $t('$search_endDate') }}
+          </label>
+        </div>
+        <div>
+          <el-select :modelValue="endMonth" @update:modelValue="updateEndMonth">
+            <el-option
+              v-for="item in monthArr"
+              :key="item"
+              :label="item"
+              :value="item"
+              @click="validate"
+            />
+          </el-select>
+        </div>
       </div>
     </div>
     <div class="errorMsg1" v-if="!passValidate && needError">
@@ -135,5 +143,17 @@ export default {
   display: flex;
   justify-content: flex-end;
   margin-top: 5px;
+}
+
+.field-wrapper {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.field-label {
+  word-break: keep-all;
+  font-size: 12px;
+  font-weight: bold;
 }
 </style>
