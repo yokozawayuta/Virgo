@@ -122,7 +122,7 @@ export default {
       default: ''
     }
   },
-  emits: ['changeConditionForGenreStatus'],
+  emits: ['changeCondition'],
 
   setup(props, { emit }) {
     function getInitialState() {
@@ -149,6 +149,13 @@ export default {
       () => props.initialTagData,
       (newTagData) => {
         state.tagData = newTagData
+      }
+    )
+
+    watch(
+      () => props.tab,
+      () => {
+        emit('changeCondition', state)
       }
     )
 
@@ -192,7 +199,7 @@ export default {
 
     function handleSearch() {
       reflectAlgorithmToStore()
-      emit('changeConditionForGenreStatus', state)
+      emit('changeCondition', state)
     }
 
     function handleReset() {

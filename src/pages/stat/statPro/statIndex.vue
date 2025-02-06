@@ -55,7 +55,7 @@
             :monthOption="monthOption"
             :genreMenuData="genreMenuData"
             :market="market"
-            @changeConditionForGenreStatus="changeConditionForGenreStatus"
+            @changeCondition="changeCondition"
             :initialGenreData="getInitialGenreData()"
             :initialTagData="getInitialTagData()"
             :tab="tab"
@@ -165,7 +165,7 @@ export default {
       tabList: [],
       condition: {
         show_type: 'sales',
-        cid_path: []
+        cid_path: ''
       },
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
@@ -207,7 +207,7 @@ export default {
         state.condition.tag_group_id = ''
       }
     }
-    function changeConditionForGenreStatus(params) {
+    function changeCondition(params) {
       state.condition.date_start = params.startDate
       state.condition.date_end = params.endDate
       state.condition.cid_path = params.genreData?.value ?? ''
@@ -662,7 +662,7 @@ export default {
       addTagBreadcrumb,
       clickBreadcrumb,
       changeBreadcrumb,
-      changeConditionForGenreStatus,
+      changeCondition,
       fixShowType,
       initializeMenuData,
       handleUpdateCategoryArr,
