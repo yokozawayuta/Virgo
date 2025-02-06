@@ -65,7 +65,7 @@ export default defineComponent({
 <style scoped>
 .execute-search-buttons {
   gap: 10px;
-  padding: 10px 0 20px;
+  padding-bottom: 20px;
 }
 
 .save-search-conditon-buttons {

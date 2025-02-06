@@ -168,7 +168,7 @@ export default {
 }
 
 .toggle-content {
-  padding: 1rem;
+  padding: 1rem 1rem 0;
   background-color: #fff;
   width: 100%;
 }

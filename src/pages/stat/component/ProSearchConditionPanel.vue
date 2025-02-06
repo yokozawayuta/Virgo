@@ -1,58 +1,66 @@
 <template>
   <SearchConditonFrame @onSearch="handleSearch" @onReset="handleReset">
-    <Toggle>
-      <template #title>{{ $t('$standardParams') }}</template>
-      <template #content>
-        <div>
-          <div class="grid-container-3column">
-            <div class="grid-item-column-1-vertical">
-              <GenreSelector
-                :initialMenuData="genreMenuData"
-                :selectedMenu="genreData"
-                :selectedTagMenu="tagData"
-                :market="market"
-                :isEnt="false"
-                @onSelect="handleSelectGenre"
-                @onSelectTag="handleSelectTag"
-              />
-            </div>
-            <div>
-              <SearchConditonDateRange
-                v-model:startMonth="selectedStartDate"
-                v-model:endMonth="selectedEndDate"
-                :monthArr="monthList"
-              />
-            </div>
-            <div>
-              <div class="grid-item-flex" v-if="showList.length > 0">
-                <label>
-                  {{ $t('$salesEstimate') }}
-                  <br />
-                  ({{ $t('$indicator') }})
-                </label>
-                <el-select
-                  :modelValue="show_type"
-                  @update:modelValue="handleChangeShowType"
-                >
-                  <el-option
-                    v-for="item in showList"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                  />
-                </el-select>
+    <div class="search-condition-frame">
+      <div class="standard-params">
+        <Toggle>
+          <template #title>{{ $t('$standardParams') }}</template>
+          <template #content>
+            <div class="standard-params-content">
+              <div class="form-col">
+                <GenreSelector
+                  :initialMenuData="genreMenuData"
+                  :selectedMenu="genreData"
+                  :selectedTagMenu="tagData"
+                  :market="market"
+                  :isEnt="false"
+                  @onSelect="handleSelectGenre"
+                  @onSelectTag="handleSelectTag"
+                />
+              </div>
+              <div class="form-col">
+                <SearchConditonDateRange
+                  v-model:startMonth="selectedStartDate"
+                  v-model:endMonth="selectedEndDate"
+                  :monthArr="monthList"
+                />
+              </div>
+              <div class="form-col">
+                <div class="field-wrapper" v-if="showList.length > 0">
+                  <div>
+                    <label class="field-label">
+                      {{ $t('$salesEstimate') }}
+                      <br />
+                      ({{ $t('$indicator') }})
+                    </label>
+                  </div>
+                  <div>
+                    <el-select
+                      :modelValue="show_type"
+                      @update:modelValue="handleChangeShowType"
+                    >
+                      <el-option
+                        v-for="item in showList"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                      />
+                    </el-select>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </template>
-    </Toggle>
-    <Toggle :fullWidth="true" :isOpen="false">
-      <template #title>{{ $t('$detailParams') }}</template>
-      <template #content>
-        <SelectAlgorithmsRadio :market="market" v-model="algorithm" />
-      </template>
-    </Toggle>
+          </template>
+        </Toggle>
+      </div>
+      <div class="detail-params">
+        <Toggle :fullWidth="true">
+          <template #title>{{ $t('$detailParams') }}</template>
+          <template #content>
+            <SelectAlgorithmsRadio :market="market" v-model="algorithm" />
+          </template>
+        </Toggle>
+      </div>
+    </div>
   </SearchConditonFrame>
 </template>
 <script>
@@ -276,35 +284,28 @@ export default {
 </script>
 <style scoped>
 .search-condition-frame {
-  padding: 20px;
-}
-
-.grid-container-3column {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.grid-item {
-  text-align: center;
-}
-
-.grid-item-flex {
   display: flex;
-  justify-content: flex-start;
-  gap: 10px;
-  align-items: center;
+  gap: 50px;
 }
 
-.grid-item-flex-end {
+.standard-params-content {
+  display: flex;
+  gap: 30px;
+}
+
+.form-col {
+  width: 200px;
+}
+
+.field-wrapper {
   display: flex;
   gap: 10px;
-  justify-content: flex-end;
-  align-items: center;
 }
 
-.grid-item-column-1 {
-  grid-column: 1;
+.field-label {
+  word-break: keep-all;
+  font-size: 12px;
+  font-weight: bold;
 }
 
 .blue-text {
@@ -314,19 +315,5 @@ export default {
   &:hover {
     text-decoration: underline;
   }
-}
-
-.errorMsg1 {
-  color: red;
-  font-size: 12px;
-  height: 12px;
-  line-height: 12px;
-  margin-left: 5px;
-}
-
-.grid-item-column-1-vertical {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 </style>
