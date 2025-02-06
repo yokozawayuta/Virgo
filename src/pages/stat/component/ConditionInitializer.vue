@@ -315,7 +315,13 @@ export default {
         }
       }
 
-      emit('search', props.categoryArr)
+      const categoryArr =
+        props.categoryArr.length > 0
+          ? props.categoryArr
+          : [{ title: $t('$condition5'), cid_path: '', unique_key: '' }]
+      emit('onUpdateCategoryArr', categoryArr)
+
+      emit('search', categoryArr)
     }
 
     onMounted(async () => {

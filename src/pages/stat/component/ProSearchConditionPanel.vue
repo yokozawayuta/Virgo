@@ -114,7 +114,7 @@ export default {
       default: ''
     }
   },
-  emits: ['changeConditionForGenreStatus'],
+  emits: ['changeCondition'],
 
   setup(props, { emit }) {
     function getInitialState() {
@@ -184,7 +184,7 @@ export default {
 
     function handleSearch() {
       reflectAlgorithmToStore()
-      emit('changeConditionForGenreStatus', state)
+      emit('changeCondition', state)
     }
 
     function handleReset() {
