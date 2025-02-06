@@ -144,6 +144,13 @@ export default {
       }
     )
 
+    watch(
+      () => props.tab,
+      () => {
+        emit('changeCondition', state)
+      }
+    )
+
     const selectedStartDate = computed({
       get: () => state.startDate,
       set: (newVal) => {
