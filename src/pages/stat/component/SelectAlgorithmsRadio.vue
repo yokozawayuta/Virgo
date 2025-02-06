@@ -1,19 +1,22 @@
 <template>
   <!-- stat begin-->
-  <div v-if="calculationMap?.get(market)?.list?.length > 1">
-    <el-radio-group
-      :modelValue="defaultCalculation"
-      @update:modelValue="update"
-    >
-      <el-radio
-        :label="item.value"
-        v-for="item in calculationMap.get(market).list"
-        :key="item.value"
+  <div class="flex">
+    <div class="label">{{ $t('$condition25') }}</div>
+    <div v-if="calculationMap?.get(market)?.list?.length > 1">
+      <el-radio-group
+        :modelValue="defaultCalculation"
+        @update:modelValue="update"
       >
-        {{ item.label }}
-      </el-radio>
-    </el-radio-group>
-    <p>{{ calculationMap.get(market).tooltip }}</p>
+        <el-radio
+          :label="item.value"
+          v-for="item in calculationMap.get(market).list"
+          :key="item.value"
+        >
+          {{ item.label }}
+        </el-radio>
+      </el-radio-group>
+      <p>{{ calculationMap.get(market).tooltip }}</p>
+    </div>
   </div>
   <!-- stat end -->
 </template>
@@ -170,5 +173,16 @@ export default {
   font-weight: 700;
   margin: 5px;
   text-align: center;
+}
+
+.flex {
+  display: flex;
+  gap: 30px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 8px;
 }
 </style>
