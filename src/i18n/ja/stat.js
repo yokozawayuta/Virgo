@@ -221,6 +221,12 @@ const condition = {
   $standardParams: '基本項目',
   $salesEstimate: '販売推計',
   $indicator: '指標',
+  $enterManufacturerName: 'メーカー名を入力',
+  $enterShopName: 'ショップ名を入力',
+  $enterBrandName: 'ブランド名を入力',
+  $minPrice_filter: '最小価格',
+  $maxPrice_filter: '最大価格',
+  $genderCategory: '性別区分',
   $detailParams: '詳細条件'
 }
 

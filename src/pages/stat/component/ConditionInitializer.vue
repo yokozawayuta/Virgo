@@ -476,7 +476,8 @@ export default {
     }
 
     return {
-      clickAll
+      clickAll,
+      authVisibleMap
     }
   }
 }

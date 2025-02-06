@@ -219,6 +219,12 @@ const condition = {
   $standardParams: '基本参数',
   $salesEstimate: '销售估计',
   $indicator: '指标',
+  $enterManufacturerName: '输入制造商名称',
+  $enterShopName: '输入店铺名称',
+  $enterBrandName: '输入品牌名称',
+  $minPrice_filter: '最低价格',
+  $maxPrice_filter: '最高价格',
+  $genderCategory: '性别分类',
   $detailParams: '详细参数'
 }
 

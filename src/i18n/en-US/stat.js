@@ -224,6 +224,12 @@ const condition = {
   $standardParams: 'Basic Parameters',
   $salesEstimate: 'Sales Estimate',
   $indicator: 'Indicator',
+  $enterManufacturerName: 'Enter Manufacturer Name',
+  $enterShopName: 'Enter Shop Name',
+  $enterBrandName: 'Enter Brand Name',
+  $minPrice_filter: 'Minimum Price',
+  $maxPrice_filter: 'Maximum Price',
+  $genderCategory: 'Gender Category',
   $detailParams: 'Advanced Parameters'
 }
 
