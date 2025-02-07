@@ -1,11 +1,12 @@
 <template>
-  <div v-if="tab === '7'">
+  <div>
     <Toggle fullWidth="true">
       <template #title>
         {{ $t('$stat_show_category') }}
       </template>
       <template #content>
-        <div class="grid-container-6column">
+        <!-- ジャンル価格分布 -->
+        <div v-if="tab === '7'" class="grid-container-6column">
           <div class="grid-item">
             <label>
               {{
@@ -99,6 +100,10 @@
             ></NSelect>
           </div>
         </div>
+        <div class="partial-border-container">
+          <label class="algo-label">{{ $t('$condition25') }}</label>
+          <SelectAlgorithmsRadio :market="market" v-model="algorithm" />
+        </div>
       </template>
     </Toggle>
   </div>
@@ -110,17 +115,24 @@ import { cloneDeep } from 'lodash'
 
 import Toggle from 'src/components/Toggle.vue'
 
+import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
+
 import { $t } from '@/boot/i18n'
 import NSelect from '@/components/form/NSelect.vue'
+import store from '@/store/index.js'
 
 export default {
   name: 'EntSearchConditionPanel',
   components: {
     Toggle,
-
+    SelectAlgorithmsRadio,
     NSelect
   },
   props: {
+    market: {
+      type: String,
+      default: () => 'rakuten'
+    },
     tab: {
       type: String,
       default: () => '1'
@@ -181,7 +193,9 @@ export default {
         makerDisplayNumDisabled: false,
         differNumDisabled: false,
         differPriceDisabled: false,
-        priceMaxDisabled: false
+        priceMaxDisabled: false,
+        // アルゴリズム
+        algorithm: ''
       }
     }
 
@@ -297,7 +311,15 @@ export default {
       }
     }
 
+    function reflectAlgorithmToStore() {
+      store.commit('example/setCalculation', {
+        market: props.market,
+        calculation: state.algorithm
+      })
+    }
+
     function onChangeDetailState() {
+      reflectAlgorithmToStore()
       emit('onChangeDetailState', state)
     }
 
@@ -418,5 +440,25 @@ export default {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 10px;
+}
+
+.partial-border-container {
+  position: relative;
+  display: flex;
+
+  gap: 40px;
+}
+
+.partial-border-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%; /* 左側 30% のみ */
+  border-top: 1px solid #dcdfe6;
+}
+
+.algo-label {
+  margin-top: 6px;
 }
 </style>

@@ -13,6 +13,7 @@
     />
 
     <EntSearchConditionDetail
+      :market="market"
       :tab="tab"
       :condition="condition"
       :searchPanelCondition="searchPanelCondition"
