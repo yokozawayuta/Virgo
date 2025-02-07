@@ -4,7 +4,7 @@
       :modelValue="modelValue"
       v-bind="$attrs"
       @update:modelValue="changeSelect"
-      :disabled="isSelectDisabled"
+      :disabled="disabled"
     >
       <el-option
         v-for="item in dataList"
@@ -17,7 +17,7 @@
   </div>
 </template>
 <script>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 export default {
   name: 'NSelect',
   props: {
@@ -42,7 +42,7 @@ export default {
     function changeSelect(value) {
       emit('update:modelValue', value)
     }
-    const isSelectDisabled = computed(() => props.disabled)
+
     function showError(message) {
       isShow.value = true
       errorMsg.value = message
@@ -50,7 +50,6 @@ export default {
     return {
       isShow,
       errorMsg,
-      isSelectDisabled,
       changeSelect,
       showError
     }
