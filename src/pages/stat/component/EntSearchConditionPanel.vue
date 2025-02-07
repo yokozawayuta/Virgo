@@ -6,17 +6,26 @@
   >
     <EntSearchConditionFilter
       :condition="condition"
+      :searchPanelCondition="searchPanelCondition"
       :authVisibleMap="authVisibleMap"
       :market="market"
       @onChangeFilterState="handleChangeFilterState"
     />
+
+    <EntSearchConditionDetail
+      :tab="tab"
+      :condition="condition"
+      :searchPanelCondition="searchPanelCondition"
+      @onChangeDetailState="handleChangeDetailState"
+    />
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, computed, toRefs } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
+import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
 import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 
@@ -24,9 +33,14 @@ export default {
   name: 'EntSearchConditionPanel',
   components: {
     SearchConditonFrame,
-    EntSearchConditionFilter
+    EntSearchConditionFilter,
+    EntSearchConditionDetail
   },
   props: {
+    tab: {
+      type: String,
+      default: () => '1'
+    },
     condition: {
       type: Object,
       default: () => ({})
@@ -45,8 +59,10 @@ export default {
   setup(props, { emits }) {
     function getInitialState() {
       return {
+        // ent/indexのパラメータ
         market: props.market,
-
+        group_type: cloneDeep(props.condition.group_type) || 'maker',
+        // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
         shop_title: cloneDeep(props.condition.shop_title),
         unique_shop_code: cloneDeep(props.condition.unique_shop_code),
@@ -54,11 +70,23 @@ export default {
         brand_id: cloneDeep(props.condition.brand_id),
         price_start: cloneDeep(props.condition.price_start),
         price_end: cloneDeep(props.condition.price_end),
-        gender: cloneDeep(props.condition.gender)
+        gender: cloneDeep(props.condition.gender),
+
+        // 詳細条件のパラメータ
+        makerDisplayNum: cloneDeep(props.condition.makerDisplayNum),
+        cutType: cloneDeep(props.condition.cutType),
+        differ_num: cloneDeep(props.condition.differ_num),
+        differ_price: cloneDeep(props.condition.differ_price),
+        other_price: cloneDeep(props.condition.include_threshold_statistics),
+        is_include_others: cloneDeep(props.condition.is_include_others)
       }
     }
 
     const state = reactive(getInitialState(props))
+
+    const searchPanelCondition = computed(() => {
+      return { ...state }
+    })
 
     function handleChangeFilterState(val) {
       state.maker_title = val.maker_title
@@ -71,37 +99,24 @@ export default {
       state.gender = val.gender
     }
 
+    function handleChangeDetailState(val) {
+      console.log('handleChangeDetailState', val)
+      state.makerDisplayNum = val.makerDisplayNum
+      state.cutType = val.cutType
+      state.differ_num = val.differ_num
+      state.differ_price = val.differ_price
+      state.price_start = val.priceStart
+      state.price_end = val.priceEnd
+      state.other_price = val.other_price
+      state.is_include_others = val.is_include_others
+    }
+
     return {
       ...toRefs(state),
-      handleChangeFilterState
+      searchPanelCondition,
+      handleChangeFilterState,
+      handleChangeDetailState
     }
   }
 }
 </script>
-
-<style scoped>
-.grid-container-3column {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.grid-item {
-  text-align: center;
-}
-.grid-item-flex {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
-}
-
-.grid-item-flex label {
-  white-space: nowrap; /* テキストの折り返しを防止 */
-}
-
-.grid-item-column-1-vertical {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-</style>
