@@ -54,7 +54,6 @@
             :condition="condition"
             :monthOption="monthOption"
             :genreMenuData="genreMenuData"
-            :market="market"
             @changeCondition="changeCondition"
             :initialGenreData="getInitialGenreData()"
             :initialTagData="getInitialTagData()"

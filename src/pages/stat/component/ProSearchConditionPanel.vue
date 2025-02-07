@@ -11,7 +11,7 @@
                   :initialMenuData="genreMenuData"
                   :selectedMenu="genreData"
                   :selectedTagMenu="tagData"
-                  :market="market"
+                  :market="condition.market"
                   :isEnt="false"
                   @onSelect="handleSelectGenre"
                   @onSelectTag="handleSelectTag"
@@ -56,7 +56,10 @@
         <Toggle :fullWidth="true">
           <template #title>{{ $t('$detailParams') }}</template>
           <template #content>
-            <SelectAlgorithmsRadio :market="market" v-model="algorithm" />
+            <SelectAlgorithmsRadio
+              :market="condition.market"
+              v-model="algorithm"
+            />
           </template>
         </Toggle>
       </div>
@@ -104,10 +107,6 @@ export default {
     genreMenuData: {
       type: Array,
       default: () => []
-    },
-    market: {
-      type: String,
-      required: true
     },
     initialGenreData: {
       type: Object,
@@ -192,7 +191,7 @@ export default {
 
     function reflectAlgorithmToStore() {
       store.commit('example/setCalculation', {
-        market: props.market,
+        market: props.condition.market,
         calculation: state.algorithm
       })
     }
