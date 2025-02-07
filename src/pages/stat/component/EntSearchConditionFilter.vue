@@ -193,6 +193,10 @@ export default {
       type: Object,
       default: () => ({})
     },
+    searchPanelCondition: {
+      type: Object,
+      default: () => ({})
+    },
     authVisibleMap: {
       type: Object,
       default: () => ({})

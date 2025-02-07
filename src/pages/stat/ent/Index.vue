@@ -50,6 +50,7 @@
         <div class="mainBox">
           <EntSearchConditionPanel
             v-if="conditionRef"
+            :tab="tab"
             :condition="condition"
             :market="market"
             :authVisibleMap="conditionRef.authVisibleMap"
