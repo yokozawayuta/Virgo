@@ -99,7 +99,6 @@
             ></NSelect>
           </div>
         </div>
-        <div>{{ state }}</div>
       </template>
     </Toggle>
   </div>
