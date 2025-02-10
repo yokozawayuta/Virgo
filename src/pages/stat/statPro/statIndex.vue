@@ -217,6 +217,7 @@ export default {
       // タグの処理
       state.condition.tag_group_id = null
       state.condition.tag_id = null
+      state.condition.tagInfo = {}
       if (params.tagData?.isTagGroup && params.tagData?.value) {
         state.condition.tag_group_id = params.tagData.value
         state.condition.tagInfo = {
