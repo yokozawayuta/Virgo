@@ -1,4 +1,5 @@
 <template>
+  <div id="marker-trend-index" />
   <ResultFrame>
     <Line3
       v-if="isSimple && finish && !loading"
@@ -61,9 +62,7 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'tag',
-        show_type: props.condition.show_type === 'sales'
-          ? 'sales'
-          : 'num'
+        show_type: props.condition.show_type === 'sales' ? 'sales' : 'num'
       }
       state.data = {}
       state.dataShowType = params.show_type
@@ -75,6 +74,10 @@ export default {
             state.data = res.data.data
             state.finish = true
           }
+          // scroll
+          document
+            .getElementById('marker-trend-index')
+            .scrollIntoView({ behavior: 'smooth' })
         })
         .finally(() => {
           state.loading = false
@@ -84,9 +87,7 @@ export default {
     function handleDownload(type) {
       let params = {
         ...props.condition,
-        show_type: props.condition.show_type === 'sales'
-          ? 'sales'
-          : 'num',
+        show_type: props.condition.show_type === 'sales' ? 'sales' : 'num',
         dl_type: type
       }
       params.segment_type = 'tag'

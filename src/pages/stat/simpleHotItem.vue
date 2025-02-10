@@ -1,4 +1,5 @@
 <template>
+  <div id="simple-hot-item" />
   <div class="mainBox" v-show="!loading">
     <ResultFrame>
       <!-- <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList> -->
@@ -510,6 +511,10 @@ export default {
                 ? numFormat(res.data.data.summary.avg_price)
                 : '-'
             }
+            // scroll
+            document
+              .getElementById('simple-hot-item')
+              .scrollIntoView({ behavior: 'smooth' })
           } else {
             state.tableData = []
             ElMessage.error(res.data.message)
