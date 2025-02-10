@@ -59,6 +59,7 @@
             :initialTagData="getInitialTagData()"
             :tab="tab"
             :isSimple="isSimple"
+            :categoryArr="categoryArr"
           />
 
           <div>

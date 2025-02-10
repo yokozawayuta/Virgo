@@ -119,6 +119,10 @@ export default {
     tab: {
       type: String,
       default: ''
+    },
+    categoryArr: {
+      type: Array,
+      default: () => []
     }
   },
   emits: ['changeCondition'],
@@ -132,11 +136,12 @@ export default {
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
-        algorithm: ''
+        algorithm: '',
+        genreArr: cloneDeep(props.categoryArr)
       }
     }
 
-    const state = reactive(getInitialState(props))
+    const state = reactive(getInitialState())
 
     watch(
       () => props.initialGenreData,

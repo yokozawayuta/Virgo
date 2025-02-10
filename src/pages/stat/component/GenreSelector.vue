@@ -199,7 +199,7 @@ export default defineComponent({
     async function fetchTagData() {
       state.tagData = []
 
-      const cid = props.selectedMenu.value
+      const cid = props.selectedMenu?.value
       if (!cid) return
 
       if (props.market !== 'rakuten') {
