@@ -145,6 +145,7 @@
               v-model="price_end"
               type="number"
               @change="updatePrice('price_end')"
+              :disabled="priceMaxDisabled"
               placeholder="200000"
             ></el-input>
           </div>
@@ -175,7 +176,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, computed } from 'vue'
+import { reactive, toRefs, computed, watch, onMounted } from 'vue'
 
 import { searchMaker, searchShop, searchBrand } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
@@ -223,6 +224,8 @@ export default {
       makerOptions: [],
       shopOptions: [],
       brandOptions: [],
+
+      priceMaxDisabled: props.searchPanelCondition.priceMaxDisabled || false,
 
       market: props.market,
       authVisibleMap: props.authVisibleMap
@@ -433,6 +436,23 @@ export default {
       state[target] = []
     }
 
+    onMounted(() => {
+      emit('onChangeFilterState', state)
+    })
+
+    watch(
+      () => props.searchPanelCondition.priceMaxDisabled,
+      (newVal, oldVal) => {
+        state.priceMaxDisabled = newVal
+      }
+    )
+
+    watch(
+      () => props.searchPanelCondition.price_end,
+      (newVal, oldVal) => {
+        state.price_end = newVal
+      }
+    )
     return {
       ...toRefs(state),
       remoteMaker,
