@@ -59,6 +59,7 @@
             :initialTagData="getInitialTagData()"
             :tab="tab"
             :isSimple="isSimple"
+            :categoryArr="categoryArr"
           />
 
           <div>
@@ -112,7 +113,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed, nextTick } from 'vue'
+import { reactive, toRefs, computed, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { cloneDeep, isEqual } from 'lodash'
@@ -153,7 +154,6 @@ export default {
     const state = reactive({
       conditionFinish: false,
       conditionRef: null,
-      TopconditionRef: null,
       scaleRef: null,
       hotItemRef: null,
       hotShopRef: null,
@@ -171,6 +171,13 @@ export default {
       genreMenuData: [],
       categoryArr: []
     })
+
+    watch(
+      () => state.tab,
+      () => {
+        searchData(state.categoryArr)
+      }
+    )
 
     function handleUpdateCategoryArr(arr) {
       state.categoryArr = arr
@@ -216,6 +223,7 @@ export default {
       // タグの処理
       state.condition.tag_group_id = null
       state.condition.tag_id = null
+      state.condition.tagInfo = {}
       if (params.tagData?.isTagGroup && params.tagData?.value) {
         state.condition.tag_group_id = params.tagData.value
         state.condition.tagInfo = {
@@ -276,7 +284,6 @@ export default {
           name: 'stat',
           query: { type: state.tab, Cpage: state.market }
         })
-        state.TopconditionRef.searchData()
       }
     }
     function handleResearch(params) {
@@ -323,6 +330,7 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
+      console.log(categoryArr)
       const conditionList = localStorage.getItem(
         state.market + 'proSearchCondition'
       )
@@ -496,15 +504,11 @@ export default {
     })
 
     async function changeCid(param) {
+      state.condition.tag_group_id = null
+      state.condition.tag_id = null
+      state.condition.tagInfo = {}
+
       if (!param.unique_key) {
-        // state.condition.cid_path = param.cid_path
-        // state.conditionRef.setCurrentKey(null)
-        // Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
-        //   (key) => {
-        //     state.conditionRef.treeRef.store.nodesMap[key].expanded = false
-        //   }
-        // )
-        // searchData([param])
         state.conditionRef.clickAll()
         state.tab = '1'
         if (isSimple) {
@@ -534,6 +538,11 @@ export default {
       if (param.type !== 'tag') {
         state.condition.tag_group_id = param.tgId
         delete state.condition.tag_id
+        state.condition.tagInfo = {
+          tgId: param.tgId,
+          tgLabel: param.tgLabel,
+          type: 'tag_group_id'
+        }
         searchData()
         const index = state.breadCrumb.length - 2
         if (state.breadCrumb[index].type === 'tag') {
@@ -638,13 +647,15 @@ export default {
       if (state.condition.tagInfo.type === 'tag_group_id') {
         return {
           value: state.condition.tagInfo.tgId,
-          name: state.condition.tagInfo.tgLabel
+          name: state.condition.tagInfo.tgLabel,
+          isTagGroup: true
         }
       }
 
       return {
         value: state.condition.tagInfo.tId,
-        name: state.condition.tagInfo.tLabel
+        name: state.condition.tagInfo.tLabel,
+        isTagGroup: false
       }
     }
 
