@@ -5,6 +5,69 @@
         {{ $t('$stat_show_category') }}
       </template>
       <template #content>
+        <!-- JAN別人気商品・人気商品・人気ショップ -->
+        <div
+          v-if="tab === '3' || tab === '4' || tab === '5'"
+          class="popular-container-flex"
+        >
+          <div class="grid-item-column-1-vertical-center">
+            <label>{{ $t('$stat_rank') }}</label>
+            <NSelect
+              v-model="sort_type"
+              :dataList="sortList"
+              Id="showSortId"
+              @change="onChangeDetailState"
+            ></NSelect>
+          </div>
+
+          <div v-if="tab === '3' || tab === '5'">
+            <div class="label-bottom-margin">
+              <label>
+                {{ $t('$stat_search_btn') }}
+              </label>
+            </div>
+
+            <div class="grid-container-2column">
+              <div class="grid-item-flex">
+                <label>{{ $t('$stat_key_like') }}</label>
+                <el-input
+                  v-model="keywordLike"
+                  @input="onChangeKeyWord"
+                  :placeholder="$t('$stat_key_like_placholder')"
+                  class="keyword-input"
+                ></el-input>
+              </div>
+              <div class="grid-item-flex">
+                <label>{{ $t('$stat_key_all') }}</label>
+                <el-input
+                  v-model="keywordAll"
+                  :placeholder="$t('$stat_key_all_placholder')"
+                  @input="onChangeKeyWord"
+                  class="keyword-input"
+                ></el-input>
+              </div>
+
+              <div class="grid-item-flex">
+                <label>{{ $t('$stat_key_or') }}</label>
+                <el-input
+                  v-model="keywordOr"
+                  :placeholder="$t('$stat_key_or_placholder')"
+                  @input="onChangeKeyWord"
+                  class="keyword-input"
+                ></el-input>
+              </div>
+              <div class="grid-item-flex">
+                <label>{{ $t('$stat_key_not') }}</label>
+                <el-input
+                  v-model="keywordNot"
+                  :placeholder="$t('$stat_key_not_placholder')"
+                  @input="onChangeKeyWord"
+                  class="keyword-input"
+                ></el-input>
+              </div>
+            </div>
+          </div>
+        </div>
         <!-- ジャンル価格分布 -->
         <div v-if="tab === '7'" class="grid-container-6column">
           <div class="grid-item">
@@ -100,8 +163,11 @@
             ></NSelect>
           </div>
         </div>
-        <div class="partial-border-container">
-          <label class="algo-label">{{ $t('$condition25') }}</label>
+        <div
+          :class="{
+            'partial-border-container': tab !== '1' && tab !== '2'
+          }"
+        >
           <SelectAlgorithmsRadio :market="market" v-model="algorithm" />
         </div>
       </template>
@@ -111,7 +177,7 @@
 <script>
 import { reactive, toRefs, computed, watch } from 'vue'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, trim } from 'lodash'
 
 import Toggle from 'src/components/Toggle.vue'
 
@@ -158,7 +224,32 @@ export default {
         // 基本項目のパラメータ 表示や切り替える用途
         group_type: computed(() => props.condition.group_type || 'maker'),
         show_type: computed(() => props.condition.show_type || '0'),
+
         // 詳細条件のパラメータ
+        // 詳細条件：Jan別人気標品
+        sort_type: cloneDeep(props.condition.sort_type) || 'total',
+        sortList: computed(() => [
+          { value: 'first_month', label: $t('$stat_first_month') },
+          { value: 'last_month', label: $t('$stat_last_month') },
+          { value: 'total', label: $t('$stat_total') }
+        ]),
+        keyword: props.condition.keyword
+          ? cloneDeep(props.condition.keyword)
+          : {
+              key: '',
+              value: {
+                have: '',
+                all: '',
+                or: '',
+                not: ''
+              }
+            },
+        keywordLike: '',
+        keywordOr: '',
+        keywordAll: '',
+        keywordNot: '',
+
+        // 詳細条件：ジャンル価格分布
         makerDisplayNum: cloneDeep(props.condition.makerDisplayNum) || 10,
         makerDisplayNumList:
           cloneDeep(props.condition.makerDisplayNumList) ||
@@ -201,6 +292,68 @@ export default {
 
     const state = reactive(getInitialState(props))
 
+    // tab３．5,７JAN別人気商品・人気商品・人気ショップの処理ーーーーー
+
+    function onChangeKeyWord() {
+      const obj = {
+        key: '',
+        value: {
+          have: '',
+          all: '',
+          or: '',
+          not: ''
+        }
+      }
+      if (state.keywordLike !== '') {
+        obj.key += trim(state.keywordLike)
+        obj.value.have = trim(state.keywordLike)
+      }
+      if (state.keywordAll !== '') {
+        if (obj.key) {
+          obj.key += '&&' + '"' + state.keywordAll + '"'
+        } else {
+          obj.key += '"' + state.keywordAll + '"'
+        }
+
+        obj.value.all = trim(state.keywordAll)
+      }
+      if (state.keywordOr !== '') {
+        state.keywordOr = state.keywordOr.replace(/\s/gi, ' ')
+        const arr = state.keywordOr.split(' ')
+        obj.value.or = trim(state.keywordOr)
+        arr.forEach((item, index) => {
+          if (item !== '') {
+            if (obj.key) {
+              if (index === 0) {
+                obj.key += '&&' + item
+              } else {
+                obj.key += '||' + item
+              }
+            } else {
+              obj.key += item
+            }
+          }
+        })
+      }
+      if (state.keywordNot !== '') {
+        state.keywordNot = state.keywordNot.replace(/\s/gi, ' ')
+        obj.value.not = trim(state.keywordNot)
+        const arr = state.keywordNot.split(' ')
+        arr.forEach((item, index) => {
+          if (item !== '') {
+            if (index === 0 && obj.key) {
+              obj.key += '&& -' + item
+            } else {
+              obj.key += '-' + item
+            }
+          }
+        })
+      }
+      state.keyword = obj
+      onChangeDetailState()
+    }
+
+    // tab7のジャンル価格分布の処理ーーーーー
     function changeDifferPrice() {
       state.differ_price = state.differ_price.replace(/\D/g, '')
       if (state.cutType === '1') {
@@ -410,13 +563,24 @@ export default {
       changeDifferPrice,
       changePriceMin,
       changePriceMax,
-      onChangeDetailState
+      onChangeDetailState,
+      onChangeKeyWord
     }
   }
 }
 </script>
 
 <style scoped>
+.popular-container-flex {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 20px;
+}
+
+.label-bottom-margin {
+  margin-bottom: 5px;
+}
+
 .grid-item {
   text-align: center;
 }
@@ -425,6 +589,10 @@ export default {
   justify-content: space-between;
   gap: 10px;
   align-items: center;
+}
+
+.keyword-input {
+  width: 300px;
 }
 
 .grid-item-flex label {
@@ -436,6 +604,21 @@ export default {
   flex-direction: column;
   gap: 10px;
 }
+
+.grid-item-column-1-vertical-center {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.grid-container-2column {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  row-gap: 20px; /* 縦方向の間隔を20pxに */
+}
+
 .grid-container-6column {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
