@@ -123,6 +123,10 @@ export default {
     categoryArr: {
       type: Array,
       default: () => []
+    },
+    isSimple: {
+      type: Boolean,
+      default: false
     }
   },
   emits: ['changeCondition'],
