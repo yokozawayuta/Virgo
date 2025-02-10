@@ -6,9 +6,10 @@
   >
     <EntSearchConditionFilter
       :condition="condition"
-      :searchPanelCondition="searchPanelCondition"
       :authVisibleMap="authVisibleMap"
       :market="market"
+      :entConditionPanelPriceEnd="price_end"
+      :priceMaxDisabled="priceMaxDisabled"
       @onChangeFilterState="handleChangeFilterState"
     />
 
@@ -16,7 +17,8 @@
       :market="market"
       :tab="tab"
       :condition="condition"
-      :searchPanelCondition="searchPanelCondition"
+      :price_start="price_start"
+      :price_end="price_end"
       @onChangeDetailState="handleChangeDetailState"
       @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
       @onCulculatePriceEnd="handleCulculatePriceEnd"
@@ -24,7 +26,7 @@
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, computed, toRefs } from 'vue'
+import { reactive, toRefs } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -88,10 +90,6 @@ export default {
 
     const state = reactive(getInitialState(props))
 
-    const searchPanelCondition = computed(() => {
-      return { ...state }
-    })
-
     function handleChangeFilterState(val) {
       state.maker_title = val.maker_title
       state.shop_title = val.shop_title
@@ -131,7 +129,6 @@ export default {
 
     return {
       ...toRefs(state),
-      searchPanelCondition,
       handleChangeFilterState,
       handleChangeDetailState,
       handleChangePriceMaxDisabled,

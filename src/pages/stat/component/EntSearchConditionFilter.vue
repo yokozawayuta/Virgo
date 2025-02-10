@@ -205,6 +205,14 @@ export default {
     market: {
       type: String,
       default: 'rakuten'
+    },
+    entConditionPanelPriceEnd: {
+      type: Number,
+      default: 200000
+    },
+    priceMaxDisabled: {
+      type: Boolean,
+      default: false
     }
   },
   emit: ['onChangeMaker'],
@@ -216,7 +224,7 @@ export default {
       brand_title: props.condition.brand_title,
       brand_id: props.condition.brand_id,
       price_start: props.condition.price_start || '0',
-      price_end: props.condition.price_end || '200000',
+      price_end: props.condition.price_end || props.entConditionPanelPriceEnd,
       gender: props.condition.gender,
       makerLoading: false,
       shopLoading: false,
@@ -224,8 +232,6 @@ export default {
       makerOptions: [],
       shopOptions: [],
       brandOptions: [],
-
-      priceMaxDisabled: props.searchPanelCondition.priceMaxDisabled || false,
 
       market: props.market,
       authVisibleMap: props.authVisibleMap
@@ -441,15 +447,16 @@ export default {
     })
 
     watch(
-      () => props.searchPanelCondition.priceMaxDisabled,
+      () => props.priceMaxDisabled,
       (newVal, oldVal) => {
         state.priceMaxDisabled = newVal
       }
     )
 
     watch(
-      () => props.searchPanelCondition.price_end,
+      () => props.entConditionPanelPriceEnd,
       (newVal, oldVal) => {
+        console.log('price_end filter', newVal, oldVal)
         state.price_end = newVal
       }
     )

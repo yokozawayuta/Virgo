@@ -196,6 +196,14 @@ export default {
     group_type: {
       type: String,
       default: 'maker'
+    },
+    price_start: {
+      type: Number,
+      default: 0
+    },
+    price_end: {
+      type: Number,
+      default: 0
     }
   },
   emit: [
@@ -372,19 +380,17 @@ export default {
     // 金額範囲の自動計算
     function watchDifferPrice() {
       if (state.other_price * 1 > 0) {
-        if (props.searchPanelCondition.price_start > 0) {
+        if (props.price_start > 0) {
           state.differ_price =
             Math.floor(
-              (props.searchPanelCondition.price_end -
-                props.searchPanelCondition.price_start) /
+              (props.price_end - props.price_start) /
                 (state.differ_num - 2) /
                 100
             ) * 100
         } else {
           state.differ_price =
             Math.floor(
-              (props.searchPanelCondition.price_end -
-                props.searchPanelCondition.price_start) /
+              (props.price_end - props.price_start) /
                 (state.differ_num - 1) /
                 100
             ) * 100
@@ -392,10 +398,7 @@ export default {
       } else {
         state.differ_price =
           Math.floor(
-            (props.searchPanelCondition.price_end -
-              props.searchPanelCondition.price_start) /
-              state.differ_num /
-              100
+            (props.price_end - props.price_start) / state.differ_num / 100
           ) * 100
       }
     }
@@ -403,21 +406,20 @@ export default {
     // 価格の最大値を自動設定
     function watchPriceEnd() {
       if (state.other_price * 1 > 0) {
-        if (props.searchPanelCondition.price_start > 0) {
+        if (props.price_start > 0) {
           state.culculatePriceEnd =
-            (props.searchPanelCondition.price_start * 1 +
+            (props.price_start * 1 +
               (state.differ_num - 2) * state.differ_price) *
             1
         } else {
           state.culculatePriceEnd =
-            (props.searchPanelCondition.price_start * 1 +
+            (props.price_start * 1 +
               (state.differ_num - 1) * state.differ_price) *
             1
         }
       } else {
         state.culculatePriceEnd =
-          (props.searchPanelCondition.price_start * 1 +
-            state.differ_num * state.differ_price * 1) *
+          (props.price_start * 1 + state.differ_num * state.differ_price * 1) *
           1
       }
       emit('onCulculatePriceEnd', state.culculatePriceEnd)
@@ -426,49 +428,39 @@ export default {
     // 分割数の自動計算
     function watchDifferNum() {
       if (state.other_price * 1 > 0) {
-        if (props.searchPanelCondition.price_start > 0) {
+        if (props.price_start > 0) {
           state.differ_num =
             Math.ceil(
-              (props.searchPanelCondition.price_end -
-                props.searchPanelCondition.price_start) /
-                (state.differ_price * 1)
+              (props.price_end - props.price_start) / (state.differ_price * 1)
             ) +
               2 >
             10
               ? 10
               : Math.ceil(
-                  (props.searchPanelCondition.price_end -
-                    props.searchPanelCondition.price_start) /
+                  (props.price_end - props.price_start) /
                     (state.differ_price * 1)
                 ) + 2
         } else {
           state.differ_num =
             Math.ceil(
-              (props.searchPanelCondition.price_end -
-                props.searchPanelCondition.price_start) /
-                (state.differ_price * 1)
+              (props.price_end - props.price_start) / (state.differ_price * 1)
             ) +
               1 >
             10
               ? 10
               : Math.ceil(
-                  (props.searchPanelCondition.price_end -
-                    props.searchPanelCondition.price_start) /
+                  (props.price_end - props.price_start) /
                     (state.differ_price * 1)
                 ) + 1
         }
       } else {
         state.differ_num =
           Math.ceil(
-            (props.searchPanelCondition.price_end -
-              props.searchPanelCondition.price_start) /
-              (state.differ_price * 1)
+            (props.price_end - props.price_start) / (state.differ_price * 1)
           ) > 10
             ? 10
             : Math.ceil(
-                (props.searchPanelCondition.price_end -
-                  props.searchPanelCondition.price_start) /
-                  (state.differ_price * 1)
+                (props.price_end - props.price_start) / (state.differ_price * 1)
               )
         if (state.differ_num < 2) {
           state.differ_num = 2
@@ -577,16 +569,31 @@ export default {
       }
     )
 
+    // watch(
+    //   () => props.searchPanelCondition.price_start,
+    //   (newVal, oldVal) => {
+    //     changePriceMin()
+    //   }
+    // )
+
+    // watch(
+    //   () => props.searchPanelCondition.price_end,
+    //   (newVal, oldVal) => {
+    //     changePriceMax()
+    //   }
+    // )
+
     watch(
-      () => props.searchPanelCondition.price_start,
+      () => props.price_start,
       (newVal, oldVal) => {
         changePriceMin()
       }
     )
 
     watch(
-      () => props.searchPanelCondition.price_end,
+      () => props.price_end,
       (newVal, oldVal) => {
+        console.log('price_end', newVal, oldVal)
         changePriceMax()
       }
     )
