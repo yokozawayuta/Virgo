@@ -101,17 +101,22 @@ export default {
     }
 
     function handleChangeDetailState(val) {
-      console.log('handleChangeDetailState', val)
-      state.makerDisplayNum = val.makerDisplayNum
-      state.cutType = val.cutType
-      state.differ_num = val.differ_num
-      state.differ_price = val.differ_price
-      state.price_start = val.priceStart
-      state.price_end = val.priceEnd
-      state.other_price = val.other_price
-      state.is_include_others = val.is_include_others
-    }
+      if (props.tab === '3' || props.tab === '5') {
+        state.sort_type = val.sort_type
+        state.keyword = val.keyword
+      }
 
+      if (props.tab === '7') {
+        state.makerDisplayNum = val.makerDisplayNum
+        state.cutType = val.cutType
+        state.differ_num = val.differ_num
+        state.differ_price = val.differ_price
+        state.price_start = val.priceStart
+        state.price_end = val.priceEnd
+        state.other_price = val.other_price
+        state.is_include_others = val.is_include_others
+      }
+    }
     return {
       ...toRefs(state),
       searchPanelCondition,
