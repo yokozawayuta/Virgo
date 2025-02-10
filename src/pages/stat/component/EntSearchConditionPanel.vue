@@ -18,6 +18,8 @@
       :condition="condition"
       :searchPanelCondition="searchPanelCondition"
       @onChangeDetailState="handleChangeDetailState"
+      @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
+      @onCulculatePriceEnd="handleCulculatePriceEnd"
     />
   </SearchConditonFrame>
 </template>
@@ -72,6 +74,7 @@ export default {
         price_start: cloneDeep(props.condition.price_start),
         price_end: cloneDeep(props.condition.price_end),
         gender: cloneDeep(props.condition.gender),
+        priceMaxDisabled: false,
 
         // 詳細条件のパラメータ
         makerDisplayNum: cloneDeep(props.condition.makerDisplayNum),
@@ -111,17 +114,28 @@ export default {
         state.cutType = val.cutType
         state.differ_num = val.differ_num
         state.differ_price = val.differ_price
-        state.price_start = val.priceStart
-        state.price_end = val.priceEnd
         state.other_price = val.other_price
         state.is_include_others = val.is_include_others
       }
     }
+
+    // 詳細条件での最大価格の非表示判定をStateに反映
+    function handleChangePriceMaxDisabled(val) {
+      state.priceMaxDisabled = val
+    }
+
+    // 詳細条件での最大価格自動計算をStateに反映
+    function handleCulculatePriceEnd(val) {
+      state.price_end = val
+    }
+
     return {
       ...toRefs(state),
       searchPanelCondition,
       handleChangeFilterState,
-      handleChangeDetailState
+      handleChangeDetailState,
+      handleChangePriceMaxDisabled,
+      handleCulculatePriceEnd
     }
   }
 }
