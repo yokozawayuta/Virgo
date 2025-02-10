@@ -6,7 +6,7 @@ import { reactive, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
-import { getChildrenList, getAmazonNetTree } from '@/api/genre.js'
+import { getChildrenList, getAmazonNetTree, getAllList } from '@/api/genre.js'
 import { $t } from '@/boot/i18n'
 import store from '@/store/index.js'
 import { getMonthsInRange } from '@/util/date.js'
@@ -287,7 +287,9 @@ export default {
     }
 
     async function initComponentData() {
-      if (!condition.value.cid_path) {
+      if (condition.value.cid_path) {
+        await initTreeByCid(condition.value.cid_path)
+      } else {
         await initOption()
         const newArr = [...props.categoryArr]
 
@@ -387,6 +389,75 @@ export default {
       })
       emit('onUpdateCategoryArr', newArr)
       emit('search', newArr)
+    }
+
+    function traverseTree(node) {
+      if (node.is_checked) {
+        state.expandMenuArr.push(node)
+      }
+      if (node.children && node.children.length > 0) {
+        // 如果有子节点
+        for (let i = 0; i < node.children.length; i++) {
+          traverseTree(node.children[i]) // 递归遍历每个子节点
+        }
+      }
+    }
+
+    async function initTreeByCid(cidPath) {
+      const params = {
+        market: condition.value.market,
+        product_type: props.type,
+        cid_path: cidPath
+      }
+      state.treeLoading = true
+      state.expandKeysArr = []
+      emit('onUpdateCategoryArr', [])
+      try {
+        const res = await getAllList(params)
+        if (res.data.code === 20000) {
+          const data = res.data.data.list
+          data.forEach((item) => {
+            traverseTree(item)
+          })
+          state.treeOption = data
+          // emit('initializeMenuData', data)
+          const parentMenuArr = state.expandMenuArr.map((menu) => ({
+            title: geneTreeLabel(menu.title, menu.status),
+            cid_path: menu.cid_path,
+            unique_key: menu.unique_key
+          }))
+          parentMenuArr.unshift({
+            title: $t('$condition5'),
+            cid_path:
+              !getAllAuth('AllCategory') && props.type === 'ent'
+                ? state.treeOption[0].cid_path
+                : '',
+            unique_key: null
+          })
+          emit('onUpdateCategoryArr', parentMenuArr)
+          emit('changeBreadcrumb', parentMenuArr)
+        } else {
+          state.treeOption = []
+        }
+        if (props.type === 'ent') {
+          await new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const nodeData = state.treeRef.getNode(
+                state.expandKeysArr[state.expandKeysArr.length - 1]
+              )
+              const startDate = new Date(nodeData?.data?.date_start)
+              const endDate = new Date(nodeData?.data?.date_end)
+              state.monthOption = getMonthsInRange(startDate, endDate)
+              correctDate()
+              resolve()
+            }, 100)
+          })
+        }
+      } catch (e) {
+        console.log(e)
+      } finally {
+        state.treeLoading = false
+      }
     }
 
     return {
