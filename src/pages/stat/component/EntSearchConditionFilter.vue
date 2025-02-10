@@ -194,10 +194,6 @@ export default {
       type: Object,
       default: () => ({})
     },
-    searchPanelCondition: {
-      type: Object,
-      default: () => ({})
-    },
     authVisibleMap: {
       type: Object,
       default: () => ({})
@@ -448,15 +444,14 @@ export default {
 
     watch(
       () => props.priceMaxDisabled,
-      (newVal, oldVal) => {
+      (newVal) => {
         state.priceMaxDisabled = newVal
       }
     )
 
     watch(
       () => props.entConditionPanelPriceEnd,
-      (newVal, oldVal) => {
-        console.log('price_end filter', newVal, oldVal)
+      (newVal) => {
         state.price_end = newVal
       }
     )

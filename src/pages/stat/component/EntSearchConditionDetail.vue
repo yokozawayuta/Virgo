@@ -593,7 +593,6 @@ export default {
     watch(
       () => props.price_end,
       (newVal, oldVal) => {
-        console.log('price_end', newVal, oldVal)
         changePriceMax()
       }
     )
