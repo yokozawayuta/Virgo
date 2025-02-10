@@ -159,7 +159,7 @@ export default {
     watch(
       () => props.tab,
       () => {
-        emit('changeCondition', state)
+        handleReset()
       }
     )
 

@@ -113,7 +113,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed, nextTick } from 'vue'
+import { reactive, toRefs, computed, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { cloneDeep, isEqual } from 'lodash'
@@ -171,6 +171,13 @@ export default {
       genreMenuData: [],
       categoryArr: []
     })
+
+    watch(
+      () => state.tab,
+      () => {
+        searchData(state.categoryArr)
+      }
+    )
 
     function handleUpdateCategoryArr(arr) {
       state.categoryArr = arr
