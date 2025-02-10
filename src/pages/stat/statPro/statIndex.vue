@@ -638,13 +638,15 @@ export default {
       if (state.condition.tagInfo.type === 'tag_group_id') {
         return {
           value: state.condition.tagInfo.tgId,
-          name: state.condition.tagInfo.tgLabel
+          name: state.condition.tagInfo.tgLabel,
+          isTagGroup: true
         }
       }
 
       return {
         value: state.condition.tagInfo.tId,
-        name: state.condition.tagInfo.tLabel
+        name: state.condition.tagInfo.tLabel,
+        isTagGroup: false
       }
     }
 
