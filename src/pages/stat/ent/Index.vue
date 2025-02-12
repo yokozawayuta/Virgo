@@ -487,7 +487,8 @@ export default {
         sort_type: params.sort_type,
         keyword: params.keyword,
         cutType: params.cutType,
-        defaultPrice: params.defaultPrice
+        defaultPrice: params.defaultPrice,
+        cid_path: params.genreData?.value ?? ''
       }
       adjustCondition()
 
