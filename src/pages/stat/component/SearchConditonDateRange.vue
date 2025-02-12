@@ -63,7 +63,7 @@ export default {
     startMonth: {},
     endMonth: {}
   },
-  emits: ['update:endMonth', 'update:startMonth', 'validate'],
+  emits: ['update:endMonth', 'update:startMonth', 'validate', 'onChange'],
   setup(props, { emit }) {
     const state = reactive({
       passValidate: true
@@ -93,9 +93,11 @@ export default {
 
     function updateStartMonth(e) {
       emit('update:startMonth', e)
+      emit('onChange')
     }
     function updateEndMonth(e) {
       emit('update:endMonth', e)
+      emit('onChange')
     }
 
     initDefaultValue()

@@ -131,7 +131,7 @@ export default defineComponent({
           name: item.title,
           value: item.cid_path,
           uniqueKey: item.unique_key,
-          hasChildren: item.is_parent === 1,
+          hasChildren: Number(item.is_parent) === 1,
           children: convertMenuData(item.children),
           isDeleted
         }

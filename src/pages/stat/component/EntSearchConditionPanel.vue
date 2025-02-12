@@ -4,14 +4,24 @@
     @onReset="handleReset"
     :showSaveLoadButtons="true"
   >
-    <EntSearchConditionFilter
-      :condition="condition"
-      :authVisibleMap="authVisibleMap"
-      :market="market"
-      :entConditionPanelPriceEnd="price_end"
-      :priceMaxDisabled="priceMaxDisabled"
-      @onChangeFilterState="handleChangeFilterState"
-    />
+    <div class="condition-flex">
+      <EntSearchConditionBasic
+        :condition="condition"
+        :market="market"
+        :tab="tab"
+        :genreMenuData="genreMenuData"
+        :initialGenreData="initialGenreData"
+        :monthList="monthList"
+        @onChangeBasicState="handleChangeBasicState"
+      />
+      <EntSearchConditionFilter
+        :condition="condition"
+        :searchPanelCondition="searchPanelCondition"
+        :authVisibleMap="authVisibleMap"
+        :market="market"
+        @onChangeFilterState="handleChangeFilterState"
+      />
+    </div>
 
     <EntSearchConditionDetail
       :market="market"
@@ -30,6 +40,7 @@ import { reactive, toRefs } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
+import EntSearchConditionBasic from '../component/EntSearchConditionBasic.vue'
 import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
 import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
@@ -39,7 +50,8 @@ export default {
   components: {
     SearchConditonFrame,
     EntSearchConditionFilter,
-    EntSearchConditionDetail
+    EntSearchConditionDetail,
+    EntSearchConditionBasic
   },
   props: {
     tab: {
@@ -57,16 +69,40 @@ export default {
     market: {
       type: String,
       default: 'rakuten'
+    },
+    genreMenuData: {
+      type: Array,
+      default: () => []
+    },
+    initialGenreData: {
+      type: Object,
+      default: () => null
+    },
+    groupType: {
+      type: String,
+      default: 'maker'
+    },
+    monthList: {
+      type: Array,
+      default: () => []
     }
   },
-  emits: ['handleChangeState'],
-
-  setup(props, { emits }) {
+  emits: ['changeCondition'],
+  setup(props, { emit }) {
     function getInitialState() {
       return {
         // ent/indexのパラメータ
         market: props.market,
-        group_type: cloneDeep(props.condition.group_type) || 'maker',
+        group_type: cloneDeep(props.groupType) || 'maker',
+
+        // 基本項目のパラメータ
+        startDate: cloneDeep(props.condition.date_start),
+        endDate: cloneDeep(props.condition.date_end),
+        monthList: cloneDeep(props.monthList),
+        genreData: cloneDeep(props.initialGenreData),
+        show_type: cloneDeep(props.condition.show_type) || 'sales',
+        tagData: cloneDeep(props.initialTagData),
+
         // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
         shop_title: cloneDeep(props.condition.shop_title),
@@ -89,6 +125,15 @@ export default {
     }
 
     const state = reactive(getInitialState(props))
+
+    function handleChangeBasicState(val) {
+      state.startDate = val.startDate
+      state.endDate = val.endDate
+      state.genreData = val.genreData
+      state.show_type = val.show_type
+      state.segment_type = val.segment_type
+      state.tagData = val.tagData
+    }
 
     function handleChangeFilterState(val) {
       state.maker_title = val.maker_title
@@ -117,23 +162,40 @@ export default {
       }
     }
 
-    // 詳細条件での最大価格の非表示判定をStateに反映
     function handleChangePriceMaxDisabled(val) {
       state.priceMaxDisabled = val
     }
 
-    // 詳細条件での最大価格自動計算をStateに反映
     function handleCulculatePriceEnd(val) {
       state.price_end = val
     }
 
+    function handleSearch() {
+      emit('changeCondition', state)
+    }
+
+    function handleReset() {
+      const initialState = getInitialState(props)
+      Object.assign(state, initialState)
+    }
+
     return {
       ...toRefs(state),
+      handleChangeBasicState,
       handleChangeFilterState,
       handleChangeDetailState,
+      handleSearch,
+      handleReset,
       handleChangePriceMaxDisabled,
       handleCulculatePriceEnd
     }
   }
 }
 </script>
+
+<style scoped>
+.condition-flex {
+  display: flex;
+  gap: 20px;
+}
+</style>
