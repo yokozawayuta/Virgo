@@ -12,6 +12,7 @@
             :isEnt="false"
             @onSelect="handleSelectGenre"
             @onSelectTag="handleSelectTag"
+            :tab="tab"
           />
         </div>
         <div class="form-col">

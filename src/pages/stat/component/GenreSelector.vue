@@ -29,7 +29,7 @@
     <div class="grid-item-flex">
       <label class="label">{{ $t('$tagInfo') }}</label>
       <NestedDropDownMenu
-        :menuData="tagData"
+        :menuData="tagMenuData"
         :selectedMenu="selectedTagMenu"
         @onSelect="handleSelectTag"
         :disabled="loadingTag || tagData.length === 0"
@@ -43,7 +43,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, defineComponent, watch } from 'vue'
+import { reactive, toRefs, defineComponent, watch, computed } from 'vue'
 
 import { getChildrenList, searchCategory } from '@/api/genre.js'
 import { getTags } from '@/api/stat.js'
@@ -219,7 +219,7 @@ export default defineComponent({
         })
 
         if (res.data.code === 20000) {
-          state.tagData = convertTagMenuData(res.data.data.list)
+          state.tagData = res.data.data.list
         }
       } catch (e) {
         state.tagData = []
@@ -257,6 +257,8 @@ export default defineComponent({
       emit('onSelectTag', null)
     }
 
+    const tagMenuData = computed(() => convertTagMenuData(state.tagData))
+
     return {
       ...toRefs(state),
       convertMenuData,
@@ -264,7 +266,8 @@ export default defineComponent({
       handleExpandMenuData,
       handleSearch,
       handleSelectTag,
-      resetTagData
+      resetTagData,
+      tagMenuData
     }
   }
 })
