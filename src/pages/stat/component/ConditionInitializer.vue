@@ -27,6 +27,10 @@ export default {
     categoryArr: {
       type: Array,
       default: () => []
+    },
+    monthOption: {
+      type: Array,
+      default: () => []
     }
   },
 
@@ -36,7 +40,8 @@ export default {
     'changeBreadcrumb',
     'updateTreeOption',
     'initializeMenuData',
-    'onUpdateCategoryArr'
+    'onUpdateCategoryArr',
+    'initializeMonthOption'
   ],
   setup(props, { emit }) {
     const state = reactive({
@@ -283,6 +288,7 @@ export default {
       } catch (e) {
       } finally {
         state.treeLoading = false
+        emit('initializeMonthOption', state.monthOption)
       }
     }
 
