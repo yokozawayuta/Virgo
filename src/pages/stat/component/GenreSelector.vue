@@ -75,6 +75,10 @@ export default defineComponent({
     selectedTagMenu: {
       type: Object,
       required: false
+    },
+    tab: {
+      type: String,
+      default: ''
     }
   },
 
@@ -230,11 +234,12 @@ export default defineComponent({
       }
 
       return apiMenuData.map((item) => {
+        const isNestedAvailable = props.tab === '4' || props.tab === '5'
         return {
           name: item.tg_title ?? item.title,
           value: item.tg_id ?? item.id,
           uniqueKey: item.tg_id ?? item.id,
-          hasChildren: !!item.tags,
+          hasChildren: !!item.tags && isNestedAvailable,
           children: convertTagMenuData(item.tags, item.tg_id, item.tg_title),
           isDeleted: false,
           isTagGroup: !!item.tg_id,
