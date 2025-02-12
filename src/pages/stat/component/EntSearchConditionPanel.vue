@@ -147,7 +147,6 @@ export default {
     }
 
     function handleChangeDetailState(val) {
-
       if (props.tab === '3' || props.tab === '5') {
         state.sort_type = val.sort_type
         state.keyword = val.keyword
@@ -170,7 +169,7 @@ export default {
     function handleCulculatePriceEnd(val) {
       state.price_end = val
     }
-    
+
     function handleSearch() {
       emit('changeCondition', state)
     }
@@ -186,10 +185,9 @@ export default {
       handleChangeFilterState,
       handleChangeDetailState,
       handleSearch,
-      handleReset
+      handleReset,
       handleChangePriceMaxDisabled,
       handleCulculatePriceEnd
-
     }
   }
 }
