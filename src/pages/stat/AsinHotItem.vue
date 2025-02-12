@@ -1,6 +1,5 @@
 <template>
-  <div id="asin-hot-item" />
-  <div>
+  <div id="asin-hot-item">
     <ResultFrame>
       <div v-if="!loading">
         <el-row>
