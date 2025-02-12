@@ -93,9 +93,11 @@ export default {
 
     function updateStartMonth(e) {
       emit('update:startMonth', e)
+      emit('onChange')
     }
     function updateEndMonth(e) {
       emit('update:endMonth', e)
+      emit('onChange')
     }
 
     initDefaultValue()
