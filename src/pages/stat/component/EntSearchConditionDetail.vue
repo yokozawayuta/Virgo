@@ -5,7 +5,7 @@
         {{ $t('$stat_show_category') }}
       </template>
       <template #content>
-        <!-- JAN別人気商品・人気商品・人気ショップ -->
+        <!-- JAN別人気商品・人気商品・人気ショップタブ -->
         <div
           v-if="tab === '3' || tab === '4' || tab === '5'"
           class="popular-container-flex"
@@ -19,7 +19,7 @@
               @change="onChangeDetailState"
             ></NSelect>
           </div>
-
+          <!-- JAN別人気商品・人気商品タブのみキーワード検索を表示 -->
           <div v-if="tab === '3' || tab === '5'">
             <div class="label-bottom-margin">
               <label>
@@ -68,7 +68,7 @@
             </div>
           </div>
         </div>
-        <!-- ジャンル価格分布 -->
+        <!-- ジャンル価格分布タブ -->
         <div v-if="tab === '7'" class="grid-container-6column">
           <div class="grid-item">
             <label>
@@ -94,7 +94,7 @@
             <NSelect
               v-model="cutType"
               :dataList="cutList"
-              id="showTypeId"
+              id="cutType"
               @change="onChangeDetailState"
             ></NSelect>
           </div>
@@ -106,7 +106,7 @@
               v-model="differ_num"
               :dataList="differList"
               :disabled="differNumDisabled"
-              id="cutListId"
+              id="differNum"
               @change="onChangeDetailState"
             ></NSelect>
           </div>
@@ -117,24 +117,6 @@
               @input="changeDifferPrice"
               :disabled="differPriceDisabled"
               :placeholder="$t('$stat_differPrice_placeholder')"
-              @change="onChangeDetailState"
-            ></el-input>
-          </div>
-
-          <div class="grid-item">
-            <span class="title">{{ $t('$stat_min') }}</span>
-            <el-input
-              v-model="priceStart"
-              @input="changePriceMin"
-              :placeholder="$t('$stat_priceStart_placeholder')"
-              @change="onChangeDetailState"
-            ></el-input>
-            <span class="title">{{ $t('$stat_max') }}</span>
-            <el-input
-              v-model="priceEnd"
-              @input="changePriceMax"
-              :disabled="priceMaxDisabled"
-              :placeholder="$t('$stat_priceEnd_placeholder')"
               @change="onChangeDetailState"
             ></el-input>
           </div>
@@ -214,9 +196,21 @@ export default {
     group_type: {
       type: String,
       default: 'maker'
+    },
+    price_start: {
+      type: Number,
+      default: 0
+    },
+    price_end: {
+      type: Number,
+      default: 0
     }
   },
-  emit: ['onChangeDetailState'],
+  emit: [
+    'onChangeDetailState',
+    'onChangePriceMaxDisabled',
+    'onCulculatePriceEnd'
+  ],
 
   setup(props, { emit }) {
     function getInitialState() {
@@ -272,8 +266,7 @@ export default {
           })
         }),
         differ_price: cloneDeep(props.condition.differ_price) || 0,
-        priceStart: cloneDeep(props.condition.priceStart) || 0,
-        priceEnd: cloneDeep(props.condition.priceEnd) || null,
+        culculatePriceEnd: null,
         other_price:
           cloneDeep(props.condition.include_threshold_statistics) || 0,
         isIncludeLabelList: computed(() => [
@@ -363,8 +356,8 @@ export default {
       }
     }
 
+    // フィルタ側の最低価格が変更されたときこれをキック
     function changePriceMin() {
-      state.priceStart = state.priceStart.replace(/\D/g, '')
       if (state.cutType === '1') {
         watchPriceEnd()
       } else if (state.cutType === '2') {
@@ -375,88 +368,99 @@ export default {
       }
     }
 
+    // フィルタ側の最高価格が変更されたときこれをキック
     function changePriceMax() {
-      state.priceEnd = state.priceEnd.replace(/\D/g, '')
       if (state.cutType === '2') {
         watchDifferPrice()
       } else if (state.cutType === '3') {
         watchDifferNum()
       }
     }
+
+    // 金額範囲の自動計算
     function watchDifferPrice() {
       if (state.other_price * 1 > 0) {
-        if (state.priceStart > 0) {
+        if (props.price_start > 0) {
           state.differ_price =
             Math.floor(
-              (state.priceEnd - state.priceStart) / (state.differ_num - 2) / 100
+              (props.price_end - props.price_start) /
+                (state.differ_num - 2) /
+                100
             ) * 100
         } else {
           state.differ_price =
             Math.floor(
-              (state.priceEnd - state.priceStart) / (state.differ_num - 1) / 100
+              (props.price_end - props.price_start) /
+                (state.differ_num - 1) /
+                100
             ) * 100
         }
       } else {
         state.differ_price =
           Math.floor(
-            (state.priceEnd - state.priceStart) / state.differ_num / 100
+            (props.price_end - props.price_start) / state.differ_num / 100
           ) * 100
       }
     }
 
-    // 改变最大值
+    // 価格の最大値を自動設定
     function watchPriceEnd() {
       if (state.other_price * 1 > 0) {
-        if (state.priceStart > 0) {
-          state.priceEnd =
-            (state.priceStart * 1 +
+        if (props.price_start > 0) {
+          state.culculatePriceEnd =
+            (props.price_start * 1 +
               (state.differ_num - 2) * state.differ_price) *
             1
         } else {
-          state.priceEnd =
-            (state.priceStart * 1 +
+          state.culculatePriceEnd =
+            (props.price_start * 1 +
               (state.differ_num - 1) * state.differ_price) *
             1
         }
       } else {
-        state.priceEnd =
-          (state.priceStart * 1 + state.differ_num * state.differ_price * 1) * 1
+        state.culculatePriceEnd =
+          (props.price_start * 1 + state.differ_num * state.differ_price * 1) *
+          1
       }
+      emit('onCulculatePriceEnd', state.culculatePriceEnd)
     }
 
+    // 分割数の自動計算
     function watchDifferNum() {
       if (state.other_price * 1 > 0) {
-        if (state.priceStart > 0) {
+        if (props.price_start > 0) {
           state.differ_num =
             Math.ceil(
-              (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+              (props.price_end - props.price_start) / (state.differ_price * 1)
             ) +
               2 >
             10
               ? 10
               : Math.ceil(
-                  (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+                  (props.price_end - props.price_start) /
+                    (state.differ_price * 1)
                 ) + 2
         } else {
           state.differ_num =
             Math.ceil(
-              (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+              (props.price_end - props.price_start) / (state.differ_price * 1)
             ) +
               1 >
             10
               ? 10
               : Math.ceil(
-                  (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+                  (props.price_end - props.price_start) /
+                    (state.differ_price * 1)
                 ) + 1
         }
       } else {
         state.differ_num =
           Math.ceil(
-            (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+            (props.price_end - props.price_start) / (state.differ_price * 1)
           ) > 10
             ? 10
             : Math.ceil(
-                (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+                (props.price_end - props.price_start) / (state.differ_price * 1)
               )
         if (state.differ_num < 2) {
           state.differ_num = 2
@@ -476,6 +480,10 @@ export default {
       emit('onChangeDetailState', state)
     }
 
+    function changePriceMaxDisabled() {
+      emit('onChangePriceMaxDisabled', state.priceMaxDisabled)
+    }
+
     watch(
       () => props.condition.maker_title,
       (newVal, oldVal) => {
@@ -486,7 +494,6 @@ export default {
           // state.show_num = 1
           state.makerDisplayNumDisabled = true
         } else {
-          // state.show_num = cloneDeep(props.condition.show_num) || 10
           state.makerDisplayNumDisabled = false
         }
       },
@@ -504,23 +511,27 @@ export default {
           state.priceMaxDisabled = false
           state.differNumDisabled = false
           state.differPriceDisabled = false
+          changePriceMaxDisabled()
         } else if (state.cutType === '1') {
           // 最大值计算
           state.priceMaxDisabled = true
           state.differNumDisabled = false
           state.differPriceDisabled = false
+          changePriceMaxDisabled()
           watchPriceEnd()
         } else if (state.cutType === '2') {
           // 分割数指定
           state.priceMaxDisabled = false
           state.differNumDisabled = false
           state.differPriceDisabled = true
+          changePriceMaxDisabled()
           watchDifferPrice()
         } else if (state.cutType === '3') {
           // 金额指定
           state.priceMaxDisabled = false
           state.differNumDisabled = true
           state.differPriceDisabled = false
+          changePriceMaxDisabled()
           watchDifferNum()
         }
       },
@@ -555,6 +566,34 @@ export default {
           // 金额指定
           watchDifferNum()
         }
+      }
+    )
+
+    // watch(
+    //   () => props.searchPanelCondition.price_start,
+    //   (newVal, oldVal) => {
+    //     changePriceMin()
+    //   }
+    // )
+
+    // watch(
+    //   () => props.searchPanelCondition.price_end,
+    //   (newVal, oldVal) => {
+    //     changePriceMax()
+    //   }
+    // )
+
+    watch(
+      () => props.price_start,
+      (newVal, oldVal) => {
+        changePriceMin()
+      }
+    )
+
+    watch(
+      () => props.price_end,
+      (newVal, oldVal) => {
+        changePriceMax()
       }
     )
 
@@ -623,6 +662,7 @@ export default {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 10px;
+  justify-items: start;
 }
 
 .partial-border-container {
