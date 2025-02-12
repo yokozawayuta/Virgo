@@ -490,6 +490,30 @@ export default {
         defaultPrice: params.defaultPrice,
         cid_path: params.genreData?.value ?? ''
       }
+
+      // タグの処理
+      state.condition.tag_group_id = null
+      state.condition.tag_id = null
+      state.condition.tagInfo = {}
+      if (params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_group_id = params.tagData.value
+        state.condition.tagInfo = {
+          tgId: params.tagData.value,
+          tgLabel: params.tagData.name,
+          type: 'tag_group_id'
+        }
+      } else if (!params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_id = params.tagData.value
+        state.condition.tagInfo = {
+          tId: params.tagData.value,
+          tLabel: params.tagData.name,
+          type: 'tag_id',
+          value: params.tagData.value,
+          tgId: params.tagData.tagGroupId,
+          tgLabel: params.tagData.tagGroupLabel
+        }
+      }
+
       adjustCondition()
 
       if (type === 'changePrice') {
