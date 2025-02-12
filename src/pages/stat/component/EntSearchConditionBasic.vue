@@ -45,6 +45,14 @@
               </el-select>
             </div>
           </div>
+          <div class="field-wrapper-center">
+            <label class="field-label">{{ $t('$trend_index1') }}</label>
+            <NSelect
+              v-model="segment_type"
+              :dataList="segmentList"
+              @change="handleChangeSegmentType"
+            ></NSelect>
+          </div>
         </div>
       </div>
     </template>
@@ -60,13 +68,15 @@ import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
 
 import { $t } from '@/boot/i18n'
 import Toggle from '@/components/Toggle.vue'
+import NSelect from '@/components/form/NSelect'
 
 export default {
   name: 'EntSearchConditionBasic',
   components: {
     Toggle,
     SearchConditonDateRange,
-    GenreSelector
+    GenreSelector,
+    NSelect
   },
 
   props: {
@@ -105,11 +115,27 @@ export default {
         monthList: cloneDeep(props.monthOption),
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
-        tagData: cloneDeep(props.initialTagData)
+        tagData: cloneDeep(props.initialTagData),
+        segment_type: cloneDeep(props.condition.segment_type) || 'category'
       }
     }
 
     const state = reactive(getInitialState(props))
+
+    const segmentList = computed(() => [
+      {
+        value: 'category',
+        label: $t('$trend_index5')
+      },
+      {
+        value: 'maker',
+        label: $t('$trend_index6')
+      },
+      {
+        value: 'brand',
+        label: $t('$trend_index18')
+      }
+    ])
 
     watch(
       () => props.initialGenreData,
@@ -139,7 +165,6 @@ export default {
     })
 
     function handleSelectGenre(selectedMenu, menuArr) {
-      console.log('handleSelectGenre', selectedMenu, menuArr)
       state.genreData = selectedMenu
 
       const newGenreArr = menuArr.map((item) => ({
@@ -188,13 +213,6 @@ export default {
       }
     })
 
-    watch(
-      () => props.genreMenuData,
-      (newVal, oldVal) => {
-        console.log('genreMenuData', newVal)
-      }
-    )
-
     function handleChangeShowType(value) {
       state.show_type = value
       emit('onChangeBasicState', state)
@@ -211,6 +229,7 @@ export default {
 
     return {
       ...toRefs(state),
+      segmentList,
       selectedStartDate,
       selectedEndDate,
       handleSelectGenre,
@@ -240,6 +259,11 @@ export default {
 .field-wrapper {
   display: flex;
   gap: 10px;
+}
+.field-wrapper-center {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
 .field-label {
