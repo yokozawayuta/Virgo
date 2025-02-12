@@ -206,7 +206,7 @@ export default {
       default: 'rakuten'
     }
   },
-  emit: ['onChangeMaker'],
+  emit: ['onChangeFilterState'],
   setup(props, { emit }) {
     const state = reactive({
       maker_title: props.condition.maker_title,
