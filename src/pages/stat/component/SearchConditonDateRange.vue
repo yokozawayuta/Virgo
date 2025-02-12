@@ -63,7 +63,7 @@ export default {
     startMonth: {},
     endMonth: {}
   },
-  emits: ['update:endMonth', 'update:startMonth', 'validate'],
+  emits: ['update:endMonth', 'update:startMonth', 'validate', 'onChange'],
   setup(props, { emit }) {
     const state = reactive({
       passValidate: true
