@@ -4,12 +4,15 @@
       ref="conditionRef"
       type="ent"
       :market="market"
+      :monthOption="monthOption"
       v-model="condition"
       :categoryArr="categoryArr"
       @search="getReload"
       @changeBreadcrumb="changeBreadcrumb"
       @handleOpenDialog="handleOpenDialog"
       @onUpdateCategoryArr="handleUpdateCategoryArr"
+      @initializeMenuData="initializeMenuData"
+      @initializeMonthOption="initializeMonthOption"
     />
     <div class="right-content">
       <div class="stat-breadCrumb">
@@ -49,11 +52,16 @@
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
           <EntSearchConditionPanel
-            v-if="conditionRef"
+            v-if="isFinished"
             :tab="tab"
             :condition="condition"
             :market="market"
+            :genreMenuData="genreMenuData"
+            :initialGenreData="getInitialGenreData()"
+            :initialTagData="getInitialTagData()"
+            :monthList="monthOption"
             :authVisibleMap="conditionRef.authVisibleMap"
+            @changeCondition="changeCondition('getData', $event)"
           />
           <div class="frame-title">
             <ConditionFrame icon="fas fa-sliders-h">
@@ -250,7 +258,9 @@ export default {
       ],
       saveDatas: [],
       selectedPlan: RADIO_PLAN_MAP.ent,
-      categoryArr: []
+      categoryArr: [],
+      genreMenuData: [],
+      monthOption: []
     })
     /**
      * LocalStorage に保存される条件名
@@ -380,6 +390,41 @@ export default {
     }
 
     state.condition.product_type = 'ent'
+
+    function initializeMenuData(data) {
+      state.genreMenuData = data
+    }
+
+    function getInitialGenreData() {
+      const tailGenre = state.categoryArr?.[state.categoryArr.length - 1]
+      if (!tailGenre?.cid_path) {
+        return null
+      }
+
+      return {
+        name: tailGenre?.title,
+        value: tailGenre?.cid_path,
+        uniqueKey: tailGenre?.unique_key
+      }
+    }
+
+    function getInitialTagData() {
+      if (!state.condition.tagInfo || !getInitialGenreData()) {
+        return null
+      }
+
+      if (state.condition.tagInfo.type === 'tag_group_id') {
+        return {
+          value: state.condition.tagInfo.tgId,
+          name: state.condition.tagInfo.tgLabel
+        }
+      }
+
+      return {
+        value: state.condition.tagInfo.tId,
+        name: state.condition.tagInfo.tLabel
+      }
+    }
 
     function handleOpenDialog() {
       state.dialogRef.openDialog()
@@ -913,6 +958,10 @@ export default {
       state.categoryArr = arr
     }
 
+    function initializeMonthOption(monthOption) {
+      state.monthOption = monthOption
+    }
+
     const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
@@ -956,7 +1005,11 @@ export default {
       deleteSaveData,
       saveCondition,
       loadSaveData,
-      handleUpdateCategoryArr
+      handleUpdateCategoryArr,
+      initializeMenuData,
+      getInitialGenreData,
+      getInitialTagData,
+      initializeMonthOption
     }
   }
 }
