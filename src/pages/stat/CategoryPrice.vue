@@ -1,4 +1,5 @@
 <template>
+  <div id="category-price" />
   <div class="mainBox" v-show="!loading">
     <ResultFrame>
       <ChartFrame
@@ -160,6 +161,11 @@ export default {
                 })
               }
               formatterTableName(res.data.data.list)
+
+              // scroll
+              document
+                .getElementById('category-price')
+                .scrollIntoView({ behavior: 'smooth' })
             } else {
               ElMessage.error(res.data.message)
             }
@@ -174,16 +180,24 @@ export default {
         {
           label:
             prop.condition.show_type === 'sales'
-            ? (prop.condition.group_type === 'maker'
-                ? `${$t('$stat_maker')}/${$t('$stat_sale')}(${$t('$stat_thousand_money')})`
-                : `${$t('$stat_brand_name')}/${$t('$stat_sale')}(${$t('$stat_thousand_money')})`)
+              ? prop.condition.group_type === 'maker'
+                ? `${$t('$stat_maker')}/${$t('$stat_sale')}(${$t(
+                    '$stat_thousand_money'
+                  )})`
+                : `${$t('$stat_brand_name')}/${$t('$stat_sale')}(${$t(
+                    '$stat_thousand_money'
+                  )})`
               : prop.condition.show_type === 's_item_count'
-              ? (prop.condition.group_type === 'maker'
-                  ? `${$t('$stat_maker')}/${$t('$sku')}(${$t('$sku_unit')})`
-                  : `${$t('$stat_brand_name')}/${$t('$sku')}(${$t('$sku_unit')})`)
-                : (prop.condition.group_type === 'maker'
-                  ? `${$t('$stat_maker')}/${$t('$stat_sale_num')}(${$t('$stat_num')})`
-                  : `${$t('$stat_brand_name')}/${$t('$stat_sale_num')}(${$t('$stat_num')})`),
+              ? prop.condition.group_type === 'maker'
+                ? `${$t('$stat_maker')}/${$t('$sku')}(${$t('$sku_unit')})`
+                : `${$t('$stat_brand_name')}/${$t('$sku')}(${$t('$sku_unit')})`
+              : prop.condition.group_type === 'maker'
+              ? `${$t('$stat_maker')}/${$t('$stat_sale_num')}(${$t(
+                  '$stat_num'
+                )})`
+              : `${$t('$stat_brand_name')}/${$t('$stat_sale_num')}(${$t(
+                  '$stat_num'
+                )})`,
           width: 'auto',
           minWidth: 400,
           prop: 'maker_name',

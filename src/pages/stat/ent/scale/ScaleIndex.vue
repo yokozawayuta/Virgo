@@ -1,4 +1,5 @@
 <template>
+  <div id="scale-index" />
   <ResultFrame>
     <Bar1
       v-if="finish && !loading"
@@ -110,6 +111,11 @@ export default {
           if (res.data.code === 20000) {
             state.data = res.data.data
             state.finish = true
+
+            // scroll
+            document
+              .getElementById('scale-index')
+              .scrollIntoView({ behavior: 'smooth' })
           }
         })
         .finally(() => {
