@@ -145,6 +145,7 @@
               v-model="price_end"
               type="number"
               @change="updatePrice('price_end')"
+              :disabled="priceMaxDisabled"
               placeholder="200000"
             ></el-input>
           </div>
@@ -175,7 +176,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, computed } from 'vue'
+import { reactive, toRefs, computed, watch, onMounted } from 'vue'
 
 import { searchMaker, searchShop, searchBrand } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
@@ -193,10 +194,6 @@ export default {
       type: Object,
       default: () => ({})
     },
-    searchPanelCondition: {
-      type: Object,
-      default: () => ({})
-    },
     authVisibleMap: {
       type: Object,
       default: () => ({})
@@ -204,6 +201,14 @@ export default {
     market: {
       type: String,
       default: 'rakuten'
+    },
+    entConditionPanelPriceEnd: {
+      type: Number,
+      default: 200000
+    },
+    priceMaxDisabled: {
+      type: Boolean,
+      default: false
     }
   },
   emit: ['onChangeMaker'],
@@ -215,7 +220,7 @@ export default {
       brand_title: props.condition.brand_title,
       brand_id: props.condition.brand_id,
       price_start: props.condition.price_start || '0',
-      price_end: props.condition.price_end || '200000',
+      price_end: props.condition.price_end || props.entConditionPanelPriceEnd,
       gender: props.condition.gender,
       makerLoading: false,
       shopLoading: false,
@@ -433,6 +438,23 @@ export default {
       state[target] = []
     }
 
+    onMounted(() => {
+      emit('onChangeFilterState', state)
+    })
+
+    watch(
+      () => props.priceMaxDisabled,
+      (newVal) => {
+        state.priceMaxDisabled = newVal
+      }
+    )
+
+    watch(
+      () => props.entConditionPanelPriceEnd,
+      (newVal) => {
+        state.price_end = newVal
+      }
+    )
     return {
       ...toRefs(state),
       remoteMaker,
