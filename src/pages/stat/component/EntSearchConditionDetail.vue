@@ -5,7 +5,70 @@
         {{ $t('$stat_show_category') }}
       </template>
       <template #content>
-        <!-- ジャンル価格分布 -->
+        <!-- JAN別人気商品・人気商品・人気ショップタブ -->
+        <div
+          v-if="tab === '3' || tab === '4' || tab === '5'"
+          class="popular-container-flex"
+        >
+          <div class="grid-item-column-1-vertical-center">
+            <label>{{ $t('$stat_rank') }}</label>
+            <NSelect
+              v-model="sort_type"
+              :dataList="sortList"
+              Id="showSortId"
+              @change="onChangeDetailState"
+            ></NSelect>
+          </div>
+          <!-- JAN別人気商品・人気商品タブのみキーワード検索を表示 -->
+          <div v-if="tab === '3' || tab === '5'">
+            <div class="label-bottom-margin">
+              <label>
+                {{ $t('$stat_search_btn') }}
+              </label>
+            </div>
+
+            <div class="grid-container-2column">
+              <div class="grid-item-flex">
+                <label>{{ $t('$stat_key_like') }}</label>
+                <el-input
+                  v-model="keywordLike"
+                  @input="onChangeKeyWord"
+                  :placeholder="$t('$stat_key_like_placholder')"
+                  class="keyword-input"
+                ></el-input>
+              </div>
+              <div class="grid-item-flex">
+                <label>{{ $t('$stat_key_all') }}</label>
+                <el-input
+                  v-model="keywordAll"
+                  :placeholder="$t('$stat_key_all_placholder')"
+                  @input="onChangeKeyWord"
+                  class="keyword-input"
+                ></el-input>
+              </div>
+
+              <div class="grid-item-flex">
+                <label>{{ $t('$stat_key_or') }}</label>
+                <el-input
+                  v-model="keywordOr"
+                  :placeholder="$t('$stat_key_or_placholder')"
+                  @input="onChangeKeyWord"
+                  class="keyword-input"
+                ></el-input>
+              </div>
+              <div class="grid-item-flex">
+                <label>{{ $t('$stat_key_not') }}</label>
+                <el-input
+                  v-model="keywordNot"
+                  :placeholder="$t('$stat_key_not_placholder')"
+                  @input="onChangeKeyWord"
+                  class="keyword-input"
+                ></el-input>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ジャンル価格分布タブ -->
         <div v-if="tab === '7'" class="grid-container-6column">
           <div class="grid-item">
             <label>
@@ -31,7 +94,7 @@
             <NSelect
               v-model="cutType"
               :dataList="cutList"
-              id="showTypeId"
+              id="cutType"
               @change="onChangeDetailState"
             ></NSelect>
           </div>
@@ -43,7 +106,7 @@
               v-model="differ_num"
               :dataList="differList"
               :disabled="differNumDisabled"
-              id="cutListId"
+              id="differNum"
               @change="onChangeDetailState"
             ></NSelect>
           </div>
@@ -54,24 +117,6 @@
               @input="changeDifferPrice"
               :disabled="differPriceDisabled"
               :placeholder="$t('$stat_differPrice_placeholder')"
-              @change="onChangeDetailState"
-            ></el-input>
-          </div>
-
-          <div class="grid-item">
-            <span class="title">{{ $t('$stat_min') }}</span>
-            <el-input
-              v-model="priceStart"
-              @input="changePriceMin"
-              :placeholder="$t('$stat_priceStart_placeholder')"
-              @change="onChangeDetailState"
-            ></el-input>
-            <span class="title">{{ $t('$stat_max') }}</span>
-            <el-input
-              v-model="priceEnd"
-              @input="changePriceMax"
-              :disabled="priceMaxDisabled"
-              :placeholder="$t('$stat_priceEnd_placeholder')"
               @change="onChangeDetailState"
             ></el-input>
           </div>
@@ -100,8 +145,11 @@
             ></NSelect>
           </div>
         </div>
-        <div class="partial-border-container">
-          <label class="algo-label">{{ $t('$condition25') }}</label>
+        <div
+          :class="{
+            'partial-border-container': tab !== '1' && tab !== '2'
+          }"
+        >
           <SelectAlgorithmsRadio :market="market" v-model="algorithm" />
         </div>
       </template>
@@ -111,7 +159,7 @@
 <script>
 import { reactive, toRefs, computed, watch } from 'vue'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, trim } from 'lodash'
 
 import Toggle from 'src/components/Toggle.vue'
 
@@ -148,9 +196,21 @@ export default {
     group_type: {
       type: String,
       default: 'maker'
+    },
+    price_start: {
+      type: Number,
+      default: 0
+    },
+    price_end: {
+      type: Number,
+      default: 0
     }
   },
-  emit: ['onChangeDetailState'],
+  emit: [
+    'onChangeDetailState',
+    'onChangePriceMaxDisabled',
+    'onCulculatePriceEnd'
+  ],
 
   setup(props, { emit }) {
     function getInitialState() {
@@ -158,7 +218,32 @@ export default {
         // 基本項目のパラメータ 表示や切り替える用途
         group_type: computed(() => props.condition.group_type || 'maker'),
         show_type: computed(() => props.condition.show_type || '0'),
+
         // 詳細条件のパラメータ
+        // 詳細条件：Jan別人気標品
+        sort_type: cloneDeep(props.condition.sort_type) || 'total',
+        sortList: computed(() => [
+          { value: 'first_month', label: $t('$stat_first_month') },
+          { value: 'last_month', label: $t('$stat_last_month') },
+          { value: 'total', label: $t('$stat_total') }
+        ]),
+        keyword: props.condition.keyword
+          ? cloneDeep(props.condition.keyword)
+          : {
+              key: '',
+              value: {
+                have: '',
+                all: '',
+                or: '',
+                not: ''
+              }
+            },
+        keywordLike: '',
+        keywordOr: '',
+        keywordAll: '',
+        keywordNot: '',
+
+        // 詳細条件：ジャンル価格分布
         makerDisplayNum: cloneDeep(props.condition.makerDisplayNum) || 10,
         makerDisplayNumList:
           cloneDeep(props.condition.makerDisplayNumList) ||
@@ -181,8 +266,7 @@ export default {
           })
         }),
         differ_price: cloneDeep(props.condition.differ_price) || 0,
-        priceStart: cloneDeep(props.condition.priceStart) || 0,
-        priceEnd: cloneDeep(props.condition.priceEnd) || null,
+        culculatePriceEnd: null,
         other_price:
           cloneDeep(props.condition.include_threshold_statistics) || 0,
         isIncludeLabelList: computed(() => [
@@ -201,6 +285,68 @@ export default {
 
     const state = reactive(getInitialState(props))
 
+    // tab３．5,７JAN別人気商品・人気商品・人気ショップの処理ーーーーー
+
+    function onChangeKeyWord() {
+      const obj = {
+        key: '',
+        value: {
+          have: '',
+          all: '',
+          or: '',
+          not: ''
+        }
+      }
+      if (state.keywordLike !== '') {
+        obj.key += trim(state.keywordLike)
+        obj.value.have = trim(state.keywordLike)
+      }
+      if (state.keywordAll !== '') {
+        if (obj.key) {
+          obj.key += '&&' + '"' + state.keywordAll + '"'
+        } else {
+          obj.key += '"' + state.keywordAll + '"'
+        }
+
+        obj.value.all = trim(state.keywordAll)
+      }
+      if (state.keywordOr !== '') {
+        state.keywordOr = state.keywordOr.replace(/\s/gi, ' ')
+        const arr = state.keywordOr.split(' ')
+        obj.value.or = trim(state.keywordOr)
+        arr.forEach((item, index) => {
+          if (item !== '') {
+            if (obj.key) {
+              if (index === 0) {
+                obj.key += '&&' + item
+              } else {
+                obj.key += '||' + item
+              }
+            } else {
+              obj.key += item
+            }
+          }
+        })
+      }
+      if (state.keywordNot !== '') {
+        state.keywordNot = state.keywordNot.replace(/\s/gi, ' ')
+        obj.value.not = trim(state.keywordNot)
+        const arr = state.keywordNot.split(' ')
+        arr.forEach((item, index) => {
+          if (item !== '') {
+            if (index === 0 && obj.key) {
+              obj.key += '&& -' + item
+            } else {
+              obj.key += '-' + item
+            }
+          }
+        })
+      }
+      state.keyword = obj
+      onChangeDetailState()
+    }
+
+    // tab7のジャンル価格分布の処理ーーーーー
     function changeDifferPrice() {
       state.differ_price = state.differ_price.replace(/\D/g, '')
       if (state.cutType === '1') {
@@ -210,8 +356,8 @@ export default {
       }
     }
 
+    // フィルタ側の最低価格が変更されたときこれをキック
     function changePriceMin() {
-      state.priceStart = state.priceStart.replace(/\D/g, '')
       if (state.cutType === '1') {
         watchPriceEnd()
       } else if (state.cutType === '2') {
@@ -222,88 +368,99 @@ export default {
       }
     }
 
+    // フィルタ側の最高価格が変更されたときこれをキック
     function changePriceMax() {
-      state.priceEnd = state.priceEnd.replace(/\D/g, '')
       if (state.cutType === '2') {
         watchDifferPrice()
       } else if (state.cutType === '3') {
         watchDifferNum()
       }
     }
+
+    // 金額範囲の自動計算
     function watchDifferPrice() {
       if (state.other_price * 1 > 0) {
-        if (state.priceStart > 0) {
+        if (props.price_start > 0) {
           state.differ_price =
             Math.floor(
-              (state.priceEnd - state.priceStart) / (state.differ_num - 2) / 100
+              (props.price_end - props.price_start) /
+                (state.differ_num - 2) /
+                100
             ) * 100
         } else {
           state.differ_price =
             Math.floor(
-              (state.priceEnd - state.priceStart) / (state.differ_num - 1) / 100
+              (props.price_end - props.price_start) /
+                (state.differ_num - 1) /
+                100
             ) * 100
         }
       } else {
         state.differ_price =
           Math.floor(
-            (state.priceEnd - state.priceStart) / state.differ_num / 100
+            (props.price_end - props.price_start) / state.differ_num / 100
           ) * 100
       }
     }
 
-    // 改变最大值
+    // 価格の最大値を自動設定
     function watchPriceEnd() {
       if (state.other_price * 1 > 0) {
-        if (state.priceStart > 0) {
-          state.priceEnd =
-            (state.priceStart * 1 +
+        if (props.price_start > 0) {
+          state.culculatePriceEnd =
+            (props.price_start * 1 +
               (state.differ_num - 2) * state.differ_price) *
             1
         } else {
-          state.priceEnd =
-            (state.priceStart * 1 +
+          state.culculatePriceEnd =
+            (props.price_start * 1 +
               (state.differ_num - 1) * state.differ_price) *
             1
         }
       } else {
-        state.priceEnd =
-          (state.priceStart * 1 + state.differ_num * state.differ_price * 1) * 1
+        state.culculatePriceEnd =
+          (props.price_start * 1 + state.differ_num * state.differ_price * 1) *
+          1
       }
+      emit('onCulculatePriceEnd', state.culculatePriceEnd)
     }
 
+    // 分割数の自動計算
     function watchDifferNum() {
       if (state.other_price * 1 > 0) {
-        if (state.priceStart > 0) {
+        if (props.price_start > 0) {
           state.differ_num =
             Math.ceil(
-              (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+              (props.price_end - props.price_start) / (state.differ_price * 1)
             ) +
               2 >
             10
               ? 10
               : Math.ceil(
-                  (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+                  (props.price_end - props.price_start) /
+                    (state.differ_price * 1)
                 ) + 2
         } else {
           state.differ_num =
             Math.ceil(
-              (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+              (props.price_end - props.price_start) / (state.differ_price * 1)
             ) +
               1 >
             10
               ? 10
               : Math.ceil(
-                  (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+                  (props.price_end - props.price_start) /
+                    (state.differ_price * 1)
                 ) + 1
         }
       } else {
         state.differ_num =
           Math.ceil(
-            (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+            (props.price_end - props.price_start) / (state.differ_price * 1)
           ) > 10
             ? 10
             : Math.ceil(
-                (state.priceEnd - state.priceStart) / (state.differ_price * 1)
+                (props.price_end - props.price_start) / (state.differ_price * 1)
               )
         if (state.differ_num < 2) {
           state.differ_num = 2
@@ -323,6 +480,10 @@ export default {
       emit('onChangeDetailState', state)
     }
 
+    function changePriceMaxDisabled() {
+      emit('onChangePriceMaxDisabled', state.priceMaxDisabled)
+    }
+
     watch(
       () => props.condition.maker_title,
       (newVal, oldVal) => {
@@ -333,7 +494,6 @@ export default {
           // state.show_num = 1
           state.makerDisplayNumDisabled = true
         } else {
-          // state.show_num = cloneDeep(props.condition.show_num) || 10
           state.makerDisplayNumDisabled = false
         }
       },
@@ -351,23 +511,27 @@ export default {
           state.priceMaxDisabled = false
           state.differNumDisabled = false
           state.differPriceDisabled = false
+          changePriceMaxDisabled()
         } else if (state.cutType === '1') {
           // 最大值计算
           state.priceMaxDisabled = true
           state.differNumDisabled = false
           state.differPriceDisabled = false
+          changePriceMaxDisabled()
           watchPriceEnd()
         } else if (state.cutType === '2') {
           // 分割数指定
           state.priceMaxDisabled = false
           state.differNumDisabled = false
           state.differPriceDisabled = true
+          changePriceMaxDisabled()
           watchDifferPrice()
         } else if (state.cutType === '3') {
           // 金额指定
           state.priceMaxDisabled = false
           state.differNumDisabled = true
           state.differPriceDisabled = false
+          changePriceMaxDisabled()
           watchDifferNum()
         }
       },
@@ -405,18 +569,57 @@ export default {
       }
     )
 
+    // watch(
+    //   () => props.searchPanelCondition.price_start,
+    //   (newVal, oldVal) => {
+    //     changePriceMin()
+    //   }
+    // )
+
+    // watch(
+    //   () => props.searchPanelCondition.price_end,
+    //   (newVal, oldVal) => {
+    //     changePriceMax()
+    //   }
+    // )
+
+    watch(
+      () => props.price_start,
+      (newVal, oldVal) => {
+        changePriceMin()
+      }
+    )
+
+    watch(
+      () => props.price_end,
+      (newVal, oldVal) => {
+        changePriceMax()
+      }
+    )
+
     return {
       ...toRefs(state),
       changeDifferPrice,
       changePriceMin,
       changePriceMax,
-      onChangeDetailState
+      onChangeDetailState,
+      onChangeKeyWord
     }
   }
 }
 </script>
 
 <style scoped>
+.popular-container-flex {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 20px;
+}
+
+.label-bottom-margin {
+  margin-bottom: 5px;
+}
+
 .grid-item {
   text-align: center;
 }
@@ -425,6 +628,10 @@ export default {
   justify-content: space-between;
   gap: 10px;
   align-items: center;
+}
+
+.keyword-input {
+  width: 300px;
 }
 
 .grid-item-flex label {
@@ -436,10 +643,26 @@ export default {
   flex-direction: column;
   gap: 10px;
 }
+
+.grid-item-column-1-vertical-center {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.grid-container-2column {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  row-gap: 20px; /* 縦方向の間隔を20pxに */
+}
+
 .grid-container-6column {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 10px;
+  justify-items: start;
 }
 
 .partial-border-container {

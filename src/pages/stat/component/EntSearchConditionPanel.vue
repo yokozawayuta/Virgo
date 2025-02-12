@@ -27,8 +27,11 @@
       :market="market"
       :tab="tab"
       :condition="condition"
-      :searchPanelCondition="searchPanelCondition"
+      :price_start="price_start"
+      :price_end="price_end"
       @onChangeDetailState="handleChangeDetailState"
+      @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
+      @onCulculatePriceEnd="handleCulculatePriceEnd"
     />
   </SearchConditonFrame>
 </template>
@@ -109,6 +112,7 @@ export default {
         price_start: cloneDeep(props.condition.price_start),
         price_end: cloneDeep(props.condition.price_end),
         gender: cloneDeep(props.condition.gender),
+        priceMaxDisabled: false,
 
         // 詳細条件のパラメータ
         makerDisplayNum: cloneDeep(props.condition.makerDisplayNum),
@@ -143,15 +147,30 @@ export default {
     }
 
     function handleChangeDetailState(val) {
-      state.makerDisplayNum = val.makerDisplayNum
-      state.cutType = val.cutType
-      state.differ_num = val.differ_num
-      state.differ_price = val.differ_price
-      state.price_start = val.priceStart
-      state.price_end = val.priceEnd
-      state.other_price = val.other_price
-      state.is_include_others = val.is_include_others
+
+      if (props.tab === '3' || props.tab === '5') {
+        state.sort_type = val.sort_type
+        state.keyword = val.keyword
+      }
+
+      if (props.tab === '7') {
+        state.makerDisplayNum = val.makerDisplayNum
+        state.cutType = val.cutType
+        state.differ_num = val.differ_num
+        state.differ_price = val.differ_price
+        state.other_price = val.other_price
+        state.is_include_others = val.is_include_others
+      }
     }
+
+    function handleChangePriceMaxDisabled(val) {
+      state.priceMaxDisabled = val
+    }
+
+    function handleCulculatePriceEnd(val) {
+      state.price_end = val
+    }
+    
     function handleSearch() {
       emit('changeCondition', state)
     }
@@ -168,6 +187,9 @@ export default {
       handleChangeDetailState,
       handleSearch,
       handleReset
+      handleChangePriceMaxDisabled,
+      handleCulculatePriceEnd
+
     }
   }
 }
