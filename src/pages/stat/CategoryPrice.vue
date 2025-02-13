@@ -1,6 +1,5 @@
 <template>
-  <div id="category-price" />
-  <div class="mainBox" v-show="!loading">
+  <div id="category-price" class="mainBox" v-show="!loading">
     <ResultFrame>
       <ChartFrame
         :chartId="chartId"
