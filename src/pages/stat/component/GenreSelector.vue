@@ -26,19 +26,21 @@
       <div class="switch-label">{{ $t('$trend_index21') }}</div>
     </div>
 
-    <div class="grid-item-flex">
-      <label class="label">{{ $t('$tagInfo') }}</label>
-      <NestedDropDownMenu
-        :menuData="tagMenuData"
-        :selectedMenu="selectedTagMenu"
-        @onSelect="handleSelectTag"
-        :disabled="loadingTag || tagData.length === 0"
-      />
-    </div>
-    <div class="grid-item-flex flex-end">
-      <button class="delete-tag-button" @click="resetTagData">
-        {{ $t('$deleteTag') }}
-      </button>
+    <div v-if="market === 'rakuten'">
+      <div class="grid-item-flex">
+        <label class="label">{{ $t('$tagInfo') }}</label>
+        <NestedDropDownMenu
+          :menuData="tagMenuData"
+          :selectedMenu="selectedTagMenu"
+          @onSelect="handleSelectTag"
+          :disabled="loadingTag || tagData.length === 0"
+        />
+      </div>
+      <div class="grid-item-flex flex-end">
+        <button class="delete-tag-button" @click="resetTagData">
+          {{ $t('$deleteTag') }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
