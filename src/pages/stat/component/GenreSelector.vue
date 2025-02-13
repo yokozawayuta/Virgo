@@ -2,14 +2,16 @@
   <div class="genre-selector" id="genre-selector">
     <div class="grid-item-flex spacing">
       <label class="label">{{ $t('$trend_index5') }}</label>
-      <NestedDropDownMenu
-        :menuData="convertMenuData(menuData)"
-        :placeholder="$t('$trend_index19')"
-        :selectedMenu="selectedMenu"
-        @onSelect="handleSelect"
-        @onExpandMenuData="handleExpandMenuData"
-        :loadingValue="loadingCid"
-      />
+      <div class="flex-grow">
+        <NestedDropDownMenu
+          :menuData="convertMenuData(menuData)"
+          :placeholder="$t('$trend_index19')"
+          :selectedMenu="selectedMenu"
+          @onSelect="handleSelect"
+          @onExpandMenuData="handleExpandMenuData"
+          :loadingValue="loadingCid"
+        />
+      </div>
     </div>
     <div class="spacing">
       <SearchableDropdownTree
@@ -29,12 +31,14 @@
     <div v-if="market === 'rakuten'">
       <div class="grid-item-flex">
         <label class="label">{{ $t('$tagInfo') }}</label>
-        <NestedDropDownMenu
-          :menuData="tagMenuData"
-          :selectedMenu="selectedTagMenu"
-          @onSelect="handleSelectTag"
-          :disabled="loadingTag || tagData.length === 0"
-        />
+        <div class="flex-grow">
+          <NestedDropDownMenu
+            :menuData="tagMenuData"
+            :selectedMenu="selectedTagMenu"
+            @onSelect="handleSelectTag"
+            :disabled="loadingTag || tagData.length === 0"
+          />
+        </div>
       </div>
       <div class="grid-item-flex flex-end">
         <button class="delete-tag-button" @click="resetTagData">
@@ -276,7 +280,7 @@ export default defineComponent({
 </script>
 <style scoped>
 .genre-selector {
-  width: 200px;
+  width: auto;
 }
 
 .spacing {
@@ -287,6 +291,10 @@ export default defineComponent({
   align-items: center;
   display: flex;
   gap: 10px;
+}
+
+.flex-grow {
+  flex-grow: 1;
 }
 
 .flex-end {
