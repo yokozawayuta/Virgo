@@ -5,9 +5,11 @@
       :key="item.value"
       @click="handleClickMenu(item)"
     >
-      <span class="nested-label">
-        {{ item.name }}
-        {{ item.isDeleted ? ' (削除済)' : '' }}
+      <span class="nested-item">
+        <span class="nested-label">
+          {{ item.name }}
+          {{ item.isDeleted ? ' (削除済)' : '' }}
+        </span>
         <font-awesome-icon
           v-if="item.value === loadingValue"
           :icon="['fas', 'spinner']"
@@ -17,7 +19,7 @@
         <font-awesome-icon
           v-else-if="item.hasChildren"
           :icon="['fas', 'caret-right']"
-          class="nested-icon"
+          class="nested-icon caret"
           @click.stop.prevent="handleExpand(item)"
         />
       </span>
@@ -107,18 +109,25 @@ export default defineComponent({
   padding: 0;
   position: relative;
   white-space: nowrap;
-  width: 230px;
+  width: 240px;
 }
 
-.nested-label {
+.nested-item {
   align-items: center;
   box-sizing: border-box;
   color: #666;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
+  padding: 2px 0;
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.nested-label {
   padding: 8px 0 8px 16px;
   white-space: normal;
+  width: 100%;
   word-wrap: break-word;
 }
 
@@ -127,9 +136,18 @@ export default defineComponent({
 }
 
 .nested-icon {
+  border-radius: 3px;
   margin-left: auto;
-  padding: 8px 12px 8px 8px;
-  width: 15px;
+  padding: 10px 12px 10px 10px;
+  width: 18px;
+}
+
+.caret {
+  border-left: 1px solid #bebebe;
+}
+
+.caret:hover {
+  background-color: #e1e1e1;
 }
 
 /* サブメニューのスタイル */
