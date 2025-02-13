@@ -4,7 +4,7 @@
       {{ $t('$filter') }}
     </template>
     <template #content>
-      <div class="grid-container-3column">
+      <div class="grid-container-2column">
         <div class="grid-item-column-1-vertical">
           <div v-if="authVisibleMap.get('maker').value">
             <div class="grid-item-flex b-align-center">
@@ -151,13 +151,11 @@
           <div class="errorMsg" v-if="!priceValidate">
             {{ $t('$condition34') }}
           </div>
-        </div>
 
-        <div
-          v-if="authVisibleMap.get('gender').value"
-          class="grid-item-column-1-vertical"
-        >
-          <div class="grid-item-flex b-align-center">
+          <div
+            v-if="authVisibleMap.get('gender').value"
+            class="grid-item-flex b-align-center"
+          >
             <label for="gender">{{ $t('$genderCategory') }}</label>
             <el-select v-model="gender" @change="onChangeFilterState">
               <el-option
@@ -477,23 +475,25 @@ export default {
 </script>
 
 <style scoped>
-.grid-container-3column {
+.grid-container-2column {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  width: 450px;
 }
 .grid-item {
   text-align: center;
 }
 .grid-item-flex {
   display: flex;
-  justify-content: space-between;
   gap: 10px;
   align-items: center;
 }
 
 .grid-item-flex label {
   white-space: nowrap; /* テキストの折り返しを防止 */
+  font-size: 12px;
+  font-weight: bold;
 }
 
 .grid-item-column-1-vertical {
