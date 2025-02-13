@@ -40,42 +40,6 @@
               </div>
             </div>
           </div>
-          <div v-if="authVisibleMap.get('shop').value">
-            <div class="grid-item-flex b-align-center">
-              <label for="shop">{{ $t('$condition11') }}</label>
-              <el-select
-                v-model="shop_title"
-                @change="updateShopValue"
-                filterable
-                remote
-                :remote-method="remoteShop"
-                :loading="shopLoading"
-                clearable
-                @clear="clearShopValue"
-                :placeholder="$t('$enterShopName')"
-                @visible-change="clearOption('shopOptions')"
-              >
-                <el-option
-                  v-for="item in shopOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                >
-                  <div v-html="item.inner"></div>
-                </el-option>
-              </el-select>
-
-              <div v-if="shopLoading" class="b-flex b-align-center">
-                <div class="loaderWrapper-inline">
-                  <div
-                    class="loader-inline"
-                    style="height: 15px; width: 15px"
-                  ></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div v-if="authVisibleMap.get('brand').value" class="brand-container">
             <div
               class="overlay"
@@ -115,6 +79,41 @@
                 </el-option>
               </el-select>
               <div v-if="brandLoading" class="b-flex b-align-center">
+                <div class="loaderWrapper-inline">
+                  <div
+                    class="loader-inline"
+                    style="height: 15px; width: 15px"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-if="authVisibleMap.get('shop').value">
+            <div class="grid-item-flex b-align-center">
+              <label for="shop">{{ $t('$condition11') }}</label>
+              <el-select
+                v-model="shop_title"
+                @change="updateShopValue"
+                filterable
+                remote
+                :remote-method="remoteShop"
+                :loading="shopLoading"
+                clearable
+                @clear="clearShopValue"
+                :placeholder="$t('$enterShopName')"
+                @visible-change="clearOption('shopOptions')"
+              >
+                <el-option
+                  v-for="item in shopOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                >
+                  <div v-html="item.inner"></div>
+                </el-option>
+              </el-select>
+
+              <div v-if="shopLoading" class="b-flex b-align-center">
                 <div class="loaderWrapper-inline">
                   <div
                     class="loader-inline"
