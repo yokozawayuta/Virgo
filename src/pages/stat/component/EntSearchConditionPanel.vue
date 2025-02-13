@@ -11,6 +11,7 @@
         :tab="tab"
         :genreMenuData="genreMenuData"
         :initialGenreData="initialGenreData"
+        :initialTagData="initialTagData"
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
       />
@@ -36,7 +37,7 @@
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -85,6 +86,10 @@ export default {
     monthList: {
       type: Array,
       default: () => []
+    },
+    initialTagData: {
+      type: Object,
+      default: () => null
     }
   },
   emits: ['changeCondition'],
@@ -125,6 +130,19 @@ export default {
     }
 
     const state = reactive(getInitialState(props))
+
+    watch(
+      () => props.initialGenreData,
+      (newGenreData) => {
+        state.genreData = newGenreData
+      }
+    )
+    watch(
+      () => props.initialTagData,
+      (newTagData) => {
+        state.tagData = newTagData
+      }
+    )
 
     function handleChangeBasicState(val) {
       state.startDate = val.startDate

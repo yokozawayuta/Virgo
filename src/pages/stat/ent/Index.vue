@@ -63,19 +63,6 @@
             :authVisibleMap="conditionRef.authVisibleMap"
             @changeCondition="changeCondition('getData', $event)"
           />
-          <div class="frame-title">
-            <ConditionFrame icon="fas fa-sliders-h">
-              <EntTopCondition
-                v-if="isFinished"
-                :tab="tab"
-                :condition="condition"
-                @changeCondition="changeCondition('changeCondition', $event)"
-                @changePrice="changeCondition('changePrice', $event)"
-                @searchData="changeCondition('getData', $event)"
-                ref="topConditionRef"
-              ></EntTopCondition>
-            </ConditionFrame>
-          </div>
           <div>
             <ScaleIndex
               v-if="tab === TabType.SCALE"
@@ -155,7 +142,6 @@ import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
 import ConditionInitializer from '../component/ConditionInitializer.vue'
 import EntSearchConditionPanel from '../component/EntSearchConditionPanel.vue'
-import EntTopCondition from '../component/EntTopCondition.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
 } from '../component/SelectedModeRadio.vue'
@@ -165,7 +151,6 @@ import Trend from './trend/TrendIndex'
 
 import { $t } from '@/boot/i18n'
 import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
-import ConditionFrame from '@/components/ConditionFrame.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
@@ -193,8 +178,6 @@ export default {
     HotShop,
     HotItem,
     ScaleIndex,
-    ConditionFrame,
-    EntTopCondition,
     MakerScale,
     MakerTrend,
     BrandAnalysisDialog,
@@ -487,8 +470,33 @@ export default {
         sort_type: params.sort_type,
         keyword: params.keyword,
         cutType: params.cutType,
-        defaultPrice: params.defaultPrice
+        defaultPrice: params.defaultPrice,
+        cid_path: params.genreData?.value ?? ''
       }
+
+      // タグの処理
+      state.condition.tag_group_id = null
+      state.condition.tag_id = null
+      state.condition.tagInfo = {}
+      if (params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_group_id = params.tagData.value
+        state.condition.tagInfo = {
+          tgId: params.tagData.value,
+          tgLabel: params.tagData.name,
+          type: 'tag_group_id'
+        }
+      } else if (!params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_id = params.tagData.value
+        state.condition.tagInfo = {
+          tId: params.tagData.value,
+          tLabel: params.tagData.name,
+          type: 'tag_id',
+          value: params.tagData.value,
+          tgId: params.tagData.tagGroupId,
+          tgLabel: params.tagData.tagGroupLabel
+        }
+      }
+
       adjustCondition()
 
       if (type === 'changePrice') {
