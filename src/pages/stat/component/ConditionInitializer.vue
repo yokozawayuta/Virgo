@@ -445,21 +445,19 @@ export default {
         } else {
           state.treeOption = []
         }
-        // メモ：月の選択肢をセットする処理が必要な場合、以下の処理をサーチパネルに移動する
-        // if (props.type === 'ent') {
-        //   await new Promise((resolve, reject) => {
-        //     setTimeout(() => {
-        //       const nodeData = state.treeRef.getNode(
-        //         state.expandKeysArr[state.expandKeysArr.length - 1]
-        //       )
-        //       const startDate = new Date(nodeData?.data?.date_start)
-        //       const endDate = new Date(nodeData?.data?.date_end)
-        //       state.monthOption = getMonthsInRange(startDate, endDate)
-        //       correctDate()
-        //       resolve()
-        //     }, 100)
-        //   })
-        // }
+        if (props.type === 'ent') {
+          await new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const startDate = new Date(condition.value.date_start)
+              const endDate = new Date(condition.value.date_end)
+              const monthOption = getMonthsInRange(startDate, endDate)
+              state.monthOption = monthOption
+              emit('initializeMonthOption', monthOption)
+              correctDate()
+              resolve()
+            }, 100)
+          })
+        }
       } catch (e) {
         console.log(e)
       } finally {
