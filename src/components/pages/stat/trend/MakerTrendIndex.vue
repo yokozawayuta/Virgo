@@ -73,11 +73,12 @@ export default {
           if (res.data.code === 20000) {
             state.data = res.data.data
             state.finish = true
+
+            // scroll
+            document
+              .getElementById('marker-trend-index')
+              .scrollIntoView({ behavior: 'smooth' })
           }
-          // scroll
-          document
-            .getElementById('marker-trend-index')
-            .scrollIntoView({ behavior: 'smooth' })
         })
         .finally(() => {
           state.loading = false
