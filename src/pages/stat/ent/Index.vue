@@ -471,7 +471,9 @@ export default {
         keyword: params.keyword,
         cutType: params.cutType,
         defaultPrice: params.defaultPrice,
-        cid_path: params.genreData?.value ?? ''
+        cid_path: params.genreData?.value ?? '',
+        date_start: params.startDate,
+        date_end: params.endDate
       }
 
       // タグの処理
