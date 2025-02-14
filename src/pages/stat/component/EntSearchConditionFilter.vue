@@ -204,7 +204,7 @@ export default {
     },
     entConditionPanelPriceEnd: {
       type: Number,
-      default: 200000
+      default: null
     },
     priceMaxDisabled: {
       type: Boolean,

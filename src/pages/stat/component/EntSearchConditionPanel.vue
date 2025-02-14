@@ -17,7 +17,8 @@
       />
       <EntSearchConditionFilter
         :condition="condition"
-        :searchPanelCondition="searchPanelCondition"
+        :priceMaxDisabled="priceMaxDisabled"
+        :entConditionPanelPriceEnd="price_end"
         :authVisibleMap="authVisibleMap"
         :market="market"
         @onChangeFilterState="handleChangeFilterState"
@@ -30,6 +31,7 @@
       :condition="condition"
       :price_start="price_start"
       :price_end="price_end"
+      :entConditionPanelDifferPrice="differ_price"
       @onChangeDetailState="handleChangeDetailState"
       @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
       @onCulculatePriceEnd="handleCulculatePriceEnd"
@@ -37,7 +39,7 @@
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -45,6 +47,8 @@ import EntSearchConditionBasic from '../component/EntSearchConditionBasic.vue'
 import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
 import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
+
+import { getDefaultMaxPrice } from '@/api/stat.js'
 
 export default {
   name: 'EntSearchConditionPanel',
@@ -185,6 +189,7 @@ export default {
     }
 
     function handleCulculatePriceEnd(val) {
+      console.log('handleCulculatePriceEnd', val)
       state.price_end = val
     }
 
@@ -196,6 +201,38 @@ export default {
       const initialState = getInitialState(props)
       Object.assign(state, initialState)
     }
+
+    // 価格の初期値を取得して検索を実行する
+    function getDefaultPrice(flag) {
+      if (!props.condition.priceEnd || flag) {
+        getDefaultMaxPrice({
+          ...props.condition,
+          market:
+            props.condition.market === 'amazon'
+              ? 'amazontree'
+              : props.condition.market,
+          show_type: state.show_type
+        }).then((res) => {
+          if (res.data.code === 20000) {
+            // state.defaultPrice = res.data.data.max_price * 1
+            state.price_end = res.data.data.max_price * 1
+            console.log('getDefaultPrice', state.price_end)
+            state.differ_price =
+              Math.floor(state.price_end ? state.price_end / 1000 : 0) * 100 >
+              100
+                ? Math.floor(state.price_end ? state.price_end / 1000 : 0) * 100
+                : 100
+            console.log('getDefaultdifferPrice', state.differ_price)
+            console.log('getDefaultPrice', state.price_end)
+          }
+        })
+      }
+    }
+    onMounted(() => {
+      if (props.tab === '7') {
+        getDefaultPrice()
+      }
+    })
 
     return {
       ...toRefs(state),
