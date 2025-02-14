@@ -10,8 +10,8 @@
         :market="market"
         :tab="tab"
         :genreMenuData="genreMenuData"
-        :initialGenreData="initialGenreData"
-        :initialTagData="initialTagData"
+        :initialGenreData="genreData"
+        :initialTagData="tagData"
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
       />
@@ -144,10 +144,18 @@ export default {
       }
     )
 
+    watch(
+      () => props.tab,
+      () => {
+        handleReset()
+      }
+    )
+
     function handleChangeBasicState(val) {
       state.startDate = val.startDate
       state.endDate = val.endDate
       state.genreData = val.genreData
+      state.genreArr = val.genreArr
       state.show_type = val.show_type
       state.segment_type = val.segment_type
       state.tagData = val.tagData
@@ -193,7 +201,7 @@ export default {
     }
 
     function handleReset() {
-      const initialState = getInitialState(props)
+      const initialState = getInitialState()
       Object.assign(state, initialState)
     }
 
