@@ -167,7 +167,6 @@ import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
 
 import { $t } from '@/boot/i18n'
 import NSelect from '@/components/form/NSelect.vue'
-import store from '@/store/index.js'
 
 export default {
   name: 'EntSearchConditionPanel',
@@ -284,6 +283,13 @@ export default {
     }
 
     const state = reactive(getInitialState(props))
+
+    watch(
+      () => state.algorithm,
+      () => {
+        onChangeDetailState()
+      }
+    )
 
     // tab３．5,７JAN別人気商品・人気商品・人気ショップの処理ーーーーー
 
@@ -468,15 +474,7 @@ export default {
       }
     }
 
-    function reflectAlgorithmToStore() {
-      store.commit('example/setCalculation', {
-        market: props.market,
-        calculation: state.algorithm
-      })
-    }
-
     function onChangeDetailState() {
-      reflectAlgorithmToStore()
       emit('onChangeDetailState', state)
     }
 
