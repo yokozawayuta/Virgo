@@ -46,6 +46,8 @@ import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
 import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 
+import store from '@/store/index.js'
+
 export default {
   name: 'EntSearchConditionPanel',
   components: {
@@ -125,7 +127,8 @@ export default {
         differ_num: cloneDeep(props.condition.differ_num),
         differ_price: cloneDeep(props.condition.differ_price),
         other_price: cloneDeep(props.condition.include_threshold_statistics),
-        is_include_others: cloneDeep(props.condition.is_include_others)
+        is_include_others: cloneDeep(props.condition.is_include_others),
+        algorithm: ''
       }
     }
 
@@ -178,6 +181,8 @@ export default {
         state.other_price = val.other_price
         state.is_include_others = val.is_include_others
       }
+
+      state.algorithm = val.algorithm
     }
 
     function handleChangePriceMaxDisabled(val) {
@@ -188,7 +193,16 @@ export default {
       state.price_end = val
     }
 
+    function reflectAlgorithmToStore() {
+      console.log(props.condition.market, state.algorithm)
+      store.commit('example/setCalculation', {
+        market: props.condition.market,
+        calculation: state.algorithm
+      })
+    }
+
     function handleSearch() {
+      reflectAlgorithmToStore()
       emit('changeCondition', state)
     }
 
