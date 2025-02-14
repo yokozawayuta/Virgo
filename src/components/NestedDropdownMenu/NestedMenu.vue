@@ -1,43 +1,47 @@
 <template>
-  <ul class="menu">
-    <li
-      v-for="item in menuData"
-      :key="item.value"
-      @click="handleClickMenu(item)"
-    >
-      <span class="nested-item">
-        <span class="nested-label">
-          {{ item.name }}
-          {{ item.isDeleted ? ' (削除済)' : '' }}
+  <div class="menu-container">
+    <ul class="menu scroll-area">
+      <li
+        v-for="item in menuData"
+        :key="item.value"
+        @click="handleClickMenu(item)"
+      >
+        <span class="nested-item">
+          <span class="nested-label">
+            {{ item.name }}
+            {{ item.isDeleted ? ' (削除済)' : '' }}
+          </span>
+          <span class="nested-icon-container" v-if="item.hasChildren">
+            <font-awesome-icon
+              v-if="item.value === loadingValue"
+              :icon="['fas', 'spinner']"
+              class="nested-icon"
+              spin
+            />
+            <font-awesome-icon
+              v-else-if="item.hasChildren"
+              :icon="['fas', 'caret-right']"
+              class="nested-icon caret"
+              @click.stop.prevent="handleExpand(item)"
+            />
+          </span>
         </span>
-        <font-awesome-icon
-          v-if="item.value === loadingValue"
-          :icon="['fas', 'spinner']"
-          class="nested-icon"
-          spin
-        />
-        <font-awesome-icon
-          v-else-if="item.hasChildren"
-          :icon="['fas', 'caret-right']"
-          class="nested-icon caret"
-          @click.stop.prevent="handleExpand(item)"
-        />
-      </span>
-      <!-- 子要素が存在する場合、再帰的にレンダリング -->
+      </li>
+    </ul>
+    <div v-if="dropdownChildren" class="sub-menu-container">
       <NestedMenu
-        v-if="item.children && dropdownValue === item.value"
-        :menuData="item.children"
+        :menuData="dropdownChildren"
         :loadingValue="loadingValue"
         @onSelect="handleClickMenu"
         @onExpandMenuData="emitExpandMenuData"
         class="menu sub-menu"
       />
-    </li>
-  </ul>
+    </div>
+  </div>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, watch } from 'vue'
+import { defineComponent, reactive, toRefs, watch, computed } from 'vue'
 
 export default defineComponent({
   name: 'NestedMenu',
@@ -88,11 +92,18 @@ export default defineComponent({
       }
     )
 
+    const dropdownChildren = computed(() => {
+      if (!state.dropdownValue) return null
+      const item = props.menuData.find((m) => m.value === state.dropdownValue)
+      return item?.children
+    })
+
     return {
       ...toRefs(state),
       handleExpand,
       handleClickMenu,
-      emitExpandMenuData
+      emitExpandMenuData,
+      dropdownChildren
     }
   }
 })
@@ -109,7 +120,12 @@ export default defineComponent({
   padding: 0;
   position: relative;
   white-space: nowrap;
-  width: 240px;
+  width: 280px;
+}
+
+.scroll-area {
+  max-height: 400px;
+  overflow-y: auto;
 }
 
 .nested-item {
@@ -135,10 +151,14 @@ export default defineComponent({
   background-color: #f5f7fa;
 }
 
+.nested-icon-container {
+  width: 60px;
+}
+
 .nested-icon {
   border-radius: 3px;
   margin-left: auto;
-  padding: 10px 12px 10px 10px;
+  padding: 10px 14px 10px 10px;
   width: 18px;
 }
 
@@ -154,10 +174,20 @@ export default defineComponent({
 .sub-menu {
   display: block;
   height: auto;
-  left: 100%;
+  left: 0;
   margin: 0;
   min-height: 100%; /* 親メニューと同じ高さを最低限に設定 */
   padding: 0;
+  position: absolute;
+  top: 0;
+}
+
+.menu-container {
+  position: relative;
+}
+
+.sub-menu-container {
+  left: 100%;
   position: absolute;
   top: 0;
 }
