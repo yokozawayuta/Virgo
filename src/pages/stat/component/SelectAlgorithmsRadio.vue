@@ -57,7 +57,7 @@ export default {
       }
     }
 
-    function getDefaultCalculation() {
+    function getDefaultCalculation(mounted = false) {
       let market = props.market
       if (market === 'amazonNet') {
         update(calculationMap.value.get(props.market).default)
@@ -75,7 +75,7 @@ export default {
         }
       } else {
         // 読込ボタン押下時
-        update(store.state.example.calculation[market])
+        !mounted && update(store.state.example.calculation[market])
       }
     }
 
@@ -96,7 +96,7 @@ export default {
 
     onMounted(() => {
       calculationMap.value = getCalculationMapList()
-      getDefaultCalculation()
+      getDefaultCalculation(true)
       // 监听缓存中指定key的值变化
       window.addEventListener('storage', storageChangeHandle)
     })
