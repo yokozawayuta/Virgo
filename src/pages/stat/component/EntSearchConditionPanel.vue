@@ -216,18 +216,24 @@ export default {
           if (res.data.code === 20000) {
             // state.defaultPrice = res.data.data.max_price * 1
             state.price_end = res.data.data.max_price * 1
-            console.log('getDefaultPrice', state.price_end)
             state.differ_price =
               Math.floor(state.price_end ? state.price_end / 1000 : 0) * 100 >
               100
                 ? Math.floor(state.price_end ? state.price_end / 1000 : 0) * 100
                 : 100
-            console.log('getDefaultdifferPrice', state.differ_price)
-            console.log('getDefaultPrice', state.price_end)
           }
         })
       }
     }
+
+    watch(
+      () => props.tab,
+      (newVal) => {
+        if (newVal === '7') {
+          getDefaultPrice()
+        }
+      }
+    )
     onMounted(() => {
       if (props.tab === '7') {
         getDefaultPrice()
