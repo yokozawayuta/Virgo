@@ -174,7 +174,7 @@ export default {
     const params = reactive({
       ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
       date_start: state.dateStart,
-      date_end: state.adType === '' ? state.dateEnd : state.dateStart,
+      date_end: hasAdType.value ? state.dateStart : state.dateEnd,
       market: state.market,
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
