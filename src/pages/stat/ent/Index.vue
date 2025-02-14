@@ -583,11 +583,7 @@ export default {
       })
 
       nextTick(() => {
-        if (state.tab === TabType.CATEGORY_PRICE) {
-          state.topConditionRef.searchData(true)
-        } else {
-          state.topConditionRef.searchData()
-        }
+        searchData()
       })
     }
 
