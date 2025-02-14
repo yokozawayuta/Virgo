@@ -820,6 +820,7 @@ export default {
     }
 
     function searchData(categoryArr) {
+      switchTabForTagSearch()
       saveConditionList(state.condition, key)
       getTabName()
       getCategoryListArr(categoryArr)
@@ -831,7 +832,11 @@ export default {
       return store.getters['example/getAllAuth'](auth)
     }
 
-    function changeCid(param, flag = true) {
+    function changeCid(param) {
+      state.condition.tag_group_id = null
+      state.condition.tag_id = null
+      state.condition.tagInfo = {}
+
       state.condition.cid_path = param.cid_path
 
       const newCategoryArr = []
