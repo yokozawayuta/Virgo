@@ -194,7 +194,6 @@ export default {
     }
 
     function reflectAlgorithmToStore() {
-      console.log(props.condition.market, state.algorithm)
       store.commit('example/setCalculation', {
         market: props.condition.market,
         calculation: state.algorithm
