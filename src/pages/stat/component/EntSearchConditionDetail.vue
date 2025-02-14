@@ -582,20 +582,6 @@ export default {
       }
     )
 
-    // watch(
-    //   () => props.searchPanelCondition.price_start,
-    //   (newVal, oldVal) => {
-    //     changePriceMin()
-    //   }
-    // )
-
-    // watch(
-    //   () => props.searchPanelCondition.price_end,
-    //   (newVal, oldVal) => {
-    //     changePriceMax()
-    //   }
-    // )
-
     watch(
       () => props.price_start,
       (newVal, oldVal) => {
