@@ -454,13 +454,14 @@ export default {
     }
 
     function changeCondition(type, params) {
+      console.log('params', params)
       state.condition = {
         ...state.condition,
         segment_type: params.segment_type,
         price_segment_num: params.price_segment_num,
         show_type: params.show_type,
-        priceStart: params.priceStart,
-        priceEnd: params.priceEnd,
+        priceStart: params.price_start,
+        priceEnd: params.price_end,
         show_num: params.show_num,
         differ_num: params.differ_num,
         differ_price: params.differ_price,
@@ -473,7 +474,14 @@ export default {
         defaultPrice: params.defaultPrice,
         cid_path: params.genreData?.value ?? '',
         date_start: params.startDate,
-        date_end: params.endDate
+        date_end: params.endDate,
+
+        maker_title: params.maker_title,
+        shop_title: params.shop_title,
+        unique_shop_code: params.unique_shop_code,
+        brand_title: params.brand_title,
+        brand_id: params.brand_id,
+        gender: params.gender
       }
 
       // タグの処理

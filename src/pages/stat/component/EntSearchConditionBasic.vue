@@ -228,6 +228,10 @@ export default {
       emit('onChangeBasicState', state)
     }
 
+    function handleChangeSegmentType(value) {
+      emit('onChangeBasicState', state)
+    }
+
     return {
       ...toRefs(state),
       segmentList,
@@ -237,7 +241,8 @@ export default {
       handleSelectTag,
       showList,
       handleChangeShowType,
-      handleChangeDate
+      handleChangeDate,
+      handleChangeSegmentType
     }
   }
 }

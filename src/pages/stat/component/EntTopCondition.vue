@@ -710,6 +710,8 @@ export default {
         }
       }
     )
+
+    // メモ SearchData（）のとき、propsがない場合、最大価格を計算して再検索する
     function getDefault(flag) {
       if (!props.condition.priceEnd || flag) {
         getDefaultMaxPrice({
