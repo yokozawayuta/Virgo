@@ -148,6 +148,7 @@ export default {
       state.startDate = val.startDate
       state.endDate = val.endDate
       state.genreData = val.genreData
+      state.genreArr = val.genreArr
       state.show_type = val.show_type
       state.segment_type = val.segment_type
       state.tagData = val.tagData

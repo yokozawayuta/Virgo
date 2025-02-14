@@ -476,6 +476,8 @@ export default {
         date_end: params.endDate
       }
 
+      state.categoryArr = params.genreArr
+
       // タグの処理
       state.condition.tag_group_id = null
       state.condition.tag_id = null
@@ -515,10 +517,10 @@ export default {
           state.condition.price_end = params.priceEnd
         }
 
-        searchData()
+        searchData(params.genreArr)
       }
       if (type === 'getData') {
-        searchData()
+        searchData(params.genreArr)
       }
     }
 
