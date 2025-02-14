@@ -22,8 +22,10 @@
       </el-form-item>
       <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
-        <span class="b-margin10">〜</span>
-        <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
+        <template v-if="!hasAdType">
+          <span class="b-margin10">〜</span>
+          <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
+        </template>
       </el-form-item>
       <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
@@ -70,7 +72,7 @@ import { cloneDeep, debounce } from 'lodash'
 
 import { initDate } from '../commonJs/date.js'
 import { getAdTypeList } from '../commonJs/shopAdType'
-import { getLocal } from '../list/compare/compare.js'
+// import { getLocal } from '../list/compare/compare.js'
 
 import { getAnalysisItemAd } from '@/api/shop/shop.js'
 import { $t } from '@/boot/i18n'
@@ -124,49 +126,55 @@ export default {
       },
       formRef: null
     })
-    if (state.date) {
-      const now = new Date(state.date)
-      let year = now.getFullYear()
-      let month = now.getMonth()
-      const dateEnd = new Date(year, month + 1, 0)
-      state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
-      if (
-        getLocal(state.market + 'shop-dateRange')?.dayRange?.end &&
-        (new Date(state.dateEnd).getTime() >
-          new Date(
-            getLocal(state.market + 'shop-dateRange')?.dayRange?.end
-          ).getTime() ||
-          new Date(state.dateEnd).getTime() <
-            new Date(
-              getLocal(state.market + 'shop-dateRange')?.dayRange?.start
-            ).getTime())
-      ) {
-        state.dateEnd = getLocal(state.market + 'shop-dateRange')?.dayRange?.end
-      }
-      if (month === 0) {
-        // 如果是0，则说明是1月份，上一个月就是去年的12月
-        year -= 1
-        month = 12
-      }
-      month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
 
-      state.dateStart = year + '-' + month + '-01'
-      if (
-        getLocal(state.market + 'shop-dateRange')?.dayRange?.start &&
-        (new Date(state.dateStart).getTime() <
-          new Date(
-            getLocal(state.market + 'shop-dateRange')?.dayRange?.start
-          ).getTime() ||
-          new Date(state.dateStart).getTime() >
-            new Date(
-              getLocal(state.market + 'shop-dateRange')?.dayRange?.end
-            ).getTime())
-      ) {
-        state.dateStart = dayjs(
-          getLocal(state.market + 'shop-dateRange')?.dayRange?.start
-        ).format('YYYY-MM-DD')
-      }
+    // クエリパラメータに ad_type があるかどうかを computed で判定
+    const hasAdType = computed(() => {
+      return !!route.currentRoute.value.query.ad_type
+    })
+    // ad_typeがある場合、クエリパラメータの date を開始日時の初期値として設定する
+    if (hasAdType.value && route.currentRoute.value.query.date) {
+      state.dateStart = route.currentRoute.value.query.date
+      state.ruleForm.dateStart = route.currentRoute.value.query.date
     }
+    // if (state.date) {
+    //   const now = new Date(state.date)
+    //   let year = now.getFullYear()
+    //   let month = now.getMonth() + 1
+    //   const dateEnd = new Date(year, month, 0)
+    //   state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
+    //   if (
+    //     getLocal(state.market + 'shop-dateRange')?.dayRange?.end &&
+    //     (new Date(state.dateEnd).getTime() >
+    //       new Date(
+    //         getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+    //       ).getTime() ||
+    //       new Date(state.dateEnd).getTime() <
+    //         new Date(
+    //           getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+    //         ).getTime())
+    //   ) {
+    //     state.dateEnd = getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+    //   }
+
+    //   month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
+
+    //   state.dateStart = year + '-' + month + '-01'
+    //   if (
+    //     getLocal(state.market + 'shop-dateRange')?.dayRange?.start &&
+    //     (new Date(state.dateStart).getTime() <
+    //       new Date(
+    //         getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+    //       ).getTime() ||
+    //       new Date(state.dateStart).getTime() >
+    //         new Date(
+    //           getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+    //         ).getTime())
+    //   ) {
+    //     state.dateStart = dayjs(
+    //       getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+    //     ).format('YYYY-MM-DD')
+    //   }
+    // }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
@@ -431,6 +439,7 @@ export default {
     }, 1000)
     return {
       ...toRefs(state),
+      hasAdType,
       spanMethod,
       getData,
       submitForm,
