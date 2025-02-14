@@ -832,21 +832,17 @@ export default {
     }
 
     function changeCid(param, flag = true) {
-      if (!param.unique_key) {
-        state.condition.cid_path = param.cid_path
-        state.conditionRef.setCurrentKey(null)
-        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
-          (key) => {
-            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
-          }
-        )
-        searchData([param])
-      } else {
-        state.conditionRef.expandAndNodeClick(
-          state.conditionRef.getCurrentNode(param.unique_key).data,
-          state.conditionRef.getCurrentNode(param.unique_key)
-        )
+      state.condition.cid_path = param.cid_path
+
+      const newCategoryArr = []
+      for (const item of state.categoryArr) {
+        newCategoryArr.push(item)
+        if (item.unique_key === param.unique_key) {
+          break
+        }
       }
+      state.categoryArr = newCategoryArr
+      searchData(newCategoryArr)
     }
 
     function clickBreadcrumbTag(param) {
