@@ -39,7 +39,7 @@
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs, watch, onMounted } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -234,11 +234,6 @@ export default {
         }
       }
     )
-    onMounted(() => {
-      if (props.tab === '7') {
-        getDefaultPrice()
-      }
-    })
 
     return {
       ...toRefs(state),
