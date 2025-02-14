@@ -72,7 +72,6 @@ import { cloneDeep, debounce } from 'lodash'
 
 import { initDate } from '../commonJs/date.js'
 import { getAdTypeList } from '../commonJs/shopAdType'
-// import { getLocal } from '../list/compare/compare.js'
 
 import { getAnalysisItemAd } from '@/api/shop/shop.js'
 import { $t } from '@/boot/i18n'
@@ -127,11 +126,11 @@ export default {
       formRef: null
     })
 
-    // クエリパラメータに ad_type があるかどうかを computed で判定
+    // 商品広告ボタンからの遷移かどうかの判定
     const hasAdType = computed(() => {
       return !!route.currentRoute.value.query.ad_type
     })
-    // ad_typeがある場合、クエリパラメータの date を開始日時の初期値として設定する
+    // 商品広告ボタンからの遷移の場合、クエリパラメータの date をそのまま開始日時の初期値として設定する
     if (hasAdType.value && route.currentRoute.value.query.date) {
       state.dateStart = route.currentRoute.value.query.date
       state.ruleForm.dateStart = route.currentRoute.value.query.date
