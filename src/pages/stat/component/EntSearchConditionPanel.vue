@@ -37,7 +37,7 @@
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch, onMounted, nextTick } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -94,7 +94,7 @@ export default {
       default: () => null
     }
   },
-  emits: ['changeCondition'],
+  emits: ['changeCondition', 'setCondition'],
   setup(props, { emit }) {
     function getInitialState() {
       return {
@@ -176,7 +176,7 @@ export default {
     }
 
     function handleChangeDetailState(val) {
-      if (props.tab === '3' || props.tab === '5') {
+      if (props.tab === '3' || props.tab === '4' || props.tab === '5') {
         state.sort_type = val.sort_type
         state.keyword = val.keyword
       }
@@ -210,6 +210,7 @@ export default {
 
     function handleSearch() {
       reflectAlgorithmToStore()
+      // todo enttopconditionのSearchDataのバリデーション処理を移行する
       emit('changeCondition', state)
     }
 
@@ -217,6 +218,25 @@ export default {
       const initialState = getInitialState()
       Object.assign(state, initialState)
     }
+
+    //  初期検索時にent/indexへ検索条件を送るための関数
+    async function initConditionBeforeSearch() {
+      //  子要素のレンダリングを待つ
+      await nextTick()
+      emit('setCondition', state)
+    }
+
+    //  初期検索時にconditonをent/indexへ送る
+    onMounted(() => {
+      initConditionBeforeSearch()
+    })
+
+    watch(
+      () => props.tab,
+      (newVal, oldVal) => {
+        initConditionBeforeSearch()
+      }
+    )
 
     return {
       ...toRefs(state),
