@@ -41,6 +41,7 @@
 <script>
 import { reactive, toRefs, watch } from 'vue'
 
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import EntSearchConditionBasic from '../component/EntSearchConditionBasic.vue'
@@ -49,6 +50,7 @@ import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 
 import { getDefaultMaxPrice } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
 
 export default {
   name: 'EntSearchConditionPanel',
@@ -203,26 +205,32 @@ export default {
     }
 
     // 価格の初期値を取得して検索を実行する
-    function getDefaultPrice(flag) {
+    async function getDefaultPrice(flag) {
       if (!props.condition.priceEnd || flag) {
-        getDefaultMaxPrice({
-          ...props.condition,
-          market:
-            props.condition.market === 'amazon'
-              ? 'amazontree'
-              : props.condition.market,
-          show_type: state.show_type
-        }).then((res) => {
+        try {
+          const res = await getDefaultMaxPrice({
+            ...props.condition,
+            market:
+              props.condition.market === 'amazon'
+                ? 'amazontree'
+                : props.condition.market,
+            show_type: state.show_type
+          })
+
           if (res.data.code === 20000) {
-            // state.defaultPrice = res.data.data.max_price * 1
-            state.price_end = res.data.data.max_price * 1
-            state.differ_price =
-              Math.floor(state.price_end ? state.price_end / 1000 : 0) * 100 >
-              100
-                ? Math.floor(state.price_end ? state.price_end / 1000 : 0) * 100
-                : 100
+            state.price_end = Number(res.data.data.max_price)
+            const computedPrice =
+              Math.floor((state.price_end || 0) / 1000) * 100
+            state.differ_price = computedPrice > 100 ? computedPrice : 100
           }
-        })
+        } catch (error) {
+          ElMessage({
+            showClose: true,
+            message: $t('$stat_network_error'),
+            type: 'error',
+            duration: 0
+          })
+        }
       }
     }
 
