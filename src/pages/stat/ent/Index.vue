@@ -62,6 +62,7 @@
             :monthList="monthOption"
             :authVisibleMap="conditionRef.authVisibleMap"
             @changeCondition="changeCondition('getData', $event)"
+            @setCondition="setCondition($event)"
           />
           <div>
             <ScaleIndex
@@ -453,7 +454,7 @@ export default {
       }
     }
 
-    function changeCondition(type, params) {
+    function setCondition(params) {
       state.condition = {
         ...state.condition,
         segment_type: params.segment_type,
@@ -500,7 +501,10 @@ export default {
           tgLabel: params.tagData.tagGroupLabel
         }
       }
+    }
 
+    function changeCondition(type, params) {
+      setCondition(params)
       adjustCondition()
 
       if (type === 'changePrice') {
@@ -546,7 +550,7 @@ export default {
       }
     }
 
-    let a = 0
+    const a = 0
     async function getReload($event) {
       switchTabForTagSearch()
       state.categoryArr = $event
@@ -554,13 +558,11 @@ export default {
         state.isFinished = true
         getCategoryListArr($event)
       }
-      if (state.tab === TabType.CATEGORY_PRICE) {
-        nextTick(() => {
-          state.topConditionRef.searchData(true)
-        })
-        return
-      }
-      a++
+      // ここで、子コンポーネントレンダリング完了を待つ
+      // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
+      // そうしないとConditionInitialzeでとってきたconditonしかもっていない
+      await nextTick()
+
       searchData($event)
     }
 
@@ -605,20 +607,20 @@ export default {
         await state.conditionRef.nextCid(params.info.cid_path)
       } else if (params.segmentType === 'maker') {
         state.condition.maker_title = params.info.maker_title
-        state.topConditionRef.segment_type = 'category'
+        state.condition.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'brand') {
         state.condition.brand_title = params.info.brand_name
         state.condition.brand_id = params.info.brand_id
-        state.topConditionRef.segment_type = 'category'
+        state.condition.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'age') {
         state.condition.age = params.info.age_key
-        state.topConditionRef.segment_type = 'category'
+        state.condition.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'gender') {
         state.condition.gender = params.info.gender_key
-        state.topConditionRef.segment_type = 'category'
+        state.condition.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'price_segment') {
         state.condition.price_start = params.info.price_start
@@ -875,7 +877,7 @@ export default {
         name: 'ent',
         query: { type: state.tab, Cpage: state.market }
       })
-      state.topConditionRef.searchData()
+      searchData()
     }
 
     function changeTabFromShopToScale(shopInfo) {
@@ -1018,7 +1020,8 @@ export default {
       initializeMenuData,
       getInitialGenreData,
       getInitialTagData,
-      initializeMonthOption
+      initializeMonthOption,
+      setCondition
     }
   }
 }
