@@ -60,7 +60,7 @@
   </Toggle>
 </template>
 <script>
-import { reactive, toRefs, computed, watch } from 'vue'
+import { reactive, toRefs, computed, watch, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -228,6 +228,18 @@ export default {
       emit('onChangeBasicState', state)
     }
 
+    function handleChangeSegmentType(value) {
+      emit('onChangeBasicState', state)
+    }
+
+    function initEntPanelCondition() {
+      emit('onChangeBasicState', state)
+    }
+
+    onMounted(() => {
+      initEntPanelCondition()
+    })
+
     return {
       ...toRefs(state),
       segmentList,
@@ -237,7 +249,8 @@ export default {
       handleSelectTag,
       showList,
       handleChangeShowType,
-      handleChangeDate
+      handleChangeDate,
+      handleChangeSegmentType
     }
   }
 }
