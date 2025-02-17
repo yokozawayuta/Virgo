@@ -1,0 +1,115 @@
+<script setup>
+import { ref, computed } from 'vue'
+
+import { ElMessage } from 'element-plus'
+
+import { $t } from 'src/boot/i18n'
+import {
+  publishSharedUrlUtil
+} from 'src/util/'
+
+import ButtonGroup from 'src/components/pages/item/searchItem/partials/ButtonGroup.vue'
+import SavedDialog from 'src/components/pages/item/searchItem/partials/SavedDialog.vue'
+
+
+const props = defineProps({
+  condition: {},
+  saveDatas: {},
+  breadCrumb: {},
+})
+
+const emits = defineEmits([
+  'deleteSaveData',
+  'saveCondition',
+  'updateCondition',
+  'updateSaveData',
+  'loadSaveData'
+])
+
+const showDialogRef =ref(false)
+
+const count = computed(()=>{
+  return props.saveDatas.length
+})
+
+// ButtonGroup からの emit
+const saveCondition = (name, description, categoryName) => {
+  const MAX = 50
+  if( count.value < MAX) {
+    emits('saveCondition', name, description, categoryName)
+    ElMessage({
+      message: $t('$saveSearchCondition', { name }),
+      duration: 3000,
+      type: 'success',
+    })
+  } else {
+    ElMessage({
+      message: $t('$exceededLimit', { MAX }),
+      duration: 3000,
+      type: 'error',
+    })
+  }
+}
+
+// ButtonGroup からの emit
+const publishSharedUrl = async () => {
+  try {
+    const text = publishSharedUrlUtil(props.saveDatas, props.condition.market)
+    await navigator.clipboard.writeText(text);
+    ElMessage({
+      message: $t('$copiedUrlToClipboard'),
+      duration: 3000,
+      type: 'success',
+    })
+  } catch (e) {
+    ElMessage({
+      message: $t('$failedToCopyUrl'),
+      duration: 3000,
+      type: 'error',
+    })
+  }
+}
+
+// SaveDialog からの emit
+const deleteData = (index) => {
+  emits('deleteSaveData', index)
+}
+
+// SaveDialog からの emit
+const closeDialog = () => {
+  showDialogRef.value = false
+}
+
+// SaveDialog からの emit
+const updateSaveData = (newData) => {
+  emits('updateSaveData', newData)
+}
+
+// ButtonGroup, SaveDialog からの emit
+const loadSaveData = (index) => {
+  emits('loadSaveData', index)
+  if (showDialogRef.value) {
+    showDialogRef.value = false
+  }
+}
+</script>
+
+<template>
+  <div>
+    <ButtonGroup
+      :condition="props.condition"
+      :items="props.saveDatas"
+      :breadCrumb="props.breadCrumb"
+      @saveCondition="saveCondition"
+      @publishSharedUrl="publishSharedUrl"
+    />
+    <SavedDialog
+      :items="props.saveDatas"
+      :showDialogRef="showDialogRef"
+      @deleteData="deleteData"
+      @closeDialog="closeDialog"
+      @updateSaveData="updateSaveData"
+      @loadSaveData="loadSaveData"
+    />
+  </div>
+</template>

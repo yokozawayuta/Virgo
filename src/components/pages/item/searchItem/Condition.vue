@@ -162,6 +162,19 @@
         </el-row>
       </el-form>
     </div>
+    <template #extra-button>
+      <SaveLoadResetCondition
+        v-if="isSearchItem"
+        :saveDatas="saveDatas"
+        :breadCrumb="breadCrumb"
+        :condition="condition"
+        @saveCondition="saveCondition"
+        @updateCondition="updateCondition"
+        @updateSaveData="updateSaveData"
+        @deleteSaveData="deleteSaveData"
+        @loadSaveData="loadSaveData"
+      />
+    </template>
   </ConditionFrame>
 </template>
 
@@ -184,8 +197,14 @@ import { $t } from '@/boot/i18n'
 import { ConditionFrame, NButton, NInput, Tooltip } from '@/components/'
 import CategoryCascade from '@/components/CategoryCascade.vue'
 import { NSelect } from '@/components/form/'
+import SaveLoadResetCondition from '@/components/pages/item/searchItem/partials/SaveLoadResetCondition.vue'
 import { getLocal } from '@/pages/shop/list/compare/compare'
 import store from '@/store/index.js'
+import {
+  saveSearchItemCondition,
+  syncSearchItemConditionLocalStorage,
+  loadSearchItemFromLocalStorage
+} from '@/util/'
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -195,7 +214,8 @@ export default defineComponent({
     NInput,
     NSelect,
     Tooltip,
-    CategoryCascade
+    CategoryCascade,
+    SaveLoadResetCondition
   },
   emits: ['search'],
   injects: ['showDialog', 'checkedName', 'formSize'],
@@ -242,7 +262,12 @@ export default defineComponent({
       formSize: inject('formSize'),
       formRef: null,
       cidPath: '',
-      curPage: 1
+      curPage: 1,
+      isSearchItem: route.path.includes('/item/search'),
+
+      saveDatas: [],
+      breadCrumb: [],
+      condition: {},
     })
 
     const geneValidatePass = (type) => {
@@ -283,7 +308,7 @@ export default defineComponent({
       review: [{ validator: geneValidatePass('review'), trigger: 'blur' }]
     })
 
-    const localStorageKey = state.market + 'itemSearchCondition'
+    const localStorageKey = state.market + 'ItemSearchCondition'
 
     function reset() {
       state.showCategory = false
@@ -448,6 +473,68 @@ export default defineComponent({
     function formatterNum(key) {
       state[key] = (state[key] + '').replace(/\D/g, '')
     }
+
+    // TODO: これは、このコンポーネントに最適化する
+    // SaveLoadResetCondition からの emit
+    const saveCondition = (name, description, categoryName) => {
+      const saveDatas = loadSearchItemFromLocalStorage(state.market) ?? []
+      const storeCalculation = store.state.example.calculation[state.market] || ''
+      state.saveDatas = saveSearchItemCondition(
+        name,
+        description,
+        state.condition,
+        saveDatas,
+        storeCalculation,
+        categoryName
+      )
+      syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
+    }
+
+    // TODO: これは、このコンポーネントに最適化する
+    // index 内部からの参照
+    const updateCondition = (saveData) => {
+      // state.condition = updateConditionUtil(state.condition, saveData)
+      // if (state.condition.cid_path) {
+      //   state.conditionRef.initTreeByCid(state.condition.cid_path)
+      //   searchData()
+      // }
+    }
+
+    // TODO: これは、コンポーネントに最適化する
+    // SaveLoadResetCondition からの emit
+    const updateSaveData = (newData) => {
+      // state.saveDatas = newData
+      // syncLocalStorage(state.saveDatas, state.market)
+    }
+
+    // TODO: このコンポーネントに最適化する
+    // SaveLoadResetCondition からの emit
+    const deleteSaveData = (index) => {
+      // if (index === null) {
+      //   // index: 0 は使います
+      //   return
+      // }
+      // state.saveDatas.splice(index, 1)
+      // syncLocalStorage(state.saveDatas, state.market)
+    }
+
+    // TODO: このコンポーネントに最適化する
+    // SaveLoadResetCondition からの emit
+    const loadSaveData = (index) => {
+      // const data = state.saveDatas[index].saveData
+      // const checkedData = checkLoadDataUtil(data)
+      // updateCondition(checkedData)
+      // store.commit('example/setCalculation', {
+      //   market: state.market,
+      //   calculation: checkedData?.storeCalculation ?? ''
+      // })
+      // if (state.conditionRef) {
+      //   state.conditionRef.getDefaultCalculation()
+      // }
+      // // ロード後に不要なparamsを投げない。
+      // delete state.condition.storeCalculation
+    }
+
     return {
       hasJANController,
       statSimple,
@@ -456,7 +543,12 @@ export default defineComponent({
       ...toRefs(state),
       rules,
       submitForm,
-      reset
+      reset,
+      saveCondition,
+      updateCondition,
+      updateSaveData,
+      deleteSaveData,
+      loadSaveData
     }
   }
 })
