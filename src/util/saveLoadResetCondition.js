@@ -21,14 +21,6 @@ const LEFT_NAVI_CONDITION = {
   Other: 'UnknownStatEntLeftNaviCondition',
 }
 
-const STAT = {
-  Type1: $t('$statType1'),
-  Type2: $t('$statType2'),
-  Type3: $t('$statType3'),
-  Type4: $t('$statType4'),
-  Type5: $t('$statType5'),
-  Type7: $t('$statType7'),
-}
 
 const UI_TEXT = {
   Gender: $t('$uiTextGender'),
@@ -796,28 +788,7 @@ export const createDescription = (condition, breadCrumb) => {
     }
   }
 
-  // ジャンル名を返す
-  const genreText = () => {
-    const genreLv1 = breadCrumb[3]?.title ? `${breadCrumb[3].title}` : ''
-    const genreLv2 = breadCrumb[4]?.title ? `${breadCrumb[4].title}` : ''
-    const genreLv3 = breadCrumb[5]?.title ? `${breadCrumb[5].title}` : ''
-    if (breadCrumb[6]?.title) {
-      return `${genreLv1}>${genreLv2}>${genreLv3}/`
-    } else if (breadCrumb[5]?.title) {
-      return `${genreLv1}>${genreLv2}/`
-    } else if (
-      breadCrumb[3]?.title === STAT.Type1 ||
-      breadCrumb[3]?.title === STAT.Type2 ||
-      breadCrumb[3]?.title === STAT.Type3 ||
-      breadCrumb[3]?.title === STAT.Type4 ||
-      breadCrumb[3]?.title === STAT.Type5 ||
-      breadCrumb[3]?.title === STAT.Type7
-    ){
-      return `${UI_TEXT.AllGenre}/`
-    } else {
-      return `${genreLv1}/`
-    }
-  }
+
 
   // 最新月 or yyyy-mm を返す
   const checkNewest = (month) => {
@@ -829,7 +800,8 @@ export const createDescription = (condition, breadCrumb) => {
     }
   }
 
-  const genre = genreText()
+  // const genre = genreText()
+  const genre = condition.genreData.name? `${condition.genreData.name}/` : ''
   const dateStart = condition.date_start ? `${checkNewest(condition.date_start)}` : ''
   const dateEnd = condition.date_end ? `${checkNewest(condition.date_end)}` : ''
   const date = `${dateStart}~${dateEnd}/`
