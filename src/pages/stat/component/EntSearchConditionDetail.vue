@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="ent-search-condition-detail">
     <Toggle fullWidth="true">
       <template #title>
         {{ $t('$stat_show_category') }}
@@ -11,7 +11,7 @@
           class="popular-container-flex"
         >
           <div class="grid-item-column-1-vertical-center">
-            <label>{{ $t('$stat_rank') }}</label>
+            <label class="bold">{{ $t('$stat_rank') }}</label>
             <NSelect
               v-model="sort_type"
               :dataList="sortList"
@@ -22,7 +22,7 @@
           <!-- JAN別人気商品・人気商品タブのみキーワード検索を表示 -->
           <div v-if="tab === '3' || tab === '5'">
             <div class="label-bottom-margin">
-              <label>
+              <label class="bold">
                 {{ $t('$stat_search_btn') }}
               </label>
             </div>
@@ -71,7 +71,7 @@
         <!-- ジャンル価格分布タブ -->
         <div v-if="tab === '7'" class="grid-container-6column">
           <div class="grid-item">
-            <label>
+            <label class="bold">
               {{
                 group_type === 'maker'
                   ? $t('$stat_maker_num')
@@ -88,7 +88,7 @@
             ></NSelect>
           </div>
           <div class="grid-item">
-            <label>
+            <label class="bold">
               {{ $t('$stat_cut_way') }}
             </label>
             <NSelect
@@ -99,7 +99,7 @@
             ></NSelect>
           </div>
           <div class="grid-item">
-            <label>
+            <label class="bold">
               {{ $t('$stat_cut_num') }}
             </label>
             <NSelect
@@ -111,7 +111,7 @@
             ></NSelect>
           </div>
           <div class="grid-item">
-            <span class="title">{{ $t('$stat_money_scope') }}</span>
+            <label class="bold">{{ $t('$stat_money_scope') }}</label>
             <el-input
               v-model="differ_price"
               @input="changeDifferPrice"
@@ -121,7 +121,7 @@
             ></el-input>
           </div>
           <div class="grid-item">
-            <label>{{ $t('$stat_statistics_value') }}</label>
+            <label class="bold">{{ $t('$stat_statistics_value') }}</label>
 
             <NSelect
               v-model="other_price"
@@ -130,7 +130,7 @@
               @change="onChangeDetailState"
             ></NSelect>
 
-            <label>
+            <label class="bold">
               {{
                 group_type === 'maker'
                   ? $t('$stat_other_maker')
@@ -697,7 +697,11 @@ export default {
   border-top: 1px solid #dcdfe6;
 }
 
-.algo-label {
-  margin-top: 6px;
+.ent-search-condition-detail label {
+  font-size: 12px;
+}
+
+.bold {
+  font-weight: bold;
 }
 </style>
