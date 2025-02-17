@@ -228,7 +228,7 @@ export default {
       emit('onChangeBasicState', state)
     }
 
-    function handleChangeSegmentType(value) {
+    function handleChangeSegmentType() {
       emit('onChangeBasicState', state)
     }
 

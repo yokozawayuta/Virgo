@@ -454,7 +454,6 @@ export default {
     }
 
     function changeCondition(type, params) {
-      console.log('params', params)
       state.condition = {
         ...state.condition,
         segment_type: params.segment_type,
