@@ -38,20 +38,20 @@
                 ></el-input>
               </div>
               <div class="grid-item-flex">
-                <label>{{ $t('$stat_key_all') }}</label>
+                <label>{{ $t('$stat_key_or') }}</label>
                 <el-input
-                  v-model="keywordAll"
-                  :placeholder="$t('$stat_key_all_placholder')"
+                  v-model="keywordOr"
+                  :placeholder="$t('$stat_key_or_placholder')"
                   @input="onChangeKeyWord"
                   class="keyword-input"
                 ></el-input>
               </div>
 
               <div class="grid-item-flex">
-                <label>{{ $t('$stat_key_or') }}</label>
+                <label>{{ $t('$stat_key_all') }}</label>
                 <el-input
-                  v-model="keywordOr"
-                  :placeholder="$t('$stat_key_or_placholder')"
+                  v-model="keywordAll"
+                  :placeholder="$t('$stat_key_all_placholder')"
                   @input="onChangeKeyWord"
                   class="keyword-input"
                 ></el-input>
@@ -651,7 +651,7 @@ export default {
 }
 
 .keyword-input {
-  width: 300px;
+  width: 220px;
 }
 
 .grid-item-flex label {
@@ -673,8 +673,8 @@ export default {
 
 .grid-container-2column {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  grid-template-columns: 350px auto;
+  gap: 20px;
   row-gap: 20px; /* 縦方向の間隔を20pxに */
 }
 
