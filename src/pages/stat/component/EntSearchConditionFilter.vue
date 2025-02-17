@@ -201,7 +201,7 @@ export default {
     },
     entConditionPanelPriceEnd: {
       type: Number,
-      default: 200000
+      default: null
     },
     priceMaxDisabled: {
       type: Boolean,
@@ -217,7 +217,8 @@ export default {
       brand_title: props.condition.brand_title,
       brand_id: props.condition.brand_id,
       price_start: props.condition.price_start || '0',
-      price_end: props.condition.price_end || props.entConditionPanelPriceEnd,
+      price_end:
+        props.condition.price_end || props.entConditionPanelPriceEnd || '',
       gender: props.condition.gender,
       makerLoading: false,
       shopLoading: false,
