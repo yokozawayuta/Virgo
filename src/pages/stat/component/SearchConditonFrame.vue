@@ -6,8 +6,18 @@
           <font-awesome-icon :icon="['fas', 'fa-sliders-h']" class="b-mr-10" />
           {{ $t('$stat_show_category') }}
         </div>
+
         <div class="save-search-conditon-buttons" v-if="showSaveLoadButtons">
-          <SaveLoadResetCondition></SaveLoadResetCondition>
+          <SaveLoadResetCondition
+            :condition="condition"
+            :saveDatas="saveDatas"
+            :breadCrumb="breadCrumb"
+            @saveCondition="saveCondition"
+            @updateCondition="updateCondition"
+            @updateSaveData="updateSaveData"
+            @deleteSaveData="deleteSaveData"
+            @loadSaveData="loadSaveData"
+          />
         </div>
       </div>
     </template>
@@ -42,9 +52,28 @@ export default defineComponent({
     showSaveLoadButtons: {
       type: Boolean,
       default: false
+    },
+    condition: {
+      type: Object,
+      default: () => ({})
+    },
+    saveDatas: {
+      type: Object
+    },
+    breadCrumb: {
+      type: Object,
+      default: () => ({})
     }
   },
-  emits: ['onSearch', 'onReset'],
+  emits: [
+    'onSearch',
+    'onReset',
+    'saveCondition',
+    'updateCondition',
+    'updateSaveData',
+    'deleteSaveData',
+    'loadSaveData'
+  ],
 
   setup(props, { emit }) {
     const emitSearch = () => {
@@ -55,9 +84,34 @@ export default defineComponent({
       emit('onReset')
     }
 
+    const saveCondition = (name, description, categoryName) => {
+      emit('saveCondition', name, description, categoryName)
+    }
+
+    const updateCondition = (saveData) => {
+      emit('updateCondition', saveData)
+    }
+
+    const updateSaveData = (newData) => {
+      emit('updateSaveData', newData)
+    }
+
+    const deleteSaveData = (index) => {
+      emit('deleteSaveData', index)
+    }
+
+    const loadSaveData = (index) => {
+      emit('loadSaveData', index)
+    }
+
     return {
       emitSearch,
-      emitReset
+      emitReset,
+      saveCondition,
+      updateCondition,
+      updateSaveData,
+      deleteSaveData,
+      loadSaveData
     }
   }
 })

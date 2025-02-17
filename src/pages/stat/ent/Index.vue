@@ -61,6 +61,7 @@
             :initialTagData="getInitialTagData()"
             :monthList="monthOption"
             :authVisibleMap="conditionRef.authVisibleMap"
+            :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
             @setCondition="setCondition($event)"
           />
@@ -133,7 +134,7 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, ref, computed, onMounted } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -159,12 +160,12 @@ import store from '@/store/index.js'
 import {
   saveConditionList,
   isSet,
-  loadPrevious,
-  checkLoadDataUtil,
-  updateConditionUtil,
-  saveSearchCondition,
-  syncLocalStorage,
-  loadLocalStorage
+  loadPrevious
+  // checkLoadDataUtil,
+  // updateConditionUtil,
+  // // saveSearchCondition,
+  // syncLocalStorage,
+  // loadLocalStorage
 } from '@/util/'
 
 export default {
@@ -473,8 +474,8 @@ export default {
         cutType: params.cutType,
         defaultPrice: params.defaultPrice,
         cid_path: params.genreData?.value ?? '',
-        date_start: params.startDate,
-        date_end: params.endDate,
+        date_start: params.date_start,
+        date_end: params.date_end,
 
         maker_title: params.maker_title,
         shop_title: params.shop_title,
@@ -905,73 +906,6 @@ export default {
       }
     })
 
-    // index 内部からの参照
-    const updateCondition = (saveData) => {
-      state.condition = updateConditionUtil(state.condition, saveData)
-      if (state.condition.cid_path) {
-        state.conditionRef.initTreeByCid(state.condition.cid_path)
-        searchData()
-      }
-    }
-
-    // SaveLoadResetCondition からの emit
-    const updateSaveData = (newData) => {
-      state.saveDatas = newData
-      syncLocalStorage(state.saveDatas, state.market)
-    }
-
-    // SaveLoadResetCondition からの emit
-    const deleteSaveData = (index) => {
-      if (index === null) {
-        // index: 0 は使います
-        return
-      }
-      state.saveDatas.splice(index, 1)
-      syncLocalStorage(state.saveDatas, state.market)
-    }
-
-    // SaveLoadResetCondition からの emit
-    const loadSaveData = (index) => {
-      const data = state.saveDatas[index].saveData
-      const checkedData = checkLoadDataUtil(data)
-      updateCondition(checkedData)
-      store.commit('example/setCalculation', {
-        market: state.market,
-        calculation: checkedData?.storeCalculation ?? ''
-      })
-      if (state.conditionRef) {
-        state.conditionRef.getDefaultCalculation()
-      }
-      // ロード後に不要なparamsを投げない。
-      delete state.condition.storeCalculation
-    }
-
-    // SaveLoadResetCondition からの emit
-    const saveCondition = (name, description, categoryName) => {
-      const saveDatas = loadLocalStorage(state.market) ?? []
-      const storeCalculation =
-        store.state.example.calculation[state.market] || ''
-      state.saveDatas = saveSearchCondition(
-        name,
-        description,
-        state.condition,
-        saveDatas,
-        storeCalculation,
-        categoryName
-      )
-      syncLocalStorage(state.saveDatas, state.market)
-    }
-
-    // ２０２５０２０３真鍋メモ
-    // LeftContidionからの emit
-    // @updateTreeOption="updateTreeOption"
-    // 使用コンポーネントVirgo/src/components/pages/stat/ent/SaveLoadResetCondition.vue
-    // 検索条件の保存のために必要で、leftconditonでEmitsされていた
-    // 後の検索条件の実装で使用しそうなのでいったんコメントauto
-    // const updateTreeOption = (treeOption) => {
-    //   state.saveSearchConditionRef.checkUrl(treeOption)
-    // }
-
     function handleUpdateCategoryArr(arr) {
       state.categoryArr = arr
     }
@@ -991,11 +925,6 @@ export default {
         deep: true
       }
     )
-
-    // life cycle
-    onMounted(() => {
-      state.saveDatas = loadLocalStorage(state.market) ?? []
-    })
 
     return {
       ...toRefs(state),
@@ -1018,11 +947,6 @@ export default {
       allCategoryClickAble,
       refresh,
       handleOpenDialog,
-      updateCondition,
-      updateSaveData,
-      deleteSaveData,
-      saveCondition,
-      loadSaveData,
       handleUpdateCategoryArr,
       initializeMenuData,
       getInitialGenreData,

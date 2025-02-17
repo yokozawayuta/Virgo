@@ -111,8 +111,8 @@ export default {
   setup(props, { emit }) {
     function getInitialState() {
       return {
-        startDate: cloneDeep(props.condition.date_start),
-        endDate: cloneDeep(props.condition.date_end),
+        date_start: cloneDeep(props.condition.date_start),
+        date_end: cloneDeep(props.condition.date_end),
         monthList: cloneDeep(props.monthOption),
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
@@ -152,16 +152,16 @@ export default {
     )
 
     const selectedStartDate = computed({
-      get: () => state.startDate,
+      get: () => state.date_start,
       set: (newVal) => {
-        state.startDate = newVal
+        state.date_start = newVal
       }
     })
 
     const selectedEndDate = computed({
-      get: () => state.endDate,
+      get: () => state.date_end,
       set: (newVal) => {
-        state.endDate = newVal
+        state.date_end = newVal
       }
     })
 
