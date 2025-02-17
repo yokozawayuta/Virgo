@@ -157,7 +157,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed, watch } from 'vue'
+import { reactive, toRefs, computed, watch, onMounted } from 'vue'
 
 import { cloneDeep, trim } from 'lodash'
 
@@ -488,6 +488,14 @@ export default {
       emit('onChangePriceMaxDisabled', state.priceMaxDisabled)
     }
 
+    function initEntPanelCondition() {
+      emit('onChangeDetailState', state)
+    }
+
+    onMounted(() => {
+      initEntPanelCondition()
+    })
+
     watch(
       () => props.condition.maker_title,
       (newVal, oldVal) => {
@@ -573,12 +581,23 @@ export default {
       }
     )
 
+
+    // タブ切り替え後、検索が走る前に、親側のstateを更新する
+    watch(
+      () => props.tab,
+      () => {
+        emit('onChangeDetailState', state)
+      }
+    )
+
+
     watch(
       () => props.entConditionPanelDifferPrice,
       (newVal, oldVal) => {
         state.differ_price = newVal
       }
     )
+
 
     watch(
       () => props.price_start,

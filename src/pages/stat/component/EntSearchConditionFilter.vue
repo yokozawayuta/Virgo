@@ -436,8 +436,12 @@ export default {
       state[target] = []
     }
 
-    onMounted(() => {
+    function initEntPanelCondition() {
       emit('onChangeFilterState', state)
+    }
+
+    onMounted(() => {
+      initEntPanelCondition()
     })
 
     watch(

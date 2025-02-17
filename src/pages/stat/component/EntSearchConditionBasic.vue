@@ -20,7 +20,7 @@
             v-model:startMonth="selectedStartDate"
             v-model:endMonth="selectedEndDate"
             :monthArr="monthList"
-            @onChange="handleChangeDate"
+            @onChange="handleChangePanelCondition"
           />
         </div>
         <div class="form-col-md">
@@ -51,7 +51,7 @@
             <NSelect
               v-model="segment_type"
               :dataList="segmentList"
-              @change="handleChangeSegmentType"
+              @change="handleChangePanelCondition"
             ></NSelect>
           </div>
         </div>
@@ -60,7 +60,7 @@
   </Toggle>
 </template>
 <script>
-import { reactive, toRefs, computed, watch } from 'vue'
+import { reactive, toRefs, computed, watch, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -224,9 +224,13 @@ export default {
       emit('onChangeBasicState', state)
     }
 
-    function handleChangeDate() {
+    function handleChangePanelCondition() {
       emit('onChangeBasicState', state)
     }
+
+    onMounted(() => {
+      handleChangePanelCondition()
+    })
 
     return {
       ...toRefs(state),
@@ -237,7 +241,7 @@ export default {
       handleSelectTag,
       showList,
       handleChangeShowType,
-      handleChangeDate
+      handleChangePanelCondition
     }
   }
 }
