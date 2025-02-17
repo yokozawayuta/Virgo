@@ -124,7 +124,8 @@ export default {
     'updateCondition',
     'updateSaveData',
     'deleteSaveData',
-    'loadSaveData'
+    'loadSaveData',
+    'setCondition'
   ],
   setup(props, { emit }) {
     function getInitialState() {
