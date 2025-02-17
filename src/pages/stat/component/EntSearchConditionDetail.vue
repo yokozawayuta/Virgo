@@ -69,7 +69,7 @@
           </div>
         </div>
         <!-- ジャンル価格分布タブ -->
-        <div v-if="tab === '7'" class="grid-container-6column">
+        <div v-if="tab === '7'" class="grid-container-5column">
           <div class="grid-item">
             <label class="bold">
               {{
@@ -626,6 +626,10 @@ export default {
 </script>
 
 <style scoped>
+.ent-search-condition-detail {
+  width: 1300px;
+}
+
 .popular-container-flex {
   display: flex;
   gap: 40px;
@@ -674,9 +678,9 @@ export default {
   row-gap: 20px; /* 縦方向の間隔を20pxに */
 }
 
-.grid-container-6column {
+.grid-container-5column {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
   justify-items: start;
 }
