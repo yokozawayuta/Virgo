@@ -20,7 +20,7 @@
             v-model:startMonth="selectedStartDate"
             v-model:endMonth="selectedEndDate"
             :monthArr="monthList"
-            @onChange="handleChangeDate"
+            @onChange="handleChangePanelCondition"
           />
         </div>
         <div class="form-col-md">
@@ -51,7 +51,7 @@
             <NSelect
               v-model="segment_type"
               :dataList="segmentList"
-              @change="handleChangeSegmentType"
+              @change="handleChangePanelCondition"
             ></NSelect>
           </div>
         </div>
@@ -224,20 +224,12 @@ export default {
       emit('onChangeBasicState', state)
     }
 
-    function handleChangeDate() {
-      emit('onChangeBasicState', state)
-    }
-
-    function handleChangeSegmentType(value) {
-      emit('onChangeBasicState', state)
-    }
-
-    function initEntPanelCondition() {
+    function handleChangePanelCondition() {
       emit('onChangeBasicState', state)
     }
 
     onMounted(() => {
-      initEntPanelCondition()
+      handleChangePanelCondition()
     })
 
     return {
@@ -249,8 +241,7 @@ export default {
       handleSelectTag,
       showList,
       handleChangeShowType,
-      handleChangeDate,
-      handleChangeSegmentType
+      handleChangePanelCondition
     }
   }
 }
