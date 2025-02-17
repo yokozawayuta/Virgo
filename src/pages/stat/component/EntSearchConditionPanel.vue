@@ -10,8 +10,8 @@
         :market="market"
         :tab="tab"
         :genreMenuData="genreMenuData"
-        :initialGenreData="initialGenreData"
-        :initialTagData="initialTagData"
+        :initialGenreData="genreData"
+        :initialTagData="tagData"
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
       />
@@ -49,8 +49,10 @@ import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
 import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 
+
 import { getDefaultMaxPrice } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
 
 export default {
   name: 'EntSearchConditionPanel',
@@ -131,7 +133,8 @@ export default {
         differ_num: cloneDeep(props.condition.differ_num),
         differ_price: cloneDeep(props.condition.differ_price),
         other_price: cloneDeep(props.condition.include_threshold_statistics),
-        is_include_others: cloneDeep(props.condition.is_include_others)
+        is_include_others: cloneDeep(props.condition.is_include_others),
+        algorithm: ''
       }
     }
 
@@ -150,10 +153,18 @@ export default {
       }
     )
 
+    watch(
+      () => props.tab,
+      () => {
+        handleReset()
+      }
+    )
+
     function handleChangeBasicState(val) {
       state.startDate = val.startDate
       state.endDate = val.endDate
       state.genreData = val.genreData
+      state.genreArr = val.genreArr
       state.show_type = val.show_type
       state.segment_type = val.segment_type
       state.tagData = val.tagData
@@ -184,6 +195,8 @@ export default {
         state.other_price = val.other_price
         state.is_include_others = val.is_include_others
       }
+
+      state.algorithm = val.algorithm
     }
 
     function handleChangePriceMaxDisabled(val) {
@@ -194,12 +207,20 @@ export default {
       state.price_end = val
     }
 
+    function reflectAlgorithmToStore() {
+      store.commit('example/setCalculation', {
+        market: props.condition.market,
+        calculation: state.algorithm
+      })
+    }
+
     function handleSearch() {
+      reflectAlgorithmToStore()
       emit('changeCondition', state)
     }
 
     function handleReset() {
-      const initialState = getInitialState(props)
+      const initialState = getInitialState()
       Object.assign(state, initialState)
     }
 

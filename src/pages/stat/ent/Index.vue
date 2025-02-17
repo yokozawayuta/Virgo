@@ -476,6 +476,8 @@ export default {
         date_end: params.endDate
       }
 
+      state.categoryArr = params.genreArr
+
       // タグの処理
       state.condition.tag_group_id = null
       state.condition.tag_id = null
@@ -515,10 +517,10 @@ export default {
           state.condition.price_end = params.priceEnd
         }
 
-        searchData()
+        searchData(params.genreArr)
       }
       if (type === 'getData') {
-        searchData()
+        searchData(params.genreArr)
       }
     }
 
@@ -581,11 +583,7 @@ export default {
       })
 
       nextTick(() => {
-        if (state.tab === TabType.CATEGORY_PRICE) {
-          state.topConditionRef.searchData(true)
-        } else {
-          state.topConditionRef.searchData()
-        }
+        searchData()
       })
     }
 
@@ -818,6 +816,7 @@ export default {
     }
 
     function searchData(categoryArr) {
+      switchTabForTagSearch()
       saveConditionList(state.condition, key)
       getTabName()
       getCategoryListArr(categoryArr)
@@ -829,22 +828,22 @@ export default {
       return store.getters['example/getAllAuth'](auth)
     }
 
-    function changeCid(param, flag = true) {
-      if (!param.unique_key) {
-        state.condition.cid_path = param.cid_path
-        state.conditionRef.setCurrentKey(null)
-        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
-          (key) => {
-            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
-          }
-        )
-        searchData([param])
-      } else {
-        state.conditionRef.expandAndNodeClick(
-          state.conditionRef.getCurrentNode(param.unique_key).data,
-          state.conditionRef.getCurrentNode(param.unique_key)
-        )
+    function changeCid(param) {
+      state.condition.tag_group_id = null
+      state.condition.tag_id = null
+      state.condition.tagInfo = {}
+
+      state.condition.cid_path = param.cid_path
+
+      const newCategoryArr = []
+      for (const item of state.categoryArr) {
+        newCategoryArr.push(item)
+        if (item.unique_key === param.unique_key) {
+          break
+        }
       }
+      state.categoryArr = newCategoryArr
+      searchData(newCategoryArr)
     }
 
     function clickBreadcrumbTag(param) {

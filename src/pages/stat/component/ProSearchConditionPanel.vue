@@ -6,7 +6,7 @@
           <template #title>{{ $t('$standardParams') }}</template>
           <template #content>
             <div class="standard-params-content">
-              <div class="form-col">
+              <div class="form-col-lg">
                 <GenreSelector
                   :initialMenuData="genreMenuData"
                   :selectedMenu="genreData"
@@ -18,14 +18,14 @@
                   :tab="tab"
                 />
               </div>
-              <div class="form-col">
+              <div class="form-col-md">
                 <SearchConditonDateRange
                   v-model:startMonth="selectedStartDate"
                   v-model:endMonth="selectedEndDate"
                   :monthArr="monthList"
                 />
               </div>
-              <div class="form-col">
+              <div class="form-col-md">
                 <div class="field-wrapper" v-if="showList.length > 0">
                   <div>
                     <label class="field-label">
@@ -309,7 +309,11 @@ export default {
   gap: 30px;
 }
 
-.form-col {
+.form-col-lg {
+  width: 300px;
+}
+
+.form-col-md {
   width: 200px;
 }
 

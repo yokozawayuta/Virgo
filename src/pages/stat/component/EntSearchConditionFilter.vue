@@ -4,7 +4,7 @@
       {{ $t('$filter') }}
     </template>
     <template #content>
-      <div class="grid-container-3column">
+      <div class="grid-container-2column">
         <div class="grid-item-column-1-vertical">
           <div v-if="authVisibleMap.get('maker').value">
             <div class="grid-item-flex b-align-center">
@@ -40,42 +40,6 @@
               </div>
             </div>
           </div>
-          <div v-if="authVisibleMap.get('shop').value">
-            <div class="grid-item-flex b-align-center">
-              <label for="shop">{{ $t('$condition11') }}</label>
-              <el-select
-                v-model="shop_title"
-                @change="updateShopValue"
-                filterable
-                remote
-                :remote-method="remoteShop"
-                :loading="shopLoading"
-                clearable
-                @clear="clearShopValue"
-                :placeholder="$t('$enterShopName')"
-                @visible-change="clearOption('shopOptions')"
-              >
-                <el-option
-                  v-for="item in shopOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                >
-                  <div v-html="item.inner"></div>
-                </el-option>
-              </el-select>
-
-              <div v-if="shopLoading" class="b-flex b-align-center">
-                <div class="loaderWrapper-inline">
-                  <div
-                    class="loader-inline"
-                    style="height: 15px; width: 15px"
-                  ></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div v-if="authVisibleMap.get('brand').value" class="brand-container">
             <div
               class="overlay"
@@ -124,6 +88,41 @@
               </div>
             </div>
           </div>
+          <div v-if="authVisibleMap.get('shop').value">
+            <div class="grid-item-flex b-align-center">
+              <label for="shop">{{ $t('$condition11') }}</label>
+              <el-select
+                v-model="shop_title"
+                @change="updateShopValue"
+                filterable
+                remote
+                :remote-method="remoteShop"
+                :loading="shopLoading"
+                clearable
+                @clear="clearShopValue"
+                :placeholder="$t('$enterShopName')"
+                @visible-change="clearOption('shopOptions')"
+              >
+                <el-option
+                  v-for="item in shopOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                >
+                  <div v-html="item.inner"></div>
+                </el-option>
+              </el-select>
+
+              <div v-if="shopLoading" class="b-flex b-align-center">
+                <div class="loaderWrapper-inline">
+                  <div
+                    class="loader-inline"
+                    style="height: 15px; width: 15px"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div
@@ -152,13 +151,11 @@
           <div class="errorMsg" v-if="!priceValidate">
             {{ $t('$condition34') }}
           </div>
-        </div>
 
-        <div
-          v-if="authVisibleMap.get('gender').value"
-          class="grid-item-column-1-vertical"
-        >
-          <div class="grid-item-flex b-align-center">
+          <div
+            v-if="authVisibleMap.get('gender').value"
+            class="grid-item-flex b-align-center"
+          >
             <label for="gender">{{ $t('$genderCategory') }}</label>
             <el-select v-model="gender" @change="onChangeFilterState">
               <el-option
@@ -479,23 +476,25 @@ export default {
 </script>
 
 <style scoped>
-.grid-container-3column {
+.grid-container-2column {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  width: 450px;
 }
 .grid-item {
   text-align: center;
 }
 .grid-item-flex {
   display: flex;
-  justify-content: space-between;
   gap: 10px;
   align-items: center;
 }
 
 .grid-item-flex label {
   white-space: nowrap; /* テキストの折り返しを防止 */
+  font-size: 12px;
+  font-weight: bold;
 }
 
 .grid-item-column-1-vertical {
