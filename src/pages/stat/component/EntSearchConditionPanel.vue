@@ -43,6 +43,8 @@
       @onChangeDetailState="handleChangeDetailState"
       @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
       @onCulculatePriceEnd="handleCulculatePriceEnd"
+      :keywordList="keywordList"
+      @onChangeKeywordList="handleChangeKeywordList"
     />
   </SearchConditonFrame>
 </template>
@@ -160,7 +162,8 @@ export default {
         differ_price: cloneDeep(props.condition.differ_price),
         other_price: cloneDeep(props.condition.include_threshold_statistics),
         is_include_others: cloneDeep(props.condition.is_include_others),
-        algorithm: ''
+        algorithm: '',
+        keywordList: []
       }
     }
 
@@ -290,15 +293,57 @@ export default {
       delete state.condition.storeCalculation
     }
 
+    function handleChangeKeywordList(val) {
+      state.keywordList = val
+    }
+
+    handleChangeKeywordList(
+      JSON.parse(localStorage.getItem('keyWordList')) || []
+    )
+
+    function saveKeywordListToLocalStorage() {
+      if (props.tab === '3' || props.tab === '5') {
+        if (state.keyword.key !== '') {
+          const keywordList =
+            JSON.parse(localStorage.getItem('keyWordList')) || []
+          if (keywordList.length < 1) {
+            keywordList.unshift(state.keyword)
+          } else {
+            let flag = true
+            keywordList.forEach((item) => {
+              if (item.key === state.keyword.key) {
+                flag = false
+              }
+            })
+            if (flag) {
+              keywordList.unshift(state.keyword)
+            }
+          }
+          keywordList.forEach((item, index) => {
+            if (item.key === '') {
+              keywordList.splice(index, 1)
+            }
+          })
+          localStorage.setItem('keyWordList', JSON.stringify(keywordList))
+          state.keywordList = keywordList
+        }
+      }
+    }
+
     function handleSearch() {
       reflectAlgorithmToStore()
       // todo enttopconditionのSearchDataのバリデーション処理を移行する
+      saveKeywordListToLocalStorage()
       emit('changeCondition', state)
     }
 
     function handleReset() {
       const initialState = getInitialState()
       Object.assign(state, initialState)
+
+      handleChangeKeywordList(
+        JSON.parse(localStorage.getItem('keyWordList')) || []
+      )
     }
 
     //  初期検索時にent/indexへ検索条件を送るための関数
@@ -369,7 +414,8 @@ export default {
       updateCondition,
       updateSaveData,
       deleteSaveData,
-      loadSaveData
+      loadSaveData,
+      handleChangeKeywordList
     }
   }
 }

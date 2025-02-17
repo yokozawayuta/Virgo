@@ -307,6 +307,7 @@ export default {
   $stat_key_or_placholder: '空格分隔｜例:A B C代表任意一个',
   $stat_key_not: '不含关键词',
   $stat_key_not_placholder: '空格分隔｜例:A B C不含A、B和C',
+  $stat_key_search_history: '搜索历史',
   $stat_specified_condition: '指定条件累计',
   $stat_item_top300: '商品（前{value}名）累计',
   $stat_jan_top300: '产品（前{value}名）累计',

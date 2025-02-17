@@ -318,6 +318,7 @@ export default {
   $stat_key_not: 'Exclude Keywords',
   $stat_key_not_placholder:
     'Space-separated | Example: A B C excludes A, B, and C',
+  $stat_key_search_history: 'Search History',
   $stat_specified_condition: 'Total Under Specified Conditions',
   $stat_item_top300: 'Item (Top {value}) Total',
   $stat_jan_top300: 'Product (Top {value}) Total',

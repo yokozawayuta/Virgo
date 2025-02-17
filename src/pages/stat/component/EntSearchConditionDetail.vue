@@ -20,50 +20,78 @@
             ></NSelect>
           </div>
           <!-- JAN別人気商品・人気商品タブのみキーワード検索を表示 -->
-          <div v-if="tab === '3' || tab === '5'">
-            <div class="label-bottom-margin">
-              <label class="bold">
-                {{ $t('$stat_search_btn') }}
-              </label>
+          <div
+            v-if="tab === '3' || tab === '5'"
+            class="keyword-option-container"
+          >
+            <div>
+              <div class="label-bottom-margin">
+                <label class="bold">
+                  {{ $t('$stat_search_btn') }}
+                </label>
+              </div>
+
+              <div class="grid-container-2column">
+                <div class="grid-item-flex">
+                  <label>{{ $t('$stat_key_like') }}</label>
+                  <el-input
+                    v-model="keywordLike"
+                    @input="onChangeKeyWord"
+                    :placeholder="$t('$stat_key_like_placholder')"
+                    class="keyword-input"
+                  ></el-input>
+                </div>
+                <div class="grid-item-flex">
+                  <label>{{ $t('$stat_key_or') }}</label>
+                  <el-input
+                    v-model="keywordOr"
+                    :placeholder="$t('$stat_key_or_placholder')"
+                    @input="onChangeKeyWord"
+                    class="keyword-input"
+                  ></el-input>
+                </div>
+
+                <div class="grid-item-flex">
+                  <label>{{ $t('$stat_key_all') }}</label>
+                  <el-input
+                    v-model="keywordAll"
+                    :placeholder="$t('$stat_key_all_placholder')"
+                    @input="onChangeKeyWord"
+                    class="keyword-input"
+                  ></el-input>
+                </div>
+                <div class="grid-item-flex">
+                  <label>{{ $t('$stat_key_not') }}</label>
+                  <el-input
+                    v-model="keywordNot"
+                    :placeholder="$t('$stat_key_not_placholder')"
+                    @input="onChangeKeyWord"
+                    class="keyword-input"
+                  ></el-input>
+                </div>
+              </div>
             </div>
 
-            <div class="grid-container-2column">
-              <div class="grid-item-flex">
-                <label>{{ $t('$stat_key_like') }}</label>
-                <el-input
-                  v-model="keywordLike"
-                  @input="onChangeKeyWord"
-                  :placeholder="$t('$stat_key_like_placholder')"
-                  class="keyword-input"
-                ></el-input>
+            <div v-if="keywordList.length > 0">
+              <div class="label-bottom-margin">
+                <label class="bold">
+                  {{ $t('$stat_key_search_history') }}
+                </label>
               </div>
-              <div class="grid-item-flex">
-                <label>{{ $t('$stat_key_or') }}</label>
-                <el-input
-                  v-model="keywordOr"
-                  :placeholder="$t('$stat_key_or_placholder')"
-                  @input="onChangeKeyWord"
-                  class="keyword-input"
-                ></el-input>
-              </div>
-
-              <div class="grid-item-flex">
-                <label>{{ $t('$stat_key_all') }}</label>
-                <el-input
-                  v-model="keywordAll"
-                  :placeholder="$t('$stat_key_all_placholder')"
-                  @input="onChangeKeyWord"
-                  class="keyword-input"
-                ></el-input>
-              </div>
-              <div class="grid-item-flex">
-                <label>{{ $t('$stat_key_not') }}</label>
-                <el-input
-                  v-model="keywordNot"
-                  :placeholder="$t('$stat_key_not_placholder')"
-                  @input="onChangeKeyWord"
-                  class="keyword-input"
-                ></el-input>
+              <div class="key-content">
+                <span
+                  v-for="(item, index) in keywordList"
+                  :key="index"
+                  class="keyList"
+                >
+                  <span @click="handleClickKeywordHistory(item)">
+                    {{ item.key }}
+                  </span>
+                  <i
+                    class="fas fa-times"
+                    @click="handleDeleteKeywordHistory(index)"
+                  ></i>
+                </span>
               </div>
             </div>
           </div>
@@ -207,12 +235,17 @@ export default {
     entConditionPanelDifferPrice: {
       type: Number,
       default: 0
+    },
+    keywordList: {
+      type: Array,
+      default: () => []
     }
   },
   emit: [
     'onChangeDetailState',
     'onChangePriceMaxDisabled',
-    'onCulculatePriceEnd'
+    'onCulculatePriceEnd',
+    'onChangeKeywordList'
   ],
 
   setup(props, { emit }) {
@@ -241,10 +274,10 @@ export default {
                 not: ''
               }
             },
-        keywordLike: '',
-        keywordOr: '',
-        keywordAll: '',
-        keywordNot: '',
+        keywordLike: props.condition.keyword.value.have || '',
+        keywordOr: props.condition.keyword.value.or || '',
+        keywordAll: props.condition.keyword.value.all || '',
+        keywordNot: props.condition.keyword.value.not || '',
 
         // 詳細条件：ジャンル価格分布
         makerDisplayNum: cloneDeep(props.condition.makerDisplayNum) || 10,
@@ -581,7 +614,6 @@ export default {
       }
     )
 
-
     // タブ切り替え後、検索が走る前に、親側のstateを更新する
     watch(
       () => props.tab,
@@ -590,14 +622,12 @@ export default {
       }
     )
 
-
     watch(
       () => props.entConditionPanelDifferPrice,
       (newVal, oldVal) => {
         state.differ_price = newVal
       }
     )
-
 
     watch(
       () => props.price_start,
@@ -613,13 +643,35 @@ export default {
       }
     )
 
+    function handleClickKeywordHistory(param) {
+      state.keywordLike = param.value.have
+      state.keywordOr = param.value.or
+      state.keywordAll = param.value.all
+      state.keywordNot = param.value.not
+      onChangeKeyWord()
+    }
+
+    function handleDeleteKeywordHistory(index) {
+      const keywordList = cloneDeep(props.keywordList)
+      keywordList.splice(index, 1)
+      keywordList.forEach((item, index) => {
+        if (item === '') {
+          keywordList.splice(index, 1)
+        }
+      })
+      localStorage.setItem('keyWordList', JSON.stringify(keywordList))
+      emit('onChangeKeywordList', keywordList)
+    }
+
     return {
       ...toRefs(state),
       changeDifferPrice,
       changePriceMin,
       changePriceMax,
       onChangeDetailState,
-      onChangeKeyWord
+      onChangeKeyWord,
+      handleClickKeywordHistory,
+      handleDeleteKeywordHistory
     }
   }
 }
@@ -707,5 +759,35 @@ export default {
 
 .bold {
   font-weight: bold;
+}
+
+.keyword-option-container {
+  display: flex;
+  gap: 20px;
+}
+
+.key-content {
+  align-items: center;
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.keyList {
+  background: #e6e6e6;
+  border-radius: 6px;
+  cursor: pointer;
+  display: block;
+  line-height: 26px;
+  margin-bottom: 6px;
+  margin-right: 6px;
+  min-height: 26px;
+  padding: 0 10px 0 15px;
+
+  i {
+    font-size: 12px;
+    margin-left: 15px;
+  }
 }
 </style>
