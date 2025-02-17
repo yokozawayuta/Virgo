@@ -17,7 +17,8 @@
       />
       <EntSearchConditionFilter
         :condition="condition"
-        :searchPanelCondition="searchPanelCondition"
+        :priceMaxDisabled="priceMaxDisabled"
+        :entConditionPanelPriceEnd="price_end"
         :authVisibleMap="authVisibleMap"
         :market="market"
         @onChangeFilterState="handleChangeFilterState"
@@ -30,6 +31,7 @@
       :condition="condition"
       :price_start="price_start"
       :price_end="price_end"
+      :entConditionPanelDifferPrice="differ_price"
       @onChangeDetailState="handleChangeDetailState"
       @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
       @onCulculatePriceEnd="handleCulculatePriceEnd"
@@ -39,6 +41,7 @@
 <script>
 import { reactive, toRefs, watch, onMounted, nextTick } from 'vue'
 
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import EntSearchConditionBasic from '../component/EntSearchConditionBasic.vue'
@@ -46,6 +49,9 @@ import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
 import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 
+
+import { getDefaultMaxPrice } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
 import store from '@/store/index.js'
 
 export default {
@@ -219,6 +225,7 @@ export default {
       Object.assign(state, initialState)
     }
 
+
     //  初期検索時にent/indexへ検索条件を送るための関数
     async function initConditionBeforeSearch() {
       //  子要素のレンダリングを待つ
@@ -226,6 +233,36 @@ export default {
       emit('setCondition', state)
     }
 
+    // 価格の初期値を取得して検索を実行する
+    async function getDefaultPrice(flag) {
+      if (!props.condition.priceEnd || flag) {
+        try {
+          const res = await getDefaultMaxPrice({
+            ...props.condition,
+            market:
+              props.condition.market === 'amazon'
+                ? 'amazontree'
+                : props.condition.market,
+            show_type: state.show_type
+          })
+
+          if (res.data.code === 20000) {
+            state.price_end = Number(res.data.data.max_price)
+            const computedPrice =
+              Math.floor((state.price_end || 0) / 1000) * 100
+            state.differ_price = computedPrice > 100 ? computedPrice : 100
+          }
+        } catch (error) {
+          ElMessage({
+            showClose: true,
+            message: $t('$stat_network_error'),
+            type: 'error',
+            duration: 0
+          })
+        }
+      }
+    }  
+    
     //  初期検索時にconditonをent/indexへ送る
     onMounted(() => {
       initConditionBeforeSearch()
@@ -233,8 +270,12 @@ export default {
 
     watch(
       () => props.tab,
-      (newVal, oldVal) => {
+      (newVal) => {
+        if (newVal === '7') {
+          getDefaultPrice()
+        }
         initConditionBeforeSearch()
+
       }
     )
 

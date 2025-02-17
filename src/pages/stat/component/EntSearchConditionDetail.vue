@@ -203,6 +203,10 @@ export default {
     price_end: {
       type: Number,
       default: 0
+    },
+    entConditionPanelDifferPrice: {
+      type: Number,
+      default: 0
     }
   },
   emit: [
@@ -264,7 +268,9 @@ export default {
             return { value, label: value + $t('$stat_cut') }
           })
         }),
-        differ_price: cloneDeep(props.condition.differ_price) || 0,
+        differ_price:
+          cloneDeep(props.condition.differ_price) ||
+          props.entConditionPanelDifferPrice,
         culculatePriceEnd: null,
         other_price:
           cloneDeep(props.condition.include_threshold_statistics) || 0,
@@ -575,6 +581,7 @@ export default {
       }
     )
 
+
     // タブ切り替え後、検索が走る前に、親側のstateを更新する
     watch(
       () => props.tab,
@@ -583,19 +590,14 @@ export default {
       }
     )
 
-    // watch(
-    //   () => props.searchPanelCondition.price_start,
-    //   (newVal, oldVal) => {
-    //     changePriceMin()
-    //   }
-    // )
 
-    // watch(
-    //   () => props.searchPanelCondition.price_end,
-    //   (newVal, oldVal) => {
-    //     changePriceMax()
-    //   }
-    // )
+    watch(
+      () => props.entConditionPanelDifferPrice,
+      (newVal, oldVal) => {
+        state.differ_price = newVal
+      }
+    )
+
 
     watch(
       () => props.price_start,
