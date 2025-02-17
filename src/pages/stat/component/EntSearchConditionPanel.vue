@@ -191,7 +191,6 @@ export default {
     }
 
     function handleCulculatePriceEnd(val) {
-      console.log('handleCulculatePriceEnd', val)
       state.price_end = val
     }
 
