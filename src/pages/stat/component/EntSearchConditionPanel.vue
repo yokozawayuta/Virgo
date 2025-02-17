@@ -10,14 +10,15 @@
         :market="market"
         :tab="tab"
         :genreMenuData="genreMenuData"
-        :initialGenreData="initialGenreData"
-        :initialTagData="initialTagData"
+        :initialGenreData="genreData"
+        :initialTagData="tagData"
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
       />
       <EntSearchConditionFilter
         :condition="condition"
-        :searchPanelCondition="searchPanelCondition"
+        :priceMaxDisabled="priceMaxDisabled"
+        :entConditionPanelPriceEnd="price_end"
         :authVisibleMap="authVisibleMap"
         :market="market"
         @onChangeFilterState="handleChangeFilterState"
@@ -30,6 +31,7 @@
       :condition="condition"
       :price_start="price_start"
       :price_end="price_end"
+      :entConditionPanelDifferPrice="differ_price"
       @onChangeDetailState="handleChangeDetailState"
       @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
       @onCulculatePriceEnd="handleCulculatePriceEnd"
@@ -37,14 +39,20 @@
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch, onMounted, nextTick } from 'vue'
 
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import EntSearchConditionBasic from '../component/EntSearchConditionBasic.vue'
 import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
 import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
+
+
+import { getDefaultMaxPrice } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
 
 export default {
   name: 'EntSearchConditionPanel',
@@ -92,7 +100,7 @@ export default {
       default: () => null
     }
   },
-  emits: ['changeCondition'],
+  emits: ['changeCondition', 'setCondition'],
   setup(props, { emit }) {
     function getInitialState() {
       return {
@@ -125,7 +133,8 @@ export default {
         differ_num: cloneDeep(props.condition.differ_num),
         differ_price: cloneDeep(props.condition.differ_price),
         other_price: cloneDeep(props.condition.include_threshold_statistics),
-        is_include_others: cloneDeep(props.condition.is_include_others)
+        is_include_others: cloneDeep(props.condition.is_include_others),
+        algorithm: ''
       }
     }
 
@@ -144,10 +153,18 @@ export default {
       }
     )
 
+    watch(
+      () => props.tab,
+      () => {
+        handleReset()
+      }
+    )
+
     function handleChangeBasicState(val) {
       state.startDate = val.startDate
       state.endDate = val.endDate
       state.genreData = val.genreData
+      state.genreArr = val.genreArr
       state.show_type = val.show_type
       state.segment_type = val.segment_type
       state.tagData = val.tagData
@@ -165,7 +182,7 @@ export default {
     }
 
     function handleChangeDetailState(val) {
-      if (props.tab === '3' || props.tab === '5') {
+      if (props.tab === '3' || props.tab === '4' || props.tab === '5') {
         state.sort_type = val.sort_type
         state.keyword = val.keyword
       }
@@ -178,6 +195,8 @@ export default {
         state.other_price = val.other_price
         state.is_include_others = val.is_include_others
       }
+
+      state.algorithm = val.algorithm
     }
 
     function handleChangePriceMaxDisabled(val) {
@@ -188,14 +207,77 @@ export default {
       state.price_end = val
     }
 
+    function reflectAlgorithmToStore() {
+      store.commit('example/setCalculation', {
+        market: props.condition.market,
+        calculation: state.algorithm
+      })
+    }
+
     function handleSearch() {
+      reflectAlgorithmToStore()
+      // todo enttopconditionのSearchDataのバリデーション処理を移行する
       emit('changeCondition', state)
     }
 
     function handleReset() {
-      const initialState = getInitialState(props)
+      const initialState = getInitialState()
       Object.assign(state, initialState)
     }
+
+
+    //  初期検索時にent/indexへ検索条件を送るための関数
+    async function initConditionBeforeSearch() {
+      //  子要素のレンダリングを待つ
+      await nextTick()
+      emit('setCondition', state)
+    }
+
+    // 価格の初期値を取得して検索を実行する
+    async function getDefaultPrice(flag) {
+      if (!props.condition.priceEnd || flag) {
+        try {
+          const res = await getDefaultMaxPrice({
+            ...props.condition,
+            market:
+              props.condition.market === 'amazon'
+                ? 'amazontree'
+                : props.condition.market,
+            show_type: state.show_type
+          })
+
+          if (res.data.code === 20000) {
+            state.price_end = Number(res.data.data.max_price)
+            const computedPrice =
+              Math.floor((state.price_end || 0) / 1000) * 100
+            state.differ_price = computedPrice > 100 ? computedPrice : 100
+          }
+        } catch (error) {
+          ElMessage({
+            showClose: true,
+            message: $t('$stat_network_error'),
+            type: 'error',
+            duration: 0
+          })
+        }
+      }
+    }  
+    
+    //  初期検索時にconditonをent/indexへ送る
+    onMounted(() => {
+      initConditionBeforeSearch()
+    })
+
+    watch(
+      () => props.tab,
+      (newVal) => {
+        if (newVal === '7') {
+          getDefaultPrice()
+        }
+        initConditionBeforeSearch()
+
+      }
+    )
 
     return {
       ...toRefs(state),

@@ -3,7 +3,7 @@
     <template #title>{{ $t('$standardParams') }}</template>
     <template #content>
       <div class="standard-params-content">
-        <div class="form-col">
+        <div class="form-col-lg">
           <GenreSelector
             :initialMenuData="genreMenuData"
             :selectedMenu="genreData"
@@ -15,15 +15,15 @@
             :tab="tab"
           />
         </div>
-        <div class="form-col">
+        <div class="form-col-md">
           <SearchConditonDateRange
             v-model:startMonth="selectedStartDate"
             v-model:endMonth="selectedEndDate"
             :monthArr="monthList"
-            @onChange="handleChangeDate"
+            @onChange="handleChangePanelCondition"
           />
         </div>
-        <div class="form-col">
+        <div class="form-col-md">
           <div class="field-wrapper" v-if="showList.length > 0">
             <div>
               <label class="field-label">
@@ -51,7 +51,7 @@
             <NSelect
               v-model="segment_type"
               :dataList="segmentList"
-              @change="handleChangeSegmentType"
+              @change="handleChangePanelCondition"
             ></NSelect>
           </div>
         </div>
@@ -60,7 +60,7 @@
   </Toggle>
 </template>
 <script>
-import { reactive, toRefs, computed, watch } from 'vue'
+import { reactive, toRefs, computed, watch, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -224,13 +224,13 @@ export default {
       emit('onChangeBasicState', state)
     }
 
-    function handleChangeDate() {
+    function handleChangePanelCondition() {
       emit('onChangeBasicState', state)
     }
 
-    function handleChangeSegmentType() {
-      emit('onChangeBasicState', state)
-    }
+    onMounted(() => {
+      handleChangePanelCondition()
+    })
 
     return {
       ...toRefs(state),
@@ -241,8 +241,7 @@ export default {
       handleSelectTag,
       showList,
       handleChangeShowType,
-      handleChangeDate,
-      handleChangeSegmentType
+      handleChangePanelCondition
     }
   }
 }
@@ -258,7 +257,11 @@ export default {
   gap: 10px;
 }
 
-.form-col {
+.form-col-lg {
+  width: 300px;
+}
+
+.form-col-md {
   width: 200px;
 }
 

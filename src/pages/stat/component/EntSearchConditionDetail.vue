@@ -157,7 +157,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed, watch } from 'vue'
+import { reactive, toRefs, computed, watch, onMounted } from 'vue'
 
 import { cloneDeep, trim } from 'lodash'
 
@@ -167,7 +167,6 @@ import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
 
 import { $t } from '@/boot/i18n'
 import NSelect from '@/components/form/NSelect.vue'
-import store from '@/store/index.js'
 
 export default {
   name: 'EntSearchConditionPanel',
@@ -202,6 +201,10 @@ export default {
       default: 0
     },
     price_end: {
+      type: Number,
+      default: 0
+    },
+    entConditionPanelDifferPrice: {
       type: Number,
       default: 0
     }
@@ -265,7 +268,9 @@ export default {
             return { value, label: value + $t('$stat_cut') }
           })
         }),
-        differ_price: cloneDeep(props.condition.differ_price) || 0,
+        differ_price:
+          cloneDeep(props.condition.differ_price) ||
+          props.entConditionPanelDifferPrice,
         culculatePriceEnd: null,
         other_price:
           cloneDeep(props.condition.include_threshold_statistics) || 0,
@@ -284,6 +289,13 @@ export default {
     }
 
     const state = reactive(getInitialState(props))
+
+    watch(
+      () => state.algorithm,
+      () => {
+        onChangeDetailState()
+      }
+    )
 
     // tab３．5,７JAN別人気商品・人気商品・人気ショップの処理ーーーーー
 
@@ -468,21 +480,21 @@ export default {
       }
     }
 
-    function reflectAlgorithmToStore() {
-      store.commit('example/setCalculation', {
-        market: props.market,
-        calculation: state.algorithm
-      })
-    }
-
     function onChangeDetailState() {
-      reflectAlgorithmToStore()
       emit('onChangeDetailState', state)
     }
 
     function changePriceMaxDisabled() {
       emit('onChangePriceMaxDisabled', state.priceMaxDisabled)
     }
+
+    function initEntPanelCondition() {
+      emit('onChangeDetailState', state)
+    }
+
+    onMounted(() => {
+      initEntPanelCondition()
+    })
 
     watch(
       () => props.condition.maker_title,
@@ -569,19 +581,23 @@ export default {
       }
     )
 
-    // watch(
-    //   () => props.searchPanelCondition.price_start,
-    //   (newVal, oldVal) => {
-    //     changePriceMin()
-    //   }
-    // )
 
-    // watch(
-    //   () => props.searchPanelCondition.price_end,
-    //   (newVal, oldVal) => {
-    //     changePriceMax()
-    //   }
-    // )
+    // タブ切り替え後、検索が走る前に、親側のstateを更新する
+    watch(
+      () => props.tab,
+      () => {
+        emit('onChangeDetailState', state)
+      }
+    )
+
+
+    watch(
+      () => props.entConditionPanelDifferPrice,
+      (newVal, oldVal) => {
+        state.differ_price = newVal
+      }
+    )
+
 
     watch(
       () => props.price_start,
