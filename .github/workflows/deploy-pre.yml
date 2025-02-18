@@ -1,8 +1,7 @@
-name: Deploy to Pre Servers
+name: Deploy on feature to pre merge
 
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches:
       - pre
 
