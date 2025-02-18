@@ -232,6 +232,18 @@ export default {
       handleChangePanelCondition()
     })
 
+    // 保存条件が適応された際に、stateを更新する
+    watch(
+      () => props.condition,
+      () => {
+        state.genreData = props.condition.genreData
+        state.tagData = props.condition.tagData
+        state.date_start = props.condition.date_start
+        state.date_end = props.condition.date_end
+        console.log('state', state)
+      }
+    )
+
     return {
       ...toRefs(state),
       segmentList,
