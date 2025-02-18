@@ -50,6 +50,7 @@ const CONDITION = {
 const CID_PATTERN = /^[1-3].*@$/
 const SHOP_CODE_PATTERN = /^[1-3]#:@/
 
+const DEFAULT_CALCULATION = "v2"
 
 /**
  * モールが有効かどうか調べる
@@ -674,7 +675,7 @@ export const saveSearchCondition = (name, description, condition, saveDatas, sto
   delete myCondition.show_type
   delete myCondition.sort_type
 
-  myCondition.storeCalculation = storeCalculation
+  myCondition.storeCalculation = storeCalculation || DEFAULT_CALCULATION
 
   const newData = {
     title: name,
@@ -825,7 +826,7 @@ export const createDescription = (condition, breadCrumb) => {
   } else if (condition.market === MALL.Amazon) {
     cPage = 'amazon'
   }
-  const storeCalculation = store.state.example.calculation[cPage] || ''
+  const storeCalculation = store.state.example.calculation[cPage] || DEFAULT_CALCULATION
   const storeCalculationText = getStoreCalc(condition.market, storeCalculation)
 
   return [
