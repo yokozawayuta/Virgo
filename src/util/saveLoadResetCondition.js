@@ -225,7 +225,9 @@ export const updateConditionUtil = (condition, saveData) => {
     'brand_id',
     'gender',
     'calculation',
-    'storeCalculation'
+    'storeCalculation',
+    'genreData',
+    'tagData', 
   ]
 
   const data = condition

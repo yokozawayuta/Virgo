@@ -287,7 +287,6 @@ export default {
         market: state.market,
         calculation: checkedData?.storeCalculation ?? ''
       })
-      delete state.condition.storeCalculation
     }
 
     function handleSearch() {
@@ -322,6 +321,7 @@ export default {
           })
 
           if (res.data.code === 20000) {
+            
             state.price_end = Number(res.data.data.max_price)
             const computedPrice =
               Math.floor((state.price_end || 0) / 1000) * 100

@@ -476,7 +476,8 @@ export default {
         cid_path: params.genreData?.value ?? '',
         date_start: params.date_start,
         date_end: params.date_end,
-
+        genreData: params.genreData,
+        tagData: params.tagData,
         maker_title: params.maker_title,
         shop_title: params.shop_title,
         unique_shop_code: params.unique_shop_code,
