@@ -22,7 +22,8 @@
       </el-form-item>
       <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
-        <template v-if="!hasAdType || isOnlyMonth">
+        <!-- {{ JSON.stringify(route.query.Cpage) }} -->
+        <template v-if="!hasAdType || isNotDateQuery || isOnlyMonth">
           <span class="b-margin10">〜</span>
           <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
         </template>
@@ -96,10 +97,14 @@ export default {
   },
   setup() {
     const route = useRouter()
-    const isOnlyMonth = route.currentRoute.value.query?.date.length === 7
+    console.log('くえり', route.currentRoute.value.query.date)
+    const isNotDateQuery = route.currentRoute.value.query.date == null
+    const isOnlyMonth =
+      route.currentRoute.value.query?.date &&
+      route.currentRoute.value.query?.date.length === 7
     const dateParam = isOnlyMonth
       ? route.currentRoute.value.query?.date + '-01'
-      : route.currentRoute.value.query?.date
+      : route.currentRoute.value.query?.date || ''
     console.log('route.currentRoute.value.query?.date', dateParam)
     const state = reactive({
       visiable1: false,
@@ -132,15 +137,16 @@ export default {
     })
 
     if (state.date) {
-      state.dateStart = state.date
-      state.ruleForm.dateStart = state.date
-      state.dateEnd = state.date
+      state.dateStart = isNotDateQuery ? state.date : dateParam
+      state.ruleForm.dateStart = isNotDateQuery ? state.date : dateParam
+      state.dateEnd = isNotDateQuery ? state.date : dateParam
       // 終了日時は、開始日時の月末を指定
       const nextMonthEnd = dayjs(state.date).endOf('month').format('YYYY-MM-DD')
+      console.log('はしるか')
       state.dateEnd = nextMonthEnd
       state.ruleForm.dateEnd = nextMonthEnd
     }
-    console.log('すてと', state)
+    console.log('すて--と', state)
 
     // 商品広告ボタンからの遷移かどうかの判定
     const hasAdType = computed(() => {
@@ -201,7 +207,9 @@ export default {
       ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
       date_start: isOnlyMonth ? dateParam : state.dateStart,
       date_end:
-        hasAdType.value && !isOnlyMonth ? state.dateStart : state.dateEnd, // date_endに開始日を使うのは、年月日がクエリパラメータで指定されかつad_typeを持つ場合のみとする
+        hasAdType.value && !isOnlyMonth && !isNotDateQuery
+          ? state.dateStart
+          : state.dateEnd, // date_endに開始日を使うのは、年月日がクエリパラメータで指定されかつad_typeを持つ場合のみとする
       market: state.market,
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
@@ -437,7 +445,8 @@ export default {
       spanMethod,
       getData,
       submitForm,
-      rules
+      rules,
+      isNotDateQuery
     }
   }
 }

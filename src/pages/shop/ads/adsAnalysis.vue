@@ -10,8 +10,10 @@
     >
       <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
+        <!-- <template v-if="isOnlyMonth"> -->
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
+        <!-- </template> -->
       </el-form-item>
       <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
@@ -74,7 +76,10 @@ export default {
   setup() {
     console.log('hogheogeo')
     const route = useRouter()
-    const isOnlyMonth = route.currentRoute.value.query?.date.length === 7
+    const isOnlyMonth =
+      route.currentRoute.value.query?.date &&
+      route.currentRoute.value.query?.date.length === 7
+    // route.currentRoute.value.query.adType === ''
     const dateParam = isOnlyMonth
       ? route.currentRoute.value.query?.date + '-01'
       : route.currentRoute.value.query?.date
@@ -331,7 +336,8 @@ export default {
       ...toRefs(state),
       getData,
       submitForm,
-      rules
+      rules,
+      isOnlyMonth
     }
   }
 }
