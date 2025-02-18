@@ -3,6 +3,14 @@
     @onSearch="handleSearch"
     @onReset="handleReset"
     :showSaveLoadButtons="true"
+    :condition="state"
+    :saveDatas="saveDatas"
+    :breadCrumb="breadCrumb"
+    @saveCondition="saveCondition"
+    @updateCondition="updateCondition"
+    @updateSaveData="updateSaveData"
+    @deleteSaveData="deleteSaveData"
+    @loadSaveData="loadSaveData"
   >
     <div class="condition-flex">
       <EntSearchConditionBasic
@@ -39,7 +47,7 @@
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs, watch, onMounted, nextTick } from 'vue'
+import { reactive, toRefs, watch, onMounted, nextTick, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
@@ -49,10 +57,16 @@ import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
 import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 
-
 import { getDefaultMaxPrice } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
 import store from '@/store/index.js'
+import {
+  saveSearchCondition,
+  syncLocalStorage,
+  loadLocalStorage,
+  checkLoadDataUtil,
+  updateConditionUtil
+} from '@/util/'
 
 export default {
   name: 'EntSearchConditionPanel',
@@ -98,9 +112,21 @@ export default {
     initialTagData: {
       type: Object,
       default: () => null
+    },
+    breadCrumb: {
+      type: Array,
+      default: () => []
     }
   },
-  emits: ['changeCondition', 'setCondition'],
+
+  emits: [
+    'saveCondition',
+    'updateCondition',
+    'updateSaveData',
+    'deleteSaveData',
+    'loadSaveData',
+    'setCondition'
+  ],
   setup(props, { emit }) {
     function getInitialState() {
       return {
@@ -109,8 +135,8 @@ export default {
         group_type: cloneDeep(props.groupType) || 'maker',
 
         // 基本項目のパラメータ
-        startDate: cloneDeep(props.condition.date_start),
-        endDate: cloneDeep(props.condition.date_end),
+        date_start: cloneDeep(props.condition.date_start),
+        date_end: cloneDeep(props.condition.date_end),
         monthList: cloneDeep(props.monthList),
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
@@ -139,6 +165,7 @@ export default {
     }
 
     const state = reactive(getInitialState(props))
+    const saveDatas = ref([])
 
     watch(
       () => props.initialGenreData,
@@ -161,8 +188,8 @@ export default {
     )
 
     function handleChangeBasicState(val) {
-      state.startDate = val.startDate
-      state.endDate = val.endDate
+      state.date_start = val.date_start
+      state.date_end = val.date_end
       state.genreData = val.genreData
       state.genreArr = val.genreArr
       state.show_type = val.show_type
@@ -214,6 +241,55 @@ export default {
       })
     }
 
+    const saveCondition = (name, description, categoryName) => {
+      const currentSaveDatas = loadLocalStorage(state.market) ?? []
+      const storeCalculation =
+        store.state.example.calculation[state.market] || ''
+      saveDatas.value = saveSearchCondition(
+        name,
+        description,
+        state,
+        currentSaveDatas,
+        storeCalculation,
+        categoryName
+      )
+      syncLocalStorage(saveDatas.value, state.market)
+    }
+
+    // index 内部からの参照
+    const updateCondition = (saveData) => {
+      Object.assign(state, updateConditionUtil(state, saveData))
+      handleSearch()
+    }
+
+    // SaveLoadResetCondition からの emit
+    const updateSaveData = (newData) => {
+      saveDatas.value = newData
+      syncLocalStorage(saveDatas.value, state.market)
+    }
+
+    // SaveLoadResetCondition からの emit
+    const deleteSaveData = (index) => {
+      if (index === null) {
+        // index: 0 は使います
+        return
+      }
+      saveDatas.value.splice(index, 1)
+      syncLocalStorage(saveDatas.value, state.market)
+    }
+
+    // SaveLoadResetCondition からの emit
+    const loadSaveData = (index) => {
+      const data = saveDatas.value[index].saveData
+      const checkedData = checkLoadDataUtil(data)
+      updateCondition(checkedData)
+      store.commit('example/setCalculation', {
+        market: state.market,
+        calculation: checkedData?.storeCalculation ?? ''
+      })
+      delete state.condition.storeCalculation
+    }
+
     function handleSearch() {
       reflectAlgorithmToStore()
       // todo enttopconditionのSearchDataのバリデーション処理を移行する
@@ -224,7 +300,6 @@ export default {
       const initialState = getInitialState()
       Object.assign(state, initialState)
     }
-
 
     //  初期検索時にent/indexへ検索条件を送るための関数
     async function initConditionBeforeSearch() {
@@ -261,10 +336,11 @@ export default {
           })
         }
       }
-    }  
-    
+    }
+
     //  初期検索時にconditonをent/indexへ送る
     onMounted(() => {
+      saveDatas.value = loadLocalStorage(state.market) ?? []
       initConditionBeforeSearch()
     })
 
@@ -275,19 +351,25 @@ export default {
           getDefaultPrice()
         }
         initConditionBeforeSearch()
-
       }
     )
 
     return {
+      state,
       ...toRefs(state),
+      saveDatas,
       handleChangeBasicState,
       handleChangeFilterState,
       handleChangeDetailState,
       handleSearch,
       handleReset,
       handleChangePriceMaxDisabled,
-      handleCulculatePriceEnd
+      handleCulculatePriceEnd,
+      saveCondition,
+      updateCondition,
+      updateSaveData,
+      deleteSaveData,
+      loadSaveData
     }
   }
 }
