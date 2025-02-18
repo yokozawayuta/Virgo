@@ -1,4 +1,4 @@
-name: Deploy Develop Branch
+name: Deploy to Develop Servers
 
 on:
   pull_request:

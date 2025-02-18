@@ -1069,14 +1069,17 @@ export default defineComponent({
         },
         {
           label: $t('$addTime'),
-          minWidth: 45,
+          minWidth: 90,
           prop: 'notice_date',
           sortable: 'custom',
           render(h, scope) {
-            if (scope.notice_date === '0000-00-00') {
+            if (scope.notice_date === '0000-00-00 00:00:00') {
               return '--'
             } else {
-              return dayjs(scope.notice_date).format('YYYY-MM-DD')
+              return h("div", {}, [
+                h("p", { style: "margin:0px;" }, dayjs(scope.notice_date).format("YYYY-MM-DD")),
+                h("p", { style: "margin:0px;" }, dayjs(scope.notice_date).format("HH:mm:ss")),
+              ]);
             }
           }
         },
