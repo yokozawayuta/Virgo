@@ -162,6 +162,7 @@ export default {
     ItemNoticePanel
   },
   setup() {
+    console.log('遷移した')
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',

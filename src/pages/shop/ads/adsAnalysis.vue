@@ -72,11 +72,16 @@ export default {
   //   路由接收参数 platform_shop_code,  date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker },
   setup() {
+    console.log('hogheogeo')
     const route = useRouter()
+    const isOnlyMonth = route.currentRoute.value.query?.date.length === 7
+    const dateParam = isOnlyMonth
+      ? route.currentRoute.value.query?.date + '-01'
+      : route.currentRoute.value.query?.date
     const state = reactive({
       ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      date: route.currentRoute.value.query?.date || '',
+      date: dateParam || '',
       tableName: [],
       tableData: [],
       loading: true,
