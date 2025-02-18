@@ -297,10 +297,6 @@ export default {
       state.keywordList = val
     }
 
-    handleChangeKeywordList(
-      JSON.parse(localStorage.getItem('keyWordList')) || []
-    )
-
     function saveKeywordListToLocalStorage() {
       if (props.tab === '3' || props.tab === '5') {
         if (state.keyword.key !== '') {
@@ -387,6 +383,10 @@ export default {
     onMounted(() => {
       saveDatas.value = loadLocalStorage(state.market) ?? []
       initConditionBeforeSearch()
+
+      handleChangeKeywordList(
+        JSON.parse(localStorage.getItem('keyWordList')) || []
+      )
     })
 
     watch(
