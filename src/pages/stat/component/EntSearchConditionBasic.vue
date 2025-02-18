@@ -9,7 +9,7 @@
             :selectedMenu="genreData"
             :selectedTagMenu="tagData"
             :market="condition.market"
-            :isEnt="false"
+            :isEnt="true"
             @onSelect="handleSelectGenre"
             @onSelectTag="handleSelectTag"
             :tab="tab"

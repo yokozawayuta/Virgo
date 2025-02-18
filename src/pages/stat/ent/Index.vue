@@ -485,7 +485,9 @@ export default {
         gender: params.gender
       }
 
-      state.categoryArr = params.genreArr
+      if (params.genreArr) {
+        state.categoryArr = params.genreArr
+      }
 
       // タグの処理
       state.condition.tag_group_id = null
