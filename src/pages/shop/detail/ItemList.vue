@@ -579,7 +579,7 @@ export default {
         },
         {
           label: $t('$track'),
-          width: 0,
+          width: 70,
           render(h, scope) {
             return h('div', [
               h(AddBtnVue, {
