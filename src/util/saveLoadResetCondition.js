@@ -40,6 +40,11 @@ const UI_TEXT = {
   AmazonV3: $t('$amazonV3'),
   AmazonV4: $t('$amazonV4'),
   UnKnownAlgorism: $t('$uiTextUnKnownAlgorism'),
+
+}
+
+const CONDITION = {
+  AllGenre: $t('$condition5'),
 }
 
 const CID_PATTERN = /^[1-3].*@$/
@@ -801,7 +806,7 @@ export const createDescription = (condition, breadCrumb) => {
   }
 
   // const genre = genreText()
-  const genre = condition.genreData.name? `${condition.genreData.name}/` : ''
+  const genre = condition.genreData?.name ? `${condition.genreData.name}/` : `${CONDITION.AllGenre}/`
   const dateStart = condition.date_start ? `${checkNewest(condition.date_start)}` : ''
   const dateEnd = condition.date_end ? `${checkNewest(condition.date_end)}` : ''
   const date = `${dateStart}~${dateEnd}/`
