@@ -131,6 +131,7 @@ import { NDownLoad } from '@/util/download'
 import { getSmallImg } from '@/util/getSmallImg.js'
 import { useMixPagination } from '@/util/mixPagination.js'
 import { numFormat } from '@/util/numFormat'
+import dayjs from 'dayjs'
 // import RakutenPlanIconVue from '../component/rakutenPlanIcon/RakutenPlanIcon.vue'
 
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，item_title, ad_type, date, sort_type,order_type
@@ -564,7 +565,11 @@ export default {
         )
       } else if (type === 'search') {
         params.cid_path = state.cidPath
-        params.date = state.date
+        // params.date = state.date
+        params.date =
+          state.date && state.date.length === 7
+            ? state.date + '-01'
+            : state.date
         params.item_keyword_like = state.item_title
         params.ad_type =
           state.adType === '' ? '' : state.adType + '-' + state.adType1
@@ -611,8 +616,14 @@ export default {
         type === 'adsAnalysis'
       ) {
         setShopSession(code.unique_item_code, code.item_title)
-        if (state.date) {
+        console.log('試験')
+        // dateのstateが年月のみの場合であるかどうか
+        if (state.date && state.date.length === 8) {
           const startDate = state.date + '-01' || ''
+          const monthEnd = dayjs(state.date).endOf('month').format('YYYY-MM-DD')
+          // const monthEnd = stat
+          state.dateEnd = monthEnd
+          state.ruleForm.dateEnd = monthEnd
           router.push({
             name: type,
             query: filterParams({
@@ -620,7 +631,8 @@ export default {
               unique_item_code: encodeURIComponent(code.unique_item_code),
               platform_shop_code: encodeURIComponent(state.platform_shop_code),
               ad_type: adType || '',
-              date: startDate
+              date: startDate,
+              endDate: monthEnd
             })
           })
         } else {
@@ -663,6 +675,20 @@ export default {
       })
     }
     const submit = debounce(function () {
+      // クエリパラメータにセット
+      console.log('test search')
+      // 年月のみ(ex `２024-09`)であるか判定
+      if (state.date && state.date.length === 7) {
+        // params.date = state.date
+        // console.log('params.date', params.date)
+        // router.replace({ date: state.date + '-01' })
+        router.replace({
+          query: {
+            ...route.query,
+            date: state.date + '-01'
+          }
+        })
+      }
       getData('search', '')
     }, 500)
 
