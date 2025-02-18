@@ -22,7 +22,6 @@
       </el-form-item>
       <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
-        <!-- {{ JSON.stringify(route.query.Cpage) }} -->
         <template v-if="!hasAdType || isNotDateQuery || isOnlyMonth">
           <span class="b-margin10">〜</span>
           <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
@@ -97,7 +96,6 @@ export default {
   },
   setup() {
     const route = useRouter()
-    console.log('くえり', route.currentRoute.value.query.date)
     const isNotDateQuery = route.currentRoute.value.query.date == null
     const isOnlyMonth =
       route.currentRoute.value.query?.date &&
@@ -105,7 +103,6 @@ export default {
     const dateParam = isOnlyMonth
       ? route.currentRoute.value.query?.date + '-01'
       : route.currentRoute.value.query?.date || ''
-    console.log('route.currentRoute.value.query?.date', dateParam)
     const state = reactive({
       visiable1: false,
       title: '',
@@ -142,11 +139,9 @@ export default {
       state.dateEnd = isNotDateQuery ? state.date : dateParam
       // 終了日時は、開始日時の月末を指定
       const nextMonthEnd = dayjs(state.date).endOf('month').format('YYYY-MM-DD')
-      console.log('はしるか')
       state.dateEnd = nextMonthEnd
       state.ruleForm.dateEnd = nextMonthEnd
     }
-    console.log('すて--と', state)
 
     // 商品広告ボタンからの遷移かどうかの判定
     const hasAdType = computed(() => {
@@ -161,16 +156,12 @@ export default {
       state.dateStart = dateParam
       state.ruleForm.dateStart = route.currentRoute.value.query.date
     }
-    console.log('dateParam確認', dateParam, state.date)
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
-        console.log('バリデーションチェック1')
         callback(new Error($t('$compare_info7')))
       } else if (!hasAdType.value && !state.dateEnd) {
-        console.log('バリデーションチェック2')
         callback(new Error($t('$compare_info7')))
       } else if (!hasAdType.value) {
-        console.log('バリデーションチェック3')
         const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
         if (!flag1) {
           callback(new Error($t('$compare_info7')))
@@ -183,7 +174,6 @@ export default {
         }
         callback()
       } else {
-        console.log('バリデーションチェック4')
         // hasAdType が true の場合は、開始日時のみを扱うため、チェック不要
         callback()
       }
@@ -202,7 +192,6 @@ export default {
     } else {
       state.adType = 1
     }
-    // console.log('dateParam確認', dateParam, state.date)
     const params = reactive({
       ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
       date_start: isOnlyMonth ? dateParam : state.dateStart,
@@ -272,7 +261,6 @@ export default {
         params.unique_item_codes = state.unique_item_code
           ? [state.unique_item_code]
           : []
-        console.log('search前')
         getTableData()
       }
     }

@@ -10,10 +10,8 @@
     >
       <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
-        <!-- <template v-if="isOnlyMonth"> -->
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
-        <!-- </template> -->
       </el-form-item>
       <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
@@ -74,12 +72,10 @@ export default {
   //   路由接收参数 platform_shop_code,  date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker },
   setup() {
-    console.log('hogheogeo')
     const route = useRouter()
     const isOnlyMonth =
       route.currentRoute.value.query?.date &&
       route.currentRoute.value.query?.date.length === 7
-    // route.currentRoute.value.query.adType === ''
     const dateParam = isOnlyMonth
       ? route.currentRoute.value.query?.date + '-01'
       : route.currentRoute.value.query?.date
@@ -102,7 +98,7 @@ export default {
       },
       formRef: null
     })
-    // クエリパラメータ ?date=2024-07-01 がある場合、検索開始日時にそれを利用する
+    // クエリパラメータ ?date=YYYY-MM-DD がある場合、検索開始日時にそれを利用する
     if (state.date) {
       state.dateStart = state.date
       state.ruleForm.dateStart = state.date
