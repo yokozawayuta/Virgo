@@ -274,10 +274,10 @@ export default {
                 not: ''
               }
             },
-        keywordLike: props.condition.keyword.value.have || '',
-        keywordOr: props.condition.keyword.value.or || '',
-        keywordAll: props.condition.keyword.value.all || '',
-        keywordNot: props.condition.keyword.value.not || '',
+        keywordLike: props.condition.keyword?.value.have || '',
+        keywordOr: props.condition.keyword?.value.or || '',
+        keywordAll: props.condition.keyword?.value.all || '',
+        keywordNot: props.condition.keyword?.value.not || '',
 
         // 詳細条件：ジャンル価格分布
         makerDisplayNum: cloneDeep(props.condition.makerDisplayNum) || 10,
