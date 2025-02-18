@@ -33,6 +33,7 @@
     </el-form>
   </ConditionFrame>
   <div class="margin-collapse"></div>
+
   <ResultFrame>
     <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20">
       <template #title>
@@ -111,7 +112,15 @@
   ></ItemNoticePanel>
 </template>
 <script>
-import { computed, reactive, toRefs, ref, nextTick, onMounted, watch } from 'vue'
+import {
+  computed,
+  reactive,
+  toRefs,
+  ref,
+  nextTick,
+  onMounted,
+  watch
+} from 'vue'
 import { useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -207,24 +216,17 @@ export default {
           label: $t('$itemName'),
           width: 80,
           render(h, scope) {
-            return h(
-              'div',
-              { class: 'img-div' },
-              [
-                h(
-                  'img',
-                  {
-                    class: 'img-pointer',
-                    src: scope.item_image,
-                    width: '60',
-                    height: '60',
-                    onClick: () => {
-                      addItem(scope)
-                    }
-                  }
-                )
-              ]
-            )
+            return h('div', { class: 'img-div' }, [
+              h('img', {
+                class: 'img-pointer',
+                src: scope.item_image,
+                width: '60',
+                height: '60',
+                onClick: () => {
+                  addItem(scope)
+                }
+              })
+            ])
           }
         },
         {
@@ -268,22 +270,19 @@ export default {
               },
               scope?.category
                 ? Object.keys(scope?.category)?.map((item, index) =>
-                    h(
-                      'span',
-                      [
-                        index > 0 ? h('span', { class: 'red' }, '»') : null,
-                        h(
-                          'span',
-                          {
-                            class: 'table-title',
-                            onClick: () => {
-                              goToPath('category', item)
-                            }
-                          },
-                          scope?.category[item]
-                        ),
-                      ]
-                    )
+                    h('span', [
+                      index > 0 ? h('span', { class: 'red' }, '»') : null,
+                      h(
+                        'span',
+                        {
+                          class: 'table-title',
+                          onClick: () => {
+                            goToPath('category', item)
+                          }
+                        },
+                        scope?.category[item]
+                      )
+                    ])
                   )
                 : ''
             )
@@ -296,7 +295,11 @@ export default {
           align: 'right',
           fitColumn: true,
           headerRender(h, scope) {
-            const spanContent = h('span', null, state.market === 'amazon' ? $t('$price4') : $t('$price2'))
+            const spanContent = h(
+              'span',
+              null,
+              state.market === 'amazon' ? $t('$price4') : $t('$price2')
+            )
 
             if (state.market === 'amazon') {
               return h(
@@ -306,12 +309,9 @@ export default {
                 },
                 [
                   spanContent,
-                  h(
-                    Tooltip,
-                    {
-                      msg: $t('$shop_price_tooltip')
-                    }
-                  )
+                  h(Tooltip, {
+                    msg: $t('$shop_price_tooltip')
+                  })
                 ]
               )
             } else {
@@ -320,9 +320,7 @@ export default {
                 {
                   class: 'table-header'
                 },
-                [
-                  spanContent
-                ]
+                [spanContent]
               )
             }
           }
@@ -332,23 +330,15 @@ export default {
           prop: 'has_ads',
           width: 30,
           render(h, scope) {
-            return h(
-              'div',
-              {},
-              [
-                h(
-                  'span',
-                  {
-                    class: scope.has_ads > 0
-                      ? 'postage-orange'
-                      : ''
-                  },
-                  scope.has_ads > 0
-                    ? $t('$isInventory')
-                    : ''
-                )
-              ]
-            )
+            return h('div', {}, [
+              h(
+                'span',
+                {
+                  class: scope.has_ads > 0 ? 'postage-orange' : ''
+                },
+                scope.has_ads > 0 ? $t('$isInventory') : ''
+              )
+            ])
           }
         },
         {
@@ -356,22 +346,17 @@ export default {
           prop: 'free_postage',
           width: 30,
           render(h, scope) {
-            return h(
-              'div',
-              [
-                h(
-                  'span',
-                  {
-                    class: scope.free_postage > 0
-                      ? 'postage-red'
-                      : 'postage-blue'
-                  },
-                  scope.free_postage > 0
-                    ? $t('$isFreePostage')
-                    : $t('$notFreePostage')
-                )
-              ]
-            )
+            return h('div', [
+              h(
+                'span',
+                {
+                  class: scope.free_postage > 0 ? 'postage-red' : 'postage-blue'
+                },
+                scope.free_postage > 0
+                  ? $t('$isFreePostage')
+                  : $t('$notFreePostage')
+              )
+            ])
           }
         },
         {
@@ -379,23 +364,18 @@ export default {
           prop: 'has_inventory',
           width: 30,
           render(h, scope) {
-            return h(
-              'div',
-              null,
-              [
-                h(
-                  'span',
-                  {
-                    class: scope.has_inventory > 0
-                      ? 'postage-green'
-                      : 'postage-red'
-                  },
-                  scope.has_inventory > 0
-                    ? $t('$isInventory')
-                    : $t('$notInventory')
-                )
-              ]
-            )
+            return h('div', null, [
+              h(
+                'span',
+                {
+                  class:
+                    scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
+                },
+                scope.has_inventory > 0
+                  ? $t('$isInventory')
+                  : $t('$notInventory')
+              )
+            ])
           }
         },
         {
@@ -411,17 +391,10 @@ export default {
                   class: 'table-header'
                 },
                 [
-                  h(
-                    'span',
-                    null,
-                    $t('$point')
-                  ),
-                  h(
-                    Tooltip,
-                    {
-                      msg: $t('$shop_point_tooltip')
-                    }
-                  )
+                  h('span', null, $t('$point')),
+                  h(Tooltip, {
+                    msg: $t('$shop_point_tooltip')
+                  })
                 ]
               )
             } else {
@@ -430,30 +403,18 @@ export default {
                 {
                   class: 'table-header'
                 },
-                [
-                  h(
-                    'span',
-                    null,
-                    $t('$point')
-                  )
-                ]
+                [h('span', null, $t('$point'))]
               )
             }
           },
           render(h, scope) {
-            return h(
-              'div',
-              null,
-              [
-                h(
-                  'span',
-                  null,
-                  scope.point !== ''
-                    ? scope.point + $t('$pointUnit')
-                    : ''
-                )
-              ]
-            )
+            return h('div', null, [
+              h(
+                'span',
+                null,
+                scope.point !== '' ? scope.point + $t('$pointUnit') : ''
+              )
+            ])
           }
         },
         {
@@ -471,26 +432,17 @@ export default {
                     60 * state.screenWidth > 80 ? 80 : 60 * state.screenWidth,
                   fitColumn: true,
                   headerRender(h, scope) {
-                    return h(
-                      'span',
-                      [
-                        h(
-                          'span',
-                          [$t('$sales')]
-                        ),
-                        h(
-                          Tooltip,
-                          {
-                            msg:
-                              state.market === 'rakuten'
-                                ? $t('$salesDescription7daysRakuten')
-                                : state.market === 'yahoo'
-                                  ? $t('$salesDescription7daysYahoo')
-                                  : $t('$salesDescription7daysAmazon')
-                          }
-                        )
-                      ]
-                    )
+                    return h('span', [
+                      h('span', [$t('$sales')]),
+                      h(Tooltip, {
+                        msg:
+                          state.market === 'rakuten'
+                            ? $t('$salesDescription7daysRakuten')
+                            : state.market === 'yahoo'
+                            ? $t('$salesDescription7daysYahoo')
+                            : $t('$salesDescription7daysAmazon')
+                      })
+                    ])
                   }
                 },
                 {
@@ -515,26 +467,17 @@ export default {
                   sortable: 'custom',
                   fitColumn: true,
                   headerRender(h, _) {
-                    return h(
-                      'span',
-                      [
-                        h(
-                          'span',
-                          [$t('$sales')]
-                        ),
-                        h(
-                          Tooltip,
-                          {
-                            msg:
-                              state.market === 'rakuten'
-                                ? $t('$salesDescription14daysRakuten')
-                                : state.market === 'yahoo'
-                                ? $t('$salesDescription14daysYahoo')
-                                : $t('$salesDescription14daysAmazon')
-                          }
-                        )
-                      ]
-                    )
+                    return h('span', [
+                      h('span', [$t('$sales')]),
+                      h(Tooltip, {
+                        msg:
+                          state.market === 'rakuten'
+                            ? $t('$salesDescription14daysRakuten')
+                            : state.market === 'yahoo'
+                            ? $t('$salesDescription14daysYahoo')
+                            : $t('$salesDescription14daysAmazon')
+                      })
+                    ])
                   }
                 },
                 {
@@ -560,26 +503,17 @@ export default {
                   sortable: 'custom',
                   fitColumn: true,
                   headerRender(h, scope) {
-                    return h(
-                      'span',
-                      [
-                        h(
-                          'span',
-                          [$t('$sales')]
-                        ),
-                        h(
-                          Tooltip,
-                          {
-                            msg:
-                              state.market === 'rakuten'
-                                ? $t('$salesDescription30daysRakuten')
-                                : state.market === 'yahoo'
-                                  ? $t('$salesDescription30daysYahoo')
-                                  : $t('$salesDescription30daysAmazon')
-                          }
-                        )
-                      ]
-                    )
+                    return h('span', [
+                      h('span', [$t('$sales')]),
+                      h(Tooltip, {
+                        msg:
+                          state.market === 'rakuten'
+                            ? $t('$salesDescription30daysRakuten')
+                            : state.market === 'yahoo'
+                            ? $t('$salesDescription30daysYahoo')
+                            : $t('$salesDescription30daysAmazon')
+                      })
+                    ])
                   }
                 },
                 {
@@ -617,21 +551,18 @@ export default {
           width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
           fitColumn: true,
           headerRender(h, _) {
-            return h(
-              'div',
-              [
-                $t('$visitors1') + ' ',
-                h(
-                  'p',
-                  {
-                    style: {
-                      marginBottom: '0px'
-                    }
-                  },
-                  $t('$visitors2')
-                )
-              ]
-            )
+            return h('div', [
+              $t('$visitors1') + ' ',
+              h(
+                'p',
+                {
+                  style: {
+                    marginBottom: '0px'
+                  }
+                },
+                $t('$visitors2')
+              )
+            ])
           }
         },
         {
@@ -640,78 +571,60 @@ export default {
           fitColumn: true,
           width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
           headerRender(h, _) {
-            return h(
-              'div',
-              [
-                h(
-                  'span',
-                  $t('$fba')
-                ),
-                h(
-                  'p',
-                  { style: { marginBottom: '0px' } },
-                  $t('$visitors')
-                )
-              ]
-            )
+            return h('div', [
+              h('span', $t('$fba')),
+              h('p', { style: { marginBottom: '0px' } }, $t('$visitors'))
+            ])
           }
         },
         {
           label: $t('$track'),
-          width: 70,
+          width: 0,
           render(h, scope) {
-            return h(
-              'div',
-              [
-                h(
-                  AddBtnVue,
-                  {
-                    value: scope.has_notice_title,
-                    unique_item_code: scope.unique_item_code,
-                    type: 'title',
-                    market: state.market,
-                    platform_shop_code: state.platform_shop_code,
-                    key: scope.unique_item_code,
-                    onCallback: ($event) => reload('price', scope.unique_item_code, $event)
-                  }
-                ),
-                h(
-                  AddBtnVue,
-                  {
-                    value: scope.has_notice_price,
-                    unique_item_code: scope.unique_item_code,
-                    type: 'price',
-                    market: state.market,
-                    platform_shop_code: state.platform_shop_code,
-                    key: scope.unique_item_code,
-                    onCallback: ($event) => reload('price', scope.unique_item_code, $event)
-                  }
-                )
-              ]
-            )
+            return h('div', [
+              h(AddBtnVue, {
+                value: scope.has_notice_title,
+                unique_item_code: scope.unique_item_code,
+                type: 'title',
+                market: state.market,
+                platform_shop_code: state.platform_shop_code,
+                key: scope.unique_item_code,
+                onCallback: ($event) =>
+                  reload('price', scope.unique_item_code, $event)
+              }),
+              h(AddBtnVue, {
+                value: scope.has_notice_price,
+                unique_item_code: scope.unique_item_code,
+                type: 'price',
+                market: state.market,
+                platform_shop_code: state.platform_shop_code,
+                key: scope.unique_item_code,
+                onCallback: ($event) =>
+                  reload('price', scope.unique_item_code, $event)
+              })
+            ])
           }
         },
         {
           label: $t('$operate'),
           width: 60,
           render(h, scope) {
-            const ref = state.market === 'amazon'
-              ? `${process.env.BASEURL}/v/shop/amazonDetail?Cpage=${
-                  state.market
-                }&platform_shop_code=${encodeURIComponent(
-                  state.platform_shop_code
-                )}&unique_item_code=${encodeURIComponent(
-                  scope.unique_item_code
-                )}`
-              : `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
-                  state.market
-                }&platform_shop_code=${encodeURIComponent(
-                  state.platform_shop_code
-                )}&unique_item_code=${encodeURIComponent(
-                  scope.unique_item_code
-                )}&item_code=${
-                  scope.item_code
-                }&form=shop`
+            const ref =
+              state.market === 'amazon'
+                ? `${process.env.BASEURL}/v/shop/amazonDetail?Cpage=${
+                    state.market
+                  }&platform_shop_code=${encodeURIComponent(
+                    state.platform_shop_code
+                  )}&unique_item_code=${encodeURIComponent(
+                    scope.unique_item_code
+                  )}`
+                : `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
+                    state.market
+                  }&platform_shop_code=${encodeURIComponent(
+                    state.platform_shop_code
+                  )}&unique_item_code=${encodeURIComponent(
+                    scope.unique_item_code
+                  )}&item_code=${scope.item_code}&form=shop`
 
             return h(
               'a',

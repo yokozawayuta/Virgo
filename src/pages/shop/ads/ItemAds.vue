@@ -126,6 +126,16 @@ export default {
       formRef: null
     })
 
+    if (state.date) {
+      state.dateStart = state.date
+      state.ruleForm.dateStart = state.date
+      state.dateEnd = state.date
+      // 終了日時は、開始日時の月末を指定
+      const nextMonthEnd = dayjs(state.date).endOf('month').format('YYYY-MM-DD')
+      state.dateEnd = nextMonthEnd
+      state.ruleForm.dateEnd = nextMonthEnd
+    }
+
     // 商品広告ボタンからの遷移かどうかの判定
     const hasAdType = computed(() => {
       return !!route.currentRoute.value.query.ad_type
