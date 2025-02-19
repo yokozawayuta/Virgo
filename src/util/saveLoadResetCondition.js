@@ -50,6 +50,12 @@ const CONDITION = {
 const CID_PATTERN = /^[1-3].*@$/
 const SHOP_CODE_PATTERN = /^[1-3]#:@/
 
+const getDefaultCalculation = (market) => {
+  if (market === MALL.Amazon || market === 'amazon') {
+    return 'v3'
+  }
+  return 'v2'
+}
 
 /**
  * モールが有効かどうか調べる
@@ -674,7 +680,7 @@ export const saveSearchCondition = (name, description, condition, saveDatas, sto
   delete myCondition.show_type
   delete myCondition.sort_type
 
-  myCondition.storeCalculation = storeCalculation
+  myCondition.storeCalculation = storeCalculation || getDefaultCalculation(condition.market)
 
   const newData = {
     title: name,
@@ -825,7 +831,7 @@ export const createDescription = (condition, breadCrumb) => {
   } else if (condition.market === MALL.Amazon) {
     cPage = 'amazon'
   }
-  const storeCalculation = store.state.example.calculation[cPage] || ''
+  const storeCalculation = store.state.example.calculation[cPage] || getDefaultCalculation(condition.market)
   const storeCalculationText = getStoreCalc(condition.market, storeCalculation)
 
   return [
@@ -848,7 +854,7 @@ const getStoreCalc = (market, calculation) => {
     cPage = MALL.Rakuten
   } else if (market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (market === MALL.Amazon) {
+  } else if (market === MALL.Amazon || market === 'amazon') {
     cPage = 'amazon'
   }
   const storeCalculation = calculation || ''
