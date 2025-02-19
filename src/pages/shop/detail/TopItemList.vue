@@ -469,13 +469,13 @@ export default {
                       <AdIconVue
                         type={item.ads_type}
                         value={item.ads_num}
-                        onClick={() => {
+                        onClick={() =>
                           goToPath(
                             'itemAds',
                             scope,
                             item.main_type + '-' + item.ads_type
                           )
-                        }}
+                        }
                       ></AdIconVue>
                     ))
                   : ''}
@@ -611,30 +611,15 @@ export default {
         type === 'adsAnalysis'
       ) {
         setShopSession(code.unique_item_code, code.item_title)
-        // dateのstateが年月のみの場合であるかどうか
-        if (state.date && state.date.length === 7) {
-          const startDate = state.date || ''
-          router.push({
-            name: type,
-            query: filterParams({
-              Cpage: state.market,
-              unique_item_code: encodeURIComponent(code.unique_item_code),
-              platform_shop_code: encodeURIComponent(state.platform_shop_code),
-              ad_type: adType || '',
-              date: startDate
-            })
+        router.push({
+          name: type,
+          query: filterParams({
+            Cpage: state.market,
+            unique_item_code: encodeURIComponent(code.unique_item_code),
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            ad_type: adType || ''
           })
-        } else {
-          router.push({
-            name: type,
-            query: filterParams({
-              Cpage: state.market,
-              unique_item_code: encodeURIComponent(code.unique_item_code),
-              platform_shop_code: encodeURIComponent(state.platform_shop_code),
-              ad_type: adType || ''
-            })
-          })
-        }
+        })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
@@ -664,14 +649,6 @@ export default {
       })
     }
     const submit = debounce(function () {
-      if (state.date && state.date.length === 7) {
-        router.replace({
-          query: {
-            ...route.query,
-            date: state.date
-          }
-        })
-      }
       getData('search', '')
     }, 500)
 

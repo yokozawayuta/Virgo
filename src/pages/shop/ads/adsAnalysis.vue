@@ -50,6 +50,7 @@ import { debounce } from 'lodash'
 import { initDate } from '../commonJs/date.js'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
 import HtmlText from '../component/htmlText.vue'
+import { getLocal } from '../list/compare/compare.js'
 
 import { getAnalysisItemDetail } from '@/api/shop/shop.js'
 import { $t } from '@/boot/i18n'
@@ -73,16 +74,10 @@ export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker },
   setup() {
     const route = useRouter()
-    const isOnlyMonth =
-      route.currentRoute.value.query?.date &&
-      route.currentRoute.value.query?.date.length === 7
-    const dateParam = isOnlyMonth
-      ? route.currentRoute.value.query?.date + '-01'
-      : route.currentRoute.value.query?.date
     const state = reactive({
       ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      date: dateParam || '',
+      date: route.currentRoute.value.query?.date || '',
       tableName: [],
       tableData: [],
       loading: true,
@@ -98,15 +93,48 @@ export default {
       },
       formRef: null
     })
-    // クエリパラメータ ?date=YYYY-MM-DD がある場合、検索開始日時にそれを利用する
     if (state.date) {
-      state.dateStart = state.date
-      state.ruleForm.dateStart = state.date
-      state.dateEnd = state.date
-      // 終了日時は、開始日時の月末を指定
-      const nextMonthEnd = dayjs(state.date).endOf('month').format('YYYY-MM-DD')
-      state.dateEnd = nextMonthEnd
-      state.ruleForm.dateEnd = nextMonthEnd
+      const now = new Date(state.date)
+      let year = now.getFullYear()
+      let month = now.getMonth()
+      const dateEnd = new Date(year, month + 1, 0)
+      state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
+      if (
+        getLocal(state.market + 'shop-dateRange')?.dayRange?.end &&
+        (new Date(state.dateEnd).getTime() >
+          new Date(
+            getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+          ).getTime() ||
+          new Date(state.dateEnd).getTime() <
+            new Date(
+              getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+            ).getTime())
+      ) {
+        state.dateEnd = getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+      }
+      if (month === 0) {
+        // 如果是0，则说明是1月份，上一个月就是去年的12月
+        year -= 1
+        month = 12
+      }
+      month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
+
+      state.dateStart = year + '-' + month + '-01'
+      if (
+        getLocal(state.market + 'shop-dateRange')?.dayRange?.start &&
+        (new Date(state.dateStart).getTime() <
+          new Date(
+            getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+          ).getTime() ||
+          new Date(state.dateStart).getTime() >
+            new Date(
+              getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+            ).getTime())
+      ) {
+        state.dateStart = dayjs(
+          getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+        ).format('YYYY-MM-DD')
+      }
     }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
@@ -332,8 +360,7 @@ export default {
       ...toRefs(state),
       getData,
       submitForm,
-      rules,
-      isOnlyMonth
+      rules
     }
   }
 }

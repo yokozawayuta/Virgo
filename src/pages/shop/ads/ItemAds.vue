@@ -22,10 +22,8 @@
       </el-form-item>
       <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
-        <template v-if="!hasAdType || isNotDateQuery || isOnlyMonth">
-          <span class="b-margin10">〜</span>
-          <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
-        </template>
+        <span class="b-margin10">〜</span>
+        <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
       </el-form-item>
       <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
@@ -72,6 +70,7 @@ import { cloneDeep, debounce } from 'lodash'
 
 import { initDate } from '../commonJs/date.js'
 import { getAdTypeList } from '../commonJs/shopAdType'
+import { getLocal } from '../list/compare/compare.js'
 
 import { getAnalysisItemAd } from '@/api/shop/shop.js'
 import { $t } from '@/boot/i18n'
@@ -83,8 +82,6 @@ import NDatePicker from '@/components/form/NDatePicker.vue'
 import NSelect from '@/components/form/NSelect.vue'
 import { dateIsSameOrBefore, dayRangInMonth } from '@/util'
 import { NDownLoad } from '@/util/download'
-
-const YYYY_MM_FORMAT_LENGTH = 7
 
 export default {
   //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
@@ -98,19 +95,12 @@ export default {
   },
   setup() {
     const route = useRouter()
-    const isNotDateQuery = route.currentRoute.value.query.date == null
-    const isOnlyMonth =
-      route.currentRoute.value.query?.date &&
-      route.currentRoute.value.query?.date.length === YYYY_MM_FORMAT_LENGTH
-    const dateParam = isOnlyMonth
-      ? route.currentRoute.value.query?.date + '-01'
-      : route.currentRoute.value.query?.date || ''
     const state = reactive({
       visiable1: false,
       title: '',
       ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      date: dateParam || '',
+      date: route.currentRoute.value.query?.date || '',
       tableName: [],
       tableData: [],
       adsList: [
@@ -134,36 +124,53 @@ export default {
       },
       formRef: null
     })
-
     if (state.date) {
-      state.dateStart = isNotDateQuery ? state.date : dateParam
-      state.ruleForm.dateStart = isNotDateQuery ? state.date : dateParam
-      state.dateEnd = isNotDateQuery ? state.date : dateParam
-      // 終了日時は、開始日時の月末を指定
-      const nextMonthEnd = dayjs(state.date).endOf('month').format('YYYY-MM-DD')
-      state.dateEnd = nextMonthEnd
-      state.ruleForm.dateEnd = nextMonthEnd
-    }
+      const now = new Date(state.date)
+      let year = now.getFullYear()
+      let month = now.getMonth()
+      const dateEnd = new Date(year, month + 1, 0)
+      state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
+      if (
+        getLocal(state.market + 'shop-dateRange')?.dayRange?.end &&
+        (new Date(state.dateEnd).getTime() >
+          new Date(
+            getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+          ).getTime() ||
+          new Date(state.dateEnd).getTime() <
+            new Date(
+              getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+            ).getTime())
+      ) {
+        state.dateEnd = getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+      }
+      if (month === 0) {
+        // 如果是0，则说明是1月份，上一个月就是去年的12月
+        year -= 1
+        month = 12
+      }
+      month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
 
-    // 商品広告ボタンからの遷移かどうかの判定
-    const hasAdType = computed(() => {
-      return !!route.currentRoute.value.query.ad_type
-    })
-    // 商品広告ボタンからの遷移の場合、クエリパラメータの date をそのまま開始日時の初期値として設定する
-    if (
-      hasAdType.value &&
-      route.currentRoute.value.query.date &&
-      !isOnlyMonth
-    ) {
-      state.dateStart = dateParam
-      state.ruleForm.dateStart = route.currentRoute.value.query.date
+      state.dateStart = year + '-' + month + '-01'
+      if (
+        getLocal(state.market + 'shop-dateRange')?.dayRange?.start &&
+        (new Date(state.dateStart).getTime() <
+          new Date(
+            getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+          ).getTime() ||
+          new Date(state.dateStart).getTime() >
+            new Date(
+              getLocal(state.market + 'shop-dateRange')?.dayRange?.end
+            ).getTime())
+      ) {
+        state.dateStart = dayjs(
+          getLocal(state.market + 'shop-dateRange')?.dayRange?.start
+        ).format('YYYY-MM-DD')
+      }
     }
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
         callback(new Error($t('$compare_info7')))
-      } else if (!hasAdType.value && !state.dateEnd) {
-        callback(new Error($t('$compare_info7')))
-      } else if (!hasAdType.value) {
+      } else {
         const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
         if (!flag1) {
           callback(new Error($t('$compare_info7')))
@@ -174,9 +181,6 @@ export default {
           callback(new Error($t('$compare_info6')))
           return
         }
-        callback()
-      } else {
-        // hasAdType が true の場合は、開始日時のみを扱うため、チェック不要
         callback()
       }
     }
@@ -196,11 +200,8 @@ export default {
     }
     const params = reactive({
       ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
-      date_start: isOnlyMonth ? dateParam : state.dateStart,
-      date_end:
-        hasAdType.value && !isOnlyMonth && !isNotDateQuery
-          ? state.dateStart
-          : state.dateEnd, // date_endに開始日を使うのは、年月日がクエリパラメータで指定されかつad_typeを持つ場合のみとする
+      date_start: state.dateStart,
+      date_end: state.dateEnd,
       market: state.market,
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
@@ -259,7 +260,7 @@ export default {
       } else {
         params.ad_type = state.adType + '-' + state.adType1
         params.date_start = state.dateStart
-        params.date_end = state.adType === '' ? state.dateEnd : state.dateStart
+        params.date_end = state.dateEnd
         params.unique_item_codes = state.unique_item_code
           ? [state.unique_item_code]
           : []
@@ -430,13 +431,10 @@ export default {
     }, 1000)
     return {
       ...toRefs(state),
-      hasAdType,
-      isOnlyMonth,
       spanMethod,
       getData,
       submitForm,
-      rules,
-      isNotDateQuery
+      rules
     }
   }
 }
