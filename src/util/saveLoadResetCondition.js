@@ -213,11 +213,18 @@ export const updateConditionUtil = (condition, saveData) => {
   const items = [
     'market',
     'product_type',
+    'genreData',
+    'tagData', 
+    'genreArr',
     'cid_path',
     'date_start',
     'date_end',
     'price_start',
     'price_end',
+    'show_type',
+    'group_type',
+    'segment_type',
+
     'maker_title',
     'shop_title',
     'unique_shop_code',
@@ -226,8 +233,16 @@ export const updateConditionUtil = (condition, saveData) => {
     'gender',
     'calculation',
     'storeCalculation',
-    'genreData',
-    'tagData', 
+ 
+
+    'show_num',
+    'cutType',
+    'differ_num',
+    'differ_price',
+    'other_price',
+    'is_include_others',
+    'sort_type'
+    
   ]
 
   const data = condition
@@ -660,21 +675,21 @@ export const mergeDataWithNoOverwrite = (url, previous) => {
 export const saveSearchCondition = (name, description, condition, saveDatas, storeCalculation, categoryName) => {
 
   const myCondition = { ...condition }
-  delete myCondition.cutType
-  delete myCondition.defaultPrice
-  delete myCondition.differ_num
-  delete myCondition.differ_price
-  delete myCondition.group_type
-  delete myCondition.is_include_others
-  delete myCondition.keyword
-  delete myCondition.other_price
-  delete myCondition.priceEnd
-  delete myCondition.priceStart
-  delete myCondition.price_segment_num
-  delete myCondition.segment_type
-  delete myCondition.show_num
-  delete myCondition.show_type
-  delete myCondition.sort_type
+  // delete myCondition.cutType
+  // delete myCondition.defaultPrice
+  // delete myCondition.differ_num
+  // delete myCondition.differ_price
+  // delete myCondition.group_type
+  // delete myCondition.is_include_others
+  // delete myCondition.keyword
+  // delete myCondition.other_price
+  // delete myCondition.priceEnd
+  // delete myCondition.priceStart
+  // delete myCondition.price_segment_num
+  // delete myCondition.segment_type
+  // delete myCondition.show_num
+  // delete myCondition.show_type
+  // delete myCondition.sort_type
 
   myCondition.storeCalculation = storeCalculation
 
