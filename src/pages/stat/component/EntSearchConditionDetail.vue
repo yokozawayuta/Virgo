@@ -613,6 +613,21 @@ export default {
       }
     )
 
+    // 保存条件が適応された際に、stateを更新する
+    watch(
+      () => props.condition,
+      () => {
+        state.show_num = props.condition.show_num
+        state.cutType = props.condition.cutType
+        state.differ_num = props.condition.differ_num
+        state.differ_price = props.condition.differ_price
+        state.other_price = props.condition.other_price
+        state.is_include_others = props.condition.is_include_others
+        state.sort_type = props.condition.sort_type
+        
+      }
+    )
+
     return {
       ...toRefs(state),
       changeDifferPrice,

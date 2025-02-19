@@ -64,6 +64,7 @@
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
             @setCondition="setCondition($event)"
+            @setPanelConditionBeforeSearch="handleSetPanelCondition"
           />
           <div>
             <ScaleIndex
@@ -134,7 +135,7 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, ref, computed } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -461,9 +462,10 @@ export default {
         segment_type: params.segment_type,
         price_segment_num: params.price_segment_num,
         show_type: params.show_type,
-        priceStart: params.price_start,
+        priceStart: params.price_start || 0,
         priceEnd: params.price_end,
         show_num: params.show_num,
+        makerDisplayNum: params.makerDisplayNum,
         differ_num: params.differ_num,
         differ_price: params.differ_price,
         other_price: params.other_price,
@@ -476,8 +478,7 @@ export default {
         cid_path: params.genreData?.value ?? '',
         date_start: params.date_start,
         date_end: params.date_end,
-        genreData: params.genreData,
-        tagData: params.tagData,
+
         maker_title: params.maker_title,
         shop_title: params.shop_title,
         unique_shop_code: params.unique_shop_code,
@@ -486,7 +487,9 @@ export default {
         gender: params.gender
       }
 
-      state.categoryArr = params.genreArr
+      if (params.genreArr) {
+        state.categoryArr = params.genreArr
+      }
 
       // タグの処理
       state.condition.tag_group_id = null
@@ -511,6 +514,7 @@ export default {
         }
       }
     }
+    const isDoneSetPanelCondition = ref(false)
 
     function changeCondition(type, params) {
       setCondition(params)
@@ -580,7 +584,7 @@ export default {
       state.conditionRef.nextCid(state.condition.cid_path)
     }
 
-    function switchTab(type, param) {
+    async function switchTab(type, param) {
       state.tab = type
       if (param) {
         state.condition = {
@@ -593,9 +597,7 @@ export default {
         query: { type: state.tab, Cpage: state.market }
       })
 
-      nextTick(() => {
-        searchData()
-      })
+      await nextTick()
     }
 
     function switchTab1(type, $event) {
@@ -915,6 +917,11 @@ export default {
       state.monthOption = monthOption
     }
 
+    // 子コンポーネントからのイベントでフラグをtrueし、検索前に条件を設定する
+    function handleSetPanelCondition() {
+      isDoneSetPanelCondition.value = true
+    }
+
     const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
@@ -926,6 +933,14 @@ export default {
         deep: true
       }
     )
+
+    watch(isDoneSetPanelCondition, (newVal) => {
+      if (newVal) {
+        searchData()
+        // フラグをリセットすることで、次回再び true になったときに反応できるようにする
+        isDoneSetPanelCondition.value = false
+      }
+    })
 
     return {
       ...toRefs(state),
@@ -953,7 +968,8 @@ export default {
       getInitialGenreData,
       getInitialTagData,
       initializeMonthOption,
-      setCondition
+      setCondition,
+      handleSetPanelCondition
     }
   }
 }
