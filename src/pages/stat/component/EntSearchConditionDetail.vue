@@ -108,7 +108,7 @@
             </label>
 
             <NSelect
-              v-model="makerDisplayNum"
+              v-model="show_num"
               :disabled="makerDisplayNumDisabled"
               :dataList="makerDisplayNumList"
               id="makerDisplayNumId"
@@ -280,7 +280,7 @@ export default {
         keywordNot: props.condition.keyword?.value.not || '',
 
         // 詳細条件：ジャンル価格分布
-        makerDisplayNum: cloneDeep(props.condition.makerDisplayNum) || 10,
+        show_num: cloneDeep(props.condition.show_num) || 10,
         makerDisplayNumList:
           cloneDeep(props.condition.makerDisplayNumList) ||
           Array.from({ length: 20 }, (_, i) => ({

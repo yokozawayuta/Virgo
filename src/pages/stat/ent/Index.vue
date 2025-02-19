@@ -457,13 +457,12 @@ export default {
     }
 
     function setCondition(params) {
-      console.log('setCondition', params)
       state.condition = {
         ...state.condition,
         segment_type: params.segment_type,
         price_segment_num: params.price_segment_num,
         show_type: params.show_type,
-        priceStart: params.price_start,
+        priceStart: params.price_start || 0,
         priceEnd: params.price_end,
         show_num: params.show_num,
         makerDisplayNum: params.makerDisplayNum,
