@@ -84,7 +84,6 @@ import { getAdTypeList } from '../commonJs/shopAdType'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
 
 import { getAnalysisItemList } from '@/api/shop/shop.js'
-import noImage from '@/assets/img/noimage.gif'
 import { $t } from '@/boot/i18n'
 import CategoryCascade from '@/components/CategoryCascade.vue'
 import ChartFrame from '@/components/ChartFrame'
@@ -173,17 +172,7 @@ export default {
         label: $t('$itemName'),
         width: 80,
         render(h, scope) {
-          return (
-            <img
-              src={scope.item_image}
-              width="60"
-              height="60"
-              onError={(e) => {
-                e.target.onerror = null // 無限ループを防ぐため、エラーイベントを解除
-                e.target.src = noImage
-              }}
-            />
-          )
+          return <img src={scope.item_image} width="60" height="60" />
         }
       },
       {
