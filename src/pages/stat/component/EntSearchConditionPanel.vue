@@ -151,13 +151,13 @@ export default {
         unique_shop_code: cloneDeep(props.condition.unique_shop_code),
         brand_title: cloneDeep(props.condition.brand_title),
         brand_id: cloneDeep(props.condition.brand_id),
-        price_start: cloneDeep(props.condition.price_start),
+        price_start: cloneDeep(props.condition.price_start) || 0,
         price_end: cloneDeep(props.condition.price_end),
         gender: cloneDeep(props.condition.gender),
         priceMaxDisabled: false,
 
         // 詳細条件のパラメータ
-        makerDisplayNum: cloneDeep(props.condition.makerDisplayNum),
+        show_num: cloneDeep(props.condition.show_num),
         cutType: cloneDeep(props.condition.cutType),
         differ_num: cloneDeep(props.condition.differ_num),
         differ_price: cloneDeep(props.condition.differ_price),
@@ -219,7 +219,7 @@ export default {
       }
 
       if (props.tab === '7') {
-        state.makerDisplayNum = val.makerDisplayNum
+        state.show_num = val.show_num
         state.cutType = val.cutType
         state.differ_num = val.differ_num
         state.differ_price = val.differ_price
