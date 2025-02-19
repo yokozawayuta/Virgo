@@ -458,6 +458,7 @@ export default {
       }
     )
 
+    // 保存条件が適応された際に、stateを更新する
     watch(
       () => props.condition,
       () => {

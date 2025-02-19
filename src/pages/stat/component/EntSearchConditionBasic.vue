@@ -240,7 +240,8 @@ export default {
         state.tagData = props.condition.tagData
         state.date_start = props.condition.date_start
         state.date_end = props.condition.date_end
-        console.log('state', state)
+        state.show_type = props.condition.show_type
+        state.segment_type = props.condition.segment_type
       }
     )
 

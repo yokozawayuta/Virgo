@@ -141,6 +141,7 @@ export default {
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
+        segment_type: cloneDeep(props.condition.segment_type) || 'category',
 
         // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
@@ -321,7 +322,6 @@ export default {
           })
 
           if (res.data.code === 20000) {
-            
             state.price_end = Number(res.data.data.max_price)
             const computedPrice =
               Math.floor((state.price_end || 0) / 1000) * 100
