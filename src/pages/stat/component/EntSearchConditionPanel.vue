@@ -127,7 +127,8 @@ export default {
     'updateSaveData',
     'deleteSaveData',
     'loadSaveData',
-    'setCondition'
+    'setCondition',
+    'setPanelConditionBeforeSearch'
   ],
   setup(props, { emit }) {
     function getInitialState() {
@@ -380,22 +381,27 @@ export default {
     }
 
     //  初期検索時にconditonをent/indexへ送る
-    onMounted(() => {
+    onMounted(async () => {
       saveDatas.value = loadLocalStorage(state.market) ?? []
+      if (props.tab === '7') {
+        await getDefaultPrice()
+      }
       initConditionBeforeSearch()
 
       handleChangeKeywordList(
         JSON.parse(localStorage.getItem('keyWordList')) || []
       )
+      emit('setPanelConditionBeforeSearch')
     })
 
     watch(
       () => props.tab,
-      (newVal) => {
+      async (newVal) => {
         if (newVal === '7') {
-          getDefaultPrice()
+          await getDefaultPrice()
         }
         initConditionBeforeSearch()
+        emit('setPanelConditionBeforeSearch')
       }
     )
 
