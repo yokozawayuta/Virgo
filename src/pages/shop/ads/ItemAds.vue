@@ -84,6 +84,8 @@ import NSelect from '@/components/form/NSelect.vue'
 import { dateIsSameOrBefore, dayRangInMonth } from '@/util'
 import { NDownLoad } from '@/util/download'
 
+const YYYY_MM_FORMAT_LENGTH = 7
+
 export default {
   //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
   components: {
@@ -99,7 +101,7 @@ export default {
     const isNotDateQuery = route.currentRoute.value.query.date == null
     const isOnlyMonth =
       route.currentRoute.value.query?.date &&
-      route.currentRoute.value.query?.date.length === 7
+      route.currentRoute.value.query?.date.length === YYYY_MM_FORMAT_LENGTH
     const dateParam = isOnlyMonth
       ? route.currentRoute.value.query?.date + '-01'
       : route.currentRoute.value.query?.date || ''

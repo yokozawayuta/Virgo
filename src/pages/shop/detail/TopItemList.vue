@@ -611,7 +611,6 @@ export default {
         type === 'adsAnalysis'
       ) {
         setShopSession(code.unique_item_code, code.item_title)
-        console.log(state.date)
         // dateのstateが年月のみの場合であるかどうか
         if (state.date && state.date.length === 7) {
           const startDate = state.date || ''
