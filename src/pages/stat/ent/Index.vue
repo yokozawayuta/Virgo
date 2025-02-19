@@ -135,7 +135,7 @@
   </div>
 </template>
 <script>
-  import { nextTick, reactive, toRefs, ref, computed, watch } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -598,7 +598,6 @@ export default {
       })
 
       await nextTick()
-
     }
 
     function switchTab1(type, $event) {
@@ -935,16 +934,13 @@ export default {
       }
     )
 
-    watch(
-  isDoneSetPanelCondition,
-  (newVal) => {
-    if (newVal) {
-      searchData()
-      // フラグをリセットすることで、次回再び true になったときに反応できるようにする
-      isDoneSetPanelCondition.value = false
-    }
-  }
-)
+    watch(isDoneSetPanelCondition, (newVal) => {
+      if (newVal) {
+        searchData()
+        // フラグをリセットすることで、次回再び true になったときに反応できるようにする
+        isDoneSetPanelCondition.value = false
+      }
+    })
 
     return {
       ...toRefs(state),
