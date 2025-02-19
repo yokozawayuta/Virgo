@@ -1,5 +1,5 @@
 <template>
-  <SearchConditonFrame @onSearch="handleSearch" @onReset="handleReset">
+  <SearchConditonFrame @onSearch="handleSearch" @onReset="handleClear">
     <div class="search-condition-frame">
       <div class="standard-params">
         <Toggle>
@@ -216,6 +216,18 @@ export default {
       Object.assign(state, initialState)
     }
 
+    function handleClear() {
+      state.startDate = cloneDeep(props.condition.date_start)
+      state.endDate = cloneDeep(props.condition.date_end)
+      state.genreData = null
+      state.genreArr = [
+        { cid_path: '', unique_key: '', title: $t('$condition5') }
+      ]
+      state.show_type = 'sales'
+      state.tagData = null
+      // state.algorithm = ''
+    }
+
     const showList = computed(() => {
       // 人気ショップタブ
       if (props.tab === '4') {
@@ -293,7 +305,8 @@ export default {
       handleSearch,
       handleReset,
       showList,
-      handleChangeShowType
+      handleChangeShowType,
+      handleClear
     }
   }
 }
