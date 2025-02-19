@@ -220,7 +220,7 @@ export const updateConditionUtil = (condition, saveData) => {
     'market',
     'product_type',
     'genreData',
-    'tagData', 
+    'tagData',
     'genreArr',
     'cid_path',
     'date_start',
@@ -239,7 +239,7 @@ export const updateConditionUtil = (condition, saveData) => {
     'gender',
     'calculation',
     'storeCalculation',
- 
+
 
     'show_num',
     'cutType',
@@ -248,7 +248,7 @@ export const updateConditionUtil = (condition, saveData) => {
     'other_price',
     'is_include_others',
     'sort_type'
-    
+
   ]
 
   const data = condition
