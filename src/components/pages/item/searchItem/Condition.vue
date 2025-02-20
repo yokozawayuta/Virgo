@@ -167,7 +167,7 @@
         v-if="isSearchItem"
         :saveDatas="saveDatas"
         :breadCrumb="breadCrumb"
-        :condition="condition"
+        :params="params"
         @saveCondition="saveCondition"
         @updateCondition="updateCondition"
         @updateSaveData="updateSaveData"
@@ -266,8 +266,7 @@ export default defineComponent({
       isSearchItem: route.path.includes('/item/search'),
 
       saveDatas: [],
-      breadCrumb: [],
-      condition: {},
+      breadCrumb: []
     })
 
     const geneValidatePass = (type) => {
@@ -357,6 +356,10 @@ export default defineComponent({
         dl_type: '' // ["xls", "csv"]
       }
     })
+
+    // const state2 = computed(() =>  params.value
+    // const state2 = params.value
+
     function getCategory(category, flag) {
       state.cidPath = category
     }
@@ -478,11 +481,18 @@ export default defineComponent({
     // SaveLoadResetCondition からの emit
     const saveCondition = (name, description, categoryName) => {
       const saveDatas = loadSearchItemFromLocalStorage(state.market) ?? []
+      // console.log(saveDatas)
       const storeCalculation = store.state.example.calculation[state.market] || ''
+      // console.log(storeCalculation)
+
+      const myState = {
+        date_start: '1'
+      }
+
       state.saveDatas = saveSearchItemCondition(
         name,
         description,
-        state.condition,
+        myState,
         saveDatas,
         storeCalculation,
         categoryName
@@ -490,7 +500,7 @@ export default defineComponent({
       syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
     }
 
-    // TODO: これは、このコンポーネントに最適化する
+    // TODO: これは、このコンポーネントに最適化する condition とか state じゃなくて params
     // index 内部からの参照
     const updateCondition = (saveData) => {
       // state.condition = updateConditionUtil(state.condition, saveData)
@@ -500,14 +510,14 @@ export default defineComponent({
       // }
     }
 
-    // TODO: これは、コンポーネントに最適化する
+    // TODO: これは、コンポーネントに最適化する condition とか state じゃなくて params
     // SaveLoadResetCondition からの emit
     const updateSaveData = (newData) => {
       // state.saveDatas = newData
       // syncLocalStorage(state.saveDatas, state.market)
     }
 
-    // TODO: このコンポーネントに最適化する
+    // TODO: このコンポーネントに最適化する condition とか state じゃなくて params
     // SaveLoadResetCondition からの emit
     const deleteSaveData = (index) => {
       // if (index === null) {
@@ -518,7 +528,7 @@ export default defineComponent({
       // syncLocalStorage(state.saveDatas, state.market)
     }
 
-    // TODO: このコンポーネントに最適化する
+    // TODO: このコンポーネントに最適化する condition とか state じゃなくて params
     // SaveLoadResetCondition からの emit
     const loadSaveData = (index) => {
       // const data = state.saveDatas[index].saveData
@@ -548,7 +558,8 @@ export default defineComponent({
       updateCondition,
       updateSaveData,
       deleteSaveData,
-      loadSaveData
+      loadSaveData,
+      params
     }
   }
 })

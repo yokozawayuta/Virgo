@@ -5,7 +5,7 @@ import { MoreFilled } from '@element-plus/icons-vue'
 
 import {
   generateName,
-  createDescription,
+  createSearchItemDescription,
 } from 'src/util/'
 
 import OtherButtons from 'src/components/pages/item/searchItem/partials/OtherButtons.vue'
@@ -15,7 +15,7 @@ const top10ButtonRef = ref()
 const otherButtonsRef = ref()
 
 const props = defineProps({
-  condition: {},
+  params: {},
   items: {},
   breadCrumb: {}
 })
@@ -33,8 +33,12 @@ const emits = defineEmits([
  * @returns {void}
  */
  const saveCondition = () => {
+
+  // TODO: 後で消す
+  // console.log(props.params)
+
   const name = createName()
-  const [description, categoryName] = createDescription(props.condition, props.breadCrumb)
+  const [description, categoryName] = createSearchItemDescription(props.params, props.breadCrumb)
   emits('saveCondition', name, description, categoryName)
 }
 

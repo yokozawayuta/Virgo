@@ -865,7 +865,7 @@ export const createDescription = (condition, breadCrumb) => {
  * @param {string} calculation - 計算方法。'v1', 'v2', 'v3', 'v4' など。
  * @returns {string} 計算結果の文字列。
  */
-const getStoreCalc = (market, calculation) => {
+export const getStoreCalc = (market, calculation) => {
   let cPage
   if (market === MALL.Rakuten) {
     cPage = MALL.Rakuten

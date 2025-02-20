@@ -13,7 +13,7 @@ import SavedDialog from 'src/components/pages/item/searchItem/partials/SavedDial
 
 
 const props = defineProps({
-  condition: {},
+  params: {},
   saveDatas: {},
   breadCrumb: {},
 })
@@ -34,6 +34,10 @@ const count = computed(()=>{
 
 // ButtonGroup からの emit
 const saveCondition = (name, description, categoryName) => {
+
+  // TODO: 後で消す
+  // console.log(props.params)
+
   const MAX = 50
   if( count.value < MAX) {
     emits('saveCondition', name, description, categoryName)
@@ -97,7 +101,7 @@ const loadSaveData = (index) => {
 <template>
   <div>
     <ButtonGroup
-      :condition="props.condition"
+      :params="props.params"
       :items="props.saveDatas"
       :breadCrumb="props.breadCrumb"
       @saveCondition="saveCondition"
