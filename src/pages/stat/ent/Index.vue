@@ -139,6 +139,8 @@ import { nextTick, reactive, toRefs, ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
+import { until } from '@vueuse/core'
+
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
 import HotItem from '../HotItem.vue'
@@ -574,8 +576,14 @@ export default {
       // ここで、子コンポーネントレンダリング完了を待つ
       // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
       // そうしないとConditionInitialzeでとってきたconditonしかもっていない
-      await nextTick()
 
+      console.log('getReload before await')
+      console.log('isDoneSetPanelCondition', isDoneSetPanelCondition.value)
+      isDoneSetPanelCondition.value = false
+      // await nextTick()
+      await until(isDoneSetPanelCondition).toBe(true)
+      console.log('getReload after await')
+      console.log('isDoneSetPanelCondition', isDoneSetPanelCondition.value)
       searchData($event)
     }
 
@@ -829,6 +837,7 @@ export default {
     }
 
     function searchData(categoryArr) {
+      console.log('searchData', state.condition)
       switchTabForTagSearch()
       saveConditionList(state.condition, key)
       getTabName()
@@ -920,6 +929,8 @@ export default {
     // 子コンポーネントからのイベントでフラグをtrueし、検索前に条件を設定する
     function handleSetPanelCondition() {
       isDoneSetPanelCondition.value = true
+      console.log('handleSetPanelCondition', isDoneSetPanelCondition)
+      console.log('state', state.condition)
     }
 
     const langStore = useStore()
@@ -936,9 +947,9 @@ export default {
 
     watch(isDoneSetPanelCondition, (newVal) => {
       if (newVal) {
-        searchData()
+        // searchData()
         // フラグをリセットすることで、次回再び true になったときに反応できるようにする
-        isDoneSetPanelCondition.value = false
+        // isDoneSetPanelCondition.value = false
       }
     })
 
