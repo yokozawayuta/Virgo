@@ -127,7 +127,8 @@ export default {
     'updateSaveData',
     'deleteSaveData',
     'loadSaveData',
-    'setCondition'
+    'setCondition',
+    'setPanelConditionBeforeSearch'
   ],
   setup(props, { emit }) {
     function getInitialState() {
@@ -150,13 +151,13 @@ export default {
         unique_shop_code: cloneDeep(props.condition.unique_shop_code),
         brand_title: cloneDeep(props.condition.brand_title),
         brand_id: cloneDeep(props.condition.brand_id),
-        price_start: cloneDeep(props.condition.price_start),
+        price_start: cloneDeep(props.condition.price_start) || 0,
         price_end: cloneDeep(props.condition.price_end),
         gender: cloneDeep(props.condition.gender),
         priceMaxDisabled: false,
 
         // 詳細条件のパラメータ
-        makerDisplayNum: cloneDeep(props.condition.makerDisplayNum),
+        show_num: cloneDeep(props.condition.show_num),
         cutType: cloneDeep(props.condition.cutType),
         differ_num: cloneDeep(props.condition.differ_num),
         differ_price: cloneDeep(props.condition.differ_price),
@@ -218,7 +219,7 @@ export default {
       }
 
       if (props.tab === '7') {
-        state.makerDisplayNum = val.makerDisplayNum
+        state.show_num = val.show_num
         state.cutType = val.cutType
         state.differ_num = val.differ_num
         state.differ_price = val.differ_price
@@ -351,51 +352,54 @@ export default {
 
     // 価格の初期値を取得して検索を実行する
     async function getDefaultPrice(flag) {
-      if (!props.condition.priceEnd || flag) {
-        try {
-          const res = await getDefaultMaxPrice({
-            ...props.condition,
-            market:
-              props.condition.market === 'amazon'
-                ? 'amazontree'
-                : props.condition.market,
-            show_type: state.show_type
-          })
+      try {
+        const res = await getDefaultMaxPrice({
+          ...props.condition,
+          market:
+            props.condition.market === 'amazon'
+              ? 'amazontree'
+              : props.condition.market,
+          show_type: state.show_type
+        })
 
-          if (res.data.code === 20000) {
-            state.price_end = Number(res.data.data.max_price)
-            const computedPrice =
-              Math.floor((state.price_end || 0) / 1000) * 100
-            state.differ_price = computedPrice > 100 ? computedPrice : 100
-          }
-        } catch (error) {
-          ElMessage({
-            showClose: true,
-            message: $t('$stat_network_error'),
-            type: 'error',
-            duration: 0
-          })
+        if (res.data.code === 20000) {
+          state.price_end = Number(res.data.data.max_price)
+          const computedPrice = Math.floor((state.price_end || 0) / 1000) * 100
+          state.differ_price = computedPrice > 100 ? computedPrice : 100
         }
+      } catch (error) {
+        ElMessage({
+          showClose: true,
+          message: $t('$stat_network_error'),
+          type: 'error',
+          duration: 0
+        })
       }
+      // }
     }
 
     //  初期検索時にconditonをent/indexへ送る
-    onMounted(() => {
+    onMounted(async () => {
       saveDatas.value = loadLocalStorage(state.market) ?? []
+      if (props.tab === '7') {
+        await getDefaultPrice()
+      }
       initConditionBeforeSearch()
 
       handleChangeKeywordList(
         JSON.parse(localStorage.getItem('keyWordList')) || []
       )
+      emit('setPanelConditionBeforeSearch')
     })
 
     watch(
       () => props.tab,
-      (newVal) => {
+      async (newVal) => {
         if (newVal === '7') {
-          getDefaultPrice()
+          await getDefaultPrice()
         }
         initConditionBeforeSearch()
+        emit('setPanelConditionBeforeSearch')
       }
     )
 

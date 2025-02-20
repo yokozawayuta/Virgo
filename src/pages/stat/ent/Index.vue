@@ -64,6 +64,7 @@
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
             @setCondition="setCondition($event)"
+            @setPanelConditionBeforeSearch="handleisSetPanelCondition"
           />
           <div>
             <ScaleIndex
@@ -137,6 +138,8 @@
 import { nextTick, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
+
+import { until } from '@vueuse/core'
 
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
@@ -461,9 +464,10 @@ export default {
         segment_type: params.segment_type,
         price_segment_num: params.price_segment_num,
         show_type: params.show_type,
-        priceStart: params.price_start,
+        priceStart: params.price_start || 0,
         priceEnd: params.price_end,
         show_num: params.show_num,
+        makerDisplayNum: params.makerDisplayNum,
         differ_num: params.differ_num,
         differ_price: params.differ_price,
         other_price: params.other_price,
@@ -512,6 +516,7 @@ export default {
         }
       }
     }
+    const isDoneSetPanelCondition = ref(false)
 
     function changeCondition(type, params) {
       setCondition(params)
@@ -571,9 +576,12 @@ export default {
       // ここで、子コンポーネントレンダリング完了を待つ
       // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
       // そうしないとConditionInitialzeでとってきたconditonしかもっていない
-      await nextTick()
 
+      isDoneSetPanelCondition.value = false
+      // await nextTick()
+      await until(isDoneSetPanelCondition).toBe(true)
       searchData($event)
+      resetIsDoneSetPanelCondition()
     }
 
     function refresh(param) {
@@ -581,7 +589,7 @@ export default {
       state.conditionRef.nextCid(state.condition.cid_path)
     }
 
-    function switchTab(type, param) {
+    async function switchTab(type, param) {
       state.tab = type
       if (param) {
         state.condition = {
@@ -594,9 +602,9 @@ export default {
         query: { type: state.tab, Cpage: state.market }
       })
 
-      nextTick(() => {
-        searchData()
-      })
+      await until(isDoneSetPanelCondition).toBe(true)
+      searchData()
+      resetIsDoneSetPanelCondition()
     }
 
     function switchTab1(type, $event) {
@@ -916,6 +924,14 @@ export default {
       state.monthOption = monthOption
     }
 
+    // 子コンポーネントからのイベントでフラグをtrueし、検索前に条件を設定する
+    function handleisSetPanelCondition() {
+      isDoneSetPanelCondition.value = true
+    }
+    function resetIsDoneSetPanelCondition() {
+      isDoneSetPanelCondition.value = false
+    }
+
     const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
@@ -954,7 +970,8 @@ export default {
       getInitialGenreData,
       getInitialTagData,
       initializeMonthOption,
-      setCondition
+      setCondition,
+      handleisSetPanelCondition
     }
   }
 }
