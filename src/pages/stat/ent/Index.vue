@@ -64,7 +64,7 @@
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
             @setCondition="setCondition($event)"
-            @setPanelConditionBeforeSearch="handleSetPanelCondition"
+            @setPanelConditionBeforeSearch="handleisSetPanelCondition"
           />
           <div>
             <ScaleIndex
@@ -135,7 +135,7 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, ref, computed, watch } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -577,14 +577,11 @@ export default {
       // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
       // そうしないとConditionInitialzeでとってきたconditonしかもっていない
 
-      console.log('getReload before await')
-      console.log('isDoneSetPanelCondition', isDoneSetPanelCondition.value)
       isDoneSetPanelCondition.value = false
       // await nextTick()
       await until(isDoneSetPanelCondition).toBe(true)
-      console.log('getReload after await')
-      console.log('isDoneSetPanelCondition', isDoneSetPanelCondition.value)
       searchData($event)
+      resetIsDoneSetPanelCondition()
     }
 
     function refresh(param) {
@@ -605,7 +602,9 @@ export default {
         query: { type: state.tab, Cpage: state.market }
       })
 
-      await nextTick()
+      await until(isDoneSetPanelCondition).toBe(true)
+      searchData()
+      resetIsDoneSetPanelCondition()
     }
 
     function switchTab1(type, $event) {
@@ -837,7 +836,6 @@ export default {
     }
 
     function searchData(categoryArr) {
-      console.log('searchData', state.condition)
       switchTabForTagSearch()
       saveConditionList(state.condition, key)
       getTabName()
@@ -927,10 +925,11 @@ export default {
     }
 
     // 子コンポーネントからのイベントでフラグをtrueし、検索前に条件を設定する
-    function handleSetPanelCondition() {
+    function handleisSetPanelCondition() {
       isDoneSetPanelCondition.value = true
-      console.log('handleSetPanelCondition', isDoneSetPanelCondition)
-      console.log('state', state.condition)
+    }
+    function resetIsDoneSetPanelCondition() {
+      isDoneSetPanelCondition.value = false
     }
 
     const langStore = useStore()
@@ -944,14 +943,6 @@ export default {
         deep: true
       }
     )
-
-    watch(isDoneSetPanelCondition, (newVal) => {
-      if (newVal) {
-        // searchData()
-        // フラグをリセットすることで、次回再び true になったときに反応できるようにする
-        // isDoneSetPanelCondition.value = false
-      }
-    })
 
     return {
       ...toRefs(state),
@@ -980,7 +971,7 @@ export default {
       getInitialTagData,
       initializeMonthOption,
       setCondition,
-      handleSetPanelCondition
+      handleisSetPanelCondition
     }
   }
 }

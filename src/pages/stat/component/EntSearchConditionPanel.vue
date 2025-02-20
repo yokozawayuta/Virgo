@@ -352,32 +352,30 @@ export default {
 
     // 価格の初期値を取得して検索を実行する
     async function getDefaultPrice(flag) {
-      if (!props.condition.priceEnd || flag) {
-        try {
-          const res = await getDefaultMaxPrice({
-            ...props.condition,
-            market:
-              props.condition.market === 'amazon'
-                ? 'amazontree'
-                : props.condition.market,
-            show_type: state.show_type
-          })
+      try {
+        const res = await getDefaultMaxPrice({
+          ...props.condition,
+          market:
+            props.condition.market === 'amazon'
+              ? 'amazontree'
+              : props.condition.market,
+          show_type: state.show_type
+        })
 
-          if (res.data.code === 20000) {
-            state.price_end = Number(res.data.data.max_price)
-            const computedPrice =
-              Math.floor((state.price_end || 0) / 1000) * 100
-            state.differ_price = computedPrice > 100 ? computedPrice : 100
-          }
-        } catch (error) {
-          ElMessage({
-            showClose: true,
-            message: $t('$stat_network_error'),
-            type: 'error',
-            duration: 0
-          })
+        if (res.data.code === 20000) {
+          state.price_end = Number(res.data.data.max_price)
+          const computedPrice = Math.floor((state.price_end || 0) / 1000) * 100
+          state.differ_price = computedPrice > 100 ? computedPrice : 100
         }
+      } catch (error) {
+        ElMessage({
+          showClose: true,
+          message: $t('$stat_network_error'),
+          type: 'error',
+          duration: 0
+        })
       }
+      // }
     }
 
     //  初期検索時にconditonをent/indexへ送る
