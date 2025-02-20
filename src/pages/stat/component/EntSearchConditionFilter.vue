@@ -148,7 +148,7 @@
               placeholder="200000"
             ></el-input>
           </div>
-          <div class="errorMsg" v-if="!priceValidate">
+          <div class="price-error" v-if="!priceValidate">
             {{ $t('$condition34') }}
           </div>
 
@@ -378,6 +378,8 @@ export default {
     // price
 
     const priceValidate = computed(() => {
+      const priceEnd = state.price_end ?? ''
+
       if (
         (![undefined, ''].includes(state.price_start) &&
           !(state.price_start + '').match(/^(-)?\d+(\.\d+)?$/g)) ||
@@ -386,18 +388,18 @@ export default {
         return false
       }
       if (
-        (![undefined, ''].includes(state.price_end) &&
-          !(state.price_end + '').match(/^(-)?\d+(\.\d+)?$/g)) ||
-        !maxNumber([state.price_end])
+        (![undefined, ''].includes(priceEnd) &&
+          !(priceEnd + '').match(/^(-)?\d+(\.\d+)?$/g)) ||
+        !maxNumber([priceEnd])
       ) {
         return false
       }
 
       if (
         ![undefined, ''].includes(state.price_start) &&
-        ![undefined, ''].includes(state.price_end)
+        ![undefined, ''].includes(priceEnd)
       ) {
-        if (state.price_start * 1 > state.price_end * 1) {
+        if (state.price_start * 1 > priceEnd * 1) {
           return false
         } else {
           return true
@@ -519,5 +521,10 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.price-error {
+  color: red;
+  font-size: 14px;
 }
 </style>

@@ -264,6 +264,7 @@ export default {
         const res = await getChildrenList(params)
         if (res.data.code === 20000) {
           const data = res.data.data.children
+          emit('initializeMenuData', data)
           data.forEach((item) => {
             item.label = geneTreeLabel(item.title, item.status)
             item.isLeaf = !(item.is_parent * 1)
@@ -283,6 +284,7 @@ export default {
             const endDate = new Date(res.data.data.children[0].date_end)
             state.monthOption = getMonthsInRange(startDate, endDate)
             correctDate()
+            await initTreeByCid(data[0].cid_path, true)
           }
         }
       } catch (e) {
@@ -312,16 +314,6 @@ export default {
       }
 
       initCondition()
-
-      if (props.type === 'pro') {
-        if (entMap[condition.value.market]) {
-          await getLinkTreeOption('ent')
-        }
-      } else {
-        if (statMap[condition.value.market]) {
-          await getLinkTreeOption('pro')
-        }
-      }
 
       const categoryArr =
         props.categoryArr.length > 0
@@ -409,7 +401,7 @@ export default {
       }
     }
 
-    async function initTreeByCid(cidPath) {
+    async function initTreeByCid(cidPath, IsDateInitiated = false) {
       const params = {
         market: condition.value.market,
         product_type: props.type,
@@ -426,7 +418,7 @@ export default {
             traverseTree(item)
           })
           state.treeOption = data
-          // emit('initializeMenuData', data)
+          emit('initializeMenuData', data)
           const parentMenuArr = state.expandMenuArr.map((menu) => ({
             title: geneTreeLabel(menu.title, menu.status),
             cid_path: menu.cid_path,
@@ -445,7 +437,7 @@ export default {
         } else {
           state.treeOption = []
         }
-        if (props.type === 'ent') {
+        if (props.type === 'ent' && !IsDateInitiated) {
           await new Promise((resolve, reject) => {
             setTimeout(() => {
               const startDate = new Date(condition.value.date_start)
