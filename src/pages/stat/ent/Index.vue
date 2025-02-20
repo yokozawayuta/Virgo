@@ -64,7 +64,7 @@
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
             @setCondition="setCondition($event)"
-            @setPanelConditionBeforeSearch="handleSetPanelCondition"
+            @setPanelConditionBeforeSearch="handleisSetPanelCondition"
           />
           <div>
             <ScaleIndex
@@ -138,6 +138,8 @@
 import { nextTick, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
+
+import { until } from '@vueuse/core'
 
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
@@ -574,9 +576,12 @@ export default {
       // ここで、子コンポーネントレンダリング完了を待つ
       // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
       // そうしないとConditionInitialzeでとってきたconditonしかもっていない
-      await nextTick()
 
+      isDoneSetPanelCondition.value = false
+      // await nextTick()
+      await until(isDoneSetPanelCondition).toBe(true)
       searchData($event)
+      resetIsDoneSetPanelCondition()
     }
 
     function refresh(param) {
@@ -597,7 +602,9 @@ export default {
         query: { type: state.tab, Cpage: state.market }
       })
 
-      await nextTick()
+      await until(isDoneSetPanelCondition).toBe(true)
+      searchData()
+      resetIsDoneSetPanelCondition()
     }
 
     function switchTab1(type, $event) {
@@ -918,8 +925,11 @@ export default {
     }
 
     // 子コンポーネントからのイベントでフラグをtrueし、検索前に条件を設定する
-    function handleSetPanelCondition() {
+    function handleisSetPanelCondition() {
       isDoneSetPanelCondition.value = true
+    }
+    function resetIsDoneSetPanelCondition() {
+      isDoneSetPanelCondition.value = false
     }
 
     const langStore = useStore()
@@ -961,7 +971,7 @@ export default {
       getInitialTagData,
       initializeMonthOption,
       setCondition,
-      handleSetPanelCondition
+      handleisSetPanelCondition
     }
   }
 }
