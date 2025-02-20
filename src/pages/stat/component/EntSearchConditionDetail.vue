@@ -240,6 +240,10 @@ export default {
     keywordList: {
       type: Array,
       default: () => []
+    },
+    initAlgorithm: {
+      type: String,
+      default: ''
     }
   },
   emit: [
@@ -655,8 +659,17 @@ export default {
         state.other_price = props.condition.other_price
         state.is_include_others = props.condition.is_include_others
         state.sort_type = props.condition.sort_type
+        console.log('props.condition', props.condition)
       }
     )
+
+    watch(
+      () => props.initAlgorithm,
+      () => {
+        state.algorithm = props.initAlgorithm
+      }
+    )
+
     function handleClickKeywordHistory(param) {
       state.keywordLike = param.value.have
       state.keywordOr = param.value.or

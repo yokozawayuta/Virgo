@@ -80,6 +80,7 @@ import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
 import { $t } from '@/boot/i18n'
 import Toggle from '@/components/Toggle.vue'
 import store from '@/store/index.js'
+import { getDefaultCalculation } from '@/util/'
 
 export default {
   name: 'ProSearchConditionPanel',
@@ -225,7 +226,7 @@ export default {
       ]
       state.show_type = 'sales'
       state.tagData = null
-      // state.algorithm = ''
+      state.algorithm = getDefaultCalculation(props.market)
     }
 
     const showList = computed(() => {

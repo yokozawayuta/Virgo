@@ -45,6 +45,7 @@
       @onCulculatePriceEnd="handleCulculatePriceEnd"
       :keywordList="keywordList"
       @onChangeKeywordList="handleChangeKeywordList"
+      :initAlgorithm="algorithm"
     />
   </SearchConditonFrame>
 </template>
@@ -67,7 +68,8 @@ import {
   syncLocalStorage,
   loadLocalStorage,
   checkLoadDataUtil,
-  updateConditionUtil
+  updateConditionUtil,
+  getDefaultCalculation
 } from '@/util/'
 
 export default {
@@ -453,7 +455,7 @@ export default {
       state.differ_num = 10
       state.other_price = 0
       state.is_include_others = false
-      // state.algorithm = ''
+      state.algorithm = getDefaultCalculation(props.market)
 
       // max_price, differ_priceを初期化
       if (props.tab === '7') {

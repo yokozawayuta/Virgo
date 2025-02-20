@@ -117,6 +117,12 @@ export default {
         calculationMap.value = getCalculationMapList()
       }
     )
+    watch(
+      () => props.modelValue,
+      () => {
+        defaultCalculation.value = props.modelValue
+      }
+    )
 
     return {
       update,

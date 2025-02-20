@@ -50,7 +50,7 @@ const CONDITION = {
 const CID_PATTERN = /^[1-3].*@$/
 const SHOP_CODE_PATTERN = /^[1-3]#:@/
 
-const getDefaultCalculation = (market) => {
+export const getDefaultCalculation = (market) => {
   if (market === MALL.Amazon || market === 'amazon') {
     return 'v3'
   }
