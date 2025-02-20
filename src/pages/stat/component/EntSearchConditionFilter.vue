@@ -1,11 +1,11 @@
 <template>
-  <Toggle>
+  <Toggle fullWidth="true">
     <template #title>
       {{ $t('$filter') }}
     </template>
     <template #content>
       <div class="grid-container-2column">
-        <div class="grid-item-column-1-vertical">
+        <div>
           <div v-if="authVisibleMap.get('maker').value">
             <div class="grid-item-flex b-align-center">
               <label for="maker">{{ $t('$condition10') }}</label>
@@ -127,7 +127,6 @@
 
         <div
           v-if="authVisibleMap.get('price').value"
-          class="grid-item-column-1-vertical"
         >
           <div class="grid-item-flex b-align-center">
             <label for="price_start">{{ $t('$minPrice_filter') }}</label>
@@ -483,10 +482,9 @@ export default {
 
 <style scoped>
 .grid-container-2column {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
   gap: 20px;
-  width: 450px;
+  flex-wrap: wrap;
 }
 .grid-item {
   text-align: center;
@@ -501,12 +499,6 @@ export default {
   white-space: nowrap; /* テキストの折り返しを防止 */
   font-size: 12px;
   font-weight: bold;
-}
-
-.grid-item-column-1-vertical {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .price-error {

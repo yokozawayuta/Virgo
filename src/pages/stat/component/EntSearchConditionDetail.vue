@@ -1,5 +1,5 @@
 <template>
-  <div class="ent-search-condition-detail">
+  <div>
     <Toggle fullWidth="true">
       <template #title>
         {{ $t('$stat_show_category') }}
@@ -678,10 +678,6 @@ export default {
 </script>
 
 <style scoped>
-.ent-search-condition-detail {
-  width: 1300px;
-}
-
 .popular-container-flex {
   display: flex;
   gap: 40px;
