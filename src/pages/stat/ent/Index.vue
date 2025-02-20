@@ -135,7 +135,7 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, ref, computed, watch } from 'vue'
+import { nextTick, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -933,14 +933,6 @@ export default {
         deep: true
       }
     )
-
-    watch(isDoneSetPanelCondition, (newVal) => {
-      if (newVal) {
-        searchData()
-        // フラグをリセットすることで、次回再び true になったときに反応できるようにする
-        isDoneSetPanelCondition.value = false
-      }
-    })
 
     return {
       ...toRefs(state),
