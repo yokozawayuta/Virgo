@@ -675,22 +675,6 @@ export const mergeDataWithNoOverwrite = (url, previous) => {
 export const saveSearchCondition = (name, description, condition, saveDatas, storeCalculation, categoryName) => {
 
   const myCondition = { ...condition }
-  // delete myCondition.cutType
-  // delete myCondition.defaultPrice
-  // delete myCondition.differ_num
-  // delete myCondition.differ_price
-  // delete myCondition.group_type
-  // delete myCondition.is_include_others
-  // delete myCondition.keyword
-  // delete myCondition.other_price
-  // delete myCondition.priceEnd
-  // delete myCondition.priceStart
-  // delete myCondition.price_segment_num
-  // delete myCondition.segment_type
-  // delete myCondition.show_num
-  // delete myCondition.show_type
-  // delete myCondition.sort_type
-
   myCondition.storeCalculation = storeCalculation
 
   const newData = {
