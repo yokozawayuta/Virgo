@@ -236,8 +236,6 @@ export default {
     watch(
       () => props.condition,
       () => {
-        state.genreData = props.condition.genreData
-        state.tagData = props.condition.tagData
         state.date_start = props.condition.date_start
         state.date_end = props.condition.date_end
         state.show_type = props.condition.show_type
