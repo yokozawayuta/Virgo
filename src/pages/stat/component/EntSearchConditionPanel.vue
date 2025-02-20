@@ -144,6 +144,7 @@ export default {
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
+        segment_type: cloneDeep(props.condition.segment_type) || 'category',
 
         // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
@@ -291,7 +292,6 @@ export default {
         market: state.market,
         calculation: checkedData?.storeCalculation ?? ''
       })
-      delete state.condition.storeCalculation
     }
 
     function handleChangeKeywordList(val) {
