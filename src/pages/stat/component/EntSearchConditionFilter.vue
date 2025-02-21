@@ -41,20 +41,6 @@
             </div>
           </div>
           <div v-if="authVisibleMap.get('brand').value" class="brand-container">
-            <div
-              class="overlay"
-              v-if="
-                (market === 'rakuten' &&
-                  !getAllAuth('StatEntRakutenBrandAnalysis')) ||
-                (market === 'yahoo' &&
-                  !getAllAuth('StatEntYahooBrandAnalysis')) ||
-                (market === 'amazontree' &&
-                  !getAllAuth('StatEntAmazonBrandAnalysis'))
-              "
-              @click="handleOpenDialog"
-            >
-              <font-awesome-icon :icon="['fas', 'lock']" class="b-mr-10" />
-            </div>
             <div class="grid-item-flex b-align-center">
               <label for="brand">{{ $t('$condition39') }}</label>
               <el-select
@@ -125,9 +111,7 @@
           </div>
         </div>
 
-        <div
-          v-if="authVisibleMap.get('price').value"
-        >
+        <div v-if="authVisibleMap.get('price').value">
           <div class="grid-item-flex b-align-center">
             <label for="price_start">{{ $t('$minPrice_filter') }}</label>
             <el-input
