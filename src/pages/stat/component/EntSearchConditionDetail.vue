@@ -29,6 +29,7 @@
                 <label class="bold">
                   {{ $t('$stat_search_btn') }}
                 </label>
+                <label>（{{ $t('$stat_placholder_jan') }}）</label>
               </div>
 
               <div class="grid-container-2column">
@@ -654,7 +655,6 @@ export default {
         state.other_price = props.condition.other_price
         state.is_include_others = props.condition.is_include_others
         state.sort_type = props.condition.sort_type
-        
       }
     )
     function handleClickKeywordHistory(param) {
