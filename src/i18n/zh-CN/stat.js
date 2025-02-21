@@ -161,6 +161,8 @@ const scale = {
   $scale_table10: '类别内层级规模 [销售量指数（件）]'
 }
 
+const deleteGenreMessage = '删除类别'
+
 const condition = {
   $condition1: '标签列表',
   $condition2: '查看列表',
@@ -213,7 +215,8 @@ const condition = {
   $mode: '模式',
   $search_startDate: '开始日期',
   $search_endDate: '结束日期',
-  $deleteGenre: '删除类别',
+  $deleteGenre: deleteGenreMessage,
+  $allGenreIsDeleted: `这里的所有类别都已被删除。如需显示，请先关闭此菜单，然后点击“${deleteGenreMessage}”按钮。`,
   $tagInfo: '标签信息',
   $deleteTag: '选择取消',
   $standardParams: '基本参数',

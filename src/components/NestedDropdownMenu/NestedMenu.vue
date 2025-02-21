@@ -1,6 +1,9 @@
 <template>
   <div class="menu-container">
     <ul class="menu scroll-area">
+      <div v-if="menuData.length === 0" class="all-deleted-genre-message">
+        {{ $t('$allGenreIsDeleted') }}
+      </div>
       <li
         v-for="item in menuData"
         :key="item.value"
@@ -154,7 +157,6 @@ export default defineComponent({
   margin: 0;
   padding: 0;
   position: relative;
-  white-space: nowrap;
   width: 280px;
 }
 
@@ -226,5 +228,10 @@ export default defineComponent({
   left: 100%;
   position: absolute;
   top: 0;
+}
+
+.all-deleted-genre-message {
+  padding: 10px;
+  overflow-wrap: break-word;
 }
 </style>
