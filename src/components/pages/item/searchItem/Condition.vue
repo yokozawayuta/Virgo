@@ -477,22 +477,15 @@ export default defineComponent({
       state[key] = (state[key] + '').replace(/\D/g, '')
     }
 
-    // TODO: これは、このコンポーネントに最適化する
     // SaveLoadResetCondition からの emit
     const saveCondition = (name, description, categoryName) => {
       const saveDatas = loadSearchItemFromLocalStorage(state.market) ?? []
-      // console.log(saveDatas)
       const storeCalculation = store.state.example.calculation[state.market] || ''
-      // console.log(storeCalculation)
-
-      const myState = {
-        date_start: '1'
-      }
 
       state.saveDatas = saveSearchItemCondition(
         name,
         description,
-        myState,
+        params.value,
         saveDatas,
         storeCalculation,
         categoryName
@@ -513,8 +506,8 @@ export default defineComponent({
     // TODO: これは、コンポーネントに最適化する condition とか state じゃなくて params
     // SaveLoadResetCondition からの emit
     const updateSaveData = (newData) => {
-      // state.saveDatas = newData
-      // syncLocalStorage(state.saveDatas, state.market)
+      state.saveDatas = newData
+      syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
     }
 
     // TODO: このコンポーネントに最適化する condition とか state じゃなくて params

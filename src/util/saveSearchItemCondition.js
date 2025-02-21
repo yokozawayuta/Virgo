@@ -46,23 +46,12 @@ const MALL = {
 
 // TODO: params じゃなくて params
 export const saveSearchItemCondition = (name, description, params, saveDatas, storeCalculation, categoryName) => {
-  // console.log(params)
+
   const myCondition = { ...params }
-  // delete myCondition.cutType
-  // delete myCondition.defaultPrice
-  // delete myCondition.differ_num
-  // delete myCondition.differ_price
-  // delete myCondition.group_type
-  // delete myCondition.is_include_others
-  // delete myCondition.keyword
-  // delete myCondition.other_price
-  // delete myCondition.priceEnd
-  // delete myCondition.priceStart
-  // delete myCondition.price_segment_num
-  // delete myCondition.segment_type
-  // delete myCondition.show_num
-  // delete myCondition.show_type
-  // delete myCondition.sort_type
+  delete myCondition.curPage
+  delete myCondition.dl_type
+  delete myCondition.order_type
+  delete myCondition.sort_type
 
   myCondition.storeCalculation = storeCalculation
 
@@ -99,9 +88,6 @@ export const loadSearchItemFromLocalStorage = (market) => {
   } else {
     name = ITEM_SEARCH_CONDITION.Other
   }
-  // TODO: （仮置き）ちゃんと作るロード部分を作る
-  // console.log(name)
-  // const savedData = []
   const savedData = localStorage.getItem(name)
   if (savedData) {
     return JSON.parse(savedData)
@@ -127,8 +113,6 @@ export const syncSearchItemConditionLocalStorage = (saveData, market) => {
   } else {
     name = ITEM_SEARCH_CONDITION.Other
   }
-  // TODO: 一時停止用：後で消す
-  // alert("!!!")
   localStorage.setItem(name, JSON.stringify(saveData))
 }
 
@@ -144,7 +128,7 @@ export const syncSearchItemConditionLocalStorage = (saveData, market) => {
 export const createSearchItemDescription = (params, breadCrumb) => {
 
   // TODO: params
-  console.log(params)
+  // console.log(params)
 
   // 性別を返す
   const genderText = () => {

@@ -282,7 +282,7 @@ export const normalizeData = (saveData) => {
  * @param {Object} saveDatas
  * @param {string} ?Cpage=rakuten&saveData=xxxx...
  */
-export const publishSharedUrlUtil = (saveDatas, market) => {
+export const publishSharedUrlUtil = (saveDatas, market, path) => {
   let cPage
   if (market === MALL.Rakuten) {
     cPage = MALL.Rakuten
@@ -299,7 +299,7 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
     const encodedSaveDatas = encodeURIComponent(stringSaveDatas)
     const compressedData = LZString.compressToEncodedURIComponent(encodedSaveDatas)
     // URL作成
-    const urlPath =  `${process.env.BASEURL}/v/statEnt`
+    const urlPath =  `${process.env.BASEURL}${path}`
     const query = `?Cpage=${cPage}&saveData=${compressedData}`
 
     const decompressedData = LZString.decompressFromEncodedURIComponent(compressedData)

@@ -33,10 +33,6 @@ const emits = defineEmits([
  * @returns {void}
  */
  const saveCondition = () => {
-
-  // TODO: 後で消す
-  // console.log(props.params)
-
   const name = createName()
   const [description, categoryName] = createSearchItemDescription(props.params, props.breadCrumb)
   emits('saveCondition', name, description, categoryName)
@@ -80,11 +76,11 @@ const publishSharedUrl = () => {
 </script>
 
 <template>
-<div>
-  <el-button-group
-      size="small"
-      class="button-group"
-    >
+  <div>
+    <el-button-group
+        size="small"
+        class="button-group"
+      >
       <el-button
         size="small"
         @click="saveCondition()"
@@ -93,13 +89,13 @@ const publishSharedUrl = () => {
       </el-button>
       <el-button
         size="small"
-        ref="buttonRef"
+        ref="top10ButtonRef"
       >
         {{ $t('$load') }}
       </el-button>
       <el-button
         size="small"
-        ref="button2Ref"
+        ref="otherButtonsRef"
         :icon="MoreFilled"
       />
     </el-button-group>
@@ -113,27 +109,18 @@ const publishSharedUrl = () => {
       :otherButtonsRef="otherButtonsRef"
       @publishSharedUrl="publishSharedUrl"
     />
-</div>
+  </div>
 </template>
 
 <style scoped lang="scss">
 :deep(.el-button--small) {
   border-radius: calc(var(--el-border-radius-base) - 1px)!important;
   color: #333;
-  font-size: inherit!important;
+  font-size: 12px!important;
   height: var(--el-button-size)!important;
-  padding: 7px 10px 6px!important;
+  padding: 7px 6px 6px!important;
 
-  --el-button-size: inherit!important;
-}
-
-@media (width >= 1px) and (width <= 1600px) {
-  :deep(.el-button--small) {
-    font-size: 12px!important;
-    padding: 7px 6px 6px!important;
-
-    --el-button-size: 24px!important;
-  }
+  --el-button-size: 24px!important;
 }
 
 :deep(.el-popper.is-light.el-popover){

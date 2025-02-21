@@ -33,12 +33,21 @@ const popoverRef = ref(null)
   }
   emits('loadSaveData', index)
 }
+
+
+/**
+ * ダイアログを開く
+ * @emits openDialog
+ */
+ const openDialog = () => {
+  emits('openDialog')
+}
 </script>
 
 <template>
   <el-popover
     ref="popoverRef"
-    :virtual-ref="props.buttonRef"
+    :virtual-ref="props.top10ButtonRef"
     trigger="click"
     virtual-triggering
     :width="200"

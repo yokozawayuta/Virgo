@@ -27,7 +27,7 @@ const publishSharedUrl = () => {
 <template>
   <el-popover
       ref="popover2Ref"
-      :virtual-ref="props.button2Ref"
+      :virtual-ref="props.otherButtonsRef"
       trigger="click"
       virtual-triggering
       :width="150"

@@ -59,7 +59,7 @@ const removeSaveDataParam = () => {
 // ButtonGroup からの emit
 const publishSharedUrl = async () => {
   try {
-    const text = publishSharedUrlUtil(props.saveDatas, props.condition.market)
+    const text = publishSharedUrlUtil(props.saveDatas, props.condition.market, '/v/statEnt')
     await navigator.clipboard.writeText(text);
     ElMessage({
       message: $t('$copiedUrlToClipboard'),

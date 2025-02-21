@@ -11,6 +11,7 @@ import {
 import ButtonGroup from 'src/components/pages/item/searchItem/partials/ButtonGroup.vue'
 import SavedDialog from 'src/components/pages/item/searchItem/partials/SavedDialog.vue'
 
+import store from '@/store/index.js'
 
 const props = defineProps({
   params: {},
@@ -34,10 +35,6 @@ const count = computed(()=>{
 
 // ButtonGroup からの emit
 const saveCondition = (name, description, categoryName) => {
-
-  // TODO: 後で消す
-  // console.log(props.params)
-
   const MAX = 50
   if( count.value < MAX) {
     emits('saveCondition', name, description, categoryName)
@@ -58,7 +55,7 @@ const saveCondition = (name, description, categoryName) => {
 // ButtonGroup からの emit
 const publishSharedUrl = async () => {
   try {
-    const text = publishSharedUrlUtil(props.saveDatas, props.condition.market)
+    const text = publishSharedUrlUtil(props.saveDatas, props.params.market, '/v/item/search')
     await navigator.clipboard.writeText(text);
     ElMessage({
       message: $t('$copiedUrlToClipboard'),
@@ -96,6 +93,13 @@ const loadSaveData = (index) => {
     showDialogRef.value = false
   }
 }
+
+// ButtonGroup からの emit
+const openDialog = () => {
+  showDialogRef.value = true
+  store.dispatch('item/setRenameCondition', [])
+}
+
 </script>
 
 <template>
@@ -105,6 +109,7 @@ const loadSaveData = (index) => {
       :items="props.saveDatas"
       :breadCrumb="props.breadCrumb"
       @saveCondition="saveCondition"
+      @openDialog="openDialog"
       @publishSharedUrl="publishSharedUrl"
     />
     <SavedDialog
