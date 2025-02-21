@@ -732,6 +732,17 @@ export default {
 
     // タブのデータを取得する
     function geTabData() {
+      if (
+        state.tab === TabType.HOT_ITEM ||
+        state.tab === TabType.JAN_HOT_ITEM
+      ) {
+        state.condition = {
+          ...state.condition,
+          price_start: state.condition.priceStart,
+          price_end: state.condition.priceEnd
+        }
+      }
+
       if (state.tab === TabType.HOT_ITEM) {
         nextTick(() => {
           state.hotItemRef.getData('')
