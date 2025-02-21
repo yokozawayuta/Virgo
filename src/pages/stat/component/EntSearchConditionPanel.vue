@@ -16,7 +16,7 @@
       <EntSearchConditionBasic
         :condition="condition"
         :market="market"
-        :tab="tab"
+        :tab="localTab"
         :genreMenuData="genreMenuData"
         :initialGenreData="genreData"
         :initialTagData="tagData"
@@ -35,7 +35,7 @@
 
     <EntSearchConditionDetail
       :market="market"
-      :tab="tab"
+      :tab="localTab"
       :condition="condition"
       :price_start="price_start"
       :price_end="price_end"
@@ -131,6 +131,15 @@ export default {
     'setPanelConditionBeforeSearch'
   ],
   setup(props, { emit }) {
+    const localTab = ref(props.tab)
+
+    watch(
+      () => props.tab,
+      (newTab) => {
+        localTab.value = newTab
+      }
+    )
+
     function getInitialState() {
       return {
         // ent/indexのパラメータ
@@ -162,7 +171,8 @@ export default {
         cutType: cloneDeep(props.condition.cutType),
         differ_num: cloneDeep(props.condition.differ_num),
         differ_price: cloneDeep(props.condition.differ_price),
-        other_price: cloneDeep(props.condition.include_threshold_statistics),
+        other_price:
+          cloneDeep(props.condition.include_threshold_statistics) || 0,
         is_include_others: cloneDeep(props.condition.is_include_others),
         algorithm: '',
         keywordList: []
@@ -199,6 +209,7 @@ export default {
       state.genreArr = val.genreArr
       state.show_type = val.show_type
       state.segment_type = val.segment_type
+      state.group_type = val.group_type
       state.tagData = val.tagData
     }
 
@@ -406,6 +417,7 @@ export default {
     return {
       state,
       ...toRefs(state),
+      localTab,
       saveDatas,
       handleChangeBasicState,
       handleChangeFilterState,

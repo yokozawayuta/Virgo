@@ -46,11 +46,19 @@
               </el-select>
             </div>
           </div>
-          <div class="field-wrapper-center">
+          <div class="field-wrapper-center" v-if="tab !== '7'">
             <label class="field-label">{{ $t('$trend_index1') }}</label>
             <NSelect
               v-model="segment_type"
               :dataList="segmentList"
+              @change="handleChangePanelCondition"
+            ></NSelect>
+          </div>
+          <div class="field-wrapper-center" v-else>
+            <label class="field-label">{{ $t('$trend_index1') }}</label>
+            <NSelect
+              v-model="group_type"
+              :dataList="groupList"
               @change="handleChangePanelCondition"
             ></NSelect>
           </div>
@@ -109,6 +117,8 @@ export default {
   emits: ['onChangeBasicState'],
 
   setup(props, { emit }) {
+    const state = reactive(getInitialState(props))
+
     function getInitialState() {
       return {
         date_start: cloneDeep(props.condition.date_start),
@@ -117,25 +127,22 @@ export default {
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
-        segment_type: cloneDeep(props.condition.segment_type) || 'category'
+        segment_type: cloneDeep(props.condition.segment_type) || 'category',
+        group_type: cloneDeep(props.condition.group_type) || 'maker'
       }
     }
 
-    const state = reactive(getInitialState(props))
-
     const segmentList = computed(() => [
-      {
-        value: 'category',
-        label: $t('$trend_index5')
-      },
-      {
-        value: 'maker',
-        label: $t('$trend_index6')
-      },
-      {
-        value: 'brand',
-        label: $t('$trend_index18')
-      }
+      { value: 'category', label: $t('$trend_index5') },
+      { value: 'maker', label: $t('$trend_index6') },
+      { value: 'brand', label: $t('$trend_index18') },
+      { value: 'gender', label: $t('$trend_index8') },
+      { value: 'price_segment', label: $t('$trend_index9') }
+    ])
+
+    const groupList = computed(() => [
+      { value: 'maker', label: $t('$condition10') },
+      { value: 'brand', label: $t('$condition3') }
     ])
 
     watch(
@@ -240,12 +247,14 @@ export default {
         state.date_end = props.condition.date_end
         state.show_type = props.condition.show_type
         state.segment_type = props.condition.segment_type
+        state.group_type = props.condition.group_type
       }
     )
 
     return {
       ...toRefs(state),
       segmentList,
+      groupList,
       selectedStartDate,
       selectedEndDate,
       handleSelectGenre,
