@@ -1,13 +1,23 @@
 <template>
   <div class="menu-container">
     <ul class="menu scroll-area">
+      <div v-if="menuData.length === 0" class="all-deleted-genre-message">
+        {{ $t('$allGenreIsDeleted') }}
+      </div>
       <li
         v-for="item in menuData"
         :key="item.value"
         @click="handleClickMenu(item)"
       >
         <span class="nested-item">
-          <span class="nested-label">
+          <span
+            :class="[
+              'nested-label',
+              {
+                partOfSelectedMenu: isPartOfSelectedMenu(item)
+              }
+            ]"
+          >
             {{ item.name }}
             {{ item.isDeleted ? ' (削除済)' : '' }}
           </span>
@@ -21,7 +31,7 @@
             <font-awesome-icon
               v-else-if="item.hasChildren"
               :icon="['fas', 'caret-right']"
-              class="nested-icon caret"
+              :class="['nested-icon caret']"
               @click.stop.prevent="handleExpand(item)"
             />
           </span>
@@ -35,13 +45,21 @@
         @onSelect="handleClickMenu"
         @onExpandMenuData="emitExpandMenuData"
         class="menu sub-menu"
+        :selectedMenu="selectedMenu"
       />
     </div>
   </div>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, watch, computed } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  watch,
+  computed,
+  onMounted
+} from 'vue'
 
 export default defineComponent({
   name: 'NestedMenu',
@@ -53,6 +71,10 @@ export default defineComponent({
     loadingValue: {
       type: String,
       default: ''
+    },
+    selectedMenu: {
+      type: Object,
+      default: null
     }
   },
   emits: ['onSelect', 'onExpandMenuData'],
@@ -61,6 +83,21 @@ export default defineComponent({
       dropdownValue: null,
       expandingValue: null
     })
+
+    onMounted(() => {
+      for (const item of props.menuData) {
+        if (
+          item.value !== props.selectedMenu?.value &&
+          isPartOfSelectedMenu(item)
+        ) {
+          toggleDropdown(item.value)
+        }
+      }
+    })
+
+    function isPartOfSelectedMenu(item) {
+      return props.selectedMenu?.value.startsWith(item.value)
+    }
 
     function toggleDropdown(value) {
       state.dropdownValue = state.dropdownValue === value ? null : value
@@ -103,7 +140,8 @@ export default defineComponent({
       handleExpand,
       handleClickMenu,
       emitExpandMenuData,
-      dropdownChildren
+      dropdownChildren,
+      isPartOfSelectedMenu
     }
   }
 })
@@ -119,7 +157,6 @@ export default defineComponent({
   margin: 0;
   padding: 0;
   position: relative;
-  white-space: nowrap;
   width: 280px;
 }
 
@@ -147,8 +184,9 @@ export default defineComponent({
   word-wrap: break-word;
 }
 
-.nested-label:hover {
-  background-color: #f5f7fa;
+.nested-label:hover,
+.partOfSelectedMenu {
+  background-color: #e4eeff;
 }
 
 .nested-icon-container {
@@ -167,7 +205,7 @@ export default defineComponent({
 }
 
 .caret:hover {
-  background-color: #e1e1e1;
+  background-color: #ccdaf2;
 }
 
 /* サブメニューのスタイル */
@@ -190,5 +228,10 @@ export default defineComponent({
   left: 100%;
   position: absolute;
   top: 0;
+}
+
+.all-deleted-genre-message {
+  padding: 10px;
+  overflow-wrap: break-word;
 }
 </style>

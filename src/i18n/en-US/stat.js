@@ -165,6 +165,8 @@ const scale = {
   $scale_table10: 'Category-Level Scale [Sales Volume Index (Units)]'
 }
 
+const deleteGenreMessage = 'Delete Genre'
+
 const condition = {
   $condition1: 'Tag List',
   $condition2: 'View as List',
@@ -218,7 +220,8 @@ const condition = {
   $mode: 'Mode',
   $search_startDate: 'Start Date',
   $search_endDate: 'End Date',
-  $deleteGenre: 'Delete Genre',
+  $deleteGenre: deleteGenreMessage,
+  $allGenreIsDeleted: `All the genres here have been deleted. If you wish to display them, close this menu and click the "${deleteGenreMessage}" button.`,
   $tagInfo: 'Tag Information',
   $deleteTag: 'Select Cancel',
   $standardParams: 'Basic Parameters',

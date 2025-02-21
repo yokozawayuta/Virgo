@@ -165,6 +165,8 @@ const scale = {
   $scale_table10: 'ジャンル内階層規模 [販売指数（個）]'
 }
 
+const deleteGenreMessage = '削除ジャンルを表示'
+
 const condition = {
   $condition1: 'タグ一覧',
   $condition2: '一覧で見る',
@@ -215,7 +217,8 @@ const condition = {
   $mode: 'モード',
   $search_startDate: '開始期間',
   $search_endDate: '終了期間',
-  $deleteGenre: '削除ジャンルを表示',
+  $deleteGenre: deleteGenreMessage,
+  $allGenreIsDeleted: `ここにあるジャンルはすべて削除済みです。これを表示する場合は、このメニューを閉じて、「${deleteGenreMessage}」ボタンをクリックしてください。`,
   $tagInfo: 'タグ情報',
   $deleteTag: '選択解除',
   $standardParams: '基本項目',
