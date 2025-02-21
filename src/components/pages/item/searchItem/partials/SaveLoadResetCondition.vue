@@ -109,6 +109,7 @@ const openDialog = () => {
       :items="props.saveDatas"
       :breadCrumb="props.breadCrumb"
       @saveCondition="saveCondition"
+      @loadSaveData="loadSaveData"
       @openDialog="openDialog"
       @publishSharedUrl="publishSharedUrl"
     />

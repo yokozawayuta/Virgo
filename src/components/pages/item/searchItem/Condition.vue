@@ -203,7 +203,8 @@ import store from '@/store/index.js'
 import {
   saveSearchItemCondition,
   syncSearchItemConditionLocalStorage,
-  loadSearchItemFromLocalStorage
+  loadSearchItemFromLocalStorage,
+  // checkSearchConditionLoadDataUtil
 } from '@/util/'
 
 export default defineComponent({
@@ -524,8 +525,22 @@ export default defineComponent({
     // TODO: このコンポーネントに最適化する condition とか state じゃなくて params
     // SaveLoadResetCondition からの emit
     const loadSaveData = (index) => {
+
+      const storeCalculation = store.state.example.calculation[state.market] || ''
+
+      // TODO: 後で消す
+      console.log(state.saveDatas[index].saveData)
+      console.log(storeCalculation)
       // const data = state.saveDatas[index].saveData
-      // const checkedData = checkLoadDataUtil(data)
+
+      // TODO: 後で消す
+      // console.log(data)
+
+      // const checkedData = checkSearchConditionLoadDataUtil(data)
+
+      // TODO: 後で消す
+      // console.log(checkedData)
+
       // updateCondition(checkedData)
       // store.commit('example/setCalculation', {
       //   market: state.market,
