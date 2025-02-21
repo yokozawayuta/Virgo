@@ -659,7 +659,11 @@ export default {
         state.other_price = props.condition.other_price
         state.is_include_others = props.condition.is_include_others
         state.sort_type = props.condition.sort_type
-        console.log('props.condition', props.condition)
+        state.keyword = props.condition.keyword
+        state.keywordLike = props.condition.keyword?.value.have || ''
+        state.keywordOr = props.condition.keyword?.value.or || ''
+        state.keywordAll = props.condition.keyword?.value.all || ''
+        state.keywordNot = props.condition.keyword?.value.not || ''
       }
     )
 
