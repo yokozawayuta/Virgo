@@ -14,6 +14,7 @@
         :loadingValue="loadingValue"
         @onSelect="handleSelect"
         @onExpandMenuData="handleExpandMenuData"
+        :selectedMenu="selectedMenu"
       />
     </div>
   </div>
