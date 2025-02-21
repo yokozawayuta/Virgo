@@ -46,7 +46,7 @@
               </el-select>
             </div>
           </div>
-          <div class="field-wrapper-center" v-if="tab !== '7'">
+          <div class="field-wrapper-center" v-if="['1', '2'].includes(tab)">
             <label class="field-label">{{ $t('$trend_index1') }}</label>
             <NSelect
               v-model="segment_type"
@@ -54,7 +54,7 @@
               @change="handleChangePanelCondition"
             ></NSelect>
           </div>
-          <div class="field-wrapper-center" v-else>
+          <div class="field-wrapper-center" v-else-if="tab === '7'">
             <label class="field-label">{{ $t('$trend_index1') }}</label>
             <NSelect
               v-model="group_type"
@@ -118,7 +118,6 @@ export default {
 
   setup(props, { emit }) {
     const state = reactive(getInitialState(props))
-
     function getInitialState() {
       return {
         date_start: cloneDeep(props.condition.date_start),
