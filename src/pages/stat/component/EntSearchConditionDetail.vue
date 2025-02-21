@@ -198,7 +198,7 @@ import { $t } from '@/boot/i18n'
 import NSelect from '@/components/form/NSelect.vue'
 
 export default {
-  name: 'EntSearchConditionPanel',
+  name: 'EntSearchConditionDetail',
   components: {
     Toggle,
     SelectAlgorithmsRadio,
