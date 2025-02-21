@@ -260,10 +260,7 @@ export default {
         params.ad_type = state.adType + '-' + state.adType1
         params.date_start = state.dateStart
         params.date_end =
-          state.adType + '-' + state.adType1 === '2-cpc' &&
-          hasAdType.value &&
-          !isOnlyMonth &&
-          !isNotDateQuery
+          hasAdType.value && !isOnlyMonth && !isNotDateQuery
             ? state.dateStart
             : state.dateEnd
         params.unique_item_codes = state.unique_item_code
