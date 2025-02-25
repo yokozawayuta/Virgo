@@ -622,31 +622,29 @@ export default {
 
     async function handleResearch(params) {
       if (params.segmentType === 'category') {
-        await state.conditionRef.nextCid(params.info.cid_path)
+        state.condition.cid_path = params.info.cid_path
       } else if (params.segmentType === 'maker') {
         state.condition.maker_title = params.info.maker_title
-        state.condition.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'brand') {
         state.condition.brand_title = params.info.brand_name
         state.condition.brand_id = params.info.brand_id
         state.condition.segment_type = 'category'
-        state.condition.segment_type = 'category'
       } else if (params.segmentType === 'age') {
         state.condition.age = params.info.age_key
         state.condition.segment_type = 'category'
-        state.condition.segment_type = 'category'
       } else if (params.segmentType === 'gender') {
         state.condition.gender = params.info.gender_key
-        state.condition.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'price_segment') {
         state.condition.price_start = params.info.price_start
         state.condition.price_end = params.info.price_end
       }
-      if (params.segmentType !== 'category') {
-        state.scaleRef.getData()
-      }
+      state.categoryArr.push({
+        title: params.info.cid_name,
+        cid_path: params.info.cid_path
+      })
+      searchData(state.categoryArr)
     }
 
     // タブ名を取得する
