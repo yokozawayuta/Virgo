@@ -18,7 +18,7 @@
         :menuData="convertMenuData(searchedMenuData)"
         :loading="searching"
         :placeholder="$t('$trend_index20')"
-        @onSelect="handleSelect"
+        @onSelect="handleSelectSearchedGenre"
         @onSearch="handleSearch"
       />
     </div>
@@ -51,7 +51,7 @@
 <script>
 import { reactive, toRefs, defineComponent, watch, computed } from 'vue'
 
-import { getChildrenList, searchCategory } from '@/api/genre.js'
+import { getChildrenList, searchCategory, getAllList } from '@/api/genre.js'
 import { getTags } from '@/api/stat.js'
 import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
 import SearchableDropdownTree from '@/components/SearchableDropdownTree/index.vue'
@@ -149,6 +149,23 @@ export default defineComponent({
     function handleSelect(menuItem, menuArr) {
       resetTagData()
       emit('onSelect', menuItem, menuArr)
+    }
+
+    async function handleSelectSearchedGenre(menuItem, menuArr) {
+      handleSelect(menuItem, menuArr)
+
+      try {
+        const params = {
+          market: props.market,
+          product_type: getProduceType(),
+          cid_path: menuItem.value
+        }
+        const res = await getAllList(params)
+
+        if (res.data.code === 20000) {
+          state.menuData = res.data.data.list
+        }
+      } catch (e) {}
     }
 
     async function handleExpandMenuData(cid) {
@@ -273,7 +290,8 @@ export default defineComponent({
       handleSearch,
       handleSelectTag,
       resetTagData,
-      tagMenuData
+      tagMenuData,
+      handleSelectSearchedGenre
     }
   }
 })
