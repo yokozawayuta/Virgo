@@ -46,6 +46,7 @@
         @onExpandMenuData="emitExpandMenuData"
         class="menu sub-menu"
         :selectedMenu="selectedMenu"
+        :autoOpenDeepNested="autoOpenDeepNested"
       />
     </div>
   </div>
@@ -75,6 +76,10 @@ export default defineComponent({
     selectedMenu: {
       type: Object,
       default: null
+    },
+    autoOpenDeepNested: {
+      type: Boolean,
+      default: false
     }
   },
   emits: ['onSelect', 'onExpandMenuData'],
@@ -96,6 +101,7 @@ export default defineComponent({
     })
 
     function isPartOfSelectedMenu(item) {
+      if (!props.autoOpenDeepNested) return false
       return props.selectedMenu?.value.startsWith(item.value)
     }
 
