@@ -50,7 +50,7 @@
   </SearchConditonFrame>
 </template>
 <script>
-import { reactive, toRefs, watch, onMounted, nextTick, ref } from 'vue'
+import { reactive, toRefs, watch, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
@@ -227,21 +227,24 @@ export default {
     }
 
     function handleChangeDetailState(val) {
-      if (props.tab === '3' || props.tab === '4' || props.tab === '5') {
-        state.sort_type = val.sort_type
-        state.keyword = val.keyword
-      }
+      // Todo: リファクタリング
+      setTimeout(() => {
+        if (props.tab === '3' || props.tab === '4' || props.tab === '5') {
+          state.sort_type = val.sort_type
+          state.keyword = val.keyword
+        }
 
-      if (props.tab === '7') {
-        state.show_num = val.show_num
-        state.cutType = val.cutType
-        state.differ_num = val.differ_num
-        state.differ_price = val.differ_price
-        state.other_price = val.other_price
-        state.is_include_others = val.is_include_others
-      }
+        if (props.tab === '7') {
+          state.show_num = val.show_num
+          state.cutType = val.cutType
+          state.differ_num = val.differ_num
+          state.differ_price = val.differ_price
+          state.other_price = val.other_price
+          state.is_include_others = val.is_include_others
+        }
 
-      state.algorithm = val.algorithm
+        state.algorithm = val.algorithm
+      }, 100)
     }
 
     function handleChangePriceMaxDisabled(val) {
@@ -358,8 +361,6 @@ export default {
 
     //  初期検索時にent/indexへ検索条件を送るための関数
     async function initConditionBeforeSearch() {
-      //  子要素のレンダリングを待つ
-      await nextTick()
       emit('setCondition', state)
     }
 
@@ -388,7 +389,6 @@ export default {
           duration: 0
         })
       }
-      // }
     }
 
     //  初期検索時にconditonをent/indexへ送る
