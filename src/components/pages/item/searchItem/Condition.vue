@@ -16,6 +16,7 @@
                 :cidPath="cidPath"
                 type="all"
                 @callback="getCategory"
+                ref="categoryCascade"
               ></CategoryCascade>
             </el-form-item>
           </el-col>
@@ -169,10 +170,10 @@
         :breadCrumb="breadCrumb"
         :params="params"
         @saveCondition="saveCondition"
+        @loadSaveData="loadSaveData"
         @updateCondition="updateCondition"
         @updateSaveData="updateSaveData"
         @deleteSaveData="deleteSaveData"
-        @loadSaveData="loadSaveData"
       />
     </template>
   </ConditionFrame>
@@ -204,7 +205,9 @@ import {
   saveSearchItemCondition,
   syncSearchItemConditionLocalStorage,
   loadSearchItemFromLocalStorage,
-  // checkSearchConditionLoadDataUtil
+  checkSearchConditionLoadDataUtil,
+  updateSearchConditionUtil,
+  geneValidatePass
 } from '@/util/'
 
 export default defineComponent({
@@ -218,11 +221,13 @@ export default defineComponent({
     CategoryCascade,
     SaveLoadResetCondition
   },
-  emits: ['search'],
+  emits: ['search', 'updateCalculation'],
   injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
+
+    // reactive
     const state = reactive({
       showCategory: false,
       jancode: '',
@@ -264,75 +269,20 @@ export default defineComponent({
       formRef: null,
       cidPath: '',
       curPage: 1,
+      //
       isSearchItem: route.path.includes('/item/search'),
-
       saveDatas: [],
-      breadCrumb: []
+      breadCrumb: [],
+      categoryCascade: {}
     })
 
-    const geneValidatePass = (type) => {
-      const validatePass = (rule, value, callback) => {
-        if (
-          ![undefined, ''].includes(state[type + '1']) &&
-          !state[type + '1'].match(/^[0-9]*$/g)
-        ) {
-          callback(new Error($t('$shop_search_24')))
-          return
-        }
-        if (
-          ![undefined, ''].includes(state[type + '2']) &&
-          !state[type + '2'].match(/^[0-9]*$/g)
-        ) {
-          callback(new Error($t('$shop_search_24')))
-          return
-        }
-
-        if (
-          ![undefined, ''].includes(state[type + '1']) &&
-          ![undefined, ''].includes(state[type + '2'])
-        ) {
-          if (state[type + '1'] * 1 > state[type + '2'] * 1) {
-            callback(new Error($t('$shop_search_24')))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      }
-      return validatePass
-    }
     const rules = reactive({
-      sales: [{ validator: geneValidatePass('sale'), trigger: 'blur' }],
-      price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
-      review: [{ validator: geneValidatePass('review'), trigger: 'blur' }]
+      sales: [{ validator: geneValidatePass('sale', state), trigger: 'blur' }],
+      price: [{ validator: geneValidatePass('price', state), trigger: 'blur' }],
+      review: [{ validator: geneValidatePass('review', state), trigger: 'blur' }]
     })
 
-    const localStorageKey = state.market + 'ItemSearchCondition'
-
-    function reset() {
-      state.showCategory = false
-      state.cidPath = ''
-      state.shopName = ''
-      state.shopNameExcludeKeyword = ''
-      state.itemIncludeKeyword = ''
-      state.itemExcludeKeyword = ''
-      state.price1 = ''
-      state.price2 = ''
-      state.sale1 = ''
-      state.sale2 = ''
-      state.review1 = ''
-      state.review2 = ''
-      state.tag = ''
-      state.inventory = ''
-      state.advertise = ''
-      state.jancode = ''
-
-      localStorage.removeItem(localStorageKey)
-      nextTick(() => {
-        state.showCategory = true
-      })
-    }
+    // computed
     const params = computed(() => {
       return {
         market: state.market,
@@ -358,109 +308,10 @@ export default defineComponent({
       }
     })
 
-    // const state2 = computed(() =>  params.value
-    // const state2 = params.value
-
-    function getCategory(category, flag) {
-      state.cidPath = category
-    }
-    const submitForm = debounce(async (Page) => {
-      params.value.curPage = Page
-      if (state.formRef) {
-        try {
-          await state.formRef.validate()
-          localStorage.setItem(localStorageKey, JSON.stringify(params.value))
-          state.injectSearchParams = params.value
-          emit('search')
-        } catch (error) {}
-      }
-    }, 500)
-
     // stat(Old) or statSimple(New)
     const statSimple = computed(() =>
       store.getters['example/getAllAuth']('StatSimple')
     )
-
-    async function checkCidPath(params, cidPath) {
-      if (!cidPath || cidPath === '') {
-        return true
-      }
-      const res = await getChildrenList(params)
-      if (res.data.code === 20000) {
-        const result = res.data.data.children.filter((item) => {
-          return item.status.type === 0 && cidPath.indexOf(item.cid_path) > -1
-        })
-        return result.length > 0
-      } else {
-        return false
-      }
-    }
-
-    onMounted(async () => {
-      const paramsForCheck = {
-        product_type: 'all',
-        cid_path: '',
-        market: state.market
-      }
-      if (route?.query?.cid_path) {
-        const cidPath = decodeURIComponent(route.query.cid_path)
-        // cidPathの権限をチェックする
-        const res = await checkCidPath(paramsForCheck, cidPath)
-        if (res) {
-          state.cidPath = cidPath
-          state.itemIncludeKeyword = decodeURIComponent(
-            route?.query?.item_keyword_like || ''
-          )
-          state.shopName = decodeURIComponent(route?.query?.shop_title || '')
-          const params = {
-            item_keyword_like: state.itemIncludeKeyword,
-            cid_path: state.cidPath,
-            shop_keyword_like: state.shopName,
-            curPage: 1
-          }
-          localStorage.setItem(localStorageKey, JSON.stringify(params))
-          state.showCategory = true
-        } else {
-          reset()
-        }
-        router.push({ name: 'searchItem', query: { Cpage: state.market } })
-      } else {
-        // getLocal return false or object
-        const obj = getLocal(localStorageKey)
-        if (obj) {
-          // cidPathの権限をチェックする
-          const res = await checkCidPath(paramsForCheck, obj.cid_path)
-          if (res) {
-            state.cidPath = obj.cid_path
-            // state.showCategory = true;
-            state.shopName = obj.shop_keyword_like
-            state.shopNameExcludeKeyword = obj.shop_keyword_cut
-            state.itemIncludeKeyword = obj.item_keyword_like
-            state.itemExcludeKeyword = obj.item_keyword_cut
-            state.price1 = obj.price_start || ''
-            state.price2 = obj.price_end || ''
-            state.sale1 = obj.last_30_sales_start
-              ? parseInt(obj.last_30_sales_start / 1000) + ''
-              : ''
-            state.sale2 = obj.last_30_sales_end
-              ? parseInt(obj.last_30_sales_end / 1000) + ''
-              : ''
-            state.review1 = obj.review_num_start || ''
-            state.review2 = obj.review_num_end || ''
-            state.inventory = obj.has_inventory || ''
-            state.advertise = obj.has_ads || ''
-            state.jancode = obj.jan
-            state.tag = obj.tag_keyword_like
-            state.curPage = obj.curPage
-          } else {
-            state.cidPath = ''
-            state.curPage = 1
-          }
-        }
-        state.showCategory = true
-        submitForm(state.curPage)
-      }
-    })
 
     // JANCODE
     const hasJANController = computed(() => {
@@ -474,8 +325,156 @@ export default defineComponent({
       }
       return result
     })
-    function formatterNum(key) {
+
+    // variables
+    const localStorageKey = state.market + 'ItemSearchCondition'
+
+    // methods
+    function reset() {
+      state.showCategory = false
+      state.cidPath = ''
+      state.shopName = ''
+      state.shopNameExcludeKeyword = ''
+      state.itemIncludeKeyword = ''
+      state.itemExcludeKeyword = ''
+      state.price1 = ''
+      state.price2 = ''
+      state.sale1 = ''
+      state.sale2 = ''
+      state.review1 = ''
+      state.review2 = ''
+      state.tag = ''
+      state.inventory = ''
+      state.advertise = ''
+      state.jancode = ''
+
+      localStorage.removeItem(localStorageKey)
+      nextTick(() => {
+        state.showCategory = true
+      })
+    }
+
+    const getCategory = (category, flag) => {
+      state.cidPath = category
+    }
+
+    const submitForm = debounce(async (Page) => {
+      params.value.curPage = Page
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          localStorage.setItem(localStorageKey, JSON.stringify(params.value))
+          state.injectSearchParams = params.value
+          emit('search')
+        } catch (error) {}
+      }
+    }, 500)
+
+    // 正しい カテゴリID かどうか確認する
+    const checkCidPath = async (params, cidPath) => {
+      if (!cidPath || cidPath === '') {
+        return true;
+      }
+      const res = await getChildrenList(params)
+      if (res.data.code === 20000) {
+        const result = res.data.data.children.filter((item) =>
+          item.status.type === 0 && cidPath.indexOf(item.cid_path) > -1
+        )
+        return result.length > 0;
+      } else {
+        return false;
+      }
+    }
+
+    // 非数値文字を削除し、数値のみの文字列に変換します。
+    const formatterNum = (key) => {
       state[key] = (state[key] + '').replace(/\D/g, '')
+    }
+
+    // 初期データのセットアップと cidPath チェック
+    async function checkAndSetInitialData() {
+      const paramsForCheck = {
+        product_type: 'all',
+        cid_path: '',
+        market: state.market
+      }
+
+      if (route?.query?.cid_path) {
+        const cidPath = decodeURIComponent(route.query.cid_path)
+        const res = await checkCidPath(paramsForCheck, cidPath)
+
+        if (res) {
+          setupStateWithRouteQuery(cidPath)
+        } else {
+          reset()
+        }
+
+        router.push({ name: 'searchItem', query: { Cpage: state.market } })
+      } else {
+        await initializeWithLocalStorage(paramsForCheck)
+      }
+
+      state.showCategory = true
+      submitForm(state.curPage)
+    }
+
+    // ルートクエリからのデータで state を設定
+    function setupStateWithRouteQuery(cidPath) {
+      state.cidPath = cidPath;
+      state.itemIncludeKeyword = decodeURIComponent(route?.query?.item_keyword_like || '')
+      state.shopName = decodeURIComponent(route?.query?.shop_title || '')
+
+      const params = {
+        item_keyword_like: state.itemIncludeKeyword,
+        cid_path: state.cidPath,
+        shop_keyword_like: state.shopName,
+        curPage: 1
+      }
+      localStorage.setItem(localStorageKey, JSON.stringify(params))
+      state.showCategory = true
+    }
+
+    // ローカルストレージから初期化する
+    async function initializeWithLocalStorage(paramsForCheck) {
+      const obj = getLocal(localStorageKey)
+      if (obj) {
+        const res = await checkCidPath(paramsForCheck, obj.cid_path)
+        if (res) {
+          initializeStateData(obj);
+        } else {
+          state.cidPath = ''
+          state.curPage = 1
+        }
+      }
+    }
+
+    // ローカルストレージのデータで state を初期化
+    function initializeStateData(obj) {
+      state.cidPath = obj.cid_path
+      state.shopName = obj.shop_keyword_like
+      state.shopNameExcludeKeyword = obj.shop_keyword_cut
+      state.itemIncludeKeyword = obj.item_keyword_like
+      state.itemExcludeKeyword = obj.item_keyword_cut
+      state.price1 = obj.price_start || ''
+      state.price2 = obj.price_end || ''
+      state.sale1 = obj.last_30_sales_start ? parseInt(obj.last_30_sales_start / 1000) + '' : ''
+      state.sale2 = obj.last_30_sales_end ? parseInt(obj.last_30_sales_end / 1000) + '' : ''
+      state.review1 = obj.review_num_start || ''
+      state.review2 = obj.review_num_end || ''
+      state.inventory = obj.has_inventory || ''
+      state.advertise = obj.has_ads || ''
+      state.jancode = obj.jan
+      state.tag = obj.tag_keyword_like
+      state.curPage = obj.curPage
+    }
+
+    // index.vue または loadSaveData からも参照されている emit
+    const updateCondition = (saveData) => {
+      const searchCondition = updateSearchConditionUtil(params.value, saveData)
+      if (searchCondition.cid_path) {
+        // CategoryCascade.vue の初期化関数を実行
+        state.categoryCascade.initFormsByLocalStorage(searchCondition.cid_path)
+      }
     }
 
     // SaveLoadResetCondition からの emit
@@ -494,64 +493,41 @@ export default defineComponent({
       syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
     }
 
-    // TODO: これは、このコンポーネントに最適化する condition とか state じゃなくて params
-    // index 内部からの参照
-    const updateCondition = (saveData) => {
-      // state.condition = updateConditionUtil(state.condition, saveData)
-      // if (state.condition.cid_path) {
-      //   state.conditionRef.initTreeByCid(state.condition.cid_path)
-      //   searchData()
-      // }
-    }
-
-    // TODO: これは、コンポーネントに最適化する condition とか state じゃなくて params
     // SaveLoadResetCondition からの emit
     const updateSaveData = (newData) => {
       state.saveDatas = newData
       syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
     }
 
-    // TODO: このコンポーネントに最適化する condition とか state じゃなくて params
     // SaveLoadResetCondition からの emit
     const deleteSaveData = (index) => {
-      // if (index === null) {
-      //   // index: 0 は使います
-      //   return
-      // }
-      // state.saveDatas.splice(index, 1)
-      // syncLocalStorage(state.saveDatas, state.market)
+      if (index === null) {
+        return
+      }
+      state.saveDatas.splice(index, 1)
+      syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
     }
 
-    // TODO: このコンポーネントに最適化する condition とか state じゃなくて params
     // SaveLoadResetCondition からの emit
     const loadSaveData = (index) => {
-
-      const storeCalculation = store.state.example.calculation[state.market] || ''
-
-      // TODO: 後で消す
-      console.log(state.saveDatas[index].saveData)
-      console.log(storeCalculation)
-      // const data = state.saveDatas[index].saveData
-
-      // TODO: 後で消す
-      // console.log(data)
-
-      // const checkedData = checkSearchConditionLoadDataUtil(data)
-
-      // TODO: 後で消す
-      // console.log(checkedData)
-
-      // updateCondition(checkedData)
-      // store.commit('example/setCalculation', {
-      //   market: state.market,
-      //   calculation: checkedData?.storeCalculation ?? ''
-      // })
-      // if (state.conditionRef) {
-      //   state.conditionRef.getDefaultCalculation()
-      // }
-      // // ロード後に不要なparamsを投げない。
-      // delete state.condition.storeCalculation
+      const checkedData = checkSearchConditionLoadDataUtil(state.saveDatas[index].saveData)
+      updateCondition(checkedData)
+      const calculation = state.saveDatas[index].saveData.storeCalculation
+      emit('updateCalculation', calculation)
     }
+
+    // life cycle
+    onMounted(async () => {
+      await checkAndSetInitialData()
+      state.saveDatas = loadSearchItemFromLocalStorage(state.market) ?? []
+      state.breadCrumb = [
+        {title: $t('$searchItem')}
+      ]
+
+      // TODO: ラベルを受け取って保存する
+      const labels = state.categoryCascade.getLabels()
+      console.log(labels)
+    })
 
     return {
       hasJANController,
@@ -572,6 +548,7 @@ export default defineComponent({
   }
 })
 </script>
+
 <style scoped lang="scss">
 :deep(.el-input) {
   width: 200px;

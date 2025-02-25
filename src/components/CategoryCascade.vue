@@ -20,7 +20,7 @@ import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { getChildrenList, getAllList } from '@/api/genre.js'
-// import { cloneDeep } from 'lodash'
+
 export default {
   name: 'nssb',
   props: ['cidPath', 'type'],
@@ -33,8 +33,19 @@ export default {
           : route.currentRoute.value.query?.Cpage
           ? route.currentRoute.value.query?.Cpage
           : 'rakuten',
-      categoryList: []
+      categoryList: [],
+      // TODO: ラベルを返す
+      selectedLabels: ['ラベルを返す']
     })
+
+    // TODO: listの中身を読んで特定して返す
+    const getLabels = () => {
+      const list = state.categoryList
+      console.log(list)
+      state.selectedlabels = list
+      return state.selectedLabels
+    }
+
     // const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []
     async function init(flag) {
       if (prop.cidPath === '' || flag) {
@@ -70,6 +81,19 @@ export default {
         getAllChildren(list, 1)
       }
     }
+
+    async function initFormsByLocalStorage(cidPath) {
+      state.categoryList = []
+      const params = {
+        product_type: prop.type,
+        cid_path: cidPath,
+        market: state.market,
+        is_buy: 0
+      }
+      const list = await getAllData(params)
+      getAllChildren(list, 1)
+    }
+
     function getAllChildren(arr, level) {
       const obj = {
         cidPath: '',
@@ -173,7 +197,9 @@ export default {
     return {
       ...toRefs(state),
       changeCategory,
-      init
+      init,
+      initFormsByLocalStorage,
+      getLabels
     }
   }
 }

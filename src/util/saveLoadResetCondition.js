@@ -10,7 +10,7 @@ const MALL = {
   Yahoo: 'yahoo',
   Amazon: 'amazontree',
 }
-const FLAGS = {
+export const FLAGS = {
   DEL_FLAG: 'delete',
   NEWEST: 'newest',
 }
@@ -60,7 +60,7 @@ const SHOP_CODE_PATTERN = /^[1-3]#:@/
  * @param {string} market
  * @returns {boolean} - [rakuten, yahoo, amazon] であれば true
  */
-const isMarketValid = (market) => {
+export const isMarketValid = (market) => {
   return [MALL.Rakuten, MALL.Yahoo, MALL.Amazon].includes(market)
 }
 
@@ -104,7 +104,7 @@ const isNewestOrEmpty = (string) => {
  * @param {string} cidPath
  * @returns {boolean}
  */
-const isCidPath = (cidPath) => {
+export const isCidPath = (cidPath) => {
   return CID_PATTERN.test(cidPath)
 }
 
@@ -126,7 +126,7 @@ const isShopCode = (shopCode) => {
  * @param {string} string
  * @returns {boolean}
  */
-const isNumeric = (string) => {
+export const isNumeric = (string) => {
   return !isNaN(Number(string))
 }
 
@@ -200,93 +200,8 @@ export const checkLoadDataUtil = (data) => {
   } else if (data.date_end === '') {
     data.date_end = FLAGS.DEL_FLAG
   }
-
   return data
 }
-
-
-// TODO: ルールどおりに修正する
-/**
- * 条件に合わないものを削除フラグに置き換える
- *
- * calculation: "delete"
- * cid_path: "delete"
- * has_ads: ""
- * has_inventory: ""
- * item_keyword_cut: ""
- * item_keyword_like: ""
- * jan: ""
- * last_30_sales_end: ""
- * last_30_sales_start: ""
- * market: "rakuten"
- * price_end: ""
- * price_start: ""
- * product_type: "delete"
- * review_num_end: ""
- * review_num_start: ""
- * shop_keyword_cut: ""
- * shop_keyword_like: ""
- * storeCalculation: "v2"
- * tag_keyword_like: ""
- * unique_shop_code: "delete"
- */
-export const checkSearchConditionLoadDataUtil = (data) => {
-  const names = [
-    // TODO: ルールどおりに修正する
-    { name: 'calculation', func: alwaysFalse},
-    { name: 'cid_path',         func: isCidPath },
-    { name: 'market',           func: isMarketValid },
-    { name: 'has_ads', },
-    { name: 'has_inventory', },
-    { name: 'item_keyword_cut', },
-    { name: 'item_keyword_like', },
-    { name: 'jan', },
-    { name: 'last_30_sales_end', },
-    { name: 'last_30_sales_start', },
-    { name: 'price_start',      func: isNumeric },
-    { name: 'price_end',        func: isNumeric },
-    { name: 'review_num_end', },
-    { name: 'review_num_start', },
-    { name: 'shop_keyword_cut', },
-    { name: 'shop_keyword_like', },
-    { name: 'storeCalculation', },
-    { name: 'tag_keyword_like', },
-    { name: 'unique_shop_code', },
-    // { name: 'product_type',     func: isEnt },
-    // { name: 'date_start',       func: isNewestOrEmpty },
-    // { name: 'date_end',         func: isNewestOrEmpty },
-
-    // { name: 'maker_title',      func: isNotEmpty },
-    // { name: 'shop_title',       func: isNotEmpty },
-    // { name: 'unique_shop_code', func: isShopCode },
-    // { name: 'brand_title',      func: isNotEmpty },
-    // { name: 'brand_id',         func: isNotEmpty },
-    // { name: 'gender',           func: isNotEmpty },
-    // { name: 'calculation',      func: alwaysFalse },
-    // { name: 'genre_name',       func: isNotEmpty },
-    // { name: 'storeCalculation', func: isNotEmpty },
-  ]
-  names.forEach(({ name, func }) => {
-    if (!func(data[name])) {
-      data[name] = FLAGS.DEL_FLAG
-    }
-  })
-
-  if (data.date_start === FLAGS.NEWEST) {
-    data.date_start = getNewestMonth();
-  } else if (data.date_start === '') {
-    data.date_start = FLAGS.DEL_FLAG
-  }
-
-  if (data.date_end === FLAGS.NEWEST) {
-    data.date_end = getNewestMonth();
-  } else if (data.date_end === '') {
-    data.date_end = FLAGS.DEL_FLAG
-  }
-
-  return data
-}
-
 
 /**
  * 条件オブジェクトを更新する。
