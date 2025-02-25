@@ -1,5 +1,5 @@
 <template>
-  <SearchConditonFrame @onSearch="handleSearch" @onReset="handleReset">
+  <SearchConditonFrame @onSearch="handleSearch" @onReset="handleClear">
     <div class="search-condition-frame">
       <div class="standard-params">
         <Toggle>
@@ -80,6 +80,7 @@ import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
 import { $t } from '@/boot/i18n'
 import Toggle from '@/components/Toggle.vue'
 import store from '@/store/index.js'
+import { getDefaultCalculation } from '@/util/'
 
 export default {
   name: 'ProSearchConditionPanel',
@@ -216,6 +217,18 @@ export default {
       Object.assign(state, initialState)
     }
 
+    function handleClear() {
+      state.startDate = cloneDeep(props.condition.date_start)
+      state.endDate = cloneDeep(props.condition.date_end)
+      state.genreData = null
+      state.genreArr = [
+        { cid_path: '', unique_key: '', title: $t('$condition5') }
+      ]
+      state.show_type = 'sales'
+      state.tagData = null
+      state.algorithm = getDefaultCalculation(props.market)
+    }
+
     const showList = computed(() => {
       // 人気ショップタブ
       if (props.tab === '4') {
@@ -293,7 +306,8 @@ export default {
       handleSearch,
       handleReset,
       showList,
-      handleChangeShowType
+      handleChangeShowType,
+      handleClear
     }
   }
 }

@@ -1,7 +1,7 @@
 <template>
   <SearchConditonFrame
     @onSearch="handleSearch"
-    @onReset="handleReset"
+    @onReset="handleClear"
     :showSaveLoadButtons="true"
     :condition="state"
     :saveDatas="saveDatas"
@@ -45,6 +45,7 @@
       @onCulculatePriceEnd="handleCulculatePriceEnd"
       :keywordList="keywordList"
       @onChangeKeywordList="handleChangeKeywordList"
+      :initAlgorithm="algorithm"
     />
   </SearchConditonFrame>
 </template>
@@ -67,7 +68,8 @@ import {
   syncLocalStorage,
   loadLocalStorage,
   checkLoadDataUtil,
-  updateConditionUtil
+  updateConditionUtil,
+  getDefaultCalculation
 } from '@/util/'
 
 export default {
@@ -414,6 +416,55 @@ export default {
       }
     )
 
+    async function handleClear() {
+      // 基本項目のパラメータをクリア
+      state.date_start = cloneDeep(props.condition.date_start)
+      state.date_end = cloneDeep(props.condition.date_end)
+      state.genreData = null
+      state.genreArr = [
+        { cid_path: '', unique_key: '', title: $t('$condition5') }
+      ]
+      state.show_type = 'sales'
+      state.segment_type = 'category'
+      state.tagData = null
+
+      // フィルタのパラメータをクリア
+      state.maker_title = ''
+      state.shop_title = ''
+      state.unique_shop_code = ''
+      state.brand_title = ''
+      state.brand_id = ''
+      state.price_start = '0'
+      state.price_end = ''
+      state.gender = ''
+      state.priceMaxDisabled = false
+
+      // 詳細条件のパラメータをクリア
+      state.sort_type = 'total'
+      state.keyword = {
+        key: '',
+        value: {
+          have: '',
+          all: '',
+          or: '',
+          not: ''
+        }
+      }
+      state.makerDisplayNum = 10
+      state.cutType = '0'
+      state.differ_num = 10
+      state.other_price = 0
+      state.is_include_others = false
+      state.algorithm = getDefaultCalculation(props.market)
+
+      // max_price, differ_priceを初期化
+      if (props.tab === '7') {
+        await getDefaultPrice(true)
+      }
+
+      emit('setCondition', state)
+    }
+
     return {
       state,
       ...toRefs(state),
@@ -431,7 +482,8 @@ export default {
       updateSaveData,
       deleteSaveData,
       loadSaveData,
-      handleChangeKeywordList
+      handleChangeKeywordList,
+      handleClear
     }
   }
 }
