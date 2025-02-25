@@ -316,7 +316,7 @@ export default {
 
     function saveKeywordListToLocalStorage() {
       if (props.tab === '3' || props.tab === '5') {
-        if (state.keyword.key !== '') {
+        if (state.keyword && state.keyword.key !== '') {
           const keywordList =
             JSON.parse(localStorage.getItem('keyWordList')) || []
           if (keywordList.length < 1) {
