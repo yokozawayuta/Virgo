@@ -120,7 +120,9 @@ export default {
     watch(
       () => props.modelValue,
       () => {
-        defaultCalculation.value = props.modelValue
+        if (props.modelValue) {
+          defaultCalculation.value = props.modelValue
+        }
       }
     )
 
