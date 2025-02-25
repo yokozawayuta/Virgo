@@ -169,13 +169,13 @@ export default {
         priceMaxDisabled: false,
 
         // 詳細条件のパラメータ
-        show_num: cloneDeep(props.condition.show_num),
-        cutType: cloneDeep(props.condition.cutType),
-        differ_num: cloneDeep(props.condition.differ_num),
+        show_num: cloneDeep(props.condition.show_num) || 10,
+        cutType: cloneDeep(props.condition.cutType) || '0',
+        differ_num: cloneDeep(props.condition.differ_num) || 10,
         differ_price: cloneDeep(props.condition.differ_price),
         other_price:
           cloneDeep(props.condition.include_threshold_statistics) || 0,
-        is_include_others: cloneDeep(props.condition.is_include_others),
+        is_include_others: cloneDeep(props.condition.is_include_others) || 0,
         algorithm: '',
         keywordList: []
       }
