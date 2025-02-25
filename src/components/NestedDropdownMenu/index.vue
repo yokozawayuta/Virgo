@@ -6,7 +6,7 @@
       @focus="toggleOpen"
       readonly
       :placeholder="placeholder"
-      :NDisabled="disabled"
+      :disabled="disabled"
     />
     <div class="nested-menu-container" v-if="isOpen && !disabled">
       <NestedMenu
