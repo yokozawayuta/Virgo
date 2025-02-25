@@ -6,7 +6,7 @@
       @focus="toggleOpen"
       readonly
       :placeholder="placeholder"
-      :NDisabled="disabled"
+      :disabled="disabled"
     />
     <div class="nested-menu-container" v-if="isOpen && !disabled">
       <NestedMenu
@@ -15,6 +15,7 @@
         @onSelect="handleSelect"
         @onExpandMenuData="handleExpandMenuData"
         :selectedMenu="selectedMenu"
+        :autoOpenDeepNested="autoOpenDeepNested"
       />
     </div>
   </div>
@@ -58,6 +59,10 @@ export default defineComponent({
       default: ''
     },
     disabled: {
+      type: Boolean,
+      default: false
+    },
+    autoOpenDeepNested: {
       type: Boolean,
       default: false
     }

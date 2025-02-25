@@ -10,6 +10,7 @@
           @onSelect="handleSelect"
           @onExpandMenuData="handleExpandMenuData"
           :loadingValue="loadingCid"
+          :autoOpenDeepNested="true"
         />
       </div>
     </div>
