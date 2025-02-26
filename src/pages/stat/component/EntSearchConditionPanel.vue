@@ -227,24 +227,21 @@ export default {
     }
 
     function handleChangeDetailState(val) {
-      // Todo: リファクタリング
-      setTimeout(() => {
-        if (props.tab === '3' || props.tab === '4' || props.tab === '5') {
-          state.sort_type = val.sort_type
-          state.keyword = val.keyword
-        }
+      if (props.tab === '3' || props.tab === '4' || props.tab === '5') {
+        state.sort_type = val.sort_type
+        state.keyword = val.keyword
+      }
 
-        if (props.tab === '7') {
-          state.show_num = val.show_num
-          state.cutType = val.cutType
-          state.differ_num = val.differ_num
-          state.differ_price = val.differ_price
-          state.other_price = val.other_price
-          state.is_include_others = val.is_include_others
-        }
+      if (props.tab === '7') {
+        state.show_num = val.show_num
+        state.cutType = val.cutType
+        state.differ_num = val.differ_num
+        state.differ_price = val.differ_price
+        state.other_price = val.other_price
+        state.is_include_others = val.is_include_others
+      }
 
-        state.algorithm = val.algorithm
-      }, 100)
+      state.algorithm = val.algorithm
     }
 
     function handleChangePriceMaxDisabled(val) {
