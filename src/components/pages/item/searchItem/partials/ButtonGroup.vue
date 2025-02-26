@@ -17,7 +17,7 @@ const otherButtonsRef = ref()
 const props = defineProps({
   params: {},
   items: {},
-  breadCrumb: {}
+  categoryTitles: null
 })
 
 const emits = defineEmits([
@@ -32,9 +32,9 @@ const emits = defineEmits([
  * 条件を保存する
  * @returns {void}
  */
- const saveCondition = () => {
+const saveCondition = () => {
   const name = createName()
-  const [description, categoryName] = createSearchItemDescription(props.params, props.breadCrumb)
+  const [description, categoryName] = createSearchItemDescription(props.params, props.categoryTitles)
   emits('saveCondition', name, description, categoryName)
 }
 

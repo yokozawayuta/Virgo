@@ -1,6 +1,6 @@
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { today, getNewestMonth, getStoreCalc, isMarketValid, isNumeric, isCidPath, FLAGS } from 'src/util'
+import { today, getStoreCalc, isMarketValid, isNumeric, isCidPath, FLAGS } from 'src/util'
 
 const ITEM_SEARCH_CONDITION = {
   Rakuten: 'RakutenSearchItemCondition',
@@ -27,15 +27,6 @@ const UI_TEXT = {
   AmazonV3: $t('$amazonV3'),
   AmazonV4: $t('$amazonV4'),
   UnKnownAlgorism: $t('$uiTextUnKnownAlgorism'),
-}
-
-const STAT = {
-  Type1: $t('$statType1'),
-  Type2: $t('$statType2'),
-  Type3: $t('$statType3'),
-  Type4: $t('$statType4'),
-  Type5: $t('$statType5'),
-  Type7: $t('$statType7'),
 }
 
 const MALL = {
@@ -147,80 +138,32 @@ export const syncSearchItemConditionLocalStorage = (saveData, market) => {
   localStorage.setItem(name, JSON.stringify(saveData))
 }
 
-// TOOD: 全体的に
 /**
  * 商品情報を基に説明文を生成する関数。
  *
- * @param {Array} items - 商品のリスト。
  * @param {Object} params - 検索条件を含むオブジェクト。
- * @param {Array} breadCrumb - パンくずリストのタイトルを含むオブジェクトの配列
- * @return {string} 説明文
+ * @param {Array} categoryTitles - パンくずリストのタイトルを含むオブジェクトの配列
+ * @return {Array} 説明文とジャンル
  */
-export const createSearchItemDescription = (params, breadCrumb) => {
+export const createSearchItemDescription = (params, categoryTitles) => {
 
-  console.log(breadCrumb)
-
-  // 性別を返す
-  const genderText = () => {
-    const PREFIX = UI_TEXT.Gender
-    const gen = params.gender
-    if (gen) {
-      if ( gen === '0' ) {
-        return `${PREFIX}${UI_TEXT.None}/`
-      } else if ( gen === '1' ) {
-        return `${PREFIX}${UI_TEXT.Female}/`
-      } else {
-        return `${PREFIX}${UI_TEXT.Male}/`
-      }
-    } else {
-      return '' // 性別の記述を省略
-    }
-  }
-
-  // ジャンル名を返す
-  const genreText = () => {
-    const genreLv1 = breadCrumb[3]?.title ? `${breadCrumb[3].title}` : ''
-    const genreLv2 = breadCrumb[4]?.title ? `${breadCrumb[4].title}` : ''
-    const genreLv3 = breadCrumb[5]?.title ? `${breadCrumb[5].title}` : ''
-    if (breadCrumb[6]?.title) {
-      return `${genreLv1}>${genreLv2}>${genreLv3}/`
-    } else if (breadCrumb[5]?.title) {
-      return `${genreLv1}>${genreLv2}/`
-    } else if (
-      breadCrumb[3]?.title === STAT.Type1 ||
-      breadCrumb[3]?.title === STAT.Type2 ||
-      breadCrumb[3]?.title === STAT.Type3 ||
-      breadCrumb[3]?.title === STAT.Type4 ||
-      breadCrumb[3]?.title === STAT.Type5 ||
-      breadCrumb[3]?.title === STAT.Type7
-    ){
-      return `${UI_TEXT.AllGenre}/`
-    } else {
-      return `${genreLv1}/`
-    }
-  }
-
-  // 最新月 or yyyy-mm を返す
-  const checkNewest = (month) => {
-    const newest = getNewestMonth()
-    if (month === newest) {
-      return UI_TEXT.NewestMonth
-    } else {
-      return month
-    }
-  }
-
-  const genre = genreText()
-  const dateStart = params.date_start ? `${checkNewest(params.date_start)}` : ''
-  const dateEnd = params.date_end ? `${checkNewest(params.date_end)}` : ''
-  const date = `${dateStart}~${dateEnd}/`
-  const maker = params.maker_title ? `${params.maker_title}/` : ''
-  const brand = params.brand_title ? `${params.brand_title}/` : ''
-  const shop = params.shop_title ? `${params.shop_title}/` : ''
+  const genre = categoryTitles ? `${categoryTitles}/` : `${UI_TEXT.AllGenre}/`
+  const jan = params.jan ? `${params.jan}` : ''
+  const shopKeywordLike = params.shop_keyword_like ? `${params.shop_keyword_like}/` : ''
+  const itemKeywordLike = params.item_keyword_like ? `${params.item_keyword_like}` : ''
   const priceStart = params.price_start ? `¥${params.price_start}` : '¥0'
   const priceEnd = params.price_end ? `¥${params.price_end}` : ''
   const price = `${priceStart}~${priceEnd}/`
-  const gender = genderText()
+  const tagKeywordLike = params.tag_keyword_like ? `${params.tag_keyword_like}` : ''
+  const salesStart = params.last_30_sales_start ? `¥${params.last_30_sales_start}` : '¥0'
+  const salesEnd = params.last_30_sales_end ? `${params.last_30_sales_end}` : ''
+  const sales = `${salesStart}~${salesEnd}/`
+  const hasInventory = params.has_inventory === 1 ? '在庫あり/' : params.has_inventory === 0 ?'在庫なし/' : ''
+  const reviewNumStart = params.review_num_start ? `${params.review_num_start}` : '0'
+  const reviewNumEnd = params.review_num_end ? `${params.review_num_end}` : ''
+  const review = `${reviewNumStart}~${reviewNumEnd}/`
+  const hasAds = params.has_ads === 1 ? '広告あり/' : params.has_ads === 0 ?'広告なし/' : ''
+
   let cPage
   if (params.market === MALL.Rakuten) {
     cPage = MALL.Rakuten
@@ -232,14 +175,11 @@ export const createSearchItemDescription = (params, breadCrumb) => {
   const storeCalculation = store.state.example.calculation[cPage] || ''
   const storeCalculationText = getStoreCalc(params.market, storeCalculation)
 
-  // console.log(genre + date + maker + brand + shop + price + gender + storeCalculationText)
-  // /~/¥0~/不明なアルゴリズム
   return [
-    genre + date + maker + brand + shop + price + gender + storeCalculationText, // description
-    genre // categoryName
+    genre + jan + shopKeywordLike + itemKeywordLike + price + tagKeywordLike + sales + hasInventory + review + hasAds + storeCalculationText,
+    genre
   ]
 }
-
 
 /**
  * データの各プロパティが正しいかどうかを検証し、不正なプロパティにはDEL_FLAGを設定します。

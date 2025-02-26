@@ -24,6 +24,7 @@ import { getChildrenList, getAllList } from '@/api/genre.js'
 export default {
   name: 'nssb',
   props: ['cidPath', 'type'],
+  emits: ['getCategoryTitles'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
@@ -33,17 +34,25 @@ export default {
           : route.currentRoute.value.query?.Cpage
           ? route.currentRoute.value.query?.Cpage
           : 'rakuten',
-      categoryList: [],
-      // TODO: ラベルを返す
-      selectedLabels: ['ラベルを返す']
+      categoryList: []
     })
 
-    // TODO: listの中身を読んで特定して返す
     const getLabels = () => {
-      const list = state.categoryList
-      console.log(list)
-      state.selectedlabels = list
-      return state.selectedLabels
+      const keys = []
+      const selectedTitles = []
+      state.categoryList.forEach(category => {
+        keys.push(category.cidPath)
+        if (category && category.list) {
+          category.list.forEach(item => {
+            if (item.cid_path === category.cidPath) {
+              selectedTitles.push(item.title)
+            }
+          })
+        }
+      })
+      const combinedString = selectedTitles.join('>')
+      const moldedString = combinedString.replace('>All','')
+      emit('getCategoryTitles', moldedString)
     }
 
     // const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []
@@ -193,7 +202,9 @@ export default {
         cid = cidPath
       }
       emit('callback', cid, true)
+      getLabels()
     }
+
     return {
       ...toRefs(state),
       changeCategory,

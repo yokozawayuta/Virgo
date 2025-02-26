@@ -872,7 +872,6 @@ export default defineComponent({
       () => state.myCurPage,
       () => {
         const obj = getLocal(state.market + 'itemSearchCondition')
-        // TODO: obj が存在しない場合
         if(obj){
           obj.curPage = state.myCurPage
           localStorage.setItem(

@@ -16,7 +16,7 @@ import store from '@/store/index.js'
 const props = defineProps({
   params: {},
   saveDatas: {},
-  breadCrumb: {},
+  categoryTitles: null,
 })
 
 const emits = defineEmits([
@@ -29,7 +29,7 @@ const emits = defineEmits([
 
 const showDialogRef =ref(false)
 
-const count = computed(()=>{
+const count = computed(() => {
   return props.saveDatas.length
 })
 
@@ -107,7 +107,7 @@ const openDialog = () => {
     <ButtonGroup
       :params="props.params"
       :items="props.saveDatas"
-      :breadCrumb="props.breadCrumb"
+      :categoryTitles="props.categoryTitles"
       @saveCondition="saveCondition"
       @loadSaveData="loadSaveData"
       @openDialog="openDialog"

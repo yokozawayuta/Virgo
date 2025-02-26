@@ -16,6 +16,7 @@
                 :cidPath="cidPath"
                 type="all"
                 @callback="getCategory"
+                @getCategoryTitles="getCategoryTitles"
                 ref="categoryCascade"
               ></CategoryCascade>
             </el-form-item>
@@ -167,7 +168,7 @@
       <SaveLoadResetCondition
         v-if="isSearchItem"
         :saveDatas="saveDatas"
-        :breadCrumb="breadCrumb"
+        :categoryTitles="categoryTitles"
         :params="params"
         @saveCondition="saveCondition"
         @loadSaveData="loadSaveData"
@@ -272,7 +273,7 @@ export default defineComponent({
       //
       isSearchItem: route.path.includes('/item/search'),
       saveDatas: [],
-      breadCrumb: [],
+      categoryTitles: '',
       categoryCascade: {}
     })
 
@@ -468,6 +469,10 @@ export default defineComponent({
       state.curPage = obj.curPage
     }
 
+    const getCategoryTitles = (string) => {
+      state.categoryTitles = string
+    }
+
     // index.vue または loadSaveData からも参照されている emit
     const updateCondition = (saveData) => {
       const searchCondition = updateSearchConditionUtil(params.value, saveData)
@@ -523,10 +528,6 @@ export default defineComponent({
       state.breadCrumb = [
         {title: $t('$searchItem')}
       ]
-
-      // TODO: ラベルを受け取って保存する
-      const labels = state.categoryCascade.getLabels()
-      console.log(labels)
     })
 
     return {
@@ -543,7 +544,8 @@ export default defineComponent({
       updateSaveData,
       deleteSaveData,
       loadSaveData,
-      params
+      params,
+      getCategoryTitles
     }
   }
 })
