@@ -288,8 +288,8 @@ export default defineComponent({
       return {
         market: state.market,
         cid_path: state.cidPath,
-        shop_keyword_like: state.shopName,
-        shop_keyword_cut: state.shopNameExcludeKeyword,
+        shop_keyword_like: state.shopName, // only Rakuten & Yahoo
+        shop_keyword_cut: state.shopNameExcludeKeyword, // only Rakuten & Yahoo
         item_keyword_like: state.itemIncludeKeyword,
         item_keyword_cut: state.itemExcludeKeyword,
         price_start: state.price1,
@@ -299,12 +299,12 @@ export default defineComponent({
         review_num_start: state.review1,
         review_num_end: state.review2,
         tag_keyword_like: state.tag,
-        has_inventory: state.inventory !== '' ? Number(state.inventory) : '', // [0,1] or null
-        has_ads: state.advertise !== '' ? Number(state.advertise) : '', // [0,1] or null
+        has_inventory: state.inventory !== '' ? Number(state.inventory) : '', // [0,1] or null // only Rakuten & Yahoo
+        has_ads: state.advertise !== '' ? Number(state.advertise) : '', // [0,1] or null // only Rakuten & Yahoo
         jan: state.jancode,
-        sort_type: 'last_30_sales',
+        sort_type: 'last_30_sales', // only Rakuten & Yahoo
         curPage: state.curPage,
-        order_type: 'desc', // asc
+        order_type: 'desc', // only Rakuten & Yahoo
         dl_type: '' // ["xls", "csv"]
       }
     })

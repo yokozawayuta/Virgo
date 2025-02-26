@@ -17,6 +17,8 @@
                 :cidPath="cidPath"
                 type="all"
                 @callback="getCategory"
+                @getCategoryTitles="getCategoryTitles"
+                ref="categoryCascade"
               ></CategoryCascade>
             </el-form-item>
           </el-col>
@@ -228,6 +230,19 @@
         </el-row>
       </el-form>
     </div>
+    <template #extra-button>
+      <SaveLoadResetCondition
+        v-if="isSearchItem"
+        :saveDatas="saveDatas"
+        :categoryTitles="categoryTitles"
+        :params="params"
+        @saveCondition="saveCondition"
+        @loadSaveData="loadSaveData"
+        @updateCondition="updateCondition"
+        @updateSaveData="updateSaveData"
+        @deleteSaveData="deleteSaveData"
+      />
+    </template>
   </ConditionFrame>
 </template>
 
@@ -252,8 +267,16 @@ import ConditionFrame from '@/components/ConditionFrame'
 import NButton from '@/components/NButton'
 import NInput from '@/components/NInput'
 import NSelect from '@/components/form/NSelect.vue'
+import SaveLoadResetCondition from '@/components/pages/item/searchItem/partials/SaveLoadResetCondition.vue'
 import { getLocal } from '@/pages/shop/list/compare/compare'
 import store from '@/store/index.js'
+import {
+  saveSearchItemCondition,
+  syncSearchItemConditionLocalStorage,
+  loadSearchItemFromLocalStorage,
+  checkSearchConditionLoadDataUtil,
+  updateSearchConditionUtil
+} from '@/util/'
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -262,7 +285,8 @@ export default defineComponent({
     NSelect,
     NButton,
     NInput,
-    CategoryCascade
+    CategoryCascade,
+    SaveLoadResetCondition
   },
   emits: ['searchAmazon'],
   injects: ['showDialog', 'checkedName', 'formSize', 'searchParams'],
@@ -314,7 +338,12 @@ export default defineComponent({
         ? decodeURIComponent(route.query.cid_path)
         : '',
       conditionLoading: false,
-      curPage: 1
+      curPage: 1,
+      //
+      isSearchItem: route.path.includes('/item/search'),
+      saveDatas: [],
+      categoryTitles: '',
+      categoryCascade: {}
     })
 
     const params = computed(() => {
@@ -322,7 +351,7 @@ export default defineComponent({
         market: state.market,
         cid_path: state.cidPath,
         jan: state.jancode,
-        asin: state.asin,
+        asin: state.asin, // only Amazon
         tag_keyword_like: state.brand,
         item_keyword_like: state.itemIncludeKeyword,
         item_keyword_cut: state.itemExcludeKeyword,
@@ -332,17 +361,18 @@ export default defineComponent({
         last_30_sales_end: state.sale2 ? state.sale2 * 1000 : '',
         review_num_start: state.review1,
         review_num_end: state.review2,
-        review_rate_start: state.reviewRate1,
-        review_rate_end: state.reviewRate2,
-        shop_count_start: state.shopCount1,
-        shop_count_end: state.shopCount2,
-        shop_fba_count_start: state.shopFbaCount1,
-        shop_fba_count_end: state.shopFbaCount2,
+        review_rate_start: state.reviewRate1, // only Amazon
+        review_rate_end: state.reviewRate2, // only Amazon
+        shop_count_start: state.shopCount1, // only Amazon
+        shop_count_end: state.shopCount2, // only Amazon
+        shop_fba_count_start: state.shopFbaCount1, // only Amazon
+        shop_fba_count_end: state.shopFbaCount2, // only Amazon
         curPage: state.curPage,
-        amazon_self: state.excludeAmazonRetail,
+        amazon_self: state.excludeAmazonRetail, // only Amazon
         dl_type: '' // ["xls", "csv"]
       }
     })
+
     const geneValidatePass = (type) => {
       const validatePass = (rule, value, callback) => {
         if (
@@ -443,6 +473,64 @@ export default defineComponent({
       }
     }
 
+    const getCategoryTitles = (string) => {
+      state.categoryTitles = string
+    }
+
+    // TODO: amazon対応
+    // index.vue または loadSaveData からも参照されている emit
+    const updateCondition = (saveData) => {
+      const searchCondition = updateSearchConditionUtil(params.value, saveData)
+      if (searchCondition.cid_path) {
+        // CategoryCascade.vue の初期化関数を実行
+        state.categoryCascade.initFormsByLocalStorage(searchCondition.cid_path)
+      }
+    }
+
+    // TODO: amazon対応
+    // SaveLoadResetCondition からの emit
+    const saveCondition = (name, description, categoryName) => {
+      const saveDatas = loadSearchItemFromLocalStorage(state.market) ?? []
+      const storeCalculation = store.state.example.calculation[state.market] || ''
+
+      state.saveDatas = saveSearchItemCondition(
+        name,
+        description,
+        params.value,
+        saveDatas,
+        storeCalculation,
+        categoryName
+      )
+      syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
+    }
+
+    // TODO: amazon対応
+    // SaveLoadResetCondition からの emit
+    const updateSaveData = (newData) => {
+      state.saveDatas = newData
+      syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
+    }
+
+    // TODO: amazon対応
+    // SaveLoadResetCondition からの emit
+    const deleteSaveData = (index) => {
+      if (index === null) {
+        return
+      }
+      state.saveDatas.splice(index, 1)
+      syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
+    }
+
+    // TODO: amazon対応
+    // SaveLoadResetCondition からの emit
+    const loadSaveData = (index) => {
+      const checkedData = checkSearchConditionLoadDataUtil(state.saveDatas[index].saveData)
+      updateCondition(checkedData)
+      const calculation = state.saveDatas[index].saveData.storeCalculation
+      emit('updateCalculation', calculation)
+    }
+
+    // life cycle
     onMounted(async () => {
       const paramsForCheck = {
           product_type: "all",
@@ -531,7 +619,13 @@ export default defineComponent({
       hasJANController,
       formatterNum,
       ...toRefs(state),
-      reset
+      reset,
+      saveCondition,
+      updateCondition,
+      updateSaveData,
+      deleteSaveData,
+      loadSaveData,
+      getCategoryTitles
     }
   }
 })
