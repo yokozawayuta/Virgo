@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { reactive, toRefs, computed } from 'vue'
 
 const props = defineProps({
   items: {},
@@ -11,7 +11,10 @@ const emits = defineEmits([
   'openDialog',
 ])
 
-const popoverRef = ref(null)
+const state = reactive({
+  popover: null
+})
+const { popover } = toRefs(state)
 
 /**
  * セーブデータの上から50個を返す
@@ -28,8 +31,8 @@ const popoverRef = ref(null)
  * @emits loadSaveData - 発火イベント
  */
  const loadSaveData = (index) => {
-  if (popoverRef.value) {
-    popoverRef.value.hide()
+  if (popover) {
+    popover.hide()
   }
   emits('loadSaveData', index)
 }
@@ -46,7 +49,7 @@ const popoverRef = ref(null)
 
 <template>
   <el-popover
-    ref="popoverRef"
+    ref="popover"
     :virtual-ref="props.top10ButtonRef"
     trigger="click"
     virtual-triggering
