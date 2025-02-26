@@ -440,8 +440,15 @@ export default {
         if (props.type === 'ent' && !IsDateInitiated) {
           await new Promise((resolve, reject) => {
             setTimeout(() => {
-              const startDate = new Date(condition.value.date_start)
-              const endDate = new Date(condition.value.date_end)
+              const targetCategory = res.data.data.list.find(
+                (item) => item.cid_path === cidPath
+              )
+              const startDate = new Date(
+                targetCategory?.date_start ?? condition.value.date_start
+              )
+              const endDate = new Date(
+                targetCategory?.date_end ?? condition.value.date_end
+              )
               const monthOption = getMonthsInRange(startDate, endDate)
               state.monthOption = monthOption
               emit('initializeMonthOption', monthOption)
