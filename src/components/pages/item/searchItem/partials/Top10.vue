@@ -31,8 +31,8 @@ const { popover } = toRefs(state)
  * @emits loadSaveData - 発火イベント
  */
  const loadSaveData = (index) => {
-  if (popover) {
-    popover.hide()
+  if (state.popover) {
+    state.popover.hide()
   }
   emits('loadSaveData', index)
 }

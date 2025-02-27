@@ -274,8 +274,8 @@ import {
   saveSearchItemCondition,
   syncSearchItemConditionLocalStorage,
   loadSearchItemFromLocalStorage,
-  checkSearchConditionLoadDataUtil,
-  updateSearchConditionUtil
+  validateInvalidPropertiesAmazonUtil,
+  updateSearchConditionAmazonUtil
 } from '@/util/'
 
 export default defineComponent({
@@ -288,7 +288,7 @@ export default defineComponent({
     CategoryCascade,
     SaveLoadResetCondition
   },
-  emits: ['searchAmazon'],
+  emits: ['searchAmazon', 'updateCalculation'],
   injects: ['showDialog', 'checkedName', 'formSize', 'searchParams'],
   setup(_, { emit }) {
     const route = useRoute()
@@ -419,8 +419,11 @@ export default defineComponent({
       }
     }, 500)
     function getCategory(category, flag) {
+      // TODO: ALLがない場合がある
+      console.log(category)
       state.cidPath = category
     }
+
     function reset() {
       state.showCategory = false
       state.cidPath = ''
@@ -477,17 +480,17 @@ export default defineComponent({
       state.categoryTitles = string
     }
 
-    // TODO: amazon対応
     // index.vue または loadSaveData からも参照されている emit
     const updateCondition = (saveData) => {
-      const searchCondition = updateSearchConditionUtil(params.value, saveData)
+      const searchCondition = updateSearchConditionAmazonUtil(params.value, saveData)
+      // TODO: cid_Path が undefined の場合（ALL）はどうする？
+      console.log(searchCondition.cid_path)
       if (searchCondition.cid_path) {
         // CategoryCascade.vue の初期化関数を実行
         state.categoryCascade.initFormsByLocalStorage(searchCondition.cid_path)
       }
     }
 
-    // TODO: amazon対応
     // SaveLoadResetCondition からの emit
     const saveCondition = (name, description, categoryName) => {
       const saveDatas = loadSearchItemFromLocalStorage(state.market) ?? []
@@ -504,14 +507,12 @@ export default defineComponent({
       syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
     }
 
-    // TODO: amazon対応
     // SaveLoadResetCondition からの emit
     const updateSaveData = (newData) => {
       state.saveDatas = newData
       syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
     }
 
-    // TODO: amazon対応
     // SaveLoadResetCondition からの emit
     const deleteSaveData = (index) => {
       if (index === null) {
@@ -521,96 +522,131 @@ export default defineComponent({
       syncSearchItemConditionLocalStorage(state.saveDatas, state.market)
     }
 
-    // TODO: amazon対応
     // SaveLoadResetCondition からの emit
     const loadSaveData = (index) => {
-      const checkedData = checkSearchConditionLoadDataUtil(state.saveDatas[index].saveData)
+      const checkedData = validateInvalidPropertiesAmazonUtil(state.saveDatas[index].saveData)
       updateCondition(checkedData)
       const calculation = state.saveDatas[index].saveData.storeCalculation
       emit('updateCalculation', calculation)
     }
 
-    // life cycle
-    onMounted(async () => {
-      const paramsForCheck = {
-          product_type: "all",
-          cid_path: "",
-          market: "amazontree"
+    /**
+     * 初期データをチェックして設定します。
+     * この関数は、クエリパラメータまたはローカルストレージを元に状態を初期化します。
+     * @async
+     * @function
+     * @returns {Promise<void>} なし
+     */
+    const checkAndSetInitialData = async () => {
+      const params = {
+        product_type: "all",
+        cid_path: "",
+        market: "amazontree"
       }
       if (route?.query?.cid_path) {
-        const cidPath = decodeURIComponent(route.query.cid_path)
-        // cidPathの権限をチェックする
-        const res = await checkCidPath(paramsForCheck,cidPath);
-        if (res) {
-          state.cidPath = cidPath
-          state.itemIncludeKeyword = decodeURIComponent(
-            route?.query?.item_keyword_like || ''
-          )
-          state.shopName = decodeURIComponent(route?.query?.shop_title || '')
-          const params = {
-            item_keyword_like: state.itemIncludeKeyword,
-            cid_path: state.cidPath,
-            shop_keyword_like: state.shopName,
-            curPage: 1
-          };
-          localStorage.setItem(
-            state.market + 'itemSearchCondition',
-            JSON.stringify(params)
-          );
-          state.showCategory = true;
-        } else {
-          reset()
+        await initializeStateFromQuery(params)
+      } else {
+        await initializeStateFromLocalStorage(params)
+      }
+      state.showCategory = true
+    }
+
+    /**
+     * クエリパラメータから状態を初期化します。
+     * クエリから取得したデータを使用して、状態とローカルストレージを更新します。
+     * @async
+     * @function
+     * @param {Object} params - 初期化に使用するパラメータ
+     * @param {string} params.product_type - 製品のタイプ
+     * @param {string} params.cid_path - カテゴリIDのパス
+     * @param {string} params.market - 現在の市場の名称
+     * @returns {Promise<void>} なし
+     */
+    const initializeStateFromQuery = async (params) => {
+      const cidPath = decodeURIComponent(route.query.cid_path)
+      const res = await checkCidPath(params, cidPath)
+      if (res) {
+        state.cidPath = cidPath;
+        state.itemIncludeKeyword = decodeURIComponent(route?.query?.item_keyword_like || '')
+        state.shopName = decodeURIComponent(route?.query?.shop_title || '')
+        const obj = {
+          item_keyword_like: state.itemIncludeKeyword,
+          cid_path: state.cidPath,
+          shop_keyword_like: state.shopName,
+          curPage: 1
         }
+        localStorage.setItem(state.market + 'itemSearchCondition', JSON.stringify(obj))
         router.push({ name: 'searchItem', query: { Cpage: state.market } })
       } else {
-        if (getLocal(state.market + 'itemSearchCondition')) {
-          const obj = getLocal(state.market + 'itemSearchCondition')
-          if (obj.cid_path !== ''){
-            // cidPathの権限をチェックする
-            const res = await checkCidPath(paramsForCheck,obj.cid_path);
-            if (res) {
-              state.cidPath = obj.cid_path
-              state.brand = obj.tag_keyword_like
-              state.itemIncludeKeyword = obj.item_keyword_like
-              state.itemExcludeKeyword = obj.item_keyword_cut
-              state.price1 = obj.price_start ? obj.price_start * 1 : ''
-              state.price2 = obj.price_end ? obj.price_end * 1 : ''
-              state.sale1 = obj.last_30_sales_start
-                ? parseInt(obj.last_30_sales_start / 1000) + ''
-                : ''
-              state.sale2 = obj.last_30_sales_end
-                ? parseInt(obj.last_30_sales_end / 1000) + ''
-                : ''
-              state.review1 = obj.review_num_start || ''
-              state.review2 = obj.review_num_end || ''
-              state.inventory = obj.has_inventory || ''
-              state.advertise = obj.has_ads || ''
-              state.jancode = obj.jan || ''
-              state.asin = obj.asin || ''
-              state.curPage = obj.curPage || 1
-              state.reviewRate1 = obj.review_rate_start || ''
-              state.reviewRate2 = obj.review_rate_end || ''
-              state.shopCount1 = obj.shop_count_start || ''
-              state.shopCount2 = obj.shop_count_end || ''
-              state.shopFbaCount1 = obj.shop_fba_count_start || ''
-              state.shopFbaCount2 = obj.shop_fba_count_end || ''
-              state.excludeAmazonRetail = obj.amazon_self
-            } else {
-              state.cidPath = '';
-              state.curPage = 1;
-            }
-          }else{
-            state.cidPath = '';
-            state.curPage = 1;
-          }
-        }
-        state.showCategory = true;
-        submitForm(state.curPage)
+        reset()
       }
+    }
+
+    /**
+     * ローカルストレージから状態を初期化します。ストレージ内の保存済み条件を確認して、状態を更新します。
+     * @async
+     * @function
+     * @param {Object} params - 初期化に使用するパラメータ
+     * @param {string} params.product_type - 製品のタイプ
+     * @param {string} params.cid_path - カテゴリIDのパス
+     * @param {string} params.market - 現在の市場の名称
+     * @returns {Promise<void>} なし
+     */
+    const initializeStateFromLocalStorage = async (params) => {
+      if (getLocal(state.market + 'itemSearchCondition')) {
+        const obj = getLocal(state.market + 'itemSearchCondition')
+        if (obj.cid_path !== ''){
+          const res = await checkCidPath(params, obj.cid_path)
+          if (res) {
+            Object.assign(state, {
+              cidPath: obj.cid_path,
+              brand: obj.tag_keyword_like,
+              itemIncludeKeyword: obj.item_keyword_like,
+              itemExcludeKeyword: obj.item_keyword_cut,
+              price1: obj.price_start ? obj.price_start * 1 : '',
+              price2: obj.price_end ? obj.price_end * 1 : '',
+              sale1: obj.last_30_sales_start ? parseInt(obj.last_30_sales_start / 1000) + '' : '',
+              sale2: obj.last_30_sales_end ? parseInt(obj.last_30_sales_end / 1000) + '' : '',
+              review1: obj.review_num_start || '',
+              review2: obj.review_num_end || '',
+              inventory: obj.has_inventory || '',
+              advertise: obj.has_ads || '',
+              jancode: obj.jan || '',
+              asin: obj.asin || '',
+              curPage: obj.curPage || 1,
+              reviewRate1: obj.review_rate_start || '',
+              reviewRate2: obj.review_rate_end || '',
+              shopCount1: obj.shop_count_start || '',
+              shopCount2: obj.shop_count_end || '',
+              shopFbaCount1: obj.shop_fba_count_start || '',
+              shopFbaCount2: obj.shop_fba_count_end || '',
+              excludeAmazonRetail: obj.amazon_self
+            })
+          } else {
+            state.cidPath = ''
+            state.curPage = 1
+          }
+        } else {
+          state.cidPath = ''
+          state.curPage = 1
+        }
+      }
+      submitForm(state.curPage)
+    }
+
+    // life cycle
+    onMounted(async () => {
+      await checkAndSetInitialData();
+      state.saveDatas = loadSearchItemFromLocalStorage(state.market) ?? []
+      state.breadCrumb = [
+        { title: $t('$searchItem') }
+      ]
     })
+
     function formatterNum(key) {
       state[key] = (state[key] + '').replace(/\D/g, '')
     }
+
     return {
       getCategory,
       rules,

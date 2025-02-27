@@ -23,7 +23,8 @@ export const fetchDataPlanning = async (context) => {
     const data = await res.json()
     await context.dispatch('parserDataPlanning', data)
   } catch (e) {
-    throw new Error('planning tasks parser error:' + e)
+    // TODO: もとに戻す
+    // throw new Error('planning tasks parser error:' + e)
   }
 }
 
@@ -52,7 +53,8 @@ export const fetchDataDone = async (context) => {
     const data = await res.json()
     context.dispatch('parserDataDone', data)
   } catch (e) {
-    throw new Error('done tasks parser error:' + e)
+    // TODO: 後で元に戻す
+    // throw new Error('done tasks parser error:' + e)
   }
 }
 

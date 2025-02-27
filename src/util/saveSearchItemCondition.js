@@ -205,7 +205,7 @@ export const createSearchItemDescription = (params, categoryTitles) => {
  * @returns {Object} 修正されたデータオブジェクト。
  *
  */
-export const checkSearchConditionLoadDataUtil = (data) => {
+export const validateInvalidPropertiesUtil = (data) => {
   const names = [
     { name: 'cid_path', func: isCidPath },
     { name: 'market', func: isMarketValid },
@@ -233,6 +233,68 @@ export const checkSearchConditionLoadDataUtil = (data) => {
   })
   return data
 }
+
+/**
+ * データの各プロパティが正しいかどうかを検証し、不正なプロパティにはDEL_FLAGを設定します。Amazon版
+ *
+ * @param {Object} data - 検証するデータオブジェクト。データオブジェクトには複数のキーと値が含まれます。
+ * @param {string} data.cid_path - CIDパスを示す文字列。
+ * @param {string} data.market - 市場名を示す文字列。
+ * @param {string} data.item_keyword_cut - アイテムキーワードの前方一致を示す文字列。
+ * @param {string} data.item_keyword_like - アイテムキーワードの部分一致を示す文字列。
+ * @param {string} data.jan - JANコードを示す数値（文字列）。
+ * @param {string} data.last_30_sales_end - 過去30日の売上終了値を示す数値（文字列）。
+ * @param {string} data.last_30_sales_start - 過去30日の売上開始値を示す数値（文字列）。
+ * @param {string} data.price_start - 価格範囲の開始値を示す数値（文字列）。
+ * @param {string} data.price_end - 価格範囲の終了値を示す数値（文字列）。
+ * @param {string} data.review_num_start - レビュー数の開始値を示す数値（文字列）。
+ * @param {string} data.review_num_end - レビュー数の終了値を示す数値（文字列）。
+ * @param {string} data.storeCalculation - ストア計算のバージョンを示す文字列。
+ * @param {string} data.tag_keyword_like - タグキーワードの部分一致を示す文字列。
+ * @param {string} data.asin - asin
+ * @param {string} data.review_rate_start - review
+ * @param {string} data.review_rate_end - review
+ * @param {string} data.shop_count_start - shop
+ * @param {string} data.shop_count_end - shop
+ * @param {string} data.shop_fba_count_start - fba
+ * @param {string} data.shop_fba_count_end -fba
+ * @param {string} data.amazon_self - retail
+ * @returns {Object} 修正されたデータオブジェクト。
+ *
+ */
+export const validateInvalidPropertiesAmazonUtil = (data) => {
+  const names = [
+    { name: 'cid_path', func: isCidPath },
+    { name: 'market', func: isMarketValid },
+    { name: 'item_keyword_cut', func: isString},
+    { name: 'item_keyword_like', func: isString},
+    { name: 'jan', func: isNumeric},
+    { name: 'last_30_sales_end', func: isNumeric},
+    { name: 'last_30_sales_start', func: isNumeric},
+    { name: 'price_start',      func: isNumeric },
+    { name: 'price_end',        func: isNumeric },
+    { name: 'review_num_end', func: isNumeric},
+    { name: 'review_num_start', func: isNumeric},
+    { name: 'storeCalculation', func: isValidCalculationVersion},
+    { name: 'tag_keyword_like', func: isString},
+    { name: 'asin', func: isString},
+    { name: 'review_rate_start', func: isNumeric},
+    { name: 'review_rate_end', func: isNumeric},
+    { name: 'shop_count_start', func: isNumeric},
+    { name: 'shop_count_end', func: isNumeric},
+    { name: 'shop_fba_count_start', func: isNumeric},
+    { name: 'shop_fba_count_end', func: isNumeric},
+    { name: 'amazon_self', func: isNotUndefined},
+  ]
+
+  names.forEach(({ name, func }) => {
+    if (!func(data[name])) {
+      data[name] = FLAGS.DEL_FLAG
+    }
+  })
+  return data
+}
+
 
 /**
  * 条件オブジェクトを更新する。
@@ -276,6 +338,75 @@ export const updateSearchConditionUtil = (params, saveData) => {
     'shop_keyword_like',
     'storeCalculation',
     'tag_keyword_like'
+  ]
+  const data = params
+  items.forEach((item) => {
+    if (saveData[item] === FLAGS.DEL_FLAG) {
+      delete data[item]
+    } else {
+      data[item] = saveData[item]
+    }
+  })
+  delete data.curPage
+  delete data.dl_type
+  delete data.order_type
+  delete data.sort_type
+
+  return data
+}
+
+/**
+ * 条件オブジェクトを更新する。Amazon版
+ *
+ * @param {Object} params - 商品検索の条件
+ * @param {Object} saveData - 特定のセーブデータ
+ * @returns {Object} 更新された商品検索条件。以下のプロパティを含む:
+ * @property {string} item_keyword_cut - 商品名キーワードの一部を表す。
+ * @property {string} item_keyword_like - 商品名に類似するキーワードを表す。
+ * @property {string} jan - JANコードを表す。
+ * @property {string} last_30_sales_end - 過去30日間の販売終了日を表す。
+ * @property {string} last_30_sales_start - 過去30日間の販売開始日を表す。
+ * @property {string} market - 市場名（例: "rakuten"）を表す。
+ * @property {string} price_end - 価格の上限を表す。
+ * @property {string} price_start - 価格の下限を表す。
+ * @property {string} review_num_end - レビュー数の上限を表す。
+ * @property {string} review_num_start - レビュー数の下限を表す。
+ * @property {string} storeCalculation - ストア計算のバージョン（例: "v2"）を表す。
+ * @property {string} tag_keyword_like - タグに類似するキーワードを表す。
+ * @property {string} data.asin - asin
+ * @property {string} data.review_rate_start - review
+ * @property {string} data.review_rate_end - review
+ * @property {string} data.shop_count_start - shop
+ * @property {string} data.shop_count_end - shop
+ * @property {string} data.shop_fba_count_start - fba
+ * @property {string} data.shop_fba_count_end -fba
+ * @property {string} data.amazon_self - retail
+ */
+export const updateSearchConditionAmazonUtil = (params, saveData) => {
+  // TODO: cidPathが空白の時に元に戻らない
+
+  const items = [
+    'cid_path',
+    'market',
+    'item_keyword_cut',
+    'item_keyword_like',
+    'jan',
+    'last_30_sales_end',
+    'last_30_sales_start',
+    'price_start',
+    'price_end',
+    'review_num_end',
+    'review_num_start',
+    'storeCalculation',
+    'tag_keyword_like',
+    'asin',
+    'review_rate_start',
+    'review_rate_end',
+    'shop_count_start',
+    'shop_count_end',
+    'shop_fba_count_start',
+    'shop_fba_count_end',
+    'amazon_self'
   ]
   const data = params
   items.forEach((item) => {

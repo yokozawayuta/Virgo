@@ -206,7 +206,7 @@ import {
   saveSearchItemCondition,
   syncSearchItemConditionLocalStorage,
   loadSearchItemFromLocalStorage,
-  checkSearchConditionLoadDataUtil,
+  validateInvalidPropertiesUtil,
   updateSearchConditionUtil,
   geneValidatePass
 } from '@/util/'
@@ -476,6 +476,8 @@ export default defineComponent({
     // index.vue または loadSaveData からも参照されている emit
     const updateCondition = (saveData) => {
       const searchCondition = updateSearchConditionUtil(params.value, saveData)
+      // TODO: cid_Path が undefined の場合（ALL）はどうする？
+      console.log(searchCondition.cid_path)
       if (searchCondition.cid_path) {
         // CategoryCascade.vue の初期化関数を実行
         state.categoryCascade.initFormsByLocalStorage(searchCondition.cid_path)
@@ -515,7 +517,7 @@ export default defineComponent({
 
     // SaveLoadResetCondition からの emit
     const loadSaveData = (index) => {
-      const checkedData = checkSearchConditionLoadDataUtil(state.saveDatas[index].saveData)
+      const checkedData = validateInvalidPropertiesUtil(state.saveDatas[index].saveData)
       updateCondition(checkedData)
       const calculation = state.saveDatas[index].saveData.storeCalculation
       emit('updateCalculation', calculation)
