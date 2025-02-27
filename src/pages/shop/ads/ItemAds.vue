@@ -259,7 +259,10 @@ export default {
       } else {
         params.ad_type = state.adType + '-' + state.adType1
         params.date_start = state.dateStart
-        params.date_end = state.adType === '' ? state.dateEnd : state.dateStart
+        params.date_end =
+          hasAdType.value && !isOnlyMonth && !isNotDateQuery
+            ? state.dateStart
+            : state.dateEnd
         params.unique_item_codes = state.unique_item_code
           ? [state.unique_item_code]
           : []
