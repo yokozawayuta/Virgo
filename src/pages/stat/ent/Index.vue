@@ -547,16 +547,21 @@ export default {
       }
     }
 
+    // 次のタブがタグに関連するタブならそのタブに遷移させる
     // タグID、タググループIDのどちらかありの場合は、人気商品に遷移させる
-    // タグID、タググループIDどちらもなしの場合かつタグ情勢とタグシェアの場合は、ジャンル規模に遷移させる
     function switchTabForTagSearch() {
-      const nextTabType =
-        isTagGroup.value || isTag.value
-          ? TabType.HOT_ITEM
-          : state.tab === TabType.MAKER_SCALE ||
-            state.tab === TabType.MAKER_TREND
-          ? TabType.SCALE
-          : state.tab
+      const isTagRelatedTab = [
+        TabType.MAKER_SCALE,
+        TabType.MAKER_TREND,
+        TabType.SHOP
+      ].includes(state.tab)
+      const isSwitchToHotItem = isTagGroup.value || isTag.value
+
+      const nextTabType = isTagRelatedTab
+        ? state.tab
+        : isSwitchToHotItem
+        ? TabType.HOT_ITEM
+        : state.tab
 
       if (state.tab !== nextTabType) {
         state.tab = nextTabType
