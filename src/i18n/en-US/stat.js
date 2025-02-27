@@ -52,9 +52,9 @@ const trend = {
   $trend_index16: 'Select Period',
   $trend_index17: 'Display Option',
   $trend_index18: 'Top 20 Brands',
-  $trend_index19: 'Select genre...',
-  $trend_index20: 'Search genre',
-  $trend_index21: 'Show deleted genre',
+  $trend_index19: 'Select category...',
+  $trend_index20: 'Search category',
+  $trend_index21: 'Show deleted category',
 
   $trend_line8: 'Transaction Amount Trend',
   $trend_line9: 'Month-over-Month',
