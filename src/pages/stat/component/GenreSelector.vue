@@ -29,7 +29,7 @@
       <div class="switch-label">{{ $t('$trend_index21') }}</div>
     </div>
 
-    <div v-if="market === 'rakuten'">
+    <div v-if="isShowTagSelector">
       <div class="grid-item-flex">
         <label class="label">{{ $t('$tagInfo') }}</label>
         <div class="flex-grow">
@@ -100,6 +100,29 @@ export default defineComponent({
       showDeleted: false,
       tagData: [],
       loadingTag: false
+    })
+
+    const TabTypeRelatedTag = {
+      // 人気ショップ
+      SHOP: '4',
+      // 人気商品
+      HOT_ITEM: '5',
+      // タグシェア
+      MAKER_SCALE: '8',
+      // タグ情勢
+      MAKER_TREND: '9'
+    }
+
+    const isShowTagSelector = computed(() => {
+      const isTagRelatedTab = [
+        TabTypeRelatedTag.SHOP,
+        TabTypeRelatedTag.HOT_ITEM,
+        TabTypeRelatedTag.MAKER_SCALE,
+        TabTypeRelatedTag.MAKER_TREND
+      ].includes(props.tab)
+      const isRakuten = props.market === 'rakuten'
+
+      return isTagRelatedTab && isRakuten
     })
 
     watch(
@@ -292,7 +315,8 @@ export default defineComponent({
       handleSelectTag,
       resetTagData,
       tagMenuData,
-      handleSelectSearchedGenre
+      handleSelectSearchedGenre,
+      isShowTagSelector
     }
   }
 })
