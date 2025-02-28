@@ -2,7 +2,7 @@
   <div>
     <Toggle fullWidth="true">
       <template #title>
-        {{ $t('$stat_show_category') }}
+        {{ $t('$detailParams') }}
       </template>
       <template #content>
         <!-- JAN別人気商品・人気商品・人気ショップタブ -->
