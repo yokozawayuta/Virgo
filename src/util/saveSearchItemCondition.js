@@ -32,7 +32,8 @@ const UI_TEXT = {
 const MALL = {
   Rakuten: 'rakuten',
   Yahoo: 'yahoo',
-  Amazon: 'amazontree',
+  Amazon: 'amazon',
+  AmazonTree: 'amazontree'
 }
 
 /**
@@ -148,9 +149,9 @@ export const syncSearchItemConditionLocalStorage = (saveData, market) => {
 export const createSearchItemDescription = (params, categoryTitles) => {
 
   const genre = categoryTitles ? `${categoryTitles}/` : `${UI_TEXT.AllGenre}/`
-  const jan = params.jan ? `${params.jan}` : ''
+  const jan = params.jan ? `${params.jan}/` : ''
   const shopKeywordLike = params.shop_keyword_like ? `${params.shop_keyword_like}/` : ''
-  const itemKeywordLike = params.item_keyword_like ? `${params.item_keyword_like}` : ''
+  const itemKeywordLike = params.item_keyword_like ? `${params.item_keyword_like}/` : ''
   const priceStart = params.price_start ? `¥${params.price_start}` : '¥0'
   const priceEnd = params.price_end ? `¥${params.price_end}` : ''
   const price = `${priceStart}~${priceEnd}/`
@@ -169,7 +170,7 @@ export const createSearchItemDescription = (params, categoryTitles) => {
     cPage = MALL.Rakuten
   } else if (params.market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (params.market === MALL.Amazon) {
+  } else if (params.market === MALL.Amazon || params.market === MALL.AmazonTree) {
     cPage = 'amazon'
   }
   const storeCalculation = store.state.example.calculation[cPage] || ''
@@ -383,7 +384,7 @@ export const updateSearchConditionUtil = (params, saveData) => {
  * @property {string} data.amazon_self - retail
  */
 export const updateSearchConditionAmazonUtil = (params, saveData) => {
-  // TODO: cidPathが空白の時に元に戻らない
+  // TODO: 値が戻らない。
 
   const items = [
     'cid_path',

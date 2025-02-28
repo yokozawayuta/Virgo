@@ -8,7 +8,8 @@ const ENT = 'ent'
 const MALL = {
   Rakuten: 'rakuten',
   Yahoo: 'yahoo',
-  Amazon: 'amazontree',
+  Amazon: 'amazon',
+  AmazonTree: 'amazontree'
 }
 export const FLAGS = {
   DEL_FLAG: 'delete',
@@ -286,7 +287,7 @@ export const publishSharedUrlUtil = (saveDatas, market, path) => {
     cPage = MALL.Rakuten
   } else if (market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (market === MALL.Amazon) {
+  } else if (market === MALL.Amazon || market === MALL.AmazonTree) {
     cPage = 'amazon'
   }
 
@@ -843,7 +844,7 @@ export const createDescription = (condition, breadCrumb) => {
     cPage = MALL.Rakuten
   } else if (condition.market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (condition.market === MALL.Amazon) {
+  } else if (condition.market === MALL.Amazon || condition.market === MALL.AmazonTree) {
     cPage = 'amazon'
   }
   const storeCalculation = store.state.example.calculation[cPage] || ''
@@ -869,7 +870,7 @@ export const getStoreCalc = (market, calculation) => {
     cPage = MALL.Rakuten
   } else if (market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (market === MALL.Amazon) {
+  } else if (market === MALL.Amazon || market === MALL.AmazonTree) {
     cPage = 'amazon'
   }
   const storeCalculation = calculation || ''
