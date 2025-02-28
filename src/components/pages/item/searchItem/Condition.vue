@@ -208,7 +208,6 @@ import {
   loadSearchItemFromLocalStorage,
   validateInvalidPropertiesUtil,
   updateSearchConditionUtil,
-  geneValidatePass
 } from '@/util/'
 
 export default defineComponent({
@@ -276,6 +275,24 @@ export default defineComponent({
       categoryTitles: '',
       categoryCascade: {}
     })
+
+    const geneValidatePass = (type) => {
+      const validatePass = (rule, value, callback) => {
+        if (
+          ![undefined, ''].includes(state[type + '1']) &&
+          ![undefined, ''].includes(state[type + '2'])
+        ) {
+          if (state[type + '1'] * 1 > state[type + '2'] * 1) {
+            callback(new Error($t('$shop_search_24')))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      }
+      return validatePass
+    }
 
     const rules = reactive({
       sales: [{ validator: geneValidatePass('sale', state), trigger: 'blur' }],
@@ -482,6 +499,21 @@ export default defineComponent({
         state.cidPath ={}
         state.categoryCascade.init(true)
       }
+      state.cidPath = saveData.cid_path || ''
+      state.shopName = saveData.shop_keyword_like || ''
+      state.shopNameExcludeKeyword = saveData.shop_keyword_cut || ''
+      state.itemIncludeKeyword = saveData.item_keyword_like || ''
+      state.itemExcludeKeyword = saveData.item_keyword_cut || ''
+      state.price1 = saveData.price_start || ''
+      state.price2 = saveData.price_end || ''
+      state.sale1 = (saveData.last_30_sales_start / 1000) || ''
+      state.sale2 = (saveData.last_30_sales_end / 1000) || ''
+      state.review1 = saveData.review_num_start || ''
+      state.review2 = saveData.review_num_end || ''
+      state.tag = saveData.tag_keyword_like || ''
+      state.inventory = saveData.has_inventory !== undefined ? saveData.has_inventory : ''
+      state.advertise = saveData.has_ads !== undefined ? saveData.has_ads : ''
+      state.jancode = saveData.jan || ''
     }
 
     // SaveLoadResetCondition からの emit

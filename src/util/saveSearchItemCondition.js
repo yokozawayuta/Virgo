@@ -343,7 +343,7 @@ export const updateSearchConditionUtil = (params, saveData) => {
   const data = params
   items.forEach((item) => {
     if (saveData[item] === FLAGS.DEL_FLAG) {
-      delete data[item]
+      delete saveData[item]
     } else {
       data[item] = saveData[item]
     }
@@ -373,7 +373,7 @@ export const updateSearchConditionUtil = (params, saveData) => {
  * @property {string} review_num_end - レビュー数の上限を表す。
  * @property {string} review_num_start - レビュー数の下限を表す。
  * @property {string} storeCalculation - ストア計算のバージョン（例: "v2"）を表す。
- * @property {string} tag_keyword_like - タグに類似するキーワードを表す。
+ * @property {string} brand - brand
  * @property {string} data.asin - asin
  * @property {string} data.review_rate_start - review
  * @property {string} data.review_rate_end - review
@@ -384,8 +384,6 @@ export const updateSearchConditionUtil = (params, saveData) => {
  * @property {string} data.amazon_self - retail
  */
 export const updateSearchConditionAmazonUtil = (params, saveData) => {
-  // TODO: 値が戻らない。
-
   const items = [
     'cid_path',
     'market',
@@ -399,7 +397,7 @@ export const updateSearchConditionAmazonUtil = (params, saveData) => {
     'review_num_end',
     'review_num_start',
     'storeCalculation',
-    'tag_keyword_like',
+    'brand',
     'asin',
     'review_rate_start',
     'review_rate_end',
@@ -410,9 +408,10 @@ export const updateSearchConditionAmazonUtil = (params, saveData) => {
     'amazon_self'
   ]
   const data = params
+
   items.forEach((item) => {
     if (saveData[item] === FLAGS.DEL_FLAG) {
-      delete data[item]
+      delete saveData[item]
     } else {
       data[item] = saveData[item]
     }
@@ -423,37 +422,4 @@ export const updateSearchConditionAmazonUtil = (params, saveData) => {
   delete data.sort_type
 
   return data
-}
-
-export const geneValidatePass = (type, state) => {
-  const validatePass = (rule, value, callback) => {
-    if (
-      ![undefined, ''].includes(state[type + '1']) &&
-      !state[type + '1'].match(/^[0-9]*$/g)
-    ) {
-      callback(new Error($t('$shop_search_24')))
-      return
-    }
-    if (
-      ![undefined, ''].includes(state[type + '2']) &&
-      !state[type + '2'].match(/^[0-9]*$/g)
-    ) {
-      callback(new Error($t('$shop_search_24')))
-      return
-    }
-
-    if (
-      ![undefined, ''].includes(state[type + '1']) &&
-      ![undefined, ''].includes(state[type + '2'])
-    ) {
-      if (state[type + '1'] * 1 > state[type + '2'] * 1) {
-        callback(new Error($t('$shop_search_24')))
-      } else {
-        callback()
-      }
-    } else {
-      callback()
-    }
-  }
-  return validatePass
 }

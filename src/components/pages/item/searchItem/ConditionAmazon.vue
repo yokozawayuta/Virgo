@@ -21,11 +21,9 @@ const emit = defineEmits( ['searchAmazon', 'updateCalculation'])
 const route = useRoute()
 const router = useRouter()
 
-const jancode = ref('')
-
 const state = reactive({
   showCategory: false,
-  // jancode: '',
+  jancode: '',
   asin: route?.query?.asin || '',
   brand: '',
   itemIncludeKeyword: '',
@@ -80,7 +78,7 @@ const params = computed(() => {
   return {
     market: state.market,
     cid_path: state.cidPath,
-    jan: jancode.value,
+    jan: state.jancode,
     asin: state.asin, // only Amazon
     brand: state.brand, // only Amazon
     item_keyword_like: state.itemIncludeKeyword,
@@ -173,7 +171,7 @@ function reset() {
   state.shopCount2 = ''
   state.shopFbaCount2 = ''
   state.shopFbaCount1 = ''
-  jancode.value = ''
+  state.jancode = ''
   state.asin = ''
   state.excludeAmazonRetail = ''
 
@@ -220,6 +218,24 @@ const updateCondition = (saveData) => {
     state.cidPath ={}
     categoryCascadeRef.value.init(true)
   }
+  state.jancode = saveData.jan || ''
+  state.asin = saveData.asin || ''
+  state.brand = saveData.brand ||''
+  state.itemIncludeKeyword = saveData.item_keyword_like || ''
+  state.itemExcludeKeyword = saveData.item_keyword_cut || ''
+  state.price1 = saveData.price_start || ''
+  state.price2 = saveData.price_end || ''
+  state.sale1 = (saveData.last_30_sales_start / 1000) || ''
+  state.sale2 = (saveData.last_30_sales_end / 1000) || ''
+  state.review1 = saveData.review_num_start || ''
+  state.review2 = saveData.review_num_end || ''
+  state.reviewRate1 = saveData.review_rate_start || ''
+  state.reviewRate2 = saveData.review_rate_end || ''
+  state.shopCount1 = saveData.shop_count_start || ''
+  state.shopCount2 = saveData.shop_count_end || ''
+  state.shopFbaCount1 = saveData.shop_fba_count_start || ''
+  state.shopFbaCount2 = saveData.shop_fba_count_end || ''
+  state.excludeAmazonRetail = saveData.amazon_self !== undefined ? saveData.amazon_self : ''
 }
 
 // SaveLoadResetCondition からの emit
@@ -367,7 +383,9 @@ const initializeStateFromLocalStorage = async (params) => {
 
 // 数字のみ
 function formatterNum(key) {
+  if (key) {
   state[key] = (state[key] + '').replace(/\D/g, '')
+  }
 }
 
 // 小数点を含む
@@ -425,7 +443,7 @@ onMounted(async () => {
           <el-col :span="24">
             <el-form-item :label="$t('$jancode')">
               <NInput
-                v-model="jancode"
+                v-model="state.jancode"
                 class="userInput"
                 name="jancode"
               />
