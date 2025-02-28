@@ -24,7 +24,7 @@ import { getChildrenList, getAllList } from '@/api/genre.js'
 export default {
   name: 'nssb',
   props: ['cidPath', 'type'],
-  emits: ['getCategoryTitles'],
+  emits: ['getCategoryTitles', 'callback'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({

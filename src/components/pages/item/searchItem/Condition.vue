@@ -18,7 +18,7 @@
                 @callback="getCategory"
                 @getCategoryTitles="getCategoryTitles"
                 ref="categoryCascade"
-              ></CategoryCascade>
+              />
             </el-form-item>
           </el-col>
           <el-col :span="10" v-if="hasJANController">
@@ -476,11 +476,11 @@ export default defineComponent({
     // index.vue または loadSaveData からも参照されている emit
     const updateCondition = (saveData) => {
       const searchCondition = updateSearchConditionUtil(params.value, saveData)
-      // TODO: cid_Path が undefined の場合（ALL）はどうする？
-      console.log(searchCondition.cid_path)
       if (searchCondition.cid_path) {
-        // CategoryCascade.vue の初期化関数を実行
         state.categoryCascade.initFormsByLocalStorage(searchCondition.cid_path)
+      } else {
+        state.cidPath ={}
+        state.categoryCascade.init(true)
       }
     }
 
