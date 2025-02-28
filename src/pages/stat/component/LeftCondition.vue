@@ -274,6 +274,11 @@
       </div>
     </div>
   </div>
+
+  <a :href="npsUrl" target="_blank" >
+    <img src="../../../assets/img/nps.png" alt="アンケート" style="width: 100%;border-radius:4px"/>
+  </a>
+
   <div class="condition" v-if="showSurveyFlag" style="padding: 0px;">
     <a :href="surveyUrl" target="_blank" >
       <img src="../../../assets/img/survey.png" alt="アンケート" style="width: 100%;border-radius:4px"/>
@@ -397,6 +402,7 @@ export default {
       parentArr: [],
       filterTreeLabel: false,
       tagRef: null,
+      npsUrl :'https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx',
       surveyUrl : `${process.env.BASEURL}/survey/survey`,
       showSurveyFlag : false
     })
