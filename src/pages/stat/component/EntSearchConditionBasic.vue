@@ -14,6 +14,14 @@
             @onSelectTag="handleSelectTag"
             :tab="tab"
           />
+          <div class="field-wrapper-center" v-if="isPriceSegmentNumActivated">
+            <label class="field-label">{{ $t('$trend_index2') }}</label>
+            <NSelect
+              v-model="price_segment_num"
+              :dataList="priceSegmentList"
+              @change="handleChangePanelCondition"
+            ></NSelect>
+          </div>
         </div>
         <div>
           <div class="standard-flex standard-margin-bottom">
@@ -65,17 +73,6 @@
                 ></NSelect>
               </div>
             </div>
-          </div>
-          <div
-            class="field-wrapper-center"
-            v-if="segment_type === 'price_segment'"
-          >
-            <label class="field-label">{{ $t('$trend_index2') }}</label>
-            <NSelect
-              v-model="price_segment_num"
-              :dataList="priceSegmentList"
-              @change="handleChangePanelCondition"
-            ></NSelect>
           </div>
         </div>
       </div>
@@ -306,6 +303,13 @@ export default {
       }
     )
 
+    const isPriceSegmentNumActivated = computed(() => {
+      return (
+        state.segment_type === 'price_segment' &&
+        [1, 2].includes(Number(props.tab))
+      )
+    })
+
     return {
       ...toRefs(state),
       segmentList,
@@ -317,7 +321,8 @@ export default {
       showList,
       handleChangeShowType,
       handleChangePanelCondition,
-      priceSegmentList
+      priceSegmentList,
+      isPriceSegmentNumActivated
     }
   }
 }
