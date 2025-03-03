@@ -1,5 +1,5 @@
 <script setup>
-import { ref, inject, reactive, computed, onMounted, watchEffect } from 'vue'
+import { ref, inject, reactive, computed, onMounted, watchEffect, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { debounce } from 'lodash'
@@ -132,29 +132,32 @@ const rules = computed(() => ({
 }))
 
 // 二重送信を防止したsubmit
-const submitForm = debounce(async (Page) => {
+const submitForm = async (Page) => {
   uiState.curPage = Page
   if (formRef.value) {
     try {
-      await formRef.value.validate();
+      await formRef.value.validate()
       uiState.injectSearchParams = params;
       localStorage.setItem(
         `${formData.market}itemSearchCondition`,
-        JSON.stringify(params)
-      );
+        JSON.stringify(params.value)
+      )
       emit('searchAmazon')
-    } catch (error) {}
+    } catch (error) {
+      console.error('フォームのバリデーションエラー:', error)
+    }
   }
-}, 500)
+}
+const debouncedSubmitForm = debounce(submitForm, 500)
 
 // カテゴリを取得する
 function getCategory(category, flag) {
   formData.cidPath = category
 }
 
-// TODO: カテゴリーがもとに戻らない
 // 検索条件をリセット
 function reset() {
+  uiState.showCategory = false
   Object.assign(formData, {
     jancode: '',
     asin: '',
@@ -178,7 +181,9 @@ function reset() {
   })
 
   localStorage.removeItem(`${formData.market}itemSearchCondition`)
-  uiState.showCategory = true
+  nextTick(() => {
+    uiState.showCategory = true
+  })
 }
 
 // JanCodeオプションが利用可能かを判定する
@@ -196,13 +201,18 @@ const hasJANController = computed(() => {
 
 // cidPathが正しいかどうか判定する
 async function checkCidPath(params,cidPath)  {
-  const res = await getChildrenList(params)
-  if (res.data.code === 20000) {
-    const result = res.data.data.children.filter((item) => {
-      return (item.status.type === 0) && (cidPath.indexOf(item.cid_path) > -1)
-    })
-    return result.length > 0
-  } else {
+  try {
+    const res = await getChildrenList(params)
+    if (res.data.code === 20000) {
+      const result = res.data.data.children.filter((item) => {
+        return (item.status.type === 0) && (cidPath.indexOf(item.cid_path) > -1)
+      })
+      return result.length > 0
+    } else {
+      return false
+    }
+  } catch (error) {
+    console.error('カテゴリ取得エラー:', error)
     return false
   }
 }
@@ -213,48 +223,61 @@ const getCategoryTitles = (string) => {
 }
 
 // index.vue または loadSaveData からも参照されている emit
-const updateCondition = (saveData) => {
-  const searchCondition = updateSearchConditionAmazonUtil(params.value, saveData)
-  if (searchCondition.cid_path) {
-    categoryCascadeRef.value.initFormsByLocalStorage(searchCondition.cid_path)
-  } else {
-    formData.cidPath =''
-    categoryCascadeRef.value.init(true)
+const updateCondition = async (saveData) => {
+  try{
+    if (!saveData) {
+      console.warn('updateCondition: saveData が未定義です。処理をスキップします。')
+      return
+    }
+
+    const searchCondition = await updateSearchConditionAmazonUtil(params.value, saveData)
+    if (searchCondition.cid_path) {
+      await categoryCascadeRef.value.initFormsByLocalStorage(searchCondition.cid_path)
+    } else {
+      formData.cidPath =''
+      await categoryCascadeRef.value.init(true)
+    }
+    formData.jancode = saveData.jan || ''
+    formData.asin = saveData.asin || ''
+    formData.brand = saveData.brand ||''
+    formData.itemIncludeKeyword = saveData.item_keyword_like || ''
+    formData.itemExcludeKeyword = saveData.item_keyword_cut || ''
+    formData.price1 = saveData.price_start || ''
+    formData.price2 = saveData.price_end || ''
+    formData.sale1 = saveData.last_30_sales_start !== undefined ? (saveData.last_30_sales_start / 1000) : ''
+    formData.sale2 = (saveData.last_30_sales_end / 1000) || ''
+    formData.review1 = saveData.review_num_start || ''
+    formData.review2 = saveData.review_num_end || ''
+    formData.reviewRate1 = saveData.review_rate_start || ''
+    formData.reviewRate2 = saveData.review_rate_end || ''
+    formData.shopCount1 = saveData.shop_count_start || ''
+    formData.shopCount2 = saveData.shop_count_end || ''
+    formData.shopFbaCount1 = saveData.shop_fba_count_start || ''
+    formData.shopFbaCount2 = saveData.shop_fba_count_end || ''
+    formData.excludeAmazonRetail = saveData.amazon_self !== undefined ? saveData.amazon_self : ''
+  } catch (error) {
+    console.error('updateCondition エラー:', error)
   }
-  formData.jancode = saveData.jan || ''
-  formData.asin = saveData.asin || ''
-  formData.brand = saveData.brand ||''
-  formData.itemIncludeKeyword = saveData.item_keyword_like || ''
-  formData.itemExcludeKeyword = saveData.item_keyword_cut || ''
-  formData.price1 = saveData.price_start || ''
-  formData.price2 = saveData.price_end || ''
-  formData.sale1 = saveData.last_30_sales_start !== undefined ? (saveData.last_30_sales_start / 1000) : ''
-  formData.sale2 = (saveData.last_30_sales_end / 1000) || ''
-  formData.review1 = saveData.review_num_start || ''
-  formData.review2 = saveData.review_num_end || ''
-  formData.reviewRate1 = saveData.review_rate_start || ''
-  formData.reviewRate2 = saveData.review_rate_end || ''
-  formData.shopCount1 = saveData.shop_count_start || ''
-  formData.shopCount2 = saveData.shop_count_end || ''
-  formData.shopFbaCount1 = saveData.shop_fba_count_start || ''
-  formData.shopFbaCount2 = saveData.shop_fba_count_end || ''
-  formData.excludeAmazonRetail = saveData.amazon_self !== undefined ? saveData.amazon_self : ''
 }
 
 // SaveLoadResetCondition からの emit
-const saveCondition = (name, description, categoryName) => {
-  const saveDatas = loadSearchItemFromLocalStorage(formData.market) ?? []
-  const storeCalculation = store.state.example.calculation[formData.market] || ''
+const saveCondition = async (name, description, categoryName) => {
+  try {
+    const saveDatas = loadSearchItemFromLocalStorage(formData.market) ?? []
+    const storeCalculation = store.state.example.calculation[formData.market] || ''
 
-  uiState.saveDatas = saveSearchItemCondition(
-    name,
-    description,
-    params.value,
-    saveDatas,
-    storeCalculation,
-    categoryName
-  )
-  syncSearchItemConditionLocalStorage(uiState.saveDatas, formData.market)
+    uiState.saveDatas = await saveSearchItemCondition(
+      name,
+      description,
+      params.value,
+      saveDatas,
+      storeCalculation,
+      categoryName
+    )
+    syncSearchItemConditionLocalStorage(uiState.saveDatas, formData.market)
+  } catch (error) {
+    console.error('saveCondition エラー:', error)
+  }
 }
 
 // SaveLoadResetCondition からの emit
@@ -264,20 +287,32 @@ const updateSaveData = (newData) => {
 }
 
 // SaveLoadResetCondition からの emit
-const deleteSaveData = (index) => {
-  if (index === null) {
-    return
+const deleteSaveData = async (index) => {
+  try {
+    if (index === null) {
+      return
+    }
+    uiState.saveDatas.splice(index, 1)
+    await syncSearchItemConditionLocalStorage(uiState.saveDatas, formData.market)
+  } catch (error) {
+    console.error('deleteSaveData エラー:', error)
   }
-  uiState.saveDatas.splice(index, 1)
-  syncSearchItemConditionLocalStorage(uiState.saveDatas, formData.market)
 }
 
 // SaveLoadResetCondition からの emit
-const loadSaveData = (index) => {
-  const checkedData = validateInvalidPropertiesAmazonUtil(uiState.saveDatas[index].saveData)
-  updateCondition(checkedData)
-  const calculation = uiState.saveDatas[index].saveData.storeCalculation
-  emit('updateCalculation', calculation)
+const loadSaveData = async (index) => {
+  try {
+    if (!uiState.saveDatas[index]) {
+      console.warn('loadSaveData: 無効な index が指定されました:', index)
+      return
+    }
+    const checkedData = await validateInvalidPropertiesAmazonUtil(uiState.saveDatas[index].saveData)
+    updateCondition(checkedData)
+    const calculation = uiState.saveDatas[index].saveData.storeCalculation
+    emit('updateCalculation', calculation)
+  } catch (error) {
+    console.error('loadSaveData エラー:', error)
+  }
 }
 
 /**
@@ -287,18 +322,22 @@ const loadSaveData = (index) => {
  * @function
  * @returns {Promise<void>} なし
  */
-  const checkAndSetInitialData = async () => {
-  const params = {
-    product_type: "all",
-    cid_path: "",
-    market: "amazontree"
+const checkAndSetInitialData = async () => {
+  try{
+    const params = {
+      product_type: 'all',
+      cid_path: '',
+      market: 'amazontree'
+    }
+    if (route?.query?.cid_path) {
+      await initializeStateFromQuery(params)
+    } else {
+      await initializeStateFromLocalStorage(params)
+    }
+    uiState.showCategory = true
+  } catch (error){
+    console.error('初期データのエラー:', error)
   }
-  if (route?.query?.cid_path) {
-    await initializeStateFromQuery(params)
-  } else {
-    await initializeStateFromLocalStorage(params)
-  }
-  uiState.showCategory = true
 }
 
 /**
@@ -313,22 +352,26 @@ const loadSaveData = (index) => {
  * @returns {Promise<void>} なし
  */
 const initializeStateFromQuery = async (params) => {
-  const cidPath = decodeURIComponent(route.query.cid_path)
-  const res = await checkCidPath(params, cidPath)
-  if (res) {
-    formData.cidPath = cidPath;
-    formData.itemIncludeKeyword = decodeURIComponent(route?.query?.item_keyword_like || '')
-    formData.shopName = decodeURIComponent(route?.query?.shop_title || '')
-    const obj = {
-      item_keyword_like: formData.itemIncludeKeyword,
-      cid_path: formData.cidPath,
-      shop_keyword_like: formData.shopName,
-      curPage: 1
+  try {
+    const cidPath = decodeURIComponent(route.query.cid_path)
+    const res = await checkCidPath(params, cidPath)
+    if (res) {
+      formData.cidPath = cidPath;
+      formData.itemIncludeKeyword = decodeURIComponent(route?.query?.item_keyword_like || '')
+      formData.shopName = decodeURIComponent(route?.query?.shop_title || '')
+      const obj = {
+        item_keyword_like: formData.itemIncludeKeyword,
+        cid_path: formData.cidPath,
+        shop_keyword_like: formData.shopName,
+        curPage: 1
+      }
+      localStorage.setItem(formData.market + 'itemSearchCondition', JSON.stringify(obj))
+      router.push({ name: 'searchItem', query: { Cpage: formData.market } })
+    } else {
+      reset()
     }
-    localStorage.setItem(formData.market + 'itemSearchCondition', JSON.stringify(obj))
-    router.push({ name: 'searchItem', query: { Cpage: formData.market } })
-  } else {
-    reset()
+  }catch (error) {
+    console.error('クエリパラメータからの状態初期化時のエラー:', error)
   }
 }
 
@@ -343,45 +386,49 @@ const initializeStateFromQuery = async (params) => {
  * @returns {Promise<void>} なし
  */
 const initializeStateFromLocalStorage = async (params) => {
-  if (getLocal(formData.market + 'itemSearchCondition')) {
-    const obj = getLocal(formData.market + 'itemSearchCondition')
-    if (obj.cid_path !== ''){
-      const res = await checkCidPath(params, obj.cid_path)
-      if (res) {
-        Object.assign(formData, {
-          cidPath: obj.cid_path,
-          brand: obj.tag_keyword_like,
-          itemIncludeKeyword: obj.item_keyword_like,
-          itemExcludeKeyword: obj.item_keyword_cut,
-          price1: obj.price_start ? obj.price_start * 1 : '',
-          price2: obj.price_end ? obj.price_end * 1 : '',
-          sale1: obj.last_30_sales_start ? parseInt(obj.last_30_sales_start / 1000) + '' : '',
-          sale2: obj.last_30_sales_end ? parseInt(obj.last_30_sales_end / 1000) + '' : '',
-          review1: obj.review_num_start || '',
-          review2: obj.review_num_end || '',
-          inventory: obj.has_inventory || '',
-          advertise: obj.has_ads || '',
-          jancode: obj.jan || '',
-          asin: obj.asin || '',
-          curPage: obj.curPage || 1,
-          reviewRate1: obj.review_rate_start || '',
-          reviewRate2: obj.review_rate_end || '',
-          shopCount1: obj.shop_count_start || '',
-          shopCount2: obj.shop_count_end || '',
-          shopFbaCount1: obj.shop_fba_count_start || '',
-          shopFbaCount2: obj.shop_fba_count_end || '',
-          excludeAmazonRetail: obj.amazon_self
-        })
+  try {
+    if (getLocal(formData.market + 'itemSearchCondition')) {
+      const obj = getLocal(formData.market + 'itemSearchCondition')
+      if (obj.cid_path !== ''){
+        const res = await checkCidPath(params, obj.cid_path)
+        if (res) {
+          Object.assign(formData, {
+            cidPath: obj.cid_path,
+            brand: obj.tag_keyword_like,
+            itemIncludeKeyword: obj.item_keyword_like,
+            itemExcludeKeyword: obj.item_keyword_cut,
+            price1: obj.price_start ? obj.price_start * 1 : '',
+            price2: obj.price_end ? obj.price_end * 1 : '',
+            sale1: obj.last_30_sales_start ? parseInt(obj.last_30_sales_start / 1000) + '' : '',
+            sale2: obj.last_30_sales_end ? parseInt(obj.last_30_sales_end / 1000) + '' : '',
+            review1: obj.review_num_start || '',
+            review2: obj.review_num_end || '',
+            inventory: obj.has_inventory || '',
+            advertise: obj.has_ads || '',
+            jancode: obj.jan || '',
+            asin: obj.asin || '',
+            curPage: obj.curPage || 1,
+            reviewRate1: obj.review_rate_start || '',
+            reviewRate2: obj.review_rate_end || '',
+            shopCount1: obj.shop_count_start || '',
+            shopCount2: obj.shop_count_end || '',
+            shopFbaCount1: obj.shop_fba_count_start || '',
+            shopFbaCount2: obj.shop_fba_count_end || '',
+            excludeAmazonRetail: obj.amazon_self
+          })
+        } else {
+          formData.cidPath = ''
+          uiState.curPage = 1
+        }
       } else {
         formData.cidPath = ''
         uiState.curPage = 1
       }
-    } else {
-      formData.cidPath = ''
-      uiState.curPage = 1
     }
+    debouncedSubmitForm(uiState.curPage)
+  } catch (error) {
+    console.error('ローカルストレージからの状態初期化時のエラー:', error)
   }
-  submitForm(uiState.curPage)
 }
 
 // 数字のみ
@@ -633,7 +680,7 @@ onMounted(() => {
                 type="default"
                 class="row justify-center"
                 colorType="green"
-                @click.stop="submitForm(1)"
+                @click.stop="debouncedSubmitForm(1)"
               >
                 <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
                 {{ $t('$searchItem') }}
