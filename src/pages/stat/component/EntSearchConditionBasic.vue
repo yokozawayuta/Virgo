@@ -2,7 +2,7 @@
   <Toggle>
     <template #title>{{ $t('$standardParams') }}</template>
     <template #content>
-      <div class="standard-params-content">
+      <div class="standard-flex">
         <div class="form-col-lg">
           <GenreSelector
             :initialMenuData="genreMenuData"
@@ -15,50 +15,65 @@
             :tab="tab"
           />
         </div>
-        <div class="form-col-md">
-          <SearchConditonDateRange
-            v-model:startMonth="selectedStartDate"
-            v-model:endMonth="selectedEndDate"
-            :monthArr="monthList"
-            @onChange="handleChangePanelCondition"
-          />
-        </div>
-        <div class="form-col-md">
-          <div class="field-wrapper" v-if="showList.length > 0">
-            <div>
-              <label class="field-label">
-                {{ $t('$salesEstimate') }}
-                <br />
-                ({{ $t('$indicator') }})
-              </label>
+        <div>
+          <div class="standard-flex standard-margin-bottom">
+            <div class="form-col-md">
+              <SearchConditonDateRange
+                v-model:startMonth="selectedStartDate"
+                v-model:endMonth="selectedEndDate"
+                :monthArr="monthList"
+                @onChange="handleChangePanelCondition"
+              />
             </div>
-            <div>
-              <el-select
-                :modelValue="show_type"
-                @update:modelValue="handleChangeShowType"
-              >
-                <el-option
-                  v-for="item in showList"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
+            <div class="form-col-md">
+              <div class="field-wrapper" v-if="showList.length > 0">
+                <div>
+                  <label class="field-label">
+                    {{ $t('$salesEstimate') }}
+                    <br />
+                    ({{ $t('$indicator') }})
+                  </label>
+                </div>
+                <div>
+                  <el-select
+                    :modelValue="show_type"
+                    @update:modelValue="handleChangeShowType"
+                  >
+                    <el-option
+                      v-for="item in showList"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+                </div>
+              </div>
+              <div class="field-wrapper-center" v-if="['1', '2'].includes(tab)">
+                <label class="field-label">{{ $t('$trend_index1') }}</label>
+                <NSelect
+                  v-model="segment_type"
+                  :dataList="segmentList"
+                  @change="handleChangePanelCondition"
+                ></NSelect>
+              </div>
+              <div class="field-wrapper-center" v-else-if="tab === '7'">
+                <label class="field-label">{{ $t('$trend_index1') }}</label>
+                <NSelect
+                  v-model="group_type"
+                  :dataList="groupList"
+                  @change="handleChangePanelCondition"
+                ></NSelect>
+              </div>
             </div>
           </div>
-          <div class="field-wrapper-center" v-if="['1', '2'].includes(tab)">
-            <label class="field-label">{{ $t('$trend_index1') }}</label>
+          <div
+            class="field-wrapper-center"
+            v-if="segment_type === 'price_segment'"
+          >
+            <label class="field-label">{{ $t('$trend_index2') }}</label>
             <NSelect
-              v-model="segment_type"
-              :dataList="segmentList"
-              @change="handleChangePanelCondition"
-            ></NSelect>
-          </div>
-          <div class="field-wrapper-center" v-else-if="tab === '7'">
-            <label class="field-label">{{ $t('$trend_index1') }}</label>
-            <NSelect
-              v-model="group_type"
-              :dataList="groupList"
+              v-model="price_segment_num"
+              :dataList="priceSegmentList"
               @change="handleChangePanelCondition"
             ></NSelect>
           </div>
@@ -127,7 +142,8 @@ export default {
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
-        group_type: cloneDeep(props.condition.group_type) || 'maker'
+        group_type: cloneDeep(props.condition.group_type) || 'maker',
+        price_segment_num: cloneDeep(props.condition.price_segment_num) || 10
       }
     }
 
@@ -143,6 +159,45 @@ export default {
       { value: 'maker', label: $t('$condition10') },
       { value: 'brand', label: $t('$condition3') }
     ])
+
+    const priceSegmentList = [
+      {
+        value: 2,
+        label: $t('$trend_index15', { num: 2 })
+      },
+      {
+        value: 3,
+        label: $t('$trend_index15', { num: 3 })
+      },
+      {
+        value: 4,
+        label: $t('$trend_index15', { num: 4 })
+      },
+      {
+        value: 5,
+        label: $t('$trend_index15', { num: 5 })
+      },
+      {
+        value: 6,
+        label: $t('$trend_index15', { num: 6 })
+      },
+      {
+        value: 7,
+        label: $t('$trend_index15', { num: 7 })
+      },
+      {
+        value: 8,
+        label: $t('$trend_index15', { num: 8 })
+      },
+      {
+        value: 9,
+        label: $t('$trend_index15', { num: 9 })
+      },
+      {
+        value: 10,
+        label: $t('$trend_index15', { num: 10 })
+      }
+    ]
 
     watch(
       () => props.initialGenreData,
@@ -247,6 +302,7 @@ export default {
         state.show_type = props.condition.show_type
         state.segment_type = props.condition.segment_type
         state.group_type = props.condition.group_type
+        state.price_segment_num = props.condition.price_segment_num
       }
     )
 
@@ -260,7 +316,8 @@ export default {
       handleSelectTag,
       showList,
       handleChangeShowType,
-      handleChangePanelCondition
+      handleChangePanelCondition,
+      priceSegmentList
     }
   }
 }
@@ -271,7 +328,7 @@ export default {
   gap: 50px;
 }
 
-.standard-params-content {
+.standard-flex {
   display: flex;
   gap: 10px;
 }
@@ -307,5 +364,9 @@ export default {
   &:hover {
     text-decoration: underline;
   }
+}
+
+.standard-margin-bottom {
+  margin-bottom: 10px;
 }
 </style>
