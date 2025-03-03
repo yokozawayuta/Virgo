@@ -3,16 +3,10 @@ import { ref } from 'vue'
 
 import { MoreFilled } from '@element-plus/icons-vue'
 
-import {
-  generateName,
-  createSearchItemDescription,
-} from 'src/util/'
+import { generateName, createSearchItemDescription,} from 'src/util/'
 
 import OtherButtons from 'src/components/pages/item/searchItem/partials/OtherButtons.vue'
 import Top10 from 'src/components/pages/item/searchItem/partials/Top10.vue'
-
-const top10ButtonRef = ref()
-const otherButtonsRef = ref()
 
 const props = defineProps({
   params: {},
@@ -27,6 +21,18 @@ const emits = defineEmits([
   'openDialog',
   'publishSharedUrl',
 ])
+
+/**
+ * Top10ボタンを参照するためのref。
+ * @type {import('vue').Ref<HTMLButtonElement | undefined>}
+ */
+const top10ButtonRef = ref()
+
+/**
+ * OtherButtonsボタンを参照するためのref。
+ * @type {import('vue').Ref<HTMLButtonElement | undefined>}
+ */
+const otherButtonsRef = ref()
 
 /**
  * 条件を保存する

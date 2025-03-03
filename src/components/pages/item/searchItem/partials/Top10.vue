@@ -11,9 +11,19 @@ const emits = defineEmits([
   'openDialog',
 ])
 
+/**
+ * @typedef {Object} State
+ * @property {boolean} popover - ポップオーバーの状態を示すブール値
+ */
+
+ /**
+ * コンポーネントの状態を表すオブジェクト。
+ * @type {State}
+ */
 const state = reactive({
   popover: null
 })
+
 const { popover } = toRefs(state)
 
 /**
@@ -41,6 +51,7 @@ const { popover } = toRefs(state)
 /**
  * ダイアログを開く
  * @emits openDialog
+ * @returns {void}
  */
  const openDialog = () => {
   emits('openDialog')

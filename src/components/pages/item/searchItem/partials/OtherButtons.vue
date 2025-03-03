@@ -10,23 +10,24 @@ const emits = defineEmits([
   'publishSharedUrl',
 ])
 
-const popover2Ref = ref(null)
+const popoverRef = ref(null)
 
 /**
  * 共有URLを公開する
  * @emits publishSharedUrl
+ * @returns {void}
  */
 const publishSharedUrl = () => {
   emits('publishSharedUrl')
-  if (popover2Ref.value) {
-    popover2Ref.value.hide()
+  if (popoverRef.value) {
+    popoverRef.value.hide()
   }
 }
 </script>
 
 <template>
   <el-popover
-      ref="popover2Ref"
+      ref="popoverRef"
       :virtual-ref="props.otherButtonsRef"
       trigger="click"
       virtual-triggering

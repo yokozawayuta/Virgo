@@ -19,46 +19,70 @@ const emits = defineEmits([
   'loadSaveData',
 ])
 
-const local = ref(props.showDialogRef)
+const isShowDialogRef = ref(props.showDialogRef)
 
 /**
  * データを削除する
  * @emits deleteData
+ * @param {number} index - 番号
+ * @returns {void}
  */
  const deleteData = (index) => {
   emits('deleteData', index)
 }
 
-
 /**
  * ダイアログを閉じる
  * @emits closeDialog
+ * @returns {void}
  */
 const closeDialog = () => {
   emits('closeDialog')
 }
 
-
 /**
- * UpDown と Rename からの emits
- * セーブデータを更新する
- * @param {Object} newData - 新しいデータ
+ * UpDown と Rename からの emitsで、セーブデータを更新する
+ *
+ * @param {Array<Object>} newData - 更新するデータの配列。
+ * @param {string} newData[].title - データのタイトル。
+ * @param {string} newData[].description - データの詳細説明。形式は「ジャンル/最低価格/最高価格/その他の情報」となります。
+ * @param {string} newData[].categoryName - カテゴリ名。ジャンルの情報を含みます。
+ * @param {string} newData[].createdAt - データの作成日。フォーマットは "YYYY-MM-DD"。
+ * @param {Object} newData[].saveData - 保存データの詳細。
+ * @param {string} newData[].saveData.market - マーケット情報。例：'rakuten'。
+ * @param {string} newData[].saveData.cid_path - カテゴリIDのパス。
+ * @param {string} newData[].saveData.shop_keyword_like - ショップ関連のポジティブキーワード。
+ * @param {string} newData[].saveData.shop_keyword_cut - ショップ関連のネガティブキーワード。
+ * @param {string} newData[].saveData.item_keyword_like - アイテム関連のポジティブキーワード。
+ * @param {string} newData[].saveData.item_keyword_cut - アイテム関連のネガティブキーワード。
+ * @param {string} newData[].saveData.price_start - 検索対象の最小価格。
+ * @param {string} newData[].saveData.price_end - 検索対象の最大価格。
+ * @param {string} newData[].saveData.last_30_sales_start - 過去30日間の最低販売数。
+ * @param {string} newData[].saveData.last_30_sales_end - 過去30日間の最大販売数。
+ * @param {string} newData[].saveData.review_num_start - 最少レビュー数。
+ * @param {string} newData[].saveData.review_num_end - 最大レビュー数。
+ * @param {string} newData[].saveData.tag_keyword_like - タグ関連のポジティブキーワード。
+ * @param {string} newData[].saveData.has_inventory - 在庫の有無。
+ * @param {string} newData[].saveData.has_ads - 広告の有無。
+ * @param {string} newData[].saveData.jan - JANコード。
+ * @param {string} newData[].saveData.storeCalculation - ストア計算のバージョン。例：'v2'。
+ *
  * @emits updateSaveData {newData}
+ * @returns {void}
  */
 const updateSaveData = (newData) => {
   emits('updateSaveData', newData)
 }
 
-
 /**
  * セーブデータを読み込みます。
  * @param {number} index
  * @emits loadSaveData {index}
+ * @returns {void}
  */
 const loadSaveData = (index) => {
   emits('loadSaveData', index)
 }
-
 
 watch(
   /**
@@ -67,14 +91,14 @@ watch(
    */
   () => props.showDialogRef,
   (value) => {
-    local.value = value
+    isShowDialogRef.value = value
   }
 )
 </script>
 
 <template>
   <el-dialog-v2
-    v-model="local"
+    v-model="isShowDialogRef"
     style="width: 80%"
     :title="title"
     top="20vh"
