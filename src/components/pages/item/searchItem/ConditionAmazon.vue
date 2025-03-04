@@ -244,11 +244,11 @@ const updateCondition = async (saveData) => {
     formData.itemExcludeKeyword = saveData.item_keyword_cut || ''
     formData.price1 = saveData.price_start || ''
     formData.price2 = saveData.price_end || ''
-    formData.sale1 = (saveData.last_30_sales_start === "")
-      ? ""
+    formData.sale1 = (saveData.last_30_sales_start === '')
+      ? ''
       : (saveData.last_30_sales_start !== undefined)
         ? (saveData.last_30_sales_start / 1000)
-        : '';
+        : ''
     formData.sale2 = (saveData.last_30_sales_end / 1000) || ''
     formData.review1 = saveData.review_num_start || ''
     formData.review2 = saveData.review_num_end || ''
