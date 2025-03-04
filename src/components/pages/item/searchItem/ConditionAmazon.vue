@@ -101,7 +101,7 @@ const params = computed(() => ({
 }))
 
 watchEffect(() => {
-  uiState.injectSearchParams = params;
+  uiState.injectSearchParams = params.value;
 })
 
 const geneValidatePass = (type) => {
@@ -137,7 +137,7 @@ const submitForm = async (Page) => {
   if (formRef.value) {
     try {
       await formRef.value.validate()
-      uiState.injectSearchParams = params;
+      uiState.injectSearchParams = params.value
       localStorage.setItem(
         `${formData.market}itemSearchCondition`,
         JSON.stringify(params.value)
