@@ -156,6 +156,7 @@ export default {
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
+        price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
 
         // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
@@ -213,6 +214,7 @@ export default {
       state.segment_type = val.segment_type
       state.group_type = val.group_type
       state.tagData = val.tagData
+      state.price_segment_num = val.price_segment_num
     }
 
     function handleChangeFilterState(val) {
@@ -423,6 +425,7 @@ export default {
       ]
       state.show_type = 'sales'
       state.segment_type = 'category'
+      state.price_segment_num = 10
       state.tagData = null
 
       // フィルタのパラメータをクリア

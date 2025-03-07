@@ -230,6 +230,7 @@ export const updateConditionUtil = (condition, saveData) => {
     'show_type',
     'group_type',
     'segment_type',
+    'price_segment_num',
 
     'maker_title',
     'shop_title',
