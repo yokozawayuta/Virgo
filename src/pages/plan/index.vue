@@ -1,4 +1,5 @@
 <template>
+  <chat-bot></chat-bot>
   <div class="breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
       <span class="split" v-if="index !== 0">></span>
