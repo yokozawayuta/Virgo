@@ -18,7 +18,7 @@
       <font-awesome-icon :icon="['fas', 'spinner']" spin />
     </div>
     <div
-      class="tree-menu-container"
+      class="tree-menu-container scroll-box"
       v-if="isOpen && menuData.length && !loading"
     >
       <TreeMenu
@@ -189,5 +189,10 @@ export default defineComponent({
   top: 100%;
   white-space: nowrap;
   z-index: 1000;
+}
+
+.scroll-box {
+  max-height: 400px;
+  overflow-y: auto;
 }
 </style>
