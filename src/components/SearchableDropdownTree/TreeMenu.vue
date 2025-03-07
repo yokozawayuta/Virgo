@@ -37,7 +37,7 @@ export default {
   emits: ['onSelect'],
   setup(props, { emit }) {
     const state = reactive({
-      isOpen: false
+      isOpen: true
     })
 
     const hasChildren = computed(() => {
