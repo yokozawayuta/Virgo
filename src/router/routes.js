@@ -73,6 +73,11 @@ const routes = [
             path: 'priceSimulation',
             name: 'priceSimulation',
             component: () => import('pages/priceSimulation/Index.vue')
+          },
+          {
+            path: 'iframe',
+            name: 'PhpsessidPostMessageIframe',
+            component: () => import('pages/personal/iframe.vue')
           }
         ]
       },
