@@ -54,8 +54,9 @@ Router.beforeEach((to, from, next) => {
 Router.onError((error) => {
   const pattern = /Loading chunk (\d)+ failed/g
   const isChunkLoadFailed = error.message.match(pattern)
-  const targetPath = Router.history.pending.fullPath
+  // const targetPath = Router.history.pending.fullPath //古い書き方
   if (isChunkLoadFailed) {
+    const targetPath = Router.currentRoute.value.fullPath; // 修正
     Router.replace(targetPath)
   }
 })

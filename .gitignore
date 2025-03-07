@@ -29,3 +29,7 @@ yarn-error.log*
 *.ntvs*
 *.njsproj
 *.sln
+
+#pem
+dev.cert.pem
+dev.key.pem

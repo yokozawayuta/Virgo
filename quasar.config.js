@@ -10,6 +10,7 @@
 
 // const { config } = require('@fortawesome/fontawesome-svg-core')
 const ESLintPlugin = require('eslint-webpack-plugin')
+const fs = require('fs')
 const path = require('path')
 const { configure } = require('quasar/wrappers')
 
@@ -36,6 +37,22 @@ module.exports = configure(function (ctx) {
         return require('./config/.env.prod.json')
     }
   })()
+
+  // 自己証明書をプロジェクト直下に置く。
+  const keyPath = path.resolve(__dirname, 'dev.key.pem')
+  const certPath = path.resolve(__dirname, 'dev.cert.pem')
+
+  // HTTPS設定: ローカルに秘密鍵と公開鍵が存在するかどうかをチェック
+  const useHttps = fs.existsSync(keyPath) && fs.existsSync(certPath)
+  const httpsConfig = useHttps ? {
+    https: {
+      key: fs.readFileSync(keyPath),
+      cert: fs.readFileSync(certPath)
+    }
+  } : {
+    https: false
+  }
+
   return {
     // https://v2.quasar.dev/quasar-cli-webpack/supporting-ts
     supportTS: false,
@@ -75,7 +92,7 @@ module.exports = configure(function (ctx) {
         cfg.resolve.alias = {
           ...cfg.resolve.alias,
           '@': path.resolve(__dirname, 'src')
-        }
+        };
       },
       // extendWebpack(cfg) {
       //   cfg.resolve.fallback = {
@@ -128,10 +145,9 @@ module.exports = configure(function (ctx) {
         // chain.output.chunkFilename('js/[name].js?v=' + new Date().getTime())
       }
     },
-
     // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-devServer
     devServer: {
-      https: false,
+      ...httpsConfig, // httpsサーバーを起動したい場合はプロジェクト直下に鍵を配置して下さい。
       port: 8081,
       open: true, // opens browser window automatically
       proxy: {

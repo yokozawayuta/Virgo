@@ -73,11 +73,6 @@ const routes = [
             path: 'priceSimulation',
             name: 'priceSimulation',
             component: () => import('pages/priceSimulation/Index.vue')
-          },
-          {
-            path: 'iframe',
-            name: 'PhpsessidPostMessageIframe',
-            component: () => import('pages/personal/iframe.vue')
           }
         ]
       },
@@ -697,6 +692,12 @@ const routes = [
     path: '/:catchAll(.*)*',
     name: 'error',
     component: () => import('pages/ErrorNotFound.vue')
+  },
+
+  {
+    path: '/postMessageIframe',
+    name: 'PostMessageIframe',
+    component: () => import('pages/PostMessageIframe.vue')
   }
 ]
 
