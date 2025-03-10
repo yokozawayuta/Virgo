@@ -2,8 +2,7 @@
 import {ref, onMounted, onUnmounted} from 'vue'
 
 //
-// このページは、ブラウザのID を
-// base64形式で申し訳程度にエンコードし、許可されたオリジンからの
+// このページは、ID を許可されたオリジンからの
 // メッセージイベントに対応して送信するためのページです。
 // iframeを使用して、異なるページ間でこのデータを共有します。
 //
@@ -21,6 +20,16 @@ import {ref, onMounted, onUnmounted} from 'vue'
 // 送信元のオリジンをチェックし、信頼されたオリジンからの
 // アクセスのみ受け入れています。
 //
+const MESSAGES = {
+  notAllowedDomain: '許可されていないオリジンからのメッセージです:',
+  noSession: 'セッションなし',
+  receivedRequest: '受信したリクエスト:',
+  responseValue: '返す値:',
+  available: '本機能を利用可能です。',
+  nowChecking: 'ログインをチェックしています…',
+  description: 'ログインセッションがありません。本機能はNint ECommerce (https://ec.nint.jp)にログインしている場合にご利用いただけます'
+}
+
 const id = ref('')
 const receivedRequest = ref('init');
 
@@ -37,13 +46,13 @@ const handleMessage = (event) => {
   receivedRequest.value = 'handleMessage'
   const allowedOriginPattern = getAllowedOriginPattern()
   if (!allowedOriginPattern.test(event.origin)) {
-    receivedRequest.value = '許可されていないオリジンからのメッセージです:' + event.origin
+    receivedRequest.value = MESSAGES.notAllowedDomain + event.origin
     return
   }
 
   if (event.data && event.data.request === 'PHPSESSID') {
-    id.value = document.cookie.match(/PHPSESSID=([^;]+)/)?.[1] || 'セッションなし'
-    receivedRequest.value = `受信したリクエスト: ${event.data.request}, 返す値: ${id.value}`
+    id.value = document.cookie.match(/PHPSESSID=([^;]+)/)?.[1] || MESSAGES.noSession
+    receivedRequest.value = `${MESSAGES.receivedRequest} ${event.data.request}, ${MESSAGES.responseValue} ${id.value}`
     event.source.postMessage({ response: id.value }, event.origin)
   }
 }
@@ -52,7 +61,10 @@ onMounted(() => {
   window.addEventListener('message', handleMessage)
 })
 
-// コンポーネントが破棄される際にイベントリスナーを削除（メモリリーク防止）
+/*
+* コンポーネントが破棄される際にイベントリスナーを削除（メモリリーク防止）
+* 组件被销毁时删除事件侦听器（防止内存泄漏）
+*/
 onUnmounted(() => {
   window.removeEventListener('message', handleMessage)
 })
@@ -60,11 +72,11 @@ onUnmounted(() => {
 
 <template>
 <div class="id">
-  {{ id && id !== 'セッションなし'
-    ? '本機能を利用可能です。'
-    : id === 'セッションなし'
-      ? 'ログインセッションがありません。本機能はNint ECommerce (https://ec.nint.jp)にログインしている場合にご利用いただけます'
-      : 'ログインをチェックしています…'
+  {{ id && id !== MESSAGES.noSession
+    ? MESSAGES.available
+    : id === MESSAGES.noSession
+      ? MESSAGES.description
+      : MESSAGES.nowChecking
   }}
   <p v-if="receivedRequest" class="invisible">{{ receivedRequest }}</p>
 </div>
