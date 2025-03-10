@@ -1,6 +1,7 @@
 <template>
   <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
   <Calculation
+    ref="calculationComponent"
     :market="market"
     :syncLocal="true"
     @change="windowReload"
@@ -33,6 +34,7 @@
       v-if="market === 'rakuten' || market === 'yahoo'"
       @search="search"
       ref="conditionRef"
+      @updateCalculation="updateCalculation"
     />
     <ConditionAmazon
       v-else
@@ -89,19 +91,31 @@ export default defineComponent({
   setup(prop, { emit }) {
     const router = useRouter()
     const route = useRoute()
-    // provides
+
+    // reactive
+    const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
+      catalogId: history.state.catalogId ? history.state.catalogId : 0,
+      catalogTitle: history.state.catalogName
+        ? history.state.catalogName
+        : 'ALL',
+      params: {},
+      url1: '',
+      url2: '',
+      calculationComponent: {}
+    })
+
+    // refs
     const showDialogRef = ref(false)
-    provide('showDialog', showDialogRef)
     const checkedNameRef = ref([])
-    provide('checkedName', checkedNameRef)
     const uniqueItemCodesRef = ref([])
-    provide('uniqueItemCodes', uniqueItemCodesRef)
     const selectedCatalogIdRef = ref([])
-    provide('selectedCatalogId', selectedCatalogIdRef)
     const formSizeRef = ref([])
-    provide('formSize', formSizeRef)
     const compareItemsRef = ref([])
-    provide('compareItems', compareItemsRef)
+    const child = ref(null)
+    const childAmazon = ref(null)
+    const conditionRef = ref(null)
+    const amazonConditionRef = ref(null)
     const searchParamsRef = ref({
       market: route.query?.Cpage || 'rakuten',
       shop_keyword_like: '',
@@ -122,21 +136,26 @@ export default defineComponent({
       order_type: 'desc', // asc
       dl_type: '' // ["xls", "csv"]
     })
+
+    // provides
+    provide('showDialog', showDialogRef)
+    provide('checkedName', checkedNameRef)
+    provide('uniqueItemCodes', uniqueItemCodesRef)
+    provide('selectedCatalogId', selectedCatalogIdRef)
+    provide('formSize', formSizeRef)
+    provide('compareItems', compareItemsRef)
     provide('searchParams', searchParamsRef)
-    const state = reactive({
-      market: route.query?.Cpage || 'rakuten',
-      catalogId: history.state.catalogId ? history.state.catalogId : 0,
-      catalogTitle: history.state.catalogName
-        ? history.state.catalogName
-        : 'ALL',
-      params: {},
-      url1: '',
-      url2: ''
-    })
-    state.url1 = `${process.env.BASEURL}/v/item/catalogList?Cpage=${
-      state.market
-    }&catalogName=${state.catalogTitle === 'ALL' ? '' : state.catalogTitle}`
-    state.url2 = `${process.env.BASEURL}/v/item/search?Cpage=${state.market}&catalogId=0`
+
+    // variables
+    state.url1 = `${process.env.BASEURL}/v/item/catalogList
+      ?Cpage=${state.market}
+      &catalogName=${state.catalogTitle === 'ALL' ? '' : state.catalogTitle}`
+
+    state.url2 = `${process.env.BASEURL}/v/item/search
+      ?Cpage=${state.market}
+      &catalogId=0`
+
+    // methods
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(name === 'searchItem' ? state.url2 : state.url1)
@@ -152,16 +171,28 @@ export default defineComponent({
       }
     }
 
-    watch(
-      () => compareItemsRef.value.length,
-      () => {
-        localStorage.setItem(
-          state.market + 'CompareItems',
-          JSON.stringify(compareItemsRef.value)
-        )
+    const windowReload = () => {
+      if (state.market === 'rakuten' || state.market === 'yahoo') {
+        conditionRef.value.submitForm()
+      } else {
+        amazonConditionRef.value.submitForm()
       }
-    )
+    }
 
+    const search = () => {
+      child.value.fetchItemData('search', searchParamsRef.value)
+    }
+
+    const searchAmazon = () => {
+      childAmazon.value.fetchItemData('search', searchParamsRef.value)
+    }
+
+    // Condition.vue からの emit
+    const updateCalculation = (calculation) => {
+      state.calculationComponent.update(calculation)
+    }
+
+    // life cycle
     onMounted(() => {
       const status = JSON.parse(
         localStorage.getItem(state.market + 'CompareItems') || '[]'
@@ -174,24 +205,16 @@ export default defineComponent({
       }
     })
 
-    const child = ref(null)
-    const search = () => {
-      child.value.fetchItemData('search', searchParamsRef.value)
-    }
-    const childAmazon = ref(null)
-    const searchAmazon = () => {
-      childAmazon.value.fetchItemData('search', searchParamsRef.value)
-    }
-
-    const conditionRef = ref(null)
-    const amazonConditionRef = ref(null)
-    function windowReload() {
-      if (state.market === 'rakuten' || state.market === 'yahoo') {
-        conditionRef.value.submitForm()
-      } else {
-        amazonConditionRef.value.submitForm()
+    watch(
+      () => compareItemsRef.value.length,
+      () => {
+        localStorage.setItem(
+          state.market + 'CompareItems',
+          JSON.stringify(compareItemsRef.value)
+        )
       }
-    }
+    )
+
     return {
       child,
       search,
@@ -201,7 +224,8 @@ export default defineComponent({
       ...toRefs(state),
       windowReload,
       conditionRef,
-      amazonConditionRef
+      amazonConditionRef,
+      updateCalculation
     }
   }
 })

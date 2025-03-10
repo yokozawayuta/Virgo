@@ -19,3 +19,8 @@ export const setShopCategoryMonthTime = (state, payload) => {
 export const setSalesTotalTime = (state, payload) => {
   state.salesTotalTime = payload
 }
+
+// 検索条件ダイアログ
+export const setRenameCondition = (state, array) => {
+  state.openedRenameCondition = array
+}
