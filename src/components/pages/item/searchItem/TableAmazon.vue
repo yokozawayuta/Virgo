@@ -853,12 +853,14 @@ export default defineComponent({
       () => state.myCurPage,
       () => {
         const obj = getLocal(state.market + 'itemSearchCondition')
-        obj.curPage = state.myCurPage
-        localStorage.setItem(
-          state.market + 'itemSearchCondition',
-          JSON.stringify(obj)
-        )
-        clearAllCheckbox()
+        if(obj){
+          obj.curPage = state.myCurPage
+          localStorage.setItem(
+            state.market + 'itemSearchCondition',
+            JSON.stringify(obj)
+          )
+          clearAllCheckbox()
+        }
       }
     )
 
