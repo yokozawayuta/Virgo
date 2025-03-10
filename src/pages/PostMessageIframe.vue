@@ -58,6 +58,9 @@ const handleMessage = (event) => {
 }
 
 onMounted(() => {
+  if(window === "undefined") {
+    return
+  }
   window.addEventListener('message', handleMessage)
 })
 
@@ -66,6 +69,9 @@ onMounted(() => {
 * 组件被销毁时删除事件侦听器（防止内存泄漏）
 */
 onUnmounted(() => {
+  if(window === "undefined") {
+    return
+  }
   window.removeEventListener('message', handleMessage)
 })
 </script>
