@@ -1,27 +1,412 @@
+<script setup>
+import { ref, inject, reactive, computed, onMounted, watchEffect, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import { debounce } from 'lodash'
+
+import { getChildrenList } from '@/api/genre.js'
+import { $t } from '@/boot/i18n.js'
+import CategoryCascade from '@/components/CategoryCascade.vue'
+import ConditionFrame from '@/components/ConditionFrame'
+import NButton from '@/components/NButton'
+import NInput from '@/components/NInput'
+import NSelect from '@/components/form/NSelect.vue'
+import SaveLoadResetCondition from '@/components/pages/item/searchItem/partials/SaveLoadResetCondition.vue'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import store from '@/store/index.js'
+import { saveSearchItemCondition, syncSearchItemConditionLocalStorage, loadSearchItemFromLocalStorage, validateInvalidPropertiesAmazonUtil, updateSearchConditionAmazonUtil } from '@/util/'
+const emit = defineEmits( ['searchAmazon', 'updateCalculation'])
+const route = useRoute()
+const router = useRouter()
+const formData = reactive({
+  jancode: '',
+  asin: route?.query?.asin || '',
+  brand: '',
+  itemIncludeKeyword: '',
+  itemExcludeKeyword: '',
+  price1: '',
+  price2: '',
+  sale1: '',
+  sale2: '',
+  review1: '',
+  review2: '',
+  reviewRate1: '',
+  reviewRate2: '',
+  shopCount1: '',
+  shopCount2: '',
+  shopFbaCount1: '',
+  shopFbaCount2: '',
+  excludeAmazonRetail: '',
+  market: route.query?.Cpage || 'rakuten',
+  cidPath: route.query.cid_path ? decodeURIComponent(route.query.cid_path) : ''
+})
+const uiState = reactive({
+  showCategory: false,
+  curPage: 1,
+  conditionLoading: false,
+  categoryTitles: '',
+  injectSearchParams: inject('searchParams'),
+  formSize: inject('formSize'),
+  isSearchItem: route.path.includes('/item/search'),
+  saveDatas: [],
+  excludeAmazonRetailList: [
+    { label: $t('$uiTextNone'), value: '' },
+    { label: $t('$onlyAmazonRetail'), value: 1 },
+    { label: $t('$notAmazonRetail' ), value: 0 }
+  ],
+  ruleForm: {
+    price1: '',
+    price2: '',
+    sale1: '',
+    sale2: '',
+    review1: '',
+    review2: '',
+    reviewRate1: '',
+    reviewRate2: '',
+    shopCount1: '',
+    shopCount2: ''
+  }
+})
+const formRef = ref(null)
+const categoryCascadeRef = ref({})
+const params = computed(() => ({
+  market: formData.market,
+  cid_path: formData.cidPath,
+  jan: formData.jancode,
+  asin: formData.asin,
+  brand: formData.brand,
+  item_keyword_like: formData.itemIncludeKeyword,
+  item_keyword_cut: formData.itemExcludeKeyword,
+  price_start: formData.price1,
+  price_end: formData.price2,
+  last_30_sales_start: formData.sale1 ? formData.sale1 * 1000 : '',
+  last_30_sales_end: formData.sale2 ? formData.sale2 * 1000 : '',
+  review_num_start: formData.review1,
+  review_num_end: formData.review2,
+  review_rate_start: formData.reviewRate1,
+  review_rate_end: formData.reviewRate2,
+  shop_count_start: formData.shopCount1,
+  shop_count_end: formData.shopCount2,
+  shop_fba_count_start: formData.shopFbaCount1,
+  shop_fba_count_end: formData.shopFbaCount2,
+  amazon_self: formData.excludeAmazonRetail,
+  curPage: uiState.curPage,
+  dl_type: ''
+}))
+watchEffect(() => {
+  uiState.injectSearchParams = params.value;
+})
+const geneValidatePass = (type) => {
+  const validatePass = (rule, value, callback) => {
+    if (
+      ![undefined, ''].includes(formData[type + '1']) &&
+      ![undefined, ''].includes(formData[type + '2'])
+    ) {
+      if (formData[type + '1'] * 1 > formData[type + '2'] * 1) {
+        callback(new Error($t('$shop_search_24')))
+      } else {
+        callback()
+      }
+    } else {
+      callback()
+    }
+  }
+  return validatePass
+}
+const rules = computed(() => ({
+  sales: [{ validator: geneValidatePass('sale'), trigger: 'blur' }],
+  price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
+  review: [{ validator: geneValidatePass('review'), trigger: 'blur' }],
+  reviewRate: [{ validator: geneValidatePass('reviewRate'), trigger: 'blur' }],
+  shopCount: [{ validator: geneValidatePass('shopCount'), trigger: 'blur' }],
+  shopFbaCount: [{ validator: geneValidatePass('shopFbaCount'), trigger: 'blur' }]
+}))
+const submitForm = async (Page) => {
+  uiState.curPage = Page
+  if (formRef.value) {
+    try {
+      await formRef.value.validate()
+      uiState.injectSearchParams = params.value
+      localStorage.setItem(
+        `${formData.market}itemSearchCondition`,
+        JSON.stringify(params.value)
+      )
+      emit('searchAmazon')
+    } catch (error) {
+      console.error('フォームのバリデーションエラー:', error)
+    }
+  }
+}
+const debouncedSubmitForm = debounce(submitForm, 500)
+function getCategory(category, flag) {
+  formData.cidPath = category
+}
+function reset() {
+  uiState.showCategory = false
+  Object.assign(formData, {
+    jancode: '',
+    asin: '',
+    brand: '',
+    itemIncludeKeyword: '',
+    itemExcludeKeyword: '',
+    price1: '',
+    price2: '',
+    sale1: '',
+    sale2: '',
+    review1: '',
+    review2: '',
+    reviewRate1: '',
+    reviewRate2: '',
+    shopCount1: '',
+    shopCount2: '',
+    shopFbaCount1: '',
+    shopFbaCount2: '',
+    excludeAmazonRetail: '',
+    cidPath: ''
+  })
+  localStorage.removeItem(`${formData.market}itemSearchCondition`)
+  nextTick(() => {
+    uiState.showCategory = true
+  })
+}
+const hasJANController = computed(() => {
+  let result
+  if (formData.market === 'rakuten') {
+    result = store.getters['example/getAllAuth']('JanOptionRakuten')
+  } else if (formData.market === 'yahoo') {
+    result = store.getters['example/getAllAuth']('JanOptionYahoo')
+  } else {
+    result = store.getters['example/getAllAuth']('JanOptionAmazon')
+  }
+  return result
+})
+async function checkCidPath(params,cidPath)  {
+  try {
+    const res = await getChildrenList(params)
+    if (res.data.code === 20000) {
+      const result = res.data.data.children.filter((item) => {
+        return (item.status.type === 0) && (cidPath.indexOf(item.cid_path) > -1)
+      })
+      return result.length > 0
+    } else {
+      return false
+    }
+  } catch (error) {
+    console.error('カテゴリ取得エラー:', error)
+    return false
+  }
+}
+const getCategoryTitles = (string) => {
+  uiState.categoryTitles = string
+}
+const updateCondition = async (saveData) => {
+  try{
+    if (!saveData) {
+      console.warn('updateCondition: saveData が未定義です。処理をスキップします。')
+      return
+    }
+    const searchCondition = await updateSearchConditionAmazonUtil(params.value, saveData)
+    if (searchCondition.cid_path) {
+      await categoryCascadeRef.value.initFormsByLocalStorage(searchCondition.cid_path)
+    } else {
+      formData.cidPath =''
+      await categoryCascadeRef.value.init(true)
+    }
+    formData.jancode = saveData.jan || ''
+    formData.asin = saveData.asin || ''
+    formData.brand = saveData.brand ||''
+    formData.itemIncludeKeyword = saveData.item_keyword_like || ''
+    formData.itemExcludeKeyword = saveData.item_keyword_cut || ''
+    formData.price1 = saveData.price_start || ''
+    formData.price2 = saveData.price_end || ''
+    formData.sale1 = (saveData.last_30_sales_start === '')
+      ? ''
+      : (saveData.last_30_sales_start !== undefined)
+        ? (saveData.last_30_sales_start / 1000)
+        : ''
+    formData.sale2 = (saveData.last_30_sales_end / 1000) || ''
+    formData.review1 = saveData.review_num_start || ''
+    formData.review2 = saveData.review_num_end || ''
+    formData.reviewRate1 = saveData.review_rate_start || ''
+    formData.reviewRate2 = saveData.review_rate_end || ''
+    formData.shopCount1 = saveData.shop_count_start || ''
+    formData.shopCount2 = saveData.shop_count_end || ''
+    formData.shopFbaCount1 = saveData.shop_fba_count_start || ''
+    formData.shopFbaCount2 = saveData.shop_fba_count_end || ''
+    formData.excludeAmazonRetail = saveData.amazon_self !== undefined ? saveData.amazon_self : ''
+  } catch (error) {
+    console.error('updateCondition エラー:', error)
+  }
+}
+const saveCondition = async (name, description, categoryName) => {
+  try {
+    const saveDatas = loadSearchItemFromLocalStorage(formData.market) ?? []
+    const storeCalculation = store.state.example.calculation[formData.market] || ''
+
+    uiState.saveDatas = await saveSearchItemCondition(
+      name,
+      description,
+      params.value,
+      saveDatas,
+      storeCalculation,
+      categoryName
+    )
+    syncSearchItemConditionLocalStorage(uiState.saveDatas, formData.market)
+  } catch (error) {
+    console.error('saveCondition エラー:', error)
+  }
+}
+const updateSaveData = (newData) => {
+  uiState.saveDatas = newData
+  syncSearchItemConditionLocalStorage(uiState.saveDatas, formData.market)
+}
+const deleteSaveData = async (index) => {
+  try {
+    if (index === null) {
+      return
+    }
+    uiState.saveDatas.splice(index, 1)
+    await syncSearchItemConditionLocalStorage(uiState.saveDatas, formData.market)
+  } catch (error) {
+    console.error('deleteSaveData エラー:', error)
+  }
+}
+const loadSaveData = async (index) => {
+  try {
+    if (!uiState.saveDatas[index]) {
+      console.warn('loadSaveData: 無効な index が指定されました:', index)
+      return
+    }
+    const checkedData = await validateInvalidPropertiesAmazonUtil(uiState.saveDatas[index].saveData)
+    updateCondition(checkedData)
+    const calculation = uiState.saveDatas[index].saveData.storeCalculation
+    emit('updateCalculation', calculation)
+  } catch (error) {
+    console.error('loadSaveData エラー:', error)
+  }
+}
+const checkAndSetInitialData = async () => {
+  try{
+    const params = {
+      product_type: 'all',
+      cid_path: '',
+      market: 'amazontree'
+    }
+    if (route?.query?.cid_path) {
+      await initializeStateFromQuery(params)
+    } else {
+      await initializeStateFromLocalStorage(params)
+    }
+    uiState.showCategory = true
+  } catch (error){
+    console.error('初期データのエラー:', error)
+  }
+}
+const initializeStateFromQuery = async (params) => {
+  try {
+    const cidPath = decodeURIComponent(route.query.cid_path)
+    const res = await checkCidPath(params, cidPath)
+    if (res) {
+      formData.cidPath = cidPath;
+      formData.itemIncludeKeyword = decodeURIComponent(route?.query?.item_keyword_like || '')
+      formData.shopName = decodeURIComponent(route?.query?.shop_title || '')
+      const obj = {
+        item_keyword_like: formData.itemIncludeKeyword,
+        cid_path: formData.cidPath,
+        shop_keyword_like: formData.shopName,
+        curPage: 1
+      }
+      localStorage.setItem(formData.market + 'itemSearchCondition', JSON.stringify(obj))
+      router.push({ name: 'searchItem', query: { Cpage: formData.market } })
+    } else {
+      reset()
+    }
+  }catch (error) {
+    console.error('クエリパラメータからの状態初期化時のエラー:', error)
+  }
+}
+const initializeStateFromLocalStorage = async (params) => {
+  try {
+    if (getLocal(formData.market + 'itemSearchCondition')) {
+      const obj = getLocal(formData.market + 'itemSearchCondition')
+      if (obj.cid_path !== ''){
+        const res = await checkCidPath(params, obj.cid_path)
+        if (res) {
+          Object.assign(formData, {
+            cidPath: obj.cid_path,
+            brand: obj.tag_keyword_like,
+            itemIncludeKeyword: obj.item_keyword_like,
+            itemExcludeKeyword: obj.item_keyword_cut,
+            price1: obj.price_start ? obj.price_start * 1 : '',
+            price2: obj.price_end ? obj.price_end * 1 : '',
+            sale1: obj.last_30_sales_start ? parseInt(obj.last_30_sales_start / 1000) + '' : '',
+            sale2: obj.last_30_sales_end ? parseInt(obj.last_30_sales_end / 1000) + '' : '',
+            review1: obj.review_num_start || '',
+            review2: obj.review_num_end || '',
+            inventory: obj.has_inventory || '',
+            advertise: obj.has_ads || '',
+            jancode: obj.jan || '',
+            asin: obj.asin || '',
+            curPage: obj.curPage || 1,
+            reviewRate1: obj.review_rate_start || '',
+            reviewRate2: obj.review_rate_end || '',
+            shopCount1: obj.shop_count_start || '',
+            shopCount2: obj.shop_count_end || '',
+            shopFbaCount1: obj.shop_fba_count_start || '',
+            shopFbaCount2: obj.shop_fba_count_end || '',
+            excludeAmazonRetail: obj.amazon_self
+          })
+        } else {
+          formData.cidPath = ''
+          uiState.curPage = 1
+        }
+      } else {
+        formData.cidPath = ''
+        uiState.curPage = 1
+      }
+    }
+    debouncedSubmitForm(uiState.curPage)
+  } catch (error) {
+    console.error('ローカルストレージからの状態初期化時のエラー:', error)
+  }
+}
+const formatterNum = (value) => (value ? value.replace(/\D/g, '') : '')
+const formatterRate = (value) => {
+  const parsed = parseFloat(value);
+  return (!isNaN(parsed) && parsed >= 0.0 && parsed <= 5.0) ? parsed.toFixed(1) : '';
+}
+onMounted(() => {
+  checkAndSetInitialData().then(() => {
+    uiState.saveDatas = loadSearchItemFromLocalStorage(formData.market) ?? []
+    uiState.breadCrumb = [{ title: $t('$searchItem') }]
+  })
+})
+</script>
 <template>
   <ConditionFrame>
     <div>
       <el-form
         label-width="210px"
         label-position="left"
-        :model="ruleForm"
+        :model="uiState.ruleForm"
         :rules="rules"
         ref="formRef"
-        v-loading2="conditionLoading"
+        v-loading2="uiState.conditionLoading"
       >
         <el-row :gutter="0">
           <el-col :span="24">
             <el-form-item :label="$t('$category')">
               <CategoryCascade
-                v-if="showCategory"
-                :cidPath="cidPath"
+                v-if="uiState.showCategory"
+                :cidPath="formData.cidPath"
                 type="all"
                 @callback="getCategory"
-              ></CategoryCascade>
+                @getCategoryTitles="getCategoryTitles"
+                ref="categoryCascadeRef"
+              />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row
           :gutter="0"
           class="q-mb-sm items-center"
@@ -30,31 +415,38 @@
           <el-col :span="24">
             <el-form-item :label="$t('$jancode')">
               <NInput
-                v-model="jancode"
+                v-model="formData.jancode"
                 class="userInput"
                 name="jancode"
-              ></NInput>
+              />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="14">
             <el-form-item :label="$t('$asin')">
-              <NInput v-model="asin" class="userInput" name="asin"></NInput>
+              <NInput
+                v-model="formData.asin"
+                class="userInput"
+                name="asin"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="10">
             <el-form-item :label="$t('$brand')">
-              <NInput v-model="brand" class="userInput" name="brand"></NInput>
+              <NInput
+                v-model="formData.brand"
+                class="userInput"
+                name="brand"
+              />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="14">
             <el-form-item :label="$t('$itemIncludeKeyword')">
               <el-input
-                v-model="itemIncludeKeyword"
+                v-model="formData.itemIncludeKeyword"
                 name="itemIncludeKeyword"
               ></el-input>
             </el-form-item>
@@ -62,113 +454,107 @@
           <el-col :span="10">
             <el-form-item :label="$t('$itemExcludeKeyword')">
               <el-input
-                v-model="itemExcludeKeyword"
+                v-model="formData.itemExcludeKeyword"
                 name="itemExcludeKeyword"
               ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="24">
             <el-form-item :label="$t('$priceRange')" prop="price">
               <NInput
-                v-model="price1"
+                v-model="formData.price1"
                 class="userInput"
-                @input="formatterNum('price1')"
+                @input="formData.price1 = formatterNum(formData.price1)"
                 name="price1"
-              ></NInput>
+              />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="price2"
+                v-model="formData.price2"
                 class="userInput"
-                @input="formatterNum('price2')"
+                @input="formData.price2 = formatterNum(formData.price2)"
                 name="price2"
-              ></NInput>
+              />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="24">
             <el-form-item :label="$t('$lastSaleAll30')" prop="sales">
               <NInput
-                v-model="sale1"
+                v-model="formData.sale1"
                 class="userInput"
-                @input="formatterNum('sale1')"
+                @input="formData.sale1 = formatterNum(formData.sale1)"
                 name="sale1"
-              ></NInput>
+              />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="sale2"
+                v-model="formData.sale2"
                 class="userInput"
-                @input="formatterNum('sale2')"
+                @input="formData.sale2 = formatterNum(formData.sale2)"
                 name="sale2"
-              ></NInput>
+              />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="24">
             <el-form-item :label="$t('$reviewNum2')" prop="review">
               <NInput
-                v-model="review1"
+                v-model="formData.review1"
                 class="userInput"
-                @input="formatterNum('review1')"
+                @input="formData.review1 = formatterNum(formData.review1)"
                 name="review1"
-              ></NInput>
+              />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="review2"
+                v-model="formData.review2"
                 class="userInput"
-                @input="formatterNum('review2')"
+                @input="formData.review2 = formatterNum(formData.review2)"
                 name="review2"
-              ></NInput>
+              />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="24">
             <el-form-item :label="$t('$evaluation')" prop="reviewRate">
               <NInput
-                v-model="reviewRate1"
-                onkeyup="this.value= this.value.match(/\d+(\.\d{0,2})?/) ? this.value.match(/\d+(\.\d{0,2})?/)[0] : ''"
+                v-model="formData.reviewRate1"
+                @change="formData.reviewRate1 = formatterRate(formData.reviewRate1)"
                 class="userInput"
                 name="reviewRate1"
-              ></NInput>
+              />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="reviewRate2"
-                onkeyup="this.value= this.value.match(/\d+(\.\d{0,2})?/) ? this.value.match(/\d+(\.\d{0,2})?/)[0] : ''"
+                v-model="formData.reviewRate2"
+                @change="formData.reviewRate2 = formatterRate(formData.reviewRate2)"
                 class="userInput"
                 name="reviewRate2"
-              ></NInput>
+              />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="24">
             <el-form-item :label="$t('$visitors')" prop="shopCount">
               <NInput
-                v-model="shopCount1"
+                v-model="formData.shopCount1"
                 class="userInput"
-                @input="formatterNum('shopCount1')"
+                @input="formData.shopCount1 = formatterNum(formData.shopCount1)"
                 name="shopCount1"
-              ></NInput>
+              />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="shopCount2"
+                v-model="formData.shopCount2"
                 class="userInput"
-                @input="formatterNum('shopCount2')"
+                @input="formData.shopCount2 = formatterNum(formData.shopCount2)"
                 name="shopCount2"
-              ></NInput>
+              />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="24">
             <el-form-item
@@ -176,34 +562,32 @@
               prop="shopFbaCount"
             >
               <NInput
-                v-model="shopFbaCount1"
+                v-model="formData.shopFbaCount1"
                 class="userInput"
-                @input="formatterNum('shopFbaCount1')"
+                @input="formData.shopFbaCount1 = formatterNum(formData.shopFbaCount1)"
                 name="shopFbaCount1"
-              ></NInput>
+              />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="shopFbaCount2"
+                v-model="formData.shopFbaCount2"
                 class="userInput"
-                @input="formatterNum('shopFbaCount2')"
+                @input="formData.shopFbaCount2 = formatterNum(formData.shopFbaCount2)"
                 name="shopFbaCount2"
-              ></NInput>
+              />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="24">
             <el-form-item :label="$t('$excludeAmazonRetail')">
               <NSelect
-                v-model="excludeAmazonRetail"
-                :dataList="excludeAmazonRetailList"
+                v-model="formData.excludeAmazonRetail"
+                :dataList="uiState.excludeAmazonRetailList"
                 name="excludeAmazonRetail"
-              ></NSelect>
+              />
             </el-form-item>
           </el-col>
         </el-row>
-
         <el-row :gutter="10" class="q-mb-sm items-center">
           <el-col :span="8"></el-col>
           <el-col :span="6">
@@ -217,7 +601,7 @@
                 type="default"
                 class="row justify-center"
                 colorType="green"
-                @click.stop="submitForm(1)"
+                @click.stop="debouncedSubmitForm(1)"
               >
                 <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
                 {{ $t('$searchItem') }}
@@ -228,314 +612,21 @@
         </el-row>
       </el-form>
     </div>
+    <template #extra-button>
+      <SaveLoadResetCondition
+        v-if="uiState.isSearchItem"
+        :saveDatas="uiState.saveDatas"
+        :categoryTitles="uiState.categoryTitles"
+        :params="params"
+        @saveCondition="saveCondition"
+        @loadSaveData="loadSaveData"
+        @updateCondition="updateCondition"
+        @updateSaveData="updateSaveData"
+        @deleteSaveData="deleteSaveData"
+      />
+    </template>
   </ConditionFrame>
 </template>
-
-<script>
-import {
-  defineComponent,
-  inject,
-  reactive,
-  toRefs,
-  computed,
-  onMounted,
-  nextTick
-} from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-
-import { debounce } from 'lodash'
-
-import { getChildrenList } from '@/api/genre.js'
-import { $t } from '@/boot/i18n.js'
-import CategoryCascade from '@/components/CategoryCascade.vue'
-import ConditionFrame from '@/components/ConditionFrame'
-import NButton from '@/components/NButton'
-import NInput from '@/components/NInput'
-import NSelect from '@/components/form/NSelect.vue'
-import { getLocal } from '@/pages/shop/list/compare/compare'
-import store from '@/store/index.js'
-
-export default defineComponent({
-  name: 'FolderCondition',
-  components: {
-    ConditionFrame,
-    NSelect,
-    NButton,
-    NInput,
-    CategoryCascade
-  },
-  emits: ['searchAmazon'],
-  injects: ['showDialog', 'checkedName', 'formSize', 'searchParams'],
-  setup(_, { emit }) {
-    const route = useRoute()
-    const router = useRouter()
-    const state = reactive({
-      showCategory: false,
-      jancode: '',
-      asin: route?.query?.asin || '',
-      brand: '',
-      itemIncludeKeyword: '',
-      itemExcludeKeyword: '',
-      price1: '',
-      price2: '',
-      sale1: '',
-      sale2: '',
-      review1: '',
-      review2: '',
-      reviewRate1: '',
-      reviewRate2: '',
-      shopCount1: '',
-      shopCount2: '',
-      shopFbaCount1: '',
-      shopFbaCount2: '',
-      excludeAmazonRetail: '',
-      excludeAmazonRetailList: [
-        { label: '指定なし', value: '' },
-        { label: '直販のみ', value: 1 },
-        { label: '直販以外', value: 0 }
-      ],
-      ruleForm: {
-        price1: '',
-        price2: '',
-        sale1: '',
-        sale2: '',
-        review1: '',
-        review2: '',
-        reviewRate1: '',
-        reviewRate2: '',
-        shopCount1: '',
-        shopCount2: ''
-      },
-      formRef: null,
-      market: route.query?.Cpage || 'rakuten',
-      injectSearchParams: inject('searchParams'),
-      formSize: inject('formSize'),
-      cidPath: route.query.cid_path
-        ? decodeURIComponent(route.query.cid_path)
-        : '',
-      conditionLoading: false,
-      curPage: 1
-    })
-
-    const params = computed(() => {
-      return {
-        market: state.market,
-        cid_path: state.cidPath,
-        jan: state.jancode,
-        asin: state.asin,
-        tag_keyword_like: state.brand,
-        item_keyword_like: state.itemIncludeKeyword,
-        item_keyword_cut: state.itemExcludeKeyword,
-        price_start: state.price1,
-        price_end: state.price2,
-        last_30_sales_start: state.sale1 ? state.sale1 * 1000 : '',
-        last_30_sales_end: state.sale2 ? state.sale2 * 1000 : '',
-        review_num_start: state.review1,
-        review_num_end: state.review2,
-        review_rate_start: state.reviewRate1,
-        review_rate_end: state.reviewRate2,
-        shop_count_start: state.shopCount1,
-        shop_count_end: state.shopCount2,
-        shop_fba_count_start: state.shopFbaCount1,
-        shop_fba_count_end: state.shopFbaCount2,
-        curPage: state.curPage,
-        amazon_self: state.excludeAmazonRetail,
-        dl_type: '' // ["xls", "csv"]
-      }
-    })
-    const geneValidatePass = (type) => {
-      const validatePass = (rule, value, callback) => {
-        if (
-          ![undefined, ''].includes(state[type + '1']) &&
-          ![undefined, ''].includes(state[type + '2'])
-        ) {
-          if (state[type + '1'] * 1 > state[type + '2'] * 1) {
-            callback(new Error($t('$shop_search_24')))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      }
-      return validatePass
-    }
-    const rules = reactive({
-      sales: [{ validator: geneValidatePass('sale'), trigger: 'blur' }],
-      price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
-      review: [{ validator: geneValidatePass('review'), trigger: 'blur' }],
-      reviewRate: [
-        { validator: geneValidatePass('reviewRate'), trigger: 'blur' }
-      ],
-      shopCount: [
-        { validator: geneValidatePass('shopCount'), trigger: 'blur' }
-      ],
-      shopFbaCount: [
-        { validator: geneValidatePass('shopFbaCount'), trigger: 'blur' }
-      ]
-    })
-    const submitForm = debounce(async (Page) => {
-      params.value.curPage = Page
-      if (state.formRef) {
-        try {
-          await state.formRef.validate()
-          state.injectSearchParams = params.value
-          localStorage.setItem(
-            state.market + 'itemSearchCondition',
-            JSON.stringify(params.value)
-          )
-          emit('searchAmazon')
-        } catch (error) {}
-      }
-    }, 500)
-    function getCategory(category, flag) {
-      state.cidPath = category
-    }
-    function reset() {
-      state.showCategory = false
-      state.cidPath = ''
-      state.brand = ''
-      state.itemIncludeKeyword = ''
-      state.itemExcludeKeyword = ''
-      state.price1 = ''
-      state.price2 = ''
-      state.sale1 = ''
-      state.sale2 = ''
-      state.review1 = ''
-      state.review2 = ''
-      state.reviewRate1 = ''
-      state.reviewRate2 = ''
-      state.shopCount1 = ''
-      state.shopCount2 = ''
-      state.shopFbaCount2 = ''
-      state.shopFbaCount1 = ''
-      state.jancode = ''
-      state.asin = ''
-      state.excludeAmazonRetail = ''
-
-      localStorage.removeItem(state.market + 'itemSearchCondition')
-      nextTick(() => {
-        state.showCategory = true
-      })
-    }
-    // JANCODE
-    const hasJANController = computed(() => {
-      let result
-      if (state.market === 'rakuten') {
-        result = store.getters['example/getAllAuth']('JanOptionRakuten')
-      } else if (state.market === 'yahoo') {
-        result = store.getters['example/getAllAuth']('JanOptionYahoo')
-      } else {
-        result = store.getters['example/getAllAuth']('JanOptionAmazon')
-      }
-      return result
-    })
-
-    async function checkCidPath(params,cidPath)  {
-      const res = await getChildrenList(params)
-      if (res.data.code === 20000) {
-        const result = res.data.data.children.filter((item) => {
-          return (item.status.type === 0) && (cidPath.indexOf(item.cid_path) > -1)
-        })
-        return result.length > 0
-      } else {
-        return false
-      }
-    }
-
-    onMounted(async () => {
-      const paramsForCheck = {
-          product_type: "all",
-          cid_path: "",
-          market: "amazontree"
-      }
-      if (route?.query?.cid_path) {
-        const cidPath = decodeURIComponent(route.query.cid_path)
-        // cidPathの権限をチェックする
-        const res = await checkCidPath(paramsForCheck,cidPath);
-        if (res) {
-          state.cidPath = cidPath
-          state.itemIncludeKeyword = decodeURIComponent(
-            route?.query?.item_keyword_like || ''
-          )
-          state.shopName = decodeURIComponent(route?.query?.shop_title || '')
-          const params = {
-            item_keyword_like: state.itemIncludeKeyword,
-            cid_path: state.cidPath,
-            shop_keyword_like: state.shopName,
-            curPage: 1
-          };
-          localStorage.setItem(
-            state.market + 'itemSearchCondition',
-            JSON.stringify(params)
-          );
-          state.showCategory = true;
-        } else {
-          reset()
-        }
-        router.push({ name: 'searchItem', query: { Cpage: state.market } })
-      } else {
-        if (getLocal(state.market + 'itemSearchCondition')) {
-          const obj = getLocal(state.market + 'itemSearchCondition')
-          if (obj.cid_path !== ''){
-            // cidPathの権限をチェックする
-            const res = await checkCidPath(paramsForCheck,obj.cid_path);
-            if (res) {
-              state.cidPath = obj.cid_path
-              state.brand = obj.tag_keyword_like
-              state.itemIncludeKeyword = obj.item_keyword_like
-              state.itemExcludeKeyword = obj.item_keyword_cut
-              state.price1 = obj.price_start ? obj.price_start * 1 : ''
-              state.price2 = obj.price_end ? obj.price_end * 1 : ''
-              state.sale1 = obj.last_30_sales_start
-                ? parseInt(obj.last_30_sales_start / 1000) + ''
-                : ''
-              state.sale2 = obj.last_30_sales_end
-                ? parseInt(obj.last_30_sales_end / 1000) + ''
-                : ''
-              state.review1 = obj.review_num_start || ''
-              state.review2 = obj.review_num_end || ''
-              state.inventory = obj.has_inventory || ''
-              state.advertise = obj.has_ads || ''
-              state.jancode = obj.jan || ''
-              state.asin = obj.asin || ''
-              state.curPage = obj.curPage || 1
-              state.reviewRate1 = obj.review_rate_start || ''
-              state.reviewRate2 = obj.review_rate_end || ''
-              state.shopCount1 = obj.shop_count_start || ''
-              state.shopCount2 = obj.shop_count_end || ''
-              state.shopFbaCount1 = obj.shop_fba_count_start || ''
-              state.shopFbaCount2 = obj.shop_fba_count_end || ''
-              state.excludeAmazonRetail = obj.amazon_self
-            } else {
-              state.cidPath = '';
-              state.curPage = 1;
-            }
-          }else{
-            state.cidPath = '';
-            state.curPage = 1;
-          }
-        }
-        state.showCategory = true;
-        submitForm(state.curPage)
-      }
-    })
-    function formatterNum(key) {
-      state[key] = (state[key] + '').replace(/\D/g, '')
-    }
-    return {
-      getCategory,
-      rules,
-      submitForm,
-      params,
-      hasJANController,
-      formatterNum,
-      ...toRefs(state),
-      reset
-    }
-  }
-})
-</script>
 <style scoped lang="scss">
 :deep(.el-input) {
   width: 200px;
