@@ -8,9 +8,10 @@ const ENT = 'ent'
 const MALL = {
   Rakuten: 'rakuten',
   Yahoo: 'yahoo',
-  Amazon: 'amazontree',
+  Amazon: 'amazon',
+  AmazonTree: 'amazontree'
 }
-const FLAGS = {
+export const FLAGS = {
   DEL_FLAG: 'delete',
   NEWEST: 'newest',
 }
@@ -60,7 +61,7 @@ const SHOP_CODE_PATTERN = /^[1-3]#:@/
  * @param {string} market
  * @returns {boolean} - [rakuten, yahoo, amazon] であれば true
  */
-const isMarketValid = (market) => {
+export const isMarketValid = (market) => {
   return [MALL.Rakuten, MALL.Yahoo, MALL.Amazon].includes(market)
 }
 
@@ -104,7 +105,7 @@ const isNewestOrEmpty = (string) => {
  * @param {string} cidPath
  * @returns {boolean}
  */
-const isCidPath = (cidPath) => {
+export const isCidPath = (cidPath) => {
   return CID_PATTERN.test(cidPath)
 }
 
@@ -126,7 +127,7 @@ const isShopCode = (shopCode) => {
  * @param {string} string
  * @returns {boolean}
  */
-const isNumeric = (string) => {
+export const isNumeric = (string) => {
   return !isNaN(Number(string))
 }
 
@@ -200,10 +201,8 @@ export const checkLoadDataUtil = (data) => {
   } else if (data.date_end === '') {
     data.date_end = FLAGS.DEL_FLAG
   }
-
   return data
 }
-
 
 /**
  * 条件オブジェクトを更新する。
@@ -282,13 +281,13 @@ export const normalizeData = (saveData) => {
  * @param {Object} saveDatas
  * @param {string} ?Cpage=rakuten&saveData=xxxx...
  */
-export const publishSharedUrlUtil = (saveDatas, market) => {
+export const publishSharedUrlUtil = (saveDatas, market, path) => {
   let cPage
   if (market === MALL.Rakuten) {
     cPage = MALL.Rakuten
   } else if (market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (market === MALL.Amazon) {
+  } else if (market === MALL.Amazon || market === MALL.AmazonTree) {
     cPage = 'amazon'
   }
 
@@ -299,7 +298,7 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
     const encodedSaveDatas = encodeURIComponent(stringSaveDatas)
     const compressedData = LZString.compressToEncodedURIComponent(encodedSaveDatas)
     // URL作成
-    const urlPath =  `${process.env.BASEURL}/v/statEnt`
+    const urlPath =  `${process.env.BASEURL}${path}`
     const query = `?Cpage=${cPage}&saveData=${compressedData}`
 
     const decompressedData = LZString.decompressFromEncodedURIComponent(compressedData)
@@ -845,7 +844,7 @@ export const createDescription = (condition, breadCrumb) => {
     cPage = MALL.Rakuten
   } else if (condition.market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (condition.market === MALL.Amazon) {
+  } else if (condition.market === MALL.Amazon || condition.market === MALL.AmazonTree) {
     cPage = 'amazon'
   }
   const storeCalculation = store.state.example.calculation[cPage] || ''
@@ -865,13 +864,13 @@ export const createDescription = (condition, breadCrumb) => {
  * @param {string} calculation - 計算方法。'v1', 'v2', 'v3', 'v4' など。
  * @returns {string} 計算結果の文字列。
  */
-const getStoreCalc = (market, calculation) => {
+export const getStoreCalc = (market, calculation) => {
   let cPage
   if (market === MALL.Rakuten) {
     cPage = MALL.Rakuten
   } else if (market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (market === MALL.Amazon) {
+  } else if (market === MALL.Amazon || market === MALL.AmazonTree) {
     cPage = 'amazon'
   }
   const storeCalculation = calculation || ''
