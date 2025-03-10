@@ -2,6 +2,9 @@
   <div v-if="!hideTitle" class="title">
     <q-icon :name="icon"></q-icon>
     <span>{{ $t('$condition') }}</span>
+    <div class="btn">
+      <slot name="extra-button"></slot>
+    </div>
   </div>
   <div class="main">
     <slot></slot>
@@ -10,6 +13,7 @@
 
 <script>
 import { defineComponent } from 'vue'
+
 export default defineComponent({
   name: 'ConditionFrame',
   props: {
@@ -39,6 +43,10 @@ export default defineComponent({
 
   span {
     margin-left: 8px;
+  }
+
+  .btn {
+    margin-left: 10px;
   }
 }
 
