@@ -720,7 +720,9 @@ export default {
     const setLanguage = (language) => {
       langStore.commit('lang/setLanguage', language)
     }
-    locale.value = langStore.state.lang.language ? langStore.state.lang.language : locale.value
+    locale.value = langStore.state.lang.language
+      ? langStore.state.lang.language
+      : locale.value
 
     const lang = ref(locale.value)
     const langDisplayMap = {
@@ -776,7 +778,7 @@ export default {
         url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`,
 
         url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`,
-        url_chat: 'https://chat.nint.jp/',
+        url_chat: 'https://chat.nint.jp/'
       }
     })
 
@@ -899,6 +901,9 @@ export default {
         const resData = authRes.data.data
         handleAuth(resData)
         handleVersion(authRes.data.authVersion)
+
+        // ログイン成功時に userInfo として保存する
+        localStorage.setItem('userInfo', resData.info.token)
 
         if (checkSimpleExpired()) {
           const res = await getNotices()
