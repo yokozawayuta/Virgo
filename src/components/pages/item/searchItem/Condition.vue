@@ -398,6 +398,10 @@ onMounted(async () => {
     {title: $t('$searchItem')}
   ]
 })
+
+defineExpose({
+  submitForm
+})
 </script>
 
 <template>

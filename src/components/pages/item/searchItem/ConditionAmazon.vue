@@ -452,6 +452,9 @@ onMounted(() => {
   })
 })
 
+defineExpose({
+  submitForm
+})
 </script>
 
 <template>
