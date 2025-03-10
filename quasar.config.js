@@ -92,7 +92,7 @@ module.exports = configure(function (ctx) {
         cfg.resolve.alias = {
           ...cfg.resolve.alias,
           '@': path.resolve(__dirname, 'src')
-        };
+        }
       },
       // extendWebpack(cfg) {
       //   cfg.resolve.fallback = {
