@@ -903,7 +903,7 @@ export default {
         handleVersion(authRes.data.authVersion)
 
         // ログイン成功時に userInfo として保存する
-        localStorage.setItem('userInfo', resData.info.token)
+        localStorage.setItem('userInfo', resData.info)
 
         if (checkSimpleExpired()) {
           const res = await getNotices()
