@@ -1,0 +1,497 @@
+<template>
+  <SearchConditonFrame
+    @onSearch="handleSearch"
+    @onReset="handleClear"
+    :showSaveLoadButtons="true"
+    :condition="state"
+    :saveDatas="saveDatas"
+    :breadCrumb="breadCrumb"
+    @saveCondition="saveCondition"
+    @updateCondition="updateCondition"
+    @updateSaveData="updateSaveData"
+    @deleteSaveData="deleteSaveData"
+    @loadSaveData="loadSaveData"
+  >
+    <div class="condition-flex">
+      <EntSearchConditionBasic
+        :condition="condition"
+        :market="market"
+        :tab="localTab"
+        :genreMenuData="genreMenuData"
+        :initialGenreData="genreData"
+        :initialTagData="tagData"
+        :monthList="monthList"
+        @onChangeBasicState="handleChangeBasicState"
+      />
+      <EntSearchConditionFilter
+        :condition="condition"
+        :priceMaxDisabled="priceMaxDisabled"
+        :entConditionPanelPriceEnd="price_end"
+        :authVisibleMap="authVisibleMap"
+        :market="market"
+        @onChangeFilterState="handleChangeFilterState"
+      />
+    </div>
+
+    <EntSearchConditionDetail
+      :market="market"
+      :tab="localTab"
+      :condition="condition"
+      :price_start="price_start"
+      :price_end="price_end"
+      :entConditionPanelDifferPrice="differ_price"
+      @onChangeDetailState="handleChangeDetailState"
+      @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
+      @onCulculatePriceEnd="handleCulculatePriceEnd"
+      :keywordList="keywordList"
+      @onChangeKeywordList="handleChangeKeywordList"
+      :initAlgorithm="algorithm"
+    />
+  </SearchConditonFrame>
+</template>
+<script>
+import { reactive, toRefs, watch, onMounted, ref } from 'vue'
+
+import { ElMessage } from 'element-plus'
+import { cloneDeep } from 'lodash'
+
+import EntSearchConditionBasic from '../component/EntSearchConditionBasic.vue'
+import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
+import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
+import SearchConditonFrame from '../component/SearchConditonFrame.vue'
+
+import { getDefaultMaxPrice } from '@/api/stat.js'
+import { $t } from '@/boot/i18n'
+import store from '@/store/index.js'
+import {
+  saveSearchCondition,
+  syncLocalStorage,
+  loadLocalStorage,
+  checkLoadDataUtil,
+  updateConditionUtil,
+  getDefaultCalculation
+} from '@/util/'
+
+export default {
+  name: 'EntSearchConditionPanel',
+  components: {
+    SearchConditonFrame,
+    EntSearchConditionFilter,
+    EntSearchConditionDetail,
+    EntSearchConditionBasic
+  },
+  props: {
+    tab: {
+      type: String,
+      default: () => '1'
+    },
+    condition: {
+      type: Object,
+      default: () => ({})
+    },
+    authVisibleMap: {
+      type: Object,
+      default: () => ({})
+    },
+    market: {
+      type: String,
+      default: 'rakuten'
+    },
+    genreMenuData: {
+      type: Array,
+      default: () => []
+    },
+    initialGenreData: {
+      type: Object,
+      default: () => null
+    },
+    groupType: {
+      type: String,
+      default: 'maker'
+    },
+    monthList: {
+      type: Array,
+      default: () => []
+    },
+    initialTagData: {
+      type: Object,
+      default: () => null
+    },
+    breadCrumb: {
+      type: Array,
+      default: () => []
+    }
+  },
+
+  emits: [
+    'saveCondition',
+    'updateCondition',
+    'updateSaveData',
+    'deleteSaveData',
+    'loadSaveData',
+    'setCondition',
+    'setPanelConditionBeforeSearch'
+  ],
+  setup(props, { emit }) {
+    const localTab = ref(props.tab)
+
+    watch(
+      () => props.tab,
+      (newTab) => {
+        localTab.value = newTab
+      }
+    )
+
+    function getInitialState() {
+      return {
+        // ent/indexのパラメータ
+        market: props.market,
+        group_type: cloneDeep(props.groupType) || 'maker',
+
+        // 基本項目のパラメータ
+        date_start: cloneDeep(props.condition.date_start),
+        date_end: cloneDeep(props.condition.date_end),
+        monthList: cloneDeep(props.monthList),
+        genreData: cloneDeep(props.initialGenreData),
+        show_type: cloneDeep(props.condition.show_type) || 'sales',
+        tagData: cloneDeep(props.initialTagData),
+        segment_type: cloneDeep(props.condition.segment_type) || 'category',
+        price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
+
+        // フィルタのパラメータ
+        maker_title: cloneDeep(props.condition.maker_title),
+        shop_title: cloneDeep(props.condition.shop_title),
+        unique_shop_code: cloneDeep(props.condition.unique_shop_code),
+        brand_title: cloneDeep(props.condition.brand_title),
+        brand_id: cloneDeep(props.condition.brand_id),
+        price_start: cloneDeep(props.condition.price_start) || 0,
+        price_end: cloneDeep(props.condition.price_end),
+        gender: cloneDeep(props.condition.gender),
+        priceMaxDisabled: false,
+
+        // 詳細条件のパラメータ
+        show_num: cloneDeep(props.condition.show_num) || 10,
+        cutType: cloneDeep(props.condition.cutType) || '0',
+        differ_num: cloneDeep(props.condition.differ_num) || 10,
+        differ_price: cloneDeep(props.condition.differ_price),
+        other_price:
+          cloneDeep(props.condition.include_threshold_statistics) || 0,
+        is_include_others: cloneDeep(props.condition.is_include_others) || 0,
+        algorithm: '',
+        keywordList: []
+      }
+    }
+
+    const state = reactive(getInitialState(props))
+    const saveDatas = ref([])
+
+    watch(
+      () => props.initialGenreData,
+      (newGenreData) => {
+        state.genreData = newGenreData
+      }
+    )
+    watch(
+      () => props.initialTagData,
+      (newTagData) => {
+        state.tagData = newTagData
+      }
+    )
+
+    watch(
+      () => props.tab,
+      () => {
+        handleReset()
+      }
+    )
+
+    function handleChangeBasicState(val) {
+      state.date_start = val.date_start
+      state.date_end = val.date_end
+      state.genreData = val.genreData
+      state.genreArr = val.genreArr
+      state.show_type = val.show_type
+      state.segment_type = val.segment_type
+      state.group_type = val.group_type
+      state.tagData = val.tagData
+      state.price_segment_num = val.price_segment_num
+    }
+
+    function handleChangeFilterState(val) {
+      state.maker_title = val.maker_title
+      state.shop_title = val.shop_title
+      state.unique_shop_code = val.unique_shop_code
+      state.brand_title = val.brand_title
+      state.brand_id = val.brand_id
+      state.price_start = val.price_start
+      state.price_end = val.price_end
+      state.gender = val.gender
+    }
+
+    function handleChangeDetailState(val) {
+      if (props.tab === '3' || props.tab === '4' || props.tab === '5') {
+        state.sort_type = val.sort_type
+        state.keyword = val.keyword
+      }
+
+      if (props.tab === '7') {
+        state.show_num = val.show_num
+        state.cutType = val.cutType
+        state.differ_num = val.differ_num
+        state.differ_price = val.differ_price
+        state.other_price = val.other_price
+        state.is_include_others = val.is_include_others
+      }
+
+      state.algorithm = val.algorithm
+    }
+
+    function handleChangePriceMaxDisabled(val) {
+      state.priceMaxDisabled = val
+    }
+
+    function handleCulculatePriceEnd(val) {
+      state.price_end = val
+    }
+
+    function reflectAlgorithmToStore() {
+      store.commit('example/setCalculation', {
+        market: props.condition.market,
+        calculation: state.algorithm
+      })
+    }
+
+    const saveCondition = (name, description, categoryName) => {
+      const currentSaveDatas = loadLocalStorage(state.market) ?? []
+      const storeCalculation =
+        store.state.example.calculation[state.market] || ''
+      saveDatas.value = saveSearchCondition(
+        name,
+        description,
+        state,
+        currentSaveDatas,
+        storeCalculation,
+        categoryName
+      )
+      syncLocalStorage(saveDatas.value, state.market)
+    }
+
+    // index 内部からの参照
+    const updateCondition = (saveData) => {
+      Object.assign(state, updateConditionUtil(state, saveData))
+      handleSearch()
+    }
+
+    // SaveLoadResetCondition からの emit
+    const updateSaveData = (newData) => {
+      saveDatas.value = newData
+      syncLocalStorage(saveDatas.value, state.market)
+    }
+
+    // SaveLoadResetCondition からの emit
+    const deleteSaveData = (index) => {
+      if (index === null) {
+        // index: 0 は使います
+        return
+      }
+      saveDatas.value.splice(index, 1)
+      syncLocalStorage(saveDatas.value, state.market)
+    }
+
+    // SaveLoadResetCondition からの emit
+    const loadSaveData = (index) => {
+      const data = saveDatas.value[index].saveData
+      const checkedData = checkLoadDataUtil(data)
+      updateCondition(checkedData)
+      store.commit('example/setCalculation', {
+        market: state.market,
+        calculation: checkedData?.storeCalculation ?? ''
+      })
+    }
+
+    function handleChangeKeywordList(val) {
+      state.keywordList = val
+    }
+
+    function saveKeywordListToLocalStorage() {
+      if (props.tab === '3' || props.tab === '5') {
+        if (state.keyword && state.keyword.key !== '') {
+          const keywordList =
+            JSON.parse(localStorage.getItem('keyWordList')) || []
+          if (keywordList.length < 1) {
+            keywordList.unshift(state.keyword)
+          } else {
+            let flag = true
+            keywordList.forEach((item) => {
+              if (item.key === state.keyword.key) {
+                flag = false
+              }
+            })
+            if (flag) {
+              keywordList.unshift(state.keyword)
+            }
+          }
+          keywordList.forEach((item, index) => {
+            if (item.key === '') {
+              keywordList.splice(index, 1)
+            }
+          })
+          localStorage.setItem('keyWordList', JSON.stringify(keywordList))
+          state.keywordList = keywordList
+        }
+      }
+    }
+
+    function handleSearch() {
+      reflectAlgorithmToStore()
+      // todo enttopconditionのSearchDataのバリデーション処理を移行する
+      saveKeywordListToLocalStorage()
+      emit('changeCondition', state)
+    }
+
+    function handleReset() {
+      const initialState = getInitialState()
+      Object.assign(state, initialState)
+
+      handleChangeKeywordList(
+        JSON.parse(localStorage.getItem('keyWordList')) || []
+      )
+    }
+
+    //  初期検索時にent/indexへ検索条件を送るための関数
+    async function initConditionBeforeSearch() {
+      emit('setCondition', state)
+    }
+
+    // 価格の初期値を取得して検索を実行する
+    async function getDefaultPrice(flag) {
+      try {
+        const res = await getDefaultMaxPrice({
+          ...props.condition,
+          market:
+            props.condition.market === 'amazon'
+              ? 'amazontree'
+              : props.condition.market,
+          show_type: state.show_type
+        })
+
+        if (res.data.code === 20000) {
+          state.price_end = Number(res.data.data.max_price)
+          const computedPrice = Math.floor((state.price_end || 0) / 1000) * 100
+          state.differ_price = computedPrice > 100 ? computedPrice : 100
+        }
+      } catch (error) {
+        ElMessage({
+          showClose: true,
+          message: $t('$stat_network_error'),
+          type: 'error',
+          duration: 0
+        })
+      }
+    }
+
+    //  初期検索時にconditonをent/indexへ送る
+    onMounted(async () => {
+      saveDatas.value = loadLocalStorage(state.market) ?? []
+      if (props.tab === '7') {
+        await getDefaultPrice()
+      }
+      initConditionBeforeSearch()
+
+      handleChangeKeywordList(
+        JSON.parse(localStorage.getItem('keyWordList')) || []
+      )
+      emit('setPanelConditionBeforeSearch')
+    })
+
+    watch(
+      () => props.tab,
+      async (newVal) => {
+        if (newVal === '7') {
+          await getDefaultPrice()
+        }
+        initConditionBeforeSearch()
+        emit('setPanelConditionBeforeSearch')
+      }
+    )
+
+    async function handleClear() {
+      // 基本項目のパラメータをクリア
+      state.date_start = cloneDeep(props.condition.date_start)
+      state.date_end = cloneDeep(props.condition.date_end)
+      state.genreData = null
+      state.genreArr = [
+        { cid_path: '', unique_key: '', title: $t('$condition5') }
+      ]
+      state.show_type = 'sales'
+      state.segment_type = 'category'
+      state.price_segment_num = 10
+      state.tagData = null
+
+      // フィルタのパラメータをクリア
+      state.maker_title = ''
+      state.shop_title = ''
+      state.unique_shop_code = ''
+      state.brand_title = ''
+      state.brand_id = ''
+      state.price_start = '0'
+      state.price_end = ''
+      state.gender = ''
+      state.priceMaxDisabled = false
+
+      // 詳細条件のパラメータをクリア
+      state.sort_type = 'total'
+      state.keyword = {
+        key: '',
+        value: {
+          have: '',
+          all: '',
+          or: '',
+          not: ''
+        }
+      }
+      state.makerDisplayNum = 10
+      state.cutType = '0'
+      state.differ_num = 10
+      state.other_price = 0
+      state.is_include_others = false
+      state.algorithm = getDefaultCalculation(props.market)
+
+      // max_price, differ_priceを初期化
+      if (props.tab === '7') {
+        await getDefaultPrice(true)
+      }
+
+      emit('setCondition', state)
+    }
+
+    return {
+      state,
+      ...toRefs(state),
+      localTab,
+      saveDatas,
+      handleChangeBasicState,
+      handleChangeFilterState,
+      handleChangeDetailState,
+      handleSearch,
+      handleReset,
+      handleChangePriceMaxDisabled,
+      handleCulculatePriceEnd,
+      saveCondition,
+      updateCondition,
+      updateSaveData,
+      deleteSaveData,
+      loadSaveData,
+      handleChangeKeywordList,
+      handleClear
+    }
+  }
+}
+</script>
+
+<style scoped>
+.condition-flex {
+  display: flex;
+  gap: 20px;
+}
+</style>

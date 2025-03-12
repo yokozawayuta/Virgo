@@ -1,4 +1,5 @@
 <template>
+  <div id="shop-index" />
   <ResultFrame>
     <el-row v-if="finish && !loading">
       <el-col :span="6" v-if="!isSimple">
@@ -121,6 +122,10 @@ export default {
             state.data = res.data.data
             state.finish = true
           }
+          // scroll
+          document
+            .getElementById('shop-index')
+            .scrollIntoView({ behavior: 'smooth' })
         })
         .finally(() => {
           state.finish = true

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="asin-hot-item">
     <ResultFrame>
       <div v-if="!loading">
         <el-row>
@@ -179,6 +179,11 @@ export default {
               formatterData(res.data.data)
             }
             formatterTableName(res.data.data.dates)
+
+            // scroll
+            document
+              .getElementById('asin-hot-item')
+              .scrollIntoView({ behavior: 'smooth' })
           } else {
             ElMessage.error(res.data.message)
           }
@@ -263,7 +268,7 @@ export default {
           headerRender(h, scope) {
             return (
               <div>
-                 <span>{$t('$stat_brand_amazon')}</span>
+                <span>{$t('$stat_brand_amazon')}</span>
                 <Tooltip msg={$t('$stat_brand_tooltip')}></Tooltip>
               </div>
             )
@@ -370,8 +375,8 @@ export default {
       ]
 
       if (
-        (state.market === 'amazon' || state.market === 'amazontree')
-        && getAllAuth('StatEntAmazonBrandAnalysis')
+        (state.market === 'amazon' || state.market === 'amazontree') &&
+        getAllAuth('StatEntAmazonBrandAnalysis')
       ) {
         state.tableName.splice(4, 0, {
           label: $t('$stat_brand'),
@@ -536,7 +541,7 @@ export default {
         item_keyword: prop.condition?.keyword?.key,
         dl_type: download, // 下载方式
         brand_id: prop.condition?.brand_id, // ブランドID
-        brand_title: prop.condition?.brand_title, // ブランド名
+        brand_title: prop.condition?.brand_title // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
