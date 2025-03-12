@@ -107,24 +107,6 @@ const params = computed(() => {
   }
 })
 
-// stat(Old) or statSimple(New) 旧版ユーザーかどうかを判定しています。
-const statSimple = computed(() =>
-  store.getters['example/getAllAuth']('StatSimple')
-)
-
-// JanCodeオプションが利用可能かを判定する
-const hasJANController = computed(() => {
-  let result
-  if (state.market === 'rakuten') {
-    result = store.getters['example/getAllAuth']('JanOptionRakuten')
-  } else if (state.market === 'yahoo') {
-    result = store.getters['example/getAllAuth']('JanOptionYahoo')
-  } else {
-    result = store.getters['example/getAllAuth']('JanOptionAmazon')
-  }
-  return result
-})
-
 // ローカルストレージに保存される名前
 const localStorageKey = state.market + 'ItemSearchCondition'
 
@@ -176,6 +158,11 @@ const submitForm = async (Page) => {
 }
 const debouncedSubmitForm = debounce(submitForm, 500)
 
+// stat(Old) or statSimple(New) 旧版ユーザーかどうかを判定しています。
+const statSimple = computed(() =>
+  store.getters['example/getAllAuth']('StatSimple')
+)
+
 // 正しい カテゴリID かどうか確認する
 const checkCidPath = async (params, cidPath) => {
   try {
@@ -197,10 +184,13 @@ const checkCidPath = async (params, cidPath) => {
   }
 }
 
-// 非数値文字を削除し、数値のみの文字列に変換します。
-const formatterNum = (key) => {
-  state[key] = (state[key] + '').replace(/\D/g, '')
-}
+// life cycle
+onMounted(async () => {
+  await checkAndSetInitialData()
+  state.breadCrumb = [
+    {title: $t('$searchItem')}
+  ]
+})
 
 // 初期データのセットアップと cidPath チェック
 async function checkAndSetInitialData() {
@@ -287,13 +277,23 @@ function initializeStateData(obj) {
   state.curPage = obj.curPage
 }
 
-// life cycle
-onMounted(async () => {
-  await checkAndSetInitialData()
-  state.breadCrumb = [
-    {title: $t('$searchItem')}
-  ]
+// JanCodeオプションが利用可能かを判定する
+const hasJANController = computed(() => {
+  let result
+  if (state.market === 'rakuten') {
+    result = store.getters['example/getAllAuth']('JanOptionRakuten')
+  } else if (state.market === 'yahoo') {
+    result = store.getters['example/getAllAuth']('JanOptionYahoo')
+  } else {
+    result = store.getters['example/getAllAuth']('JanOptionAmazon')
+  }
+  return result
 })
+
+// 非数値文字を削除し、数値のみの文字列に変換します。
+const formatterNum = (key) => {
+  state[key] = (state[key] + '').replace(/\D/g, '')
+}
 
 defineExpose({
   submitForm
