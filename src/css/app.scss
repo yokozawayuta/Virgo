@@ -28,6 +28,16 @@ body {
   display: flex;
 }
 
+.b-flex-between {
+  display: flex;
+  justify-content: space-between;
+}
+.b-flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .b-row {
   flex-flow: row;
 }
