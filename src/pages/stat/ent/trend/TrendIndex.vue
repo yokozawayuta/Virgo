@@ -1,4 +1,5 @@
 <template>
+  <div id="trend-index" />
   <ResultFrame>
     <Line1
       v-if="finish && !loading"
@@ -84,6 +85,11 @@ export default {
           if (res.data.code === 20000) {
             state.data = res.data.data
             state.finish = true
+
+            // scroll
+            document
+              .getElementById('trend-index')
+              .scrollIntoView({ behavior: 'smooth' })
           }
         })
         .finally(() => {

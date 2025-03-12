@@ -52,6 +52,9 @@ const trend = {
   $trend_index16: 'Select Period',
   $trend_index17: 'Display Option',
   $trend_index18: 'Top 20 Brands',
+  $trend_index19: 'Select category...',
+  $trend_index20: 'Search category',
+  $trend_index21: 'Show deleted category',
 
   $trend_line8: 'Transaction Amount Trend',
   $trend_line9: 'Month-over-Month',
@@ -162,6 +165,8 @@ const scale = {
   $scale_table10: 'Category-Level Scale [Sales Volume Index (Units)]'
 }
 
+const deleteGenreMessage = 'Delete Genre'
+
 const condition = {
   $condition1: 'Tag List',
   $condition2: 'View as List',
@@ -210,7 +215,25 @@ const condition = {
   $yahooV2: 'ver2023',
   $yahooV3: 'ver2024 (Beta)',
   $amazonV3: 'ver2023',
-  $amazonV4: 'ver2024 (Beta)'
+  $amazonV4: 'ver2024 (Beta)',
+
+  $mode: 'Mode',
+  $search_startDate: 'Start Date',
+  $search_endDate: 'End Date',
+  $deleteGenre: deleteGenreMessage,
+  $allGenreIsDeleted: `All the genres here have been deleted. If you wish to display them, close this menu and click the "${deleteGenreMessage}" button.`,
+  $tagInfo: 'Tag Information',
+  $deleteTag: 'Select Cancel',
+  $standardParams: 'Basic Parameters',
+  $salesEstimate: 'Sales Estimate',
+  $indicator: 'Indicator',
+  $enterManufacturerName: 'Enter Manufacturer Name',
+  $enterShopName: 'Enter Shop Name',
+  $enterBrandName: 'Enter Brand Name',
+  $minPrice_filter: 'Minimum Price',
+  $maxPrice_filter: 'Maximum Price',
+  $genderCategory: 'Gender Category',
+  $detailParams: 'Advanced Parameters'
 }
 
 const maker = {
@@ -298,6 +321,7 @@ export default {
   $stat_key_not: 'Exclude Keywords',
   $stat_key_not_placholder:
     'Space-separated | Example: A B C excludes A, B, and C',
+  $stat_key_search_history: 'Search History',
   $stat_specified_condition: 'Total Under Specified Conditions',
   $stat_item_top300: 'Item (Top {value}) Total',
   $stat_jan_top300: 'Product (Top {value}) Total',

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="hot-item">
     <ResultFrame>
       <div v-if="!loading">
         <el-row>
@@ -196,6 +196,11 @@ export default {
               formatterData(res.data.data)
               formatterTableName(res.data.data.dates)
             }
+
+            // scroll
+            document
+              .getElementById('hot-item')
+              .scrollIntoView({ behavior: 'smooth' })
           } else {
             ElMessage.error(res.data.message)
           }
@@ -460,7 +465,7 @@ export default {
           headerRender(h, scope) {
             return (
               <div>
-                 <span>{$t('$stat_brand_amazon')}</span>
+                <span>{$t('$stat_brand_amazon')}</span>
                 <Tooltip msg={$t('$stat_brand_tooltip')}></Tooltip>
               </div>
             )
@@ -700,7 +705,7 @@ export default {
         tag_id: prop.condition?.tag_id, // タグID
         tag_group_id: prop.condition?.tag_group_id, // タググループID
         brand_id: prop.condition?.brand_id, // ブランドID
-        brand_title: prop.condition?.brand_title, // ブランド名
+        brand_title: prop.condition?.brand_title // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
@@ -919,12 +924,16 @@ export default {
 
     // ブランド分析の権限がある場合にカラムを表示
     function addBrandAnalysisColumn(arr) {
-      const spliceIndex = (state.market === 'amazon' || state.market === 'amazontree') ? 7 : 5
+      const spliceIndex =
+        state.market === 'amazon' || state.market === 'amazontree' ? 7 : 5
       if (
-        state.market === 'rakuten' && getAllAuth('StatEntRakutenBrandAnalysis')
-        || state.market === 'yahoo' && getAllAuth('StatEntYahooBrandAnalysis')
-        || state.market === 'amazon' && getAllAuth('StatEntAmazonBrandAnalysis')
-        || state.market === 'amazontree' && getAllAuth('StatEntAmazonBrandAnalysis')
+        (state.market === 'rakuten' &&
+          getAllAuth('StatEntRakutenBrandAnalysis')) ||
+        (state.market === 'yahoo' && getAllAuth('StatEntYahooBrandAnalysis')) ||
+        (state.market === 'amazon' &&
+          getAllAuth('StatEntAmazonBrandAnalysis')) ||
+        (state.market === 'amazontree' &&
+          getAllAuth('StatEntAmazonBrandAnalysis'))
       ) {
         arr.splice(spliceIndex, 0, {
           label: $t('$stat_brand_title'),

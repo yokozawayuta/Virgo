@@ -71,7 +71,7 @@ module.exports = configure(function (ctx) {
       vueRouterMode: 'history', // available values: 'hash', 'history'
       devtool: 'source-map',
       env,
-      extendWebpack(cfg){
+      extendWebpack(cfg) {
         cfg.resolve.alias = {
           ...cfg.resolve.alias,
           '@': path.resolve(__dirname, 'src')
@@ -137,7 +137,7 @@ module.exports = configure(function (ctx) {
       proxy: {
         '/api': {
           // '/api'是代理标识，用于告诉node，url前面是/api的就是使用代理的
-          target: env.API_URL || 'https://ec-test.nint.jp/api',
+          target: 'https://ec-test.nint.jp/api' || env.API_URL,
           // target: 'http://ec.tnint.jp/api',
           changeOrigin: true, // 是否跨域
           pathRewrite: {
