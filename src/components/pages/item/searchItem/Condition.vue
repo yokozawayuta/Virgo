@@ -1,10 +1,314 @@
+
+<script setup>
+import { ref, inject, reactive, computed, onMounted, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import { debounce } from 'lodash'
+
+import { getChildrenList } from '@/api/genre.js'
+import { $t } from '@/boot/i18n'
+import { ConditionFrame, NButton, NInput, Tooltip } from '@/components/'
+import CategoryCascade from '@/components/CategoryCascade.vue'
+import { NSelect } from '@/components/form/'
+import { getLocal } from '@/pages/shop/list/compare/compare'
+import store from '@/store/index.js'
+import { loadSearchItemFromLocalStorage } from '@/util/'
+
+const emit = defineEmits(['search', 'updateCalculation'])
+
+const router = useRouter()
+const route = useRoute()
+
+const state = reactive({
+  showCategory: false,
+  jancode: '',
+  shopName: route?.query?.shop_title || '',
+  shopNameExcludeKeyword: '',
+  itemIncludeKeyword: '',
+  itemExcludeKeyword: '',
+  price1: '',
+  price2: '',
+  tag: '',
+  sale1: '',
+  sale2: '',
+  inventory: '',
+  inventoryList: [
+    { label: $t('$uiTextNone'), value: '' },
+    { label: $t('$yes'), value: 1 },
+    { label: $t('$no'), value: 0 }
+  ],
+  review1: '',
+  review2: '',
+  advertise: '',
+  advertiseList: [
+    { label: $t('$uiTextNone'), value: '' },
+    { label: $t('$yes'), value: 1 },
+    { label: $t('$no'), value: 0 }
+  ],
+  ruleForm: {
+    price1: '',
+    price2: '',
+    sale1: '',
+    sale2: '',
+    review1: '',
+    review2: ''
+  },
+  market: route.query?.Cpage || 'rakuten',
+  injectSearchParams: inject('searchParams'),
+  formSize: inject('formSize'),
+  cidPath: '',
+  curPage: 1,
+  isSearchItem: route.path.includes('/item/search'),
+  saveDatas: [],
+})
+
+const formRef = ref(null)
+
+const geneValidatePass = (type) => {
+  return (rule, value, callback) => {
+    const start = state.ruleForm[type + '1']
+    const end = state.ruleForm[type + '2']
+    if (start !== '' && end !== '') {
+      if (Number(start) > Number(end)) {
+        callback(new Error($t('$shop_search_24')))
+      }
+    }
+    callback()
+  }
+}
+
+const rules = computed(() => ({
+  sales: [{ validator: geneValidatePass('sale'), trigger: 'blur' }],
+  price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
+  review: [{ validator: geneValidatePass('review'), trigger: 'blur' }]
+}))
+
+const params = computed(() => {
+  return {
+    market: state.market,
+    cid_path: state.cidPath,
+    shop_keyword_like: state.shopName, // only Rakuten & Yahoo
+    shop_keyword_cut: state.shopNameExcludeKeyword, // only Rakuten & Yahoo
+    item_keyword_like: state.itemIncludeKeyword,
+    item_keyword_cut: state.itemExcludeKeyword,
+    price_start: state.price1,
+    price_end: state.price2,
+    last_30_sales_start: state.sale1 ? state.sale1 * 1000 : '',
+    last_30_sales_end: state.sale2 ? state.sale2 * 1000 : '',
+    review_num_start: state.review1,
+    review_num_end: state.review2,
+    tag_keyword_like: state.tag,
+    has_inventory: state.inventory !== '' ? Number(state.inventory) : '', // [0,1] or null // only Rakuten & Yahoo
+    has_ads: state.advertise !== '' ? Number(state.advertise) : '', // [0,1] or null // only Rakuten & Yahoo
+    jan: state.jancode,
+    sort_type: 'last_30_sales', // only Rakuten & Yahoo
+    curPage: state.curPage,
+    order_type: 'desc', // only Rakuten & Yahoo
+    dl_type: '' // ["xls", "csv"]
+  }
+})
+
+// stat(Old) or statSimple(New) 旧版ユーザーかどうかを判定しています。
+const statSimple = computed(() =>
+  store.getters['example/getAllAuth']('StatSimple')
+)
+
+// JanCodeオプションが利用可能かを判定する
+const hasJANController = computed(() => {
+  let result
+  if (state.market === 'rakuten') {
+    result = store.getters['example/getAllAuth']('JanOptionRakuten')
+  } else if (state.market === 'yahoo') {
+    result = store.getters['example/getAllAuth']('JanOptionYahoo')
+  } else {
+    result = store.getters['example/getAllAuth']('JanOptionAmazon')
+  }
+  return result
+})
+
+// ローカルストレージに保存される名前
+const localStorageKey = state.market + 'ItemSearchCondition'
+
+// 検索条件をリセット
+function reset() {
+  Object.assign(state, {
+    showCategory: false,
+    cidPath: '',
+    shopName: '',
+    shopNameExcludeKeyword: '',
+    itemIncludeKeyword: '',
+    itemExcludeKeyword: '',
+    price1: '',
+    price2: '',
+    sale1: '',
+    sale2: '',
+    review1: '',
+    review2: '',
+    tag: '',
+    inventory: '',
+    advertise: '',
+    jancode: ''
+  })
+
+  localStorage.removeItem(localStorageKey)
+  nextTick(() => {
+    state.showCategory = true
+  })
+}
+
+// カテゴリをstateに保存する
+const getCategory = (category, flag) => {
+  state.cidPath = category
+}
+
+// 二重送信防止を仕込んだsubmit
+const submitForm = async (Page) => {
+  params.value.curPage = Page
+  if (formRef.value) {
+    try {
+      await formRef.value.validate()
+      localStorage.setItem(localStorageKey, JSON.stringify(params.value))
+      state.injectSearchParams = params.value
+      emit('search')
+    } catch (error) {
+      console.error("フォームバリデーションエラー:", error)
+    }
+  }
+}
+const debouncedSubmitForm = debounce(submitForm, 500)
+
+// 正しい カテゴリID かどうか確認する
+const checkCidPath = async (params, cidPath) => {
+  try {
+    if (!cidPath || cidPath === '') {
+      return true;
+    }
+    const res = await getChildrenList(params)
+    if (res.data.code === 20000) {
+      const result = res.data.data.children.filter((item) =>
+        item.status.type === 0 && cidPath.indexOf(item.cid_path) > -1
+      )
+      return result.length > 0
+    } else {
+      return false
+    }
+  } catch (error) {
+    console.error('カテゴリ取得エラー:', error)
+    return false
+  }
+}
+
+// 非数値文字を削除し、数値のみの文字列に変換します。
+const formatterNum = (key) => {
+  state[key] = (state[key] + '').replace(/\D/g, '')
+}
+
+// 初期データのセットアップと cidPath チェック
+async function checkAndSetInitialData() {
+  try {
+    const paramsForCheck = {
+      product_type: 'all',
+      cid_path: '',
+      market: state.market
+    }
+
+    if (route?.query?.cid_path) {
+      const cidPath = decodeURIComponent(route.query.cid_path)
+      const res = await checkCidPath(paramsForCheck, cidPath)
+
+      if (res) {
+        setupStateWithRouteQuery(cidPath)
+      } else {
+        reset()
+      }
+
+      router.push({ name: 'searchItem', query: { Cpage: state.market } })
+    } else {
+      await initializeWithLocalStorage(paramsForCheck)
+    }
+
+    state.showCategory = true
+    debouncedSubmitForm(state.curPage)
+  }catch (error) {
+    console.error('初期データチェックエラー:', error)
+  }
+}
+
+// ルートクエリからのデータで state を設定
+function setupStateWithRouteQuery(cidPath) {
+  state.cidPath = cidPath;
+  state.itemIncludeKeyword = decodeURIComponent(route?.query?.item_keyword_like || '')
+  state.shopName = decodeURIComponent(route?.query?.shop_title || '')
+
+  const params = {
+    item_keyword_like: state.itemIncludeKeyword,
+    cid_path: state.cidPath,
+    shop_keyword_like: state.shopName,
+    curPage: 1
+  }
+  localStorage.setItem(localStorageKey, JSON.stringify(params))
+  state.showCategory = true
+}
+
+// ローカルストレージから初期化する
+async function initializeWithLocalStorage(paramsForCheck) {
+  try {
+    const obj = getLocal(localStorageKey)
+    if (obj) {
+      const res = await checkCidPath(paramsForCheck, obj.cid_path)
+      if (res) {
+        initializeStateData(obj);
+      } else {
+        state.cidPath = ''
+        state.curPage = 1
+      }
+    }
+  } catch (error) {
+    console.error('ローカルストレージからの状態初期化時のエラー:', error)
+  }
+}
+
+// ローカルストレージのデータで state を初期化
+function initializeStateData(obj) {
+  state.cidPath = obj.cid_path
+  state.shopName = obj.shop_keyword_like
+  state.shopNameExcludeKeyword = obj.shop_keyword_cut
+  state.itemIncludeKeyword = obj.item_keyword_like
+  state.itemExcludeKeyword = obj.item_keyword_cut
+  state.price1 = obj.price_start || ''
+  state.price2 = obj.price_end || ''
+  state.sale1 = obj.last_30_sales_start ? parseInt(obj.last_30_sales_start / 1000) + '' : ''
+  state.sale2 = obj.last_30_sales_end ? parseInt(obj.last_30_sales_end / 1000) + '' : ''
+  state.review1 = obj.review_num_start || ''
+  state.review2 = obj.review_num_end || ''
+  state.inventory = obj.has_inventory || ''
+  state.advertise = obj.has_ads || ''
+  state.jancode = obj.jan
+  state.tag = obj.tag_keyword_like
+  state.curPage = obj.curPage
+}
+
+// life cycle
+onMounted(async () => {
+  await checkAndSetInitialData()
+  state.saveDatas = loadSearchItemFromLocalStorage(state.market) ?? []
+  state.breadCrumb = [
+    {title: $t('$searchItem')}
+  ]
+})
+
+defineExpose({
+  submitForm
+})
+</script>
+
 <template>
   <ConditionFrame>
     <div>
       <el-form
         label-width="210px"
         label-position="left"
-        :model="ruleForm"
+        :model="state.ruleForm"
         :rules="rules"
         ref="formRef"
       >
@@ -12,16 +316,19 @@
           <el-col :span="14">
             <el-form-item :label="$t('$category')">
               <CategoryCascade
-                v-if="showCategory"
-                :cidPath="cidPath"
+                v-if="state.showCategory"
+                :cidPath="state.cidPath"
                 type="all"
                 @callback="getCategory"
-              ></CategoryCascade>
+              />
             </el-form-item>
           </el-col>
           <el-col :span="10" v-if="hasJANController">
             <el-form-item :label="$t('$jancode')">
-              <NInput v-model="jancode" name="jancode"></NInput>
+              <NInput
+                v-model="state.jancode"
+                name="jancode"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -29,13 +336,16 @@
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="14">
             <el-form-item :label="$t('$shopName')">
-              <el-input v-model="shopName" name="shopName"></el-input>
+              <el-input
+                v-model="state.shopName"
+                name="shopName"
+              ></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="10">
             <el-form-item :label="$t('$shopNameExcludeKeyword')">
               <el-input
-                v-model="shopNameExcludeKeyword"
+                v-model="state.shopNameExcludeKeyword"
                 name="shopNameExcludeKeyword"
               ></el-input>
             </el-form-item>
@@ -46,7 +356,7 @@
           <el-col :span="14">
             <el-form-item :label="$t('$itemIncludeKeyword')">
               <el-input
-                v-model="itemIncludeKeyword"
+                v-model="state.itemIncludeKeyword"
                 name="itemIncludeKeyword"
               ></el-input>
             </el-form-item>
@@ -54,7 +364,7 @@
           <el-col :span="10">
             <el-form-item :label="$t('$itemExcludeKeyword')">
               <el-input
-                v-model="itemExcludeKeyword"
+                v-model="state.itemExcludeKeyword"
                 name="itemExcludeKeyword"
               ></el-input>
             </el-form-item>
@@ -66,43 +376,43 @@
           <el-col :span="14">
             <el-form-item :label="$t('$priceRange')" prop="price">
               <NInput
-                v-model="price1"
+                v-model="state.price1"
                 @input="formatterNum('price1')"
                 name="price1"
               ></NInput>
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="price2"
+                v-model="state.price2"
                 @input="formatterNum('price2')"
                 name="price2"
               ></NInput>
             </el-form-item>
             <el-form-item :label="$t('$lastSaleAll30')" prop="sales">
               <NInput
-                v-model="sale1"
+                v-model="state.sale1"
                 @input="formatterNum('sale1')"
                 name="sale1"
               ></NInput>
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="sale2"
+                v-model="state.sale2"
                 @input="formatterNum('sale2')"
                 name="sale2"
-              ></NInput>
+              />
             </el-form-item>
 
             <el-form-item :label="$t('$reviewNum2')" prop="review">
               <NInput
-                v-model="review1"
+                v-model="state.review1"
                 @input="formatterNum('review1')"
                 name="review1"
-              ></NInput>
+              />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="review2"
+                v-model="state.review2"
                 @input="formatterNum('review2')"
                 name="review2"
-              ></NInput>
+              />
             </el-form-item>
           </el-col>
           <!-- 右列 -->
@@ -112,7 +422,10 @@
                 {{ $t('$tag') }}
                 <Tooltip :msg="$t('$tagDescription')" />
               </template>
-              <NInput v-model="tag" name="tag"></NInput>
+              <NInput
+                v-model="state.tag"
+                name="tag"
+              />
             </el-form-item>
 
             <el-form-item v-if="statSimple">
@@ -121,19 +434,19 @@
                 <Tooltip :msg="$t('$itemTooltipRakuten2')" />
               </template>
               <NSelect
-                v-model="inventory"
-                :dataList="inventoryList"
+                v-model="state.inventory"
+                :dataList="state.inventoryList"
                 class="small"
                 name="inventory"
-              ></NSelect>
+              />
             </el-form-item>
 
             <el-form-item :label="$t('$advertise')">
               <NSelect
-                v-model="advertise"
-                :dataList="advertiseList"
+                v-model="state.advertise"
+                :dataList="state.advertiseList"
                 name="advertise"
-              ></NSelect>
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -151,7 +464,7 @@
                 type="default"
                 class="row justify-center"
                 colorType="green"
-                @click.stop="submitForm(1)"
+                @click.stop="(debouncedSubmitForm(1))"
               >
                 <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
                 {{ $t('$searchItem') }}
@@ -165,302 +478,6 @@
   </ConditionFrame>
 </template>
 
-<script>
-import {
-  defineComponent,
-  inject,
-  reactive,
-  toRefs,
-  computed,
-  onMounted,
-  nextTick
-} from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-
-import { debounce } from 'lodash'
-
-import { getChildrenList } from '@/api/genre.js'
-import { $t } from '@/boot/i18n'
-import { ConditionFrame, NButton, NInput, Tooltip } from '@/components/'
-import CategoryCascade from '@/components/CategoryCascade.vue'
-import { NSelect } from '@/components/form/'
-import { getLocal } from '@/pages/shop/list/compare/compare'
-import store from '@/store/index.js'
-
-export default defineComponent({
-  name: 'FolderCondition',
-  components: {
-    ConditionFrame,
-    NButton,
-    NInput,
-    NSelect,
-    Tooltip,
-    CategoryCascade
-  },
-  emits: ['search'],
-  injects: ['showDialog', 'checkedName', 'formSize'],
-  setup(_, { emit }) {
-    const router = useRouter()
-    const route = useRoute()
-    const state = reactive({
-      showCategory: false,
-      jancode: '',
-      shopName: route?.query?.shop_title || '',
-      shopNameExcludeKeyword: '',
-      itemIncludeKeyword: '',
-      itemExcludeKeyword: '',
-      price1: '',
-      price2: '',
-      tag: '',
-      sale1: '',
-      sale2: '',
-      inventory: '',
-      inventoryList: [
-        { label: $t('$uiTextNone'), value: '' },
-        { label: $t('$yes'), value: 1 },
-        { label: $t('$no'), value: 0 }
-      ],
-      review1: '',
-      review2: '',
-      advertise: '',
-      advertiseList: [
-        { label: $t('$uiTextNone'), value: '' },
-        { label: $t('$yes'), value: 1 },
-        { label: $t('$no'), value: 0 }
-      ],
-      ruleForm: {
-        price1: '',
-        price2: '',
-        sale1: '',
-        sale2: '',
-        review1: '',
-        review2: ''
-      },
-      //
-      market: route.query?.Cpage || 'rakuten',
-      injectSearchParams: inject('searchParams'),
-      formSize: inject('formSize'),
-      formRef: null,
-      cidPath: '',
-      curPage: 1
-    })
-
-    const geneValidatePass = (type) => {
-      const validatePass = (rule, value, callback) => {
-        if (
-          ![undefined, ''].includes(state[type + '1']) &&
-          !state[type + '1'].match(/^[0-9]*$/g)
-        ) {
-          callback(new Error($t('$shop_search_24')))
-          return
-        }
-        if (
-          ![undefined, ''].includes(state[type + '2']) &&
-          !state[type + '2'].match(/^[0-9]*$/g)
-        ) {
-          callback(new Error($t('$shop_search_24')))
-          return
-        }
-
-        if (
-          ![undefined, ''].includes(state[type + '1']) &&
-          ![undefined, ''].includes(state[type + '2'])
-        ) {
-          if (state[type + '1'] * 1 > state[type + '2'] * 1) {
-            callback(new Error($t('$shop_search_24')))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      }
-      return validatePass
-    }
-    const rules = reactive({
-      sales: [{ validator: geneValidatePass('sale'), trigger: 'blur' }],
-      price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
-      review: [{ validator: geneValidatePass('review'), trigger: 'blur' }]
-    })
-
-    const localStorageKey = state.market + 'itemSearchCondition'
-
-    function reset() {
-      state.showCategory = false
-      state.cidPath = ''
-      state.shopName = ''
-      state.shopNameExcludeKeyword = ''
-      state.itemIncludeKeyword = ''
-      state.itemExcludeKeyword = ''
-      state.price1 = ''
-      state.price2 = ''
-      state.sale1 = ''
-      state.sale2 = ''
-      state.review1 = ''
-      state.review2 = ''
-      state.tag = ''
-      state.inventory = ''
-      state.advertise = ''
-      state.jancode = ''
-
-      localStorage.removeItem(localStorageKey)
-      nextTick(() => {
-        state.showCategory = true
-      })
-    }
-    const params = computed(() => {
-      return {
-        market: state.market,
-        cid_path: state.cidPath,
-        shop_keyword_like: state.shopName,
-        shop_keyword_cut: state.shopNameExcludeKeyword,
-        item_keyword_like: state.itemIncludeKeyword,
-        item_keyword_cut: state.itemExcludeKeyword,
-        price_start: state.price1,
-        price_end: state.price2,
-        last_30_sales_start: state.sale1 ? state.sale1 * 1000 : '',
-        last_30_sales_end: state.sale2 ? state.sale2 * 1000 : '',
-        review_num_start: state.review1,
-        review_num_end: state.review2,
-        tag_keyword_like: state.tag,
-        has_inventory: state.inventory !== '' ? Number(state.inventory) : '', // [0,1] or null
-        has_ads: state.advertise !== '' ? Number(state.advertise) : '', // [0,1] or null
-        jan: state.jancode,
-        sort_type: 'last_30_sales',
-        curPage: state.curPage,
-        order_type: 'desc', // asc
-        dl_type: '' // ["xls", "csv"]
-      }
-    })
-    function getCategory(category, flag) {
-      state.cidPath = category
-    }
-    const submitForm = debounce(async (Page) => {
-      params.value.curPage = Page
-      if (state.formRef) {
-        try {
-          await state.formRef.validate()
-          localStorage.setItem(localStorageKey, JSON.stringify(params.value))
-          state.injectSearchParams = params.value
-          emit('search')
-        } catch (error) {}
-      }
-    }, 500)
-
-    // stat(Old) or statSimple(New)
-    const statSimple = computed(() =>
-      store.getters['example/getAllAuth']('StatSimple')
-    )
-
-    async function checkCidPath(params, cidPath) {
-      if (!cidPath || cidPath === '') {
-        return true
-      }
-      const res = await getChildrenList(params)
-      if (res.data.code === 20000) {
-        const result = res.data.data.children.filter((item) => {
-          return item.status.type === 0 && cidPath.indexOf(item.cid_path) > -1
-        })
-        return result.length > 0
-      } else {
-        return false
-      }
-    }
-
-    onMounted(async () => {
-      const paramsForCheck = {
-        product_type: 'all',
-        cid_path: '',
-        market: state.market
-      }
-      if (route?.query?.cid_path) {
-        const cidPath = decodeURIComponent(route.query.cid_path)
-        // cidPathの権限をチェックする
-        const res = await checkCidPath(paramsForCheck, cidPath)
-        if (res) {
-          state.cidPath = cidPath
-          state.itemIncludeKeyword = decodeURIComponent(
-            route?.query?.item_keyword_like || ''
-          )
-          state.shopName = decodeURIComponent(route?.query?.shop_title || '')
-          const params = {
-            item_keyword_like: state.itemIncludeKeyword,
-            cid_path: state.cidPath,
-            shop_keyword_like: state.shopName,
-            curPage: 1
-          }
-          localStorage.setItem(localStorageKey, JSON.stringify(params))
-          state.showCategory = true
-        } else {
-          reset()
-        }
-        router.push({ name: 'searchItem', query: { Cpage: state.market } })
-      } else {
-        // getLocal return false or object
-        const obj = getLocal(localStorageKey)
-        if (obj) {
-          // cidPathの権限をチェックする
-          const res = await checkCidPath(paramsForCheck, obj.cid_path)
-          if (res) {
-            state.cidPath = obj.cid_path
-            // state.showCategory = true;
-            state.shopName = obj.shop_keyword_like
-            state.shopNameExcludeKeyword = obj.shop_keyword_cut
-            state.itemIncludeKeyword = obj.item_keyword_like
-            state.itemExcludeKeyword = obj.item_keyword_cut
-            state.price1 = obj.price_start || ''
-            state.price2 = obj.price_end || ''
-            state.sale1 = obj.last_30_sales_start
-              ? parseInt(obj.last_30_sales_start / 1000) + ''
-              : ''
-            state.sale2 = obj.last_30_sales_end
-              ? parseInt(obj.last_30_sales_end / 1000) + ''
-              : ''
-            state.review1 = obj.review_num_start || ''
-            state.review2 = obj.review_num_end || ''
-            state.inventory = obj.has_inventory || ''
-            state.advertise = obj.has_ads || ''
-            state.jancode = obj.jan
-            state.tag = obj.tag_keyword_like
-            state.curPage = obj.curPage
-          } else {
-            state.cidPath = ''
-            state.curPage = 1
-          }
-        }
-        state.showCategory = true
-        submitForm(state.curPage)
-      }
-    })
-
-    // JANCODE
-    const hasJANController = computed(() => {
-      let result
-      if (state.market === 'rakuten') {
-        result = store.getters['example/getAllAuth']('JanOptionRakuten')
-      } else if (state.market === 'yahoo') {
-        result = store.getters['example/getAllAuth']('JanOptionYahoo')
-      } else {
-        result = store.getters['example/getAllAuth']('JanOptionAmazon')
-      }
-      return result
-    })
-    function formatterNum(key) {
-      state[key] = (state[key] + '').replace(/\D/g, '')
-    }
-    return {
-      hasJANController,
-      statSimple,
-      formatterNum,
-      getCategory,
-      ...toRefs(state),
-      rules,
-      submitForm,
-      reset
-    }
-  }
-})
-</script>
 <style scoped lang="scss">
 :deep(.el-input) {
   width: 200px;
