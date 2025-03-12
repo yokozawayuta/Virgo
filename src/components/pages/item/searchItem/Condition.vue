@@ -81,30 +81,7 @@ const rules = computed(() => ({
   review: [{ validator: geneValidatePass('review'), trigger: 'blur' }]
 }))
 
-const params = computed(() => {
-  return {
-    market: state.market,
-    cid_path: state.cidPath,
-    shop_keyword_like: state.shopName,
-    shop_keyword_cut: state.shopNameExcludeKeyword,
-    item_keyword_like: state.itemIncludeKeyword,
-    item_keyword_cut: state.itemExcludeKeyword,
-    price_start: state.price_start,
-    price_end: state.price_end,
-    last_30_sales_start: state.last_30_sales_start,
-    last_30_sales_end: state.last_30_sales_end,
-    review_num_start: state.review_start,
-    review_num_end: state.review_end,
-    tag_keyword_like: state.tag,
-    has_inventory: state.inventory !== '' ? Number(state.inventory) : '',
-    has_ads: state.advertise !== '' ? Number(state.advertise) : '',
-    jan: state.jancode,
-    sort_type: 'last_30_sales',
-    curPage: state.curPage,
-    order_type: 'desc',
-    dl_type: '' // ["xls", "csv"]
-  }
-})
+
 
 // ローカルストレージに保存される名前
 const localStorageKey = state.market + 'ItemSearchCondition'
@@ -135,6 +112,31 @@ function reset() {
     state.showCategory = true
   })
 }
+
+const params = computed(() => {
+  return {
+    market: state.market,
+    cid_path: state.cidPath,
+    shop_keyword_like: state.shopName,
+    shop_keyword_cut: state.shopNameExcludeKeyword,
+    item_keyword_like: state.itemIncludeKeyword,
+    item_keyword_cut: state.itemExcludeKeyword,
+    price_start: state.price_start,
+    price_end: state.price_end,
+    last_30_sales_start: state.last_30_sales_start,
+    last_30_sales_end: state.last_30_sales_end,
+    review_num_start: state.review_start,
+    review_num_end: state.review_end,
+    tag_keyword_like: state.tag,
+    has_inventory: state.inventory !== '' ? Number(state.inventory) : '',
+    has_ads: state.advertise !== '' ? Number(state.advertise) : '',
+    jan: state.jancode,
+    sort_type: 'last_30_sales',
+    curPage: state.curPage,
+    order_type: 'desc',
+    dl_type: '' // ["xls", "csv"]
+  }
+})
 
 // カテゴリをstateに保存する
 const getCategory = (category, flag) => {
