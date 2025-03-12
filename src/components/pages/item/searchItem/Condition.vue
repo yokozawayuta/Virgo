@@ -25,19 +25,19 @@ const state = reactive({
   shopNameExcludeKeyword: '',
   itemIncludeKeyword: '',
   itemExcludeKeyword: '',
-  price1: '',
-  price2: '',
+  price_start: '',
+  price_end: '',
   tag: '',
-  sale1: '',
-  sale2: '',
+  last_30_sales_start: '',
+  last_30_sales_end: '',
   inventory: '',
   inventoryList: [
     { label: $t('$uiTextNone'), value: '' },
     { label: $t('$yes'), value: 1 },
     { label: $t('$no'), value: 0 }
   ],
-  review1: '',
-  review2: '',
+  review_start: '',
+  review_end: '',
   advertise: '',
   advertiseList: [
     { label: $t('$uiTextNone'), value: '' },
@@ -45,12 +45,12 @@ const state = reactive({
     { label: $t('$no'), value: 0 }
   ],
   ruleForm: {
-    price1: '',
-    price2: '',
-    sale1: '',
-    sale2: '',
-    review1: '',
-    review2: ''
+    price_start: '',
+    price_end: '',
+    last_30_sales_start: '',
+    last_30_sales_end: '',
+    review_start: '',
+    review_end: ''
   },
   market: route.query?.Cpage || 'rakuten',
   injectSearchParams: inject('searchParams'),
@@ -65,8 +65,8 @@ const formRef = ref(null)
 
 const geneValidatePass = (type) => {
   return (rule, value, callback) => {
-    const start = state.ruleForm[type + '1']
-    const end = state.ruleForm[type + '2']
+    const start = state.ruleForm[`${type}_start`]
+    const end = state.ruleForm[`${type}_end`]
     if (start !== '' && end !== '') {
       if (Number(start) > Number(end)) {
         callback(new Error($t('$shop_search_24')))
@@ -77,7 +77,7 @@ const geneValidatePass = (type) => {
 }
 
 const rules = computed(() => ({
-  sales: [{ validator: geneValidatePass('sale'), trigger: 'blur' }],
+  last_30_sales: [{ validator: geneValidatePass('last_30_sales'), trigger: 'blur' }],
   price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
   review: [{ validator: geneValidatePass('review'), trigger: 'blur' }]
 }))
@@ -90,12 +90,12 @@ const params = computed(() => {
     shop_keyword_cut: state.shopNameExcludeKeyword, // only Rakuten & Yahoo
     item_keyword_like: state.itemIncludeKeyword,
     item_keyword_cut: state.itemExcludeKeyword,
-    price_start: state.price1,
-    price_end: state.price2,
-    last_30_sales_start: state.sale1 ? state.sale1 * 1000 : '',
-    last_30_sales_end: state.sale2 ? state.sale2 * 1000 : '',
-    review_num_start: state.review1,
-    review_num_end: state.review2,
+    price_start: state.price_start,
+    price_end: state.price_end,
+    last_30_sales_start: state.last_30_sales_start ? state.last_30_sales_start * 1000 : '',
+    last_30_sales_end: state.last_30_sales_end ? state.last_30_sales_end * 1000 : '',
+    review_num_start: state.review_start,
+    review_num_end: state.review_end,
     tag_keyword_like: state.tag,
     has_inventory: state.inventory !== '' ? Number(state.inventory) : '', // [0,1] or null // only Rakuten & Yahoo
     has_ads: state.advertise !== '' ? Number(state.advertise) : '', // [0,1] or null // only Rakuten & Yahoo
@@ -137,12 +137,12 @@ function reset() {
     shopNameExcludeKeyword: '',
     itemIncludeKeyword: '',
     itemExcludeKeyword: '',
-    price1: '',
-    price2: '',
-    sale1: '',
-    sale2: '',
-    review1: '',
-    review2: '',
+    price_start: '',
+    price_end: '',
+    sales_start: '',
+    sales_end: '',
+    review_start: '',
+    review_end: '',
     tag: '',
     inventory: '',
     advertise: '',
@@ -274,12 +274,12 @@ function initializeStateData(obj) {
   state.shopNameExcludeKeyword = obj.shop_keyword_cut
   state.itemIncludeKeyword = obj.item_keyword_like
   state.itemExcludeKeyword = obj.item_keyword_cut
-  state.price1 = obj.price_start || ''
-  state.price2 = obj.price_end || ''
-  state.sale1 = obj.last_30_sales_start ? parseInt(obj.last_30_sales_start / 1000) + '' : ''
-  state.sale2 = obj.last_30_sales_end ? parseInt(obj.last_30_sales_end / 1000) + '' : ''
-  state.review1 = obj.review_num_start || ''
-  state.review2 = obj.review_num_end || ''
+  state.price_start = obj.price_start || ''
+  state.price_end = obj.price_end || ''
+  state.sale_start = obj.last_30_sales_start ? parseInt(obj.last_30_sales_start / 1000) + '' : ''
+  state.sale_end = obj.last_30_sales_end ? parseInt(obj.last_30_sales_end / 1000) + '' : ''
+  state.review_start = obj.review_num_start || ''
+  state.review_end = obj.review_num_end || ''
   state.inventory = obj.has_inventory || ''
   state.advertise = obj.has_ads || ''
   state.jancode = obj.jan
@@ -374,42 +374,42 @@ defineExpose({
           <el-col :span="14">
             <el-form-item :label="$t('$priceRange')" prop="price">
               <NInput
-                v-model="state.price1"
-                @input="formatterNum('price1')"
-                name="price1"
+                v-model="state.price_start"
+                @input="formatterNum('price_start')"
+                name="price_start"
               ></NInput>
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.price2"
-                @input="formatterNum('price2')"
-                name="price2"
+                v-model="state.price_end"
+                @input="formatterNum('price_end')"
+                name="price_end"
               ></NInput>
             </el-form-item>
             <el-form-item :label="$t('$lastSaleAll30')" prop="sales">
               <NInput
-                v-model="state.sale1"
-                @input="formatterNum('sale1')"
-                name="sale1"
+                v-model="state.sales_start"
+                @input="formatterNum('sales_start')"
+                name="sales_start"
               ></NInput>
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.sale2"
-                @input="formatterNum('sale2')"
-                name="sale2"
+                v-model="state.sales_end"
+                @input="formatterNum('sales_end')"
+                name="sales_end"
               />
             </el-form-item>
 
             <el-form-item :label="$t('$reviewNum2')" prop="review">
               <NInput
-                v-model="state.review1"
-                @input="formatterNum('review1')"
-                name="review1"
+                v-model="state.review_start"
+                @input="formatterNum('review_start')"
+                name="review_start"
               />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.review2"
-                @input="formatterNum('review2')"
-                name="review2"
+                v-model="state.review_end"
+                @input="formatterNum('review_end')"
+                name="review_end"
               />
             </el-form-item>
           </el-col>
