@@ -51,6 +51,9 @@ const trend = {
   $trend_index16: '选择期间',
   $trend_index17: '显示内容',
   $trend_index18: '前20名品牌',
+  $trend_index19: '选择类别...',
+  $trend_index20: '搜索类别',
+  $trend_index21: '显示已删除类别',
 
   $trend_line8: '流通金额推移',
   $trend_line9: '环比',
@@ -158,6 +161,8 @@ const scale = {
   $scale_table10: '类别内层级规模 [销售量指数（件）]'
 }
 
+const deleteGenreMessage = '删除类别'
+
 const condition = {
   $condition1: '标签列表',
   $condition2: '查看列表',
@@ -205,7 +210,25 @@ const condition = {
   $yahooV2: 'ver2023',
   $yahooV3: 'ver2024(β版)',
   $amazonV3: 'ver2023',
-  $amazonV4: 'ver2024(β版)'
+  $amazonV4: 'ver2024(β版)',
+
+  $mode: '模式',
+  $search_startDate: '开始日期',
+  $search_endDate: '结束日期',
+  $deleteGenre: deleteGenreMessage,
+  $allGenreIsDeleted: `这里的所有类别都已被删除。如需显示，请先关闭此菜单，然后点击“${deleteGenreMessage}”按钮。`,
+  $tagInfo: '标签信息',
+  $deleteTag: '选择取消',
+  $standardParams: '基本参数',
+  $salesEstimate: '销售估计',
+  $indicator: '指标',
+  $enterManufacturerName: '输入制造商名称',
+  $enterShopName: '输入店铺名称',
+  $enterBrandName: '输入品牌名称',
+  $minPrice_filter: '最低价格',
+  $maxPrice_filter: '最高价格',
+  $genderCategory: '性别分类',
+  $detailParams: '详细参数'
 }
 
 const maker = {
@@ -287,6 +310,7 @@ export default {
   $stat_key_or_placholder: '空格分隔｜例:A B C代表任意一个',
   $stat_key_not: '不含关键词',
   $stat_key_not_placholder: '空格分隔｜例:A B C不含A、B和C',
+  $stat_key_search_history: '搜索历史',
   $stat_specified_condition: '指定条件累计',
   $stat_item_top300: '商品（前{value}名）累计',
   $stat_jan_top300: '产品（前{value}名）累计',

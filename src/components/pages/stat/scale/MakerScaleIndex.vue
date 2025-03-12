@@ -1,4 +1,5 @@
 <template>
+  <div id="marker-scale-index" />
   <ResultFrame>
     <Bar1
       v-if="!isSimple && finish && !loading"
@@ -63,9 +64,7 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-        show_type: props.condition.show_type === 'sales'
-          ? 'sales'
-          : 'num',
+        show_type: props.condition.show_type === 'sales' ? 'sales' : 'num',
         segment_type: 'tag'
       }
       state.data = {}
@@ -77,6 +76,11 @@ export default {
           if (res.data.code === 20000) {
             state.data = res.data.data
             state.finish = true
+
+            // scroll
+            document
+              .getElementById('marker-scale-index')
+              .scrollIntoView({ behavior: 'smooth' })
           }
         })
         .finally(() => {
@@ -88,9 +92,7 @@ export default {
       let params = {
         ...props.condition,
         segment_type: 'tag',
-        show_type: props.condition.show_type === 'sales'
-          ? 'sales'
-          : 'num',
+        show_type: props.condition.show_type === 'sales' ? 'sales' : 'num',
         dl_type: type
       }
 

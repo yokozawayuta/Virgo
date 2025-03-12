@@ -1,6 +1,11 @@
 <template>
   <div>
-    <el-input :modelValue="modelValue" v-bind="$attrs" @update:modelValue="changeSelect"></el-input>
+    <el-input
+      :modelValue="modelValue"
+      v-bind="$attrs"
+      @update:modelValue="changeSelect"
+      :disabled="disabled"
+    ></el-input>
     <div class="errorMsg" v-if="isShow">{{ errorMsg }}</div>
   </div>
 </template>
@@ -8,7 +13,7 @@
 import { ref } from 'vue'
 export default {
   name: 'NInput',
-  props: ['modelValue', 'dataList'],
+  props: ['modelValue', 'dataList', 'disabled'],
   emits: ['update:modelValue'],
   setup(prop, { emit }) {
     const isShow = ref(false)
