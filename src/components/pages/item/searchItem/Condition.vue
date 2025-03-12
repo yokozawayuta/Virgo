@@ -14,7 +14,7 @@ import { getLocal } from '@/pages/shop/list/compare/compare'
 import store from '@/store/index.js'
 import { loadSearchItemFromLocalStorage } from '@/util/'
 
-const emit = defineEmits(['search', 'updateCalculation'])
+const emit = defineEmits(['search'])
 
 const router = useRouter()
 const route = useRoute()
