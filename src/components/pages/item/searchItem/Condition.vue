@@ -86,23 +86,23 @@ const params = computed(() => {
   return {
     market: state.market,
     cid_path: state.cidPath,
-    shop_keyword_like: state.shopName, // only Rakuten & Yahoo
-    shop_keyword_cut: state.shopNameExcludeKeyword, // only Rakuten & Yahoo
+    shop_keyword_like: state.shopName,
+    shop_keyword_cut: state.shopNameExcludeKeyword,
     item_keyword_like: state.itemIncludeKeyword,
     item_keyword_cut: state.itemExcludeKeyword,
     price_start: state.price_start,
     price_end: state.price_end,
-    last_30_sales_start: state.last_30_sales_start ? state.last_30_sales_start * 1000 : '',
-    last_30_sales_end: state.last_30_sales_end ? state.last_30_sales_end * 1000 : '',
+    last_30_sales_start: state.last_30_sales_start,
+    last_30_sales_end: state.last_30_sales_end,
     review_num_start: state.review_start,
     review_num_end: state.review_end,
     tag_keyword_like: state.tag,
-    has_inventory: state.inventory !== '' ? Number(state.inventory) : '', // [0,1] or null // only Rakuten & Yahoo
-    has_ads: state.advertise !== '' ? Number(state.advertise) : '', // [0,1] or null // only Rakuten & Yahoo
+    has_inventory: state.inventory !== '' ? Number(state.inventory) : '',
+    has_ads: state.advertise !== '' ? Number(state.advertise) : '',
     jan: state.jancode,
-    sort_type: 'last_30_sales', // only Rakuten & Yahoo
+    sort_type: 'last_30_sales',
     curPage: state.curPage,
-    order_type: 'desc', // only Rakuten & Yahoo
+    order_type: 'desc',
     dl_type: '' // ["xls", "csv"]
   }
 })
@@ -139,8 +139,8 @@ function reset() {
     itemExcludeKeyword: '',
     price_start: '',
     price_end: '',
-    sales_start: '',
-    sales_end: '',
+    last_30_sales_start: '',
+    last_30_sales_end: '',
     review_start: '',
     review_end: '',
     tag: '',
@@ -276,8 +276,8 @@ function initializeStateData(obj) {
   state.itemExcludeKeyword = obj.item_keyword_cut
   state.price_start = obj.price_start || ''
   state.price_end = obj.price_end || ''
-  state.sale_start = obj.last_30_sales_start ? parseInt(obj.last_30_sales_start / 1000) + '' : ''
-  state.sale_end = obj.last_30_sales_end ? parseInt(obj.last_30_sales_end / 1000) + '' : ''
+  state.last_30_sales_start = obj.last_30_sales_start
+  state.last_30_sales_end = obj.last_30_sales_end
   state.review_start = obj.review_num_start || ''
   state.review_end = obj.review_num_end || ''
   state.inventory = obj.has_inventory || ''
@@ -387,15 +387,15 @@ defineExpose({
             </el-form-item>
             <el-form-item :label="$t('$lastSaleAll30')" prop="sales">
               <NInput
-                v-model="state.sales_start"
-                @input="formatterNum('sales_start')"
-                name="sales_start"
+                v-model="state.last_30_sales_start"
+                @input="formatterNum('last_30_sales_start')"
+                name="last_30_sales_start"
               ></NInput>
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.sales_end"
-                @input="formatterNum('sales_end')"
-                name="sales_end"
+                v-model="state.last_30_sales_end"
+                @input="formatterNum('last_30_sales_end')"
+                name="last_30_sales_end"
               />
             </el-form-item>
 
