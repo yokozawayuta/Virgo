@@ -12,7 +12,6 @@ import CategoryCascade from '@/components/CategoryCascade.vue'
 import { NSelect } from '@/components/form/'
 import { getLocal } from '@/pages/shop/list/compare/compare'
 import store from '@/store/index.js'
-import { loadSearchItemFromLocalStorage } from '@/util/'
 
 const emit = defineEmits(['search'])
 
@@ -291,7 +290,6 @@ function initializeStateData(obj) {
 // life cycle
 onMounted(async () => {
   await checkAndSetInitialData()
-  state.saveDatas = loadSearchItemFromLocalStorage(state.market) ?? []
   state.breadCrumb = [
     {title: $t('$searchItem')}
   ]
