@@ -468,8 +468,8 @@ export default {
         segment_type: params.segment_type,
         price_segment_num: params.price_segment_num,
         show_type: params.show_type,
-        priceStart: params.price_start || 0,
-        priceEnd: params.price_end,
+        price_start: params.price_start || 0,
+        price_end: params.price_end,
         show_num: params.show_num,
         makerDisplayNum: params.makerDisplayNum,
         differ_num: params.differ_num,
@@ -529,15 +529,15 @@ export default {
       if (type === 'changePrice') {
         if (
           state.condition.price_start &&
-          state.condition.price_start > params.priceStart
+          state.condition.price_start > params.price_start
         ) {
-          state.condition.price_start = params.priceStart
+          state.condition.price_start = params.price_start
         }
         if (
           state.condition.price_end &&
-          state.condition.price_end < params.priceEnd
+          state.condition.price_end < params.price_end
         ) {
-          state.condition.price_end = params.priceEnd
+          state.condition.price_end = params.price_end
         }
 
         searchData(params.genreArr)
@@ -745,8 +745,8 @@ export default {
       ) {
         state.condition = {
           ...state.condition,
-          price_start: state.condition.priceStart,
-          price_end: state.condition.priceEnd
+          price_start: state.condition.price_start,
+          price_end: state.condition.price_end
         }
       }
 

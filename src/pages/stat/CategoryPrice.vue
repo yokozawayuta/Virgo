@@ -266,8 +266,8 @@ export default {
         maker_title: prop.condition?.maker_title, // maker名称
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        price_start: prop.condition.priceStart,
-        price_end: prop.condition.priceEnd,
+        price_start: prop.condition.price_start,
+        price_end: prop.condition.price_end,
         show_num: prop.condition.show_num,
         show_type: prop.condition.show_type,
         differ_num: prop.condition.differ_num,
