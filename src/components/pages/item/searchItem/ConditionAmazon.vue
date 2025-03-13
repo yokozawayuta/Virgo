@@ -610,12 +610,12 @@ defineExpose({
           <el-col :span="24">
             <el-form-item :label="$t('$category')">
               <CategoryCascade
-                v-if="showCategory"
-                :cidPath="cidPath"
+                v-if="state.showCategory"
+                :cidPath="state.cidPath"
                 type="all"
                 @callback="getCategory"
                 ref="categoryCascadeRef"
-              ></CategoryCascade>
+              />
             </el-form-item>
           </el-col>
         </el-row>
