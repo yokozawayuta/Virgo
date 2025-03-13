@@ -450,8 +450,8 @@ export default {
         state.maker_title = props.condition.maker_title
         state.shop_title = props.condition.shop_title
         state.brand_title = props.condition.brand_title
-        state.price_start = props.condition.priceStart
-        state.price_end = props.condition.priceEnd
+        state.price_start = props.condition.price_start
+        state.price_end = props.condition.price_end
         state.gender = props.condition.gender
       }
     )
