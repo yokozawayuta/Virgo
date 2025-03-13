@@ -440,9 +440,11 @@ export default {
         if (props.type === 'ent' && !IsDateInitiated) {
           await new Promise((resolve, reject) => {
             setTimeout(() => {
-              const targetCategory = res.data.data.list.find(
-                (item) => item.cid_path === cidPath
+              const targetCategory = categoryDeepSearch(
+                res.data.data.list,
+                cidPath
               )
+
               const startDate = new Date(
                 targetCategory?.date_start ?? condition.value.date_start
               )
@@ -461,6 +463,20 @@ export default {
         console.log(e)
       } finally {
         state.treeLoading = false
+      }
+    }
+
+    function categoryDeepSearch(data, cidPath) {
+      for (let i = 0; i < data.length; i++) {
+        if (data[i].cid_path === cidPath) {
+          return data[i]
+        }
+        if (data[i].children && data[i].children.length > 0) {
+          const result = categoryDeepSearch(data[i].children, cidPath)
+          if (result) {
+            return result
+          }
+        }
       }
     }
 
