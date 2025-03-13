@@ -376,6 +376,7 @@ export default {
         })
 
         if (res.data.code === 20000) {
+          state.price_start = 0
           state.price_end = Number(res.data.data.max_price)
           const computedPrice = Math.floor((state.price_end || 0) / 1000) * 100
           state.differ_price = computedPrice > 100 ? computedPrice : 100
