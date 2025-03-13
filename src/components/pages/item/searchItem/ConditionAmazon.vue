@@ -26,18 +26,18 @@ const state = reactive({
   brand: '',
   itemIncludeKeyword: '',
   itemExcludeKeyword: '',
-  price1: '',
-  price2: '',
-  sale1: '',
-  sale2: '',
-  review1: '',
-  review2: '',
-  reviewRate1: '',
-  reviewRate2: '',
-  shopCount1: '',
-  shopCount2: '',
-  shopFbaCount1: '',
-  shopFbaCount2: '',
+  price_start: '',
+  price_end: '',
+  last_30_sales_start: '',
+  last_30_sales_end: '',
+  review_start: '',
+  review_end: '',
+  reviewRate_start: '',
+  reviewRate_end: '',
+  shopCount_start: '',
+  shopCount_end: '',
+  shopFbaCount_start: '',
+  shopFbaCount_end: '',
   excludeAmazonRetail: '',
   market: route.query?.Cpage || 'rakuten', // 検索条件の一部
   cidPath: route.query.cid_path ? decodeURIComponent(route.query.cid_path) : '',
@@ -55,16 +55,16 @@ const state = reactive({
     { label: $t('$notAmazonRetail' ), value: 0 }
   ],
   ruleForm: {
-    price1: '',
-    price2: '',
-    sale1: '',
-    sale2: '',
-    review1: '',
-    review2: '',
-    reviewRate1: '',
-    reviewRate2: '',
-    shopCount1: '',
-    shopCount2: ''
+    price_start: '',
+    price_end: '',
+    last_30_sales_start: '',
+    last_30_sales_end: '',
+    review_start: '',
+    review_end: '',
+    reviewRate_start: '',
+    reviewRate_end: '',
+    shopCount_start: '',
+    shopCount_end: ''
   }
 })
 
@@ -79,47 +79,42 @@ const params = computed(() => ({
   brand: state.brand,
   item_keyword_like: state.itemIncludeKeyword,
   item_keyword_cut: state.itemExcludeKeyword,
-  price_start: state.price1,
-  price_end: state.price2,
-  last_30_sales_start: state.sale1 ? state.sale1 * 1000 : '',
-  last_30_sales_end: state.sale2 ? state.sale2 * 1000 : '',
-  review_num_start: state.review1,
-  review_num_end: state.review2,
-  review_rate_start: state.reviewRate1,
-  review_rate_end: state.reviewRate2,
-  shop_count_start: state.shopCount1,
-  shop_count_end: state.shopCount2,
-  shop_fba_count_start: state.shopFbaCount1,
-  shop_fba_count_end: state.shopFbaCount2,
+  price_start: state.price_start,
+  price_end: state.price_end,
+  last_30_sales_start: state.last_30_sales_start,
+  last_30_sales_end: state.last_30_sales_end,
+  review_num_start: state.review_start,
+  review_num_end: state.review_end,
+  review_rate_start: state.reviewRate_start,
+  review_rate_end: state.reviewRate_end,
+  shop_count_start: state.shopCount_start,
+  shop_count_end: state.shopCount_end,
+  shop_fba_count_start: state.shopFbaCount_start,
+  shop_fba_count_end: state.shopFbaCount_end,
   amazon_self: state.excludeAmazonRetail,
   curPage: state.curPage,
   dl_type: ''
 }))
 
 watchEffect(() => {
-  state.injectSearchParams = params.value;
+  state.injectSearchParams = params.value
 })
 
 const geneValidatePass = (type) => {
-  const validatePass = (rule, value, callback) => {
-    if (
-      ![undefined, ''].includes(state[type + '1']) &&
-      ![undefined, ''].includes(state[type + '2'])
-    ) {
-      if (state[type + '1'] * 1 > state[type + '2'] * 1) {
+  return (rule, value, callback) => {
+    const start = state.ruleForm[`${type}_start`]
+    const end = state.ruleForm[`${type}_end`]
+    if (start !== '' && end !== '') {
+      if (Number(start) > Number(end)) {
         callback(new Error($t('$shop_search_24')))
-      } else {
-        callback()
       }
-    } else {
-      callback()
     }
+    callback()
   }
-  return validatePass
 }
 
 const rules = computed(() => ({
-  sales: [{ validator: geneValidatePass('sale'), trigger: 'blur' }],
+  sales: [{ validator: geneValidatePass('last_30_sales'), trigger: 'blur' }],
   price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
   review: [{ validator: geneValidatePass('review'), trigger: 'blur' }],
   reviewRate: [{ validator: geneValidatePass('reviewRate'), trigger: 'blur' }],
@@ -160,18 +155,18 @@ function reset() {
     brand: '',
     itemIncludeKeyword: '',
     itemExcludeKeyword: '',
-    price1: '',
-    price2: '',
-    sale1: '',
-    sale2: '',
-    review1: '',
-    review2: '',
-    reviewRate1: '',
-    reviewRate2: '',
-    shopCount1: '',
-    shopCount2: '',
-    shopFbaCount1: '',
-    shopFbaCount2: '',
+    price_start: '',
+    price_end: '',
+    last_30_sales_start: '',
+    last_30_sales_end: '',
+    review_start: '',
+    review_end: '',
+    reviewRate_start: '',
+    reviewRate_end: '',
+    shopCount_start: '',
+    shopCount_end: '',
+    shopFbaCount_start: '',
+    shopFbaCount_end: '',
     excludeAmazonRetail: '',
     cidPath: ''
   })
@@ -218,8 +213,9 @@ const formatterNum = (value) => (value ? value.replace(/\D/g, '') : '')
 
 // 小数点を含む
 const formatterRate = (value) => {
-  const parsed = parseFloat(value);
-  return (!isNaN(parsed) && parsed >= 0.0 && parsed <= 5.0) ? parsed.toFixed(1) : '';
+  if (value === '') return ''
+  const parsed = parseFloat(value)
+  return (!isNaN(parsed) && parsed >= 0.0 && parsed <= 5.0) ? parsed.toFixed(1) : ''
 }
 
 // life cycle
@@ -271,7 +267,7 @@ onMounted(() => {
     const cidPath = decodeURIComponent(route.query.cid_path)
     const res = await checkCidPath(params, cidPath)
     if (res) {
-      state.cidPath = cidPath;
+      state.cidPath = cidPath
       state.itemIncludeKeyword = decodeURIComponent(route?.query?.item_keyword_like || '')
       state.shopName = decodeURIComponent(route?.query?.shop_title || '')
       const obj = {
@@ -312,23 +308,23 @@ onMounted(() => {
             brand: obj.brand,
             itemIncludeKeyword: obj.item_keyword_like,
             itemExcludeKeyword: obj.item_keyword_cut,
-            price1: obj.price_start ? obj.price_start * 1 : '',
-            price2: obj.price_end ? obj.price_end * 1 : '',
-            sale1: obj.last_30_sales_start ? obj.last_30_sales_start : '',
-            sale2: obj.last_30_sales_end ? obj.last_30_sales_end : '',
-            review1: obj.review_num_start || '',
-            review2: obj.review_num_end || '',
+            price_start: obj.price_start ? obj.price_start * 1 : '',
+            price_end: obj.price_end ? obj.price_end * 1 : '',
+            last_30_sales_start: obj.last_30_sales_start ? obj.last_30_sales_start : '',
+            last_30_sales_end: obj.last_30_sales_end ? obj.last_30_sales_end : '',
+            review_start: obj.review_num_start || '',
+            review_end: obj.review_num_end || '',
             inventory: obj.has_inventory || '',
             advertise: obj.has_ads || '',
             jancode: obj.jan || '',
             asin: obj.asin || '',
             curPage: obj.curPage || 1,
-            reviewRate1: obj.review_rate_start || '',
-            reviewRate2: obj.review_rate_end || '',
-            shopCount1: obj.shop_count_start || '',
-            shopCount2: obj.shop_count_end || '',
-            shopFbaCount1: obj.shop_fba_count_start || '',
-            shopFbaCount2: obj.shop_fba_count_end || '',
+            reviewRate_start: obj.review_rate_start || '',
+            reviewRate_end: obj.review_rate_end || '',
+            shopCount_start: obj.shop_count_start || '',
+            shopCount_end: obj.shop_count_end || '',
+            shopFbaCount_start: obj.shop_fba_count_start || '',
+            shopFbaCount_end: obj.shop_fba_count_end || '',
             excludeAmazonRetail: obj.amazon_self
           })
         } else {
@@ -435,17 +431,17 @@ defineExpose({
           <el-col :span="24">
             <el-form-item :label="$t('$priceRange')" prop="price">
               <NInput
-                v-model="state.price1"
+                v-model="state.price_start"
                 class="userInput"
-                @input="state.price1 = formatterNum(state.price1)"
-                name="price1"
+                @input="state.price_start = formatterNum(state.price_start)"
+                name="price_start"
               />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.price2"
+                v-model="state.price_end"
                 class="userInput"
-                @input="state.price2 = formatterNum(state.price2)"
-                name="price2"
+                @input="state.price_end = formatterNum(state.price_end)"
+                name="price_end"
               />
             </el-form-item>
           </el-col>
@@ -455,17 +451,17 @@ defineExpose({
           <el-col :span="24">
             <el-form-item :label="$t('$lastSaleAll30')" prop="sales">
               <NInput
-                v-model="state.sale1"
+                v-model="state.last_30_sales_start"
                 class="userInput"
-                @input="state.sale1 = formatterNum(state.sale1)"
-                name="sale1"
+                @input="state.last_30_sales_start = formatterNum(state.last_30_sales_start)"
+                name="last_30_sales_start"
               />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.sale2"
+                v-model="state.last_30_sales_end"
                 class="userInput"
-                @input="state.sale2 = formatterNum(state.sale2)"
-                name="sale2"
+                @input="state.last_30_sales_end = formatterNum(state.last_30_sales_end)"
+                name="last_30_sales_end"
               />
             </el-form-item>
           </el-col>
@@ -475,17 +471,17 @@ defineExpose({
           <el-col :span="24">
             <el-form-item :label="$t('$reviewNum2')" prop="review">
               <NInput
-                v-model="state.review1"
+                v-model="state.review_start"
                 class="userInput"
-                @input="state.review1 = formatterNum(state.review1)"
-                name="review1"
+                @input="state.review_start = formatterNum(state.review_start)"
+                name="review_start"
               />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.review2"
+                v-model="state.review_end"
                 class="userInput"
-                @input="state.review2 = formatterNum(state.review2)"
-                name="review2"
+                @input="state.review_end = formatterNum(state.review_end)"
+                name="review_end"
               />
             </el-form-item>
           </el-col>
@@ -495,17 +491,17 @@ defineExpose({
           <el-col :span="24">
             <el-form-item :label="$t('$evaluation')" prop="reviewRate">
               <NInput
-                v-model="state.reviewRate1"
-                @change="state.reviewRate1 = formatterRate(state.reviewRate1)"
+                v-model="state.reviewRate_start"
+                @change="state.reviewRate_start = formatterRate(state.reviewRate_start)"
                 class="userInput"
-                name="reviewRate1"
+                name="reviewRate_start"
               ></NInput>
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.reviewRate2"
-                @change="state.reviewRate2 = formatterRate(state.reviewRate2)"
+                v-model="state.reviewRate_end"
+                @change="state.reviewRate_end = formatterRate(state.reviewRate_end)"
                 class="userInput"
-                name="reviewRate2"
+                name="reviewRate_end"
               />
             </el-form-item>
           </el-col>
@@ -515,17 +511,17 @@ defineExpose({
           <el-col :span="24">
             <el-form-item :label="$t('$visitors')" prop="shopCount">
               <NInput
-                v-model="state.shopCount1"
+                v-model="state.shopCount_start"
                 class="userInput"
-                @input="state.shopCount1 = formatterNum(state.shopCount1)"
-                name="shopCount1"
+                @input="state.shopCount_start = formatterNum(state.shopCount_start)"
+                name="shopCount_start"
               />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.shopCount2"
+                v-model="state.shopCount_end"
                 class="userInput"
-                @input="state.shopCount2 = formatterNum(state.shopCount2)"
-                name="shopCount2"
+                @input="state.shopCount_end = formatterNum(state.shopCount_end)"
+                name="shopCount_end"
               />
             </el-form-item>
           </el-col>
@@ -538,17 +534,17 @@ defineExpose({
               prop="shopFbaCount"
             >
               <NInput
-                v-model="state.shopFbaCount1"
+                v-model="state.shopFbaCount_start"
                 class="userInput"
-                @input="state.shopFbaCount1 = formatterNum(state.shopFbaCount1)"
-                name="shopFbaCount1"
+                @input="state.shopFbaCount_start = formatterNum(state.shopFbaCount_start)"
+                name="shopFbaCount_start"
               />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
-                v-model="state.shopFbaCount2"
+                v-model="state.shopFbaCount_end"
                 class="userInput"
-                @input="state.shopFbaCount2 = formatterNum(state.shopFbaCount2)"
-                name="shopFbaCount2"
+                @input="state.shopFbaCount_end = formatterNum(state.shopFbaCount_end)"
+                name="shopFbaCount_end"
               />
             </el-form-item>
           </el-col>
