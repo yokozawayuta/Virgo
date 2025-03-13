@@ -126,7 +126,7 @@ const getQueryParams = () => {
   const params = {}
   const queryString = window.location.search.substring(1)
   const pairs = queryString.split('&')
-  pairs.forEach(pair => {
+  pairs.forEach((pair) => {
     const [key, value] = pair.split('=').map(decodeURIComponent)
     if (key && value !== undefined) {
       params[key] = value
@@ -138,10 +138,10 @@ const queryParams = getQueryParams()
 const reloadWithoutLoop = () => {
   const loopCount = parseInt(queryParams.loopCount, 10) || 0
   if (loopCount >= 3) {
-    console.error('最大ループ回数に達しました。APIレスポンスを確認して下さい');
+    console.error('最大ループ回数に達しました。APIレスポンスを確認して下さい')
     ElMessage.error('サービスに障害が発生しています。')
   } else {
-    const currentUrl = new URL(window.location.href);
+    const currentUrl = new URL(window.location.href)
     currentUrl.searchParams.set('loopCount', loopCount + 1)
     window.location.href = currentUrl.toString()
   }
@@ -257,7 +257,7 @@ api.interceptors.request.use(
     const queryData = config.data
     if (queryData.market) {
       let market = queryData.market
-      if (market === 'amazontree') {
+      if (market === 'amazontree' && store.state.example.calculation.amazon) {
         market = 'amazon'
       }
 
