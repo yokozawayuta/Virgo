@@ -304,14 +304,14 @@ onMounted(() => {
         const res = await checkCidPath(params, obj.cid_path)
         if (res) {
           Object.assign(state, {
-            cidPath: obj.cid_path,
-            brand: obj.brand,
-            itemIncludeKeyword: obj.item_keyword_like,
-            itemExcludeKeyword: obj.item_keyword_cut,
-            price_start: obj.price_start ? obj.price_start * 1 : '',
-            price_end: obj.price_end ? obj.price_end * 1 : '',
-            last_30_sales_start: obj.last_30_sales_start ? obj.last_30_sales_start : '',
-            last_30_sales_end: obj.last_30_sales_end ? obj.last_30_sales_end : '',
+            cidPath: obj.cid_path || '',
+            brand: obj.brand || '',
+            itemIncludeKeyword: obj.item_keyword_like || '',
+            itemExcludeKeyword: obj.item_keyword_cut || '',
+            price_start: obj.price_start || '',
+            price_end: obj.price_end || '',
+            last_30_sales_start: obj.last_30_sales_start || '',
+            last_30_sales_end: obj.last_30_sales_end || '',
             review_start: obj.review_num_start || '',
             review_end: obj.review_num_end || '',
             inventory: obj.has_inventory || '',
@@ -325,7 +325,7 @@ onMounted(() => {
             shopCount_end: obj.shop_count_end || '',
             shopFbaCount_start: obj.shop_fba_count_start || '',
             shopFbaCount_end: obj.shop_fba_count_end || '',
-            excludeAmazonRetail: obj.amazon_self
+            excludeAmazonRetail: obj.amazon_self || ''
           })
         } else {
           state.cidPath = ''
