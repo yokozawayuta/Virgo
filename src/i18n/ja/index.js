@@ -331,5 +331,7 @@ export default {
   $aggregationPeriod: '集計期間',
   $clearSearchCriteria: '検索をクリア',
   $edit: '編集',
-  $comment: 'コメント'
+  $comment: 'コメント',
+  $onlyAmazonRetail: '直販のみ',
+  $notAmazonRetail: '直販以外'
 }

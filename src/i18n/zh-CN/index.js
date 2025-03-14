@@ -292,5 +292,7 @@ export default {
   $uiTextUnKnownAlgorism: '未知算法',
   $daily: '每日',
   $noResults: '未找到符合搜索条件的商品。',
-  $enterKeyword: '请输入关键词，然后按“搜索”按钮。'
+  $enterKeyword: '请输入关键词，然后按“搜索”按钮。',
+  $onlyAmazonRetail: '仅限官方店铺',
+  $notAmazonRetail: '仅限第三方卖家'
 }
