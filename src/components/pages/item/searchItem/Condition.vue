@@ -260,22 +260,22 @@ async function initializeWithLocalStorage(paramsForCheck) {
 
 // ローカルストレージのデータで state を初期化
 function initializeStateData(obj) {
-  state.cidPath = obj.cid_path
-  state.shopName = obj.shop_keyword_like
-  state.shopNameExcludeKeyword = obj.shop_keyword_cut
-  state.itemIncludeKeyword = obj.item_keyword_like
-  state.itemExcludeKeyword = obj.item_keyword_cut
+  state.cidPath = obj.cid_path || ''
+  state.shopName = obj.shop_keyword_like || ''
+  state.shopNameExcludeKeyword = obj.shop_keyword_cut|| ''
+  state.itemIncludeKeyword = obj.item_keyword_like || ''
+  state.itemExcludeKeyword = obj.item_keyword_cut || ''
   state.price_start = obj.price_start || ''
   state.price_end = obj.price_end || ''
-  state.last_30_sales_start = obj.last_30_sales_start
-  state.last_30_sales_end = obj.last_30_sales_end
+  state.last_30_sales_start = obj.last_30_sales_start || ''
+  state.last_30_sales_end = obj.last_30_sales_end || ''
   state.review_start = obj.review_num_start || ''
   state.review_end = obj.review_num_end || ''
   state.inventory = obj.has_inventory || ''
   state.advertise = obj.has_ads || ''
-  state.jancode = obj.jan
-  state.tag = obj.tag_keyword_like
-  state.curPage = obj.curPage
+  state.jancode = obj.jan || ''
+  state.tag = obj.tag_keyword_like || ''
+  state.curPage = obj.curPage || ''
 }
 
 // JanCodeオプションが利用可能かを判定する
