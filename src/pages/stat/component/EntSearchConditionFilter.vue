@@ -199,7 +199,7 @@ export default {
       unique_shop_code: props.condition.unique_shop_code,
       brand_title: props.condition.brand_title,
       brand_id: props.condition.brand_id,
-      price_start: props.condition.price_start || '0',
+      price_start: props.condition.price_start || '',
       price_end:
         props.condition.price_end || props.entConditionPanelPriceEnd || '',
       gender: props.condition.gender,
