@@ -1,14 +1,17 @@
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { getChildrenList, getAllList } from '@/api/genre.js'
 
-const prop = defineProps(['cidPath', 'type'])
+const props = defineProps(['cidPath', 'type'])
+const prop = toRefs(props)
+
 const emit = defineEmits(['callback'])
 const route = useRouter()
 const state = reactive({
+  selectedCidPath: props.cidPath,
   market:
     route.currentRoute.value.query?.Cpage === 'amazon'
       ? 'amazontree'
@@ -138,16 +141,9 @@ async function changeCategory(cidPath, list, level) {
       }
     }
   }
-  let cid = ''
-  if (cidPath === '') {
-    if (level > 1) {
-      cid = state.categoryList[level - 2].cidPath
-    } else {
-      cid = ''
-    }
-  } else {
-    cid = cidPath
-  }
+  const cid = cidPath === ''
+  ? (level > 1 ? state.categoryList[level - 2]?.cidPath || '' : '')
+  : cidPath
   emit('callback', cid, true)
 }
 </script>
@@ -156,8 +152,8 @@ async function changeCategory(cidPath, list, level) {
     <el-select
       v-for="(item, index) in state.categoryList"
       :key="index"
-      v-model="item.cidPath"
-      @change="changeCategory(item.cidPath, item.list, item.level)"
+      v-model="item.selectedCidPath"
+      @change="changeCategory(item.selectedCidPath, item.list, item.level)"
     >
       <el-option
         v-for="items in item.list"
