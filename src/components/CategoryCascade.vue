@@ -241,6 +241,30 @@ init()
 }
 
 /**
+ * 選択されたカテゴリのラベル（タイトル）を取得し、`>` で連結する
+ * `>All` という文字列が含まれている場合は削除し、最終的な結果を `emit` する
+ *
+ * @fires getCategoryTitles - 取得したカテゴリ名の文字列を親コンポーネントに送信
+ */
+const getLabels = () => {
+  const keys = []
+  const selectedTitles = []
+  state.categoryList.forEach(category => {
+    keys.push(category.cidPath)
+    if (category && category.list) {
+      category.list.forEach(item => {
+        if (item.cid_path === category.cidPath) {
+          selectedTitles.push(item.title)
+        }
+      })
+    }
+  })
+  const combinedString = selectedTitles.join('>')
+  const moldedString = combinedString.replace('>All','')
+  emit('getCategoryTitles', moldedString)
+}
+
+/**
  * カテゴリの変更を処理する
  * @param {string} selectedCidPath - 選択されたカテゴリのパス
  * @param {Array<CategoryItem>} categoryOptions - 選択可能なカテゴリのリスト
@@ -257,6 +281,7 @@ const changeCategory = async (selectedCidPath, categoryOptions, level) => {
   const newCidPath = getUpdatedCidPath(selectedCidPath, level)
 
   emit('callback', newCidPath, true)
+  getLabels()
 }
 </script>
 
