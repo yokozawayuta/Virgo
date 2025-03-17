@@ -29,7 +29,7 @@
               <SearchConditonDateRange
                 v-model:startMonth="selectedStartDate"
                 v-model:endMonth="selectedEndDate"
-                :monthArr="monthList"
+                :monthArr="genreMonthList ?? monthList"
                 @onChange="handleChangePanelCondition"
               />
             </div>
@@ -90,6 +90,7 @@ import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
 import { $t } from '@/boot/i18n'
 import Toggle from '@/components/Toggle.vue'
 import NSelect from '@/components/form/NSelect'
+import { getMonthsInRange } from '@/util/date.js'
 
 export default {
   name: 'EntSearchConditionBasic',
@@ -126,7 +127,7 @@ export default {
       default: ''
     }
   },
-  emits: ['onChangeBasicState'],
+  emits: ['onChangeBasicState', 'onChangeMonthList'],
 
   setup(props, { emit }) {
     const state = reactive(getInitialState(props))
@@ -140,7 +141,8 @@ export default {
         tagData: cloneDeep(props.initialTagData),
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
         group_type: cloneDeep(props.condition.group_type) || 'maker',
-        price_segment_num: cloneDeep(props.condition.price_segment_num) || 10
+        price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
+        genreMonthList: null
       }
     }
 
@@ -237,8 +239,24 @@ export default {
         title: $t('$condition5')
       })
 
+      // ジャンル選択時に日付選択可能範囲をリセット
+      resetSelectableMonthRange(selectedMenu.dateStart, selectedMenu.dateEnd)
+
       state.genreArr = newGenreArr
       emit('onChangeBasicState', state)
+    }
+
+    function resetSelectableMonthRange(dateStart, dateEnd) {
+      const monthRange = getMonthsInRange(dateStart, dateEnd)
+      state.genreMonthList = monthRange
+
+      // もし選択されている月が選択可能範囲外の場合、範囲内の月に変更する
+      if (!monthRange.find((month) => month === state.date_start)) {
+        state.date_start = monthRange[0]
+      }
+      if (!monthRange.find((month) => month === state.date_end)) {
+        state.date_end = monthRange[monthRange.length - 1]
+      }
     }
 
     const showList = computed(() => {
