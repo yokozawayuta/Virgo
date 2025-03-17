@@ -36,10 +36,10 @@ const state = reactive({
 const { categoryList } = toRefs(state)
 
 /**
- * 市場タイプを取得する
+ * モールを取得する
  * @returns {string} 市場の種類
  */
- function getMallFromUrlParameter() {
+const getMallFromUrlParameter = () => {
   const market = route.currentRoute.value.query?.Cpage
   return market === 'amazon' ? 'amazontree' : market || 'rakuten'
 }
@@ -47,131 +47,50 @@ const { categoryList } = toRefs(state)
 const market = computed(() => getMallFromUrlParameter())
 
 /**
- * カテゴリの初期化を行う
- * @param {boolean} flag - 強制的に初期化するかどうか
+ * APIからカテゴリデータを取得する
+ * @param {Object} params - APIリクエストパラメータ
+ * @param {string} params.product_type - 商品タイプ
+ * @param {string} params.cid_path - カテゴリパス
+ * @param {string} params.market - 市場の種類
+ * @returns {Promise<Array<CategoryOption>>} 取得したカテゴリデータのリスト
  */
- async function init(flag) {
-  state.categoryList = []
-  if (props.cidPath === '' || flag) {
-    await fetchInitialCategory()
-  } else {
-    await fetchAndSetAllCategories()
-  }
-}
-init()
-
-/**
- * カテゴリの変更を処理する
- * @param {string} selectedCidPath - 選択されたカテゴリのパス
- * @param {Array<CategoryItem>} categoryOptions - 選択可能なカテゴリのリスト
- * @param {number} level - 選択されたカテゴリのレベル
- */
-async function changeCategory(selectedCidPath, categoryOptions, level) {
-  emit('callback', selectedCidPath, false)
-
-  removeLowerLevelCategories(level)
-  const isParent = isParentCategory(selectedCidPath, categoryOptions)
-  if (isParent && selectedCidPath !== '') {
-    await fetchSubcategories(selectedCidPath, level)
-  }
-  const newCidPath = getUpdatedCidPath(selectedCidPath, level)
-
-  emit('callback', newCidPath, true)
-}
-
-/**
- * 指定レベルより下のカテゴリを削除
- * @param {number} level - 削除を開始するレベル
- */
- function removeLowerLevelCategories(level) {
-  const itemsToRemove = Math.max(0, state.categoryList.length - level)
-  state.categoryList.splice(level, itemsToRemove)
-}
-
-/**
- * 選択されたカテゴリが親カテゴリかを判定
- * @param {string} selectedCidPath - 選択されたカテゴリのパス
- * @param {Array<CategoryItem>} categoryOptions - 選択可能なカテゴリのリスト
- * @returns {boolean} 親カテゴリであれば `true` を返す
- */
- function isParentCategory(selectedCidPath, categoryOptions) {
-  return categoryOptions.some(item => item.cid_path === selectedCidPath && item.is_parent)
-}
-
-/**
- * 新しいカテゴリのパスを決定する
- * @param {string} selectedCidPath - 選択されたカテゴリのパス
- * @param {number} level - 選択されたカテゴリのレベル
- * @returns {string} 更新後のカテゴリのパス
- */
- function getUpdatedCidPath(selectedCidPath, level) {
-  if (selectedCidPath === '') {
-    return level > 1 ? categoryList[level - 2]?.cidPath || '' : ''
-  }
-  return selectedCidPath
-}
-
-/**
- * 初期カテゴリを作成する
- * @returns {Promise<void>}
- */
- async function fetchInitialCategory() {
-  /** @type {CategoryItem} */
-  const obj = {
-    cidPath: '',
-    list: [],
-    level: 1
-  }
-  const params = {
-    product_type: props.type,
-    cid_path: '',
-    market: market.value
-  }
-  obj.list = await getData(params)
-  obj.list.unshift({ cid_path: '', title: 'All' })
-  state.categoryList.push(obj)
-}
-
-/**
- * サブカテゴリを取得し、カテゴリリストに追加する
- * @param {string} parentCidPath - 親カテゴリのパス
- * @param {number} level - 親カテゴリのレベル
- */
- async function fetchSubcategories(parentCidPath, level) {
-  /** @type {CategoryItem} */
-  const newCategory = {
-    cidPath: '',
-    list: [],
-    level: level + 1
-  }
-
-  const params = {
-    product_type: props.type,
-    cid_path: parentCidPath,
-    market: market.value
-  }
-
-  newCategory.list = await getData(params)
-
-  if (newCategory.list.length > 0) {
-    newCategory.list.unshift({ cid_path: '', title: 'All' })
-    state.categoryList.push(newCategory)
+ const getData = async (params) => {
+  try {
+    const res = await getChildrenList(params)
+    if (res.data.code === 20000) {
+      return res.data.data.children.filter(item => item.status.type === 0)
+    } else {
+      console.error('getData() APIエラー:', res.data)
+      return []
+    }
+  } catch (error) {
+    console.error('getData() ネットワークエラー:', error)
+    return []
   }
 }
 
 /**
- * すべてのカテゴリを取得して設定する
- * @returns {Promise<void>}
+ * APIから全カテゴリデータを取得する
+ * @param {Object} params - APIリクエストパラメータ
+ * @param {string} params.product_type - 商品タイプ
+ * @param {string} params.cid_path - カテゴリパス
+ * @param {string} params.market - 市場の種類
+ * @param {number} params.is_buy - 購入フラグ
+ * @returns {Promise<Array<CategoryItem>>} 取得した全カテゴリデータのリスト
  */
-async function fetchAndSetAllCategories() {
-  const params = {
-    product_type: props.type,
-    cid_path: props.cidPath,
-    market: market.value,
-    is_buy: 0
+ const getAllData = async (params) => {
+  try {
+    const res = await getAllList(params)
+    if (res.data.code === 20000) {
+      return res.data.data.list
+    } else {
+      console.error('getAllData() APIエラー:', res.data)
+      return []
+    }
+  } catch (error) {
+    console.error('getAllData() ネットワークエラー:', error)
+    return []
   }
-  const list = await getAllData(params)
-  getAllChildren(list, 1)
 }
 
 /**
@@ -179,7 +98,7 @@ async function fetchAndSetAllCategories() {
  * @param {Array<CategoryItem>} childCategories - 子カテゴリの配列
  * @param {number} level - カテゴリのレベル
  */
-function getAllChildren(childCategories, level) {
+ const getAllChildren = (childCategories, level) => {
   /** @type {CategoryItem} */
   const currentCategory = {
     cidPath: '',
@@ -213,48 +132,131 @@ function getAllChildren(childCategories, level) {
 }
 
 /**
- * APIからカテゴリデータを取得する
- * @param {Object} params - APIリクエストパラメータ
- * @param {string} params.product_type - 商品タイプ
- * @param {string} params.cid_path - カテゴリパス
- * @param {string} params.market - 市場の種類
- * @returns {Promise<Array<CategoryOption>>} 取得したカテゴリデータのリスト
+ * Lv1カテゴリを作成する
+ * @returns {Promise<void>}
  */
-function getData(params) {
-  return getChildrenList(params).then((res) => {
-    /** @type {APIResponse} */
-    if (res.data.code === 20000) {
-      const arr = []
-      res.data.data.children.forEach((item) => {
-        if (item.status.type === 0) {
-          arr.push(item)
-        }
-      })
-      return arr
-    } else {
-      return []
-    }
-  })
+ const fetchInitialCategory = async () => {
+  /** @type {CategoryItem} */
+  const obj = {
+    cidPath: '',
+    list: [],
+    level: 1
+  }
+  const params = {
+    product_type: props.type,
+    cid_path: '',
+    market: market.value
+  }
+  obj.list = await getData(params)
+  obj.list.unshift({ cid_path: '', title: 'All' })
+  state.categoryList.push(obj)
 }
 
 /**
- * APIから全カテゴリデータを取得する
- * @param {Object} params - APIリクエストパラメータ
- * @param {string} params.product_type - 商品タイプ
- * @param {string} params.cid_path - カテゴリパス
- * @param {string} params.market - 市場の種類
- * @param {number} params.is_buy - 購入フラグ
- * @returns {Promise<Array<CategoryItem>>} 取得した全カテゴリデータのリスト
+ * すべてのカテゴリを取得して設定する
+ * @returns {Promise<void>}
  */
-function getAllData(params) {
-  return getAllList(params).then((res) => {
-    /** @type {APIResponse} */
-    if (res.data.code === 20000) {
-      return res.data.data.list
-    } else {
-      return []
-    }
-  })
+ const fetchAndSetAllCategories = async () => {
+  const params = {
+    product_type: props.type,
+    cid_path: props.cidPath,
+    market: market.value,
+    is_buy: 0
+  }
+  const list = await getAllData(params)
+  getAllChildren(list, 1)
+}
+
+/**
+ * カテゴリの初期化を行う
+ * @param {boolean} flag - 強制的に初期化するかどうか
+ */
+const init = async (flag) => {
+  state.categoryList = []
+  if (props.cidPath === '' || flag) {
+    await fetchInitialCategory()
+  } else {
+    await fetchAndSetAllCategories()
+  }
+}
+init()
+
+/**
+ * サブカテゴリを取得し、カテゴリリストに追加する
+ * @param {string} parentCidPath - 親カテゴリのパス
+ * @param {number} level - 親カテゴリのレベル
+ */
+ const fetchSubcategories = async (parentCidPath, level) => {
+  /** @type {CategoryItem} */
+  const newCategory = {
+    cidPath: '',
+    list: [],
+    level: level + 1
+  }
+
+  const params = {
+    product_type: props.type,
+    cid_path: parentCidPath,
+    market: market.value
+  }
+
+  newCategory.list = await getData(params)
+
+  if (newCategory.list.length > 0) {
+    newCategory.list.unshift({ cid_path: '', title: 'All' })
+    state.categoryList.push(newCategory)
+  }
+}
+
+/**
+ * 新しいカテゴリのパスを決定する
+ * @param {string} selectedCidPath - 選択されたカテゴリのパス
+ * @param {number} level - 選択されたカテゴリのレベル
+ * @returns {string} 更新後のカテゴリのパス
+ */
+ const getUpdatedCidPath = (selectedCidPath, level) => {
+  if (selectedCidPath === '') {
+    return level > 1 ? categoryList[level - 2]?.cidPath || '' : ''
+  }
+  return selectedCidPath
+}
+
+/**
+ * 指定レベルより下のカテゴリを削除
+ * @param {number} level - 削除を開始するレベル
+ */
+ const removeLowerLevelCategories = (level) => {
+  const itemsToRemove = Math.max(0, state.categoryList.length - level)
+  state.categoryList.splice(level, itemsToRemove)
+}
+
+/**
+ * 選択されたカテゴリが親カテゴリかを判定
+ * @param {string} selectedCidPath - 選択されたカテゴリのパス
+ * @param {Array<CategoryItem>} categoryOptions - 選択可能なカテゴリのリスト
+ * @returns {boolean} 親カテゴリであれば `true` を返す
+ */
+ const isParentCategory = (selectedCidPath, categoryOptions) => {
+  return categoryOptions.some(item => item.cid_path === selectedCidPath && item.is_parent)
+}
+
+/**
+ * カテゴリの変更を処理する
+ * @param {string} selectedCidPath - 選択されたカテゴリのパス
+ * @param {Array<CategoryItem>} categoryOptions - 選択可能なカテゴリのリスト
+ * @param {number} level - 選択されたカテゴリのレベル
+ */
+const changeCategory = async (selectedCidPath, categoryOptions, level) => {
+  emit('callback', selectedCidPath, false)
+
+  removeLowerLevelCategories(level)
+  const isParent = isParentCategory(selectedCidPath, categoryOptions)
+  if (isParent && selectedCidPath !== '') {
+    await fetchSubcategories(selectedCidPath, level)
+  }
+  const newCidPath = getUpdatedCidPath(selectedCidPath, level)
+
+  emit('callback', newCidPath, true)
 }
 </script>
 
