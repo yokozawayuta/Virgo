@@ -73,28 +73,11 @@
               </div>
             </div>
 
-            <div v-if="keywordList.length > 0">
-              <div class="label-bottom-margin">
-                <label class="bold">
-                  {{ $t('$stat_key_search_history') }}
-                </label>
-              </div>
-              <div class="key-content">
-                <span
-                  v-for="(item, index) in keywordList"
-                  :key="index"
-                  class="keyList"
-                >
-                  <span @click="handleClickKeywordHistory(item)">
-                    {{ item.key }}
-                  </span>
-                  <i
-                    class="fas fa-times"
-                    @click="handleDeleteKeywordHistory(index)"
-                  ></i>
-                </span>
-              </div>
-            </div>
+            <KeywordHistory
+              :keywordList="keywordList"
+              @onClickKeywordHistory="handleClickKeywordHistory"
+              @onDeleteKeywordHistory="handleDeleteKeywordHistory"
+            />
           </div>
         </div>
         <!-- ジャンル価格分布タブ -->
@@ -193,6 +176,7 @@ import { cloneDeep, trim } from 'lodash'
 import Toggle from 'src/components/Toggle.vue'
 
 import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
+import KeywordHistory from './KeywordHistory/index.vue'
 
 import { $t } from '@/boot/i18n'
 import NSelect from '@/components/form/NSelect.vue'
@@ -202,7 +186,8 @@ export default {
   components: {
     Toggle,
     SelectAlgorithmsRadio,
-    NSelect
+    NSelect,
+    KeywordHistory
   },
   props: {
     market: {
