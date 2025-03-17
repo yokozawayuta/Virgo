@@ -163,6 +163,8 @@ export default defineComponent({
           uniqueKey: item.unique_key,
           hasChildren: Number(item.is_parent) === 1,
           children: convertMenuData(item.children),
+          dateStart: item.date_start,
+          dateEnd: item.date_end,
           isDeleted
         }
       })
