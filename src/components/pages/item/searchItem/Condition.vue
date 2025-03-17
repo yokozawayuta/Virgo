@@ -16,6 +16,7 @@
                 :cidPath="cidPath"
                 type="all"
                 @callback="getCategory"
+                @getCategoryTitles="getCategoryTitles"
               ></CategoryCascade>
             </el-form-item>
           </el-col>
@@ -242,7 +243,8 @@ export default defineComponent({
       formSize: inject('formSize'),
       formRef: null,
       cidPath: '',
-      curPage: 1
+      curPage: 1,
+      categoryTitles: ''
     })
 
     const geneValidatePass = (type) => {
@@ -448,6 +450,9 @@ export default defineComponent({
     function formatterNum(key) {
       state[key] = (state[key] + '').replace(/\D/g, '')
     }
+    const getCategoryTitles = (string) => {
+      state.categoryTitles = string
+    }
     return {
       hasJANController,
       statSimple,
@@ -456,7 +461,8 @@ export default defineComponent({
       ...toRefs(state),
       rules,
       submitForm,
-      reset
+      reset,
+      getCategoryTitles
     }
   }
 })

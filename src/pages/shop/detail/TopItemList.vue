@@ -11,6 +11,7 @@
           :cidPath="cidPath"
           @callback="getCategory"
           v-if="showCategory"
+          @getCategoryTitles="getCategoryTitles"
         ></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
@@ -172,7 +173,8 @@ export default {
         ? decodeURIComponent(route.query.cid_path)
         : '',
       showCategory: true,
-      screenWidth: window.innerWidth / 1218
+      screenWidth: window.innerWidth / 1218,
+      categoryTitles: '',
     })
     onMounted(() => {
       window.onresize = () => {
@@ -674,7 +676,9 @@ export default {
       }
       getData('search', '')
     }, 500)
-
+    const getCategoryTitles = (string) => {
+      state.categoryTitles = string
+    }
     const langStore = useStore()
     watch(
       () => langStore.state.lang.language,
@@ -698,7 +702,8 @@ export default {
       stopMove,
       startMove,
       goToCompare,
-      submit
+      submit,
+      getCategoryTitles
     }
   }
 }
