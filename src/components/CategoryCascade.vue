@@ -1,12 +1,12 @@
 
 <script setup>
-import { reactive, toRefs } from 'vue'
+import { reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { getChildrenList, getAllList } from '@/api/genre.js'
 
 const props = defineProps(['cidPath', 'type'])
-const prop = toRefs(props)
+const cidPath = computed(() => props.cidPath)
 
 const emit = defineEmits(['callback'])
 const route = useRouter()
@@ -22,7 +22,7 @@ const state = reactive({
 })
 
 async function init(flag) {
-  if (prop.cidPath === '' || flag) {
+  if (cidPath.value === '' || flag) {
     state.categoryList = []
     const obj = {
       cidPath: '',
@@ -30,7 +30,7 @@ async function init(flag) {
       level: 1
     }
     const params = {
-      product_type: prop.type,
+      product_type: props.type,
       cid_path: '',
       market:
         state.market === 'amazon'
@@ -45,8 +45,8 @@ async function init(flag) {
   } else {
     state.categoryList = []
     const params = {
-      product_type: prop.type,
-      cid_path: prop.cidPath,
+      product_type: props.type,
+      cid_path: cidPath.value,
       market: state.market,
       is_buy: 0
     }
@@ -110,7 +110,7 @@ function getAllData(params) {
 }
 async function changeCategory(cidPath, list, level) {
   emit('callback', cidPath, false)
-  state.categoryList.splice(level, state.categoryList.length)
+  state.categoryList.splice(level, Math.max(0, state.categoryList.length - level))
   let isParent = true
   list.forEach((item) => {
     if (item.cid_path === cidPath) {
@@ -125,7 +125,7 @@ async function changeCategory(cidPath, list, level) {
         level: level + 1
       }
       const params = {
-        product_type: prop.type,
+        product_type: props.type,
         cid_path: cidPath,
         market:
           state.market === 'amazon'
