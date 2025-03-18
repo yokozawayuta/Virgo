@@ -8,7 +8,8 @@ const ENT = 'ent'
 const MALL = {
   Rakuten: 'rakuten',
   Yahoo: 'yahoo',
-  Amazon: 'amazontree',
+  AmazonTree: 'amazontree',
+  Amazon: 'amazon',
 }
 const FLAGS = {
   DEL_FLAG: 'delete',
@@ -309,7 +310,7 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
     cPage = MALL.Rakuten
   } else if (market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (market === MALL.Amazon) {
+  } else if (market === MALL.Amazon || market === MALL.AmazonTree) {
     cPage = 'amazon'
   }
 
