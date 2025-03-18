@@ -117,7 +117,7 @@ import {
 import { getLocal } from '@/pages/shop/list/compare/compare'
 import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
 import store from '@/store/index.js'
-import { NDownLoad, getSmallImg, useMixPagination, numFormat } from '@/util/'
+import { NDownLoad, getSmallImg, useMixPagination, numFormat, validateFileName } from '@/util/'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -141,7 +141,10 @@ export default defineComponent({
     'showDialog',
     'formSize'
   ],
-  setup(_, { emit }) {
+  props:  {
+    categoryTitles: {}
+  },
+  setup(props, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const defaultSort = ref({
@@ -815,6 +818,29 @@ export default defineComponent({
       }
     }
 
+    /**
+     * ファイル名を生成する関数
+     * state.categoryTitles のサンプル: "家電&カメラ>カメラ>デジタルカメラ"
+     * @returns {string} 安全なファイル名
+     */
+    const getFileName = () => {
+      // ジャンル
+      const category = props.categoryTitles ? `${props.categoryTitles}_` : ''
+      const safeCategory = category.replace(/>/g, '-')
+      // 入力値
+      const jan = state.params.jan ? `${state.params.jan}_` : ''
+      const asin = state.params.asin ? `${state.params.asin}_` : ''
+      const item = state.params.item_keyword_like ? `${state.params.item_keyword_like}_` : ''
+      // 日付
+      const now = new Date()
+      const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
+      // 結合
+      const string = `${safeCategory}${jan}${asin}${item}${date}`
+      // OSが利用できない記号を省く
+      const result = validateFileName(string)
+      return result
+    }
+
     const fetchItemData = (type, info) => {
       if (type === 'order') {
         state.params.sort_type = info.prop
@@ -826,7 +852,7 @@ export default defineComponent({
         queryData(1, true)
         clearAllCheckbox()
       } else if (type === 'download') {
-        NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
+        NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info, getFileName())
       } else if (type === 'search') {
         const data = cloneDeep(state.params)
         mixParams.params = data

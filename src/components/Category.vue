@@ -39,12 +39,19 @@ export default {
     market: {},
     getCategoryApi: {}
   },
+  emits: ['update:modelValue', 'updateCategoryTitles'],
   setup(props, { emit }) {
     const state = reactive({
       category: [],
       categoryOptions: [],
       loading: false
     })
+
+    function updateCategoryLabel() {
+      const titles = state.category.map(c => c.label).join('>')
+      const reFormattedString = titles.replace('>すべてのジャンル', '')
+      emit('updateCategoryTitles', reFormattedString)
+    }
 
     function init() {
       emit('update:modelValue', {})
@@ -59,6 +66,7 @@ export default {
           if (res.data?.code === 20000) {
             geneOption(res.data.data.category)
             emit('update:modelValue', formatCategoryResult())
+            updateCategoryLabel()
           }
         })
     }
@@ -101,6 +109,7 @@ export default {
             if (res.data?.code === 20000) {
               geneOption(res.data.data.category)
               state.loading = false
+              updateCategoryLabel()
             }
           })
       }
@@ -174,7 +183,8 @@ export default {
       handleClick,
       throttleHandleClick,
       init,
-      handleClickByCid
+      handleClickByCid,
+      updateCategoryLabel
     }
   }
 }

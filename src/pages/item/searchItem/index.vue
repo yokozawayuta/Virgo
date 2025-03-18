@@ -43,8 +43,14 @@
       v-if="market === 'rakuten' || market === 'yahoo'"
       :params="params"
       ref="child"
+      :categoryTitles="categoryTitles"
     />
-    <ResultTableAmazon v-else :params="params" ref="childAmazon" />
+    <ResultTableAmazon
+      v-else
+      :params="params"
+      ref="childAmazon"
+      :categoryTitles="categoryTitles"
+    />
   </div>
 </template>
 
@@ -131,7 +137,8 @@ export default defineComponent({
         : 'ALL',
       params: {},
       url1: '',
-      url2: ''
+      url2: '',
+      categoryTitles: ''
     })
     state.url1 = `${process.env.BASEURL}/v/item/catalogList?Cpage=${
       state.market

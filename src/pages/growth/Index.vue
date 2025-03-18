@@ -29,6 +29,8 @@
       ref="conditionRef"
       :tab="tab"
       @clearResult="clearResult"
+      @updateCategoryTitles="updateCategoryTitles"
+      @updateLabel="updateLabel"
     ></Condition>
     <Result
       :categoryColumns="categoryColumns"
@@ -58,7 +60,7 @@ import { getData, MAKERGROWTH_URL } from '@/api/makerGrowth.js'
 import { $t } from '@/boot/i18n.js'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
-import { NDownLoad } from '@/util/download'
+import { NDownLoad, validateFileName } from '@/util/download'
 
 export default defineComponent({
   name: 'Index',
@@ -83,8 +85,14 @@ export default defineComponent({
       conditionRef: null,
       categoryColumns: [],
       loading: false,
-      tab: route.currentRoute.value.name === 'shopGrowth' ? 'shop' : 'maker'
+      tab: route.currentRoute.value.name === 'shopGrowth' ? 'shop' : 'maker',
+      categoryTitles: '',
+      label: ''
     })
+
+    const updateCategoryTitles = (value) => {
+      state.categoryTitles = value
+    }
 
     function reGenMarketValue(params) {
       if (params.market === 'amazon' && params.amazontree === 1) {
@@ -272,9 +280,34 @@ export default defineComponent({
       })
     }
 
+    const updateLabel = (value) => {
+      state.label = value
+    }
+
+    /**
+     * ファイル名を生成する関数
+     * state.categoryTitles のサンプル: "家電&カメラ>カメラ>デジタルカメラ"
+     * @returns {string} 安全なファイル名
+     */
+    const getFileName = () => {
+      // メーカー・ショップ
+      const label = state.label ? `${state.label}_` : ''
+      // ジャンル
+      const category = state.categoryTitles ? `${state.categoryTitles}_` : ''
+      const safeCategory = category.replace(/>/g, '-')
+      // 日付
+      const now = new Date()
+      const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
+      // 結合
+      const string = `${label}${safeCategory}${date}`
+      // OSが利用できない記号を省く
+      const result = validateFileName(string)
+      return result
+    }
+
     function handleDownload(type) {
       const params = { ...state.condition, dl_type: type }
-      NDownLoad(reGenMarketValue(params), MAKERGROWTH_URL.GETDATA, type)
+      NDownLoad(reGenMarketValue(params), MAKERGROWTH_URL.GETDATA, type, getFileName())
     }
 
     function getCalculation(market) {
@@ -395,7 +428,9 @@ export default defineComponent({
       handleChartSearchNext,
       switchTab,
       shopAnalysisVisible,
-      clearResult
+      clearResult,
+      updateCategoryTitles,
+      updateLabel
     }
   }
 })
