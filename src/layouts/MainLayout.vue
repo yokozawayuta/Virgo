@@ -903,14 +903,13 @@ export default {
         handleVersion(authRes.data.authVersion)
 
         // ログイン成功時に userInfo として保存する
-        console.log(11111, resData)
+        localStorage.setItem('userInfo', JSON.stringify(resData.info))
 
         if (checkSimpleExpired()) {
           const res = await getNotices()
 
           if (res.data.code === 20000) {
             noticeMessage.value = res.data.data.data
-            console.log(22222, resData)
           }
 
           const params = JSON.stringify({
@@ -920,7 +919,6 @@ export default {
           const key = '-htuaV2'
 
           localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
-          localStorage.setItem('userInfo', resData.info)
 
           if (!localStorage.getItem(market.value + 'shop-dateRange')) {
             const dateRes = await getDateRange({
