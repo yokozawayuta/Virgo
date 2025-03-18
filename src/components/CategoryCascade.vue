@@ -26,6 +26,14 @@ import { getChildrenList, getAllList } from '@/api/genre.js'
  * @property {Array<CategoryItem>} data.list - 全カテゴリのリスト
  */
 
+// ECAPIからの返る数字の意味と番号
+const RESPONSE_CODE = {
+  SUCCESS: 20000,
+  NOT_LOGIN: 30001,
+  PARAM_NOT_FOUND: 40001,
+  PERMISSION_DENIED: 60001
+}
+
 const props = defineProps(['cidPath', 'type'])
 
 const emit = defineEmits(['callback'])
@@ -36,7 +44,10 @@ const state = reactive({
 const { categoryList } = toRefs(state)
 
 /**
- * モールを取得する
+ * モールを取得する。
+ * ?Cpage がない場合 Rakuten です。
+ * ?Cpage=amazon の場合、ネット型をツリー型に変換します。
+ *
  * @returns {string} 市場の種類
  */
 const getMallFromUrlParameter = () => {
@@ -54,10 +65,10 @@ const market = computed(() => getMallFromUrlParameter())
  * @param {string} params.market - 市場の種類
  * @returns {Promise<Array<CategoryOption>>} 取得したカテゴリデータのリスト
  */
- const getData = async (params) => {
+const getData = async (params) => {
   try {
     const res = await getChildrenList(params)
-    if (res.data.code === 20000) {
+    if (res.data.code === RESPONSE_CODE.SUCCESS) {
       return res.data.data.children.filter(item => item.status.type === 0)
     } else {
       console.error('getData() APIエラー:', res.data)
@@ -78,10 +89,10 @@ const market = computed(() => getMallFromUrlParameter())
  * @param {number} params.is_buy - 購入フラグ
  * @returns {Promise<Array<CategoryItem>>} 取得した全カテゴリデータのリスト
  */
- const getAllData = async (params) => {
+const getAllData = async (params) => {
   try {
     const res = await getAllList(params)
-    if (res.data.code === 20000) {
+    if (res.data.code === RESPONSE_CODE.SUCCESS) {
       return res.data.data.list
     } else {
       console.error('getAllData() APIエラー:', res.data)
@@ -98,7 +109,7 @@ const market = computed(() => getMallFromUrlParameter())
  * @param {Array<CategoryItem>} childCategories - 子カテゴリの配列
  * @param {number} level - カテゴリのレベル
  */
- const getAllChildren = (childCategories, level) => {
+const getAllChildren = (childCategories, level) => {
   /** @type {CategoryItem} */
   const currentCategory = {
     cidPath: '',
@@ -135,7 +146,7 @@ const market = computed(() => getMallFromUrlParameter())
  * Lv1カテゴリを作成する
  * @returns {Promise<void>}
  */
- const fetchInitialCategory = async () => {
+const fetchInitialCategory = async () => {
   /** @type {CategoryItem} */
   const obj = {
     cidPath: '',
@@ -156,7 +167,7 @@ const market = computed(() => getMallFromUrlParameter())
  * すべてのカテゴリを取得して設定する
  * @returns {Promise<void>}
  */
- const fetchAndSetAllCategories = async () => {
+const fetchAndSetAllCategories = async () => {
   const params = {
     product_type: props.type,
     cid_path: props.cidPath,
@@ -186,7 +197,7 @@ init()
  * @param {string} parentCidPath - 親カテゴリのパス
  * @param {number} level - 親カテゴリのレベル
  */
- const fetchSubcategories = async (parentCidPath, level) => {
+const fetchSubcategories = async (parentCidPath, level) => {
   /** @type {CategoryItem} */
   const newCategory = {
     cidPath: '',
@@ -225,7 +236,7 @@ init()
  * 指定レベルより下のカテゴリを削除
  * @param {number} level - 削除を開始するレベル
  */
- const removeLowerLevelCategories = (level) => {
+const removeLowerLevelCategories = (level) => {
   const itemsToRemove = Math.max(0, state.categoryList.length - level)
   state.categoryList.splice(level, itemsToRemove)
 }
@@ -236,7 +247,7 @@ init()
  * @param {Array<CategoryItem>} categoryOptions - 選択可能なカテゴリのリスト
  * @returns {boolean} 親カテゴリであれば `true` を返す
  */
- const isParentCategory = (selectedCidPath, categoryOptions) => {
+const isParentCategory = (selectedCidPath, categoryOptions) => {
   return categoryOptions.some(item => item.cid_path === selectedCidPath && item.is_parent)
 }
 
