@@ -290,19 +290,29 @@ export default defineComponent({
      * @returns {string} 安全なファイル名
      */
     const getFileName = () => {
-      // メーカー・ショップ
-      const label = state.label ? `${state.label}_` : ''
-      // ジャンル
-      const category = state.categoryTitles ? `${state.categoryTitles}_` : ''
-      const safeCategory = category.replace(/>/g, '-')
-      // 日付
-      const now = new Date()
-      const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
-      // 結合
-      const string = `${label}${safeCategory}${date}`
-      // OSが利用できない記号を省く
-      const result = validateFileName(string)
-      return result
+      try {
+        // メーカー・ショップ
+        const label = state.label ? `${String(state.label)}_` : ''
+        // ジャンル
+        const category = state.categoryTitles ? `${String(state.categoryTitles)}_` : ''
+        const safeCategory = category.replace(/>/g, '-')
+        // 日付
+        const now = new Date()
+        if (isNaN(now.getTime())) { throw new Error("Invalid Date detected") }
+        const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
+        // 結合
+        let string = `${label}${safeCategory}${date}`
+        // OSが利用できない記号を省く
+        string = validateFileName(string)
+        // ファイル名が長すぎる場合の制限（255文字以内）
+        if (string.length > 255) {
+          string = string.substring(0, 255)
+        }
+        return string
+      } catch (error) {
+        console.error("getFileName() Error:", error)
+        return ''
+      }
     }
 
     function handleDownload(type) {
