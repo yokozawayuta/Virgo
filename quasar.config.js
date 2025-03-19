@@ -13,6 +13,8 @@ const ESLintPlugin = require('eslint-webpack-plugin')
 const path = require('path')
 const { configure } = require('quasar/wrappers')
 
+// const { VueLoaderPlugin } = require('vue-loader')
+
 module.exports = configure(function (ctx) {
   const env = (function getEnv() {
     switch (process.env.NODE_ENV) {
@@ -126,6 +128,17 @@ module.exports = configure(function (ctx) {
         // chain.entry('/src').output.filename('js/index.js')
         // chain.output.filename('js/[name].js?v=' + new Date().getTime())
         // chain.output.chunkFilename('js/[name].js?v=' + new Date().getTime())
+
+        // ✅ vue-loader の設定を追加
+        // chain.module
+        //   .rule('vue')
+        //   .test(/\.vue$/)
+        //   .use('vue-loader')
+        //   .loader('vue-loader')
+        //   .end()
+
+        // // ✅ VueLoaderPlugin を追加
+        // chain.plugin('vue-loader-plugin').use(VueLoaderPlugin)
       }
     },
 
