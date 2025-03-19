@@ -845,14 +845,14 @@ export default defineComponent({
         if (isNaN(now.getTime())) { throw new Error("Invalid Date detected") }
         const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
         // 結合
-        let string = `${safeCategory}${jan}${item}${shop}${date}`
+        let fileName = `${safeCategory}${jan}${item}${shop}${date}`
         // OSが利用できない記号を省く
-        string = validateFileName(string)
+        fileName = validateFileName(fileName)
         // ファイル名が長すぎる場合の制限（255文字以内）
-        if (string.length > 255) {
-          string = string.substring(0, 255)
+        if (fileName.length > 255) {
+          fileName = fileName.substring(0, 255)
         }
-        return string
+        return fileName
       } catch (error) {
         console.error("getFileName() Error:", error)
         return ''
