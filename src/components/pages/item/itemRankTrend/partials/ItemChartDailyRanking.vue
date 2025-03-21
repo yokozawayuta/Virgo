@@ -51,6 +51,8 @@ import { useRoute } from 'vue-router'
 
 import * as echarts from 'echarts'
 
+import logo from 'src/assets/img/graph_backtile_logo-plane-glay.png'
+
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import NButton from '@/components/NButton'
@@ -342,7 +344,7 @@ export default defineComponent({
     }
 
     const img = new Image()
-    img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
+    img.src = logo
     const lineBaseOption = {
       xAxis: {
         type: 'category',
