@@ -9,7 +9,12 @@ module.exports = api => {
           ? { targets: { node: 'current' } }
           : {}
       ],
-      ["@babel/preset-env", { targets: { node: "current" } }]
+      [
+        "@babel/preset-env", {
+          targets: { node: "current" } ,
+          corejs: 3
+        },
+      ]
     ],
     plugins:['@vue/babel-plugin-jsx', "@babel/plugin-proposal-class-properties"]
   }
