@@ -568,7 +568,12 @@ function myAjax(options) {
     if (e.readyState <= 2) {
       return true
     }
-    errorFunc(JSON.parse(e.responseText))
+
+    if(typeof(e)==='string'){
+      errorFunc(JSON.parse(e.response))
+    }else{
+      errorFunc(e.response)
+    }
   }
 
   const successFunc = options.success
@@ -577,9 +582,24 @@ function myAjax(options) {
     successFunc(e.data)
   }
   // if dev,add base url here
-  defaultOptions.url = '/api' + defaultOptions.url.replace('/statPro/', '/')
   defaultOptions.data = { data: defaultOptions.data }
-  return $.ajax(defaultOptions)
+
+  window.parent.vue3GlobalProperties.$axios({
+      method: 'POST',
+      url: '/api'+ defaultOptions.url,
+      data: defaultOptions.data,
+      headers: {'Content-Type': 'application/json'}
+    }).then(function (res) {
+      if(res.status){
+        defaultOptions.success(res.data)
+      }
+    }).catch(function (e) {
+      defaultOptions.error({readyState:4,response:e.response.data})
+    })
+
+  // const res=  $.ajax(defaultOptions)
+  // console.log('res',res)
+  // return ""
 }
 
 /**

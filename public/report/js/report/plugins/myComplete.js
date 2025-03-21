@@ -209,23 +209,40 @@
       _ul.addClass('loading')
       _liContainer.css({ maxHeight: '40px' })
       if (options.useAjax) {
-        $.ajax({
+        window.parent.vue3GlobalProperties.$axios({
+          method: 'POST',
           url: options.url,
-          type: 'POST',
           data: options.ajaxData(),
-          dataType: 'json',
-          success: function (data) {
-            if (signal < count) {
-              return true
-            }
-            // 处理 data
-            if (options.success(data.data) === false) {
-              return true
-            }
-            renderUl(data.data)
-          },
-          error: options.error
+          headers: {'Content-Type': 'application/json'}
+        }).then(function (res) {
+          if (signal < count) {
+            return true
+          }
+          // 处理 data
+          if (options.success(res.data.data) === false) {
+            return true
+          }
+          renderUl(res.data.data)
+        }).catch(function () {
+          options.error()
         })
+        // $.ajax({
+        //   url: options.url,
+        //   type: 'POST',
+        //   data: options.ajaxData(),
+        //   dataType: 'json',
+        //   success: function (data) {
+        //     if (signal < count) {
+        //       return true
+        //     }
+        //     // 处理 data
+        //     if (options.success(data.data) === false) {
+        //       return true
+        //     }
+        //     renderUl(data.data)
+        //   },
+        //   error: options.error
+        // })
       } else {
         // 不需要執行ajax 直接執行options['success']
         options.success(renderUl)

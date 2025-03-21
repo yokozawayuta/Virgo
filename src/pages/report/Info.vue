@@ -9,13 +9,15 @@
   </div>
 </template>
 <script>
-import { toRefs, reactive, nextTick, computed, onUnmounted } from 'vue'
+import { toRefs, reactive, nextTick, computed, onUnmounted,getCurrentInstance } from 'vue'
 import { useRoute } from 'vue-router'
 
 import store from 'src/store/index.js'
 export default {
   name: 'Info',
   setup() {
+    const vue3GlobalProperties = getCurrentInstance().appContext.config.globalProperties
+    window.vue3GlobalProperties = vue3GlobalProperties
     const route = useRoute()
     const state = reactive({
       reportid: route.query.reportid

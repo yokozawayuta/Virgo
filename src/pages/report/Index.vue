@@ -7,3 +7,8 @@
     ></iframe>
   </div>
 </template>
+<script setup>
+  import { getCurrentInstance } from "vue";
+  const vue3GlobalProperties = getCurrentInstance().appContext.config.globalProperties
+  window.vue3GlobalProperties = vue3GlobalProperties
+</script>
