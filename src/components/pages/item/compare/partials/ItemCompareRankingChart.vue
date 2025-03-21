@@ -55,12 +55,13 @@ import { useRoute } from 'vue-router'
 
 // import { ElMessage } from 'element-plus'
 
+import logo from 'src/assets/img/graph_backtile_logo-plane-glay.png'
+
 import { $t } from '@/boot/i18n'
 import { ChartFrame, NButton } from '@/components/'
 import store from '@/store/index.js'
 import { numFormat } from '@/util/'
 import { useChart } from '@/util/chart.js'
-
 export default defineComponent({
   name: 'RankingChart',
   components: {
@@ -493,7 +494,7 @@ export default defineComponent({
     })
 
     const img = new Image()
-    img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
+    img.src = logo
     const lineBaseOption = {
       xAxis: {
         type: 'category',
