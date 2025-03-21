@@ -44,6 +44,7 @@
             {{ item.name }}
             <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
           </div>
+          <NpsBanner/>
         </div>
         <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
       </div>
@@ -119,6 +120,7 @@ import { useRouter } from 'vue-router'
 import { cloneDeep, isEqual } from 'lodash'
 
 import ConditionInitializer from '../component/ConditionInitializer.vue'
+import NpsBanner from '../component/NpsBanner.vue'
 import ProSearchConditionPanel from '../component/ProSearchConditionPanel.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
@@ -147,7 +149,8 @@ export default {
     MakerScale,
     MakerTrend,
     SimpleHotItem,
-    SelectedModeRadio
+    SelectedModeRadio,
+    NpsBanner
   },
   setup() {
     const router = useRouter()
