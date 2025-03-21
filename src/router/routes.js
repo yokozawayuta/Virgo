@@ -656,24 +656,6 @@ const routes = [
     ]
   },
   {
-    path: '/report',
-    name: 'report',
-    component: () => import('layouts/ReportLayout.vue'),
-    redirect: { name: 'shopItems' },
-    children: [
-      {
-        path: 'index',
-        name: 'reportIndex',
-        component: () => import('pages/report/Index.vue')
-      },
-      {
-        path: 'info',
-        name: 'reportInfo',
-        component: () => import('pages/report/Info.vue')
-      }
-    ]
-  },
-  {
     path: '/attributeAll',
     component: () => import('layouts/AllPlatformLayout.vue'),
     name: '',
