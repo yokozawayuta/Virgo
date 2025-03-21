@@ -1,11 +1,12 @@
+// src/plugins/axios.js
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
-import { boot } from 'quasar/wrappers'
+
+import { $t } from '@/boot/i18n'
 
 import { BASE_URL } from '@/api/base.js'
 import { DASHBOARDURL } from '@/api/dashboard'
-import { $t } from '@/boot/i18n'
 import store from '@/store/index.js'
 import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
@@ -24,26 +25,19 @@ const array = ['error', 'success', 'info', 'warning']
 array.forEach((type) => {
   singleMessage[type] = (options) => {
     if (typeof options === 'string') {
-      options = {
-        message: options
-      }
+      options = { message: options }
     }
     options.type = type
     return singleMessage(options)
   }
 })
 
-// 加密处理
 const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
 MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCmn/bVx5f5H+ZmdE3+XnMldlvV
 3bMZtxeim7b8q1fRCI547geI4dWk/ulMfoDnN6jLAQQVJ3FyypcbUmIVDfKq99Yp
 j3B3uqFamp9gHY/4cr3E92gAZeZf0WtsQSg7yDynkw382ds8wPoq4pXTBNKKZNUp
 h/1nPiyUPYfUHx2z5QIDAQAB
------END PUBLIC KEY-----
-`
-
-// const PRIVATE_KEY = `
-// `
+-----END PUBLIC KEY-----`
 
 function strSplitByStep(str, step) {
   const arr = []
@@ -54,28 +48,9 @@ function strSplitByStep(str, step) {
   return arr
 }
 
-// function superLongPrivateKeyDecrypt(content) {
-//   let result = ''
-//   if ([].includes(process.env.ENV)) {
-//     // 前端解密
-//     const encrypt = new JSEncrypt()
-//     encrypt.setPrivateKey(PRIVATE_KEY)
-//     const strArr = strSplitByStep(content, 172)
-//     strArr.forEach((value) => {
-//       result += encrypt.decrypt(value)
-//     })
-//     result = decodeURIComponent(result)
-//     result = JSON.parse(result)
-//   } else {
-//     result = content
-//   }
-//   return result
-// }
-
 function superLongPublicKeyEncrypt(content) {
   let result = ''
   if (['pre', 'local', 'prod'].includes(process.env.ENV)) {
-    // 前端加密
     content = JSON.stringify(content)
     content = encodeURIComponent(content)
     const encrypt = new JSEncrypt()
@@ -90,35 +65,13 @@ function superLongPublicKeyEncrypt(content) {
   return result
 }
 
-// function getQuery(url) {
-//   const obj = {}
-//   const arrNew = url.split('?')?.[1]?.split('&') || []
-//   arrNew.forEach((item) => {
-//     const keyValue = item.split('=')
-//     if (keyValue.length === 2) {
-//       obj[keyValue[0]] = keyValue[1]
-//     }
-//   })
-//   return obj
-// }
-
-// Be careful when using SSR for cross-request state pollution
-// due to creating a Singleton instance here;
-// If any client changes this (global) instance, it might be a
-// good idea to move this instance creation inside of the
-// "export default () => {}" function below (which runs individually
-// for each client)
 const api = axios.create({
   baseURL: '/api',
-  // baseURL: '/mock',
   timeout: 1000 * 60,
   withCredentials: true,
-
   headers: {
     'Content-Type': 'application/json',
     'Accept-Language': 'ja'
-
-    // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
 
@@ -168,16 +121,13 @@ api.interceptors.response.use(
     if (err.response?.data) {
       if (err.response.config.responseType === 'arraybuffer') {
         const enc = new TextDecoder('utf-8')
-        err.response.data =
-          JSON.parse(enc.decode(new Uint8Array(err.response.data))) || {}
+        err.response.data = JSON.parse(enc.decode(new Uint8Array(err.response.data))) || {}
       }
 
       const excludeApi = [BASE_URL.GETALLAUTH]
       if (
-        err.response.data &&
         err.response.data.authVersion &&
-        err.response.data.authVersion !==
-          localStorage.getItem('-version') * 1 &&
+        err.response.data.authVersion !== localStorage.getItem('-version') * 1 &&
         !authAlertCount &&
         !excludeApi.includes(err.response.config.url) &&
         !err.response.config.dl_type
@@ -187,19 +137,16 @@ api.interceptors.response.use(
         reloadWithoutLoop()
         return
       }
+
       const code = err.response.data.code
       if ((code + '').match(/^30004/g)) {
         store.commit('example/setErrorExpired')
       } else if ((code + '').match(/^30005/g)) {
         window.location.href = `${process.env.BASEURL}/site/rule`
       } else if ((code + '').match(/^3[0-9]*/g)) {
-        const url = encodeURIComponent(
-          window.location.href.replace(process.env.BASEURL, '')
-        )
+        const url = encodeURIComponent(window.location.href.replace(process.env.BASEURL, ''))
         window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
       } else if ((code + '').match(/^4[0-9]*/g)) {
-        // ElMessage.error($t('$stat_params_error'))
-
         singleMessage({
           showClose: true,
           message: $t('$stat_params_error'),
@@ -234,24 +181,13 @@ api.interceptors.response.use(
         })
       }
     }
-
-    // if (err.response.status === 504 || err.response.status === 404) {
-    //   console.error({ message: '服务器被吃了⊙﹏⊙∥' })
-    // } else if (err.response.status === 403) {
-    //   console.error({ message: '权限不足,请联系管理员!' })
-    // } else {
-    //   console.error({ message: '未知错误!' })
-    // }
     return Promise.reject(err)
   }
 )
 
-// 添加请求拦截器
 api.interceptors.request.use(
-  function (config) {
+  (config) => {
     config.dl_type = config.data?.dl_type
-
-    // add lang
     config.headers.Lang = store.state.lang.language || 'ja'
 
     const queryData = config.data
@@ -260,40 +196,17 @@ api.interceptors.request.use(
       if (market === 'amazontree' && store.state.example.calculation.amazon) {
         market = 'amazon'
       }
-
       config.headers.Calculation = store.state.example.calculation[market] || ''
     }
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
-    // 在发送请求之前做些什么
     return config
   },
-  function (error) {
-    // 对请求错误做些什么
-    return Promise.reject(error)
-  }
+  (error) => Promise.reject(error)
 )
 
-async function _post(url, data = {}, config) {
-  if (!url) {
-    return
-  }
-  if (config) {
-    return api.post(url, data, config)
-  } else {
-    return api.post(url, data)
-  }
+export async function _post(url, data = {}, config) {
+  if (!url) return
+  return config ? api.post(url, data, config) : api.post(url, data)
 }
 
-export default boot(({ app }) => {
-  // for use inside Vue files (Options API) through this.$axios and this.$api
-
-  app.config.globalProperties.$axios = axios
-  // ^ ^ ^ this will allow you to use this.$axios (for Vue Options API form)
-  //       so you won't necessarily have to import axios in each vue file
-
-  app.config.globalProperties.$api = api
-  // ^ ^ ^ this will allow you to use this.$api (for Vue Options API form)
-  //       so you can easily perform requests against your app's API
-})
-
-export { _post }
+export default api

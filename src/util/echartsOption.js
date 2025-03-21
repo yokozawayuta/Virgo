@@ -3,12 +3,15 @@ import dayjs from 'dayjs'
 
 import { colorArr } from './chart'
 import { formatSalesUnit, numFormat } from './numFormat'
+import logo from '../assets/img/graph_backtile_logo-plane-glay.png'
 
 import { $t } from '@/boot/i18n'
 import { symbolList } from '@/pages/stat/component/lineSymbol'
 
+
 const img = new Image()
-img.src = require('../assets/img/graph_backtile_logo-plane-glay.png')
+// img.src = require('../assets/img/graph_backtile_logo-plane-glay.png')
+img.src = logo
 
 const iconType = [
   'path://M 8 6 C 14.66 6 14.66 16 8 16 C 1.3399999999999999 16 1.3399999999999999 6 8 6 Z',
