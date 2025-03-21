@@ -12,6 +12,7 @@ module.exports = api => {
       [
         "@babel/preset-env", {
           targets: { node: "current" } ,
+          useBuiltIns: 'usage',
           corejs: 3
         },
       ]
