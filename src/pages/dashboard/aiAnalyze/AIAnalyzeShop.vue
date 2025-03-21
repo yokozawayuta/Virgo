@@ -25,7 +25,7 @@
                   height: chartHeight + 'px;'
                 }"
               >
-                <div v-if="isMain">
+                <div v-if="isMainRef">
                   <el-scrollbar
                     v-if="state.data"
                     :height="chartScrollHeight"
@@ -84,7 +84,7 @@ const state = reactive({
 })
 
 const isCreating = ref(false)
-const isMain = ref(false)
+const isMainRef = ref(false)
 
 // 初期表示用のテキスト
 const initText = ref(`
@@ -269,7 +269,7 @@ const replaceText = (text) => {
 }
 
 onMounted(async () => {
-  isMain.value = state.isMain
+  isMainRef.value = state.isMain
   if (!state.isMain) {
     isCreating.value = false
     showingText.value = initText.value
