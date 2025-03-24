@@ -77,7 +77,6 @@ function NDownLoad(params, url, type) {
             } else if (data.code === CODE.DL_NO_AUTH) {
               store.commit('example/setError', data.message)
             }
-            return
           }
         } catch {
           const arrayBufferView = new Uint8Array(resp.data)

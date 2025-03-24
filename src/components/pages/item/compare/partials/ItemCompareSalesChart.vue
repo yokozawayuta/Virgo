@@ -47,6 +47,8 @@
 import { defineComponent, reactive, toRefs, watch, inject } from 'vue'
 import { useRoute } from 'vue-router'
 
+import logo from 'src/assets/img/graph_backtile_logo-plane-glay.png'
+
 import { $t } from '@/boot/i18n'
 import { ResultFrame, ChartFrame, NButton } from '@/components/'
 import store from '@/store/index.js'
@@ -321,7 +323,7 @@ export default defineComponent({
       })
 
     const img = new Image()
-    img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
+    img.src = logo
     const lineBaseOption = {
       xAxis: {
         type: 'category',
