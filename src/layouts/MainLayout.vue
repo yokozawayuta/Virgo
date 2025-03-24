@@ -904,6 +904,7 @@ export default {
 
         // ログイン成功時に userInfo として保存する
         localStorage.setItem('userInfo', JSON.stringify(resData.info))
+        window.dispatchEvent(new Event('authTokenSet'));
 
         if (checkSimpleExpired()) {
           const res = await getNotices()
