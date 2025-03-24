@@ -4,8 +4,8 @@ import * as echarts from 'echarts'
 import { cloneDeep } from 'lodash'
 import tinycolor from 'tinycolor2'
 
-import logo from '../assets/img/graph_backtile_logo-plane-glay.png'
 import { formatSalesUnit, formatNumUnit, formatSkuUnit } from './numFormat'
+import logo from '../assets/img/graph_backtile_logo-plane-glay.png'
 
 import { getRotate } from '@/util/chartsRotate.js'
 
