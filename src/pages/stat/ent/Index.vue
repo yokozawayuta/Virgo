@@ -15,7 +15,6 @@
       @initializeMonthOption="initializeMonthOption"
     />
     <div class="right-content">
-      <NpsBanner/>
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0">></span>
@@ -148,7 +147,6 @@ import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
 import ConditionInitializer from '../component/ConditionInitializer.vue'
 import EntSearchConditionPanel from '../component/EntSearchConditionPanel.vue'
-import NpsBanner from '../component/NpsBanner.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
 } from '../component/SelectedModeRadio.vue'
@@ -165,7 +163,7 @@ import store from '@/store/index.js'
 import {
   saveConditionList,
   isSet,
-  loadPrevious,
+  loadPrevious
   // checkLoadDataUtil,
   // updateConditionUtil,
   // // saveSearchCondition,
@@ -190,8 +188,7 @@ export default {
     BrandAnalysisDialog,
     SelectedModeRadio,
     ConditionInitializer,
-    EntSearchConditionPanel,
-    NpsBanner
+    EntSearchConditionPanel
   },
   setup() {
     const TabType = {
