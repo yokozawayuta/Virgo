@@ -333,7 +333,6 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
-      console.log(categoryArr)
       const conditionList = localStorage.getItem(
         state.market + 'proSearchCondition'
       )
