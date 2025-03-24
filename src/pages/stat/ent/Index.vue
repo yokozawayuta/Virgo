@@ -15,6 +15,7 @@
       @initializeMonthOption="initializeMonthOption"
     />
     <div class="right-content">
+      <NpsBanner/>
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0">></span>
@@ -46,8 +47,6 @@
             {{ item.name }}
             <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
           </div>
-
-          <NpsBanner/>
         </div>
         <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
       </div>
