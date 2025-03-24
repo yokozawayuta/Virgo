@@ -5,8 +5,10 @@ import { cloneDeep } from 'lodash'
 import tinycolor from 'tinycolor2'
 
 import { formatSalesUnit, formatNumUnit, formatSkuUnit } from './numFormat'
+import logo from '../assets/img/graph_backtile_logo-plane-glay.png'
 
 import { getRotate } from '@/util/chartsRotate.js'
+
 
 /* eslint-disable camelcase */
 /*
@@ -18,7 +20,7 @@ import { getRotate } from '@/util/chartsRotate.js'
     }
  */
 const img = new Image()
-img.src = require('../assets/img/graph_backtile_logo-plane-glay.png')
+img.src = logo
 
 const barBaseOption = {
   xAxis: {
