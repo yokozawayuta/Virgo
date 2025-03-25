@@ -1,7 +1,7 @@
 <template>
   <div class="nps-banner">
     <a :href="banner1.url" target="_blank">
-      <img :src="banner1.src" alt="アンケート" style="height: 75px;" />
+      <img :src="banner1.src" alt="アンケート" style="height: 60px;" />
     </a>
   </div>
 </template>
@@ -29,7 +29,7 @@ export default {
 <style scoped>
 .nps-banner {
   position: absolute;
-  right: 18rem;
-  top: 20px;
+  right: 0;
+  top: 0;
 }
 </style>
