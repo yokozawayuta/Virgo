@@ -95,20 +95,6 @@
     </div>
     <!-- 排名变化列表 END-->
 
-    <!-- 商品标签 -->
-    <label for="" class="header-label no-hover" style="margin-left: 10px">
-      <font-awesome-icon :icon="['fas', 'fa-tags']" class="q-mr-sm" />
-      商品のタグ
-    </label>
-    <div class="hotSearch" id="hotTagsItem">
-      <div>
-        <a class="myTags" v-for="tag in data.item_keywords" :key="tag">
-          {{ tag }}
-        </a>
-      </div>
-    </div>
-    <!-- 商品标签 END -->
-
     <!-- 同类商品列表 -->
     <div
       class=""
