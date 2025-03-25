@@ -142,13 +142,13 @@ import { useStore } from 'vuex'
 
 import { until } from '@vueuse/core'
 
+import NpsBanner from '../../../components/NpsBanner.vue'
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
 import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
 import ConditionInitializer from '../component/ConditionInitializer.vue'
 import EntSearchConditionPanel from '../component/EntSearchConditionPanel.vue'
-import NpsBanner from '../component/NpsBanner.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
 } from '../component/SelectedModeRadio.vue'
@@ -165,7 +165,7 @@ import store from '@/store/index.js'
 import {
   saveConditionList,
   isSet,
-  loadPrevious,
+  loadPrevious
   // checkLoadDataUtil,
   // updateConditionUtil,
   // // saveSearchCondition,

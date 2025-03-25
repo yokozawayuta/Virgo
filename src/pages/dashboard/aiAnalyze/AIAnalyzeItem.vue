@@ -63,7 +63,7 @@
 </template>
 
 <script setup>
-import { computed, defineProps, onMounted, reactive, ref } from 'vue'
+import { computed, defineProps, onMounted, reactive, ref, watch } from 'vue'
 
 import dayjs from 'dayjs'
 
@@ -232,6 +232,11 @@ onMounted(() => {
     scrollHeight.value = aiAnalyzeTable.value.clientHeight * 0.9
     chartScrollHeight.value = aiAnalyzeTable.value.clientHeight * 0.94
   }
+})
+
+watch(aiAnalyzeTable.value, (_) => {
+  console.log(aiAnalyzeTable)
+  console.log('変更')
 })
 </script>
 

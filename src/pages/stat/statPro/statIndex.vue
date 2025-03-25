@@ -119,8 +119,8 @@ import { useRouter } from 'vue-router'
 
 import { cloneDeep, isEqual } from 'lodash'
 
+import NpsBanner from '../../../components/NpsBanner.vue'
 import ConditionInitializer from '../component/ConditionInitializer.vue'
-import NpsBanner from '../component/NpsBanner.vue'
 import ProSearchConditionPanel from '../component/ProSearchConditionPanel.vue'
 import SelectedModeRadio, {
   RADIO_PLAN_MAP
@@ -333,6 +333,7 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
+      console.log(categoryArr)
       const conditionList = localStorage.getItem(
         state.market + 'proSearchCondition'
       )
