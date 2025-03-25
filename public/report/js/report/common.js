@@ -582,8 +582,6 @@ function myAjax(options) {
     successFunc(e.data)
   }
   // if dev,add base url here
-  defaultOptions.data = { data: defaultOptions.data }
-
   window.parent.vue3GlobalProperties.$api({
       method: 'POST',
       url:defaultOptions.url,
@@ -597,9 +595,7 @@ function myAjax(options) {
       defaultOptions.error({readyState:4,response:e.response.data})
     })
 
-  // const res=  $.ajax(defaultOptions)
-  // console.log('res',res)
-  // return ""
+  // return $.ajax(defaultOptions)
 }
 
 /**

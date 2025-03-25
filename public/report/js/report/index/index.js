@@ -930,7 +930,7 @@ function ajaxGetCateDateRange() {
   let result = { minDate: '0000-00-00', maxDate: '0000-00-00' }
   myAjax({
     url: '/report/cate-date-range',
-    data: null,
+    data: {},
     context: result,
     async: false,
     success: function (data) {
@@ -949,7 +949,7 @@ function ajaxGetCateDateRange() {
 function ajaxGetCategories() {
   myAjax({
     url: '/report/categories',
-    data: null,
+    data: {},
     success: function (data) {
       window.updateCatagoryApp({
         categories: data,
