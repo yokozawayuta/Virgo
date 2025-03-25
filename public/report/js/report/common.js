@@ -584,9 +584,9 @@ function myAjax(options) {
   // if dev,add base url here
   defaultOptions.data = { data: defaultOptions.data }
 
-  window.parent.vue3GlobalProperties.$axios({
+  window.parent.vue3GlobalProperties.$api({
       method: 'POST',
-      url: '/api'+ defaultOptions.url,
+      url:defaultOptions.url,
       data: defaultOptions.data,
       headers: {'Content-Type': 'application/json'}
     }).then(function (res) {

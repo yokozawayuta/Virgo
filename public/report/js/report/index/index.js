@@ -1812,7 +1812,7 @@ function addCategorySearch() {
   }
   const completeObj = _input.myComplete({
     // if dev,add base url here
-    url: '/api/report/search-categories',
+    url: '/report/search-categories',
     minLength: 1, // 最少字符
     useAjax: true,
     ulCss: { borderRadius: '10px' },
@@ -2064,7 +2064,7 @@ function addMakerSearch() {
   // let myWidth = window.formApp.isEnlarged?1000:600;
   const completeObj = _input.myComplete({
     // if dev,add base url here
-    url: '/api/report/search-makers',
+    url: '/report/search-makers',
     ajaxData: function () {
       return { data: { keyword: _input.val(), platKeys: window.formApp.markets } }
     },

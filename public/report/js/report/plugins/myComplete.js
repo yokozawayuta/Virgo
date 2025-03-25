@@ -209,10 +209,10 @@
       _ul.addClass('loading')
       _liContainer.css({ maxHeight: '40px' })
       if (options.useAjax) {
-        window.parent.vue3GlobalProperties.$axios({
+        window.parent.vue3GlobalProperties.$api({
           method: 'POST',
           url: options.url,
-          data: options.ajaxData(),
+          data: options.ajaxData().data,
           headers: {'Content-Type': 'application/json'}
         }).then(function (res) {
           if (signal < count) {
@@ -226,23 +226,6 @@
         }).catch(function () {
           options.error()
         })
-        // $.ajax({
-        //   url: options.url,
-        //   type: 'POST',
-        //   data: options.ajaxData(),
-        //   dataType: 'json',
-        //   success: function (data) {
-        //     if (signal < count) {
-        //       return true
-        //     }
-        //     // 处理 data
-        //     if (options.success(data.data) === false) {
-        //       return true
-        //     }
-        //     renderUl(data.data)
-        //   },
-        //   error: options.error
-        // })
       } else {
         // 不需要執行ajax 直接執行options['success']
         options.success(renderUl)
