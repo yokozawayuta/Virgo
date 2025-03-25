@@ -484,11 +484,6 @@ function ajaxGetChartDatas(requestType) {
   }
   if (window.chartDataQueryRequest == undefined) {
     window.chartDataQueryRequest = {}
-  } else {
-    // 終止前一次ajax請求
-    if (window.chartDataQueryRequest[requestType] != undefined) {
-      window.chartDataQueryRequest[requestType].abort()
-    }
   }
   const charts = window.charts
   window.formApp.syncComputedForm()

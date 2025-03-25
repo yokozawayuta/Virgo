@@ -582,7 +582,7 @@ function myAjax(options) {
     successFunc(e.data)
   }
   // if dev,add base url here
-  window.parent.vue3GlobalProperties.$api({
+  return window.parent.vue3GlobalProperties.$api({
       method: 'POST',
       url:defaultOptions.url,
       data: defaultOptions.data,

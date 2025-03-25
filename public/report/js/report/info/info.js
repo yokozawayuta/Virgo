@@ -1109,9 +1109,6 @@ function ajaxGetTop20Maker() {
   // 計數防止重複生成topMaker
   if (window.getTopMakerCount === undefined) {
     window.getTopMakerCount = 0
-  } else {
-    // 終止前一次ajax請求
-    window.prevTopMakerQuery.abort()
   }
 
   window.getTopMakerCount++
