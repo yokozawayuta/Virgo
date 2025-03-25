@@ -129,6 +129,7 @@ export default defineComponent({
         }
       })
       updatedOption.series = rankingState
+      console.log(updatedOption.series)
       const dateArr = state.sales.map((value) => {
         return value.date
       })

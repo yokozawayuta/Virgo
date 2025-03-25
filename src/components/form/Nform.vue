@@ -13,6 +13,7 @@
             v-model="state[Col.prop]"
             :disabled="Col.disabled"
             placeholder="清输入名字"
+            @focus="handleValidate(state[Col.prop])"
           ></NInput>
           <NSelect
             ref="selectRef"
@@ -93,13 +94,17 @@ export default {
         radioRef.value[index].showError(message)
       }
     }
+    function handleValidate($event) {
+      console.log($event)
+    }
     return {
       showError1,
       state,
       selectRef,
       inpurtRef,
       radioRef,
-      search
+      search,
+      handleValidate
     }
   }
 }

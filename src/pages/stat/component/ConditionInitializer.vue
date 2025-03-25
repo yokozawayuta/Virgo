@@ -460,7 +460,7 @@ export default {
           })
         }
       } catch (e) {
-        console.error(e.message)
+        console.log(e)
       } finally {
         state.treeLoading = false
       }
