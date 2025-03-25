@@ -5,20 +5,9 @@
         {{ $t('$stat_key_search_history') }}
       </label>
     </div>
-    <div class="key-content">
-      <KeywordList
-        :keywordList="limitedKeywordList"
-        @onClickKeywordHistory="handleClickKeywordHistory"
-        @onDeleteKeywordHistory="handleDeleteKeywordHistory"
-      />
-    </div>
     <div class="text-align-right">
-      <button
-        class="blue-text-button"
-        v-if="keywordList.length > maxKeywordHistoryToShow"
-        @click="showMoreDialog = true"
-      >
-        ...さらに表示する
+      <button class="blue-text-button" @click="showMoreDialog = true">
+        {{ $t('$stat_show_key_search_history') }}
       </button>
     </div>
     <el-dialog-v2

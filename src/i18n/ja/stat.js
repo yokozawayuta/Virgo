@@ -314,6 +314,7 @@ export default {
   $stat_key_not: '含めないキーワード',
   $stat_key_not_placholder: 'スペースで分割｜例:A B C',
   $stat_key_search_history: '検索履歴',
+  $stat_show_key_search_history: 'キーワード検索履歴を表示する',
   $stat_specified_condition: '指定条件累計',
   $stat_item_top300: '商品(Top{value})累計',
   $stat_jan_top300: '製品(Top{value})累計',
