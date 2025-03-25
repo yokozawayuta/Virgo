@@ -766,6 +766,7 @@ export default {
       () => langStore.state.lang.language,
       (newVal) => {
         getNameList()
+        console.log(newVal)
       }
     )
 

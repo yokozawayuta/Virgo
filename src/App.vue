@@ -34,7 +34,7 @@ function isScript404(url) {
  * @param e
  */
 async function handleError(e) {
-  console.error('script resource load error....')
+  console.log('script resource load error....')
 
   const script = e.target
   const SCRIPT = 'SCRIPT'
