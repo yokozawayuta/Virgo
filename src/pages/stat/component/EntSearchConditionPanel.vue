@@ -24,6 +24,7 @@
         @onChangeBasicState="handleChangeBasicState"
       />
       <EntSearchConditionFilter
+        :tab="localTab"
         :condition="condition"
         :priceMaxDisabled="priceMaxDisabled"
         :entConditionPanelPriceEnd="price_end"
@@ -47,6 +48,10 @@
       @onChangeKeywordList="handleChangeKeywordList"
       :initAlgorithm="algorithm"
     />
+    <div>
+      <p>panel state</p>
+      <p>{{ state }}</p>
+    </div>
   </SearchConditonFrame>
 </template>
 <script>
@@ -130,7 +135,8 @@ export default {
     'deleteSaveData',
     'loadSaveData',
     'setCondition',
-    'setPanelConditionBeforeSearch'
+    'setPanelConditionBeforeSearch',
+    'changeCondition'
   ],
   setup(props, { emit }) {
     const localTab = ref(props.tab)
@@ -159,14 +165,14 @@ export default {
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
 
         // フィルタのパラメータ
-        maker_title: cloneDeep(props.condition.maker_title),
-        shop_title: cloneDeep(props.condition.shop_title),
-        unique_shop_code: cloneDeep(props.condition.unique_shop_code),
-        brand_title: cloneDeep(props.condition.brand_title),
-        brand_id: cloneDeep(props.condition.brand_id),
-        price_start: cloneDeep(props.condition.price_start) || 0,
-        price_end: cloneDeep(props.condition.price_end),
-        gender: cloneDeep(props.condition.gender),
+        maker_title: props.condition.maker_title,
+        shop_title: props.condition.shop_title,
+        unique_shop_code: props.condition.unique_shop_code,
+        brand_title: props.condition.brand_title,
+        brand_id: props.condition.brand_id,
+        price_start: props.condition.price_start || 0,
+        price_end: props.condition.price_end,
+        gender: props.condition.gender,
         priceMaxDisabled: false,
 
         // 詳細条件のパラメータ
@@ -226,6 +232,7 @@ export default {
       state.price_start = val.price_start
       state.price_end = val.price_end
       state.gender = val.gender
+      console.log('handleChangeFilterState state', state)
     }
 
     function handleChangeDetailState(val) {
@@ -346,6 +353,7 @@ export default {
       reflectAlgorithmToStore()
       // todo enttopconditionのSearchDataのバリデーション処理を移行する
       saveKeywordListToLocalStorage()
+      console.log('handleSearch state', state)
       emit('changeCondition', state)
     }
 
@@ -412,6 +420,7 @@ export default {
           await getDefaultPrice()
         }
         initConditionBeforeSearch()
+        console.log('emit setPanelConditionBeforeSearch')
         emit('setPanelConditionBeforeSearch')
       }
     )

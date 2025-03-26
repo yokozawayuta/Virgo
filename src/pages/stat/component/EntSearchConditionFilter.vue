@@ -151,6 +151,15 @@
           </div>
         </div>
       </div>
+      <div>
+        <p>filter state</p>
+        <p>{{ maker_title }}</p>
+        <p>{{ shop_title }}</p>
+        <p>{{ brand_title }}</p>
+        <p>{{ price_start }}</p>
+        <p>{{ price_end }}</p>
+        <p>{{ gender }}</p>
+      </div>
     </template>
   </Toggle>
 </template>
@@ -194,7 +203,7 @@ export default {
   emit: ['onChangeFilterState'],
   setup(props, { emit }) {
     const state = reactive({
-      maker_title: props.condition.maker_title,
+      maker_title: props.condition.maker_title ,
       shop_title: props.condition.shop_title,
       unique_shop_code: props.condition.unique_shop_code,
       brand_title: props.condition.brand_title,
@@ -429,6 +438,15 @@ export default {
       initEntPanelCondition()
     })
 
+    // タブ切り替え後、検索が走る前に、親側のstateを更新する
+    watch(
+      () => props.tab,
+      () => {
+        console.log('emit onChangeFilterState')
+        emit('onChangeFilterState', state)
+      }
+    )
+
     watch(
       () => props.priceMaxDisabled,
       (newVal) => {
@@ -447,6 +465,7 @@ export default {
     watch(
       () => props.condition,
       () => {
+        console.log('props.condition', props.condition)
         state.maker_title = props.condition.maker_title
         state.shop_title = props.condition.shop_title
         state.brand_title = props.condition.brand_title
