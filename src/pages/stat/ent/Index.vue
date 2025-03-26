@@ -68,10 +68,6 @@
             @setPanelConditionBeforeSearch="handleisSetPanelCondition"
           />
           <div>
-            <p>condition</p>
-            <p>{{ condition }}</p>
-          </div>
-          <div>
             <ScaleIndex
               v-if="tab === TabType.SCALE"
               :condition="condition"

@@ -48,10 +48,6 @@
       @onChangeKeywordList="handleChangeKeywordList"
       :initAlgorithm="algorithm"
     />
-    <div>
-      <p>panel state</p>
-      <p>{{ state }}</p>
-    </div>
   </SearchConditonFrame>
 </template>
 <script>
