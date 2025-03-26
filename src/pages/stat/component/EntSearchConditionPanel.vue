@@ -144,18 +144,6 @@ export default {
       }
     )
 
-    // 親側のconditionが変更された場合、パネルの状態を更新
-    watch(
-      () => props.condition,
-      (newCondition) => {
-        if (JSON.stringify(state) !== JSON.stringify(newCondition)) {
-          const initialState = getInitialState()
-          Object.assign(state, initialState)
-        }
-      },
-      { deep: true }
-    )
-
     function getInitialState() {
       return {
         // ent/indexのパラメータ
@@ -209,13 +197,6 @@ export default {
       () => props.initialTagData,
       (newTagData) => {
         state.tagData = newTagData
-      }
-    )
-
-    watch(
-      () => props.tab,
-      () => {
-        handleReset()
       }
     )
 

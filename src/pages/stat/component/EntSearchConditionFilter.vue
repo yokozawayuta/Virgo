@@ -151,15 +151,6 @@
           </div>
         </div>
       </div>
-      <div>
-        <p>filter state</p>
-        <p>{{ maker_title }}</p>
-        <p>{{ shop_title }}</p>
-        <p>{{ brand_title }}</p>
-        <p>{{ price_start }}</p>
-        <p>{{ price_end }}</p>
-        <p>{{ gender }}</p>
-      </div>
     </template>
   </Toggle>
 </template>
