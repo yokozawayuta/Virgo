@@ -342,7 +342,6 @@ export default {
       reflectAlgorithmToStore()
       // todo enttopconditionのSearchDataのバリデーション処理を移行する
       saveKeywordListToLocalStorage()
-      console.log('handleSearch state', state)
       emit('changeCondition', state)
     }
 
@@ -409,7 +408,6 @@ export default {
           await getDefaultPrice()
         }
         initConditionBeforeSearch()
-        console.log('emit setPanelConditionBeforeSearch')
         emit('setPanelConditionBeforeSearch')
       }
     )
