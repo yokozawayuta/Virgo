@@ -161,14 +161,14 @@ export default {
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
 
         // フィルタのパラメータ
-        maker_title: props.condition.maker_title,
-        shop_title: props.condition.shop_title,
-        unique_shop_code: props.condition.unique_shop_code,
-        brand_title: props.condition.brand_title,
-        brand_id: props.condition.brand_id,
-        price_start: props.condition.price_start || 0,
-        price_end: props.condition.price_end,
-        gender: props.condition.gender,
+        maker_title: cloneDeep(props.condition.maker_title),
+        shop_title: cloneDeep(props.condition.shop_title),
+        unique_shop_code: cloneDeep(props.condition.unique_shop_code),
+        brand_title: cloneDeep(props.condition.brand_title),
+        brand_id: cloneDeep(props.condition.brand_id),
+        price_start: cloneDeep(props.condition.price_start) || 0,
+        price_end: cloneDeep(props.condition.price_end),
+        gender: cloneDeep(props.condition.gender),
         priceMaxDisabled: false,
 
         // 詳細条件のパラメータ
