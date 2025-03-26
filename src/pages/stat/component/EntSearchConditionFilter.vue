@@ -442,7 +442,6 @@ export default {
     watch(
       () => props.tab,
       () => {
-        console.log('emit onChangeFilterState')
         emit('onChangeFilterState', state)
       }
     )
@@ -465,7 +464,6 @@ export default {
     watch(
       () => props.condition,
       () => {
-        console.log('props.condition', props.condition)
         state.maker_title = props.condition.maker_title
         state.shop_title = props.condition.shop_title
         state.brand_title = props.condition.brand_title
