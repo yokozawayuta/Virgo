@@ -221,7 +221,6 @@ export default {
       state.price_start = val.price_start
       state.price_end = val.price_end
       state.gender = val.gender
-      console.log('handleChangeFilterState state', state)
     }
 
     function handleChangeDetailState(val) {
