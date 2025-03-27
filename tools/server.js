@@ -1,3 +1,5 @@
+// ※これはローカル確認用です（本番環境では使用しません）
+
 const express = require('express');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 const path = require('path');
