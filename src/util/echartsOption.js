@@ -1,9 +1,9 @@
 // 散点图
 import dayjs from 'dayjs'
 
+import logo from '../assets/img/graph_backtile_logo-plane-glay.png'
 import { colorArr } from './chart'
 import { formatSalesUnit, numFormat } from './numFormat'
-import logo from '../assets/img/graph_backtile_logo-plane-glay.png'
 
 import { $t } from '@/boot/i18n'
 import { symbolList } from '@/pages/stat/component/lineSymbol'

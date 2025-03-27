@@ -13,6 +13,7 @@
       @initializeMenuData="initializeMenuData"
     />
     <div class="right-content">
+      <NpsBanner/>
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0">></span>
@@ -118,6 +119,7 @@ import { useRouter } from 'vue-router'
 
 import { cloneDeep, isEqual } from 'lodash'
 
+import NpsBanner from '../../../components/NpsBanner.vue'
 import ConditionInitializer from '../component/ConditionInitializer.vue'
 import ProSearchConditionPanel from '../component/ProSearchConditionPanel.vue'
 import SelectedModeRadio, {
@@ -147,7 +149,8 @@ export default {
     MakerScale,
     MakerTrend,
     SimpleHotItem,
-    SelectedModeRadio
+    SelectedModeRadio,
+    NpsBanner
   },
   setup() {
     const router = useRouter()
