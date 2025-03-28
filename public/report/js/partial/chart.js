@@ -9,7 +9,7 @@
     Highcharts.createElement(
       'link',
       {
-        href: '/report/css/noto_sans_400_700.css',
+        href: '../../css/noto_sans_400_700.css',
         rel: 'stylesheet',
         type: 'text/css'
       },

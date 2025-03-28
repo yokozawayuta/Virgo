@@ -400,7 +400,7 @@ input[name='years']:checked ~ .date-bar-selector,
     width: 1.2em;;
     height: 1.2em;
     margin:0px 0px !important;
-    
+
 }
 .category-label .icon-group::before{
     transform: scale(1) translateY(.2em) !important;
@@ -444,8 +444,8 @@ input:checked+.bar-checkbox{
 #form-result-container .my-tag{
     font-weight: bold;
 }
-#form-result-container .my-tag .icon-rakuten, 
-#form-result-container .my-tag .icon-yahoo, 
+#form-result-container .my-tag .icon-rakuten,
+#form-result-container .my-tag .icon-yahoo,
 #form-result-container .my-tag .icon-amazon {
     font-size: 10px;
     margin: 1px 0px;
@@ -840,7 +840,7 @@ td,th{
     z-index: 999;
 }
 .bar-td{
-    padding: 10px 0px; 
+    padding: 10px 0px;
 }
 .percent-bar-container{
     width: 100%;
@@ -1031,7 +1031,7 @@ td,th{
     height: 100%;
 }
 .percent-range-bar:hover,
-.percent-bar-container.dragging .percent-range-bar{   
+.percent-bar-container.dragging .percent-range-bar{
     height: 200%;
 }
 
@@ -1224,7 +1224,7 @@ body.is-Safari #page-config{
     z-index: -1;
     top: 1px;
 }
-@media screen and (max-width:768px){    
+@media screen and (max-width:768px){
     #page-config{
         width: 85vw;
         left:calc(100% - 85vw);
@@ -1263,10 +1263,10 @@ body.is-Safari #page-config{
     height: 100%;
     overflow:hidden;
     overflow-y: auto;
- 
+
     z-index: 1;
     /* color: #ddd; */
-}   
+}
 
 
 .chart-config-list{
@@ -1351,7 +1351,7 @@ body.is-Safari #page-config{
     top: calc(50% - 20px);
     z-index: 9;
     pointer-events: none;
-    background: url(/images/logo/logo_chart_bg.png);
+    background: url(../../images/logo_chart_bg.png);
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -1422,7 +1422,7 @@ body.is-Safari #page-config{
 @media screen and (max-width:768px){
     .multi-chart-container .charts{
         min-width: 500px;
-    }    
+    }
 }
 .multi-chart-container .charts:not(:last-child){
     margin-right: 30px;
@@ -1497,8 +1497,8 @@ body.is-Safari #page-config{
 #side-form-list .dropdown-menu{
     background-color: rgb(255,255,255);
 }
-#side-form-list .datepicker .datepicker-switch:hover, 
-#side-form-list .datepicker .next:hover, 
+#side-form-list .datepicker .datepicker-switch:hover,
+#side-form-list .datepicker .next:hover,
 #side-form-list .datepicker .prev:hover, .datepicker tfoot tr th:hover ,
 #side-form-list .datepicker table tr td span:hover ,
 #side-form-list .datepicker table tr td span.focused{
