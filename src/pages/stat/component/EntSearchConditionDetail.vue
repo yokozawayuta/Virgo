@@ -569,6 +569,16 @@ export default {
         state.is_include_others = props.condition.is_include_others
         state.sort_type = props.condition.sort_type
         state.keyword = props.condition.keyword
+          ? props.condition.keyword
+          : {
+              key: '',
+              value: {
+                have: '',
+                all: '',
+                or: '',
+                not: ''
+              }
+            }
         state.keywordLike = props.condition.keyword?.value.have || ''
         state.keywordOr = props.condition.keyword?.value.or || ''
         state.keywordAll = props.condition.keyword?.value.all || ''
