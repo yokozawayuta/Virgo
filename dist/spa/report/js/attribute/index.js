@@ -1,1 +1,0 @@
-$(document).ready((function(){Rakuten.isLoading=!1,$("#showCategory input").change((function(){var n=$(this).val(),i=$("#priceRow");5==n?i.show():i.hide()}))}));
