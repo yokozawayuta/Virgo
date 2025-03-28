@@ -1175,7 +1175,7 @@ export default {
 
         state.InputBtnRef.clear()
       } catch (e) {
-        console.log(e)
+        console.error(e.message)
       } finally {
         state.treeLoading = false
       }
