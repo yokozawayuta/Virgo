@@ -1,4 +1,4 @@
-@import url(/v/report/css/noto_sans_400_700.css);
+@import url(./report/css/noto_sans_400_700.css);
 @-webkit-keyframes btnActiveAnim {
   0% {
     text-shadow: 0 0 0 rgba(190, 217, 250, 0); }
