@@ -1,4 +1,4 @@
-@import url(/report/css/noto_sans_400_700.css);
+@import url(/v/report/css/noto_sans_400_700.css);
 @-webkit-keyframes btnActiveAnim {
   0% {
     text-shadow: 0 0 0 rgba(190, 217, 250, 0); }
@@ -700,7 +700,7 @@ li.aj_header_btn a.aj_navbar_col {
     font-size: 15px;
     font-weight: bold;
     padding-top: 4px;
-    padding-bottom: 4px; 
+    padding-bottom: 4px;
     cursor: pointer;
   }
   .aj_sideSearchBox .indent {
@@ -778,8 +778,8 @@ li.aj_header_btn a.aj_navbar_col {
         border-width: 0;
         border-radius: 0;
         background-color: #fcfcfc;
-        color: #0d54ac; 
-        cursor: pointer; 
+        color: #0d54ac;
+        cursor: pointer;
         text-decoration: none; }
     .aj_tabGroup .nav-tabs li:hover {
       opacity: 0.7; }
