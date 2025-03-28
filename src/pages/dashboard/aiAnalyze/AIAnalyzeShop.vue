@@ -72,7 +72,7 @@
 </template>
 
 <script setup>
-import { defineProps, onMounted, reactive, ref, watch } from 'vue'
+import { defineProps, onMounted, reactive, ref } from 'vue'
 
 import AIAnalyzeEmpty from './AIAnalyzeEmpty.vue'
 import AIGrownShop from './AIGrownShop.vue'
@@ -297,11 +297,6 @@ onMounted(async () => {
     scrollHeight.value = cartTable.value.clientHeight * 0.9
     chartScrollHeight.value = cartTable.value.clientHeight * 0.94
   }
-})
-
-watch(cartTable.value, (_) => {
-  console.log(cartTable)
-  console.log('変更')
 })
 </script>
 
