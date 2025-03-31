@@ -47,11 +47,8 @@
               <q-item
                 clickable
                 v-close-popup
-                :class="['mqitem', 'marketActive']"
-                v-if="
-                  getAllAuth('AllPlatform') &&
-                  $route.fullPath.indexOf('/attributeAll') > -1
-                "
+                class="mqitem"
+                v-if="getAllAuth('StatEntAllPlatform')"
               >
                 <a :href="url.url24" target="_blank" class="noDecoration">
                   すべて
@@ -607,7 +604,7 @@ export default {
         }
       } else {
         if (authVisibleMap.value.amazon.dashboard) {
-          window.location.href = url.value.url19
+          router.push({ name: 'dashboard', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.value.amazon.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
