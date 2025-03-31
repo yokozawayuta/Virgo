@@ -137,7 +137,7 @@ module.exports = configure(function (ctx) {
       proxy: {
         '/api': {
           // '/api'是代理标识，用于告诉node，url前面是/api的就是使用代理的
-          target: 'https://ec-test3.nint.jp/api' || env.API_URL,
+          target: 'https://ec-test.nint.jp/api' || env.API_URL,
           // target: 'http://ec.tnint.jp/api',
           changeOrigin: true, // 是否跨域
           pathRewrite: {
