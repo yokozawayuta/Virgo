@@ -166,7 +166,7 @@ export default {
   },
   emits: ['onChangeBasicState', 'onChangeMonthList'],
 
-  setup(props, { emit }) {
+  setup(props, { emit, expose }) {
     const state = reactive(getInitialState(props))
     function getInitialState() {
       return {
@@ -379,6 +379,15 @@ export default {
         state.segment_type === 'price_segment' &&
         [1, 2].includes(Number(props.tab))
       )
+    })
+
+    function setAggregationGranularity(value) {
+      state.aggregationGranularity = value
+      handleChangePanelCondition()
+    }
+
+    expose({
+      setAggregationGranularity
     })
 
     return {

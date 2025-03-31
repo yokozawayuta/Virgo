@@ -14,6 +14,7 @@
   >
     <div class="condition-flex">
       <EntSearchConditionBasic
+        ref="entSearchConditionBasicRef"
         :condition="condition"
         :market="market"
         :tab="localTab"
@@ -278,9 +279,17 @@ export default {
       syncLocalStorage(saveDatas.value, state.market)
     }
 
+    const entSearchConditionBasicRef = ref(null)
+
     // index 内部からの参照
     const updateCondition = (saveData) => {
       Object.assign(state, updateConditionUtil(state, saveData))
+      console.log(saveData.date_type)
+      console.log(state.date_type)
+      if (saveData.date_type !== state.date_type) {
+        console.log('差がある')
+        entSearchConditionBasicRef.value.setAggregationGranularity(30)
+      }
       handleSearch()
     }
 

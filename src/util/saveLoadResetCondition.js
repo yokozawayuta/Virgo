@@ -186,6 +186,7 @@ export const checkLoadDataUtil = (data) => {
     { name: 'calculation',      func: alwaysFalse },
     { name: 'genre_name',       func: isNotEmpty },
     { name: 'storeCalculation', func: isNotEmpty },
+    { name: 'date_type'       , func: isNotEmpty },
   ]
   names.forEach(({ name, func }) => {
     if (!func(data[name])) {
@@ -249,8 +250,9 @@ export const updateConditionUtil = (condition, saveData) => {
     'differ_price',
     'other_price',
     'is_include_others',
-    'sort_type'
+    'sort_type',
 
+    'date_type'
   ]
 
   const data = condition
