@@ -609,15 +609,6 @@
     </q-page-container>
     <!-- footer -->
     <q-footer class="footer row items-center">
-      <div class="col-3 vertical-center">
-        <img
-          class="logo b-pointer"
-          src="~assets/img/logoEC_white_landscape.png"
-          alt="Logo"
-          @click="scrollToTop"
-        />
-      </div>
-      <q-space />
       <a
         flat
         class="footer-btn"
