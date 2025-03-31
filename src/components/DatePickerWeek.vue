@@ -146,6 +146,6 @@ export default{
 </script>
 <style scoped lang="scss">
 ::v-deep .el-date-editor {
-  --el-date-editor-width:150px;
+  --el-date-editor-width:145px;
 }
 </style>

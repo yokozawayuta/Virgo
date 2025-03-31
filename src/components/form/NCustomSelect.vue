@@ -7,7 +7,7 @@
       :label="item.label"
       :value="item.value">
       <span style="float: left">{{ item.label }}</span>
-      <span style="float: right; color: #8492a6;">{{ item.remark }}</span>
+      <span style="float: right; color: #8492a6; font-size: 12px;">{{ item.remark }}</span>
       </el-option>
     </el-select>
     <div class="errorMsg" v-if="isShow">{{ errorMsg }}</div>

@@ -500,7 +500,7 @@ export default {
   $sku_tooltip: '商品点数は商品のURLでカウントしています。',
 
   $aggregationGranularity: '集計粒度',
-  $weekFormat : 'YYYY 第 WW 週',
+  $weekFormat : 'YYYY 第WW週',
   $weekPickerPlaceholder : '選択週間',
   $weekly: '週次',
   $monday: '月曜日',

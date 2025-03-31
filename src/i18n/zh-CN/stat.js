@@ -491,7 +491,7 @@ export default {
   $sku_tooltip: '商品数按商品的URL计数。',
 
   $aggregationGranularity: '汇总粒度',
-  $weekFormat : 'YYYY 第 WW 周',
+  $weekFormat : 'YYYY 第WW周',
   $weekPickerPlaceholder : '选择周',
   $weekly: '每周',
   $monday: '周一',
