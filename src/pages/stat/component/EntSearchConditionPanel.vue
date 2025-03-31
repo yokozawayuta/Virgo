@@ -180,7 +180,8 @@ export default {
           cloneDeep(props.condition.include_threshold_statistics) || 0,
         is_include_others: cloneDeep(props.condition.is_include_others) || 0,
         algorithm: '',
-        keywordList: []
+        keywordList: [],
+        entSearchConditionBasicRef: null
       }
     }
 
@@ -279,17 +280,30 @@ export default {
       syncLocalStorage(saveDatas.value, state.market)
     }
 
-    const entSearchConditionBasicRef = ref(null)
+    const DATE_TYPE = {
+      WEEK: 'week',
+      MONTH: 'month'
+    }
+
+    const AGGREGATION = {
+      WEEKLY: 1,
+      MONTHLY: 30
+    }
+
+    function updateAggregationGranularityIfNeeded(saveData) {
+      if (saveData.date_type !== state.date_type) {
+        if (saveData.date_type === DATE_TYPE.WEEK) {
+          state.entSearchConditionBasicRef.setAggregationGranularity(AGGREGATION.WEEKLY)
+        } else {
+          state.entSearchConditionBasicRef.setAggregationGranularity(AGGREGATION.MONTHLY)
+        }
+      }
+    }
 
     // index 内部からの参照
     const updateCondition = (saveData) => {
+      updateAggregationGranularityIfNeeded(saveData)
       Object.assign(state, updateConditionUtil(state, saveData))
-      console.log(saveData.date_type)
-      console.log(state.date_type)
-      if (saveData.date_type !== state.date_type) {
-        console.log('差がある')
-        entSearchConditionBasicRef.value.setAggregationGranularity(30)
-      }
       handleSearch()
     }
 

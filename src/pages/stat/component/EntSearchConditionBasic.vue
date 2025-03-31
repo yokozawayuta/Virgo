@@ -386,10 +386,6 @@ export default {
       handleChangePanelCondition()
     }
 
-    expose({
-      setAggregationGranularity
-    })
-
     return {
       ...toRefs(state),
       segmentList,
@@ -402,7 +398,8 @@ export default {
       handleChangeShowType,
       handleChangePanelCondition,
       priceSegmentList,
-      isPriceSegmentNumActivated
+      isPriceSegmentNumActivated,
+      setAggregationGranularity
     }
   }
 }
