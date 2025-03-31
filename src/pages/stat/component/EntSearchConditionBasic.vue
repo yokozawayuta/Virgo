@@ -166,7 +166,7 @@ export default {
   },
   emits: ['onChangeBasicState', 'onChangeMonthList'],
 
-  setup(props, { emit, expose }) {
+  setup(props, { emit }) {
     const state = reactive(getInitialState(props))
     function getInitialState() {
       return {
