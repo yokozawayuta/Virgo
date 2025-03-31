@@ -25,13 +25,44 @@
         </div>
         <div>
           <div class="standard-flex standard-margin-bottom">
-            <div class="form-col-md">
+            <!-- <div class="form-col-md">
               <SearchConditonDateRange
                 v-model:startMonth="selectedStartDate"
                 v-model:endMonth="selectedEndDate"
                 :monthArr="genreMonthList ?? monthList"
                 @onChange="handleChangePanelCondition"
               />
+            </div> -->
+            <div class="form-col-md">
+              <div class="field-wrapper standard-margin-bottom">
+                <label class="field-label" style ="line-height: 34px;">
+                  {{ $t('$aggregationGranularity') }}
+                </label>
+                <NCustomSelect
+                  v-model="aggregationGranularity"
+                  :dataList="aggregationGranularityList"
+                ></NCustomSelect>
+              </div>
+              <div class="field-wrapper" >
+                <label class="field-label" style ="line-height: 34px;">{{ $t('$condition9') }} </label>
+                <template v-if="aggregationGranularity === 1">
+                  <DatePickerWeek
+                    v-model:startDate="date_start"
+                    v-model:endDate="date_end"
+                    v-model:dateType="date_type"
+                    :monthList="monthList"
+                    :aggregationGranularity="aggregationGranularity"
+                  ></DatePickerWeek>
+                </template>
+                <template v-if="aggregationGranularity === 30">
+                  <DatePickerMonthRange
+                    v-model:startMonth="date_start"
+                    v-model:endMonth="date_end"
+                    v-model:dateType="date_type"
+                    :monthList="monthList"
+                  />
+                </template>
+              </div>
             </div>
             <div class="form-col-md">
               <div class="field-wrapper" v-if="showList.length > 0">
@@ -85,10 +116,13 @@ import { reactive, toRefs, computed, watch, onMounted } from 'vue'
 import { cloneDeep } from 'lodash'
 
 import GenreSelector from '../component/GenreSelector.vue'
-import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
+// import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
 
 import { $t } from '@/boot/i18n'
+import DatePickerMonthRange from '@/components/DatePickerMonthRange'
+import DatePickerWeek from '@/components/DatePickerWeek'
 import Toggle from '@/components/Toggle.vue'
+import NCustomSelect from '@/components/form/NCustomSelect'
 import NSelect from '@/components/form/NSelect'
 import { getMonthsInRange } from '@/util/date.js'
 
@@ -96,9 +130,12 @@ export default {
   name: 'EntSearchConditionBasic',
   components: {
     Toggle,
-    SearchConditonDateRange,
+    // SearchConditonDateRange,
     GenreSelector,
-    NSelect
+    NSelect,
+    NCustomSelect,
+    DatePickerWeek,
+    DatePickerMonthRange
   },
 
   props: {
@@ -142,7 +179,18 @@ export default {
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
         group_type: cloneDeep(props.condition.group_type) || 'maker',
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
-        genreMonthList: null
+        genreMonthList: null,
+        date_type:props.condition.date_type,
+        aggregationGranularityList : [{ // 情報の集計粒度のリスト
+          value: 1, // 週間統計の場合、日付形式は「DatePicker-ymd」形式に設定させる 周起始日（1～7） monday
+          label: $t('$weekly'),
+          remark: $t('$monday') + "~" + $t('$sunday')
+        },{
+          value:30, // 月次 月間統計の場合、日付形式は「DatePicker-ym」形式に設定させる
+          label:$t('$monthly'),
+          remark: $t('$startOfMonth') + "~" + $t('$endOfMonth')
+        }],
+        aggregationGranularity:1, // 情報の集計粒度：週間統計の場合、周起始日（monday）
       }
     }
 
@@ -210,7 +258,12 @@ export default {
         state.tagData = newTagData
       }
     )
-
+    watch(
+      () => [state.date_start,state.date_end],
+      () => {
+        handleChangePanelCondition()
+      }
+    )
     const selectedStartDate = computed({
       get: () => state.date_start,
       set: (newVal) => {

@@ -488,5 +488,18 @@ export default {
   $sku_compare_avg: '比较店铺销售平均值',
   $sku_diff: '商品数差分',
   $sku_diff_tooltip: '相对于最大值的商品数差分',
-  $sku_tooltip: '商品数按商品的URL计数。'
+  $sku_tooltip: '商品数按商品的URL计数。',
+
+  $aggregationGranularity: '汇总粒度',
+  $weekFormat : 'YYYY 第 WW 周',
+  $weekPickerPlaceholder : '选择周',
+  $weekly: '每周',
+  $monday: '周一',
+  $sunday: '周日',
+
+  $monthly: '每月',
+  $startOfMonth : '月初',
+  $endOfMonth : '月末',
+  $startMonth : '开始月份',
+  $endMonth : '结束月份',
 }

@@ -497,5 +497,18 @@ export default {
   $sku_compare_avg: '比較店舗売上平均値',
   $sku_diff: '商品点数差分',
   $sku_diff_tooltip: '最大値に対する商品点数差分',
-  $sku_tooltip: '商品点数は商品のURLでカウントしています。'
+  $sku_tooltip: '商品点数は商品のURLでカウントしています。',
+
+  $aggregationGranularity: '集計粒度',
+  $weekFormat : 'YYYY 第 WW 週',
+  $weekPickerPlaceholder : '選択週間',
+  $weekly: '週次',
+  $monday: '月曜日',
+  $sunday: '日曜日',
+
+  $monthly: '月次',
+  $startOfMonth : '月　初',
+  $endOfMonth : '月　末',
+  $startMonth : '開始月',
+  $endMonth : '終了月',
 }

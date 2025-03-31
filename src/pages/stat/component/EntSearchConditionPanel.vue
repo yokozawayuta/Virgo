@@ -149,6 +149,7 @@ export default {
         group_type: cloneDeep(props.groupType) || 'maker',
 
         // 基本項目のパラメータ
+        date_type : props.condition.date_type,
         date_start: cloneDeep(props.condition.date_start),
         date_end: cloneDeep(props.condition.date_end),
         monthList: cloneDeep(props.monthList),
@@ -206,6 +207,7 @@ export default {
     )
 
     function handleChangeBasicState(val) {
+      state.date_type = val.date_type
       state.date_start = val.date_start
       state.date_end = val.date_end
       state.genreData = val.genreData

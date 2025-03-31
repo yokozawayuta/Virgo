@@ -347,6 +347,11 @@ export default {
       state.condition.brand_title = decodeURIComponent(route.query.brand_title)
     }
 
+    if(route.query?.date_type && route.query.date_type !==''){
+      state.condition.date_type = route.query.date_type
+    }else{
+      state.condition.date_type = 'week'
+    }
     if (route.query?.price_start && route.query.price_start !== '') {
       state.condition.price_start = route.query.price_start
     }
@@ -485,6 +490,7 @@ export default {
         cutType: params.cutType,
         defaultPrice: params.defaultPrice,
         cid_path: params.genreData?.value ?? '',
+        date_type: params.date_type,
         date_start: params.date_start,
         date_end: params.date_end,
 

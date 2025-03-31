@@ -506,5 +506,18 @@ export default {
   $sku_compare_avg: 'Average Sales for Competing Stores',
   $sku_diff: 'Difference in Number of Items',
   $sku_diff_tooltip: 'Difference in number of items compared to the maximum',
-  $sku_tooltip: 'The number of items is counted based on item URLs.'
+  $sku_tooltip: 'The number of items is counted based on item URLs.',
+
+  $aggregationGranularity: 'Granularity',
+  $weekFormat : 'YYYY Week WW',
+  $weekPickerPlaceholder : 'Choice Week',
+  $weekly: 'Weekly',
+  $monday: 'Monday',
+  $sunday: 'Sunday',
+
+  $monthly: 'Monthly',
+  $startOfMonth : 'Start of month',
+  $endOfMonth : 'End of month',
+  $startMonth : 'Starting month',
+  $endMonth : 'End month',
 }
