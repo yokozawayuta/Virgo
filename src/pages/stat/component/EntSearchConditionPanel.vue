@@ -130,7 +130,8 @@ export default {
     'deleteSaveData',
     'loadSaveData',
     'setCondition',
-    'setPanelConditionBeforeSearch'
+    'setPanelConditionBeforeSearch',
+    'updateAlgorithm'
   ],
   setup(props, { emit }) {
     const localTab = ref(props.tab)
@@ -244,6 +245,7 @@ export default {
       }
 
       state.algorithm = val.algorithm
+      emit('updateAlgorithm', val.algorithm)
     }
 
     function handleChangePriceMaxDisabled(val) {
