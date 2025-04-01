@@ -509,7 +509,7 @@ export default {
   $sku_tooltip: 'The number of items is counted based on item URLs.',
 
   $aggregationGranularity: 'Granularity',
-  $weekFormat : 'YYYY Week WW',
+  $weekFormat : 'YYYY[ week ]WW',
   $weekPickerPlaceholder : 'Choice Week',
   $weekly: 'Weekly',
   $monday: 'Monday',

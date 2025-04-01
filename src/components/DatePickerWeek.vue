@@ -1,18 +1,16 @@
 <template>
-  <div>
-    <el-date-picker
-      v-model="selectDate"
-      :modelValue="startDate"
-      @update:modelValue="updateDate"
-      type="week"
-      value-format="YYYY-MM-DD"
-      :format="formatTxt"
-      :picker-options="pickerOptions"
-      :placeholder="placeholder"
-      :disabled-date = "disabledDate"
-      :label = "aggregationGranularity">
+  <el-date-picker
+    v-model="selectDate"
+    :modelValue="startDate"
+    @update:modelValue="updateDate"
+    type="week"
+    value-format="YYYY-MM-DD"
+    :format="formatTxt"
+    :picker-options="pickerOptions"
+    :placeholder="placeholder"
+    :disabled-date = "disabledDate"
+    :label = "aggregationGranularity">
   </el-date-picker>
-  </div>
 </template>
 <script>
 import { reactive ,toRefs, watch} from 'vue'

@@ -3,7 +3,10 @@
     <template #title>{{ $t('$standardParams') }}</template>
     <template #content>
       <div class="standard-flex">
-        <div class="form-col-lg">
+        <div
+          class="form-col-lg"
+          :class="currentLang == 'en-us' ? 'en-us': ''"
+        >
           <GenreSelector
             :initialMenuData="genreMenuData"
             :selectedMenu="genreData"
@@ -33,7 +36,10 @@
                 @onChange="handleChangePanelCondition"
               />
             </div> -->
-            <div class="form-col-md">
+            <div
+              class="form-col-md"
+              :class="currentLang == 'en-us' ? 'en-us': ''"
+            >
               <div class="field-wrapper standard-margin-bottom">
                 <label class="field-label" style ="line-height: 34px;">
                   {{ $t('$aggregationGranularity') }}
@@ -41,10 +47,20 @@
                 <NCustomSelect
                   v-model="aggregationGranularity"
                   :dataList="aggregationGranularityList"
+                  style="width:150px"
                 ></NCustomSelect>
               </div>
-              <div class="field-wrapper" >
-                <label class="field-label" style ="line-height: 34px;">{{ $t('$condition9') }} </label>
+              <div
+                class="field-wrapper"
+                :class="currentLang == 'en-us' ? 'en-us': ''"
+              >
+                <label
+                  class="field-label"
+                  :class="currentLang == 'en-us' ? 'en-us-80': ''"
+                  style ="line-height: 34px;"
+                >
+                  {{ $t('$condition9') }}
+                </label>
                 <template v-if="aggregationGranularity === 1">
                   <DatePickerWeek
                     v-model:startDate="date_start"
@@ -52,6 +68,7 @@
                     v-model:dateType="date_type"
                     :monthList="monthList"
                     :aggregationGranularity="aggregationGranularity"
+                    style="width:150px"
                   ></DatePickerWeek>
                 </template>
                 <template v-if="aggregationGranularity === 30">
@@ -60,14 +77,21 @@
                     v-model:endMonth="date_end"
                     v-model:dateType="date_type"
                     :monthList="monthList"
+                    style="width:150px"
                   />
                 </template>
               </div>
             </div>
-            <div class="form-col-md">
-              <div class="field-wrapper" v-if="showList.length > 0">
+            <div
+              class="form-col-md"
+              :class="currentLang == 'en-us' ? 'en-us': ''"
+            >
+              <div class="field-wrapper standard-margin-bottom" v-if="showList.length > 0">
                 <div>
-                  <label class="field-label">
+                  <label
+                    class="field-label double"
+                    :class="currentLang == 'en-us' ? 'en-us': ''"
+                  >
                     {{ $t('$salesEstimate') }}
                     <br />
                     ({{ $t('$indicator') }})
@@ -77,6 +101,7 @@
                   <el-select
                     :modelValue="show_type"
                     @update:modelValue="handleChangeShowType"
+                    style="width:150px"
                   >
                     <el-option
                       v-for="item in showList"
@@ -88,11 +113,16 @@
                 </div>
               </div>
               <div class="field-wrapper-center" v-if="['1', '2'].includes(tab)">
-                <label class="field-label">{{ $t('$trend_index1') }}</label>
+                <label
+                  class="field-label"
+                >
+                  {{ $t('$trend_index1') }}
+                </label>
                 <NSelect
                   v-model="segment_type"
                   :dataList="segmentList"
                   @change="handleChangePanelCondition"
+                  style="width:150px;"
                 ></NSelect>
               </div>
               <div class="field-wrapper-center" v-else-if="tab === '7'">
@@ -101,6 +131,7 @@
                   v-model="group_type"
                   :dataList="groupList"
                   @change="handleChangePanelCondition"
+                  style="width:150px"
                 ></NSelect>
               </div>
             </div>
@@ -112,6 +143,7 @@
 </template>
 <script>
 import { reactive, toRefs, computed, watch, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { cloneDeep } from 'lodash'
 
@@ -167,6 +199,7 @@ export default {
   emits: ['onChangeBasicState', 'onChangeMonthList'],
 
   setup(props, { emit }) {
+    const { locale } = useI18n()
     const state = reactive(getInitialState(props))
     function getInitialState() {
       return {
@@ -381,6 +414,10 @@ export default {
       )
     })
 
+    const currentLang = computed(() => {
+      return locale.value;
+    })
+
     return {
       ...toRefs(state),
       segmentList,
@@ -393,7 +430,8 @@ export default {
       handleChangeShowType,
       handleChangePanelCondition,
       priceSegmentList,
-      isPriceSegmentNumActivated
+      isPriceSegmentNumActivated,
+      currentLang
     }
   }
 }
@@ -411,32 +449,59 @@ export default {
 
 .form-col-lg {
   width: 300px;
+
+  &.en-us {
+    width: 250px;
+  }
 }
 
 .form-col-md {
-  width: 200px;
+  width: 210px;
+
+  &.en-us {
+    width: 250px;
+  }
 }
 
 .field-wrapper {
   display: flex;
   gap: 10px;
 }
+
 .field-wrapper-center {
+  align-items: center;
   display: flex;
   gap: 10px;
-  align-items: center;
 }
 
 .field-label {
-  word-break: keep-all;
   font-size: 12px;
   font-weight: bold;
+  word-break: keep-all;
+
+  &.double {
+    display: inline-block;
+    line-height: 110%;
+    margin-top: 4px;
+    min-width:59px;
+  }
+
+  &.en-us {
+    display: inline-block;
+    min-width: 90px;
+  }
+
+  &.en-us-80 {
+    display: inline-block;
+    min-width: 80px;
+  }
 }
 
 .blue-text {
-  font-size: 12px;
   color: #007bff;
   cursor: pointer;
+  font-size: 12px;
+
   &:hover {
     text-decoration: underline;
   }
