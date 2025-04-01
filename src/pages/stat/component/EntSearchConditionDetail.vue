@@ -36,6 +36,7 @@
                   v-model="keyword.key"
                   :placeholder="placeholderValue"
                   class="keyword-input"
+                  @input="onChangeDetailState"
                 ></el-input>
 
                 <div>
