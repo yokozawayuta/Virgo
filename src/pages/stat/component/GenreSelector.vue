@@ -152,7 +152,7 @@ export default defineComponent({
       }
 
       const converted = apiMenuData.map((item) => {
-        const isDeleted = item.status?.type === 1
+        const isDeleted = item.status?.type === 1 || item.status?.type === 2
         if (isDeleted && !state.showDeleted) {
           return null
         }
