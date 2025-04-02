@@ -3,10 +3,7 @@
     <template #title>{{ $t('$standardParams') }}</template>
     <template #content>
       <div class="standard-flex">
-        <div
-          class="form-col-lg"
-          :class="currentLang == 'en-us' ? 'en-us': ''"
-        >
+        <div class="form-col-lg" :class="currentLang == 'en-us' ? 'en-us' : ''">
           <GenreSelector
             :initialMenuData="genreMenuData"
             :selectedMenu="genreData"
@@ -28,36 +25,28 @@
         </div>
         <div>
           <div class="standard-flex standard-margin-bottom">
-            <!-- <div class="form-col-md">
-              <SearchConditonDateRange
-                v-model:startMonth="selectedStartDate"
-                v-model:endMonth="selectedEndDate"
-                :monthArr="genreMonthList ?? monthList"
-                @onChange="handleChangePanelCondition"
-              />
-            </div> -->
             <div
               class="form-col-md"
-              :class="currentLang == 'en-us' ? 'en-us': ''"
+              :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
               <div class="field-wrapper standard-margin-bottom">
-                <label class="field-label" style ="line-height: 34px;">
+                <label class="field-label" style="line-height: 34px">
                   {{ $t('$aggregationGranularity') }}
                 </label>
                 <NCustomSelect
                   v-model="aggregationGranularity"
                   :dataList="aggregationGranularityList"
-                  style="width:150px"
+                  style="width: 150px"
                 ></NCustomSelect>
               </div>
               <div
                 class="field-wrapper"
-                :class="currentLang == 'en-us' ? 'en-us': ''"
+                :class="currentLang == 'en-us' ? 'en-us' : ''"
               >
                 <label
                   class="field-label"
-                  :class="currentLang == 'en-us' ? 'en-us-80': ''"
-                  style ="line-height: 34px;"
+                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
+                  style="line-height: 34px"
                 >
                   {{ $t('$condition9') }}
                 </label>
@@ -68,7 +57,7 @@
                     v-model:dateType="date_type"
                     :monthList="monthList"
                     :aggregationGranularity="aggregationGranularity"
-                    style="width:150px"
+                    style="width: 150px"
                   ></DatePickerWeek>
                 </template>
                 <template v-if="aggregationGranularity === 30">
@@ -77,20 +66,23 @@
                     v-model:endMonth="date_end"
                     v-model:dateType="date_type"
                     :monthList="monthList"
-                    style="width:150px"
+                    style="width: 150px"
                   />
                 </template>
               </div>
             </div>
             <div
               class="form-col-md"
-              :class="currentLang == 'en-us' ? 'en-us': ''"
+              :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
-              <div class="field-wrapper standard-margin-bottom" v-if="showList.length > 0">
+              <div
+                class="field-wrapper standard-margin-bottom"
+                v-if="showList.length > 0"
+              >
                 <div>
                   <label
                     class="field-label double"
-                    :class="currentLang == 'en-us' ? 'en-us': ''"
+                    :class="currentLang == 'en-us' ? 'en-us' : ''"
                   >
                     {{ $t('$salesEstimate') }}
                     <br />
@@ -101,7 +93,7 @@
                   <el-select
                     :modelValue="show_type"
                     @update:modelValue="handleChangeShowType"
-                    style="width:150px"
+                    style="width: 150px"
                   >
                     <el-option
                       v-for="item in showList"
@@ -113,16 +105,14 @@
                 </div>
               </div>
               <div class="field-wrapper-center" v-if="['1', '2'].includes(tab)">
-                <label
-                  class="field-label"
-                >
+                <label class="field-label">
                   {{ $t('$trend_index1') }}
                 </label>
                 <NSelect
                   v-model="segment_type"
                   :dataList="segmentList"
                   @change="handleChangePanelCondition"
-                  style="width:150px;"
+                  style="width: 150px"
                 ></NSelect>
               </div>
               <div class="field-wrapper-center" v-else-if="tab === '7'">
@@ -131,7 +121,7 @@
                   v-model="group_type"
                   :dataList="groupList"
                   @change="handleChangePanelCondition"
-                  style="width:150px"
+                  style="width: 150px"
                 ></NSelect>
               </div>
             </div>
@@ -148,7 +138,6 @@ import { useI18n } from 'vue-i18n'
 import { cloneDeep } from 'lodash'
 
 import GenreSelector from '../component/GenreSelector.vue'
-// import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
 
 import { $t } from '@/boot/i18n'
 import DatePickerMonthRange from '@/components/DatePickerMonthRange'
@@ -162,7 +151,6 @@ export default {
   name: 'EntSearchConditionBasic',
   components: {
     Toggle,
-    // SearchConditonDateRange,
     GenreSelector,
     NSelect,
     NCustomSelect,
@@ -213,17 +201,21 @@ export default {
         group_type: cloneDeep(props.condition.group_type) || 'maker',
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
         genreMonthList: null,
-        date_type:props.condition.date_type,
-        aggregationGranularityList : [{ // 情報の集計粒度のリスト
-          value: 1, // 週間統計の場合、日付形式は「DatePicker-ymd」形式に設定させる 周起始日（1～7） monday
-          label: $t('$weekly'),
-          remark: $t('$monday') + "~" + $t('$sunday')
-        },{
-          value:30, // 月次 月間統計の場合、日付形式は「DatePicker-ym」形式に設定させる
-          label:$t('$monthly'),
-          remark: $t('$startOfMonth') + "~" + $t('$endOfMonth')
-        }],
-        aggregationGranularity:1, // 情報の集計粒度：週間統計の場合、周起始日（monday）
+        date_type: props.condition.date_type,
+        aggregationGranularityList: [
+          {
+            // 情報の集計粒度のリスト
+            value: 1, // 週間統計の場合、日付形式は「DatePicker-ymd」形式に設定させる 周起始日（1～7） monday
+            label: $t('$weekly'),
+            remark: $t('$monday') + '~' + $t('$sunday')
+          },
+          {
+            value: 30, // 月次 月間統計の場合、日付形式は「DatePicker-ym」形式に設定させる
+            label: $t('$monthly'),
+            remark: $t('$startOfMonth') + '~' + $t('$endOfMonth')
+          }
+        ],
+        aggregationGranularity: 1 // 情報の集計粒度：週間統計の場合、周起始日（monday）
       }
     }
 
@@ -292,7 +284,7 @@ export default {
       }
     )
     watch(
-      () => [state.date_start,state.date_end],
+      () => [state.date_start, state.date_end],
       () => {
         handleChangePanelCondition()
       }
@@ -415,7 +407,7 @@ export default {
     })
 
     const currentLang = computed(() => {
-      return locale.value;
+      return locale.value
     })
 
     return {
@@ -483,7 +475,7 @@ export default {
     display: inline-block;
     line-height: 110%;
     margin-top: 4px;
-    min-width:59px;
+    min-width: 59px;
   }
 
   &.en-us {
