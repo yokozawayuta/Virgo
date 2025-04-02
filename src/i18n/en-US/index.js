@@ -278,7 +278,7 @@ export default {
   $savedSearchCondition: 'Saved Search Conditions',
   $load: 'Load',
   $moreEdit: 'View More / Edit',
-  $publishSharedUrl: 'Generate Shared URL',
+  $publishSharedUrl: 'Share via URL',
   $copiedUrlToClipboard: 'URL copied to clipboard.',
   $failedToCopyUrl: 'Failed to retrieve shared URL.',
   $saveSearchCondition: 'Saved search condition as "{name}".',
