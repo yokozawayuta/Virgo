@@ -202,7 +202,7 @@ export default {
   $freePostage: 'Shipping',
   $inventory: 'Inventory',
   $point: 'Points',
-  $lastSaleAll30: 'Last 30 Days Sales Index (Thousand Yen)',
+  $lastSaleAll30: '30-Day Sales Index (¥1k)',
   $lastSaleAll: 'Recent Sales Index (Thousand Yen) / Sales Volume (Items)',
   $sales7: '7-Day Sales',
   $sales14: '14-Day Sales',
