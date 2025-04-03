@@ -15,7 +15,6 @@
       @initializeMonthOption="initializeMonthOption"
     />
     <div class="right-content">
-      <NpsBanner/>
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0">></span>
@@ -142,7 +141,6 @@ import { useStore } from 'vuex'
 
 import { until } from '@vueuse/core'
 
-import NpsBanner from '../../../components/NpsBanner.vue'
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
 import HotItem from '../HotItem.vue'
@@ -190,8 +188,7 @@ export default {
     BrandAnalysisDialog,
     SelectedModeRadio,
     ConditionInitializer,
-    EntSearchConditionPanel,
-    NpsBanner
+    EntSearchConditionPanel
   },
   setup() {
     const TabType = {
