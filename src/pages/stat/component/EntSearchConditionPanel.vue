@@ -24,6 +24,7 @@
         @onChangeBasicState="handleChangeBasicState"
       />
       <EntSearchConditionFilter
+        :tab="localTab"
         :condition="condition"
         :priceMaxDisabled="priceMaxDisabled"
         :entConditionPanelPriceEnd="price_end"
@@ -131,7 +132,8 @@ export default {
     'loadSaveData',
     'setCondition',
     'setPanelConditionBeforeSearch',
-    'updateAlgorithm'
+    'updateAlgorithm',
+    'changeCondition'
   ],
   setup(props, { emit }) {
     const localTab = ref(props.tab)
@@ -196,13 +198,6 @@ export default {
       () => props.initialTagData,
       (newTagData) => {
         state.tagData = newTagData
-      }
-    )
-
-    watch(
-      () => props.tab,
-      () => {
-        handleReset()
       }
     )
 
