@@ -248,7 +248,8 @@ export const updateConditionUtil = (condition, saveData) => {
     'differ_price',
     'other_price',
     'is_include_others',
-    'sort_type'
+    'sort_type',
+    'algorithm'
 
   ]
 
