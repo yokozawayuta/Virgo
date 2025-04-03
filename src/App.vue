@@ -3,7 +3,7 @@
 </template>
 
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, onMounted } from 'vue'
 
 import { ElMessage } from 'element-plus'
 /**
@@ -34,7 +34,7 @@ function isScript404(url) {
  * @param e
  */
 async function handleError(e) {
-  console.log('script resource load error....')
+  console.error('script resource load error....')
 
   const script = e.target
   const SCRIPT = 'SCRIPT'
@@ -63,6 +63,24 @@ async function handleError(e) {
 window.addEventListener('error', handleError, true)
 
 export default defineComponent({
-  name: 'App'
+  name: 'App',
+  setup(prop, { emit }) {
+    function loadChatbotScript() {
+      const script = document.createElement('script')
+      script.type = 'module'
+      if (process.env.ENV === 'prod' || process.env.ENV === 'pre') {
+        script.src = 'https://d14ifumrc50y8y.cloudfront.net/chatbot-element.js'
+      } else {
+        script.src = 'https://di8go1g6kfsza.cloudfront.net/chatbot-element.js'
+      }
+      // スクリプトエラー時のハンドラーを設定
+      script.onerror = handleError
+      document.body.appendChild(script)
+    }
+
+    onMounted(() => {
+      loadChatbotScript()
+    })
+  }
 })
 </script>

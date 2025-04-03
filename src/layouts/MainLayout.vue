@@ -4,7 +4,7 @@
     <q-header class="header">
       <q-toolbar
         class="row items-center"
-        style="padding-left: 15px; padding-right: 0;"
+        style="padding-left: 15px; padding-right: 0"
       >
         <!-- Logo -->
         <div
@@ -40,7 +40,7 @@
           v-show="noticeMessage?.[market]?.id"
           target="_blank"
         >
-          {{ noticeMessage[market].title || ''}}
+          {{ noticeMessage[market].title || '' }}
         </a>
 
         <div v-show="$route.fullPath.indexOf('/purchase') === -1">
@@ -130,7 +130,11 @@
         <!-- 使用期限 -->
         <div
           class="serviceTime"
-          :style="{ visibility: $route.fullPath.includes('/purchase') ? 'hidden' : 'visible' }"
+          :style="{
+            visibility: $route.fullPath.includes('/purchase')
+              ? 'hidden'
+              : 'visible'
+          }"
         >
           <span>{{ $t('$layouts_expires_in') }} {{ serviceTime || '' }}</span>
         </div>
@@ -611,23 +615,12 @@
     </q-page-container>
     <!-- footer -->
     <q-footer class="footer row items-center">
-      <div class="col-3 vertical-center">
-        <img
-          class="logo b-pointer"
-          src="~assets/img/logoEC_white_landscape.png"
-          alt="Logo"
-          @click="scrollToTop"
-          width="244"
-          height="30"
-        />
-      </div>
-      <q-space />
       <a
         flat
         class="footer-btn"
         href="https://www.nint.jp/site/privacy"
         target="_blank"
-        style="min-height:55px;min-width:168px;"
+        style="min-height: 55px; min-width: 168px"
       >
         {{ $t('$layouts_privacy_policy') || '' }}
       </a>
@@ -636,7 +629,7 @@
         class="footer-btn"
         href="https://www.nint.jp/site/anti-social-forces"
         target="_blank"
-        style="min-height:55px;min-width:226px;"
+        style="min-height: 55px; min-width: 226px"
       >
         {{ $t('$layouts_anti_social_policy') }}
       </a>
@@ -645,7 +638,7 @@
         class="footer-btn"
         href="https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform"
         target="_blank"
-        style="min-height:55px;min-width:114px;"
+        style="min-height: 55px; min-width: 114px"
       >
         {{ $t('$layouts_contact') }}
       </a>
@@ -654,7 +647,7 @@
         class="footer-btn"
         href="https://www.nint.jp/site/company"
         target="_blank"
-        style="min-height:55px;min-width:86px;"
+        style="min-height: 55px; min-width: 86px"
       >
         {{ $t('$layouts_company_description') }}
       </a>
@@ -728,7 +721,9 @@ export default {
     const setLanguage = (language) => {
       langStore.commit('lang/setLanguage', language)
     }
-    locale.value = langStore.state.lang.language ? langStore.state.lang.language : locale.value
+    locale.value = langStore.state.lang.language
+      ? langStore.state.lang.language
+      : locale.value
 
     const lang = ref(locale.value)
     const langDisplayMap = {
@@ -761,7 +756,7 @@ export default {
         url13: `${process.env.BASEURL}/personal`,
 
         url24: `${process.env.BASEURL}/v/attributeAll`,
-        url25: `${process.env.BASEURL}/statPro/report/index`,
+        url25: `${process.env.BASEURL}/v/report/index`,
 
         url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
@@ -784,7 +779,7 @@ export default {
         url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`,
 
         url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`,
-        url_chat: 'https://chat.nint.jp/',
+        url_chat: 'https://chat.nint.jp/'
       }
     })
 
@@ -908,6 +903,10 @@ export default {
         handleAuth(resData)
         handleVersion(authRes.data.authVersion)
 
+        // ログイン成功時に userInfo として保存する
+        localStorage.setItem('userInfo', JSON.stringify(resData.info))
+        window.dispatchEvent(new Event('authTokenSet'))
+
         if (checkSimpleExpired()) {
           const res = await getNotices()
 
@@ -972,6 +971,7 @@ export default {
           }
         }
         allAuthLoaded.value = true
+        window.dispatchEvent(new Event('authTokenSet'))
       } else {
         clearLocalStorageExceptReadItem()
         await initAuth()

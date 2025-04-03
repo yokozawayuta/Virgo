@@ -1,0 +1,4 @@
+//core.js源码修改记录
+ 修改变量useSimplifiedExport为false
+  修改变量useSimplifiedExport为true
+ 修改getCssRules方法的Success对象空则返回值为空数组
