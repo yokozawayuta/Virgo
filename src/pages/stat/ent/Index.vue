@@ -585,12 +585,9 @@ export default {
         state.isFinished = true
         getCategoryListArr($event)
       }
-      // ここで、子コンポーネントレンダリング完了を待つ
-      // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
-      // そうしないとConditionInitialzeでとってきたconditonしかもっていない
 
+      // 検索前に各子コンポーネントの初期値をEmitsさせてConditionに反映させる
       isDoneSetPanelCondition.value = false
-      // await nextTick()
       await until(isDoneSetPanelCondition).toBe(true)
       searchData($event)
       resetIsDoneSetPanelCondition()
