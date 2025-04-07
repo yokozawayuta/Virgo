@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -151,6 +151,11 @@ const handleSaveData = async (treeOption) => {
 const checkUrl = (treeOption) => {
   handleSaveData(treeOption)
 }
+
+// onMountedでcheckUrlを呼び出す
+onMounted(() => {
+  checkUrl()
+})
 
 defineExpose({
   checkUrl
