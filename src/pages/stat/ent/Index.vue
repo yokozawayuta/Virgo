@@ -53,6 +53,7 @@
         <div class="mainBox">
           <EntSearchConditionPanel
             v-if="isFinished"
+            ref="entSearchConditionPanelRef"
             :tab="tab"
             :condition="condition"
             :market="market"
@@ -218,6 +219,7 @@ export default {
       isFinished: false,
       conditionRef: null,
       saveSearchConditionRef: null,
+      entSearchConditionPanelRef: null,
       scaleRef: null,
       trendRef: null,
       hotShopRef: null,
@@ -918,8 +920,9 @@ export default {
     }
 
     function changeTabFromShopToScale(shopInfo) {
-      state.condition.shop_title = shopInfo.shop_title
-      state.condition.unique_shop_code = shopInfo.unique_shop_code
+      state.entSearchConditionPanelRef.state.shop_title = shopInfo.shop_title
+      state.entSearchConditionPanelRef.state.unique_shop_code =
+        shopInfo.unique_shop_code
       switchTab(TabType.SCALE)
     }
 
