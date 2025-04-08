@@ -379,7 +379,7 @@ export const flattenObjectArray = (objArray) => {
     item.saveData.genreData, // item[16]
     item.saveData.genreArr, // item[17]
     item.saveData.tagData, // item[18]
-    item.saveData.segmentType, // item[19]
+    item.saveData.segment_type, // item[19]
     item.saveData.show_type, // item[20]
   ])
 }
@@ -434,7 +434,7 @@ export const arrayToObject = (arr) => {
       genreData: item[16] != null ? item[16] : FLAGS.DEL_FLAG,
       genreArr: item[17] != null ? item[17] : FLAGS.DEL_FLAG,
       tagData: item[18] != null ? item[18] : FLAGS.DEL_FLAG,
-      segmentType: item[19] != null ? item[19] : FLAGS.SEGMENT_TYPE_INIT,
+      segment_type: item[19] != null ? item[19] : FLAGS.SEGMENT_TYPE_INIT,
       show_type: item[20] != null ? item[20] : FLAGS.SHOW_TYPE_INIT
     },
     title: item[14] != null ? item[14] : FLAGS.DEL_FLAG,
