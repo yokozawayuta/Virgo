@@ -1,7 +1,6 @@
 import LZString from 'lz-string'
 
 import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
 import { getNewestMonth, today } from 'src/util'
 
 const ENT = 'ent'
@@ -249,7 +248,8 @@ export const updateConditionUtil = (condition, saveData) => {
     'differ_price',
     'other_price',
     'is_include_others',
-    'sort_type'
+    'sort_type',
+    'algorithm'
 
   ]
 
@@ -827,16 +827,7 @@ export const createDescription = (condition, breadCrumb) => {
   const priceEnd = condition.price_end ? `¥${condition.price_end}` : ''
   const price = `${priceStart}~${priceEnd}/`
   const gender = genderText()
-  let cPage
-  if (condition.market === MALL.Rakuten) {
-    cPage = MALL.Rakuten
-  } else if (condition.market === MALL.Yahoo) {
-    cPage = MALL.Yahoo
-  } else if (condition.market === MALL.Amazon) {
-    cPage = 'amazon'
-  }
-  const storeCalculation = store.state.example.calculation[cPage] || getDefaultCalculation(condition.market)
-  const storeCalculationText = getStoreCalc(condition.market, storeCalculation)
+  const storeCalculationText = getStoreCalc(condition.market, condition.algorithm)
 
   return [
     genre + date + maker + brand + shop + price + gender + storeCalculationText, // description
