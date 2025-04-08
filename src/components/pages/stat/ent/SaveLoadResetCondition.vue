@@ -157,9 +157,6 @@ onMounted(() => {
   checkUrl()
 })
 
-defineExpose({
-  checkUrl
-})
 </script>
 <template>
   <ButtonGroup
