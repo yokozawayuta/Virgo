@@ -132,6 +132,7 @@ export default {
     'loadSaveData',
     'setCondition',
     'setPanelConditionBeforeSearch',
+    'updateAlgorithm',
     'changeCondition'
   ],
   setup(props, { emit }) {
@@ -239,6 +240,7 @@ export default {
       }
 
       state.algorithm = val.algorithm
+      emit('updateAlgorithm', val.algorithm)
     }
 
     function handleChangePriceMaxDisabled(val) {

@@ -65,6 +65,7 @@
             @changeCondition="changeCondition('getData', $event)"
             @setCondition="setCondition($event)"
             @setPanelConditionBeforeSearch="handleisSetPanelCondition"
+            @updateAlgorithm="updateAlgorithm"
           />
           <div>
             <ScaleIndex
@@ -950,6 +951,10 @@ export default {
       isDoneSetPanelCondition.value = false
     }
 
+    function updateAlgorithm(val) {
+      state.condition.algorithm = val
+    }
+
     const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
@@ -989,7 +994,8 @@ export default {
       getInitialTagData,
       initializeMonthOption,
       setCondition,
-      handleisSetPanelCondition
+      handleisSetPanelCondition,
+      updateAlgorithm
     }
   }
 }
