@@ -253,7 +253,7 @@ export default {
 
     function reflectAlgorithmToStore() {
       store.commit('example/setCalculation', {
-        market: props.condition.market,
+        market: props.condition.market==='amazontree'?'amazon':props.condition.market,
         calculation: state.algorithm
       })
     }
