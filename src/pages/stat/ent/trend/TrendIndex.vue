@@ -1,4 +1,5 @@
 <template>
+  <div id="trend-index" />
   <ResultFrame>
     <template #comparison>
       <el-checkbox v-model="isComparisonActive" class="b-margin-right20">
@@ -120,6 +121,11 @@ export default {
               state.data = res.data.data
               state.finish = true
             }
+
+            // scroll
+            document
+              .getElementById('trend-index')
+              .scrollIntoView({ behavior: 'smooth' })
           }
         })
         .finally(() => {

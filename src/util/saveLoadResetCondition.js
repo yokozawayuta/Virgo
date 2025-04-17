@@ -1,14 +1,14 @@
 import LZString from 'lz-string'
 
 import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
 import { getNewestMonth, today } from 'src/util'
 
 const ENT = 'ent'
 const MALL = {
   Rakuten: 'rakuten',
   Yahoo: 'yahoo',
-  Amazon: 'amazontree',
+  AmazonTree: 'amazontree',
+  Amazon: 'amazon',
 }
 const FLAGS = {
   DEL_FLAG: 'delete',
@@ -21,14 +21,6 @@ const LEFT_NAVI_CONDITION = {
   Other: 'UnknownStatEntLeftNaviCondition',
 }
 
-const STAT = {
-  Type1: $t('$statType1'),
-  Type2: $t('$statType2'),
-  Type3: $t('$statType3'),
-  Type4: $t('$statType4'),
-  Type5: $t('$statType5'),
-  Type7: $t('$statType7'),
-}
 
 const UI_TEXT = {
   Gender: $t('$uiTextGender'),
@@ -48,11 +40,22 @@ const UI_TEXT = {
   AmazonV3: $t('$amazonV3'),
   AmazonV4: $t('$amazonV4'),
   UnKnownAlgorism: $t('$uiTextUnKnownAlgorism'),
+
+}
+
+const CONDITION = {
+  AllGenre: $t('$condition5'),
 }
 
 const CID_PATTERN = /^[1-3].*@$/
 const SHOP_CODE_PATTERN = /^[1-3]#:@/
 
+export const getDefaultCalculation = (market) => {
+  if (market === MALL.Amazon || market === 'amazon') {
+    return 'v3'
+  }
+  return 'v2'
+}
 
 /**
  * モールが有効かどうか調べる
@@ -216,11 +219,19 @@ export const updateConditionUtil = (condition, saveData) => {
   const items = [
     'market',
     'product_type',
+    'genreData',
+    'tagData',
+    'genreArr',
     'cid_path',
     'date_start',
     'date_end',
     'price_start',
     'price_end',
+    'show_type',
+    'group_type',
+    'segment_type',
+    'price_segment_num',
+
     'maker_title',
     'shop_title',
     'unique_shop_code',
@@ -228,7 +239,18 @@ export const updateConditionUtil = (condition, saveData) => {
     'brand_id',
     'gender',
     'calculation',
-    'storeCalculation'
+    'storeCalculation',
+
+
+    'show_num',
+    'cutType',
+    'differ_num',
+    'differ_price',
+    'other_price',
+    'is_include_others',
+    'sort_type',
+    'algorithm'
+
   ]
 
   const data = condition
@@ -288,7 +310,7 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
     cPage = MALL.Rakuten
   } else if (market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (market === MALL.Amazon) {
+  } else if (market === MALL.Amazon || market === MALL.AmazonTree) {
     cPage = 'amazon'
   }
 
@@ -661,23 +683,8 @@ export const mergeDataWithNoOverwrite = (url, previous) => {
 export const saveSearchCondition = (name, description, condition, saveDatas, storeCalculation, categoryName) => {
 
   const myCondition = { ...condition }
-  delete myCondition.cutType
-  delete myCondition.defaultPrice
-  delete myCondition.differ_num
-  delete myCondition.differ_price
-  delete myCondition.group_type
-  delete myCondition.is_include_others
-  delete myCondition.keyword
-  delete myCondition.other_price
-  delete myCondition.priceEnd
-  delete myCondition.priceStart
-  delete myCondition.price_segment_num
-  delete myCondition.segment_type
-  delete myCondition.show_num
-  delete myCondition.show_type
-  delete myCondition.sort_type
+  myCondition.storeCalculation = storeCalculation || getDefaultCalculation(condition.market)
 
-  myCondition.storeCalculation = storeCalculation
 
   const newData = {
     title: name,
@@ -796,28 +803,7 @@ export const createDescription = (condition, breadCrumb) => {
     }
   }
 
-  // ジャンル名を返す
-  const genreText = () => {
-    const genreLv1 = breadCrumb[3]?.title ? `${breadCrumb[3].title}` : ''
-    const genreLv2 = breadCrumb[4]?.title ? `${breadCrumb[4].title}` : ''
-    const genreLv3 = breadCrumb[5]?.title ? `${breadCrumb[5].title}` : ''
-    if (breadCrumb[6]?.title) {
-      return `${genreLv1}>${genreLv2}>${genreLv3}/`
-    } else if (breadCrumb[5]?.title) {
-      return `${genreLv1}>${genreLv2}/`
-    } else if (
-      breadCrumb[3]?.title === STAT.Type1 ||
-      breadCrumb[3]?.title === STAT.Type2 ||
-      breadCrumb[3]?.title === STAT.Type3 ||
-      breadCrumb[3]?.title === STAT.Type4 ||
-      breadCrumb[3]?.title === STAT.Type5 ||
-      breadCrumb[3]?.title === STAT.Type7
-    ){
-      return `${UI_TEXT.AllGenre}/`
-    } else {
-      return `${genreLv1}/`
-    }
-  }
+
 
   // 最新月 or yyyy-mm を返す
   const checkNewest = (month) => {
@@ -829,7 +815,8 @@ export const createDescription = (condition, breadCrumb) => {
     }
   }
 
-  const genre = genreText()
+  // const genre = genreText()
+  const genre = condition.genreData?.name ? `${condition.genreData.name}/` : `${CONDITION.AllGenre}/`
   const dateStart = condition.date_start ? `${checkNewest(condition.date_start)}` : ''
   const dateEnd = condition.date_end ? `${checkNewest(condition.date_end)}` : ''
   const date = `${dateStart}~${dateEnd}/`
@@ -840,16 +827,7 @@ export const createDescription = (condition, breadCrumb) => {
   const priceEnd = condition.price_end ? `¥${condition.price_end}` : ''
   const price = `${priceStart}~${priceEnd}/`
   const gender = genderText()
-  let cPage
-  if (condition.market === MALL.Rakuten) {
-    cPage = MALL.Rakuten
-  } else if (condition.market === MALL.Yahoo) {
-    cPage = MALL.Yahoo
-  } else if (condition.market === MALL.Amazon) {
-    cPage = 'amazon'
-  }
-  const storeCalculation = store.state.example.calculation[cPage] || ''
-  const storeCalculationText = getStoreCalc(condition.market, storeCalculation)
+  const storeCalculationText = getStoreCalc(condition.market, condition.algorithm)
 
   return [
     genre + date + maker + brand + shop + price + gender + storeCalculationText, // description
@@ -871,7 +849,7 @@ const getStoreCalc = (market, calculation) => {
     cPage = MALL.Rakuten
   } else if (market === MALL.Yahoo) {
     cPage = MALL.Yahoo
-  } else if (market === MALL.Amazon) {
+  } else if (market === MALL.Amazon || market === 'amazon') {
     cPage = 'amazon'
   }
   const storeCalculation = calculation || ''

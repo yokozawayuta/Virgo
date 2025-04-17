@@ -52,6 +52,9 @@ const trend = {
   $trend_index16: '期間選択',
   $trend_index17: '表示内容',
   $trend_index18: 'Top20ブランド',
+  $trend_index19: 'ジャンルを選択...',
+  $trend_index20: 'ジャンルを検索',
+  $trend_index21: '削除ジャンルを表示',
 
   $trend_line8: '流通額推移',
   $trend_line9: '前月比',
@@ -162,6 +165,8 @@ const scale = {
   $scale_table10: 'ジャンル内階層規模 [販売指数（個）]'
 }
 
+const deleteGenreMessage = '削除ジャンルを表示'
+
 const condition = {
   $condition1: 'タグ一覧',
   $condition2: '一覧で見る',
@@ -208,6 +213,24 @@ const condition = {
   $yahooV3: 'ver2024(β版)',
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024(β版)',
+
+  $mode: 'モード',
+  $search_startDate: '開始期間',
+  $search_endDate: '終了期間',
+  $deleteGenre: deleteGenreMessage,
+  $allGenreIsDeleted: `ここにあるジャンルはすべて削除済みです。これを表示する場合は、このメニューを閉じて、「${deleteGenreMessage}」ボタンをクリックしてください。`,
+  $tagInfo: 'タグ情報',
+  $deleteTag: '選択解除',
+  $standardParams: '基本項目',
+  $salesEstimate: '販売推計',
+  $indicator: '指標',
+  $enterManufacturerName: 'メーカー名を入力',
+  $enterShopName: 'ショップ名を入力',
+  $enterBrandName: 'ブランド名を入力',
+  $minPrice_filter: '最小価格',
+  $maxPrice_filter: '最大価格',
+  $genderCategory: '性別区分',
+  $detailParams: '詳細条件'
 }
 
 const maker = {
@@ -283,13 +306,14 @@ export default {
   $stat_key_like: '全部キーワードを含む',
   $stat_key_placholder: '製品名、ブランド名、JAN、ASIN',
   $stat_key_placholder1: '商品名、ブランド名、JAN、ASIN',
-  $stat_key_like_placholder: 'スペース分割｜例:A B CはAとBとC全部含む',
+  $stat_key_like_placholder: 'スペースで分割｜例:A B C',
   $stat_key_all: '語順も含め完全一致',
-  $stat_key_all_placholder: 'スペース分割しない｜例:A B Cはこの文章と完全一致',
+  $stat_key_all_placholder: 'スペースで分割しない｜例:ABC',
   $stat_key_or: 'いずれかのキーワードを含む',
-  $stat_key_or_placholder: 'スペース分割｜例:A B CはAとBとCどれでもいい',
+  $stat_key_or_placholder: 'スペースで分割｜例:A B C',
   $stat_key_not: '含めないキーワード',
-  $stat_key_not_placholder: 'スペース分割｜例:A B CはAとBとC全部含めない',
+  $stat_key_not_placholder: 'スペースで分割｜例:A B C',
+  $stat_key_search_history: '検索履歴',
   $stat_specified_condition: '指定条件累計',
   $stat_item_top300: '商品(Top{value})累計',
   $stat_jan_top300: '製品(Top{value})累計',

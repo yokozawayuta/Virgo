@@ -1,36 +1,19 @@
 <template>
   <div class="main-content">
-    <div class="left-content">
-      <div class="left-content__title header">
-        <h4 class="category-search">
-          <i class="fa fa-fw fa-search"></i>
-          {{ $t('$stat_show_category') }}
-        </h4>
-        <div class="button-group">
-          <SaveLoadResetCondition
-            ref="saveSearchConditionRef"
-            :condition="condition"
-            :saveDatas="saveDatas"
-            :breadCrumb="breadCrumb"
-            @saveCondition="saveCondition"
-            @updateCondition="updateCondition"
-            @updateSaveData="updateSaveData"
-            @deleteSaveData="deleteSaveData"
-            @loadSaveData="loadSaveData"
-          ></SaveLoadResetCondition>
-        </div>
-      </div>
-      <LeftCondition
-        ref="conditionRef"
-        type="ent"
-        :market="market"
-        v-model="condition"
-        @search="getReload"
-        @changeBreadcrumb="changeBreadcrumb"
-        @handleOpenDialog="handleOpenDialog"
-        @updateTreeOption="updateTreeOption"
-      ></LeftCondition>
-    </div>
+    <ConditionInitializer
+      ref="conditionRef"
+      type="ent"
+      :market="market"
+      :monthOption="monthOption"
+      v-model="condition"
+      :categoryArr="categoryArr"
+      @search="getReload"
+      @changeBreadcrumb="changeBreadcrumb"
+      @handleOpenDialog="handleOpenDialog"
+      @onUpdateCategoryArr="handleUpdateCategoryArr"
+      @initializeMenuData="initializeMenuData"
+      @initializeMonthOption="initializeMonthOption"
+    />
     <div class="right-content">
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
@@ -51,33 +34,39 @@
           </span>
         </template>
       </div>
-      <div class="b-flex stat-tab-content">
-        <div
-          v-for="item in tabList"
-          :key="item.type"
-          :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-          @click="switchTab1(item.type, $event)"
-        >
-          <i :class="item.icon" class="b-mr-5"></i>
-          {{ item.name }}
-          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+      <div class="b-flex-between stat-tab-content">
+        <div class="b-flex">
+          <div
+            v-for="item in tabList"
+            :key="item.type"
+            :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+            @click="switchTab1(item.type, $event)"
+          >
+            <i :class="item.icon" class="b-mr-5"></i>
+            {{ item.name }}
+            <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+          </div>
         </div>
+        <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
-          <div class="frame-title">
-            <ConditionFrame icon="fas fa-sliders-h">
-              <EntTopCondition
-                v-if="isFinished"
-                :tab="tab"
-                :condition="condition"
-                @changeCondition="changeCondition('changeCondition', $event)"
-                @changePrice="changeCondition('changePrice', $event)"
-                @searchData="changeCondition('getData', $event)"
-                ref="topConditionRef"
-              ></EntTopCondition>
-            </ConditionFrame>
-          </div>
+          <EntSearchConditionPanel
+            v-if="isFinished"
+            :tab="tab"
+            :condition="condition"
+            :market="market"
+            :genreMenuData="genreMenuData"
+            :initialGenreData="getInitialGenreData()"
+            :initialTagData="getInitialTagData()"
+            :monthList="monthOption"
+            :authVisibleMap="conditionRef.authVisibleMap"
+            :breadCrumb="breadCrumb"
+            @changeCondition="changeCondition('getData', $event)"
+            @setCondition="setCondition($event)"
+            @setPanelConditionBeforeSearch="handleisSetPanelCondition"
+            @updateAlgorithm="updateAlgorithm"
+          />
           <div>
             <ScaleIndex
               v-if="tab === TabType.SCALE"
@@ -147,57 +136,60 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs, ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { nextTick, reactive, toRefs, ref, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
+
+import { until } from '@vueuse/core'
 
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
 import HotItem from '../HotItem.vue'
 import JanHotItem from '../JanHotItem.vue'
-import EntTopCondition from '../component/EntTopCondition.vue'
-import LeftCondition from '../component/LeftCondition.vue'
+import ConditionInitializer from '../component/ConditionInitializer.vue'
+import EntSearchConditionPanel from '../component/EntSearchConditionPanel.vue'
+import SelectedModeRadio, {
+  RADIO_PLAN_MAP
+} from '../component/SelectedModeRadio.vue'
 import ScaleIndex from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
 
 import { $t } from '@/boot/i18n'
 import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
-import ConditionFrame from '@/components/ConditionFrame.vue'
 import Tooltip from '@/components/Tooltip.vue'
-import SaveLoadResetCondition from '@/components/pages/stat/ent/SaveLoadResetCondition.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
-import router from '@/router/index.js'
 import store from '@/store/index.js'
 import {
   saveConditionList,
   isSet,
-  loadPrevious,
-  checkLoadDataUtil,
-  updateConditionUtil,
-  saveSearchCondition,
-  syncLocalStorage,
-  loadLocalStorage
+  loadPrevious
+  // checkLoadDataUtil,
+  // updateConditionUtil,
+  // // saveSearchCondition,
+  // syncLocalStorage,
+  // loadLocalStorage
 } from '@/util/'
 
 export default {
   components: {
     Tooltip,
     CategoryPrice,
-    LeftCondition,
-    SaveLoadResetCondition,
+    // LeftCondition,
+    // SaveLoadResetCondition,
     JanHotItem,
     AsinHotItem,
     Trend,
     HotShop,
     HotItem,
     ScaleIndex,
-    ConditionFrame,
-    EntTopCondition,
     MakerScale,
     MakerTrend,
-    BrandAnalysisDialog
+    BrandAnalysisDialog,
+    SelectedModeRadio,
+    ConditionInitializer,
+    EntSearchConditionPanel
   },
   setup() {
     const TabType = {
@@ -220,6 +212,8 @@ export default {
     }
     Object.freeze(TabType)
     const route = useRoute()
+    const router = useRouter()
+
     const state = reactive({
       isFinished: false,
       conditionRef: null,
@@ -251,11 +245,12 @@ export default {
           icon: 'fas fa-chart-line'
         }
       ],
-      saveDatas: []
+      saveDatas: [],
+      selectedPlan: RADIO_PLAN_MAP.ent,
+      categoryArr: [],
+      genreMenuData: [],
+      monthOption: []
     })
-
-    const categoryArr = ref([])
-
     /**
      * LocalStorage に保存される条件名
      */
@@ -385,6 +380,45 @@ export default {
 
     state.condition.product_type = 'ent'
 
+    function initializeMenuData(data) {
+      state.genreMenuData = data
+    }
+
+    function getInitialGenreData() {
+      const tailGenre = state.categoryArr?.[state.categoryArr.length - 1]
+      if (!tailGenre?.cid_path) {
+        return null
+      }
+
+      return {
+        name: tailGenre?.title,
+        value: tailGenre?.cid_path,
+        uniqueKey: tailGenre?.unique_key
+      }
+    }
+
+    function getInitialTagData() {
+      if (!state.condition.tagInfo || !getInitialGenreData()) {
+        return null
+      }
+
+      if (state.condition.tagInfo.type === 'tag_group_id') {
+        return {
+          value: state.condition.tagInfo.tgId,
+          name: state.condition.tagInfo.tgLabel,
+          isTagGroup: true
+        }
+      }
+
+      return {
+        value: state.condition.tagInfo.tId,
+        name: state.condition.tagInfo.tLabel,
+        isTagGroup: false,
+        tagGroupId: state.condition.tagInfo.tgId,
+        tagGroupLabel: state.condition.tagInfo.tgLabel
+      }
+    }
+
     function handleOpenDialog() {
       state.dialogRef.openDialog()
     }
@@ -429,15 +463,16 @@ export default {
       }
     }
 
-    function changeCondition(type, params) {
+    function setCondition(params) {
       state.condition = {
         ...state.condition,
         segment_type: params.segment_type,
         price_segment_num: params.price_segment_num,
         show_type: params.show_type,
-        priceStart: params.priceStart,
-        priceEnd: params.priceEnd,
+        price_start: params.price_start,
+        price_end: params.price_end,
         show_num: params.show_num,
+        makerDisplayNum: params.makerDisplayNum,
         differ_num: params.differ_num,
         differ_price: params.differ_price,
         other_price: params.other_price,
@@ -446,38 +481,88 @@ export default {
         sort_type: params.sort_type,
         keyword: params.keyword,
         cutType: params.cutType,
-        defaultPrice: params.defaultPrice
+        defaultPrice: params.defaultPrice,
+        cid_path: params.genreData?.value ?? '',
+        date_start: params.date_start,
+        date_end: params.date_end,
+
+        maker_title: params.maker_title,
+        shop_title: params.shop_title,
+        unique_shop_code: params.unique_shop_code,
+        brand_title: params.brand_title,
+        brand_id: params.brand_id,
+        gender: params.gender
       }
+
+      if (params.genreArr) {
+        state.categoryArr = params.genreArr
+      }
+
+      // タグの処理
+      state.condition.tag_group_id = null
+      state.condition.tag_id = null
+      state.condition.tagInfo = {}
+      if (params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_group_id = params.tagData.value
+        state.condition.tagInfo = {
+          tgId: params.tagData.value,
+          tgLabel: params.tagData.name,
+          type: 'tag_group_id'
+        }
+      } else if (!params.tagData?.isTagGroup && params.tagData?.value) {
+        state.condition.tag_id = params.tagData.value
+        state.condition.tagInfo = {
+          tId: params.tagData.value,
+          tLabel: params.tagData.name,
+          type: 'tag_id',
+          value: params.tagData.value,
+          tgId: params.tagData.tagGroupId,
+          tgLabel: params.tagData.tagGroupLabel
+        }
+      }
+    }
+    const isDoneSetPanelCondition = ref(false)
+
+    function changeCondition(type, params) {
+      setCondition(params)
       adjustCondition()
 
       if (type === 'changePrice') {
         if (
           state.condition.price_start &&
-          state.condition.price_start > params.priceStart
+          state.condition.price_start > params.price_start
         ) {
-          state.condition.price_start = params.priceStart
+          state.condition.price_start = params.price_start
         }
         if (
           state.condition.price_end &&
-          state.condition.price_end < params.priceEnd
+          state.condition.price_end < params.price_end
         ) {
-          state.condition.price_end = params.priceEnd
+          state.condition.price_end = params.price_end
         }
 
-        searchData()
+        searchData(params.genreArr)
       }
       if (type === 'getData') {
-        searchData()
+        searchData(params.genreArr)
       }
     }
 
+    // 次のタブがタグに関連するタブならそのタブに遷移させる
     // タグID、タググループIDのどちらかありの場合は、人気商品に遷移させる
-    // タグID、タググループIDどちらもなしの場合かつタグ情勢とタグシェアの場合は、ジャンル規模に遷移させる
     function switchTabForTagSearch() {
-      const nextTabType = (isTagGroup.value || isTag.value )
-          ? TabType.HOT_ITEM
-          : (state.tab === TabType.MAKER_SCALE || state.tab === TabType.MAKER_TREND)
-            ? TabType.SCALE : state.tab
+      const isTagRelatedTab = [
+        TabType.MAKER_SCALE,
+        TabType.MAKER_TREND,
+        TabType.SHOP
+      ].includes(state.tab)
+      const isSwitchToHotItem = isTagGroup.value || isTag.value
+
+      const nextTabType = isTagRelatedTab
+        ? state.tab
+        : isSwitchToHotItem
+        ? TabType.HOT_ITEM
+        : state.tab
 
       if (state.tab !== nextTabType) {
         state.tab = nextTabType
@@ -490,23 +575,23 @@ export default {
       }
     }
 
-    let a = 0
+    const a = 0
     async function getReload($event) {
       switchTabForTagSearch()
-      categoryArr.value = $event
-
+      state.categoryArr = $event
       if (a === 0) {
         state.isFinished = true
         getCategoryListArr($event)
       }
-      if (state.tab === TabType.CATEGORY_PRICE) {
-        nextTick(() => {
-          state.topConditionRef.searchData(true)
-        })
-        return
-      }
-      a++
+      // ここで、子コンポーネントレンダリング完了を待つ
+      // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
+      // そうしないとConditionInitialzeでとってきたconditonしかもっていない
+
+      isDoneSetPanelCondition.value = false
+      // await nextTick()
+      await until(isDoneSetPanelCondition).toBe(true)
       searchData($event)
+      resetIsDoneSetPanelCondition()
     }
 
     function refresh(param) {
@@ -514,7 +599,7 @@ export default {
       state.conditionRef.nextCid(state.condition.cid_path)
     }
 
-    function switchTab(type, param) {
+    async function switchTab(type, param) {
       state.tab = type
       if (param) {
         state.condition = {
@@ -527,13 +612,9 @@ export default {
         query: { type: state.tab, Cpage: state.market }
       })
 
-      nextTick(() => {
-        if (state.tab === TabType.CATEGORY_PRICE) {
-          state.topConditionRef.searchData(true)
-        } else {
-          state.topConditionRef.searchData()
-        }
-      })
+      await until(isDoneSetPanelCondition).toBe(true)
+      searchData()
+      resetIsDoneSetPanelCondition()
     }
 
     function switchTab1(type, $event) {
@@ -551,31 +632,29 @@ export default {
 
     async function handleResearch(params) {
       if (params.segmentType === 'category') {
-        await state.conditionRef.nextCid(params.info.cid_path)
+        state.condition.cid_path = params.info.cid_path
       } else if (params.segmentType === 'maker') {
         state.condition.maker_title = params.info.maker_title
-        state.topConditionRef.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'brand') {
         state.condition.brand_title = params.info.brand_name
         state.condition.brand_id = params.info.brand_id
-        state.topConditionRef.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'age') {
         state.condition.age = params.info.age_key
-        state.topConditionRef.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'gender') {
         state.condition.gender = params.info.gender_key
-        state.topConditionRef.segment_type = 'category'
         state.condition.segment_type = 'category'
       } else if (params.segmentType === 'price_segment') {
         state.condition.price_start = params.info.price_start
         state.condition.price_end = params.info.price_end
       }
-      if (params.segmentType !== 'category') {
-        state.scaleRef.getData()
-      }
+      state.categoryArr.push({
+        title: params.info.cid_name,
+        cid_path: params.info.cid_path
+      })
+      searchData(state.categoryArr)
     }
 
     // タブ名を取得する
@@ -661,6 +740,17 @@ export default {
 
     // タブのデータを取得する
     function geTabData() {
+      if (
+        state.tab === TabType.HOT_ITEM ||
+        state.tab === TabType.JAN_HOT_ITEM
+      ) {
+        state.condition = {
+          ...state.condition,
+          price_start: state.condition.price_start,
+          price_end: state.condition.price_end
+        }
+      }
+
       if (state.tab === TabType.HOT_ITEM) {
         nextTick(() => {
           state.hotItemRef.getData('')
@@ -765,6 +855,7 @@ export default {
     }
 
     function searchData(categoryArr) {
+      switchTabForTagSearch()
       saveConditionList(state.condition, key)
       getTabName()
       getCategoryListArr(categoryArr)
@@ -776,22 +867,22 @@ export default {
       return store.getters['example/getAllAuth'](auth)
     }
 
-    function changeCid(param, flag = true) {
-      if (!param.unique_key) {
-        state.condition.cid_path = param.cid_path
-        state.conditionRef.setCurrentKey(null)
-        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
-          (key) => {
-            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
-          }
-        )
-        searchData([param])
-      } else {
-        state.conditionRef.expandAndNodeClick(
-          state.conditionRef.getCurrentNode(param.unique_key).data,
-          state.conditionRef.getCurrentNode(param.unique_key)
-        )
+    function changeCid(param) {
+      state.condition.tag_group_id = null
+      state.condition.tag_id = null
+      state.condition.tagInfo = {}
+
+      state.condition.cid_path = param.cid_path
+
+      const newCategoryArr = []
+      for (const item of state.categoryArr) {
+        newCategoryArr.push(item)
+        if (item.unique_key === param.unique_key) {
+          break
+        }
       }
+      state.categoryArr = newCategoryArr
+      searchData(newCategoryArr)
     }
 
     function clickBreadcrumbTag(param) {
@@ -823,7 +914,7 @@ export default {
         name: 'ent',
         query: { type: state.tab, Cpage: state.market }
       })
-      state.topConditionRef.searchData()
+      searchData()
     }
 
     function changeTabFromShopToScale(shopInfo) {
@@ -844,85 +935,37 @@ export default {
       }
     })
 
-    // index 内部からの参照
-    const updateCondition = (saveData) => {
-      state.condition = updateConditionUtil(state.condition, saveData)
-      if (state.condition.cid_path) {
-        state.conditionRef.initTreeByCid(state.condition.cid_path)
-        searchData()
-      }
+    function handleUpdateCategoryArr(arr) {
+      state.categoryArr = arr
     }
 
-    // SaveLoadResetCondition からの emit
-    const updateSaveData = (newData) => {
-      state.saveDatas = newData
-      syncLocalStorage(state.saveDatas, state.market)
+    function initializeMonthOption(monthOption) {
+      state.monthOption = monthOption
     }
 
-    // SaveLoadResetCondition からの emit
-    const deleteSaveData = (index) => {
-      if (index === null) {
-        // index: 0 は使います
-        return
-      }
-      state.saveDatas.splice(index, 1)
-      syncLocalStorage(state.saveDatas, state.market)
+    // 子コンポーネントからのイベントでフラグをtrueし、検索前に条件を設定する
+    function handleisSetPanelCondition() {
+      isDoneSetPanelCondition.value = true
+    }
+    function resetIsDoneSetPanelCondition() {
+      isDoneSetPanelCondition.value = false
     }
 
-    // SaveLoadResetCondition からの emit
-    const loadSaveData = (index) => {
-      const data = state.saveDatas[index].saveData
-      const checkedData = checkLoadDataUtil(data)
-      updateCondition(checkedData)
-      store.commit('example/setCalculation', {
-        market: state.market,
-        calculation: checkedData?.storeCalculation ?? ''
-      })
-      if (state.conditionRef) {
-        state.conditionRef.getDefaultCalculation()
-      }
-      // ロード後に不要なparamsを投げない。
-      delete state.condition.storeCalculation
-    }
-
-    // SaveLoadResetCondition からの emit
-    const saveCondition = (name, description, categoryName) => {
-      const saveDatas = loadLocalStorage(state.market) ?? []
-      const storeCalculation =
-        store.state.example.calculation[state.market] || ''
-      state.saveDatas = saveSearchCondition(
-        name,
-        description,
-        state.condition,
-        saveDatas,
-        storeCalculation,
-        categoryName
-      )
-      syncLocalStorage(state.saveDatas, state.market)
-    }
-
-    // LeftContidionからの emit
-    const updateTreeOption = (treeOption) => {
-      state.saveSearchConditionRef.checkUrl(treeOption)
+    function updateAlgorithm(val) {
+      state.condition.algorithm = val
     }
 
     const langStore = useStore()
-
     langStore.watch(
       (state) => langStore.state.lang.language,
       (newValue, oldValue) => {
         getTabName()
-        getCategoryListArr(categoryArr.value)
+        getCategoryListArr(state.categoryArr)
       },
       {
         deep: true
       }
     )
-
-    // life cycle
-    onMounted(() => {
-      state.saveDatas = loadLocalStorage(state.market) ?? []
-    })
 
     return {
       ...toRefs(state),
@@ -945,12 +988,14 @@ export default {
       allCategoryClickAble,
       refresh,
       handleOpenDialog,
-      updateCondition,
-      updateSaveData,
-      deleteSaveData,
-      saveCondition,
-      loadSaveData,
-      updateTreeOption
+      handleUpdateCategoryArr,
+      initializeMenuData,
+      getInitialGenreData,
+      getInitialTagData,
+      initializeMonthOption,
+      setCondition,
+      handleisSetPanelCondition,
+      updateAlgorithm
     }
   }
 }
@@ -1030,7 +1075,11 @@ export default {
   }
 }
 
-@media (width >= 1px) and (width <= 1600px) {
+.custom-radio {
+  margin-right: 10px;
+}
+
+@media (width >= 1px) {
   .left-content {
     &__title {
       &.header {

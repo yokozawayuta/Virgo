@@ -377,7 +377,7 @@ export default {
 
         url23: `${process.env.BASEURL}/v/attributeAll/top`,
         url24: `${process.env.BASEURL}/v/attributeAll/index`,
-        url25: `${process.env.BASEURL}/statPro/report/index`,
+        url25: `${process.env.BASEURL}/v/report/index`,
         url26: `${process.env.BASEURL}/personal/recommand?Cpage=`,
         url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=`,

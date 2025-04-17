@@ -1,5 +1,5 @@
 <template>
-  <div class="mainBox" v-show="!loading">
+  <div id="category-price" class="mainBox" v-show="!loading">
     <ResultFrame>
       <!-- 比較チャート用の el-checkbox を ResultFrame の comparison スロットに渡す -->
       <template #comparison>
@@ -260,6 +260,11 @@ export default {
                 })
               }
               formatterTableName(res.data.data.list)
+
+              // scroll
+              document
+                .getElementById('category-price')
+                .scrollIntoView({ behavior: 'smooth' })
             } else {
               ElMessage.error(res.data.message)
             }
@@ -323,16 +328,24 @@ export default {
         {
           label:
             prop.condition.show_type === 'sales'
-            ? (prop.condition.group_type === 'maker'
-                ? `${$t('$stat_maker')}/${$t('$stat_sale')}(${$t('$stat_thousand_money')})`
-                : `${$t('$stat_brand_name')}/${$t('$stat_sale')}(${$t('$stat_thousand_money')})`)
+              ? prop.condition.group_type === 'maker'
+                ? `${$t('$stat_maker')}/${$t('$stat_sale')}(${$t(
+                    '$stat_thousand_money'
+                  )})`
+                : `${$t('$stat_brand_name')}/${$t('$stat_sale')}(${$t(
+                    '$stat_thousand_money'
+                  )})`
               : prop.condition.show_type === 's_item_count'
-              ? (prop.condition.group_type === 'maker'
-                  ? `${$t('$stat_maker')}/${$t('$sku')}(${$t('$sku_unit')})`
-                  : `${$t('$stat_brand_name')}/${$t('$sku')}(${$t('$sku_unit')})`)
-                : (prop.condition.group_type === 'maker'
-                  ? `${$t('$stat_maker')}/${$t('$stat_sale_num')}(${$t('$stat_num')})`
-                  : `${$t('$stat_brand_name')}/${$t('$stat_sale_num')}(${$t('$stat_num')})`),
+              ? prop.condition.group_type === 'maker'
+                ? `${$t('$stat_maker')}/${$t('$sku')}(${$t('$sku_unit')})`
+                : `${$t('$stat_brand_name')}/${$t('$sku')}(${$t('$sku_unit')})`
+              : prop.condition.group_type === 'maker'
+              ? `${$t('$stat_maker')}/${$t('$stat_sale_num')}(${$t(
+                  '$stat_num'
+                )})`
+              : `${$t('$stat_brand_name')}/${$t('$stat_sale_num')}(${$t(
+                  '$stat_num'
+                )})`,
           width: 'auto',
           minWidth: 400,
           prop: 'maker_name',
@@ -403,8 +416,8 @@ export default {
         maker_title: prop.condition?.maker_title, // maker名称
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        price_start: prop.condition.priceStart,
-        price_end: prop.condition.priceEnd,
+        price_start: prop.condition.price_start,
+        price_end: prop.condition.price_end,
         show_num: prop.condition.show_num,
         show_type: prop.condition.show_type,
         differ_num: prop.condition.differ_num,

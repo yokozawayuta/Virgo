@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="jan-hot-item">
     <ResultFrame>
       <div v-if="!loading">
         <el-row>
@@ -173,6 +173,11 @@ export default {
             state.resultList[5].value = res.data.data.summary.avg_price
               ? numFormat(res.data.data.summary.avg_price)
               : '-'
+
+            // scroll
+            document
+              .getElementById('jan-hot-item')
+              .scrollIntoView({ behavior: 'smooth' })
           } else {
             ElMessage.error(res.data.message)
           }
@@ -314,10 +319,13 @@ export default {
 
       // ブランド分析の権限がある場合にカラムを表示
       if (
-        state.market === 'rakuten' && getAllAuth('StatEntRakutenBrandAnalysis')
-        || state.market === 'yahoo' && getAllAuth('StatEntYahooBrandAnalysis')
-        || state.market === 'amazon' && getAllAuth('StatEntAmazonBrandAnalysis')
-        || state.market === 'amazontree' && getAllAuth('StatEntAmazonBrandAnalysis')
+        (state.market === 'rakuten' &&
+          getAllAuth('StatEntRakutenBrandAnalysis')) ||
+        (state.market === 'yahoo' && getAllAuth('StatEntYahooBrandAnalysis')) ||
+        (state.market === 'amazon' &&
+          getAllAuth('StatEntAmazonBrandAnalysis')) ||
+        (state.market === 'amazontree' &&
+          getAllAuth('StatEntAmazonBrandAnalysis'))
       ) {
         state.tableName.splice(4, 0, {
           label: $t('$stat_brand_title'),
@@ -469,7 +477,7 @@ export default {
         item_keyword: prop.condition?.keyword?.key,
         dl_type: download, // 下载方式
         brand_id: prop.condition?.brand_id, // ブランドID
-        brand_title: prop.condition?.brand_title, // ブランド名
+        brand_title: prop.condition?.brand_title // ブランド名
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {

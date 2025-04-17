@@ -1,4 +1,5 @@
 <template>
+  <div id="shop-index" />
   <ResultFrame>
     <el-row v-if="finish && !loading">
       <el-col :span="5" v-if="dataShowType !== 's_item_count'">
@@ -142,6 +143,11 @@ export default {
           if (res.data.code === 20000) {
             state.data = res.data.data
             state.finish = true
+
+            // scroll
+            document
+              .getElementById('shop-index')
+              .scrollIntoView({ behavior: 'smooth' })
           }
         })
         .finally(() => {
