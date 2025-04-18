@@ -205,6 +205,9 @@ const condition = {
   $condition34: '価格フォーマットエラー',
   $condition38: 'タグ情報を解除',
   $condition39: 'ブランド',
+  $condition40: '期間開始',
+  $condition41: '期間終了',
+  $invalidPeriod: '期間の入力が不正です',
 
   // Algo
   $rakutenV2: 'ver2023',
@@ -500,15 +503,15 @@ export default {
   $sku_tooltip: '商品点数は商品のURLでカウントしています。',
 
   $aggregationGranularity: '集計粒度',
-  $weekFormat : 'YYYY[ 第]WW[週]',
-  $weekPickerPlaceholder : '選択週間',
+  $weekFormat: 'YYYY[ 第]WW[週]',
+  $weekPickerPlaceholder: '選択週間',
   $weekly: '週次',
   $monday: '月曜日',
   $sunday: '日曜日',
 
   $monthly: '月次',
-  $startOfMonth : '月　初',
-  $endOfMonth : '月　末',
-  $startMonth : '開始月',
-  $endMonth : '終了月',
+  $startOfMonth: '月　初',
+  $endOfMonth: '月　末',
+  $startMonth: '開始月',
+  $endMonth: '終了月'
 }

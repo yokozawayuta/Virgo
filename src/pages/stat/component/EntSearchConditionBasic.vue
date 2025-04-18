@@ -34,13 +34,13 @@
                   {{ $t('$aggregationGranularity') }}
                 </label>
                 <NCustomSelect
-                  v-model="aggregationGranularity"
-                  :dataList="aggregationGranularityList"
+                  v-model="periodType"
+                  :dataList="periodOptions"
                   style="width: 150px"
                 ></NCustomSelect>
               </div>
               <div
-                class="field-wrapper"
+                class="field-wrapper standard-margin-bottom"
                 :class="currentLang == 'en-us' ? 'en-us' : ''"
               >
                 <label
@@ -48,19 +48,20 @@
                   :class="currentLang == 'en-us' ? 'en-us-80' : ''"
                   style="line-height: 34px"
                 >
-                  {{ $t('$condition9') }}
+                  {{ $t('$condition40') }}
                 </label>
-                <template v-if="aggregationGranularity === 1">
+                <template v-if="periodType === 1">
+                  <!--週次-->
                   <DatePickerWeek
                     v-model:startDate="date_start"
-                    v-model:endDate="date_end"
                     v-model:dateType="date_type"
                     :monthList="monthList"
-                    :aggregationGranularity="aggregationGranularity"
+                    :periodType="periodType"
                     style="width: 150px"
                   ></DatePickerWeek>
                 </template>
-                <template v-if="aggregationGranularity === 30">
+                <template v-if="periodType === 30">
+                  <!--月次-->
                   <DatePickerMonthRange
                     v-model:startMonth="date_start"
                     v-model:endMonth="date_end"
@@ -68,6 +69,29 @@
                     :monthList="monthList"
                     style="width: 150px"
                   />
+                </template>
+              </div>
+              <!--週次だけフォーム2つ-->
+              <div
+                class="field-wrapper"
+                :class="currentLang == 'en-us' ? 'en-us' : ''"
+              >
+                <label
+                  v-if="periodType === 1"
+                  class="field-label"
+                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
+                  style="line-height: 34px"
+                >
+                  {{ $t('$condition41') }}
+                </label>
+                <template v-if="periodType === 1">
+                  <DatePickerWeek
+                    v-model:endDate="date_end"
+                    v-model:dateType="date_type"
+                    :monthList="monthList"
+                    :periodType="periodType"
+                    style="width: 150px"
+                  ></DatePickerWeek>
                 </template>
               </div>
             </div>
@@ -202,7 +226,7 @@ export default {
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
         genreMonthList: null,
         date_type: props.condition.date_type,
-        aggregationGranularityList: [
+        periodOptions: [
           {
             // 情報の集計粒度のリスト
             value: 1, // 週間統計の場合、日付形式は「DatePicker-ymd」形式に設定させる 周起始日（1～7） monday
@@ -215,7 +239,7 @@ export default {
             remark: $t('$startOfMonth') + '~' + $t('$endOfMonth')
           }
         ],
-        aggregationGranularity: 1 // 情報の集計粒度：週間統計の場合、周起始日（monday）
+        periodType: 1 // 情報の集計粒度：週間統計の場合、周起始日（monday）
       }
     }
 

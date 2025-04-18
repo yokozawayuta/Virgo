@@ -149,7 +149,7 @@ export default {
         group_type: cloneDeep(props.groupType) || 'maker',
 
         // 基本項目のパラメータ
-        date_type : props.condition.date_type,
+        date_type: props.condition.date_type,
         date_start: cloneDeep(props.condition.date_start),
         date_end: cloneDeep(props.condition.date_end),
         monthList: cloneDeep(props.monthList),
@@ -345,6 +345,10 @@ export default {
     }
 
     function handleSearch() {
+      if (state.date_start > state.date_end) {
+        ElMessage.error($t('$invalidPeriod') || '期間選択が不正です')
+        return
+      }
       reflectAlgorithmToStore()
       // todo enttopconditionのSearchDataのバリデーション処理を移行する
       saveKeywordListToLocalStorage()

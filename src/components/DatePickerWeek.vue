@@ -9,7 +9,7 @@
     :picker-options="pickerOptions"
     :placeholder="placeholder"
     :disabled-date="disabledDate"
-    :label="aggregationGranularity"
+    :label="periodType"
   ></el-date-picker>
 </template>
 <script>
@@ -28,20 +28,20 @@ export default {
         return ['2021-01']
       }
     },
-    aggregationGranularity: {
+    periodType: {
       default: 1
     }
   },
   emits: ['update:startDate', 'update:endDate', 'update:dateType'],
   setup(props, { emit }) {
-    dayjs.en.weekStart = props.aggregationGranularity ?? 1
+    dayjs.en.weekStart = props.periodType ?? 1
     dayjs.extend(isoWeek)
 
     const state = reactive({
       selectDate: '',
       formatTxt: $t('$weekFormat'),
       placeholder: $t('$weekPickerPlaceholder'),
-      aggregationGranularity: props.aggregationGranularity
+      periodType: props.periodType
     })
     // 週間統計の場合、日付形式は「ymd」形式に設定させる
     const validDateObj = {
@@ -75,7 +75,7 @@ export default {
     updateValidDateObj()
 
     watch(props, () => {
-      dayjs.en.weekStart = props.aggregationGranularity
+      dayjs.en.weekStart = props.periodType
       updateValidDateObj()
     })
 
