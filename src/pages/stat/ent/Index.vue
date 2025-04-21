@@ -485,6 +485,7 @@ export default {
         cid_path: params.genreData?.value ?? '',
         date_start: params.date_start,
         date_end: params.date_end,
+        isComparisonActive: params.isComparisonActive,
 
         maker_title: params.maker_title,
         shop_title: params.shop_title,

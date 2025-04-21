@@ -74,6 +74,12 @@
               </div>
             </div>
           </div>
+
+          <div class="grid-item-flex flex-end spacing">
+            <el-switch size="small" v-model="isComparisonActive" @change="handleChangePanelCondition" />
+            <div class="switch-label">{{ $t('$stat_comparison') }}</div>
+          </div>
+
         </div>
       </div>
     </template>
@@ -142,7 +148,8 @@ export default {
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
         group_type: cloneDeep(props.condition.group_type) || 'maker',
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
-        genreMonthList: null
+        genreMonthList: null,
+        isComparisonActive: false
       }
     }
 
@@ -389,7 +396,21 @@ export default {
   }
 }
 
-.standard-margin-bottom {
-  margin-bottom: 10px;
+.grid-item-flex {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.flex-end {
+  justify-content: flex-end;
+}
+
+.spacing {
+  margin-top: 10px;
+}
+
+.switch-label {
+  font-size: 12px;
 }
 </style>

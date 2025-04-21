@@ -1,11 +1,7 @@
 <template>
   <div id="trend-index" />
   <ResultFrame>
-    <template #comparison>
-      <el-checkbox v-model="isComparisonActive" class="b-margin-right20">
-        {{ $t('$stat_comparison') }}
-      </el-checkbox>
-    </template>
+
 
     <Line1
       v-if="finish && !loading && !loadingCompData"
@@ -46,7 +42,7 @@
   </ResultFrame>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 
 import Bar1 from './Bar1'
 import Line1, { ComparisonOption } from './Line1'
@@ -77,7 +73,14 @@ export default {
       dataSegmentType: '',
       dataShowType: '',
       fetchedComparisonOption: ComparisonOption.YOY,
-      isComparisonActive: false // 比較のチェックボックスのフラグ
+      isComparisonActive: props.condition.isComparisonActive || false // 比較のチェックボックスのフラグ
+    })
+
+    // Watch for changes in the condition prop to update isComparisonActive
+    watch(() => props.condition.isComparisonActive, (newValue) => {
+      if (newValue !== undefined) {
+        state.isComparisonActive = newValue
+      }
     })
 
     function getData(comparisonOption) {

@@ -160,6 +160,7 @@ export default {
         tagData: cloneDeep(props.initialTagData),
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
+        isComparisonActive: cloneDeep(props.condition.isComparisonActive) || false,
 
         // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
@@ -211,6 +212,7 @@ export default {
       state.group_type = val.group_type
       state.tagData = val.tagData
       state.price_segment_num = val.price_segment_num
+      state.isComparisonActive = val.isComparisonActive
     }
 
     function handleChangeFilterState(val) {
