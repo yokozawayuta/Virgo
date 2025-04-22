@@ -75,8 +75,8 @@
             </div>
           </div>
 
-          <div class="grid-item-flex flex-end spacing">
-            <el-switch size="small" v-model="isComparisonActive" @change="handleChangePanelCondition" />
+          <div class="grid-item-flex flex-end spacing" v-if="['1', '2', '7'].includes(tab)">
+            <el-switch size="small" v-model="isComparisonActive" @change="handleComparisonChange" />
             <div class="switch-label">{{ $t('$stat_comparison') }}</div>
           </div>
 
@@ -133,7 +133,7 @@ export default {
       default: ''
     }
   },
-  emits: ['onChangeBasicState', 'onChangeMonthList'],
+  emits: ['onChangeBasicState', 'onChangeMonthList', 'onComparisonActivated'],
 
   setup(props, { emit }) {
     const state = reactive(getInitialState(props))
@@ -311,6 +311,12 @@ export default {
       emit('onChangeBasicState', state)
     }
 
+    function handleComparisonChange(value) {
+      state.isComparisonActive = value
+      emit('onChangeBasicState', state)
+      emit('onComparisonActivated', state)
+    }
+
     onMounted(() => {
       handleChangePanelCondition()
     })
@@ -346,6 +352,7 @@ export default {
       showList,
       handleChangeShowType,
       handleChangePanelCondition,
+      handleComparisonChange,
       priceSegmentList,
       isPriceSegmentNumActivated
     }

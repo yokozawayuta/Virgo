@@ -1,8 +1,6 @@
 <template>
   <div id="trend-index" />
   <ResultFrame>
-
-
     <Line1
       v-if="finish && !loading && !loadingCompData"
       :data="data"
@@ -76,7 +74,7 @@ export default {
       isComparisonActive: props.condition.isComparisonActive || false // 比較のチェックボックスのフラグ
     })
 
-    // Watch for changes in the condition prop to update isComparisonActive
+    // isComparisonActive の変更を監視する
     watch(() => props.condition.isComparisonActive, (newValue) => {
       if (newValue !== undefined) {
         state.isComparisonActive = newValue

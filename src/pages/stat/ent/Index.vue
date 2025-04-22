@@ -63,6 +63,7 @@
             :authVisibleMap="conditionRef.authVisibleMap"
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
+            @comparisonActivated="handleComparisonActivated"
             @setCondition="setCondition($event)"
             @setPanelConditionBeforeSearch="handleisSetPanelCondition"
             @updateAlgorithm="updateAlgorithm"
@@ -956,6 +957,16 @@ export default {
       state.condition.algorithm = val
     }
 
+    function handleComparisonActivated(params) {
+      // 検索条件を更新する
+      setCondition(params);
+
+      // コンポーネントを更新する
+      /*
+      geTabData();
+       */
+    }
+
     const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
@@ -996,7 +1007,8 @@ export default {
       initializeMonthOption,
       setCondition,
       handleisSetPanelCondition,
-      updateAlgorithm
+      updateAlgorithm,
+      handleComparisonActivated
     }
   }
 }
