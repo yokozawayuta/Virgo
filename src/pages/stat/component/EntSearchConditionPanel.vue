@@ -253,7 +253,7 @@ export default {
 
     function reflectAlgorithmToStore() {
       store.commit('example/setCalculation', {
-        market: props.condition.market,
+        market: props.condition.market==='amazontree'?'amazon':props.condition.market,
         calculation: state.algorithm
       })
     }
@@ -404,9 +404,13 @@ export default {
 
     watch(
       () => props.tab,
-      async (newVal) => {
+      async (newVal, oldVal) => {
         if (newVal === '7') {
           await getDefaultPrice()
+        }
+        if (oldVal === '7') {
+          state.price_start = 0
+          state.price_end = ''
         }
         initConditionBeforeSearch()
         emit('setPanelConditionBeforeSearch')
