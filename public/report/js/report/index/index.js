@@ -1461,9 +1461,11 @@ function initCategorySelector() {
         return "<i class='icon-group margin-horizon'></i>" + "<span class='" + (textBold ? 'text-bold' : '') + "'>" + category.cname + '</span>'
       }
       // 对string做html转义
-      const chain = JSON.parse(JSON.stringify(category.cname_chain)).map(function (v, index) {
-        return htmlEncode(v)
-      })
+      const chain = JSON.parse(JSON.stringify(category.cname_chain))
+        .filter(function (v) { return v !== ''; }) // 空文字列をフィルタリング / 过滤掉空字符串
+        .map(function (v, index) {
+          return htmlEncode(v)
+        })
       const length = chain.length
       chain[length - 1] = "<span class='" + (textBold ? 'text-bold' : '') + "'>" + chain[length - 1] + '</span>'
       category.cname_chain_html = "<i class='" + window.categoryApp.getIconClass(category.market) + "-sm'></i>" + chain.join("<i class='ic ic-right'></i>")
