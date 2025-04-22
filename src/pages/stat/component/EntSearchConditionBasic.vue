@@ -149,7 +149,7 @@ export default {
         group_type: cloneDeep(props.condition.group_type) || 'maker',
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
         genreMonthList: null,
-        isComparisonActive: false
+        isComparisonActive: cloneDeep(props.condition.isComparisonActive) || false,
       }
     }
 
@@ -313,7 +313,6 @@ export default {
 
     function handleComparisonChange(value) {
       state.isComparisonActive = value
-      emit('onChangeBasicState', state)
       emit('onComparisonActivated', state)
     }
 
@@ -414,7 +413,7 @@ export default {
 }
 
 .spacing {
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .switch-label {

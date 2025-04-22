@@ -959,12 +959,7 @@ export default {
 
     function handleComparisonActivated(params) {
       // 検索条件を更新する
-      setCondition(params);
-
-      // コンポーネントを更新する
-      /*
-      geTabData();
-       */
+      setCondition(params)
     }
 
     const langStore = useStore()
