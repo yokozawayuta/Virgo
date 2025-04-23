@@ -413,7 +413,7 @@ export default {
 }
 
 .spacing {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .switch-label {
