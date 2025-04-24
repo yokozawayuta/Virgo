@@ -32,6 +32,12 @@
                 :monthArr="genreMonthList ?? monthList"
                 @onChange="handleChangePanelCondition"
               />
+
+              <div class="grid-item-flex flex-end spacing" style="width: 100%">
+                <el-switch size="small" v-model="isComparisonActive" @change="handleComparisonChange" />
+                <div class="switch-label">{{ $t('$stat_comparison') }}</div>
+              </div>
+
             </div>
             <div class="form-col-md">
               <div class="field-wrapper" v-if="showList.length > 0">
@@ -74,12 +80,6 @@
               </div>
             </div>
           </div>
-
-          <div class="grid-item-flex flex-end spacing" v-if="['1', '2', '7'].includes(tab)">
-            <el-switch size="small" v-model="isComparisonActive" @change="handleComparisonChange" />
-            <div class="switch-label">{{ $t('$stat_comparison') }}</div>
-          </div>
-
         </div>
       </div>
     </template>
@@ -413,10 +413,11 @@ export default {
 }
 
 .spacing {
-  margin-top: 8px;
+  margin-bottom: 10px;
 }
 
 .switch-label {
   font-size: 12px;
 }
+
 </style>
