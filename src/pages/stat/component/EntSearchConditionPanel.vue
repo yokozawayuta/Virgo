@@ -22,6 +22,7 @@
         :initialTagData="tagData"
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
+        @onComparisonActivated="handleComparisonActivated"
       />
       <EntSearchConditionFilter
         :tab="localTab"
@@ -133,7 +134,8 @@ export default {
     'setCondition',
     'setPanelConditionBeforeSearch',
     'updateAlgorithm',
-    'changeCondition'
+    'changeCondition',
+    'comparisonActivated'
   ],
   setup(props, { emit }) {
     const localTab = ref(props.tab)
@@ -160,6 +162,7 @@ export default {
         tagData: cloneDeep(props.initialTagData),
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
+        isComparisonActive: cloneDeep(props.condition.isComparisonActive) || false,
 
         // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
@@ -211,6 +214,14 @@ export default {
       state.group_type = val.group_type
       state.tagData = val.tagData
       state.price_segment_num = val.price_segment_num
+      state.isComparisonActive = val.isComparisonActive
+    }
+
+    function handleComparisonActivated(val) {
+      // state を更新する
+      handleChangeBasicState(val)
+      // 親コンポーネントに comparisonActivated イベントを発行する
+      emit('comparisonActivated', state)
     }
 
     function handleChangeFilterState(val) {
@@ -469,6 +480,7 @@ export default {
       localTab,
       saveDatas,
       handleChangeBasicState,
+      handleComparisonActivated,
       handleChangeFilterState,
       handleChangeDetailState,
       handleSearch,

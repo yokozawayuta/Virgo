@@ -1,14 +1,7 @@
 <template>
   <div id="category-price" class="mainBox" v-show="!loading">
     <ResultFrame>
-      <!-- 比較チャート用の el-checkbox を ResultFrame の comparison スロットに渡す -->
-      <template #comparison>
-        <el-checkbox v-model="showComparisonChart" class="b-margin-right20">
-          {{ $t('$stat_comparison') }}
-        </el-checkbox>
-      </template>
-
-      <ComparisonChartsCommonLayout :showComparisonChart="showComparisonChart">
+      <ComparisonChartsCommonLayout :showComparisonChart="isComparisonActive">
         <template #comparison-chart>
           <!-- 比較チャート -->
           <ChartFrame
@@ -196,11 +189,18 @@ export default {
       url3: '',
       url4: '',
       url5: '',
-      showComparisonChart: false, // チェックボックスの状態を管理するプロパティ
       Charts,
       ComparisonOption,
       getComparisonOptions,
       selectedComparisonOption: ComparisonOption.YOY, // デフォルトで「前年の同月期間と比較」を選択
+      isComparisonActive: prop.condition.isComparisonActive || false // 比較のチェックボックスのフラグ
+    })
+
+    // isComparisonActive の変更を監視する
+    watch(() => prop.condition.isComparisonActive, (newValue) => {
+      if (newValue) {
+        state.isComparisonActive = newValue
+      }
     })
 
     // 「比較する」がチェックされた時の処理
@@ -289,7 +289,7 @@ export default {
         fetcher(Charts.original, downloadType, formatter(), false);
       }
 
-      if (state.showComparisonChart) {
+      if (state.isComparisonActive) {
         getComparisonData()
       }
     }
@@ -641,10 +641,9 @@ export default {
     }
 
     // 比較先のチャートが表示されたとき
-    watch(() => state.showComparisonChart, (value) => {
+    watch(() => state.isComparisonActive, (value) => {
       if (value) {
         getData();
-        getComparisonData();
       }
 
       nextTick(() => {

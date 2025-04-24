@@ -296,6 +296,12 @@ export default {
         chartId = state.chartId
       }
 
+      // チャート要素が存在することを確認する
+      const element = document.getElementById(chartId + 'line1')
+      if (!element) {
+        return // 要素が存在しない場合は処理を中止する
+      }
+
       const { mergeOption, getOption, setOption, init, getMyChart } =
         chartInstance
 
@@ -337,7 +343,6 @@ export default {
       })
 
       // チャートのサイズ変更を検知
-      const element = document.getElementById(chartId + 'line1')
       if (isCompDrawing) {
         state.compResizeObserver = new ResizeObserver(() => {
           adjustLegendPosition(chartInstance)
