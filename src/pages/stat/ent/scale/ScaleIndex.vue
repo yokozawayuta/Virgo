@@ -67,10 +67,8 @@ export default {
     })
 
     // isComparisonActive の変更を監視する
-    watch(() => props.condition.isComparisonActive, (newValue) => {
-      if (newValue) {
-        state.isComparisonActive = newValue
-      }
+    watch(() => props.condition.isComparisonActive, (isActive) => {
+      state.isComparisonActive = isActive
     })
 
     const segmentTypeMap = computed(() => ({
