@@ -11,24 +11,11 @@
       :showDlall="!!condition.cid_path && dataSegmentType === 'category'"
       class="q-mt-md"
     ></Bar1>
-    <Pie1
-      v-if="
-        finish &&
-        !loading &&
-        (dataSegmentType === 'maker' || dataSegmentType === 'brand')
-      "
-      :title="title"
-      :containOther="true"
-      :data="data"
-      :segmentType="dataSegmentType"
-      :showType="dataShowType"
-      @download="handleDownload"
-      :showDlall="!!condition.cid_path && dataSegmentType === 'category'"
-      class="q-mt-md"
-    ></Pie1>
+
     <Pie1
       v-if="finish && !loading"
       :title="title"
+      :containOther="dataSegmentType === 'maker' || dataSegmentType === 'brand'"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -36,6 +23,7 @@
       :showDlall="!!condition.cid_path && dataSegmentType === 'category'"
       class="q-mt-md"
     ></Pie1>
+
     <Table1
       v-if="finish && !loading"
       :data="data"
@@ -48,7 +36,7 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, toRefs } from 'vue'
+import { computed, reactive, toRefs, watch } from 'vue'
 
 import Bar1 from './Bar1.vue'
 import Pie1 from './Pie1.vue'
@@ -74,7 +62,15 @@ export default {
       finish: false,
       data: {},
       dataSegmentType: '',
-      dataShowType: ''
+      dataShowType: '',
+      isComparisonActive: props.condition.isComparisonActive || false // 比較のチェックボックスのフラグ
+    })
+
+    // isComparisonActive の変更を監視する
+    watch(() => props.condition.isComparisonActive, (newValue) => {
+      if (newValue) {
+        state.isComparisonActive = newValue
+      }
     })
 
     const segmentTypeMap = computed(() => ({
