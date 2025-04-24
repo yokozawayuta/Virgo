@@ -12,10 +12,7 @@
         >
           <template #title>
             <div class="title">
-              <font-awesome-icon
-                :icon="['fas', 'chart-pie']"
-                class="b-mr-10"
-              />
+              <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
@@ -105,7 +102,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted, onBeforeUnmount, watch } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, toRefs, watch } from 'vue'
 import { useStore } from 'vuex'
 
 import { cloneDeep } from 'lodash'
@@ -165,7 +162,9 @@ export default {
       chartId: 'scale',
       compChartId: 'scale_comp',
       selectedComparisonOption: props.fetchedComparisonOption,
-      getComparisonOptions
+      getComparisonOptions,
+      mainResizeObserver: null,
+      compResizeObserver: null,
     })
 
     function getComparisonOptions() {
@@ -280,6 +279,19 @@ export default {
 
       mergeOption(option)
       init()
+
+      // チャートのサイズ変更を検知
+      if (isCompDrawing) {
+        state.compResizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition(chartInstance)
+        })
+        state.compResizeObserver.observe(element)
+      } else {
+        state.mainResizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition(chartInstance)
+        })
+        state.mainResizeObserver.observe(element)
+      }
     }
 
     onMounted(() => {
@@ -292,20 +304,25 @@ export default {
 
     // when check box is checked, fetch comparison data
     watch(() => props.isComparisonActive, (updatedValue) => {
-      if (updatedValue) {
-        getComparisonChartData()
-      }
-    })
+        if (updatedValue) {
+          getComparisonChartData()
+        }
+      })
 
     // watch for changes in comparison data
     watch(() => props.comparisonData, (newValue) => {
-      if (newValue.list?.length > 0 && props.isComparisonActive) {
-        drawChart(true)
-      }
-    }, { deep: true })
+        if (newValue.list?.length > 0 && props.isComparisonActive) {
+          drawChart(true)
+        }
+      }, { deep: true })
 
     onBeforeUnmount(() => {
-      // Clean up if needed
+      if (state.mainResizeObserver) {
+        state.mainResizeObserver.disconnect()
+      }
+      if (state.compResizeObserver) {
+        state.compResizeObserver.disconnect()
+      }
     })
 
     const store = useStore()
@@ -321,6 +338,23 @@ export default {
       } else {
         return numFormat(value) + $t('$trend_bar5')
       }
+    }
+
+    function getLegendHeight(chartInstance) {
+      const { getMyChart } = chartInstance
+      const mychart = getMyChart()
+      const legendModel = mychart.getModel().getComponent('legend')
+      const legendView = mychart.getViewOfComponentModel(legendModel)
+      const { height } = legendView.group.getBoundingRect()
+      return height + 40
+    }
+
+    function adjustLegendPosition(chartInstance) {
+      const { getOption, setOption, init } = chartInstance
+      const mergedOption = getOption()
+      mergedOption.grid.bottom = getLegendHeight(chartInstance)
+      setOption(mergedOption)
+      init()
     }
 
     return {

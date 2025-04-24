@@ -198,7 +198,6 @@ export default {
 
     // isComparisonActive の変更を監視する
     watch(() => prop.condition.isComparisonActive, (isActive) => {
-      console.log(isActive);
       state.isComparisonActive = isActive
     })
 
