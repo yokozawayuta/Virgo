@@ -2,7 +2,7 @@
   <div>
     <ComparisonChartsCommonLayout :showComparisonChart="isComparisonActive">
       <template #comparison-chart>
-        <!-- 比較対象のチャート -->
+        <!-- 比較先のチャート -->
         <ChartFrame
           v-if="isComparisonActive"
           :chartId="compChartId"
@@ -43,7 +43,7 @@
       </template>
 
       <template #main-chart>
-        <!-- 比較元（オリジナル）のチャート -->
+        <!-- 比較元(オリジナル)のチャート -->
         <ChartFrame
           :chartId="chartId"
           @resize="resizeMainChart"
