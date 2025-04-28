@@ -99,22 +99,18 @@ export default {
     })
 
     function getData(comparisonOption) {
-      let params = {
-        ...props.condition
-      }
-
       // 比較チャートが表示された状態で再検索された場合、通常データに合わせて比較データも取得・更新する
       if (!comparisonOption && state.isComparisonActive) {
         getData(state.fetchedComparisonOption)
       }
 
-      if (comparisonOption) {
-        params = updateDatesOfCondition(params, comparisonOption)
-        state.fetchedComparisonOption = comparisonOption
+      const baseParams = {
+        ...props.condition
       }
+      const params = buildConditions(baseParams, comparisonOption);
 
-      // fetch前にデータ初期化
       if (comparisonOption) {
+        state.fetchedComparisonOption = comparisonOption
         state.comparisonData = {}
         state.loadingCompData = true
       } else {
@@ -149,14 +145,11 @@ export default {
     }
 
     function handleDownload(type, comparisonOption) {
-      let params = {
+      const baseParams = {
         ...props.condition,
         dl_type: type
       }
-
-      if (comparisonOption) {
-        params = updateDatesOfCondition(params, comparisonOption)
-      }
+      const params = buildConditions(baseParams, comparisonOption);
 
       dlGetScaleData(params, type)
     }
@@ -175,7 +168,7 @@ export default {
   }
 }
 
-function updateDatesOfCondition(params, comparisonOption) {
+function buildConditions(params, comparisonOption) {
   switch (comparisonOption) {
     // 前年比
     case ComparisonOption.YOY: {
