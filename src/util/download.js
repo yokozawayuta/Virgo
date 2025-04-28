@@ -1,13 +1,17 @@
+import dayjs from 'dayjs'
+import isoWeek from 'dayjs/plugin/isoWeek'
 import Papa from 'papaparse'
 import * as XLSX from 'xlsx'
 import XLSXS from 'xlsx-js-style'
 
 import { open, close } from './loading'
 
-import { CODE } from "@/api/code.js"
+import { CODE } from '@/api/code.js'
 import { _post } from '@/boot/axios'
 import { $t } from '@/boot/i18n'
 import store from '@/store/index.js'
+
+dayjs.extend(isoWeek)
 
 const download = require('downloadjs')
 export function isSupported(responseType) {
@@ -34,82 +38,92 @@ export function isSupported(responseType) {
   }
 }
 
-function NDownLoad(params, url, type) {
+function NDownLoad(requestParams, apiUrl, downloadType) {
   open()
   if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
-    let query = ''
-    Object.keys(params).forEach((key) => {
-      query += 'data[' + key + ']=' + encodeURIComponent(params[key]) + '&'
+    let pathToApi = '/api'
+    if (process.env.BASEURL === 'http://localhost:8080') {
+      pathToApi = ''
+    }
+    let queryString = ''
+    Object.keys(requestParams).forEach((key) => {
+      queryString += `data[${key}]=${encodeURIComponent(requestParams[key])}&`
     })
-    // query += 'data[error_url]=' + `${process.env.BASEURL}/v/error`
-    window.open(`${process.env.BASEURL}/api${url}?${query}`)
-  } else {
-    return _post(url, params, {
-      headers: { 'X-Requested-With': 'XMLHttpRequest' },
-      responseType: 'arraybuffer',
-      timeout: 180000
-    })
-      .then((resp) => {
-        let fileName = ''
-        const filenameMatchArr =
-          // eslint-disable-next-line no-useless-escape
-          (resp.headers['content-disposition'] || '')?.match(/filename=(.+)/g)
-        if (filenameMatchArr?.length > 0) {
-          const tmp = filenameMatchArr[0].replace('filename=', '')
-          fileName = decodeURIComponent(tmp)
-        }
-        try {
-          let data = {}
-          const res = resp.data
-          const enc = new TextDecoder('utf-8')
-          data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
-          if (data?.code) {
-            if (data.code === 20001) {
-              return 20001
-            }
+    window.open(`${process.env.BASEURL}${pathToApi}${apiUrl}?${queryString}`)
+    close()
+    return
+  }
 
-            if (
-              data.code === CODE.DATE_NO_AUTH ||
-              data.code === CODE.CID_NO_AUTH ||
-              data.code === CODE.PARAMSERROR
-            ) {
-              store.commit('example/setError', $t('$paramsInValid'))
-            } else if (data.code === CODE.DL_NO_AUTH) {
-              store.commit('example/setError', data.message)
-            }
-          }
-        } catch {
-          const arrayBufferView = new Uint8Array(resp.data)
-          if (type === 'csv') {
-            if (!fileName) {
-              fileName = new Date().getTime() + '.csv'
-            }
-            download(
-              new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-              fileName
-            )
-          } else if (type === 'xls') {
-            if (!fileName) {
-              fileName = new Date().getTime() + '.xlsx'
-            }
-            const result = new Blob([arrayBufferView], {
-              type: 'application/vnd.ms-excel;charset=utf-8'
-            })
-            download(result, fileName)
-          } else if (type === 'xls_all') {
-            if (!fileName) {
-              fileName = new Date().getTime() + '.xlsx'
-            }
-            const result = new Blob([arrayBufferView], {
-              type: 'application/vnd.ms-excel;charset=utf-8'
-            })
-            download(result, fileName)
-          }
+  return _post(apiUrl, requestParams, {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    responseType: 'arraybuffer',
+    timeout: 180000
+  })
+    .then((response) => {
+      let fileName = ''
+      const contentDisposition = response.headers['content-disposition'] || ''
+      const filenameMatches = contentDisposition.match(/filename=(.+)/g)
+      if (filenameMatches?.length) {
+        fileName = decodeURIComponent(
+          filenameMatches[0].replace('filename=', '')
+        )
+      }
+
+      try {
+        const textDecoder = new TextDecoder('utf-8')
+        const jsonText = textDecoder.decode(new Uint8Array(response.data))
+        const errorData = JSON.parse(jsonText)
+        if (errorData.code) {
+          handleErrorCode(errorData)
+          return errorData.code
         }
-      })
-      .finally(() => {
-        close()
-      })
+      } catch {
+        const arrayBufferData = response.data
+
+        if (downloadType === 'csv') {
+          const csvText = new TextDecoder('utf-8').decode(
+            new Uint8Array(arrayBufferData)
+          )
+          const parsedCsv = Papa.parse(csvText, { skipEmptyLines: true }).data
+
+          const newCsv = Papa.unparse(parsedCsv)
+          const bom = new Uint8Array([0xef, 0xbb, 0xbf])
+          download(
+            new Blob([bom, new TextEncoder().encode(newCsv)], {
+              type: 'text/csv;charset=utf-8'
+            }),
+            fileName || `${Date.now()}.csv`
+          )
+        } else if (downloadType === 'xls' || downloadType === 'xls_all') {
+          const workbook = XLSX.read(arrayBufferData, { type: 'array' })
+          const firstSheetName = workbook.SheetNames[0]
+          const worksheet = workbook.Sheets[firstSheetName]
+
+          if (requestParams.date_type === 'week') {
+            worksheet['!cols'] = worksheet['!cols'] || []
+            worksheet['!cols'][0] = { wpx: 150 }
+            worksheet['!cols'][1] = { wpx: 150 }
+          }
+
+          XLSXS.writeFile(workbook, fileName || `${Date.now()}.xlsx`)
+        }
+      }
+    })
+    .finally(() => {
+      close()
+    })
+}
+
+function handleErrorCode(errorData) {
+  if (errorData.code === 20001) return
+  if (
+    [CODE.DATE_NO_AUTH, CODE.CID_NO_AUTH, CODE.PARAMSERROR].includes(
+      errorData.code
+    )
+  ) {
+    store.commit('example/setError', $t('$paramsInValid'))
+  } else if (errorData.code === CODE.DL_NO_AUTH) {
+    store.commit('example/setError', errorData.message)
   }
 }
 

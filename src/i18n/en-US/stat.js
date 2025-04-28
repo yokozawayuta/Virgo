@@ -515,8 +515,10 @@ export default {
   $weekFormat: 'YYYY[ week ]WW',
   $weekPickerPlaceholder: 'Choice Week',
   $weekly: 'Weekly',
-  $monday: 'Monday',
-  $sunday: 'Sunday',
+  $monday: 'Mon',
+  $sunday: 'Sun',
+  $52weeks: '52 weeks',
+  $freeSelect: 'Select any 7 days',
 
   $monthly: 'Monthly',
   $startOfMonth: 'Start of month',

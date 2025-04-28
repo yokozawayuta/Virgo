@@ -508,6 +508,8 @@ export default {
   $weekly: '週次',
   $monday: '月曜日',
   $sunday: '日曜日',
+  $52weeks: '52週',
+  $freeSelect: '任意の7日間を選択',
 
   $monthly: '月次',
   $startOfMonth: '月　初',

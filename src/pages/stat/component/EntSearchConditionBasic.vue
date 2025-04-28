@@ -36,7 +36,7 @@
                 <NCustomSelect
                   v-model="periodType"
                   :dataList="periodOptions"
-                  style="width: 150px"
+                  class="form-md"
                 ></NCustomSelect>
               </div>
               <div
@@ -51,13 +51,25 @@
                   {{ $t('$condition40') }}
                 </label>
                 <template v-if="periodType === 1">
-                  <!--週次-->
+                  <!--週次A-->
                   <DatePickerWeek
                     v-model:startDate="date_start"
                     v-model:dateType="date_type"
                     :monthList="monthList"
                     :periodType="periodType"
-                    style="width: 150px"
+                    :market="condition.market"
+                    class="form-md"
+                  ></DatePickerWeek>
+                </template>
+                <template v-if="periodType === 2">
+                  <!--週次B-->
+                  <DatePickerWeek
+                    v-model:startDate="date_start"
+                    v-model:dateType="date_type"
+                    :monthList="monthList"
+                    :periodType="periodType"
+                    :market="condition.market"
+                    class="form-md"
                   ></DatePickerWeek>
                 </template>
                 <template v-if="periodType === 30">
@@ -67,7 +79,7 @@
                     v-model:endMonth="date_end"
                     v-model:dateType="date_type"
                     :monthList="monthList"
-                    style="width: 150px"
+                    class="form-md"
                   />
                 </template>
               </div>
@@ -76,6 +88,7 @@
                 class="field-wrapper"
                 :class="currentLang == 'en-us' ? 'en-us' : ''"
               >
+                <!--週次A-->
                 <label
                   v-if="periodType === 1"
                   class="field-label"
@@ -90,13 +103,32 @@
                     v-model:dateType="date_type"
                     :monthList="monthList"
                     :periodType="periodType"
-                    style="width: 150px"
+                    :market="condition.market"
+                    class="form-md"
+                  ></DatePickerWeek>
+                </template>
+                <!--週次B-->
+                <label
+                  v-if="periodType === 2"
+                  class="field-label"
+                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
+                  style="line-height: 34px"
+                >
+                  {{ $t('$condition41') }}
+                </label>
+                <template v-if="periodType === 2">
+                  <DatePickerWeek
+                    v-model:endDate="date_end"
+                    v-model:dateType="date_type"
+                    :monthList="monthList"
+                    :periodType="periodType"
+                    class="form-md"
                   ></DatePickerWeek>
                 </template>
               </div>
             </div>
             <div
-              class="form-col-md"
+              class="form-col-sm"
               :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
               <div
@@ -117,7 +149,7 @@
                   <el-select
                     :modelValue="show_type"
                     @update:modelValue="handleChangeShowType"
-                    style="width: 150px"
+                    class="form-sm"
                   >
                     <el-option
                       v-for="item in showList"
@@ -136,7 +168,7 @@
                   v-model="segment_type"
                   :dataList="segmentList"
                   @change="handleChangePanelCondition"
-                  style="width: 150px"
+                  class="form-sm"
                 ></NSelect>
               </div>
               <div class="field-wrapper-center" v-else-if="tab === '7'">
@@ -145,7 +177,7 @@
                   v-model="group_type"
                   :dataList="groupList"
                   @change="handleChangePanelCondition"
-                  style="width: 150px"
+                  class="form-sm"
                 ></NSelect>
               </div>
             </div>
@@ -230,8 +262,14 @@ export default {
           {
             // 情報の集計粒度のリスト
             value: 1, // 週間統計の場合、日付形式は「DatePicker-ymd」形式に設定させる 周起始日（1～7） monday
-            label: $t('$weekly'),
-            remark: $t('$monday') + '~' + $t('$sunday')
+            label: $t('$weekly') + 'A',
+            remark: $t('$52weeks') + ':' + $t('$monday') + '~' + $t('$sunday')
+          },
+          {
+            // 情報の集計粒度のリスト
+            value: 2, // 週間統計の場合、日付形式は「DatePicker-ymd」形式に設定させる 周起始日（1～7） monday
+            label: $t('$weekly') + 'B',
+            remark: $t('$freeSelect')
           },
           {
             value: 30, // 月次 月間統計の場合、日付形式は「DatePicker-ym」形式に設定させる
@@ -472,11 +510,27 @@ export default {
 }
 
 .form-col-md {
-  width: 210px;
+  width: 240px;
 
   &.en-us {
-    width: 250px;
+    width: 280px;
   }
+}
+
+.form-col-sm {
+  width: 220px;
+
+  &.en-us {
+    width: 260px;
+  }
+}
+
+.form-md {
+  width: 180px;
+}
+
+.form-sm {
+  width: 150px;
 }
 
 .field-wrapper {

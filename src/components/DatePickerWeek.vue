@@ -6,9 +6,9 @@
     type="week"
     value-format="YYYY-MM-DD"
     :format="formatTxt"
-    :picker-options="pickerOptions"
     :placeholder="placeholder"
     :disabled-date="disabledDate"
+    :picker-options="{ disabledDate }"
     :label="periodType"
   ></el-date-picker>
 </template>
@@ -29,7 +29,13 @@ export default {
       }
     },
     periodType: {
-      default: 1
+      default: '1'
+    },
+    market: {
+      default: ''
+    },
+    mode: {
+      default: ''
     }
   },
   emits: ['update:startDate', 'update:endDate', 'update:dateType'],
@@ -50,52 +56,69 @@ export default {
       end: '',
       theDateAfterEnd: ''
     }
+    // 週次統計の場合、今月を選択可能にする
     function updateValidDateObj() {
-      if (props.monthList.length > 0) {
-        const monthList = [...props.monthList]
-        monthList.sort((a, b) => {
-          return a.localeCompare(b)
-        })
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      const maxSelectableDate = dayjs().subtract(daysBefore, 'day').endOf('day')
+      if (props.periodType === '1') {
+        const firstIsoMonday = dayjs(props.monthList[0], 'YYYY-MM')
+          .startOf('month')
+          .startOf('isoWeek')
+        const lastIsoMonday = dayjs(maxSelectableDate).startOf('isoWeek')
 
-        validDateObj.start = dayjs(monthList[0]).format('YYYY-MM-DD')
-        validDateObj.theDateBeforeStart = dayjs(validDateObj.start)
-          .subtract(1, 'day')
+        validDateObj.start = firstIsoMonday.format('YYYY-MM-DD')
+        validDateObj.end = lastIsoMonday.add(6, 'day').format('YYYY-MM-DD')
+      } else if (props.periodType === '2') {
+        const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf(
+          'month'
+        )
+        validDateObj.start = firstOfMonth.format('YYYY-MM-DD')
+        validDateObj.end = maxSelectableDate.format('YYYY-MM-DD')
+      } else {
+        const sorted = [...props.monthList].sort((a, b) => a.localeCompare(b))
+        validDateObj.start = dayjs(sorted[0], 'YYYY-MM')
+          .startOf('month')
           .format('YYYY-MM-DD')
-
-        validDateObj.end = dayjs(monthList[monthList.length - 1])
+        validDateObj.end = dayjs(sorted[sorted.length - 1], 'YYYY-MM')
           .endOf('month')
           .format('YYYY-MM-DD')
-        validDateObj.theDateAfterEnd = dayjs(validDateObj.end)
-          .add(1, 'day')
-          .format('YYYY-MM-DD')
-
-        initDefaultDate()
       }
-    }
-    updateValidDateObj()
+      validDateObj.theDateBeforeStart = dayjs(validDateObj.start)
+        .subtract(1, 'day')
+        .format('YYYY-MM-DD')
+      validDateObj.theDateAfterEnd = dayjs(validDateObj.end)
+        .add(1, 'day')
+        .format('YYYY-MM-DD')
 
-    watch(props, () => {
-      dayjs.en.weekStart = props.periodType
-      updateValidDateObj()
-    })
+      initDefaultDate()
+    }
+
+    // 再計算する props の監視に monthList も加えておくと安心
+    watch(
+      () => [props.periodType, props.market, props.monthList],
+      updateValidDateObj,
+      { immediate: true }
+    )
+
+    updateValidDateObj()
 
     // 無効ステータスを設定する。パラメータは現在の日付。
     const disabledDate = (time) => {
-      const flag =
-        dayjs(time).isAfter(validDateObj.theDateBeforeStart) &&
-        dayjs(time).isBefore(validDateObj.theDateAfterEnd)
-      // 有効時間
-      if (flag) {
-        return checkWeedIsValid(time) || checkFirstDayOfTheWeekIsValid(time)
+      const date = dayjs(time)
+      const start = dayjs(validDateObj.start)
+      const end = dayjs(validDateObj.end)
+
+      if (props.periodType === '2') {
+        return date.isBefore(start) || date.isAfter(end)
       }
-      // 無効時間
-      return true
+      if (date.isBefore(start) || date.isAfter(end)) {
+        return true
+      }
+      const isoMonday = date.startOf('isoWeek')
+      const isoSunday = date.endOf('isoWeek')
+      return isoMonday.isBefore(start) || isoSunday.isAfter(end)
     }
-    // 現在時刻の週の初めの曜日が有効時間外の場合、現在時刻を選択することはできない。
-    function checkFirstDayOfTheWeekIsValid(time) {
-      const firstDayOfTheWeek = dayjs(time).startOf('week').format('YYYY-MM-DD')
-      return dayjs(firstDayOfTheWeek).isBefore(validDateObj.start)
-    }
+
     // 現在時刻の週末が有効時間外の場合、現在時刻を選択することはできない。
     function checkWeedIsValid(time) {
       const weekend = dayjs(time).endOf('week').format('YYYY-MM-DD')

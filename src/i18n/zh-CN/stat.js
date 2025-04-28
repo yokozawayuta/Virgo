@@ -499,6 +499,8 @@ export default {
   $weekly: '每周',
   $monday: '周一',
   $sunday: '周日',
+  $52weeks: '52周',
+  $freeSelect: '选择任意7天',
 
   $monthly: '每月',
   $startOfMonth: '月初',
