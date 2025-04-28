@@ -384,4 +384,8 @@ export default {
 .btn {
   margin-right: 8px;
 }
+
+.comparison-option-select {
+   margin-right: 3px;
+}
 </style>
