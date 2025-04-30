@@ -11,31 +11,23 @@
       :showDlall="!!condition.cid_path && dataSegmentType === 'category'"
       class="q-mt-md"
     ></Bar1>
+
     <Pie1
-      v-if="
-        finish &&
-        !loading &&
-        (dataSegmentType === 'maker' || dataSegmentType === 'brand')
-      "
+      v-if="finish && !loading && !loadingCompData"
       :title="title"
-      :containOther="true"
+      :containOther="dataSegmentType === 'maker' || dataSegmentType === 'brand'"
       :data="data"
+      :comparisonData="comparisonData"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      @getData="getData"
+      :isComparisonActive="isComparisonActive"
+      :fetchedComparisonOption="fetchedComparisonOption"
       :showDlall="!!condition.cid_path && dataSegmentType === 'category'"
       class="q-mt-md"
     ></Pie1>
-    <Pie1
-      v-if="finish && !loading"
-      :title="title"
-      :data="data"
-      :segmentType="dataSegmentType"
-      :showType="dataShowType"
-      @download="handleDownload"
-      :showDlall="!!condition.cid_path && dataSegmentType === 'category'"
-      class="q-mt-md"
-    ></Pie1>
+
     <Table1
       v-if="finish && !loading"
       :data="data"
@@ -48,15 +40,16 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, toRefs } from 'vue'
+import { computed, reactive, toRefs, watch } from 'vue'
 
 import Bar1 from './Bar1.vue'
-import Pie1 from './Pie1.vue'
+import Pie1, { ComparisonOption } from './Pie1.vue'
 import Table1 from './Table1.vue'
 
 import { getScaleData, dlGetScaleData } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
 import ResultFrame from '@/components/ResultFrame'
+import { getYoyDate, getRecentDate } from '@/util/date'
 
 export default {
   name: 'TrendIndex',
@@ -71,10 +64,19 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       loading: false,
+      loadingCompData: false,
       finish: false,
       data: {},
+      comparisonData: {},
       dataSegmentType: '',
-      dataShowType: ''
+      dataShowType: '',
+      fetchedComparisonOption: ComparisonOption.YOY,
+      isComparisonActive: props.condition.isComparisonActive || false // 比較のチェックボックスのフラグ
+    })
+
+    // isComparisonActive の変更を監視する
+    watch(() => props.condition.isComparisonActive, (isActive) => {
+      state.isComparisonActive = isActive
     })
 
     const segmentTypeMap = computed(() => ({
@@ -96,38 +98,58 @@ export default {
       }
     })
 
-    function getData() {
-      const params = {
-        ...props.condition
+    function getData(comparisonOption) {
+      // 比較チャートが表示された状態で再検索された場合、通常データに合わせて比較データも取得・更新する
+      if (!comparisonOption && state.isComparisonActive) {
+        getData(state.fetchedComparisonOption)
       }
 
-      state.data = {}
+      const baseParams = {
+        ...props.condition
+      }
+      const params = buildConditions(baseParams, comparisonOption);
+
+      if (comparisonOption) {
+        state.fetchedComparisonOption = comparisonOption
+        state.comparisonData = {}
+        state.loadingCompData = true
+      } else {
+        state.data = {}
+        state.loading = true
+        state.finish = false
+      }
+
       state.dataSegmentType = params.segment_type
       state.dataShowType = params.show_type
-      state.loading = true
-      state.finish = false
       getScaleData(params)
         .then((res) => {
           if (res.data.code === 20000) {
-            state.data = res.data.data
-            state.finish = true
+            if (comparisonOption) {
+              state.comparisonData = res.data.data
+            } else {
+              state.data = res.data.data
+              state.finish = true
 
-            // scroll
-            document
-              .getElementById('scale-index')
-              .scrollIntoView({ behavior: 'smooth' })
+              // scroll
+              document
+                .getElementById('scale-index')
+                .scrollIntoView({ behavior: 'smooth' })
+            }
           }
         })
         .finally(() => {
-          state.loading = false
+          comparisonOption
+            ? (state.loadingCompData = false)
+            : (state.loading = false)
         })
     }
 
-    function handleDownload(type) {
-      const params = {
+    function handleDownload(type, comparisonOption) {
+      const baseParams = {
         ...props.condition,
         dl_type: type
       }
+      const params = buildConditions(baseParams, comparisonOption);
 
       dlGetScaleData(params, type)
     }
@@ -144,6 +166,28 @@ export default {
       title
     }
   }
+}
+
+function buildConditions(params, comparisonOption) {
+  switch (comparisonOption) {
+    // 前年比
+    case ComparisonOption.YOY: {
+      const yoyDates = getYoyDate(params.date_start, params.date_end)
+      params.date_start = yoyDates.date_start
+      params.date_end = yoyDates.date_end
+      break
+    }
+    // 前期比
+    case ComparisonOption.RECENT: {
+      const recentDates = getRecentDate(params.date_start, params.date_end)
+      params.date_start = recentDates.date_start
+      params.date_end = recentDates.date_end
+      break
+    }
+    default:
+      break
+  }
+  return params
 }
 </script>
 

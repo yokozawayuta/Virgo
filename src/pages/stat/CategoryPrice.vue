@@ -197,10 +197,8 @@ export default {
     })
 
     // isComparisonActive の変更を監視する
-    watch(() => prop.condition.isComparisonActive, (newValue) => {
-      if (newValue) {
-        state.isComparisonActive = newValue
-      }
+    watch(() => prop.condition.isComparisonActive, (isActive) => {
+      state.isComparisonActive = isActive
     })
 
     // 「比較する」がチェックされた時の処理

@@ -1,77 +1,131 @@
 <template>
   <div>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      @download="emitDownload"
-      :collapse="true"
-    >
-      <template #title>
-        <div class="title">
-          <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
-          {{ title }}
-        </div>
-      </template>
-      <template #content>
-        <div
-          :id="chartId + 'pie' + (containOther ? '1' : '0')"
-          style="height: 510px; padding: 20px"
-          v-if="!showNoData"
-        ></div>
-        <div v-else class="showNoData">{{ $t('$noData') }}</div>
-      </template>
-      <template
-        #btns
-        v-if="$store.getters['example/getAllAuth']('Download') && showDlall"
-      >
-        <NButton
-          colorType="white"
-          class="btn"
-          @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuth('Download')"
+    <ComparisonChartsCommonLayout :showComparisonChart="isComparisonActive">
+      <template #comparison-chart>
+        <!-- 比較先のチャート -->
+        <ChartFrame
+          v-if="isComparisonActive"
+          :chartId="compChartId"
+          @resize="resizeComparisonChart"
+          @download="emitComparisonDataDownload"
+          :collapse="true"
         >
-          <q-icon class="fas fa-download q-mr-xs"></q-icon>
-          XLS ALL
-        </NButton>
+          <template #title>
+            <div class="title">
+              <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
+              <el-select
+                v-model="selectedComparisonOption"
+                placeholder=""
+                class="comparison-option-select"
+                @click.stop
+              >
+                <el-option
+                  v-for="comparison in getComparisonOptions()"
+                  :key="comparison.value"
+                  :label="comparison.label"
+                  :value="comparison.value"
+                />
+              </el-select>
+              <el-button @click.stop="getComparisonChartData">
+                {{ $t('$stat_comparison_apply') }}
+              </el-button>
+            </div>
+          </template>
+          <template #content>
+            <div
+              :id="compChartId + 'pie' + (containOther ? '1' : '0')"
+              style="height: 510px; padding: 20px"
+              v-if="!showNoData"
+            ></div>
+            <div v-else class="showNoData">{{ $t('$noData') }}</div>
+          </template>
+        </ChartFrame>
+      </template>
 
-        <NButton
-          colorType="white"
-          class="btn"
-          @click.stop="emitDownload('xls')"
+      <template #main-chart>
+        <!-- 比較元(オリジナル)のチャート -->
+        <ChartFrame
+          :chartId="chartId"
+          @resize="resizeMainChart"
+          @download="emitDownload"
+          :collapse="true"
         >
-          <q-icon class="fas fa-download q-mr-xs"></q-icon>
-          XLS DL
-        </NButton>
+          <template #title>
+            <div class="title">
+              <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
+              {{ title }}
+            </div>
+          </template>
+          <template #content>
+            <div
+              :id="chartId + 'pie' + (containOther ? '1' : '0')"
+              style="height: 510px; padding: 20px"
+              v-if="!showNoData"
+            ></div>
+            <div v-else class="showNoData">{{ $t('$noData') }}</div>
+          </template>
+          <template
+            #btns
+            v-if="$store.getters['example/getAllAuth']('Download') && showDlall"
+          >
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitDownload('xls_all')"
+              v-if="getAllAuth('Download')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              XLS ALL
+            </NButton>
 
-        <NButton
-          colorType="white"
-          class="btn"
-          @click.stop="emitDownload('csv')"
-        >
-          <q-icon class="fas fa-download q-mr-xs"></q-icon>
-          CSV DL
-        </NButton>
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitDownload('xls')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              XLS DL
+            </NButton>
+
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitDownload('csv')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              CSV DL
+            </NButton>
+          </template>
+        </ChartFrame>
       </template>
-    </ChartFrame>
+    </ComparisonChartsCommonLayout>
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, toRefs, watch } from 'vue'
 import { useStore } from 'vuex'
 
 import { cloneDeep } from 'lodash'
 
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
+import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
 import NButton from '@/components/NButton'
 import { useChart } from '@/util/chart.js'
 import { numFormat } from '@/util/numFormat.js'
+
+export const ComparisonOption = {
+  YOY: '1',
+  RECENT: '2'
+}
+Object.freeze(ComparisonOption)
 
 export default {
   name: 'Pie1',
   components: {
     ChartFrame,
-    NButton
+    NButton,
+    ComparisonChartsCommonLayout
   },
   props: {
     data: {},
@@ -87,24 +141,57 @@ export default {
     },
     showDlall: {
       default: false
+    },
+    isComparisonActive: {
+      type: Boolean,
+      default: false
+    },
+    fetchedComparisonOption: {
+      type: String,
+      default: ComparisonOption.YOY
+    },
+    comparisonData: {
+      type: Object,
+      default: () => ({})
     }
   },
-  emits: ['download'],
+  emits: ['download', 'getData'],
   setup(props, { emit }) {
     const state = reactive({
       showNoData: false,
-      chartId: 'scale'
+      chartId: 'scale',
+      compChartId: 'scale_comp',
+      selectedComparisonOption: props.fetchedComparisonOption,
+      getComparisonOptions,
+      mainResizeObserver: null,
+      compResizeObserver: null,
     })
 
-    const { mergeOption, init, resize } = useChart({
+    function getComparisonOptions() {
+      return [
+        {
+          label: $t('$stat_comparison_option_yoy'),
+          value: ComparisonOption.YOY
+        },
+        {
+          label: $t('$stat_comparison_option_recent'),
+          value: ComparisonOption.RECENT
+        }
+      ]
+    }
+
+    const mainChartInstance = useChart({
       type: 'pie',
       id: state.chartId + 'pie' + (props.containOther ? '1' : '0')
     })
 
+    const comparisonChartInstance = useChart({
+      type: 'pie',
+      id: state.compChartId + 'pie' + (props.containOther ? '1' : '0')
+    })
+
     const option = {
       tooltip: {
-        // trigger: 'axis',
-        // confine: true,
         formatter: function (params) {
           const data = `
                         <table>
@@ -125,9 +212,9 @@ export default {
       series: []
     }
 
-    function geneData() {
+    function geneData(listData = props.data.list) {
       const seriesData = []
-      const list = cloneDeep(props.data.list)
+      const list = cloneDeep(listData)
       const data = []
       if (props.containOther) {
         if (props.data.total_data) {
@@ -155,12 +242,87 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
-    onMounted(() => {
-      const { seriesData } = geneData()
+
+    function emitComparisonDataDownload(type) {
+      emit('download', type, state.selectedComparisonOption)
+    }
+
+    function getComparisonChartData() {
+      emit('getData', state.selectedComparisonOption)
+    }
+
+    function drawChart(isCompDrawing = false) {
+      let chartInstance
+      let listData
+      let chartId
+
+      if (isCompDrawing) {
+        chartInstance = comparisonChartInstance
+        listData = props.comparisonData.list
+        chartId = state.compChartId
+      } else {
+        chartInstance = mainChartInstance
+        listData = props.data.list
+        chartId = state.chartId
+      }
+
+      // チャート要素が存在することを確認する
+      const element = document.getElementById(chartId + 'pie' + (props.containOther ? '1' : '0'))
+      if (!element) {
+        return // 要素が存在しない場合は処理を中止する
+      }
+
+      const { mergeOption, init } = chartInstance
+
+      const { seriesData } = geneData(listData)
       option.series = seriesData
 
       mergeOption(option)
       init()
+
+      // チャートのサイズ変更を検知
+      if (isCompDrawing) {
+        state.compResizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition(chartInstance)
+        })
+        state.compResizeObserver.observe(element)
+      } else {
+        state.mainResizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition(chartInstance)
+        })
+        state.mainResizeObserver.observe(element)
+      }
+    }
+
+    onMounted(() => {
+      drawChart()
+
+      if (props.comparisonData.list?.length > 0) {
+        drawChart(true)
+      }
+    })
+
+    // when check box is checked, fetch comparison data
+    watch(() => props.isComparisonActive, (updatedValue) => {
+        if (updatedValue) {
+          getComparisonChartData()
+        }
+      })
+
+    // watch for changes in comparison data
+    watch(() => props.comparisonData, (newValue) => {
+        if (newValue.list?.length > 0 && props.isComparisonActive) {
+          drawChart(true)
+        }
+      }, { deep: true })
+
+    onBeforeUnmount(() => {
+      if (state.mainResizeObserver) {
+        state.mainResizeObserver.disconnect()
+      }
+      if (state.compResizeObserver) {
+        state.compResizeObserver.disconnect()
+      }
     })
 
     const store = useStore()
@@ -177,10 +339,31 @@ export default {
         return numFormat(value) + $t('$trend_bar5')
       }
     }
+
+    function getLegendHeight(chartInstance) {
+      const { getMyChart } = chartInstance
+      const mychart = getMyChart()
+      const legendModel = mychart.getModel().getComponent('legend')
+      const legendView = mychart.getViewOfComponentModel(legendModel)
+      const { height } = legendView.group.getBoundingRect()
+      return height + 40
+    }
+
+    function adjustLegendPosition(chartInstance) {
+      const { getOption, setOption, init } = chartInstance
+      const mergedOption = getOption()
+      mergedOption.grid.bottom = getLegendHeight(chartInstance)
+      setOption(mergedOption)
+      init()
+    }
+
     return {
       ...toRefs(state),
-      resize,
+      resizeMainChart: mainChartInstance.resize,
+      resizeComparisonChart: comparisonChartInstance.resize,
       emitDownload,
+      emitComparisonDataDownload,
+      getComparisonChartData,
       getAllAuth
     }
   }
@@ -200,5 +383,9 @@ export default {
 
 .btn {
   margin-right: 8px;
+}
+
+.comparison-option-select {
+   margin-right: 3px;
 }
 </style>
