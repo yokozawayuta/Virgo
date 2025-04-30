@@ -34,9 +34,10 @@
                   {{ $t('$aggregationGranularity') }}
                 </label>
                 <NCustomSelect
-                  v-model="periodType"
+                  :modelValue="periodType"
                   :dataList="periodOptions"
                   class="form-md"
+                  @update:modelValue="handlePeriodTypeChange"
                 ></NCustomSelect>
               </div>
               <div
@@ -52,25 +53,40 @@
                 </label>
                 <template v-if="periodType === 1">
                   <!--週次A-->
-                  <DatePickerWeek
+                  <!-- <DatePickerWeek
                     v-model:startDate="date_start"
                     v-model:dateType="date_type"
                     :monthList="monthList"
                     :periodType="periodType"
                     :market="condition.market"
                     class="form-md"
-                  ></DatePickerWeek>
+                  ></DatePickerWeek> -->
+                  <DatePickerWeek
+                    v-model:startDate="date_start"
+                    v-model:dateType="date_type"
+                    :periodType="periodType"
+                    :market="condition.market"
+                    class="form-md"
+                  />
                 </template>
                 <template v-if="periodType === 2">
                   <!--週次B-->
-                  <DatePickerWeek
+                  <!-- <DatePickerWeek
                     v-model:startDate="date_start"
+                    v-model:endDate="date_end"
                     v-model:dateType="date_type"
-                    :monthList="monthList"
                     :periodType="periodType"
                     :market="condition.market"
                     class="form-md"
-                  ></DatePickerWeek>
+                  ></DatePickerWeek> -->
+                  <DatePickerDateRange
+                    :market="condition.market"
+                    :monthList="monthList"
+                    class="form-md"
+                    @update:startDate="date_start = $event"
+                    @update:endDate="date_end = $event"
+                    @update:dateType="date_type = $event"
+                  />
                 </template>
                 <template v-if="periodType === 30">
                   <!--月次-->
@@ -117,13 +133,21 @@
                   {{ $t('$condition41') }}
                 </label>
                 <template v-if="periodType === 2">
-                  <DatePickerWeek
+                  <!-- <DatePickerWeek
                     v-model:endDate="date_end"
                     v-model:dateType="date_type"
                     :monthList="monthList"
                     :periodType="periodType"
                     class="form-md"
-                  ></DatePickerWeek>
+                  ></DatePickerWeek> -->
+                  <DatePickerDateRange
+                    :market="condition.market"
+                    :monthList="monthList"
+                    class="form-md"
+                    @update:startDate="date_start = $event"
+                    @update:endDate="date_end = $event"
+                    @update:dateType="date_type = $event"
+                  />
                 </template>
               </div>
             </div>
@@ -196,6 +220,7 @@ import { cloneDeep } from 'lodash'
 import GenreSelector from '../component/GenreSelector.vue'
 
 import { $t } from '@/boot/i18n'
+import DatePickerDateRange from '@/components/DatePickerDateRange.vue'
 import DatePickerMonthRange from '@/components/DatePickerMonthRange'
 import DatePickerWeek from '@/components/DatePickerWeek'
 import Toggle from '@/components/Toggle.vue'
@@ -211,12 +236,14 @@ export default {
     NSelect,
     NCustomSelect,
     DatePickerWeek,
-    DatePickerMonthRange
+    DatePickerMonthRange,
+    DatePickerDateRange
   },
 
   props: {
     condition: {
       type: Object,
+      required: true,
       default: () => ({})
     },
     monthList: {
@@ -277,7 +304,12 @@ export default {
             remark: $t('$startOfMonth') + '~' + $t('$endOfMonth')
           }
         ],
-        periodType: 1 // 情報の集計粒度：週間統計の場合、周起始日（monday）
+        periodType:
+          props.condition.date_type === 'month'
+            ? 30
+            : props.condition.date_type === 'week_b'
+            ? 2
+            : 1
       }
     }
 
@@ -461,6 +493,34 @@ export default {
       }
     )
 
+    // ① セレクタ変更時
+    watch(
+      () => state.periodType,
+      (val) => {
+        // FIXME: とりあえず week にしている
+        // state.date_type = val === 1 ? 'week_a' : val === 2 ? 'week_b' : 'month'
+        state.date_type = val === 1 ? 'week' : val === 2 ? 'week' : 'month'
+        emit('onChangeBasicState', { ...state })
+      }
+    )
+    // ② 日付選択後
+    watch([() => state.date_start, () => state.date_end], () => {
+      // FIXME: とりあえず week にしている
+      // state.date_type =
+      //   state.periodType === 1
+      //     ? 'week_a'
+      //     : state.periodType === 2
+      //     ? 'week_b'
+      //     : 'month'
+      state.date_type =
+        state.periodType === 1
+          ? 'week'
+          : state.periodType === 2
+          ? 'week'
+          : 'month'
+      emit('onChangeBasicState', { ...state })
+    })
+
     const isPriceSegmentNumActivated = computed(() => {
       return (
         state.segment_type === 'price_segment' &&
@@ -471,6 +531,31 @@ export default {
     const currentLang = computed(() => {
       return locale.value
     })
+
+    /**
+     * periodType が変わったら
+     * 1→week_a, 2→week_b, 30→month にマッピングして:
+     *  1) ローカル state.date_type を差し替え
+     *  2) 親に文字列を emit
+     */
+    function handlePeriodTypeChange(val) {
+      state.periodType = val
+      // FIXME: とりあえず week にしてるだけ
+      // const map = {
+      //   1: 'week_a',
+      //   2: 'week_b',
+      //   30: 'month'
+      // }
+      const map = {
+        1: 'week',
+        2: 'week',
+        30: 'month'
+      }
+      const newDateType = map[val] || 'month'
+      state.date_type = newDateType
+
+      emit('onChangeBasicState', state)
+    }
 
     return {
       ...toRefs(state),
@@ -485,7 +570,8 @@ export default {
       handleChangePanelCondition,
       priceSegmentList,
       isPriceSegmentNumActivated,
-      currentLang
+      currentLang,
+      handlePeriodTypeChange
     }
   }
 }
