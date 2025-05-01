@@ -4,7 +4,7 @@
     type="date"
     :placeholder="placeholder"
     :disabled-date="disabledDateRange"
-    @change="onSingleDateChange"
+    @change="onStartChange"
     class="form-md"
   />
 </template>
@@ -17,68 +17,66 @@ import dayjs from 'dayjs'
 import { $t } from '@/boot/i18n'
 
 export default {
-  name: 'DatePickerDateRange',
+  name: 'DatePickerDateRangeStart',
   props: {
-    periodType: { type: [String, Number], default: 2 },
     market: { type: String, default: '' },
     monthList: { type: Array, default: () => [] }
   },
-  emits: ['update:startDate', 'update:endDate', 'update:dateType'],
+  emits: ['update:startDate', 'update:dateType'],
   setup(props, { emit }) {
-    // reactive state container
     const state = reactive({
       singleDate: '',
       placeholder: $t('$weekPickerPlaceholder')
     })
-    // valid date window
     const validDateObj = reactive({ start: '', end: '' })
 
-    // calculate valid range based on monthList and market
+    // 契約内の最小／最大を算出
     function updateValidDateObj() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       const maxDate = dayjs().subtract(daysBefore, 'day').endOf('day')
-      // earliest allowed date: first day of the first month
       validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM')
         .startOf('month')
         .format('YYYY-MM-DD')
       validDateObj.end = maxDate.format('YYYY-MM-DD')
-      initDefaultDate()
+      initDefaultDate(daysBefore)
     }
 
-    // set a sensible default (e.g. two weeks ago) within the valid window
-    function initDefaultDate() {
-      let d = dayjs().subtract(2, 'week')
+    // 初期表示日を market ごとにズラしてセット
+    function initDefaultDate(daysBefore) {
+      // さらに6日分さかのぼる
+      const offset = daysBefore + 6
+      let d = dayjs().subtract(offset, 'day')
       if (d.isBefore(validDateObj.start)) d = dayjs(validDateObj.start)
       if (d.isAfter(validDateObj.end)) d = dayjs(validDateObj.end)
-      state.singleDate = d.format('YYYY-MM-DD')
-      onSingleDateChange(state.singleDate)
+      state.singleDate = d.toDate()
+      // 初期選択時にも emit
+      emit('update:startDate', d.format('YYYY-MM-DD'))
+      emit('update:dateType', 'week_b')
     }
 
-    // watch for prop changes to recalc valid range
+    // 監視して契約範囲更新時に再計算
     watch(() => [props.market, props.monthList], updateValidDateObj, {
       immediate: true
     })
 
-    // disable dates outside the valid window
+    // 契約外を無効化
     function disabledDateRange(time) {
-      const date = dayjs(time)
-      return date.isBefore(validDateObj.start) || date.isAfter(validDateObj.end)
+      const d = dayjs(time)
+      return d.isBefore(validDateObj.start) || d.isAfter(validDateObj.end)
     }
 
-    // when user picks a single date, emit start/end(+6 days)/type
-    function onSingleDateChange(date) {
+    // 開始日が選ばれた瞬間
+    function onStartChange(date) {
       if (!date) return
-      const s = dayjs(date)
-      const e = s.add(6, 'day')
-      emit('update:startDate', s.format('YYYYWW'))
-      emit('update:endDate', e.format('YYYYWW'))
+      // YYYYMMWW → 週次B 固定
+      emit('update:startDate', dayjs(date).format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
 
     return {
       ...toRefs(state),
       disabledDateRange,
-      onSingleDateChange
+      onStartChange
     }
   }
 }

@@ -53,15 +53,8 @@
                 </label>
                 <template v-if="periodType === 1">
                   <!--週次A-->
-                  <!-- <DatePickerWeek
-                    v-model:startDate="date_start"
-                    v-model:dateType="date_type"
-                    :monthList="monthList"
-                    :periodType="periodType"
-                    :market="condition.market"
-                    class="form-md"
-                  ></DatePickerWeek> -->
                   <DatePickerWeek
+                    key="week-a-start"
                     v-model:startDate="date_start"
                     v-model:dateType="date_type"
                     :periodType="periodType"
@@ -71,26 +64,19 @@
                 </template>
                 <template v-if="periodType === 2">
                   <!--週次B-->
-                  <!-- <DatePickerWeek
+                  <DatePickerDateRangeStart
+                    key="week-b-start"
                     v-model:startDate="date_start"
-                    v-model:endDate="date_end"
-                    v-model:dateType="date_type"
-                    :periodType="periodType"
-                    :market="condition.market"
-                    class="form-md"
-                  ></DatePickerWeek> -->
-                  <DatePickerDateRange
                     :market="condition.market"
                     :monthList="monthList"
                     class="form-md"
-                    @update:startDate="date_start = $event"
-                    @update:endDate="date_end = $event"
                     @update:dateType="date_type = $event"
                   />
                 </template>
                 <template v-if="periodType === 30">
                   <!--月次-->
                   <DatePickerMonthRange
+                    key="month"
                     v-model:startMonth="date_start"
                     v-model:endMonth="date_end"
                     v-model:dateType="date_type"
@@ -115,6 +101,7 @@
                 </label>
                 <template v-if="periodType === 1">
                   <DatePickerWeek
+                    key="week-a-end"
                     v-model:endDate="date_end"
                     v-model:dateType="date_type"
                     :monthList="monthList"
@@ -133,20 +120,15 @@
                   {{ $t('$condition41') }}
                 </label>
                 <template v-if="periodType === 2">
-                  <!-- <DatePickerWeek
+                  <DatePickerDateRangeEnd
+                    key="week-b-end"
+                    :startDate="date_start"
                     v-model:endDate="date_end"
-                    v-model:dateType="date_type"
-                    :monthList="monthList"
-                    :periodType="periodType"
-                    class="form-md"
-                  ></DatePickerWeek> -->
-                  <DatePickerDateRange
                     :market="condition.market"
                     :monthList="monthList"
                     class="form-md"
-                    @update:startDate="date_start = $event"
-                    @update:endDate="date_end = $event"
                     @update:dateType="date_type = $event"
+                    ref="endPicker"
                   />
                 </template>
               </div>
@@ -212,15 +194,17 @@
   </Toggle>
 </template>
 <script>
-import { reactive, toRefs, computed, watch, onMounted } from 'vue'
+import { ref, reactive, toRefs, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash'
 
 import GenreSelector from '../component/GenreSelector.vue'
 
 import { $t } from '@/boot/i18n'
-import DatePickerDateRange from '@/components/DatePickerDateRange.vue'
+import DatePickerDateRangeEnd from '@/components/DatePickerDateRangeEnd.vue'
+import DatePickerDateRangeStart from '@/components/DatePickerDateRangeStart.vue'
 import DatePickerMonthRange from '@/components/DatePickerMonthRange'
 import DatePickerWeek from '@/components/DatePickerWeek'
 import Toggle from '@/components/Toggle.vue'
@@ -237,7 +221,8 @@ export default {
     NCustomSelect,
     DatePickerWeek,
     DatePickerMonthRange,
-    DatePickerDateRange
+    DatePickerDateRangeStart,
+    DatePickerDateRangeEnd
   },
 
   props: {
@@ -272,11 +257,12 @@ export default {
   setup(props, { emit }) {
     const { locale } = useI18n()
     const state = reactive(getInitialState(props))
+    const endPicker = ref(null)
     function getInitialState() {
       return {
         date_start: cloneDeep(props.condition.date_start),
         date_end: cloneDeep(props.condition.date_end),
-        monthList: cloneDeep(props.monthOption),
+        monthList: cloneDeep(props.monthList),
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
@@ -557,6 +543,48 @@ export default {
       emit('onChangeBasicState', state)
     }
 
+    // 7日区切りか？を判定するヘルパー
+    function isValid7DayBlock(start, end) {
+      const s = dayjs(start, 'YYYY-MM-DD')
+      const e = dayjs(end, 'YYYY-MM-DD')
+      const diff = e.diff(s, 'day')
+      return diff >= 6 && (diff + 1) % 7 === 0
+    }
+
+    // ————— watch: state.date_start が変わったら state.date_end をチェック —————
+    watch(
+      () => state.date_start,
+      (newStart) => {
+        // end が未設定なら何もしない
+        if (!state.date_end) return
+        // ルール外なら start+6日 をセット
+        if (!isValid7DayBlock(newStart, state.date_end)) {
+          // const resetEnd = dayjs(newStart).add(6, 'day').format('YYYY-MM-DD')
+          // state.date_end = resetEnd
+          // state.date_type = 'week_b'
+          // emit('onChangeBasicState', { ...state })
+          endPicker.value?.reset()
+        }
+      }
+    )
+
+    // ————— watch: state.date_end が変わったら state.date_start をチェック —————
+    watch(
+      () => state.date_end,
+      (newEnd) => {
+        if (!state.date_start) return
+
+        if (!isValid7DayBlock(state.date_start, newEnd)) {
+          const resetStart = dayjs(newEnd)
+            .subtract(6, 'day')
+            .format('YYYY-MM-DD')
+          state.date_start = resetStart
+          state.date_type = 'week_b'
+          emit('onChangeBasicState', { ...state })
+        }
+      }
+    )
+
     return {
       ...toRefs(state),
       segmentList,
@@ -571,7 +599,8 @@ export default {
       priceSegmentList,
       isPriceSegmentNumActivated,
       currentLang,
-      handlePeriodTypeChange
+      handlePeriodTypeChange,
+      endPicker
     }
   }
 }
