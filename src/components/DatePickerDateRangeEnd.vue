@@ -155,10 +155,4 @@ export default {
 ::v-deep .el-date-editor {
   --el-date-editor-width: 180px;
 }
-
-/* 終了セルを強調 */
-.end-highlight .el-date-table-cell {
-  background-color: #f0f9eb !important;
-  color: #67c23a !important;
-}
 </style>
