@@ -2,12 +2,16 @@
   <div id="scale-index" />
   <ResultFrame>
     <Bar1
-      v-if="finish && !loading"
+      v-if="finish && !loading && !loadingCompData"
       :data="data"
+      :comparisonData="comparisonData"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      @getData="getData"
       @research="handleResearch"
+      :isComparisonActive="isComparisonActive"
+      :fetchedComparisonOption="fetchedComparisonOption"
       :showDlall="!!condition.cid_path && dataSegmentType === 'category'"
       class="q-mt-md"
     ></Bar1>
