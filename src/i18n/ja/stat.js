@@ -146,6 +146,9 @@ const scale = {
   $scale_tablep3: '販売指数',
   $scale_tablep4: 'ジャンル別',
   $scale_tablep5: '指定期間(合計)',
+  $scale_tablep6: '比較期間(合計)',
+  $scale_tablep7: '売上指数の差分',
+  $scale_tablep8: 'シェアの差分',
 
   $scale_bar4: '棒グラフ',
   $scale_bar5: '商品ランク入り数(合計{value})',

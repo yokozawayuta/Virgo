@@ -145,6 +145,9 @@ const scale = {
   $scale_tablep3: '销售量指数',
   $scale_tablep4: '按类别',
   $scale_tablep5: '指定期间(合计)',
+  $scale_tablep6: '比较期间(合计)',
+  $scale_tablep7: '销售指数差值',
+  $scale_tablep8: '销售指数占比差值',
 
   $scale_bar4: '柱状图',
   $scale_bar5: '商品入围数（合计{value}）',

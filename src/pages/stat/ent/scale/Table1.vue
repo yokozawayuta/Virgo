@@ -56,7 +56,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, nextTick } from 'vue'
+import { reactive, toRefs, nextTick, watch } from 'vue'
 import { useStore } from 'vuex'
 
 import { cloneDeep } from 'lodash'
@@ -76,15 +76,21 @@ export default {
   },
   props: {
     data: {},
+    comparisonData: {},
     segmentType: {},
     showType: {
       default: 'sales'
     },
     showDlall: {
       default: false
-    }
+    },
+    isComparisonActive: {
+      type: Boolean,
+      default: false
+    },
+    fetchedComparisonOption: {},
   },
-  emits: ['download'],
+  emits: ['download', 'getData'],
   setup(props, { emit }) {
     const state = reactive({
       result: [],
@@ -95,10 +101,31 @@ export default {
         gender: $t('$trend_tablep6'),
         price_segment: $t('$trend_tablep7'),
         brand: $t('$trend_tablep8'),
+      },
+      previousIsComparisonActive: props.isComparisonActive
+    })
+
+    // isComparisonActive の監視
+    watch(() => props.isComparisonActive, (newValue, oldValue) => {
+      if (newValue !== oldValue) {
+        state.previousIsComparisonActive = oldValue
+        state.result = []
+        state.tableName = []
+
+        // isComparisonActive が false から true に更新されたら比較データを取得する
+        if (newValue && !oldValue) {
+          emitGetData(props.fetchedComparisonOption)
+        }
+
+        nextTick(() => {
+          generateTableName()
+          geneData()
+        })
       }
     })
 
     function geneData() {
+      state.result = []
       const dataTmp = cloneDeep(props.data.list || [])
 
       if (props.data.total_data) {
@@ -112,64 +139,205 @@ export default {
         dataTmp.push(props.data.total_data.category_sum_cut)
       }
 
-      dataTmp.forEach((item, index) => {
-        const dataObj = {
-          title: item.title,
-          [props.showType]:
-            props.showType === 'sales'
-              ? numFormat(item[props.showType] / 1000)
-              : numFormat(item[props.showType]),
-          [props.showType + '_o']: item[props.showType],
-          [props.showType + '_share']: getShare(
-            item[props.showType + '_share'],
-            '-'
-          ),
-          [props.showType + '_share_o']: item[props.showType + '_share']
-        }
-        state.result.push(dataObj)
-      })
-    }
-    nextTick(() => {
-      state.tableName = [
-        {
-          label: $t('$trend_table7'),
-          prop: 'title',
-          minWidth: '40%',
-          render(h, row) {
-            return <div style="font-weight:700">{row.title}</div>
+      // 「比較する」にチェックが入っている場合. 比較元と比較先テーブル用のデータを構築する
+      if (props.isComparisonActive) {
+        const comparisonDataTmp = cloneDeep(props.comparisonData.list || [])
+
+        if (props.comparisonData.total_data) {
+          if (props.segmentType === 'maker') {
+            comparisonDataTmp.push(props.comparisonData.total_data.top_sum)
+            comparisonDataTmp.push(props.comparisonData.total_data.other_sum)
           }
-        },
-        {
-          label: $t('$scale_tablep5'),
-          minWidth: '60%',
-          children: [
-            {
-              label:
-                props.showType === 'sales'
-                  ? $t('$trend_table4')
-                  : props.showType === 's_item_count'
-                  ? $t('$sku') + '(' + $t('$sku_unit') + ')'
-                  : $t('$trend_table5'),
-              minWidth: '30%',
-              align: 'right',
-              fitColumn: true,
-              prop: props.showType
-            },
-            {
-              label: $t('$trend_table3'),
-              minWidth: '30%',
-              align: 'right',
-              fitColumn: true,
-              prop: props.showType + '_share'
-            }
-          ]
+
+          comparisonDataTmp.push(props.comparisonData.total_data.condition_sum)
+          comparisonDataTmp.push(props.comparisonData.total_data.category_sum)
+          comparisonDataTmp.push(props.comparisonData.total_data.category_sum_cut)
         }
-      ]
+
+        const comparisonDataMap = {}
+        comparisonDataTmp.forEach(item => {
+          comparisonDataMap[item.title] = item
+        })
+
+        dataTmp.forEach((item, index) => {
+          const comparisonItem = comparisonDataMap[item.title] || {}
+
+          const diffValue = item[props.showType] - comparisonItem[props.showType] || 0;
+          const diffValueFormatted = props.showType === 'sales' ? numFormat(diffValue / 1000) : numFormat(diffValue);
+          const diffShare = item[props.showType + '_share'] - comparisonItem[props.showType + '_share'] || 0
+          const diffShareFormatted = getShare(diffShare, '-')
+
+          const dataObj = {
+            title: item.title,
+            // 比較元データ
+            [props.showType]: props.showType === 'sales' ? numFormat(item[props.showType] / 1000) : numFormat(item[props.showType]),
+            [props.showType + '_o']: item[props.showType],
+            [props.showType + '_share']: getShare(item[props.showType + '_share'], '-'),
+            [props.showType + '_share_o']: item[props.showType + '_share'],
+            // 比較先データ
+            ['comparison_' + props.showType]: props.showType === 'sales' ? numFormat(comparisonItem[props.showType] / 1000) : numFormat(comparisonItem[props.showType]),
+            ['comparison_' + props.showType + '_o']: comparisonItem['comparison_' + props.showType],
+            ['comparison_' + props.showType + '_share']: getShare(comparisonItem[props.showType + '_share'], '-'),
+            ['comparison_' + props.showType + '_share_o']: comparisonItem[props.showType + '_share'],
+            // 比較元と比較先との差分データ
+            'diff_value': diffValueFormatted,
+            // 'diff_value_o': diffValue,
+            'diff_share': diffShareFormatted,
+            // 'diff_share_o': diffShare
+          }
+          state.result.push(dataObj)
+        });
+        console.log(state.result);
+      } else {
+        // 「比較する」にチェックが入っていない場合. 比較元テーブル用のデータを構築する
+        dataTmp.forEach((item, index) => {
+          const dataObj = {
+            title: item.title,
+            [props.showType]:
+              props.showType === 'sales'
+                ? numFormat(item[props.showType] / 1000)
+                : numFormat(item[props.showType]),
+            [props.showType + '_o']: item[props.showType],
+            [props.showType + '_share']: getShare(
+              item[props.showType + '_share'],
+              '-'
+            ),
+            [props.showType + '_share_o']: item[props.showType + '_share']
+          }
+          state.result.push(dataObj)
+        })
+      }
+    }
+
+    // テーブルを生成する
+    function generateTableName() {
+      if (props.isComparisonActive) {
+        // 比較先テーブル
+        state.tableName = [
+          {
+            label: '',
+            prop: 'title',
+            minWidth: '40%',
+            render(h, row) {
+              return <div style="font-weight:700">{row.title}</div>
+            }
+          },
+          {
+            label: $t('$scale_tablep6'), // 比較期間(差分)
+            minWidth: '60%',
+            children: [
+              {
+                label: // 売上指数(千円)
+                  props.showType === 'sales'
+                    ? $t('$trend_table4')
+                    : props.showType === 's_item_count'
+                      ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+                      : $t('$trend_table5'),
+                minWidth: '30%',
+                align: 'right',
+                fitColumn: true,
+                prop: 'comparison_' + props.showType
+              },
+              {
+                label: $t('$trend_table3'), // シェア
+                minWidth: '30%',
+                align: 'right',
+                fitColumn: true,
+                prop: 'comparison_' + props.showType + '_share'
+              }
+            ]
+          },
+          {
+            label: $t('$scale_tablep5'), // 指定期間(合計)
+            minWidth: '60%',
+            children: [
+              {
+                label:
+                  props.showType === 'sales'
+                    ? $t('$trend_table4')
+                    : props.showType === 's_item_count'
+                      ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+                      : $t('$trend_table5'),
+                minWidth: '30%',
+                align: 'right',
+                fitColumn: true,
+                prop: props.showType
+              },
+              {
+                label: $t('$trend_table3'),
+                minWidth: '30%',
+                align: 'right',
+                fitColumn: true,
+                prop: props.showType + '_share'
+              }
+            ]
+          },
+          {
+            label: $t('$scale_tablep7'), // 売上指数の差分
+            minWidth: '40%',
+            render(h, row) {
+              return <div style="font-weight:700">{row.diff_value}</div>
+            }
+          },
+          {
+            label: $t('$scale_tablep8'), // シェアの差分
+            minWidth: '40%',
+            render(h, row) {
+              return <div style="font-weight:700">{row.diff_share}</div>
+            }
+          },
+        ]
+      } else {
+        // 比較元テーブル
+        state.tableName = [
+          {
+            label: $t('$trend_table7'),
+            prop: 'title',
+            minWidth: '40%',
+            render(h, row) {
+              return <div style="font-weight:700">{row.title}</div>
+            }
+          },
+          {
+            label: $t('$scale_tablep5'),
+            minWidth: '60%',
+            children: [
+              {
+                label:
+                  props.showType === 'sales'
+                    ? $t('$trend_table4')
+                    : props.showType === 's_item_count'
+                    ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+                    : $t('$trend_table5'),
+                minWidth: '30%',
+                align: 'right',
+                fitColumn: true,
+                prop: props.showType
+              },
+              {
+                label: $t('$trend_table3'),
+                minWidth: '30%',
+                align: 'right',
+                fitColumn: true,
+                prop: props.showType + '_share'
+              }
+            ]
+          }
+        ]
+      }
+    }
+
+    nextTick(() => {
+      generateTableName()
       geneData()
     })
 
     function emitDownload(type) {
       emit('download', type)
+    }
+
+    function emitGetData(comparisonOption) {
+      emit('getData', comparisonOption)
     }
 
     const store = useStore()
@@ -191,6 +359,7 @@ export default {
     return {
       ...toRefs(state),
       emitDownload,
+      emitGetData,
       getAllAuth,
       getTableLabelText
     }
