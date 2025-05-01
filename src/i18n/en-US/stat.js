@@ -145,6 +145,7 @@ const scale = {
   $scale_tablep2: 'Sales Index',
   $scale_tablep3: 'Sales Volume Index',
   $scale_tablep4: 'By Category',
+  $scale_tablep5: 'Selected Period(Total)',
 
   $scale_bar4: 'Bar Chart',
   $scale_bar5: 'Number of Items Ranked (Total {value})',

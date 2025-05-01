@@ -145,6 +145,7 @@ const scale = {
   $scale_tablep2: '売上指数',
   $scale_tablep3: '販売指数',
   $scale_tablep4: 'ジャンル別',
+  $scale_tablep5: '指定期間(合計)',
 
   $scale_bar4: '棒グラフ',
   $scale_bar5: '商品ランク入り数(合計{value})',

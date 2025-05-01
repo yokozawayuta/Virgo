@@ -132,7 +132,7 @@ export default {
     nextTick(() => {
       state.tableName = [
         {
-          label: '',
+          label: $t('$trend_table7'),
           prop: 'title',
           minWidth: '40%',
           render(h, row) {
@@ -140,23 +140,29 @@ export default {
           }
         },
         {
-          label:
-            props.showType === 'sales'
-              ? $t('$trend_table4')
-              : props.showType === 's_item_count'
-              ? $t('$sku') + '(' + $t('$sku_unit') + ')'
-              : $t('$trend_table5'),
-          minWidth: '30%',
-          align: 'right',
-          fitColumn: true,
-          prop: props.showType
-        },
-        {
-          label: $t('$trend_table3'),
-          minWidth: '30%',
-          align: 'right',
-          fitColumn: true,
-          prop: props.showType + '_share'
+          label: $t('$scale_tablep5'),
+          minWidth: '60%',
+          children: [
+            {
+              label:
+                props.showType === 'sales'
+                  ? $t('$trend_table4')
+                  : props.showType === 's_item_count'
+                  ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+                  : $t('$trend_table5'),
+              minWidth: '30%',
+              align: 'right',
+              fitColumn: true,
+              prop: props.showType
+            },
+            {
+              label: $t('$trend_table3'),
+              minWidth: '30%',
+              align: 'right',
+              fitColumn: true,
+              prop: props.showType + '_share'
+            }
+          ]
         }
       ]
       geneData()
