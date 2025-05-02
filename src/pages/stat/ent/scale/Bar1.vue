@@ -246,6 +246,9 @@ export default {
           barCategoryGap: 40,
           data: comparisonCharts
         })
+
+        // 項目毎の高さを調整する
+        state.height = baseDatasets.length + (yAxisData.length * 1.5) * 28;
       } else {
         // 比較元グラフだけ表示する場合
         seriesData.push({
@@ -253,10 +256,10 @@ export default {
           barCategoryGap: 40,
           data: baseCharts
         })
-      }
 
-      // 項目毎の高さを調整する
-      state.height = baseDatasets.length * 28 * (props.isComparisonActive ? 1.5 : 1)
+        // 項目毎の高さを調整する
+        state.height = baseDatasets.length * 28;
+      }
 
       return {
         legend,
