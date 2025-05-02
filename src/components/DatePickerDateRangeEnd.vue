@@ -4,6 +4,7 @@
     type="date"
     :placeholder="placeholder"
     :disabled-date="disabledDateRange"
+    :disabled="!startDate"
     @change="onEndChange"
     :cell-class-name="cellClassName"
     class="form-md"
@@ -21,7 +22,7 @@ import { $t } from '@/boot/i18n'
 export default {
   name: 'DatePickerDateRangeEnd',
   props: {
-    startDate: { type: String, default: '' }, // 親から YYYYWW で渡す
+    startDate: { type: String, default: '' },
     market: { type: String, default: '' },
     monthList: { type: Array, default: () => [] }
   },
@@ -33,14 +34,12 @@ export default {
     })
     const validDateObj = reactive({ start: '', end: '' })
 
-    // 有効範囲の計算
     function updateValidDateObj() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       validDateObj.end = dayjs().subtract(daysBefore, 'day').endOf('day')
       validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
     }
 
-    // 初期値セット (マウント時のみ)
     function initDefaultDate() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       let d = dayjs().subtract(daysBefore, 'day')
@@ -51,7 +50,6 @@ export default {
       emit('update:dateType', 'week_b')
     }
 
-    // 7日ブロック判定
     function isValid7DayBlock(start, end) {
       const s = dayjs(start, 'YYYY-MM-DD')
       const e = dayjs(end, 'YYYY-MM-DD')
@@ -59,17 +57,13 @@ export default {
       return diff >= 6 && (diff + 1) % 7 === 0
     }
 
-    // リセット: 開始日 + 6日 を範囲内にクランプ
     function reset() {
       if (!props.startDate) {
         state.endDate = null
         emit('update:endDate', '')
         return
       }
-      // 想定終了日
       const d0 = dayjs(props.startDate, 'YYYY-MM-DD').add(6, 'day')
-
-      // 選択不可 or 7日単位ルール外なら空白に戻す
       if (
         d0.isBefore(validDateObj.start) ||
         d0.isAfter(validDateObj.end) ||
@@ -79,17 +73,12 @@ export default {
         emit('update:endDate', '')
         return
       }
-
-      // 問題なければ通常どおりセット
       state.endDate = d0.toDate()
       emit('update:endDate', d0.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
-
-    // ② expose で外部に公開
     expose({ reset })
 
-    // カレンダー選択不可ロジック
     function disabledDateRange(time) {
       const d = dayjs(time)
       if (d.isBefore(validDateObj.start) || d.isAfter(validDateObj.end))
@@ -98,14 +87,12 @@ export default {
       return !isValid7DayBlock(props.startDate, d.format('YYYY-MM-DD'))
     }
 
-    // セルハイライト: 7日区切り
     function cellClassName({ date, type }) {
       if (type !== 'date' || !props.startDate) return ''
       const diff = dayjs(date).diff(dayjs(props.startDate, 'YYYY-MM-DD'), 'day')
       return diff >= 6 && (diff + 1) % 7 === 0 ? 'end-highlight' : ''
     }
 
-    // ユーザー選択時
     function onEndChange(date) {
       if (!date) return
       const d = dayjs(date)
@@ -119,7 +106,6 @@ export default {
       emit('update:dateType', 'week_b')
     }
 
-    // 初期化: マウント時に有効範囲 → 初期値
     watch(
       () => [props.market, props.monthList],
       () => {
@@ -129,11 +115,13 @@ export default {
       { immediate: true }
     )
 
-    // 開始日変更時のみ不正ならリセット
     watch(
       () => props.startDate,
       (newStart) => {
-        if (
+        if (!newStart) {
+          state.endDate = null
+          emit('update:endDate', '')
+        } else if (
           !isValid7DayBlock(newStart, dayjs(state.endDate).format('YYYY-MM-DD'))
         ) {
           reset()
@@ -152,7 +140,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-::v-deep .el-date-editor {
+:deep(.el-date-editor) {
   --el-date-editor-width: 180px;
 }
 </style>

@@ -2,9 +2,11 @@
   <el-date-picker
     v-model="singleDate"
     type="date"
+    clearable
     :placeholder="placeholder"
     :disabled-date="disabledDateRange"
     @change="onStartChange"
+    @clear="onStartClear"
     class="form-md"
   />
 </template>
@@ -30,9 +32,8 @@ export default {
     })
     const validDateObj = reactive({ start: '', end: '' })
 
-    // 契約内の最小／最大を算出
     function updateValidDateObj() {
-      const daysBefore = props.market === 'amazon' ? 5 : 3
+      const daysBefore = props.market === 'amazon' ? 3 : 5
       const maxDate = dayjs().subtract(daysBefore, 'day').endOf('day')
       validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM')
         .startOf('month')
@@ -41,34 +42,43 @@ export default {
       initDefaultDate(daysBefore)
     }
 
-    // 初期表示日を market ごとにズラしてセット
     function initDefaultDate(daysBefore) {
-      // さらに6日分さかのぼる
       const offset = daysBefore + 6
       let d = dayjs().subtract(offset, 'day')
       if (d.isBefore(validDateObj.start)) d = dayjs(validDateObj.start)
       if (d.isAfter(validDateObj.end)) d = dayjs(validDateObj.end)
       state.singleDate = d.toDate()
-      // 初期選択時にも emit
       emit('update:startDate', d.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
 
-    // 監視して契約範囲更新時に再計算
+    function onStartClear() {
+      state.singleDate = null
+      emit('update:startDate', '')
+      emit('update:dateType', '')
+    }
+
     watch(() => [props.market, props.monthList], updateValidDateObj, {
       immediate: true
     })
 
-    // 契約外を無効化
+    watch(
+      () => state.singleDate,
+      (val) => {
+        if (!val) {
+          emit('update:startDate', '')
+          emit('update:dateType', '')
+        }
+      }
+    )
+
     function disabledDateRange(time) {
       const d = dayjs(time)
       return d.isBefore(validDateObj.start) || d.isAfter(validDateObj.end)
     }
 
-    // 開始日が選ばれた瞬間
     function onStartChange(date) {
       if (!date) return
-      // YYYYMMWW → 週次B 固定
       emit('update:startDate', dayjs(date).format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
@@ -76,14 +86,15 @@ export default {
     return {
       ...toRefs(state),
       disabledDateRange,
-      onStartChange
+      onStartChange,
+      onStartClear
     }
   }
 }
 </script>
 
 <style scoped lang="scss">
-::v-deep .el-date-editor {
+:deep(.el-date-editor) {
   --el-date-editor-width: 180px;
 }
 </style>
