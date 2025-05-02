@@ -212,13 +212,16 @@ export default {
       series: []
     }
 
-    function geneData(listData = props.data.list) {
+    function geneData(listData = props.data.list, isCompDrawing) {
       const seriesData = []
       const list = cloneDeep(listData)
       const data = []
       if (props.containOther) {
-        if (props.data.total_data) {
+        if (!isCompDrawing && props.data.total_data) {
           list.push(props.data.total_data.other_sum)
+        }
+        if (isCompDrawing && props.comparisonData.total_data) {
+          list.push(props.comparisonData.total_data.other_sum)
         }
       }
       list.forEach((item) => {
@@ -274,7 +277,7 @@ export default {
 
       const { mergeOption, init } = chartInstance
 
-      const { seriesData } = geneData(listData)
+      const { seriesData } = geneData(listData, isCompDrawing)
       option.series = seriesData
 
       mergeOption(option)
