@@ -199,52 +199,68 @@ export default {
       const seriesData = []
       const yAxisData = []
 
-      const list = props.data.list
+      // 比較元チャートのラベリング
       const label = getLabel(props.showType)
-
       legend.push({
         title: label,
         name: label,
         isActive: true
       })
 
-      const { chartValues: data, mappedValues: listMap } = getBaseChartData(list, props.showType);
+      // 比較元チャート用のデータを取得する
+      const baseDatasets = props.data.list
+      const { baseCharts, mappedBaseCharts } = getBaseChartData(baseDatasets, props.showType);
 
-      yAxisData.push(...list.map(item => item.title));
-      seriesData.push({
-        name: label,
-        barCategoryGap: 40,
-        data
-      })
+      // Y 軸に追加する
+      yAxisData.push(...baseDatasets.map(item => item.title));
 
-      // 比較グラフ用
+      // 比較元と比較先グラフを表示する場合
       if (props.isComparisonActive) {
-        const list2 = props.comparisonData.list
-
+        // 比較先用のラベリング
         const comparisonLabel = getComparisonLabel(label, state.selectedComparisonOption);
-
         legend.push({
           title: comparisonLabel,
           name: comparisonLabel,
           isActive: true,
         })
 
-        const { data: comparisonData, newYAxisItems } = mergeChartData(data, listMap, list2, props.showType)
+        // 比較元と比較先チャート用のデータを取得する
+        const comparisonDatasets = props.comparisonData.list
+        const { baseCharts: convertedBaseCharts, comparisonCharts, newYAxisItems } =
+          getChartsData(baseDatasets, baseCharts, mappedBaseCharts, comparisonDatasets, props.showType)
 
         // 新しい項目がある場合は Y 軸に追加する
         if (newYAxisItems.length > 0) {
           yAxisData.push(...newYAxisItems)
         }
 
+        // 比較元チャートのデータを登録する
+        seriesData.push({
+          name: label,
+          barCategoryGap: 40,
+          data: convertedBaseCharts
+        })
+        // 比較先チャートのデータを登録する
         seriesData.push({
           name: comparisonLabel,
           barCategoryGap: 40,
-          data: comparisonData
+          data: comparisonCharts
         })
+
+        // 項目毎の高さを調整する
+        state.height = baseDatasets.length + (yAxisData.length * 1.5) * 28;
+      } else {
+        // 比較元グラフだけ表示する場合
+        seriesData.push({
+          name: label,
+          barCategoryGap: 40,
+          data: baseCharts
+        })
+
+        // 項目毎の高さを調整する
+        state.height = baseDatasets.length * 28;
       }
 
-
-      state.height = list.length * 28 * (props.isComparisonActive ? 1.5 : 1)
       return {
         legend,
         seriesData,
@@ -277,65 +293,65 @@ export default {
     }
 
     /**
-     * 比較元用のデータを返却する
+     * 比較元チャート用のデータを返却する
      *
      * @param dataSources
      * @param showType
-     * @returns {{chartValues: *[], mappedValues: Map<any, any>}}
+     * @returns {{baseCharts: *[], mappedBaseCharts: Map<any, any>}}
      */
     function getBaseChartData(dataSources, showType) {
-      const chartValues = [];
-      const mappedValues = new Map();
+      const baseCharts = [];
+      const mappedBaseCharts = new Map();
 
       dataSources.forEach((dataSource) => {
-        chartValues.push({ value: dataSource[showType], info: dataSource.info });
-        mappedValues.set(dataSource.info.cid_path, dataSource);
+        baseCharts.push({ value: dataSource[showType], info: dataSource.info });
+        mappedBaseCharts.set(dataSource.title, dataSource);
       });
 
-      return { chartValues, mappedValues };
+      return { baseCharts, mappedBaseCharts };
     }
 
     /**
-     * 比較元と比較先データのマージ
+     * 比較元と比較先チャート用のデータを返却する
      *
-     * @param baseValues
-     * @param mappedBaseValues
+     * @param baseDatasets
+     * @param baseCharts
+     * @param mappedBaseCharts
      * @param comparisonValues
      * @param showType
-     * @returns {{data: *[], newYAxisItems: *[]}}
+     * @returns {{baseCharts, comparisonCharts: *[], newYAxisItems: *[]}}
      */
-    function mergeChartData(baseValues, mappedBaseValues, comparisonValues, showType) {
-      const data = [];
+    function getChartsData(baseDatasets, baseCharts, mappedBaseCharts, comparisonValues, showType) {
+      const comparisonCharts = [];
+      const mappedComparisonCharts = new Map();
       const newYAxisItems = [];
-      const mappedComparisonValues = new Map();
 
       // 比較データのマッピングを作成
       comparisonValues.forEach((item) => {
-        mappedComparisonValues.set(item.info.cid_path, item);
+        mappedComparisonCharts.set(item.title, item);
       });
 
-      baseValues.forEach((item) => {
-        const matched = mappedComparisonValues.get(item.info.cid_path);
+      baseDatasets.forEach((data) => {
+        const matched = mappedComparisonCharts.get(data.title);
         if (matched) {
           // 比較元のジャンルが比較先に存在する場合, 比較先の値をそのまま追加する
-          data.push({ value: matched[showType], info: matched.info });
+          comparisonCharts.push({ value: matched[showType], info: matched.info });
         } else {
           // 比較元のジャンルが比較先に存在しない場合, 比較先の値を 0 で追加する
-          data.push({ value: 0, info: item.info });
+          comparisonCharts.push({ value: 0, info: data.info });
         }
       });
 
       comparisonValues.forEach((comparisonValue) => {
-        if (!mappedBaseValues.has(comparisonValue.info.cid_path)) {
+        // 比較元に存在せず比較先にだけ存在するジャンルの場合, 比較元は 0 で追加する
+        if (!mappedBaseCharts.has(comparisonValue.title)) {
           newYAxisItems.push(comparisonValue.title);
-          // 比較元に存在せず比較先にだけ存在するジャンルの場合, 比較元は 0 で追加する
-          baseValues.push(comparisonValue);
-          data.push({ value: comparisonValue[showType], info: comparisonValue.info });
+          baseCharts.push({ value: 0, info: comparisonValue.info }) // 比較元
+          comparisonCharts.push({ value: comparisonValue[showType], info: comparisonValue.info }); // 比較先
         }
       });
 
-      return { data, newYAxisItems };
-
+      return { baseCharts, comparisonCharts, newYAxisItems };
     }
 
     function emitDownload(type) {
