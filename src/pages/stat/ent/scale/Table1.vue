@@ -225,10 +225,10 @@ export default {
         });
 
         // 集計行を末尾に移動させる
-        const specialTitles = ['指定条件累計', 'ジャンル累計', 'ジャンル累計(重複CUT)'];
-        const specialRows = state.result.filter(item => specialTitles.includes(item.title));
-        const normalRows = state.result.filter(item => !specialTitles.includes(item.title));
-        state.result = [...normalRows, ...specialRows];
+        const summaryTitles = ['指定条件累計', 'ジャンル累計', 'ジャンル累計(重複CUT)'];
+        const summaryRows = state.result.filter(item => summaryTitles.includes(item.title));
+        const otherRows = state.result.filter(item => !summaryTitles.includes(item.title));
+        state.result = [...otherRows, ...summaryRows];
       } else {
         // 「比較する」にチェックが入っていない場合. 比較元テーブル用のデータを構築する
         dataTmp.forEach((item, index) => {
