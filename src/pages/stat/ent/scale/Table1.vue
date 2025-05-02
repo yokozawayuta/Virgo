@@ -141,7 +141,7 @@ export default {
 
       // 「比較する」にチェックが入っている場合. 比較元と比較先テーブル用のデータを構築する
       if (props.isComparisonActive) {
-        const comparisonDataTmp = cloneDeep(props.comparisonData.list || [])
+        const comparisonDataTmp = cloneDeep(props.comparisonData.list)
 
         if (props.comparisonData.total_data) {
           if (props.segmentType === 'maker') {
@@ -154,40 +154,81 @@ export default {
           comparisonDataTmp.push(props.comparisonData.total_data.category_sum_cut)
         }
 
-        const comparisonDataMap = {}
+        const comparisonDataMap = new Map();
         comparisonDataTmp.forEach(item => {
-          comparisonDataMap[item.title] = item
+          comparisonDataMap.set(item.title, item);
         })
 
-        dataTmp.forEach((item, index) => {
-          const comparisonItem = comparisonDataMap[item.title] || {}
+        dataTmp.forEach((item) => {
+          const baseValue = item[props.showType];
+          const baseShare = item[props.showType + '_share'];
 
-          const diffValue = item[props.showType] - comparisonItem[props.showType] || 0;
+          const matched = comparisonDataMap.get(item.title);
+          const comparisonValue = matched ? matched[props.showType] : 0;
+          const comparisonShare = matched ? matched[props.showType + '_share'] : 0;
+
+          const diffValue = baseValue - comparisonValue;
           const diffValueFormatted = props.showType === 'sales' ? numFormat(diffValue / 1000) : numFormat(diffValue);
-          const diffShare = item[props.showType + '_share'] - comparisonItem[props.showType + '_share'] || 0
-          const diffShareFormatted = getShare(diffShare, '-')
+          const diffShare = baseShare - comparisonShare;
+          const diffShareFormatted = getShare(diffShare, '-');
 
-          const dataObj = {
+          const baseData = {
             title: item.title,
             // 比較元データ
-            [props.showType]: props.showType === 'sales' ? numFormat(item[props.showType] / 1000) : numFormat(item[props.showType]),
-            [props.showType + '_o']: item[props.showType],
-            [props.showType + '_share']: getShare(item[props.showType + '_share'], '-'),
-            [props.showType + '_share_o']: item[props.showType + '_share'],
+            [props.showType]: props.showType === 'sales' ? numFormat(baseValue / 1000) : numFormat(baseValue),
+            [props.showType + '_o']: baseValue,
+            [props.showType + '_share']: getShare(baseShare, '-'),
+            [props.showType + '_share_o']: baseShare,
             // 比較先データ
-            ['comparison_' + props.showType]: props.showType === 'sales' ? numFormat(comparisonItem[props.showType] / 1000) : numFormat(comparisonItem[props.showType]),
-            ['comparison_' + props.showType + '_o']: comparisonItem['comparison_' + props.showType],
-            ['comparison_' + props.showType + '_share']: getShare(comparisonItem[props.showType + '_share'], '-'),
-            ['comparison_' + props.showType + '_share_o']: comparisonItem[props.showType + '_share'],
+            ['comparison_' + props.showType]: props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
+            ['comparison_' + props.showType + '_o']: comparisonValue,
+            ['comparison_' + props.showType + '_share']: getShare(comparisonShare, '-'),
+            ['comparison_' + props.showType + '_share_o']: comparisonShare,
             // 比較元と比較先との差分データ
             'diff_value': diffValueFormatted,
-            // 'diff_value_o': diffValue,
+            'diff_value_o': diffValue,
             'diff_share': diffShareFormatted,
-            // 'diff_share_o': diffShare
+            'diff_share_o': diffShare
           }
-          state.result.push(dataObj)
+          state.result.push(baseData)
         });
-        console.log(state.result);
+
+        const baseDataMap = new Map();
+        dataTmp.forEach(item => {
+          baseDataMap.set(item.title, item);
+        })
+
+        comparisonDataTmp.forEach((item) => {
+          // 比較元に存在せず比較先にだけ存在する場合, 比較元は 0 で追加する
+          if (!baseDataMap.has(item.title)) {
+
+            const comparisonValue = item[props.showType];
+            const comparisonShare = item[props.showType + '_share'];
+
+            const comparison = {
+              title: item.title,
+              [props.showType]: 0,
+              [props.showType + '_o']: 0,
+              [props.showType + '_share']: 0,
+              [props.showType + '_share_o']: 0,
+              ['comparison_' + props.showType]: props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
+              ['comparison_' + props.showType + '_o']: comparisonValue,
+              ['comparison_' + props.showType + '_share']: getShare(comparisonShare, '-'),
+              ['comparison_' + props.showType + '_share_o']: comparisonShare,
+              'diff_value': props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
+              'diff_value_o': comparisonValue,
+              'diff_share': getShare(comparisonShare, '-'),
+              'diff_share_o': comparisonShare
+            }
+            state.result.push(comparison);
+          }
+        });
+
+        // 集計行を末尾に移動させる
+        const specialTitles = ['指定条件累計', 'ジャンル累計', 'ジャンル累計(重複CUT)'];
+        const specialRows = state.result.filter(item => specialTitles.includes(item.title));
+        const normalRows = state.result.filter(item => !specialTitles.includes(item.title));
+        state.result = [...normalRows, ...specialRows];
       } else {
         // 「比較する」にチェックが入っていない場合. 比較元テーブル用のデータを構築する
         dataTmp.forEach((item, index) => {
