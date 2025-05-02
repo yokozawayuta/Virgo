@@ -461,11 +461,17 @@ export default {
       handleChangePanelCondition()
     })
 
+    // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
+    // 1. ウォッチャーが乱立していて責務があいまい
+    // 2. 古い props ⇄ state 循環の発生
+    // 3. date_type と watcher のマッピング不整合
     watch(
       () => props.condition,
-      () => {
-        state.date_start = props.condition.date_start
-        state.date_end = props.condition.date_end
+      (newCond, oldCond) => {
+        if (state.periodType === (newCond.date_type === 'month' ? 30 : 1)) {
+          state.date_start = props.condition.date_start
+          state.date_end = props.condition.date_end
+        }
         state.show_type = props.condition.show_type
         state.segment_type = props.condition.segment_type
         state.group_type = props.condition.group_type
@@ -504,15 +510,9 @@ export default {
 
     function handlePeriodTypeChange(val) {
       state.periodType = val
-      const map = {
-        1: 'week_a',
-        2: 'week_b',
-        30: 'month'
-      }
-      const newDateType = map[val] || 'month'
-      state.date_type = newDateType
-
-      emit('onChangeBasicState', state)
+      const map = { 1: 'week_a', 2: 'week_b', 30: 'month' }
+      state.date_type = map[val] || 'month'
+      emit('onChangeBasicState', { ...state })
     }
 
     function isValid7DayBlock(start, end) {
@@ -522,6 +522,10 @@ export default {
       return diff >= 6 && (diff + 1) % 7 === 0
     }
 
+    // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
+    // 1. ウォッチャーが乱立していて責務があいまい
+    // 2. 古い props ⇄ state 循環の発生
+    // 3. date_type と watcher のマッピング不整合
     watch(
       () => state.date_start,
       (newStart) => {
@@ -532,6 +536,10 @@ export default {
       }
     )
 
+    // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
+    // 1. ウォッチャーが乱立していて責務があいまい
+    // 2. 古い props ⇄ state 循環の発生
+    // 3. date_type と watcher のマッピング不整合
     watch(
       () => state.date_end,
       (newEnd) => {
@@ -544,6 +552,19 @@ export default {
           state.date_type = 'week_b'
           emit('onChangeBasicState', { ...state })
         }
+      }
+    )
+
+    // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
+    // 1. ウォッチャーが乱立していて責務があいまい
+    // 2. 古い props ⇄ state 循環の発生
+    // 3. date_type と watcher のマッピング不整合
+    watch(
+      () => state.periodType,
+      (newType, oldType) => {
+        state.date_start = ''
+        state.date_end = ''
+        emit('onChangeBasicState', { ...state })
       }
     )
 
