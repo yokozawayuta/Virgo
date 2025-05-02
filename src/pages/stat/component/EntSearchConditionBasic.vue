@@ -274,13 +274,13 @@ export default {
         periodOptions: [
           {
             // 情報の集計粒度のリスト
-            value: 1, // 週間統計の場合、日付形式は「DatePicker-ymd」形式に設定させる 周起始日（1～7） monday
+            value: 1,
             label: $t('$weekly') + 'A',
             remark: $t('$52weeks') + ':' + $t('$monday') + '~' + $t('$sunday')
           },
           {
             // 情報の集計粒度のリスト
-            value: 2, // 週間統計の場合、日付形式は「DatePicker-ymd」形式に設定させる 周起始日（1～7） monday
+            value: 2,
             label: $t('$weekly') + 'B',
             remark: $t('$freeSelect')
           },
@@ -396,10 +396,7 @@ export default {
         unique_key: '',
         title: $t('$condition5')
       })
-
-      // ジャンル選択時に日付選択可能範囲をリセット
       resetSelectableMonthRange(selectedMenu.dateStart, selectedMenu.dateEnd)
-
       state.genreArr = newGenreArr
       emit('onChangeBasicState', state)
     }
@@ -407,8 +404,6 @@ export default {
     function resetSelectableMonthRange(dateStart, dateEnd) {
       const monthRange = getMonthsInRange(dateStart, dateEnd)
       state.genreMonthList = monthRange
-
-      // もし選択されている月が選択可能範囲外の場合、範囲内の月に変更する
       if (!monthRange.find((month) => month === state.date_start)) {
         state.date_start = monthRange[0]
       }
@@ -466,7 +461,6 @@ export default {
       handleChangePanelCondition()
     })
 
-    // 保存条件が適応された際に、stateを更新する
     watch(
       () => props.condition,
       () => {
@@ -479,30 +473,20 @@ export default {
       }
     )
 
-    // ① セレクタ変更時
     watch(
       () => state.periodType,
       (val) => {
-        // FIXME: とりあえず week にしている
-        // state.date_type = val === 1 ? 'week_a' : val === 2 ? 'week_b' : 'month'
-        state.date_type = val === 1 ? 'week' : val === 2 ? 'week' : 'month'
+        state.date_type = val === 1 ? 'week_a' : val === 2 ? 'week_b' : 'month'
         emit('onChangeBasicState', { ...state })
       }
     )
-    // ② 日付選択後
+
     watch([() => state.date_start, () => state.date_end], () => {
-      // FIXME: とりあえず week にしている
-      // state.date_type =
-      //   state.periodType === 1
-      //     ? 'week_a'
-      //     : state.periodType === 2
-      //     ? 'week_b'
-      //     : 'month'
       state.date_type =
         state.periodType === 1
-          ? 'week'
+          ? 'week_a'
           : state.periodType === 2
-          ? 'week'
+          ? 'week_b'
           : 'month'
       emit('onChangeBasicState', { ...state })
     })
@@ -518,23 +502,11 @@ export default {
       return locale.value
     })
 
-    /**
-     * periodType が変わったら
-     * 1→week_a, 2→week_b, 30→month にマッピングして:
-     *  1) ローカル state.date_type を差し替え
-     *  2) 親に文字列を emit
-     */
     function handlePeriodTypeChange(val) {
       state.periodType = val
-      // FIXME: とりあえず week にしてるだけ
-      // const map = {
-      //   1: 'week_a',
-      //   2: 'week_b',
-      //   30: 'month'
-      // }
       const map = {
-        1: 'week',
-        2: 'week',
+        1: 'week_a',
+        2: 'week_b',
         30: 'month'
       }
       const newDateType = map[val] || 'month'
@@ -543,7 +515,6 @@ export default {
       emit('onChangeBasicState', state)
     }
 
-    // 7日区切りか？を判定するヘルパー
     function isValid7DayBlock(start, end) {
       const s = dayjs(start, 'YYYY-MM-DD')
       const e = dayjs(end, 'YYYY-MM-DD')
@@ -551,29 +522,20 @@ export default {
       return diff >= 6 && (diff + 1) % 7 === 0
     }
 
-    // ————— watch: state.date_start が変わったら state.date_end をチェック —————
     watch(
       () => state.date_start,
       (newStart) => {
-        // end が未設定なら何もしない
         if (!state.date_end) return
-        // ルール外なら start+6日 をセット
         if (!isValid7DayBlock(newStart, state.date_end)) {
-          // const resetEnd = dayjs(newStart).add(6, 'day').format('YYYY-MM-DD')
-          // state.date_end = resetEnd
-          // state.date_type = 'week_b'
-          // emit('onChangeBasicState', { ...state })
           endPicker.value?.reset()
         }
       }
     )
 
-    // ————— watch: state.date_end が変わったら state.date_start をチェック —————
     watch(
       () => state.date_end,
       (newEnd) => {
         if (!state.date_start) return
-
         if (!isValid7DayBlock(state.date_start, newEnd)) {
           const resetStart = dayjs(newEnd)
             .subtract(6, 'day')
