@@ -212,6 +212,7 @@ export default {
           const baseShare = item[props.showType + '_share'];
 
           const matched = comparisonDataMap.get(item.title);
+          const hasComparisonData = props.comparisonData.list && props.comparisonData.list.length > 0;
           const comparisonValue = matched ? matched[props.showType] : 0;
           const comparisonShare = matched ? matched[props.showType + '_share'] : 0;
 
@@ -219,6 +220,10 @@ export default {
           const diffValueFormatted = props.showType === 'sales' ? numFormat(diffValue / 1000) : numFormat(diffValue);
           const diffShare = baseShare - comparisonShare;
           const diffShareFormatted = getShare(diffShare, '-');
+
+          // Display values
+          const comparisonValueDisplay = matched ? (props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue)) : (hasComparisonData ? (props.showType === 'sales' ? numFormat(0 / 1000) : numFormat(0)) : "-");
+          const comparisonShareDisplay = matched ? getShare(comparisonShare, '-') : (hasComparisonData ? getShare(0, '-') : "-");
 
           const baseData = {
             title: item.title,
@@ -228,9 +233,9 @@ export default {
             [props.showType + '_share']: getShare(baseShare, '-'),
             [props.showType + '_share_o']: baseShare,
             // 比較先データ
-            ['comparison_' + props.showType]: props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
+            ['comparison_' + props.showType]: comparisonValueDisplay,
             ['comparison_' + props.showType + '_o']: comparisonValue,
-            ['comparison_' + props.showType + '_share']: getShare(comparisonShare, '-'),
+            ['comparison_' + props.showType + '_share']: comparisonShareDisplay,
             ['comparison_' + props.showType + '_share_o']: comparisonShare,
             // 比較元と比較先との差分データ
             'diff_value': diffValueFormatted,
@@ -253,6 +258,11 @@ export default {
 
               const comparisonValue = item[props.showType];
               const comparisonShare = item[props.showType + '_share'];
+              const hasComparisonData = props.comparisonData.list && props.comparisonData.list.length > 0;
+
+              // Display values
+              const comparisonValueDisplay = hasComparisonData ? (props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue)) : "-";
+              const comparisonShareDisplay = hasComparisonData ? getShare(comparisonShare, '-') : "-";
 
               const comparison = {
                 title: item.title,
@@ -260,9 +270,9 @@ export default {
                 [props.showType + '_o']: 0,
                 [props.showType + '_share']: 0,
                 [props.showType + '_share_o']: 0,
-                ['comparison_' + props.showType]: props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
+                ['comparison_' + props.showType]: comparisonValueDisplay,
                 ['comparison_' + props.showType + '_o']: comparisonValue,
-                ['comparison_' + props.showType + '_share']: getShare(comparisonShare, '-'),
+                ['comparison_' + props.showType + '_share']: comparisonShareDisplay,
                 ['comparison_' + props.showType + '_share_o']: comparisonShare,
                 'diff_value': props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
                 'diff_value_o': comparisonValue,
