@@ -38,7 +38,7 @@
             <div
               :id="compChartId + 'line1'"
               class="chart-content"
-              v-if="!showNoData"
+              v-if="comparisonData.list && comparisonData.list.length > 0"
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
           </template>
@@ -407,5 +407,12 @@ export default {
 
 .comparison-option-select {
   margin-right: 3px;
+}
+
+.showNoData {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 500px;
 }
 </style>
