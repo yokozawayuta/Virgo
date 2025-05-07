@@ -351,24 +351,6 @@ export default {
       }
     ]
 
-    watch(
-      () => props.initialGenreData,
-      (newGenreData) => {
-        state.genreData = newGenreData
-      }
-    )
-    watch(
-      () => props.initialTagData,
-      (newTagData) => {
-        state.tagData = newTagData
-      }
-    )
-    watch(
-      () => [state.date_start, state.date_end],
-      () => {
-        handleChangePanelCondition()
-      }
-    )
     const selectedStartDate = computed({
       get: () => state.date_start,
       set: (newVal) => {
@@ -398,7 +380,7 @@ export default {
       })
       resetSelectableMonthRange(selectedMenu.dateStart, selectedMenu.dateEnd)
       state.genreArr = newGenreArr
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
     function resetSelectableMonthRange(dateStart, dateEnd) {
@@ -445,57 +427,23 @@ export default {
 
     function handleChangeShowType(value) {
       state.show_type = value
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
     function handleSelectTag(tagData) {
       state.tagData = tagData
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
     function handleChangePanelCondition() {
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
-    onMounted(() => {
-      handleChangePanelCondition()
-    })
-
-    // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
-    // 1. ウォッチャーが乱立していて責務があいまい
-    // 2. 古い props⇄state 循環の発生
-    // 3. date_type と watcher のマッピング不整合
-    watch(
-      () => props.condition,
-      (newCond, oldCond) => {
-        if (state.periodType === (newCond.date_type === 'month' ? 30 : 1)) {
-          state.date_start = props.condition.date_start
-          state.date_end = props.condition.date_end
-        }
-        state.show_type = props.condition.show_type
-        state.segment_type = props.condition.segment_type
-        state.group_type = props.condition.group_type
-        state.price_segment_num = props.condition.price_segment_num
-      }
-    )
-
-    watch(
-      () => state.periodType,
-      (val) => {
-        state.date_type = val === 1 ? 'week_a' : val === 2 ? 'week_b' : 'month'
-        emit('onChangeBasicState', { ...state })
-      }
-    )
-
-    watch([() => state.date_start, () => state.date_end], () => {
-      state.date_type =
-        state.periodType === 1
-          ? 'week_a'
-          : state.periodType === 2
-          ? 'week_b'
-          : 'month'
-      emit('onChangeBasicState', { ...state })
-    })
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
 
     const isPriceSegmentNumActivated = computed(() => {
       return (
@@ -510,8 +458,11 @@ export default {
 
     function handlePeriodTypeChange(val) {
       state.periodType = val
-      const map = { 1: 'week_a', 2: 'week_b', 30: 'month' }
-      state.date_type = map[val] || 'month'
+      state.date_type = TYPE_MAP[val] || 'month'
+
+      state.date_start = ''
+      state.date_end = ''
+
       emit('onChangeBasicState', { ...state })
     }
 
@@ -522,10 +473,71 @@ export default {
       return diff >= 6 && (diff + 1) % 7 === 0
     }
 
-    // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
-    // 1. ウォッチャーが乱立していて責務があいまい
-    // 2. 古い props⇄state 循環の発生
-    // 3. date_type と watcher のマッピング不整合
+    onMounted(() => {
+      handleChangePanelCondition()
+    })
+
+    watch(
+      () => props.initialGenreData,
+      (newGenreData) => {
+        state.genreData = newGenreData
+      }
+    )
+
+    watch(
+      () => props.initialTagData,
+      (newTagData) => {
+        state.tagData = newTagData
+      }
+    )
+
+    watch(
+      () => [state.date_start, state.date_end, state.periodType],
+      ([newStart, newEnd, period]) => {
+        if (period === 30) {
+          let updated = false
+          if (newStart && /^\d{4}-\d{2}-\d{2}$/.test(newStart)) {
+            const fixed = dayjs(newStart, 'YYYY-MM-DD').format('YYYY-MM')
+            state.date_start = fixed
+            updated = true
+          }
+          if (newEnd && /^\d{4}-\d{2}-\d{2}$/.test(newEnd)) {
+            const fixed = dayjs(newEnd, 'YYYY-MM-DD').format('YYYY-MM')
+            state.date_end = fixed
+            updated = true
+          }
+          if (updated) {
+            state.date_type = TYPE_MAP[period]
+            handleChangePanelCondition()
+          }
+          return
+        }
+        if (!newStart || !newEnd) return
+        state.date_type = TYPE_MAP[period]
+        handleChangePanelCondition()
+      }
+    )
+
+    watch(
+      () => props.condition,
+      (newCond, oldCond) => {
+        state.show_type = props.condition.show_type
+        state.segment_type = props.condition.segment_type
+        state.group_type = props.condition.group_type
+        state.price_segment_num = props.condition.price_segment_num
+      }
+    )
+
+    watch(
+      () => state.periodType,
+      (newType) => {
+        state.date_type = TYPE_MAP[newType]
+        state.date_start = ''
+        state.date_end = ''
+        emit('onChangeBasicState', { ...state })
+      }
+    )
+
     watch(
       () => state.date_start,
       (newStart) => {
@@ -536,10 +548,6 @@ export default {
       }
     )
 
-    // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
-    // 1. ウォッチャーが乱立していて責務があいまい
-    // 2. 古い props⇄state 循環の発生
-    // 3. date_type と watcher のマッピング不整合
     watch(
       () => state.date_end,
       (newEnd) => {
@@ -549,22 +557,8 @@ export default {
             .subtract(6, 'day')
             .format('YYYY-MM-DD')
           state.date_start = resetStart
-          state.date_type = 'week_b'
           emit('onChangeBasicState', { ...state })
         }
-      }
-    )
-
-    // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
-    // 1. ウォッチャーが乱立していて責務があいまい
-    // 2. 古い props⇄state 循環の発生
-    // 3. date_type と watcher のマッピング不整合
-    watch(
-      () => state.periodType,
-      (newType, oldType) => {
-        state.date_start = ''
-        state.date_end = ''
-        emit('onChangeBasicState', { ...state })
       }
     )
 

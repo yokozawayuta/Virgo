@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch, onMounted } from 'vue'
 
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
@@ -32,19 +32,67 @@ export default {
       endDate: '',
       placeholder: $t('$weekPickerPlaceholder')
     })
-    const validDateObj = reactive({ start: '', end: '' })
+
+    const validDateObj = { start: dayjs(), end: dayjs() }
+
+    function computeValidRange() {
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      validDateObj.end = dayjs().subtract(daysBefore, 'day').endOf('day')
+
+      const contractStart = dayjs(props.monthList[0], 'YYYY-MM').startOf(
+        'month'
+      )
+      const halfYearAgo = dayjs().subtract(6, 'month').startOf('day')
+
+      validDateObj.start = contractStart.isAfter(halfYearAgo)
+        ? contractStart
+        : halfYearAgo
+    }
 
     function updateValidDateObj() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       validDateObj.end = dayjs().subtract(daysBefore, 'day').endOf('day')
-      validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
+      const halfYearAgo = dayjs().subtract(6, 'month').startOf('day')
+      const contractStart = dayjs(props.monthList[0], 'YYYY-MM').startOf(
+        'month'
+      )
+      validDateObj.start = contractStart.isAfter(halfYearAgo)
+        ? contractStart.format('YYYY-MM-DD')
+        : halfYearAgo.format('YYYY-MM-DD')
     }
 
     function initDefaultDate() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       let d = dayjs().subtract(daysBefore, 'day')
+
       if (d.isAfter(validDateObj.end)) d = validDateObj.end
       if (d.isBefore(validDateObj.start)) d = validDateObj.start
+
+      state.endDate = d.toDate()
+      emit('update:endDate', d.format('YYYY-MM-DD'))
+      emit('update:dateType', 'week_b')
+    }
+
+    function resetToStartPlus6() {
+      if (!props.startDate) {
+        state.endDate = null
+        emit('update:endDate', '')
+        return
+      }
+      const d = dayjs(props.startDate, 'YYYY-MM-DD').add(6, 'day')
+
+      const diff = d.diff(dayjs(props.startDate, 'YYYY-MM-DD'), 'day')
+      if (
+        d.isBefore(validDateObj.start) ||
+        d.isAfter(validDateObj.end) ||
+        diff < 6 ||
+        (diff + 1) % 7 !== 0
+      ) {
+        state.endDate = null
+        emit('update:endDate', '')
+        return
+      }
+
       state.endDate = d.toDate()
       emit('update:endDate', d.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
@@ -84,7 +132,9 @@ export default {
       if (d.isBefore(validDateObj.start) || d.isAfter(validDateObj.end))
         return true
       if (!props.startDate) return true
-      return !isValid7DayBlock(props.startDate, d.format('YYYY-MM-DD'))
+
+      const diff = d.diff(dayjs(props.startDate, 'YYYY-MM-DD'), 'day')
+      return diff < 6 || (diff + 1) % 7 !== 0
     }
 
     function cellClassName({ date, type }) {
@@ -96,9 +146,11 @@ export default {
     function onEndChange(date) {
       if (!date) return
       const d = dayjs(date)
-      if (!isValid7DayBlock(props.startDate, d.format('YYYY-MM-DD'))) {
+      const diff = d.diff(dayjs(props.startDate, 'YYYY-MM-DD'), 'day')
+      if (diff < 6 || (diff + 1) % 7 !== 0) {
         ElMessage.warning('開始日から7日単位でしか選択できません')
-        reset()
+        state.endDate = ''
+        emit('update:endDate', '')
         return
       }
       state.endDate = d.toDate()
@@ -128,6 +180,12 @@ export default {
         }
       }
     )
+
+    onMounted(() => {
+      computeValidRange()
+      initDefaultDate()
+    })
+    watch(() => props.startDate, resetToStartPlus6)
 
     return {
       ...toRefs(state),

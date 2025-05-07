@@ -53,12 +53,21 @@ export default {
     function updateValidDateObj() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       const maxDate = dayjs().subtract(daysBefore, 'day').endOf('day')
+      const lastIsoMonday = maxDate.startOf('isoWeek')
+
       // 最古のiso週開始
-      const firstIsoMonday = dayjs(props.monthList[0], 'YYYY-MM')
+      const contractFirstIso = dayjs(props.monthList[0], 'YYYY-MM')
         .startOf('month')
         .startOf('isoWeek')
-      const lastIsoMonday = maxDate.startOf('isoWeek')
-      validDateObj.start = firstIsoMonday.format('YYYY-MM-DD')
+
+      const limit26Iso = dayjs().subtract(26, 'week').startOf('isoWeek')
+
+      // 有効開始日は契約開始か半年(26週)前の、より遅い方
+      const startIsoMonday = contractFirstIso.isAfter(limit26Iso)
+        ? contractFirstIso
+        : limit26Iso
+
+      validDateObj.start = startIsoMonday.format('YYYY-MM-DD')
       validDateObj.end = lastIsoMonday.add(6, 'day').format('YYYY-MM-DD')
       initDefaultDate()
     }
