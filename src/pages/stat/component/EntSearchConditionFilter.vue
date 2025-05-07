@@ -194,7 +194,7 @@ export default {
   emit: ['onChangeFilterState'],
   setup(props, { emit }) {
     const state = reactive({
-      maker_title: props.condition.maker_title ,
+      maker_title: props.condition.maker_title,
       shop_title: props.condition.shop_title,
       unique_shop_code: props.condition.unique_shop_code,
       brand_title: props.condition.brand_title,

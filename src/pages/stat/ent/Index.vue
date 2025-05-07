@@ -53,6 +53,7 @@
         <div class="mainBox">
           <EntSearchConditionPanel
             v-show="isFinished"
+            ref="entSearchConditionPanelRef"
             :tab="tab"
             :condition="condition"
             :market="market"
@@ -218,6 +219,7 @@ export default {
       isFinished: false,
       conditionRef: null,
       saveSearchConditionRef: null,
+      entSearchConditionPanelRef: null,
       scaleRef: null,
       trendRef: null,
       hotShopRef: null,
@@ -583,12 +585,9 @@ export default {
         state.isFinished = true
         getCategoryListArr($event)
       }
-      // ここで、子コンポーネントレンダリング完了を待つ
-      // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
-      // そうしないとConditionInitialzeでとってきたconditonしかもっていない
 
+      // 検索前に各子コンポーネントの初期値をEmitsさせてConditionに反映させる
       isDoneSetPanelCondition.value = false
-      // await nextTick()
       await until(isDoneSetPanelCondition).toBe(true)
       searchData($event)
       resetIsDoneSetPanelCondition()
@@ -918,8 +917,9 @@ export default {
     }
 
     function changeTabFromShopToScale(shopInfo) {
-      state.condition.shop_title = shopInfo.shop_title
-      state.condition.unique_shop_code = shopInfo.unique_shop_code
+      state.entSearchConditionPanelRef.state.shop_title = shopInfo.shop_title
+      state.entSearchConditionPanelRef.state.unique_shop_code =
+        shopInfo.unique_shop_code
       switchTab(TabType.SCALE)
     }
 
