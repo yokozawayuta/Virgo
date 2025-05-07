@@ -62,7 +62,6 @@ export default {
 
       const limit26Iso = dayjs().subtract(26, 'week').startOf('isoWeek')
 
-      // 有効開始日は契約開始か半年(26週)前の、より遅い方
       const startIsoMonday = contractFirstIso.isAfter(limit26Iso)
         ? contractFirstIso
         : limit26Iso

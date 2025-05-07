@@ -151,20 +151,8 @@ export default {
       { immediate: true }
     )
 
-    // const disableMonth = (time) => {
-    //   const dt = dayjs(time)
-    //   // 「この月が validMonthObj.start より前」 OR 「validMonthObj.end より後」を禁止
-    //   return (
-    //     dt.isBefore(validMonthObj.start, 'month') ||
-    //     dt.isAfter(validMonthObj.end, 'month')
-    //   )
-    // }
-    // ※ dayjs はすでに import されている前提です
     function disableMonth(time) {
       const m = dayjs(time)
-      // validMonthObj.start/end は 'YYYY-MM-DD' 文字列として生成済み
-      // ここで month 単位の比較をすると、同じ月は isBefore も isAfter も false になるので
-      // 結果として start ≤ month ≤ end 全体が選択可能になります
       return (
         m.isBefore(validMonthObj.start, 'month') ||
         m.isAfter(validMonthObj.end, 'month')

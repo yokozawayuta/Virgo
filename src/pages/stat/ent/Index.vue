@@ -350,10 +350,9 @@ export default {
     if (route.query?.date_type && route.query.date_type !== '') {
       state.condition.date_type = route.query.date_type
       // FIXME: ここは適当に書いてある
+    } else {
+      state.condition.date_type = 'week'
     }
-    // else {
-    //   state.condition.date_type = 'week'
-    // }
     if (route.query?.price_start && route.query.price_start !== '') {
       state.condition.price_start = route.query.price_start
     }
