@@ -466,15 +466,6 @@ export default {
 .title {
   align-items: center;
   display: flex;
-
-  .tooltip {
-    height: 45px;
-    vertical-align: middle;
-
-    :deep(.q-icon) {
-      color: white !important;
-    }
-  }
 }
 
 .btn {
