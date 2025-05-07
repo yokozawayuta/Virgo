@@ -317,14 +317,16 @@ export default {
             label: $t('$scale_tablep7'), // 売上指数の差分
             minWidth: '40%',
             render(h, row) {
-              return <div style="font-weight:700">{row.diff_value}</div>
+              const color = row.diff_value_o >= 0 ? 'blue' : row.diff_value_o < 0 ? 'red' : 'inherit';
+              return <div style={`font-weight:700; color: ${color}`}>{row.diff_value}</div>
             }
           },
           {
             label: $t('$scale_tablep8'), // シェアの差分
             minWidth: '40%',
             render(h, row) {
-              return <div style="font-weight:700">{row.diff_share}</div>
+              const color = row.diff_share_o >= 0 ? 'blue' : row.diff_share_o < 0 ? 'red' : 'inherit';
+              return <div style={`font-weight:700; color: ${color}`}>{row.diff_share}</div>
             }
           },
         ]
