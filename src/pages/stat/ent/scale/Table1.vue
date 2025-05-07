@@ -314,31 +314,6 @@ export default {
             }
           },
           {
-            label: $t('$scale_tablep6'), // 比較期間(差分)
-            minWidth: '60%',
-            children: [
-              {
-                label: // 売上指数(千円)
-                  props.showType === 'sales'
-                    ? $t('$trend_table4')
-                    : props.showType === 's_item_count'
-                      ? $t('$sku') + '(' + $t('$sku_unit') + ')'
-                      : $t('$trend_table5'),
-                minWidth: '30%',
-                align: 'right',
-                fitColumn: true,
-                prop: 'comparison_' + props.showType
-              },
-              {
-                label: $t('$trend_table3'), // シェア
-                minWidth: '30%',
-                align: 'right',
-                fitColumn: true,
-                prop: 'comparison_' + props.showType + '_share'
-              }
-            ]
-          },
-          {
             label: $t('$scale_tablep5'), // 指定期間(合計)
             minWidth: '60%',
             children: [
@@ -360,6 +335,31 @@ export default {
                 align: 'right',
                 fitColumn: true,
                 prop: props.showType + '_share'
+              }
+            ]
+          },
+          {
+            label: $t('$scale_tablep6'), // 比較期間(差分)
+            minWidth: '60%',
+            children: [
+              {
+                label: // 売上指数(千円)
+                  props.showType === 'sales'
+                    ? $t('$trend_table4')
+                    : props.showType === 's_item_count'
+                      ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+                      : $t('$trend_table5'),
+                minWidth: '30%',
+                align: 'right',
+                fitColumn: true,
+                prop: 'comparison_' + props.showType
+              },
+              {
+                label: $t('$trend_table3'), // シェア
+                minWidth: '30%',
+                align: 'right',
+                fitColumn: true,
+                prop: 'comparison_' + props.showType + '_share'
               }
             ]
           },
