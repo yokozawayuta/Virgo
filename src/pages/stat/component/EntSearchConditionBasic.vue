@@ -463,7 +463,7 @@ export default {
 
     // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
     // 1. ウォッチャーが乱立していて責務があいまい
-    // 2. 古い props ⇄ state 循環の発生
+    // 2. 古い props⇄state 循環の発生
     // 3. date_type と watcher のマッピング不整合
     watch(
       () => props.condition,
@@ -524,7 +524,7 @@ export default {
 
     // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
     // 1. ウォッチャーが乱立していて責務があいまい
-    // 2. 古い props ⇄ state 循環の発生
+    // 2. 古い props⇄state 循環の発生
     // 3. date_type と watcher のマッピング不整合
     watch(
       () => state.date_start,
@@ -538,7 +538,7 @@ export default {
 
     // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
     // 1. ウォッチャーが乱立していて責務があいまい
-    // 2. 古い props ⇄ state 循環の発生
+    // 2. 古い props⇄state 循環の発生
     // 3. date_type と watcher のマッピング不整合
     watch(
       () => state.date_end,
@@ -557,7 +557,7 @@ export default {
 
     // FIXME: 日付が更新ループに入っている。月次に戻した時にdate_startがyyyy-mm-ddになってしまう。
     // 1. ウォッチャーが乱立していて責務があいまい
-    // 2. 古い props ⇄ state 循環の発生
+    // 2. 古い props⇄state 循環の発生
     // 3. date_type と watcher のマッピング不整合
     watch(
       () => state.periodType,

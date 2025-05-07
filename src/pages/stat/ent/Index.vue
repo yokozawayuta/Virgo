@@ -15,7 +15,7 @@
       @initializeMonthOption="initializeMonthOption"
     />
     <div class="right-content">
-      <NpsBanner/>
+      <NpsBanner />
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0">></span>
@@ -347,11 +347,13 @@ export default {
       state.condition.brand_title = decodeURIComponent(route.query.brand_title)
     }
 
-    if(route.query?.date_type && route.query.date_type !==''){
+    if (route.query?.date_type && route.query.date_type !== '') {
       state.condition.date_type = route.query.date_type
-    }else{
-      state.condition.date_type = 'week'
+      // FIXME: ここは適当に書いてある
     }
+    // else {
+    //   state.condition.date_type = 'week'
+    // }
     if (route.query?.price_start && route.query.price_start !== '') {
       state.condition.price_start = route.query.price_start
     }
