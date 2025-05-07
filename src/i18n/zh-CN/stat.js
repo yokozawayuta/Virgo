@@ -413,6 +413,7 @@ export default {
   $stat_item_num_total: '销售量指数（合计{value}件）',
   $stat_route_change: '画面转换',
   $stat_warn_title: '警告',
+  $stat_permission_denied_error: '访问被拒绝。',
   $stat_no_data: '没有获得结果。',
   $stat_network_error: '请求失败，请重试。',
   $stat_params_error: '参数错误，请检查条件。',

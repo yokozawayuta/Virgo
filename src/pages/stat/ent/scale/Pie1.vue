@@ -35,7 +35,7 @@
             <div
               :id="compChartId + 'pie' + (containOther ? '1' : '0')"
               style="height: 510px; padding: 20px"
-              v-if="!showNoData"
+              v-if="comparisonData.list && comparisonData.list.length > 0"
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
           </template>
@@ -390,5 +390,12 @@ export default {
 
 .comparison-option-select {
    margin-right: 3px;
+}
+
+.showNoData {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 510px;
 }
 </style>

@@ -420,6 +420,7 @@ export default {
   $stat_item_num_total: '販売指数(合計{value}個)',
   $stat_route_change: '画面遷移',
   $stat_warn_title: '警告',
+  $stat_permission_denied_error: '閲覧権限がありません。',
   $stat_no_data: '結果が得られませんでした。',
   $stat_network_error: 'リクエストが失敗しました。再試行してください。',
   $stat_params_error: 'パラメータエラー、条件をチェックしてください。',

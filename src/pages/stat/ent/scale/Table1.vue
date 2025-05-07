@@ -201,9 +201,11 @@ export default {
         }
 
         const comparisonDataMap = new Map();
-        comparisonDataTmp.forEach(item => {
-          comparisonDataMap.set(item.title, item);
-        })
+        if (comparisonDataTmp) {
+          comparisonDataTmp.forEach(item => {
+            comparisonDataMap.set(item.title, item);
+          })
+        }
 
         dataTmp.forEach((item) => {
           const baseValue = item[props.showType];
@@ -244,31 +246,33 @@ export default {
           baseDataMap.set(item.title, item);
         })
 
-        comparisonDataTmp.forEach((item) => {
-          // 比較元に存在せず比較先にだけ存在する場合, 比較元は 0 で追加する
-          if (!baseDataMap.has(item.title)) {
+        if (comparisonDataTmp) {
+          comparisonDataTmp.forEach((item) => {
+            // 比較元に存在せず比較先にだけ存在する場合, 比較元は 0 で追加する
+            if (!baseDataMap.has(item.title)) {
 
-            const comparisonValue = item[props.showType];
-            const comparisonShare = item[props.showType + '_share'];
+              const comparisonValue = item[props.showType];
+              const comparisonShare = item[props.showType + '_share'];
 
-            const comparison = {
-              title: item.title,
-              [props.showType]: 0,
-              [props.showType + '_o']: 0,
-              [props.showType + '_share']: 0,
-              [props.showType + '_share_o']: 0,
-              ['comparison_' + props.showType]: props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
-              ['comparison_' + props.showType + '_o']: comparisonValue,
-              ['comparison_' + props.showType + '_share']: getShare(comparisonShare, '-'),
-              ['comparison_' + props.showType + '_share_o']: comparisonShare,
-              'diff_value': props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
-              'diff_value_o': comparisonValue,
-              'diff_share': getShare(comparisonShare, '-'),
-              'diff_share_o': comparisonShare
+              const comparison = {
+                title: item.title,
+                [props.showType]: 0,
+                [props.showType + '_o']: 0,
+                [props.showType + '_share']: 0,
+                [props.showType + '_share_o']: 0,
+                ['comparison_' + props.showType]: props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
+                ['comparison_' + props.showType + '_o']: comparisonValue,
+                ['comparison_' + props.showType + '_share']: getShare(comparisonShare, '-'),
+                ['comparison_' + props.showType + '_share_o']: comparisonShare,
+                'diff_value': props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
+                'diff_value_o': comparisonValue,
+                'diff_share': getShare(comparisonShare, '-'),
+                'diff_share_o': comparisonShare
+              }
+              state.result.push(comparison);
             }
-            state.result.push(comparison);
-          }
-        });
+          });
+        }
 
         // 集計行を末尾に移動させる
         const summaryTitles = ['指定条件累計', 'ジャンル累計', 'ジャンル累計(重複CUT)'];

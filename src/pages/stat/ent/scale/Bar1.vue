@@ -326,6 +326,10 @@ export default {
       const mappedComparisonCharts = new Map();
       const newYAxisItems = [];
 
+      if (! comparisonValues) {
+        return { baseCharts, comparisonCharts, newYAxisItems };
+      }
+
       // 比較データのマッピングを作成
       comparisonValues.forEach((item) => {
         mappedComparisonCharts.set(item.title, item);
