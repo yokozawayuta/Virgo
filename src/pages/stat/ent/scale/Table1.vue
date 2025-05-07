@@ -2,8 +2,30 @@
   <div>
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
-        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-        {{ getTableLabelText() }}
+        <div class="title">
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+          {{ getTableLabelText() }}
+          <el-select
+            v-if="isComparisonActive"
+            v-model="selectedComparisonOption"
+            placeholder=""
+            class="comparison-option-select"
+            @click.stop
+          >
+            <el-option
+              v-for="comparison in getComparisonOptions()"
+              :key="comparison.value"
+              :label="comparison.label"
+              :value="comparison.value"
+            />
+          </el-select>
+          <el-button
+            v-if="isComparisonActive"
+            @click.stop="getComparisonChartData"
+          >
+            {{ $t('$stat_comparison_apply') }}
+          </el-button>
+        </div>
       </template>
 
       <template #content>
@@ -67,6 +89,12 @@ import NButton from '@/components/NButton'
 import NTable from '@/components/NTable'
 import { numFormat, getShare } from '@/util/numFormat.js'
 
+export const ComparisonOption = {
+  YOY: '1',
+  RECENT: '2'
+}
+Object.freeze(ComparisonOption)
+
 export default {
   name: 'Table1',
   components: {
@@ -88,7 +116,10 @@ export default {
       type: Boolean,
       default: false
     },
-    fetchedComparisonOption: {},
+    fetchedComparisonOption: {
+      type: String,
+      default: ComparisonOption.YOY
+    },
   },
   emits: ['download', 'getData'],
   setup(props, { emit }) {
@@ -102,8 +133,23 @@ export default {
         price_segment: $t('$trend_tablep7'),
         brand: $t('$trend_tablep8'),
       },
-      previousIsComparisonActive: props.isComparisonActive
+      previousIsComparisonActive: props.isComparisonActive,
+      selectedComparisonOption: props.fetchedComparisonOption,
+      getComparisonOptions
     })
+
+    function getComparisonOptions() {
+      return [
+        {
+          label: $t('$stat_comparison_option_yoy'),
+          value: ComparisonOption.YOY
+        },
+        {
+          label: $t('$stat_comparison_option_recent'),
+          value: ComparisonOption.RECENT
+        }
+      ]
+    }
 
     // isComparisonActive の監視
     watch(() => props.isComparisonActive, (newValue, oldValue) => {
@@ -113,7 +159,7 @@ export default {
         state.tableName = []
 
         // isComparisonActive が false から true に更新されたら比較データを取得する
-        if (newValue && !oldValue) {
+        if (!oldValue && newValue) {
           emitGetData(props.fetchedComparisonOption)
         }
 
@@ -385,6 +431,10 @@ export default {
       emit('getData', comparisonOption)
     }
 
+    function getComparisonChartData() {
+      emit('getData', state.selectedComparisonOption)
+    }
+
     const store = useStore()
     const getAllAuth = (auth) => {
       return store.getters['example/getAllAuth'](auth)
@@ -406,13 +456,33 @@ export default {
       emitDownload,
       emitGetData,
       getAllAuth,
-      getTableLabelText
+      getTableLabelText,
+      getComparisonChartData
     }
   }
 }
 </script>
 <style scoped lang="scss">
+.title {
+  align-items: center;
+  display: flex;
+
+  .tooltip {
+    height: 45px;
+    vertical-align: middle;
+
+    :deep(.q-icon) {
+      color: white !important;
+    }
+  }
+}
+
 .btn {
   margin-right: 8px;
+}
+
+.comparison-option-select {
+  margin-left: 10px;
+  margin-right: 3px;
 }
 </style>
