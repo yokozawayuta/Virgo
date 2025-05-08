@@ -52,7 +52,7 @@
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
           <EntSearchConditionPanel
-            v-if="isFinished"
+            v-show="isFinished"
             ref="entSearchConditionPanelRef"
             :tab="tab"
             :condition="condition"
