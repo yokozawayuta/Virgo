@@ -386,7 +386,7 @@ export default {
             minWidth: '40%',
             align: 'right',
             render(h, row) {
-              const color = row.diff_value_o >= 0 ? 'blue' : row.diff_value_o < 0 ? 'red' : 'inherit';
+              const color = row.diff_value_o >= 0 ? 'green' : row.diff_value_o < 0 ? 'red' : 'inherit';
               return <div style={`font-weight:700; color: ${color}`}>{row.diff_value}</div>
             }
           },
@@ -395,7 +395,7 @@ export default {
             minWidth: '40%',
             align: 'right',
             render(h, row) {
-              const color = row.diff_share_o >= 0 ? 'blue' : row.diff_share_o < 0 ? 'red' : 'inherit';
+              const color = row.diff_share_o >= 0 ? 'green' : row.diff_share_o < 0 ? 'red' : 'inherit';
               return <div style={`font-weight:700; color: ${color}`}>{row.diff_share}</div>
             }
           },
