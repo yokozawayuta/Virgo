@@ -15,8 +15,6 @@
             class="logo b-pointer"
             src="~assets/img/logoEC_white_landscape.png"
             alt="Logo"
-            width="244"
-            height="30"
             @click="
               () => {
                 getDefaultPage(market)
@@ -37,13 +35,13 @@
           class="b-pointer q-mr-md b-hover-underline"
           style="color: red"
           :href="noticeMessageUrl(noticeMessage?.[market]?.id)"
-          v-show="noticeMessage?.[market]?.id"
+          v-if="noticeMessage?.[market]?.id"
           target="_blank"
         >
-          {{ noticeMessage[market].title || '' }}
+          {{ noticeMessage[market].title }}
         </a>
 
-        <div v-show="$route.fullPath.indexOf('/purchase') === -1">
+        <div v-if="$route.fullPath.indexOf('/purchase') === -1">
           <q-btn-dropdown
             class="market noMinWidth"
             no-caps
@@ -130,13 +128,9 @@
         <!-- 使用期限 -->
         <div
           class="serviceTime"
-          :style="{
-            visibility: $route.fullPath.includes('/purchase')
-              ? 'hidden'
-              : 'visible'
-          }"
+          v-if="$route.fullPath.indexOf('/purchase') === -1"
         >
-          <span>{{ $t('$layouts_expires_in') }} {{ serviceTime || '' }}</span>
+          <span>{{ $t('$layouts_expires_in') }} {{ serviceTime }}</span>
         </div>
         <!-- // FIXME: Nint仕入れの利用期限を表示する。-->
         <!-- 下拉框 -->
@@ -242,7 +236,7 @@
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url2"
-          v-show="
+          v-if="
             authVisibleMap.rakuten.share &&
             $route.fullPath.indexOf('/purchase') === -1
           "
@@ -253,7 +247,7 @@
         <a
           :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
           :href="url.url130"
-          v-show="authVisibleMap.rakuten.dashboard"
+          v-if="authVisibleMap.rakuten.dashboard"
         >
           {{ $t('$layouts_dashboard_beta') }}
         </a>
@@ -261,7 +255,7 @@
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
-          v-show="authVisibleMap.rakuten.stat"
+          v-if="authVisibleMap.rakuten.stat"
         >
           {{ $t('$layouts_industry_analysis') }}
         </a>
@@ -269,7 +263,7 @@
         <a
           :class="['navItem', tab === 'ent' ? 'navItemActive' : '']"
           :href="url.url101"
-          v-show="!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent"
+          v-if="!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent"
         >
           {{ $t('$layouts_industry_analysis') }}
         </a>
@@ -277,7 +271,7 @@
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-show="authVisibleMap.rakuten.analysis"
+          v-if="authVisibleMap.rakuten.analysis"
         >
           {{ $t('$layouts_growth_opportunity_analysis') }}
         </a>
@@ -285,14 +279,14 @@
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
-          v-show="authVisibleMap.rakuten.shop"
+          v-if="authVisibleMap.rakuten.shop"
         >
           {{ $t('$layouts_shop_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url37"
-          v-show="authVisibleMap.rakuten.item"
+          v-if="authVisibleMap.rakuten.item"
         >
           {{ $t('$layouts_item_analysis') }}
         </a>
@@ -312,7 +306,7 @@
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
-          v-show="authVisibleMap.rakuten.notification"
+          v-if="authVisibleMap.rakuten.notification"
         >
           {{ $t('$layouts_notification_settings') }}
         </a>
@@ -351,7 +345,7 @@
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url23"
-          v-show="authVisibleMap.rakuten.person"
+          v-if="authVisibleMap.rakuten.person"
         >
           {{ $t('$layouts_account') }}
         </a>
@@ -379,7 +373,7 @@
         <a
           :class="['navItem', tab === 'share' ? 'navItemActive' : '']"
           :href="url.url2"
-          v-show="authVisibleMap.yahoo.share"
+          v-if="authVisibleMap.yahoo.share"
         >
           {{ $t('$layouts_rank_analysis') }}
         </a>
@@ -387,14 +381,14 @@
         <a
           :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
           :href="url.url130"
-          v-show="authVisibleMap.yahoo.dashboard"
+          v-if="authVisibleMap.yahoo.dashboard"
         >
           {{ $t('$layouts_dashboard_beta') }}
         </a>
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
-          v-show="authVisibleMap.yahoo.stat"
+          v-if="authVisibleMap.yahoo.stat"
         >
           {{ $t('$layouts_industry_analysis') }}
         </a>
@@ -408,7 +402,7 @@
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-show="authVisibleMap.yahoo.analysis"
+          v-if="authVisibleMap.yahoo.analysis"
         >
           {{ $t('$layouts_growth_opportunity_analysis') }}
         </a>
@@ -416,14 +410,14 @@
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
-          v-show="authVisibleMap.yahoo.shop"
+          v-if="authVisibleMap.yahoo.shop"
         >
           {{ $t('$layouts_shop_analysis') }}
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url37"
-          v-show="authVisibleMap.yahoo.item"
+          v-if="authVisibleMap.yahoo.item"
         >
           {{ $t('$layouts_item_analysis') }}
         </a>
@@ -443,14 +437,14 @@
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
-          v-show="authVisibleMap.yahoo.notification"
+          v-if="authVisibleMap.yahoo.notification"
         >
           {{ $t('$layouts_notification_settings') }}
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url23"
-          v-show="authVisibleMap.yahoo.person"
+          v-if="authVisibleMap.yahoo.person"
         >
           {{ $t('$layouts_account') }}
         </a>
@@ -620,16 +614,14 @@
         class="footer-btn"
         href="https://www.nint.jp/site/privacy"
         target="_blank"
-        style="min-height: 55px; min-width: 168px"
       >
-        {{ $t('$layouts_privacy_policy') || '' }}
+        {{ $t('$layouts_privacy_policy') }}
       </a>
       <a
         flat
         class="footer-btn"
         href="https://www.nint.jp/site/anti-social-forces"
         target="_blank"
-        style="min-height: 55px; min-width: 226px"
       >
         {{ $t('$layouts_anti_social_policy') }}
       </a>
@@ -638,7 +630,6 @@
         class="footer-btn"
         href="https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform"
         target="_blank"
-        style="min-height: 55px; min-width: 114px"
       >
         {{ $t('$layouts_contact') }}
       </a>
@@ -647,7 +638,6 @@
         class="footer-btn"
         href="https://www.nint.jp/site/company"
         target="_blank"
-        style="min-height: 55px; min-width: 86px"
       >
         {{ $t('$layouts_company_description') }}
       </a>
@@ -905,7 +895,7 @@ export default {
 
         // ログイン成功時に userInfo として保存する
         localStorage.setItem('userInfo', JSON.stringify(resData.info))
-        window.dispatchEvent(new Event('authTokenSet'))
+        window.dispatchEvent(new Event('authTokenSet'));
 
         if (checkSimpleExpired()) {
           const res = await getNotices()
@@ -971,7 +961,7 @@ export default {
           }
         }
         allAuthLoaded.value = true
-        window.dispatchEvent(new Event('authTokenSet'))
+        window.dispatchEvent(new Event('authTokenSet'));
       } else {
         clearLocalStorageExceptReadItem()
         await initAuth()
@@ -1564,18 +1554,10 @@ export default {
 }
 
 .user {
-  align-items: center;
   color: #9d9d9d;
-  display: inline-flex;
   font-size: 14px;
   font-weight: normal;
   margin-right: 10px;
-  min-width: 269px; /* 最大表示される幅に合わせて */
-
-  .menu {
-    display: inline-block;
-    // min-width: 227px;
-  }
 }
 
 .user:hover {
@@ -1618,15 +1600,9 @@ export default {
 .serviceTime {
   color: #9d9d9d;
   font-size: 13px;
-  min-height: 49px;
   min-width: 165px;
   padding: 15px;
   width: 165px;
-
-  span {
-    display: inline-block;
-    min-width: 121.5px;
-  }
 }
 
 .serviceTime:hover {
@@ -1672,6 +1648,11 @@ export default {
   padding: 0 5px;
   position: relative;
   top: 2px;
+}
+
+.menu {
+  color: white;
+  font-size: 14px;
 }
 
 .nav {
@@ -1730,7 +1711,6 @@ export default {
   span {
     color: #fff;
   }
-
   a {
     color: #fff;
   }

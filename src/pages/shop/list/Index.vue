@@ -47,13 +47,13 @@
           <NButton
             colorType="green"
             class="btn-margin-right"
-            style="width: 149px;"
-            v-show="
+            style="width: 149px"
+            v-if="
               getAllAuth(searchAuth[condition.market]) && activeTab === 'shop'
             "
           >
             <a @click="gotoShopSearch('shop')">
-              <q-icon name="fas fa-search" ></q-icon>
+              <q-icon name="fas fa-search"></q-icon>
               {{ $t('$shop_list_8') }}
             </a>
           </NButton>
