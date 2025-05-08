@@ -82,6 +82,14 @@
           CSV DL
         </NButton>
       </template>
+      <template #dl-info v-if="isComparisonActive">
+        <span class="toolTip">
+          <q-icon name="fas fa-info-circle" class="info-icon"></q-icon>
+          <q-tooltip class="bg-pink text-black" max-width="300px">
+            {{ $t('$download_limitation_info') }}
+          </q-tooltip>
+        </span>
+      </template>
     </ChartFrame>
   </div>
 </template>
@@ -111,7 +119,6 @@ export default {
   components: {
     ChartFrame,
     NLegend,
-
     NButton
   },
   props: {
@@ -471,5 +478,21 @@ export default {
 .comparison-option-select {
   margin-left: 10px;
   margin-right: 3px;
+}
+
+.toolTip {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  margin: 0 2px;
+  width: 19px;
+}
+
+.info-icon {
+  color: white;
+  padding: 3px;
+  font-size: 20px;
 }
 </style>

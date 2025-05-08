@@ -499,4 +499,5 @@ export default {
   $stat_comparison_option_yoy: '同比比较',
   $stat_comparison_option_recent: '最近同期比较',
   $stat_comparison_apply: '应用',
+  $download_limitation_info: '可以下载指定时间段(开始到结束)的数据。',
 }

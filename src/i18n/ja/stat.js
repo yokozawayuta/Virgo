@@ -508,4 +508,5 @@ export default {
   $stat_comparison_option_yoy: '前年の同月期間と比較',
   $stat_comparison_option_recent: '直近の同月期間と比較',
   $stat_comparison_apply: '適用',
+  $download_limitation_info: '指定期間(開始~終了)のデータをダウンロードできます。',
 }

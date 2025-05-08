@@ -517,4 +517,5 @@ export default {
   $stat_comparison_option_yoy: 'Year-over-Year comparison',
   $stat_comparison_option_recent: 'Recent same period comparison',
   $stat_comparison_apply: 'Apply',
+  $download_limitation_info: 'Data for the specified period (start to end) can be downloaded.',
 }

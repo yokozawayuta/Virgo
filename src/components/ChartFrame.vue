@@ -35,6 +35,9 @@
             CSV DL
           </NButton>
         </slot>
+        <div class="dl-info-container" v-if="$slots['dl-info']">
+          <slot name="dl-info"></slot>
+        </div>
       </div>
       <div class="main" v-show="!isCollapse">
         <slot name="content"></slot>
@@ -148,6 +151,13 @@ h4 {
 
 .btn:last-of-type {
   margin-right: 15px;
+}
+
+.dl-info-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 15px;
 }
 
 .main {
