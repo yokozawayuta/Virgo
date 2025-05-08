@@ -58,7 +58,7 @@ export default {
 
     const updateTitleWidth = () => {
       if (contentBoxRef.value?.scrollWidth > 0 && !props.fullWidth) {
-        titleWidth.value = `${contentBoxRef.value.scrollWidth}px`
+        titleWidth.value = `${contentBoxRef.value.scrollWidth - 24}px`
       } else {
         titleWidth.value = '100%'
       }
