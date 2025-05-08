@@ -60,6 +60,7 @@
                     :periodType="periodType"
                     :market="condition.market"
                     class="form-md"
+                    :monthList="monthList"
                   />
                 </template>
                 <template v-if="periodType === 2">
@@ -108,6 +109,7 @@
                     :periodType="periodType"
                     :market="condition.market"
                     class="form-md"
+                    :limitStart="date_start"
                   ></DatePickerWeek>
                 </template>
                 <!--週次B-->

@@ -34,16 +34,13 @@ export default {
 
     function updateValidDateObj() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
-      const maxDate = dayjs().subtract(daysBefore, 'day').endOf('day')
-      validDateObj.end = maxDate.format('YYYY-MM-DD')
-      const halfYearAgo = dayjs().subtract(6, 'month').startOf('day')
-      const contractStart = dayjs(props.monthList[0], 'YYYY-MM').startOf(
-        'month'
-      )
-      const startDate = contractStart.isAfter(halfYearAgo)
-        ? contractStart
-        : halfYearAgo
-      validDateObj.start = startDate.format('YYYY-MM-DD')
+      validDateObj.end = dayjs()
+        .subtract(daysBefore, 'day')
+        .endOf('day')
+        .format('YYYY-MM-DD')
+      validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM')
+        .startOf('month')
+        .format('YYYY-MM-DD')
       initDefaultDate(daysBefore)
     }
 
