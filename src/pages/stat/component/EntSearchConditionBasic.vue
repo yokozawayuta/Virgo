@@ -33,7 +33,12 @@
                 @onChange="handleChangePanelCondition"
               />
 
-              <div class="grid-item-flex flex-end spacing" style="width: 100%">
+              <!-- 「比較する」. ジャンル規模,ジャンル情勢,ジャンル価格分布, の場合に表示する -->
+              <div
+                v-if="['1', '2', '7'].includes(tab)"
+                class="grid-item-flex flex-end spacing"
+                style="width: 100%"
+              >
                 <el-switch size="small" v-model="isComparisonActive" @change="handleComparisonChange" />
                 <div class="switch-label">{{ $t('$stat_comparison') }}</div>
               </div>

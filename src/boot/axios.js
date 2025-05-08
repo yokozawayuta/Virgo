@@ -212,7 +212,7 @@ api.interceptors.response.use(
         if (!excludeApi.includes(err.response.config.url)) {
           singleMessage({
             showClose: true,
-            message: err.response.data.message,
+            message: $t('$stat_permission_denied_error'),
             dangerouslyUseHTMLString: true,
             type: 'error',
             duration: 0

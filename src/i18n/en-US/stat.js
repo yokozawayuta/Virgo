@@ -429,6 +429,7 @@ export default {
   $stat_item_num_total: 'Sales Volume Index (Total {value} Units)',
   $stat_route_change: 'Screen Transition',
   $stat_warn_title: 'Warning',
+  $stat_permission_denied_error: 'Access denied.',
   $stat_no_data: 'No results found.',
   $stat_network_error: 'Request failed. Please try again.',
   $stat_params_error: 'Parameter error. Please check the conditions.',
@@ -516,4 +517,5 @@ export default {
   $stat_comparison_option_yoy: 'Year-over-Year comparison',
   $stat_comparison_option_recent: 'Recent same period comparison',
   $stat_comparison_apply: 'Apply',
+  $download_limitation_info: 'Data for the specified period (start to end) can be downloaded.',
 }

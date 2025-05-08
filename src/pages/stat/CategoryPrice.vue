@@ -37,8 +37,7 @@
                 v-if="comparisonData.length > 0"
                 class="chart-content"
               ></div>
-              <div v-else class="chart-content"></div>
-              <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
+              <div v-else class="showNoData">{{ $t('$noData') }}</div>
             </template>
           </ChartFrame>
         </template>
@@ -867,5 +866,12 @@ export default {
 // maybe global style
 .highcharts-point-hover {
   cursor: pointer;
+}
+
+.showNoData {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 700px;
 }
 </style>
