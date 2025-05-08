@@ -545,7 +545,9 @@ export default {
       (newStart) => {
         if (!state.date_end) return
         if (!isValid7DayBlock(newStart, state.date_end)) {
+          state.date_end = ''
           endPicker.value?.reset()
+          emit('onChangeBasicState', { ...state })
         }
       }
     )

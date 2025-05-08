@@ -1,5 +1,6 @@
 <template>
   <el-date-picker
+    :key="startLocal"
     v-model="endDate"
     type="date"
     :placeholder="placeholder"
@@ -44,14 +45,7 @@ export default {
     function computeValidRange() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       validDateObj.end = dayjs().subtract(daysBefore, 'day').endOf('day')
-      const contractStart = dayjs(props.monthList[0], 'YYYY-MM').startOf(
-        'month'
-      )
-      const halfYearAgo = dayjs().subtract(6, 'month').startOf('day')
-
-      validDateObj.start = contractStart.isAfter(halfYearAgo)
-        ? contractStart
-        : halfYearAgo
+      validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
     }
 
     function initDefaultDate() {
@@ -67,14 +61,12 @@ export default {
     }
 
     function resetToStartPlus6() {
-      if (!props.startDate) {
+      if (!startLocal.value) {
         state.endDate = null
-        emit('update:endDate', '')
-        return
+        return emit('update:endDate', '')
       }
-      const d = dayjs(props.startDate, 'YYYY-MM-DD').add(6, 'day')
-
-      const diff = d.diff(dayjs(props.startDate, 'YYYY-MM-DD'), 'day')
+      const d = dayjs(startLocal.value, 'YYYY-MM-DD').add(6, 'day')
+      const diff = d.diff(dayjs(startLocal.value, 'YYYY-MM-DD'), 'day')
       if (
         d.isBefore(validDateObj.start) ||
         d.isAfter(validDateObj.end) ||
@@ -82,14 +74,13 @@ export default {
         (diff + 1) % 7 !== 0
       ) {
         state.endDate = null
-        emit('update:endDate', '')
-        return
+        return emit('update:endDate', '')
       }
-
       state.endDate = d.toDate()
       emit('update:endDate', d.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
+    expose({ reset: resetToStartPlus6 })
 
     function isValid7DayBlock(start, end) {
       const s = dayjs(start, 'YYYY-MM-DD')
@@ -129,18 +120,17 @@ export default {
       const endLimit = dayjs().subtract(daysBefore, 'day').endOf('day')
       const halfYearLater = dayjs(startLocal.value).add(6, 'month').endOf('day')
       const maxEnd = dayjs.min(endLimit, halfYearLater)
+
       if (d.isBefore(contractStart) || d.isAfter(maxEnd)) {
         return true
       }
       if (!startLocal.value) {
         return true
       }
+
       const start = dayjs(startLocal.value, 'YYYY-MM-DD')
       const diff = d.diff(start, 'day')
-      if (diff < 6 || (diff + 1) % 7 !== 0) {
-        return true
-      }
-      return false
+      return diff < 6 || (diff + 1) % 7 !== 0
     }
 
     function cellClassName({ date, type }) {
@@ -159,8 +149,7 @@ export default {
       if (diff < 6 || (diff + 1) % 7 !== 0) {
         ElMessage.warning('開始日から7日単位でしか選択できません')
         state.endDate = ''
-        emit('update:endDate', '')
-        return
+        return emit('update:endDate', '')
       }
       state.endDate = d.toDate()
       emit('update:endDate', d.format('YYYY-MM-DD'))
@@ -169,9 +158,9 @@ export default {
 
     watch(
       () => [props.market, props.monthList],
-      () => {
-        // updateValidDateObj()
+      async () => {
         computeValidRange()
+        await nextTick()
         initDefaultDate()
       },
       { immediate: true }
@@ -182,12 +171,7 @@ export default {
       async (newStart) => {
         startLocal.value = newStart
         await nextTick()
-        if (!newStart) {
-          state.endDate = null
-          emit('update:endDate', '')
-        } else {
-          resetToStartPlus6()
-        }
+        resetToStartPlus6()
       },
       { immediate: true, flush: 'post' }
     )
