@@ -12,7 +12,6 @@
       range-separator="-"
       :start-placeholder="startMonthText"
       :end-placeholder="endMonthText"
-      :picker-options="{ disabledDate: disableMonth }"
       :disabled-date="disableMonth"
       :default-value="defaultDate"
     ></el-date-picker>
@@ -61,10 +60,11 @@ export default {
       start: '',
       end: ''
     }
+
     function updateValidMonthObj() {
       if (props.monthList.length > 0) {
         validMonthObj.start = dayjs(props.monthList[0])
-          .startOf('week')
+          .startOf('month')
           .format('YYYY-MM-DD')
         validMonthObj.end = dayjs(props.monthList[props.monthList.length - 1])
           .endOf('month')
