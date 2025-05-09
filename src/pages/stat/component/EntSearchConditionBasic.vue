@@ -34,10 +34,10 @@
                   {{ $t('$aggregationGranularity') }}
                 </label>
                 <NCustomSelect
-                  :modelValue="periodType"
+                  :model-value="periodType"
                   :dataList="periodOptions"
                   class="form-md"
-                  @update:modelValue="handlePeriodTypeChange"
+                  @update:model-value="handlePeriodTypeChange"
                 ></NCustomSelect>
               </div>
               <div
@@ -53,14 +53,12 @@
                 </label>
                 <template v-if="periodType === 1">
                   <!--週次A-->
-                  <DatePickerWeek
-                    key="week-a-start"
+                  <DatePickerWeekStart
                     v-model:startDate="date_start"
-                    v-model:dateType="date_type"
-                    :periodType="periodType"
                     :market="condition.market"
-                    class="form-md"
                     :monthList="monthList"
+                    :periodType="periodType"
+                    class="form-md"
                   />
                 </template>
                 <template v-if="periodType === 2">
@@ -101,16 +99,14 @@
                   {{ $t('$condition41') }}
                 </label>
                 <template v-if="periodType === 1">
-                  <DatePickerWeek
-                    key="week-a-end"
+                  <DatePickerWeekEnd
                     v-model:endDate="date_end"
-                    v-model:dateType="date_type"
+                    :market="condition.market"
                     :monthList="monthList"
                     :periodType="periodType"
-                    :market="condition.market"
+                    :startDate="date_start"
                     class="form-md"
-                    :limitStart="date_start"
-                  ></DatePickerWeek>
+                  />
                 </template>
                 <!--週次B-->
                 <label
@@ -208,7 +204,8 @@ import { $t } from '@/boot/i18n'
 import DatePickerDateRangeEnd from '@/components/DatePickerDateRangeEnd.vue'
 import DatePickerDateRangeStart from '@/components/DatePickerDateRangeStart.vue'
 import DatePickerMonthRange from '@/components/DatePickerMonthRange'
-import DatePickerWeek from '@/components/DatePickerWeek'
+import DatePickerWeekEnd from '@/components/DatePickerWeekEnd'
+import DatePickerWeekStart from '@/components/DatePickerWeekStart'
 import Toggle from '@/components/Toggle.vue'
 import NCustomSelect from '@/components/form/NCustomSelect'
 import NSelect from '@/components/form/NSelect'
@@ -221,7 +218,8 @@ export default {
     GenreSelector,
     NSelect,
     NCustomSelect,
-    DatePickerWeek,
+    DatePickerWeekStart,
+    DatePickerWeekEnd,
     DatePickerMonthRange,
     DatePickerDateRangeStart,
     DatePickerDateRangeEnd
@@ -556,6 +554,7 @@ export default {
       () => state.date_end,
       (newEnd) => {
         if (!state.date_start) return
+        if (state.periodType === 1 || state.periodType === 2) return
         if (!isValid7DayBlock(state.date_start, newEnd)) {
           const resetStart = dayjs(newEnd)
             .subtract(6, 'day')
