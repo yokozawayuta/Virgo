@@ -13,6 +13,7 @@
           <template #title>
             <div class="title">
               <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
+              {{ title }}({{ $t('$stat_comparison_past_period') }})
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
@@ -53,7 +54,7 @@
           <template #title>
             <div class="title">
               <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
-              {{ title }}
+              {{ title }}<template v-if="isComparisonActive">({{ $t('$stat_comparison_specified_period') }})</template>
             </div>
           </template>
           <template #content>
@@ -389,6 +390,7 @@ export default {
 }
 
 .comparison-option-select {
+   margin-left: 8px;
    margin-right: 3px;
 }
 

@@ -16,6 +16,7 @@
                 :icon="['fas', 'chart-line']"
                 class="b-mr-10"
               />
+              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}({{ $t('$stat_comparison_past_period') }})
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
@@ -59,7 +60,7 @@
                 :icon="['fas', 'chart-line']"
                 class="b-mr-10"
               />
-              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
+              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}<template v-if="isComparisonActive">({{ $t('$stat_comparison_specified_period') }})</template>
             </div>
           </template>
           <template #content>
@@ -406,6 +407,7 @@ export default {
 }
 
 .comparison-option-select {
+  margin-left: 8px;
   margin-right: 3px;
 }
 
