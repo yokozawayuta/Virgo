@@ -429,9 +429,11 @@ export default {
 
     // isComparisonActiveの変更を監視
     watch(() => props.isComparisonActive, (isActive) => {
-      if (!isActive) {
-        // isComparisonActive が false になった場合, 比較データの series を削除し, チャートを再描画する
+      if (isActive) {
+        // isComparisonActive が true の場合, 比較チャートを描画する
         emit('getData', state.selectedComparisonOption)
+      } else {
+        emit('getData');
       }
     })
 
