@@ -36,7 +36,7 @@
             </div>
           </template>
           <template #content>
-            <div class="total">
+            <div class="chart-title">
               <template v-if="isComparisonActive && comparisonData.dates && comparisonData.dates.length > 0">
                 {{ $t('$stat_comparison_past_period') }}:{{ comparisonData.dates[0] }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
               </template>
@@ -70,7 +70,7 @@
             </div>
           </template>
           <template #content>
-            <div class="total">
+            <div class="chart-title">
               <template v-if="isComparisonActive">
                 {{ $t('$stat_comparison_specified_period') }}
               </template>
@@ -414,9 +414,10 @@ export default {
   }
 }
 
-.total {
+.chart-title {
+  font-size: 16px;
   font-weight: 600;
-  padding-top: 20px;
+  padding-top: 12px;
   text-align: center;
 }
 
