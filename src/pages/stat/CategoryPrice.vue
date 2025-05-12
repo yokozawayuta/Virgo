@@ -13,7 +13,7 @@
           >
             <template #title>
               <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
-              {{ $t('$stat_shopPrice') }}({{ $t('$stat_comparison_past_period') }})
+              {{ $t('$stat_shopPrice') }}
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
@@ -55,7 +55,7 @@
             <template #title>
               <div class="title">
                 <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
-                {{ $t('$stat_shopPrice') }}<template v-if="isComparisonActive">({{ $t('$stat_comparison_specified_period') }})</template>
+                {{ $t('$stat_shopPrice') }}
               </div>
             </template>
             <template #content>
@@ -194,6 +194,10 @@ export default {
       Charts,
       ComparisonOption,
       getComparisonOptions,
+      comparisonDates: {
+        date_start: undefined,
+        date_end: undefined,
+      },
       selectedComparisonOption: ComparisonOption.YOY, // デフォルトで「前年の同月期間と比較」を選択
       isComparisonActive: prop.condition.isComparisonActive || false // 比較のチェックボックスのフラグ
     })
@@ -318,6 +322,11 @@ export default {
           params.date_end = comparisonDate.date_end
           break;
         }
+      }
+
+      state.comparisonDates = {
+        date_start: params.date_start,
+        date_end: params.date_end,
       }
 
       fetcher(Charts.comparison, downloadType, params);
@@ -527,6 +536,17 @@ export default {
             : $t('$stat_item_num_total', { value: numFormat(total) })
       }
 
+      switch (true) {
+        case state.isComparisonActive && chartId === Charts.original:
+          texts = `${texts} ※${$t('$stat_comparison_specified_period')}`;
+          break;
+        case state.isComparisonActive && chartId === Charts.comparison:
+          texts = `${texts} ※${$t('$stat_comparison_past_period')}:${ state.comparisonDates.date_start }〜${ state.comparisonDates.date_end }`;
+          break;
+        default:
+          break;
+      }
+
       data.forEach((item, index1) => {
         const mayData = []
         item.data.forEach((items, index) => {
@@ -641,8 +661,11 @@ export default {
     }
 
     // 比較先のチャートが表示されたとき
-    watch(() => state.isComparisonActive, (value) => {
-      if (value) {
+    watch(() => state.isComparisonActive, (value, oldValue) => {
+      if (!oldValue && value) {
+        getData();
+      }
+      if (!value) {
         getData();
       }
 

@@ -13,7 +13,7 @@
           <template #title>
             <div class="title">
               <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
-              {{ title }}({{ $t('$stat_comparison_past_period') }})
+              {{ title }}
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
@@ -33,6 +33,12 @@
             </div>
           </template>
           <template #content>
+            <div class="total">
+              <template v-if="isComparisonActive">
+                {{ $t('$stat_comparison_past_period') }}:{{ comparisonData.dates[0] }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
+              </template>
+            </div>
+
             <div
               :id="compChartId + 'pie' + (containOther ? '1' : '0')"
               style="height: 510px; padding: 20px"
@@ -88,10 +94,16 @@
           <template #title>
             <div class="title">
               <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
-              {{ title }}<template v-if="isComparisonActive">({{ $t('$stat_comparison_specified_period') }})</template>
+              {{ title }}
             </div>
           </template>
           <template #content>
+            <div class="total">
+              <template v-if="isComparisonActive">
+                {{ $t('$stat_comparison_specified_period') }}
+              </template>
+            </div>
+
             <div
               :id="chartId + 'pie' + (containOther ? '1' : '0')"
               style="height: 510px; padding: 20px"
