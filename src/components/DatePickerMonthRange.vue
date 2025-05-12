@@ -12,7 +12,6 @@
       range-separator="-"
       :start-placeholder="startMonthText"
       :end-placeholder="endMonthText"
-      :picker-options="{ disabledDate: disableMonth }"
       :disabled-date="disableMonth"
       :default-value="defaultDate"
     ></el-date-picker>
@@ -31,6 +30,18 @@ export default {
       default() {
         return ['2021-01']
       }
+    },
+    startMonth: {
+      type: String,
+      default: ''
+    },
+    endMonth: {
+      type: String,
+      default: ''
+    },
+    dateType: {
+      type: String,
+      default: ''
     }
   },
   emits: ['update:startMonth', 'update:endMonth', 'update:dateType'],
@@ -49,45 +60,104 @@ export default {
       start: '',
       end: ''
     }
+
     function updateValidMonthObj() {
       if (props.monthList.length > 0) {
         validMonthObj.start = dayjs(props.monthList[0])
-          .startOf('week')
+          .startOf('month')
           .format('YYYY-MM-DD')
         validMonthObj.end = dayjs(props.monthList[props.monthList.length - 1])
           .endOf('month')
           .format('YYYY-MM-DD')
-
         state.defaultDate = [
           dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
           validMonthObj.end
         ]
+        const endMonth = dayjs(validMonthObj.end).format('YYYY-MM')
+        const lastYear = dayjs(validMonthObj.end).year() - 1
+        const decMonth = `${lastYear}-12`
+        let startMonth
+        if (props.monthList.includes(decMonth)) {
+          startMonth = decMonth
+        } else {
+          const m = dayjs(validMonthObj.end).month() + 1
+          startMonth = dayjs(endMonth).subtract(m, 'month').format('YYYY-MM')
+        }
+        state.selectMonth = [startMonth, endMonth]
+      }
+    }
+    updateValidMonthObj()
 
+    watch(
+      () => props.monthList,
+      (months) => {
+        if (!months.length) return
+        validMonthObj.start = dayjs(months[0])
+          .startOf('month')
+          .format('YYYY-MM-DD')
+        validMonthObj.end = dayjs(months.at(-1))
+          .endOf('month')
+          .format('YYYY-MM-DD')
+        state.defaultDate = [
+          dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
+          validMonthObj.end
+        ]
+      },
+      { immediate: true }
+    )
+
+    watch(
+      () => [props.startMonth, props.endMonth, props.dateType],
+      ([sm, em, dt]) => {
+        if (dt === 'month') {
+          state.selectMonth = sm && em ? [sm, em] : []
+        }
+      },
+      { immediate: true }
+    )
+
+    watch(
+      () => props.monthList,
+      () => {
+        updateValidMonthObj()
         const endMonth = dayjs(validMonthObj.end).format('YYYY-MM')
         const m = dayjs(validMonthObj.end).month() + 1
         state.selectMonth = [
           dayjs(endMonth).subtract(m, 'month').format('YYYY-MM'),
           endMonth
         ]
-
         updateMonth(state.selectMonth)
-      }
-    }
-    updateValidMonthObj()
+      },
+      { immediate: true }
+    )
 
-    const disableMonth = (time) => {
-      const dt = dayjs(time)
-      return !(
-        dt.isAfter(validMonthObj.start) && dt.isBefore(validMonthObj.end)
+    watch(
+      () => props.dateType,
+      (dt) => {
+        if (dt === 'month') {
+          const endMonth =
+            props.endMonth || dayjs(validMonthObj.end).format('YYYY-MM')
+          const lastYear = dayjs(validMonthObj.end).year() - 1
+          const decMonth = `${lastYear}-12`
+          const startMonth = props.startMonth
+            ? props.startMonth
+            : props.monthList.includes(decMonth)
+            ? decMonth
+            : dayjs(endMonth).subtract(1, 'year').format('YYYY-MM')
+          state.selectMonth = [startMonth, endMonth]
+          updateMonth(state.selectMonth)
+        }
+      },
+      { immediate: true }
+    )
+
+    function disableMonth(time) {
+      const m = dayjs(time)
+      return (
+        m.isBefore(validMonthObj.start, 'month') ||
+        m.isAfter(validMonthObj.end, 'month')
       )
     }
-    watch(
-      () => props.monthList,
-      () => {
-        updateValidMonthObj()
-      },
-      { deep: true }
-    )
 
     function updateMonth(selectMonthRange) {
       // 月別統計粒度

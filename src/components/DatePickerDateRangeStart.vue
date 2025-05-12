@@ -33,12 +33,14 @@ export default {
     const validDateObj = reactive({ start: '', end: '' })
 
     function updateValidDateObj() {
-      const daysBefore = props.market === 'amazon' ? 3 : 5
-      const maxDate = dayjs().subtract(daysBefore, 'day').endOf('day')
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      validDateObj.end = dayjs()
+        .subtract(daysBefore, 'day')
+        .endOf('day')
+        .format('YYYY-MM-DD')
       validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM')
         .startOf('month')
         .format('YYYY-MM-DD')
-      validDateObj.end = maxDate.format('YYYY-MM-DD')
       initDefaultDate(daysBefore)
     }
 
@@ -74,7 +76,12 @@ export default {
 
     function disabledDateRange(time) {
       const d = dayjs(time)
-      return d.isBefore(validDateObj.start) || d.isAfter(validDateObj.end)
+      const latestStart = dayjs(validDateObj.end)
+        .subtract(6, 'day')
+        .startOf('day')
+      return (
+        d.isBefore(validDateObj.start, 'day') || d.isAfter(latestStart, 'day')
+      )
     }
 
     function onStartChange(date) {

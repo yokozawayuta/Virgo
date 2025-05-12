@@ -1,0 +1,156 @@
+<template>
+  <el-date-picker
+    v-model="selectDate"
+    type="week"
+    :format="formatTxt"
+    value-format="YYYY-MM-DD"
+    :disabled-date="disabledDateIso"
+    @change="onIsoChange"
+    class="form-md"
+  />
+</template>
+
+<script>
+import { reactive, toRefs, watch, ref, nextTick } from 'vue'
+
+import dayjs from 'dayjs'
+import isoWeek from 'dayjs/plugin/isoWeek'
+
+import { $t } from '@/boot/i18n'
+
+export default {
+  name: 'DatePickerWeekEnd',
+  props: {
+    periodType: { type: [String, Number], default: 1 },
+    market: { type: String, default: '' },
+    monthList: { type: Array, default: () => [] },
+    startDate: { type: String, default: '' } // YYYYWW
+  },
+  emits: ['update:endDate', 'update:dateType'],
+  setup(props, { emit }) {
+    dayjs.en.weekStart = props.periodType || 1
+    dayjs.extend(isoWeek)
+
+    const state = reactive({
+      selectDate: '',
+      formatTxt: $t('$weekFormat')
+    })
+
+    const startLocal = ref(props.startDate)
+    const validDate = reactive({
+      startMonday: dayjs(),
+      limitMonday: dayjs().add(100, 'year')
+    })
+
+    function updateValidDateObj() {
+      const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
+      const offset = (1 - firstOfMonth.day() + 7) % 7
+      validDate.startMonday = firstOfMonth.add(offset, 'day').startOf('isoWeek')
+
+      if (startLocal.value) {
+        const year = +startLocal.value.slice(0, 4)
+        const week = +startLocal.value.slice(4)
+        const sm = dayjs().year(year).isoWeek(week).startOf('isoWeek')
+        validDate.limitMonday = sm.add(26, 'week')
+      } else {
+        validDate.limitMonday = dayjs().add(100, 'year')
+      }
+    }
+
+    function disabledDateIso(time) {
+      const monday = dayjs(time).startOf('isoWeek')
+      if (monday.isBefore(validDate.startMonday)) return true
+      if (startLocal.value) {
+        const year = +startLocal.value.slice(0, 4)
+        const week = +startLocal.value.slice(4)
+        const startMondayLocal = dayjs()
+          .year(year)
+          .isoWeek(week)
+          .startOf('isoWeek')
+        if (monday.isBefore(startMondayLocal)) return true
+      }
+      if (monday.isAfter(validDate.limitMonday)) return true
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      const cutoffDate = dayjs().subtract(daysBefore, 'day')
+      const recencyMaxMonday = cutoffDate.startOf('isoWeek')
+      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday))
+        return true
+
+      return false
+    }
+
+    function initDefaultDate() {
+      if (startLocal.value) {
+        const year = +startLocal.value.slice(0, 4)
+        const week = +startLocal.value.slice(4)
+        const monday = dayjs().year(year).isoWeek(week).startOf('isoWeek')
+        state.selectDate = monday.format('YYYY-MM-DD')
+        const w = dayjs(monday).format('YYYYWW')
+        emit('update:endDate', w)
+        emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+      }
+    }
+
+    function resetToStartPlusHalfYear() {
+      if (!startLocal.value) {
+        state.selectDate = ''
+        emit('update:endDate', '')
+        return
+      }
+      const year = +startLocal.value.slice(0, 4)
+      const week = +startLocal.value.slice(4)
+      const sm = dayjs().year(year).isoWeek(week).startOf('isoWeek')
+      validDate.limitMonday = sm.add(26, 'week')
+      state.selectDate = ''
+      emit('update:endDate', '')
+    }
+
+    watch(
+      () => props.startDate,
+      async (newStart, oldStart) => {
+        startLocal.value = newStart
+        updateValidDateObj()
+        await nextTick()
+        if (oldStart === undefined) {
+          initDefaultDate()
+        } else {
+          state.selectDate = ''
+          emit('update:endDate', '')
+        }
+      },
+      { immediate: true }
+    )
+
+    watch(
+      () => [props.market, props.monthList],
+      async () => {
+        updateValidDateObj()
+        await nextTick()
+        initDefaultDate()
+      },
+      { immediate: true }
+    )
+
+    function onIsoChange(val) {
+      const w = dayjs(val).format('YYYYWW')
+      emit('update:endDate', w)
+      emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+    }
+
+    updateValidDateObj()
+
+    return {
+      ...toRefs(state),
+      disabledDateIso,
+      onIsoChange,
+      resetToStartPlusHalfYear
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+::v-deep .el-date-editor {
+  --el-date-editor-width: 180px;
+}
+</style>

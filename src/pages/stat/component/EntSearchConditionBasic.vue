@@ -34,10 +34,10 @@
                   {{ $t('$aggregationGranularity') }}
                 </label>
                 <NCustomSelect
-                  :modelValue="periodType"
+                  :model-value="periodType"
                   :dataList="periodOptions"
                   class="form-md"
-                  @update:modelValue="handlePeriodTypeChange"
+                  @update:model-value="handlePeriodTypeChange"
                 ></NCustomSelect>
               </div>
               <div
@@ -53,12 +53,11 @@
                 </label>
                 <template v-if="periodType === 1">
                   <!--週次A-->
-                  <DatePickerWeek
-                    key="week-a-start"
+                  <DatePickerWeekStart
                     v-model:startDate="date_start"
-                    v-model:dateType="date_type"
-                    :periodType="periodType"
                     :market="condition.market"
+                    :monthList="monthList"
+                    :periodType="periodType"
                     class="form-md"
                   />
                 </template>
@@ -100,15 +99,14 @@
                   {{ $t('$condition41') }}
                 </label>
                 <template v-if="periodType === 1">
-                  <DatePickerWeek
-                    key="week-a-end"
+                  <DatePickerWeekEnd
                     v-model:endDate="date_end"
-                    v-model:dateType="date_type"
+                    :market="condition.market"
                     :monthList="monthList"
                     :periodType="periodType"
-                    :market="condition.market"
+                    :startDate="date_start"
                     class="form-md"
-                  ></DatePickerWeek>
+                  />
                 </template>
                 <!--週次B-->
                 <label
@@ -206,7 +204,8 @@ import { $t } from '@/boot/i18n'
 import DatePickerDateRangeEnd from '@/components/DatePickerDateRangeEnd.vue'
 import DatePickerDateRangeStart from '@/components/DatePickerDateRangeStart.vue'
 import DatePickerMonthRange from '@/components/DatePickerMonthRange'
-import DatePickerWeek from '@/components/DatePickerWeek'
+import DatePickerWeekEnd from '@/components/DatePickerWeekEnd'
+import DatePickerWeekStart from '@/components/DatePickerWeekStart'
 import Toggle from '@/components/Toggle.vue'
 import NCustomSelect from '@/components/form/NCustomSelect'
 import NSelect from '@/components/form/NSelect'
@@ -219,7 +218,8 @@ export default {
     GenreSelector,
     NSelect,
     NCustomSelect,
-    DatePickerWeek,
+    DatePickerWeekStart,
+    DatePickerWeekEnd,
     DatePickerMonthRange,
     DatePickerDateRangeStart,
     DatePickerDateRangeEnd
@@ -351,24 +351,6 @@ export default {
       }
     ]
 
-    watch(
-      () => props.initialGenreData,
-      (newGenreData) => {
-        state.genreData = newGenreData
-      }
-    )
-    watch(
-      () => props.initialTagData,
-      (newTagData) => {
-        state.tagData = newTagData
-      }
-    )
-    watch(
-      () => [state.date_start, state.date_end],
-      () => {
-        handleChangePanelCondition()
-      }
-    )
     const selectedStartDate = computed({
       get: () => state.date_start,
       set: (newVal) => {
@@ -398,7 +380,7 @@ export default {
       })
       resetSelectableMonthRange(selectedMenu.dateStart, selectedMenu.dateEnd)
       state.genreArr = newGenreArr
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
     function resetSelectableMonthRange(dateStart, dateEnd) {
@@ -445,51 +427,23 @@ export default {
 
     function handleChangeShowType(value) {
       state.show_type = value
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
     function handleSelectTag(tagData) {
       state.tagData = tagData
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
     function handleChangePanelCondition() {
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
-    onMounted(() => {
-      handleChangePanelCondition()
-    })
-
-    watch(
-      () => props.condition,
-      () => {
-        state.date_start = props.condition.date_start
-        state.date_end = props.condition.date_end
-        state.show_type = props.condition.show_type
-        state.segment_type = props.condition.segment_type
-        state.group_type = props.condition.group_type
-        state.price_segment_num = props.condition.price_segment_num
-      }
-    )
-
-    watch(
-      () => state.periodType,
-      (val) => {
-        state.date_type = val === 1 ? 'week_a' : val === 2 ? 'week_b' : 'month'
-        emit('onChangeBasicState', { ...state })
-      }
-    )
-
-    watch([() => state.date_start, () => state.date_end], () => {
-      state.date_type =
-        state.periodType === 1
-          ? 'week_a'
-          : state.periodType === 2
-          ? 'week_b'
-          : 'month'
-      emit('onChangeBasicState', { ...state })
-    })
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
 
     const isPriceSegmentNumActivated = computed(() => {
       return (
@@ -504,15 +458,12 @@ export default {
 
     function handlePeriodTypeChange(val) {
       state.periodType = val
-      const map = {
-        1: 'week_a',
-        2: 'week_b',
-        30: 'month'
-      }
-      const newDateType = map[val] || 'month'
-      state.date_type = newDateType
+      state.date_type = TYPE_MAP[val] || 'month'
 
-      emit('onChangeBasicState', state)
+      state.date_start = ''
+      state.date_end = ''
+
+      emit('onChangeBasicState', { ...state })
     }
 
     function isValid7DayBlock(start, end) {
@@ -522,12 +473,79 @@ export default {
       return diff >= 6 && (diff + 1) % 7 === 0
     }
 
+    onMounted(() => {
+      handleChangePanelCondition()
+    })
+
+    watch(
+      () => props.initialGenreData,
+      (newGenreData) => {
+        state.genreData = newGenreData
+      }
+    )
+
+    watch(
+      () => props.initialTagData,
+      (newTagData) => {
+        state.tagData = newTagData
+      }
+    )
+
+    watch(
+      () => [state.date_start, state.date_end, state.periodType],
+      ([newStart, newEnd, period]) => {
+        if (period === 30) {
+          let updated = false
+          if (newStart && /^\d{4}-\d{2}-\d{2}$/.test(newStart)) {
+            const fixed = dayjs(newStart, 'YYYY-MM-DD').format('YYYY-MM')
+            state.date_start = fixed
+            updated = true
+          }
+          if (newEnd && /^\d{4}-\d{2}-\d{2}$/.test(newEnd)) {
+            const fixed = dayjs(newEnd, 'YYYY-MM-DD').format('YYYY-MM')
+            state.date_end = fixed
+            updated = true
+          }
+          if (updated) {
+            state.date_type = TYPE_MAP[period]
+            handleChangePanelCondition()
+          }
+          return
+        }
+        if (!newStart || !newEnd) return
+        state.date_type = TYPE_MAP[period]
+        handleChangePanelCondition()
+      }
+    )
+
+    watch(
+      () => props.condition,
+      (newCond, oldCond) => {
+        state.show_type = props.condition.show_type
+        state.segment_type = props.condition.segment_type
+        state.group_type = props.condition.group_type
+        state.price_segment_num = props.condition.price_segment_num
+      }
+    )
+
+    watch(
+      () => state.periodType,
+      (newType) => {
+        state.date_type = TYPE_MAP[newType]
+        state.date_start = ''
+        state.date_end = ''
+        emit('onChangeBasicState', { ...state })
+      }
+    )
+
     watch(
       () => state.date_start,
       (newStart) => {
         if (!state.date_end) return
         if (!isValid7DayBlock(newStart, state.date_end)) {
+          state.date_end = ''
           endPicker.value?.reset()
+          emit('onChangeBasicState', { ...state })
         }
       }
     )
@@ -536,12 +554,12 @@ export default {
       () => state.date_end,
       (newEnd) => {
         if (!state.date_start) return
+        if (state.periodType === 1 || state.periodType === 2) return
         if (!isValid7DayBlock(state.date_start, newEnd)) {
           const resetStart = dayjs(newEnd)
             .subtract(6, 'day')
             .format('YYYY-MM-DD')
           state.date_start = resetStart
-          state.date_type = 'week_b'
           emit('onChangeBasicState', { ...state })
         }
       }
