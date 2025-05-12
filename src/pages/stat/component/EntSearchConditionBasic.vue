@@ -544,7 +544,10 @@ export default {
       () => state.date_start,
       (newStart, oldStart) => {
         if (!state.date_end) return
-        if (!isValid7DayBlock(newStart, state.date_end)) {
+        if (
+          !isValid7DayBlock(newStart, state.date_end) &&
+          state.periodType !== 30
+        ) {
           state.date_end = ''
           endPicker.value?.reset()
           emit('onChangeBasicState', { ...state })
@@ -570,7 +573,10 @@ export default {
       (newEnd) => {
         if (!state.date_start) return
         if (state.periodType === 1 || state.periodType === 2) return
-        if (!isValid7DayBlock(state.date_start, newEnd)) {
+        if (
+          !isValid7DayBlock(state.date_start, newEnd) &&
+          state.periodType !== 30
+        ) {
           const resetStart = dayjs(newEnd)
             .subtract(6, 'day')
             .format('YYYY-MM-DD')

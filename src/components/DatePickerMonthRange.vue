@@ -7,13 +7,12 @@
       unlink-panels="true"
       clearable="false"
       clear-icon=""
-      :modelValue="startMonth"
-      @update:modelValue="updateMonth"
       range-separator="-"
       :start-placeholder="startMonthText"
       :end-placeholder="endMonthText"
       :disabled-date="disableMonth"
       :default-value="defaultDate"
+      @change="onChange"
     ></el-date-picker>
   </div>
 </template>
@@ -126,7 +125,7 @@ export default {
           dayjs(endMonth).subtract(m, 'month').format('YYYY-MM'),
           endMonth
         ]
-        updateMonth(state.selectMonth)
+        onChange(state.selectMonth)
       },
       { immediate: true }
     )
@@ -145,7 +144,7 @@ export default {
             ? decMonth
             : dayjs(endMonth).subtract(1, 'year').format('YYYY-MM')
           state.selectMonth = [startMonth, endMonth]
-          updateMonth(state.selectMonth)
+          onChange(state.selectMonth)
         }
       },
       { immediate: true }
@@ -159,15 +158,16 @@ export default {
       )
     }
 
-    function updateMonth(selectMonthRange) {
-      // 月別統計粒度
-      emit('update:startMonth', dayjs(selectMonthRange[0]).format('YYYY-MM'))
-      emit('update:endMonth', dayjs(selectMonthRange[1]).format('YYYY-MM'))
+    function onChange(range) {
+      const [start, end] = range
+      emit('update:startMonth', start ? dayjs(start).format('YYYY-MM') : '')
+      emit('update:endMonth', end ? dayjs(end).format('YYYY-MM') : '')
       emit('update:dateType', 'month')
     }
+
     return {
       ...toRefs(state),
-      updateMonth,
+      onChange,
       disableMonth
     }
   }

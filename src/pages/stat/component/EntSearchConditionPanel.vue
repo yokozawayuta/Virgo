@@ -13,8 +13,9 @@
     @loadSaveData="loadSaveData"
   >
     <div class="condition-flex">
+      <!-- // FIXME: :condition の中身が更新されない-->
       <EntSearchConditionBasic
-        :condition="condition"
+        :condition="state"
         :market="market"
         :tab="localTab"
         :genreMenuData="genreMenuData"
@@ -345,10 +346,9 @@ export default {
     }
 
     function handleSearch() {
+      // FIXME: 値が入らない。
+      console.log(state.date_start)
       if (state.date_start > state.date_end) {
-        // FIXME: monthRangeが正しく動いてない。
-        console.log(state.date_start)
-        console.log(state.date_end)
         ElMessage.error($t('$invalidPeriod') || '期間選択が不正です')
         return
       }
