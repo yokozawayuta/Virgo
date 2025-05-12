@@ -16,7 +16,7 @@
                 :icon="['fas', 'chart-line']"
                 class="b-mr-10"
               />
-              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}({{ $t('$stat_comparison_past_period') }})
+              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
@@ -36,6 +36,12 @@
             </div>
           </template>
           <template #content>
+            <div class="chart-title">
+              <template v-if="isComparisonActive && comparisonData.dates && comparisonData.dates.length > 0">
+                {{ $t('$stat_comparison_past_period') }}:{{ comparisonData.dates[0] }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
+              </template>
+            </div>
+
             <div
               :id="compChartId + 'line1'"
               class="chart-content"
@@ -60,10 +66,16 @@
                 :icon="['fas', 'chart-line']"
                 class="b-mr-10"
               />
-              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}<template v-if="isComparisonActive">({{ $t('$stat_comparison_specified_period') }})</template>
+              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
             </div>
           </template>
           <template #content>
+            <div class="chart-title">
+              <template v-if="isComparisonActive">
+                {{ $t('$stat_comparison_specified_period') }}
+              </template>
+            </div>
+
             <div
               :id="chartId + 'line1'"
               class="chart-content"
@@ -400,6 +412,13 @@ export default {
       color: white !important;
     }
   }
+}
+
+.chart-title {
+  font-size: 16px;
+  font-weight: 600;
+  padding-top: 12px;
+  text-align: center;
 }
 
 .chart-content {

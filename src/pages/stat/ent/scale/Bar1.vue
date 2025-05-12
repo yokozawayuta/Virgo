@@ -35,6 +35,10 @@
       <template #content>
         <div class="total">
           {{ getSummaryText(data.summary.condition_total) }}
+
+          <template v-if="isComparisonActive && comparisonData.dates && comparisonData.dates.length > 0">
+            ※{{ $t('$stat_comparison_past_period') }}:{{ comparisonData.dates[0] }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
+          </template>
         </div>
 
         <div

@@ -357,7 +357,7 @@ export default {
             ]
           },
           {
-            label: $t('$scale_tablep6'), // 比較期間(差分)
+            label: `${$t('$scale_tablep6')}:${props.comparisonData.dates[0]}〜${props.comparisonData.dates[props.comparisonData.dates.length - 1]}`, // 比較期間(差分)
             minWidth: '60%',
             children: [
               {
