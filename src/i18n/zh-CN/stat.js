@@ -145,7 +145,7 @@ const scale = {
   $scale_tablep3: '销售量指数',
   $scale_tablep4: '按类别',
   $scale_tablep5: '指定期间(合计)',
-  $scale_tablep6: '比较期间(合计)',
+  $scale_tablep6: '过去期间(合计)',
   $scale_tablep7: '销售指数差值(千日元)',
   $scale_tablep8: '销售指数占比差值',
 
@@ -496,6 +496,9 @@ export default {
   $sku_tooltip: '商品数按商品的URL计数。',
 
   $stat_comparison: '比较',
+  $stat_comparison_switch_label: '过去期间比较',
+  $stat_comparison_past_period: '过去期间',
+  $stat_comparison_specified_period: '指定期间',
   $stat_comparison_option_yoy: '同比比较',
   $stat_comparison_option_recent: '最近同期比较',
   $stat_comparison_apply: '应用',

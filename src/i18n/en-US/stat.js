@@ -145,8 +145,8 @@ const scale = {
   $scale_tablep2: 'Sales Index',
   $scale_tablep3: 'Sales Volume Index',
   $scale_tablep4: 'By Category',
-  $scale_tablep5: 'Selected Period(Total)',
-  $scale_tablep6: 'Comparison Period(Total)',
+  $scale_tablep5: 'Specified Period(Total)',
+  $scale_tablep6: 'Past Period(Total)',
   $scale_tablep7: 'Sales Index Difference(Thousand Yen)',
   $scale_tablep8: 'Sales Index Share Difference',
 
@@ -513,7 +513,9 @@ export default {
   $sku_diff_tooltip: 'Difference in number of items compared to the maximum',
   $sku_tooltip: 'The number of items is counted based on item URLs.',
 
-  $stat_comparison: 'Compare',
+  $stat_comparison_switch_label: 'Comparison past period',
+  $stat_comparison_past_period: 'Past period',
+  $stat_comparison_specified_period: 'Specified period',
   $stat_comparison_option_yoy: 'Year-over-Year comparison',
   $stat_comparison_option_recent: 'Recent same period comparison',
   $stat_comparison_apply: 'Apply',

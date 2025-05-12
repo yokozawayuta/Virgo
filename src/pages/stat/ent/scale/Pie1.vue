@@ -13,6 +13,7 @@
           <template #title>
             <div class="title">
               <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
+              {{ title }}({{ $t('$stat_comparison_past_period') }})
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
@@ -39,6 +40,40 @@
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
           </template>
+
+          <template
+            #btns
+            v-if="$store.getters['example/getAllAuth']('Download') && showDlall"
+          >
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitComparisonDataDownload('xls_all')"
+              v-if="getAllAuth('Download')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              XLS ALL
+            </NButton>
+
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitComparisonDataDownload('xls')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              XLS DL
+            </NButton>
+
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitComparisonDataDownload('csv')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              CSV DL
+            </NButton>
+          </template>
+
         </ChartFrame>
       </template>
 
@@ -53,7 +88,7 @@
           <template #title>
             <div class="title">
               <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
-              {{ title }}
+              {{ title }}<template v-if="isComparisonActive">({{ $t('$stat_comparison_specified_period') }})</template>
             </div>
           </template>
           <template #content>
@@ -389,6 +424,7 @@ export default {
 }
 
 .comparison-option-select {
+   margin-left: 8px;
    margin-right: 3px;
 }
 

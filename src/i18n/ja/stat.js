@@ -146,7 +146,7 @@ const scale = {
   $scale_tablep3: '販売指数',
   $scale_tablep4: 'ジャンル別',
   $scale_tablep5: '指定期間(合計)',
-  $scale_tablep6: '比較期間(合計)',
+  $scale_tablep6: '過去期間(合計)',
   $scale_tablep7: '売上指数の差分(千円)',
   $scale_tablep8: 'シェアの差分',
 
@@ -504,7 +504,9 @@ export default {
   $sku_diff_tooltip: '最大値に対する商品点数差分',
   $sku_tooltip: '商品点数は商品のURLでカウントしています。',
 
-  $stat_comparison: '比較する',
+  $stat_comparison_switch_label: '過去期間と比較',
+  $stat_comparison_past_period: '過去期間',
+  $stat_comparison_specified_period: '指定期間',
   $stat_comparison_option_yoy: '前年の同月期間と比較',
   $stat_comparison_option_recent: '直近の同月期間と比較',
   $stat_comparison_apply: '適用',

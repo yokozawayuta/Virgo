@@ -13,6 +13,7 @@
           >
             <template #title>
               <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+              {{ $t('$stat_shopPrice') }}({{ $t('$stat_comparison_past_period') }})
               <el-select
                 v-model="selectedComparisonOption"
                 placeholder=""
@@ -52,8 +53,10 @@
             :collapse="true"
           >
             <template #title>
-              <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
-              {{ $t('$stat_shopPrice') }}
+              <div class="title">
+                <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+                {{ $t('$stat_shopPrice') }}<template v-if="isComparisonActive">({{ $t('$stat_comparison_specified_period') }})</template>
+              </div>
             </template>
             <template #content>
               <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
@@ -728,6 +731,11 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+.title {
+  align-items: center;
+  display: flex;
+}
+
 .chart-container {
   display: flex;
   gap: 20px; /* チャート間のスペースを設定 */

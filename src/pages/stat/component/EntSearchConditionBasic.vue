@@ -40,7 +40,7 @@
                 style="width: 100%"
               >
                 <el-switch size="small" v-model="isComparisonActive" @change="handleComparisonChange" />
-                <div class="switch-label">{{ $t('$stat_comparison') }}</div>
+                <div class="switch-label">{{ $t('$stat_comparison_switch_label') }}</div>
               </div>
 
             </div>
