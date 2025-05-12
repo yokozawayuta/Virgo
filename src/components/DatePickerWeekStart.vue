@@ -26,7 +26,7 @@ export default {
     monthList: { type: Array, default: () => [] }
   },
   emits: ['update:startDate', 'update:dateType'],
-  setup(props, { emit }) {
+  setup(props, { emit, expose }) {
     dayjs.en.weekStart = props.periodType || 1
     dayjs.extend(isoWeek)
 
@@ -59,10 +59,15 @@ export default {
     }
 
     function onIsoChange(val) {
-      const w = dayjs(val).format('YYYYWW')
+      const w = dayjs(val).format('YYYY-MM-DD')
       emit('update:startDate', w)
       emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
     }
+
+    function resetForm() {
+      state.selectDate = ''
+    }
+    expose({ reset: resetForm })
 
     watch(
       () => [props.market, props.monthList, props.periodType],
@@ -76,7 +81,8 @@ export default {
     return {
       ...toRefs(state),
       disabledDateIso,
-      onIsoChange
+      onIsoChange,
+      resetForm
     }
   }
 }

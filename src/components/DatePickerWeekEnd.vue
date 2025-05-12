@@ -85,7 +85,7 @@ export default {
         const week = +startLocal.value.slice(4)
         const monday = dayjs().year(year).isoWeek(week).startOf('isoWeek')
         state.selectDate = monday.format('YYYY-MM-DD')
-        const w = dayjs(monday).format('YYYYWW')
+        const w = dayjs(monday).format('YYYY-MM-DD')
         emit('update:endDate', w)
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
       }
@@ -132,7 +132,7 @@ export default {
     )
 
     function onIsoChange(val) {
-      const w = dayjs(val).format('YYYYWW')
+      const w = dayjs(val).format('YYYY-MM-DD')
       emit('update:endDate', w)
       emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
     }

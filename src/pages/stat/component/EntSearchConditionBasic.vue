@@ -59,6 +59,7 @@
                     :monthList="monthList"
                     :periodType="periodType"
                     class="form-md"
+                    ref="startPicker"
                   />
                 </template>
                 <template v-if="periodType === 2">
@@ -258,6 +259,7 @@ export default {
     const { locale } = useI18n()
     const state = reactive(getInitialState(props))
     const endPicker = ref(null)
+    const startPicker = ref(null)
     function getInitialState() {
       return {
         date_start: cloneDeep(props.condition.date_start),
@@ -540,12 +542,25 @@ export default {
 
     watch(
       () => state.date_start,
-      (newStart) => {
+      (newStart, oldStart) => {
         if (!state.date_end) return
         if (!isValid7DayBlock(newStart, state.date_end)) {
           state.date_end = ''
           endPicker.value?.reset()
           emit('onChangeBasicState', { ...state })
+
+          if (
+            oldStart &&
+            newStart &&
+            oldStart.length !== newStart.length &&
+            state.periodType !== 30
+          ) {
+            state.date_start = ''
+            state.date_end = ''
+            startPicker.value?.reset()
+            endPicker.value?.reset()
+            emit('onChangeBasicState', { ...state })
+          }
         }
       }
     )
@@ -580,7 +595,8 @@ export default {
       isPriceSegmentNumActivated,
       currentLang,
       handlePeriodTypeChange,
-      endPicker
+      endPicker,
+      startPicker
     }
   }
 }
