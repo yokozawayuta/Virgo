@@ -543,8 +543,6 @@ export default {
         case state.isComparisonActive && chartId === Charts.comparison:
           texts = `${texts} ※${$t('$stat_comparison_past_period')}:${ state.comparisonDates.date_start }〜${ state.comparisonDates.date_end }`;
           break;
-        default:
-          break;
       }
 
       data.forEach((item, index1) => {
