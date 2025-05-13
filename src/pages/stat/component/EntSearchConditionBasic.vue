@@ -586,6 +586,13 @@ export default {
       }
     )
 
+    watch(
+      () => [state.date_start, state.date_end],
+      () => {
+        emit('onChangeBasicState', { ...state })
+      },
+      { immediate: false }
+    )
     return {
       ...toRefs(state),
       segmentList,

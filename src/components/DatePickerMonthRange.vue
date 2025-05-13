@@ -17,7 +17,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { ref, reactive, toRefs, watch, onMounted } from 'vue'
 
 import dayjs from 'dayjs'
 
@@ -87,20 +87,41 @@ export default {
     }
     updateValidMonthObj()
 
+    const isFirstSetup = ref(true)
+
     watch(
       () => props.monthList,
       (months) => {
         if (!months.length) return
+
         validMonthObj.start = dayjs(months[0])
           .startOf('month')
           .format('YYYY-MM-DD')
         validMonthObj.end = dayjs(months.at(-1))
           .endOf('month')
           .format('YYYY-MM-DD')
+
         state.defaultDate = [
           dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
           validMonthObj.end
         ]
+
+        const endMonth = dayjs(validMonthObj.end).format('YYYY-MM')
+        const lastYear = dayjs(validMonthObj.end).year() - 1
+        const decMonth = `${lastYear}-12`
+        let startMonth
+        if (props.monthList.includes(decMonth)) {
+          startMonth = decMonth
+        } else {
+          const m = dayjs(validMonthObj.end).month() + 1
+          startMonth = dayjs(endMonth).subtract(m, 'month').format('YYYY-MM')
+        }
+        state.selectMonth = [startMonth, endMonth]
+
+        if (isFirstSetup.value) {
+          onChange(state.selectMonth)
+          isFirstSetup.value = false
+        }
       },
       { immediate: true }
     )
@@ -111,21 +132,6 @@ export default {
         if (dt === 'month') {
           state.selectMonth = sm && em ? [sm, em] : []
         }
-      },
-      { immediate: true }
-    )
-
-    watch(
-      () => props.monthList,
-      () => {
-        updateValidMonthObj()
-        const endMonth = dayjs(validMonthObj.end).format('YYYY-MM')
-        const m = dayjs(validMonthObj.end).month() + 1
-        state.selectMonth = [
-          dayjs(endMonth).subtract(m, 'month').format('YYYY-MM'),
-          endMonth
-        ]
-        onChange(state.selectMonth)
       },
       { immediate: true }
     )
@@ -144,7 +150,9 @@ export default {
             ? decMonth
             : dayjs(endMonth).subtract(1, 'year').format('YYYY-MM')
           state.selectMonth = [startMonth, endMonth]
-          onChange(state.selectMonth)
+          if (isFirstSetup.value) {
+            onChange(state.selectMonth)
+          }
         }
       },
       { immediate: true }
@@ -164,6 +172,10 @@ export default {
       emit('update:endMonth', end ? dayjs(end).format('YYYY-MM') : '')
       emit('update:dateType', 'month')
     }
+
+    onMounted(() => {
+      isFirstSetup.value = false
+    })
 
     return {
       ...toRefs(state),

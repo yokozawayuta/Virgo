@@ -46,10 +46,10 @@ export default {
       const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
       const offset = (1 - firstOfMonth.day() + 7) % 7
       validDate.startMonday = firstOfMonth.add(offset, 'day').startOf('isoWeek')
-
       if (startLocal.value) {
-        const year = +startLocal.value.slice(0, 4)
-        const week = +startLocal.value.slice(4)
+        const mDate = dayjs(startLocal.value, 'YYYY-MM-DD')
+        const year = mDate.year()
+        const week = mDate.isoWeek()
         const sm = dayjs().year(year).isoWeek(week).startOf('isoWeek')
         validDate.limitMonday = sm.add(26, 'week')
       } else {
@@ -73,9 +73,9 @@ export default {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       const cutoffDate = dayjs().subtract(daysBefore, 'day')
       const recencyMaxMonday = cutoffDate.startOf('isoWeek')
-      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday))
+      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday)) {
         return true
-
+      }
       return false
     }
 
