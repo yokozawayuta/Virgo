@@ -603,6 +603,10 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="page-padding">
+        <div class="banner-container">
+          <img src="~assets/img/questionnaire-banner.png" height="60" />
+        </div>
+
         <router-view
           v-if="
             $route.fullPath.includes('stat') ||
@@ -1760,5 +1764,10 @@ export default {
   margin-left: 10px;
   margin-right: 10px;
   width: 1px;
+}
+
+.banner-container {
+  margin-top: 10px;
+  text-align: right;
 }
 </style>
