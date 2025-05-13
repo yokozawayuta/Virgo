@@ -1,17 +1,20 @@
 <template>
-  <div class="breadCrumb">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span>{{ item }}</span>
-    </template>
-    <el-button
-      plain
-      class="allReadButton"
-      @click="store.dispatch('plan/markAllRead')"
-    >
-      {{ $t('$markAllAsRead') }}
-    </el-button>
-  </div>
+  <BannerLayout>
+    <div class="breadCrumb">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span>{{ item }}</span>
+      </template>
+      <el-button
+        plain
+        class="allReadButton"
+        @click="store.dispatch('plan/markAllRead')"
+      >
+        {{ $t('$markAllAsRead') }}
+      </el-button>
+    </div>
+  </BannerLayout>
+
   <div class="container">
     <el-container ref="totalBox">
       <el-aside class="planBox">
@@ -32,6 +35,7 @@ import detailBox from './detailBox.vue'
 import planBox from './planBox.vue'
 
 import { $t } from '@/boot/i18n'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import store from '@/store/index.js'
 
 const breadCrumb = ref([])

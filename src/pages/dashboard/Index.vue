@@ -1,5 +1,7 @@
 <template>
   <div class="main-container" v-loading2="reportsLoading">
+    <BannerLayout />
+
     <el-row class="b-align-center b-justify-end q-mt-md q-mb-md">
       <template v-if="!noReports">
         <span class="bold-font">{{ $t('$dashboard_index_1') }}</span>
@@ -86,10 +88,7 @@
         <br />
         <strong>
           <!--// FIXME: article for dashboard URL-->
-          <a
-            href="https://helpcenter.nint.jp/"
-            target="_blank"
-          >
+          <a href="https://helpcenter.nint.jp/" target="_blank">
             https://helpcenter.nint.jp/
           </a>
         </strong>
@@ -108,6 +107,7 @@ import {
   listReport as listReportApi
 } from '@/api/dashboard.js'
 import { Tooltip, NButton } from '@/components/index.js'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import store from '@/store/index.js'
 
 export default {
@@ -115,7 +115,8 @@ export default {
   components: {
     Report,
     Tooltip,
-    NButton
+    NButton,
+    BannerLayout
   },
   setup() {
     const router = useRouter()

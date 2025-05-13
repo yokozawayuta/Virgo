@@ -14,17 +14,20 @@
       </div>
     </el-col>
     <el-col :span="20">
-      <div class="stat-breadCrumb report-title">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="index === 0 ? 'shop-hover-underline' : ''"
-            @click="index === 0 ? goTo('dashboard') : ''"
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
+      <BannerLayout>
+        <div class="stat-breadCrumb report-title">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="index === 0 ? 'shop-hover-underline' : ''"
+              @click="index === 0 ? goTo('dashboard') : ''"
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </BannerLayout>
+
       <div>
         <Report
           :reportType="item.reportType"
@@ -46,12 +49,14 @@ import { useRoute } from 'vue-router'
 import { Report } from './dashboard.js'
 
 import { $t } from '@/boot/i18n'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
+
 // import titleTrackCondition from './titleTrack/titleTrackCondition.vue'
 
 export default {
-  components: { Report },
+  components: { Report, BannerLayout },
   setup() {
     const route = useRoute()
 

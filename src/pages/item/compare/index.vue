@@ -1,5 +1,7 @@
 <template>
-  <ItemBreadcrumbOld v-if="!isShop" />
+  <BannerLayout v-if="!isShop">
+    <ItemBreadcrumbOld />
+  </BannerLayout>
   <Calculation
     :market="market"
     :syncLocal="true"
@@ -71,6 +73,7 @@ import AmazonChart from '@/components/pages/item/compare/Amazon.vue'
 import Ranking from '@/components/pages/item/compare/Ranking.vue'
 import Sales from '@/components/pages/item/compare/Sales.vue'
 import ItemCompareResultTable from '@/components/pages/item/compare/partials/ItemCompareResultTable.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import { downloadCsv, downloadExcel } from '@/util'
 
 export default defineComponent({
@@ -81,7 +84,8 @@ export default defineComponent({
     Ranking,
     AmazonChart,
     ItemCompareResultTable,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
   setup(_, { emit }) {

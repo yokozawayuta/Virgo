@@ -1,19 +1,22 @@
 <template>
-  <div class="shop-breadCrumb1" v-if="isDashboard">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span
-        :class="item.path ? 'shop-hover-underline' : ''"
-        @click="item.path ? goToPath(item.path, 'back') : ''"
-      >
-        {{ item.title }}
-      </span>
-    </template>
-    <div style="margin-left: 5px; margin-top: 5px">
-      {{ $t('$selectAlgorithm') }}:
-      {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
+  <BannerLayout v-if="isDashboard">
+    <div class="shop-breadCrumb1">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span
+          :class="item.path ? 'shop-hover-underline' : ''"
+          @click="item.path ? goToPath(item.path, 'back') : ''"
+        >
+          {{ item.title }}
+        </span>
+      </template>
+      <div style="margin-left: 5px; margin-top: 5px">
+        {{ $t('$selectAlgorithm') }}:
+        {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
+      </div>
     </div>
-  </div>
+  </BannerLayout>
+
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
@@ -124,6 +127,7 @@ import ResultFrame from '@/components/ResultFrame'
 import Tooltip from '@/components/Tooltip.vue'
 import CategoryCascadeSales from '@/components/categorySales.vue'
 import NSelect from '@/components/form/NSelect.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import { getDateArray } from '@/util'
 import {
@@ -146,7 +150,8 @@ export default {
     NTable,
     ItemCompareDialog,
     CategoryCascadeSales,
-    NSelect
+    NSelect,
+    BannerLayout
   },
   setup(props, { emit }) {
     const route = useRoute()

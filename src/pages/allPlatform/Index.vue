@@ -12,6 +12,8 @@
       ></LeftCondition>
     </div>
     <div class="right-content">
+      <BannerLayout />
+
       <div class="b-flex">
         <div
           v-for="item in tabList"
@@ -49,12 +51,13 @@ import HotProductIndex from './hotProduct/Index'
 import ScaleIndex from './scale/Index'
 
 import { $t } from '@/boot/i18n'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 
 export default {
   name: 'Index',
   components: {
     LeftCondition,
-
+    BannerLayout,
     ScaleIndex,
     HotProductIndex
   },

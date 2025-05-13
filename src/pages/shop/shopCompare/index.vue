@@ -1,21 +1,24 @@
 <template>
   <div class="shop-content">
     <div>
-      <div class="shop-breadCrumb">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="
-              ['path', 'category'].includes(item.type)
-                ? 'shop-hover-underline'
-                : ''
-            "
-            @click="() => clickBreadcrumb(item)"
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
+      <BannerLayout>
+        <div class="shop-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="
+                ['path', 'category'].includes(item.type)
+                  ? 'shop-hover-underline'
+                  : ''
+              "
+              @click="() => clickBreadcrumb(item)"
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </BannerLayout>
+
       <Calculation
         :market="market"
         :syncLocal="true"
@@ -70,6 +73,7 @@ import StrategyCompare from './strategyCompare/Index'
 
 import { $t } from '@/boot/i18n.js'
 import Calculation from '@/components/Calculation'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import { filterParams } from '@/util/diff'
 
@@ -79,7 +83,8 @@ export default {
     ShopTrend,
     StrategyCompare,
     CategoryCompare,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   name: 'shopCompare',
   setup() {

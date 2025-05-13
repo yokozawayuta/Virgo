@@ -1,16 +1,18 @@
 <template>
-  <div class="shop-breadCrumb1">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span>
-        {{ item.title }}
-      </span>
-    </template>
-    <div style="margin-left: 5px; margin-top: 5px">
-      {{ $t('$selectAlgorithm') }}:
-      {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
+  <BannerLayout>
+    <div class="shop-breadCrumb1">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span>
+          {{ item.title }}
+        </span>
+      </template>
+      <div style="margin-left: 5px; margin-top: 5px">
+        {{ $t('$selectAlgorithm') }}:
+        {{ getCalculationName(market, getDashboardDefaultValue(market)) }}
+      </div>
     </div>
-  </div>
+  </BannerLayout>
 
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
@@ -62,6 +64,7 @@ import DateRange from '@/components/DateRange'
 import NButton from '@/components/NButton'
 import ResultFrame from '@/components/ResultFrame'
 import NRadio from '@/components/form/NRadio.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import { getDateArray } from '@/util'
 import {
@@ -78,7 +81,8 @@ export default {
     NButton,
     DateRange,
     NRadio,
-    Chart
+    Chart,
+    BannerLayout
   },
   setup() {
     const route = useRoute()

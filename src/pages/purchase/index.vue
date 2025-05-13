@@ -1,10 +1,13 @@
 <template>
   <div class="index">
-    <div class="stat-breadCrumb">
-      <span>{{ $t('$allMalls') }}</span>
-      <span class="split">&gt;</span>
-      <span>{{ $t('$layouts_purchase') }}</span>
-    </div>
+    <BannerLayout>
+      <div class="stat-breadCrumb">
+        <span>{{ $t('$allMalls') }}</span>
+        <span class="split">&gt;</span>
+        <span>{{ $t('$layouts_purchase') }}</span>
+      </div>
+    </BannerLayout>
+
     <div class="index__wrapper">
       <Condition
         currentTab="tracked-items"
@@ -22,11 +25,14 @@ import { defineComponent, ref } from 'vue'
 import Condition from 'src/components/pages/purchase/Condition.vue'
 import PurchaseTable from 'src/components/pages/purchase/PurchaseTable.vue'
 
+import BannerLayout from '@/layouts/BannerLayout.vue'
+
 export default defineComponent({
   name: 'Index',
   components: {
     Condition,
-    PurchaseTable
+    PurchaseTable,
+    BannerLayout
   },
   setup() {
     const conditionRef = ref(null)

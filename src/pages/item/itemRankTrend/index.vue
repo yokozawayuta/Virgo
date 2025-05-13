@@ -1,10 +1,12 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld
-      :catalogTitle="catalogTitle"
-      :itemTitle="itemTitle"
-      v-if="!form"
-    />
+    <BannerLayout>
+      <ItemBreadcrumbOld
+        :catalogTitle="catalogTitle"
+        :itemTitle="itemTitle"
+        v-if="!form"
+      />
+    </BannerLayout>
 
     <Calculation
       :market="market"
@@ -54,6 +56,7 @@ import Calculation from '@/components/Calculation'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import Daily from '@/components/pages/item/itemRankTrend/Daily.vue'
 import Monthly from '@/components/pages/item/itemRankTrend/Monthly.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import { filterParams } from '@/util'
 
 export default defineComponent({
@@ -62,7 +65,8 @@ export default defineComponent({
     ItemBreadcrumbOld,
     Monthly,
     Daily,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   props: ['isShop'],
   setup() {

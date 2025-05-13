@@ -13,25 +13,30 @@
       @initializeMenuData="initializeMenuData"
     />
     <div class="right-content">
-      <div class="stat-breadCrumb">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="
-              index > 1 && index < breadCrumb.length - 1 && item.type !== 'tag'
-                ? 'blue'
-                : ''
-            "
-            @click="
-              index > 1 && index < breadCrumb.length - 1
-                ? clickBreadcrumb(item)
-                : ''
-            "
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
+      <BannerLayout>
+        <div class="stat-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="
+                index > 1 &&
+                index < breadCrumb.length - 1 &&
+                item.type !== 'tag'
+                  ? 'blue'
+                  : ''
+              "
+              @click="
+                index > 1 && index < breadCrumb.length - 1
+                  ? clickBreadcrumb(item)
+                  : ''
+              "
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </BannerLayout>
+
       <div class="b-flex-between stat-tab-content">
         <div class="b-flex">
           <div
@@ -133,6 +138,7 @@ import { $t } from '@/boot/i18n'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import store from '@/store/index.js'
 import { getMonthsInRange } from '@/util/date.js'
 
@@ -147,7 +153,8 @@ export default {
     MakerScale,
     MakerTrend,
     SimpleHotItem,
-    SelectedModeRadio
+    SelectedModeRadio,
+    BannerLayout
   },
   setup() {
     const router = useRouter()

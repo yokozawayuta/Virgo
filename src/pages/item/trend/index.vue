@@ -1,11 +1,14 @@
 <template>
   <div class="item">
-    <Suspense>
-      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-      <template #fallback>
-        <p style="margin: 0; padding: 26px 0">Loading...</p>
-      </template>
-    </Suspense>
+    <BannerLayout>
+      <Suspense>
+        <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+        <template #fallback>
+          <p style="margin: 0; padding: 26px 0">Loading...</p>
+        </template>
+      </Suspense>
+    </BannerLayout>
+
     <Calculation
       :market="market"
       :syncLocal="true"
@@ -110,6 +113,7 @@ import AmazonCondition from '@/components/pages/item/trend/AmazonCondition.vue'
 import AmazonResult from '@/components/pages/item/trend/AmazonResult.vue'
 import Condition from '@/components/pages/item/trend/Condition.vue'
 import Result from '@/components/pages/item/trend/Result.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import { initDate } from '@/pages/shop/commonJs/date'
 import { getLocal } from '@/pages/shop/list/compare/compare'
 import store from '@/store/index.js'
@@ -127,7 +131,8 @@ export default defineComponent({
     AmazonCondition,
     AmazonResult,
     Result,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   inheritAttrs: false,
   setup() {

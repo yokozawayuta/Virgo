@@ -12,6 +12,8 @@
       ></LeftCondition>
     </div>
     <div class="right-content">
+      <BannerLayout />
+
       <div class="tab-contents">
         <div class="mainBox">
           <TopIndex v-model="condition" ref="rightRef"></TopIndex>
@@ -27,11 +29,13 @@ import { reactive, toRefs, nextTick } from 'vue'
 import LeftCondition from './LeftCondition'
 import TopIndex from './TopIndex'
 
+import BannerLayout from '@/layouts/BannerLayout.vue'
+
 export default {
   name: 'Index',
   components: {
     LeftCondition,
-
+    BannerLayout,
     TopIndex
   },
   setup() {

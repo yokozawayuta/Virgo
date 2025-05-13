@@ -1,10 +1,12 @@
 <template>
-  <div class="breadCrumb">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span>{{ item }}</span>
-    </template>
-  </div>
+  <BannerLayout>
+    <div class="breadCrumb">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span>{{ item }}</span>
+      </template>
+    </div>
+  </BannerLayout>
   <div class="b-flex">
     <div
       :class="[tab === 'maker' ? 'stat-tab-active' : '', 'stat-tab']"
@@ -44,7 +46,15 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, computed, nextTick, watch, onMounted } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  computed,
+  nextTick,
+  watch,
+  onMounted
+} from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -56,6 +66,7 @@ import Result from './Result'
 import { CODE } from '@/api/code.js'
 import { getData, MAKERGROWTH_URL } from '@/api/makerGrowth.js'
 import { $t } from '@/boot/i18n.js'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { NDownLoad } from '@/util/download'
@@ -64,7 +75,8 @@ export default defineComponent({
   name: 'Index',
   components: {
     Condition,
-    Result
+    Result,
+    BannerLayout
   },
   props: {},
   setup(props, { emit }) {
@@ -95,7 +107,11 @@ export default defineComponent({
     }
 
     function initBreadCrumb() {
-      state.breadCrumb = ['Rakuten', $t('$growthAnalysis'), $t('$makerGrowthLoss')]
+      state.breadCrumb = [
+        'Rakuten',
+        $t('$growthAnalysis'),
+        $t('$makerGrowthLoss')
+      ]
     }
     function handleSearch(condition, level, snapShot) {
       state.loading = true

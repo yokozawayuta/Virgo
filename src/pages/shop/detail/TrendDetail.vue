@@ -1,15 +1,18 @@
 <template>
-  <div class="shop-breadCrumb">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span
-        :class="item.path ? 'shop-hover-underline' : ''"
-        @click="item.path ? goToPath(item.path) : ''"
-      >
-        {{ item.title }}
-      </span>
-    </template>
-  </div>
+  <BannerLayout>
+    <div class="shop-breadCrumb">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span
+          :class="item.path ? 'shop-hover-underline' : ''"
+          @click="item.path ? goToPath(item.path) : ''"
+        >
+          {{ item.title }}
+        </span>
+      </template>
+    </div>
+  </BannerLayout>
+
   <Calculation
     :market="market"
     :syncLocal="true"
@@ -135,6 +138,7 @@ import ResultFrame from '@/components/ResultFrame'
 import Tooltip from '@/components/Tooltip.vue'
 import NDatePicker from '@/components/form/NDatePicker.vue'
 import NSelect from '@/components/form/NSelect.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { getMonthsInRange } from '@/util/date'
@@ -154,7 +158,8 @@ export default {
     CategoryCascade,
     NSelect,
     ItemCompare,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   setup() {
     const route = useRouter()

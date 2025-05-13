@@ -1,17 +1,20 @@
 <template>
   <div class="shop-content">
     <div>
-      <div class="shop-breadCrumb">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="item.path ? 'shop-hover-underline' : ''"
-            @click="item.path ? goToPath(item.path) : ''"
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
+      <BannerLayout>
+        <div class="shop-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="item.path ? 'shop-hover-underline' : ''"
+              @click="item.path ? goToPath(item.path) : ''"
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </BannerLayout>
+
       <Calculation
         :market="market"
         :syncLocal="true"
@@ -69,6 +72,7 @@ import { getItemInfo } from '@/api/item'
 import { getShopDetail, getShopTitle } from '@/api/shop'
 import { $t } from '@/boot/i18n.js'
 import Calculation from '@/components/Calculation'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { filterParams, getShopSession } from '@/util/diff'
@@ -83,7 +87,8 @@ export default {
     ShopAds,
     ShopDetail,
     CategoryAnalysis,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   setup() {
     const marketingInvisibleAuth = {

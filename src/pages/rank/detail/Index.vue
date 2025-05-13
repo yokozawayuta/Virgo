@@ -11,23 +11,26 @@
       ></Category>
     </div>
     <div class="right-content">
-      <el-row>
-        <div class="stat-breadCrumb">
-          <template v-for="(item, index) in breadCrumb" :key="index">
-            <span class="split" v-if="index !== 0">></span>
-            <span
-              :class="
-                index < breadCrumb.length - 2 && index > 0 ? 'active' : ''
-              "
-              @click="
-                index < breadCrumb.length - 2 && index > 0 ? jumpTo(item) : ''
-              "
-            >
-              {{ item.title }}
-            </span>
-          </template>
-        </div>
-      </el-row>
+      <BannerLayout>
+        <el-row>
+          <div class="stat-breadCrumb">
+            <template v-for="(item, index) in breadCrumb" :key="index">
+              <span class="split" v-if="index !== 0">></span>
+              <span
+                :class="
+                  index < breadCrumb.length - 2 && index > 0 ? 'active' : ''
+                "
+                @click="
+                  index < breadCrumb.length - 2 && index > 0 ? jumpTo(item) : ''
+                "
+              >
+                {{ item.title }}
+              </span>
+            </template>
+          </div>
+        </el-row>
+      </BannerLayout>
+
       <div class="tab-content">
         <Right v-if="mountedSearch"></Right>
       </div>
@@ -40,9 +43,11 @@ import { useRoute, useRouter } from 'vue-router'
 
 import Category from '../components/Category.vue'
 import Right from './Right'
+
+import BannerLayout from '@/layouts/BannerLayout.vue'
 export default {
   name: 'Index',
-  components: { Category, Right },
+  components: { Category, Right, BannerLayout },
   props: {},
   setup() {
     const route = useRoute()

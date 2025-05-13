@@ -1,6 +1,9 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld />
+    <BannerLayout>
+      <ItemBreadcrumbOld />
+    </BannerLayout>
+
     <Calculation
       :market="market"
       :syncLocal="true"
@@ -127,6 +130,7 @@ import {
   ItemNoticePanel,
   Vhtml
 } from '@/components/pages/item/'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import ItemCompareDialog from '@/pages/shop/compare/ItemCompareDialog.vue'
 import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
 import store from '@/store/index.js'
@@ -148,7 +152,8 @@ export default {
     ItemBreadcrumbOld,
     ItemCompareDialog,
     ItemNoticePanel,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   setup() {
     const router = useRouter()

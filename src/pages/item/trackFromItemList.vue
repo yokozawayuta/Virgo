@@ -1,11 +1,14 @@
 <template>
-  <Suspense v-if="!state.from">
-    <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
+  <BannerLayout>
+    <Suspense v-if="!state.from">
+      <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
 
-    <template #fallback>
-      <p style="margin: 0; padding: 26px 0">Loading...</p>
-    </template>
-  </Suspense>
+      <template #fallback>
+        <p style="margin: 0; padding: 26px 0">Loading...</p>
+      </template>
+    </Suspense>
+  </BannerLayout>
+
   <div class="b-flex">
     <a
       class="stat-tab link"
@@ -41,6 +44,7 @@ import { $t } from '@/boot/i18n'
 import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import ItemListTab from '@/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from '@/components/pages/item/trackFromItemList/Search.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import { filterParams } from '@/util/diff'
 
 const selectedTab = ''

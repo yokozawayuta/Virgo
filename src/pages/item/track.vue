@@ -1,10 +1,12 @@
 <template>
-  <Suspense>
-    <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
-    <template #fallback>
-      <p style="margin: 0; padding: 26px 0">Loading...</p>
-    </template>
-  </Suspense>
+  <BannerLayout>
+    <Suspense>
+      <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
+      <template #fallback>
+        <p style="margin: 0; padding: 26px 0">Loading...</p>
+      </template>
+    </Suspense>
+  </BannerLayout>
 
   <item-list-tab :selected-tab="selectedTab">
     <item-track-search @change-bread-crumb="changeBreadCrumb" />
@@ -18,6 +20,8 @@ import { useRoute } from 'vue-router'
 import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import ItemListTab from '@/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from '@/components/pages/item/track/Search.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
+
 const route = useRoute()
 
 const selectedTab = route.query.unique_item_code ? '' : 'track'

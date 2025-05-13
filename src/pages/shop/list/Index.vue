@@ -1,14 +1,17 @@
 <template>
   <div class="index">
-    <div class="breadCrumb">
-      <template v-for="(item, index) in breadCrumb" :key="index">
-        <span class="split" v-if="index !== 0">></span>
-        <span v-if="!item.name">{{ item.label }}</span>
-        <span v-else class="link" @click="linkTo(item.name)">
-          {{ item.label }}
-        </span>
-      </template>
-    </div>
+    <BannerLayout>
+      <div class="breadCrumb">
+        <template v-for="(item, index) in breadCrumb" :key="index">
+          <span class="split" v-if="index !== 0">></span>
+          <span v-if="!item.name">{{ item.label }}</span>
+          <span v-else class="link" @click="linkTo(item.name)">
+            {{ item.label }}
+          </span>
+        </template>
+      </div>
+    </BannerLayout>
+
     <Calculation
       :market="condition.market"
       :syncLocal="true"
@@ -47,13 +50,13 @@
           <NButton
             colorType="green"
             class="btn-margin-right"
-            style="width: 149px;"
+            style="width: 149px"
             v-show="
               getAllAuth(searchAuth[condition.market]) && activeTab === 'shop'
             "
           >
             <a @click="gotoShopSearch('shop')">
-              <q-icon name="fas fa-search" ></q-icon>
+              <q-icon name="fas fa-search"></q-icon>
               {{ $t('$shop_list_8') }}
             </a>
           </NButton>
@@ -269,6 +272,7 @@ import ConditionFrame from '@/components/ConditionFrame'
 import NButton from '@/components/NButton'
 import NInputWithBtn from '@/components/NInputWithBtn'
 import ResultFrame from '@/components/ResultFrame'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 
@@ -282,7 +286,8 @@ export default {
     Compare,
     NoticeShopTable,
     MarkeingTable,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   setup() {
     const route = useRoute()

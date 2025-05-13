@@ -3,7 +3,9 @@
     <div class="my-shop">
       <el-row>
         <el-col :span="24">
-          <h4>{{ $t('$ownShop') }}</h4>
+          <BannerLayout>
+            <h4>{{ $t('$ownShop') }}</h4>
+          </BannerLayout>
         </el-col>
       </el-row>
 
@@ -79,6 +81,7 @@ import { ElMessage, ElRow, ElCol } from 'element-plus'
 import { getMyShop } from '@/api/company'
 import { $t } from '@/boot/i18n'
 import { NButton } from '@/components'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 // const Mock = require('mockjs')
 const rakutenShops = ref([])
 const amazonShops = ref([])

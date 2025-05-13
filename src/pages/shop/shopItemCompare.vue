@@ -1,16 +1,19 @@
 <template>
   <div>
-    <div class="shop-breadCrumb shop-breadCrumb1">
-      <template v-for="(item, index) in breadCrumb" :key="index">
-        <span class="split" v-if="index !== 0">></span>
-        <span
-          :class="item.path ? 'shop-hover-underline' : ''"
-          @click="item.path ? goToPath(item.path) : ''"
-        >
-          {{ item.title }}
-        </span>
-      </template>
-    </div>
+    <BannerLayout>
+      <div class="shop-breadCrumb shop-breadCrumb1">
+        <template v-for="(item, index) in breadCrumb" :key="index">
+          <span class="split" v-if="index !== 0">></span>
+          <span
+            :class="item.path ? 'shop-hover-underline' : ''"
+            @click="item.path ? goToPath(item.path) : ''"
+          >
+            {{ item.title }}
+          </span>
+        </template>
+      </div>
+    </BannerLayout>
+
     <AmazonShopCompare v-if="market === 'amazon'"></AmazonShopCompare>
     <ItemCompare v-else></ItemCompare>
   </div>
@@ -23,12 +26,13 @@ import AmazonShopCompare from './AmazonShopCompare.vue'
 
 import { getShopDetail } from '@/api/shop'
 import { $t } from '@/boot/i18n'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import ItemCompare from '@/pages/item/compare/index.vue'
 import router from '@/router/index.js'
 import { getShopSession } from '@/util'
 
 export default {
-  components: { ItemCompare, AmazonShopCompare },
+  components: { ItemCompare, AmazonShopCompare, BannerLayout },
   setup() {
     const route = useRoute()
     const state = reactive({

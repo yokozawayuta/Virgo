@@ -1,21 +1,24 @@
 <template>
   <div class="shop-content">
     <div>
-      <div class="shop-breadCrumb">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="
-              index > 1 && index < breadCrumb.length - 1
-                ? 'shop-hover-underline'
-                : ''
-            "
-            @click="index === 2 ? goToPath() : ''"
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
+      <BannerLayout>
+        <div class="shop-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="
+                index > 1 && index < breadCrumb.length - 1
+                  ? 'shop-hover-underline'
+                  : ''
+              "
+              @click="index === 2 ? goToPath() : ''"
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </BannerLayout>
+
       <Calculation
         :market="condition.market"
         :syncLocal="true"
@@ -265,6 +268,7 @@ import NButton from '@/components/NButton'
 import NTable from '@/components/NTable'
 import ResultFrame from '@/components/ResultFrame'
 import Tooltip from '@/components/Tooltip'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { isAmazonSelfShop } from '@/util'
@@ -282,7 +286,8 @@ export default {
     ResultFrame,
     ChartFrame,
     NTable,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   setup() {
     const route = useRoute()

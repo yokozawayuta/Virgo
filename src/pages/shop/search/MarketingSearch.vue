@@ -1,21 +1,24 @@
 <template>
   <div class="shop-content">
     <div>
-      <div class="shop-breadCrumb">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="
-              index > 1 && index < breadCrumb.length - 1
-                ? 'shop-hover-underline'
-                : ''
-            "
-            @click="index === 2 ? goToPath() : ''"
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
+      <BannerLayout>
+        <div class="shop-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="
+                index > 1 && index < breadCrumb.length - 1
+                  ? 'shop-hover-underline'
+                  : ''
+              "
+              @click="index === 2 ? goToPath() : ''"
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </BannerLayout>
+
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
           <el-form
@@ -324,6 +327,7 @@ import NButton from '@/components/NButton'
 import NTable from '@/components/NTable'
 import ResultFrame from '@/components/ResultFrame'
 import Tooltip from '@/components/Tooltip'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { getMonthsInRange } from '@/util/date.js'
@@ -331,6 +335,7 @@ import { isAmazonSelfShop } from '@/util/diff.js'
 import { NDownLoad } from '@/util/download'
 import { useMixPagination } from '@/util/mixPagination.js'
 import { numFormat } from '@/util/numFormat.js'
+
 // import { open, close } from '@/util/loading.js'
 
 export default {
@@ -340,7 +345,8 @@ export default {
     NButton,
     ResultFrame,
     ChartFrame,
-    NTable
+    NTable,
+    BannerLayout
   },
   setup() {
     const route = useRoute()

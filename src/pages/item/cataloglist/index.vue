@@ -1,6 +1,9 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld :filterKeyword="filterKeyword" />
+    <BannerLayout>
+      <ItemBreadcrumbOld :filterKeyword="filterKeyword" />
+    </BannerLayout>
+
     <Calculation
       :market="market"
       :syncLocal="true"
@@ -46,6 +49,7 @@ import Calculation from '@/components/Calculation'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import Condition from '@/components/pages/item/catalogList/Condition.vue'
 import ResultTable from '@/components/pages/item/catalogList/Table.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import { filterParams } from '@/util'
 
 export default defineComponent({
@@ -54,7 +58,8 @@ export default defineComponent({
     ItemBreadcrumbOld,
     Condition,
     ResultTable,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   setup() {
     const route = useRoute()

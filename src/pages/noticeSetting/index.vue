@@ -1,10 +1,13 @@
 <template>
-  <div class="breadCrumb">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span>{{ item }}</span>
-    </template>
-  </div>
+  <BannerLayout>
+    <div class="breadCrumb">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span>{{ item }}</span>
+      </template>
+    </div>
+  </BannerLayout>
+
   <Calculation
     :market="market"
     :syncLocal="true"
@@ -59,11 +62,18 @@ import NoticeSetting from './NoticeSetting.vue'
 
 import { $t } from '@/boot/i18n'
 import Calculation from '@/components/Calculation'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 
 export default defineComponent({
-  components: { NoticeSetting, NoticeItem, NoticeLog, Calculation },
+  components: {
+    NoticeSetting,
+    NoticeItem,
+    NoticeLog,
+    Calculation,
+    BannerLayout
+  },
   setup() {
     const route = useRouter()
     const authNameMap = new Map([

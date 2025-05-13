@@ -1,21 +1,24 @@
 <!-- 改名追跡中リスト，価格追跡中リスト 仅限乐天 雅虎，路由参数可以传入 type: price/title 类型 shop_title 店铺名 shop_url 店铺url  -->
 <template>
   <div class="shop-content" @touchmove.prevent>
-    <div class="shop-breadCrumb">
-      <template v-for="(item, index) in breadCrumb" :key="index">
-        <span class="split" v-if="index !== 0">></span>
-        <span
-          :class="
-            index > 1 && index < breadCrumb.length - 1
-              ? 'shop-hover-underline'
-              : ''
-          "
-          @click="index === 2 ? goToPath('index') : ''"
-        >
-          {{ item.title }}
-        </span>
-      </template>
-    </div>
+    <BannerLayout>
+      <div class="shop-breadCrumb">
+        <template v-for="(item, index) in breadCrumb" :key="index">
+          <span class="split" v-if="index !== 0">></span>
+          <span
+            :class="
+              index > 1 && index < breadCrumb.length - 1
+                ? 'shop-hover-underline'
+                : ''
+            "
+            @click="index === 2 ? goToPath('index') : ''"
+          >
+            {{ item.title }}
+          </span>
+        </template>
+      </div>
+    </BannerLayout>
+
     <Calculation
       :market="market"
       :syncLocal="true"
@@ -128,7 +131,15 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, ref, computed, nextTick, onMounted, watch } from 'vue'
+import {
+  reactive,
+  toRefs,
+  ref,
+  computed,
+  nextTick,
+  onMounted,
+  watch
+} from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -149,6 +160,7 @@ import ResultFrame from '@/components/ResultFrame'
 import Tooltip from '@/components/Tooltip.vue'
 import NSelect from '@/components/form/NSelect.vue'
 import { ItemNoticePanel } from '@/components/pages/item/'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { setShopSession } from '@/util'
@@ -169,7 +181,8 @@ export default {
     ItemCompareDialog,
     ItemCompare,
     ItemNoticePanel,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   setup() {
     const route = useRouter()

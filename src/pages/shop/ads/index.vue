@@ -1,17 +1,20 @@
 <template>
   <div class="shop-content">
     <div>
-      <div class="shop-breadCrumb">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="item.path ? 'shop-hover-underline' : ''"
-            @click="item.path ? goToPath(item) : ''"
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
+      <BannerLayout>
+        <div class="shop-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="item.path ? 'shop-hover-underline' : ''"
+              @click="item.path ? goToPath(item) : ''"
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </BannerLayout>
+
       <div class="b-flex stat-tab-content">
         <a
           v-for="item in tabList"
@@ -45,11 +48,12 @@ import ItemAdd from './itemAdd.vue'
 import { getItemInfo } from '@/api/item'
 import { getShopTitle } from '@/api/shop'
 import { $t } from '@/boot/i18n.js'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import { filterParams, getShopSession } from '@/util/diff'
 
 export default {
-  components: { ItemAds, AdsAnalysis, ItemAdd },
+  components: { ItemAds, AdsAnalysis, ItemAdd, BannerLayout },
   setup() {
     const route = useRoute()
     const state = reactive({

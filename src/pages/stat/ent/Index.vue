@@ -15,25 +15,28 @@
       @initializeMonthOption="initializeMonthOption"
     />
     <div class="right-content">
-      <div class="stat-breadCrumb">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="
-              index > allCategoryClickAble && index < breadCrumb.length - 2
-                ? 'blue'
-                : ''
-            "
-            @click="
-              index > allCategoryClickAble && index < breadCrumb.length - 2
-                ? clickBreadcrumb(item)
-                : ''
-            "
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
+      <BannerLayout>
+        <div class="stat-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="
+                index > allCategoryClickAble && index < breadCrumb.length - 2
+                  ? 'blue'
+                  : ''
+              "
+              @click="
+                index > allCategoryClickAble && index < breadCrumb.length - 2
+                  ? clickBreadcrumb(item)
+                  : ''
+              "
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+      </BannerLayout>
+
       <div class="b-flex-between stat-tab-content">
         <div class="b-flex">
           <div
@@ -161,6 +164,7 @@ import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import store from '@/store/index.js'
 import {
   saveConditionList,
@@ -190,7 +194,8 @@ export default {
     BrandAnalysisDialog,
     SelectedModeRadio,
     ConditionInitializer,
-    EntSearchConditionPanel
+    EntSearchConditionPanel,
+    BannerLayout
   },
   setup() {
     const TabType = {

@@ -1,12 +1,15 @@
 <template>
-  <div class="shop-breadCrumb1">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span :class="item.type">
-        {{ item.title }}
-      </span>
-    </template>
-  </div>
+  <BannerLayout>
+    <div class="shop-breadCrumb1">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span :class="item.type">
+          {{ item.title }}
+        </span>
+      </template>
+    </div>
+  </BannerLayout>
+
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form
@@ -145,6 +148,7 @@ import ResultFrame from '@/components/ResultFrame'
 import Tooltip from '@/components/Tooltip.vue'
 import NDatePicker from '@/components/form/NDatePicker.vue'
 import NSelect from '@/components/form/NSelect.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import HtmlText from '@/pages/shop/component/htmlText.vue'
 import { NDownLoad, getSmallImg, useMixPagination, getHtml } from '@/util/'
 
@@ -157,7 +161,8 @@ export default {
     NTable,
     Tooltip,
     NDatePicker,
-    ChartFrame
+    ChartFrame,
+    BannerLayout
   },
   setup() {
     const route = useRoute()

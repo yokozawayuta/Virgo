@@ -1,15 +1,18 @@
 <template>
-  <div class="shop-breadCrumb">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span
-        :class="item.path ? 'shop-hover-underline' : ''"
-        @click="item.path ? goToPath(item.path) : ''"
-      >
-        {{ item.title }}
-      </span>
-    </template>
-  </div>
+  <BannerLayout>
+    <div class="shop-breadCrumb">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span
+          :class="item.path ? 'shop-hover-underline' : ''"
+          @click="item.path ? goToPath(item.path) : ''"
+        >
+          {{ item.title }}
+        </span>
+      </template>
+    </div>
+  </BannerLayout>
+
   <ConditionFrame icon="fas fa-sliders-h">
     <div>
       <el-row>
@@ -155,6 +158,7 @@ import NTable from '@/components/NTable'
 import ResultFrame from '@/components/ResultFrame'
 import NDatePicker from '@/components/form/NDatePicker.vue'
 import NRadio from '@/components/form/NRadio.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import router from '@/router/index.js'
 import { colorArr } from '@/util/chart'
 import { filterParams, getShopSession } from '@/util/diff'
@@ -168,7 +172,8 @@ export default {
     ChartFrame,
     NTable,
     NDatePicker,
-    NRadio
+    NRadio,
+    BannerLayout
   },
   setup() {
     const route = useRoute()

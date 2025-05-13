@@ -1,6 +1,9 @@
 <template>
   <div v-loading="isLoadingDaily">
-    <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+    <BannerLayout>
+      <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+    </BannerLayout>
+
     <Calculation
       market="amazon"
       :syncLocal="true"
@@ -59,6 +62,7 @@ import ItemPriceTrendBreadCrumb from '@/components/pages/item/breadCrumb/ItemPri
 import Condition from '@/components/pages/item/itemPriceTrend/Condition.vue'
 import Result from '@/components/pages/item/itemPriceTrend/Result.vue'
 import ItemPriceTrendTab from '@/components/pages/item/tab/ItemPriceTrendTab.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import { initDate } from '@/pages/shop/commonJs/date'
 import { downloadCsv, downloadExcel, getMonthsInRange } from '@/util'
 
@@ -68,7 +72,8 @@ export default {
     ItemPriceTrendTab,
     Condition,
     Result,
-    Calculation
+    Calculation,
+    BannerLayout
   },
 
   provides: ['trendSalesApiGetDone'],

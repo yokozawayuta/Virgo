@@ -11,27 +11,31 @@
       ></Category>
     </div>
     <div class="right-content">
-      <el-row>
-        <div class="stat-breadCrumb">
-          <template v-if="breadCrumb.length === 0">Loading...</template>
-          <template v-else>
-            <span v-for="(item, index) in breadCrumb" :key="index">
-              <span class="split" v-if="index !== 0">></span>
-              <span
-                :class="{ active: index < breadCrumb.length - 2 && index > 0 }"
-                @click="
-                  () => {
-                    if (index < breadCrumb.length - 2 && index > 0)
-                      changeCid(item)
-                  }
-                "
-              >
-                {{ item.title }}
+      <BannerLayout>
+        <el-row>
+          <div class="stat-breadCrumb">
+            <template v-if="breadCrumb.length === 0">Loading...</template>
+            <template v-else>
+              <span v-for="(item, index) in breadCrumb" :key="index">
+                <span class="split" v-if="index !== 0">></span>
+                <span
+                  :class="{
+                    active: index < breadCrumb.length - 2 && index > 0
+                  }"
+                  @click="
+                    () => {
+                      if (index < breadCrumb.length - 2 && index > 0)
+                        changeCid(item)
+                    }
+                  "
+                >
+                  {{ item.title }}
+                </span>
               </span>
-            </span>
-          </template>
-        </div>
-      </el-row>
+            </template>
+          </div>
+        </el-row>
+      </BannerLayout>
       <div class="b-flex stat-tab-content">
         <div
           v-for="item in TAB_LIST"
@@ -64,9 +68,11 @@ import { $t } from 'src/boot/i18n'
 
 import Category from './components/Category'
 
+import BannerLayout from '@/layouts/BannerLayout.vue'
+
 export default {
   name: 'RankIndex',
-  components: { Category },
+  components: { Category, BannerLayout },
   setup() {
     const router = useRouter()
     const route = useRoute()

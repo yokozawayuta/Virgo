@@ -1,12 +1,14 @@
 <template>
-  <div class="shop-breadCrumb1" v-if="state.more">
-    <template v-for="(item, index) in state.breadCrumb1" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span>
-        {{ item.title }}
-      </span>
-    </template>
-  </div>
+  <BannerLayout>
+    <div class="shop-breadCrumb1" v-if="state.more">
+      <template v-for="(item, index) in state.breadCrumb1" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span>
+          {{ item.title }}
+        </span>
+      </template>
+    </div>
+  </BannerLayout>
 
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form
@@ -118,6 +120,7 @@ import ResultFrame from '@/components/ResultFrame.vue'
 import NDatePicker from '@/components/form/NDatePicker.vue'
 import NSelect from '@/components/form/NSelect.vue'
 import { TableRow } from '@/components/pages/item/track/TableRow'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 import store from '@/store/index.js'
 import {
   arrayToString,

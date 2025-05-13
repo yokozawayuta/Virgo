@@ -1,5 +1,7 @@
 <template>
-  <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
+  <BannerLayout>
+    <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
+  </BannerLayout>
   <Calculation
     :market="market"
     :syncLocal="true"
@@ -67,6 +69,7 @@ import Condition from '@/components/pages/item/searchItem/Condition.vue'
 import ConditionAmazon from '@/components/pages/item/searchItem/ConditionAmazon.vue'
 import ResultTable from '@/components/pages/item/searchItem/Table.vue'
 import ResultTableAmazon from '@/components/pages/item/searchItem/TableAmazon.vue'
+import BannerLayout from '@/layouts/BannerLayout.vue'
 
 export default defineComponent({
   name: 'SearchItem',
@@ -76,7 +79,8 @@ export default defineComponent({
     ConditionAmazon,
     ResultTable,
     ResultTableAmazon,
-    Calculation
+    Calculation,
+    BannerLayout
   },
   provides: [
     'showDialog',
