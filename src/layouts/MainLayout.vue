@@ -601,7 +601,10 @@
       </q-page>
     </q-page-container>
 
-    <q-page-container :class="['container', 'mbgWhite']" v-else>
+    <q-page-container
+      :class="['container', 'mbgWhite', 'main-container']"
+      v-else
+    >
       <q-page class="page-padding">
         <router-view
           v-if="
@@ -611,6 +614,15 @@
           "
         />
         <router-view v-else :key="$route.fullPath" />
+
+        <div class="banner" v-if="showBanner">
+          <a
+            href="https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx"
+            target="_blank"
+          >
+            <img src="~assets/img/questionnaire-banner.png" height="60" />
+          </a>
+        </div>
       </q-page>
     </q-page-container>
     <!-- footer -->
@@ -699,6 +711,8 @@ import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { initVuexCalculation } from '@/util/calculation.js'
 import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
+
+const SHOW_BANNER = true // バナーの表示非表示
 
 export default {
   name: 'MainLayout',
@@ -1520,7 +1534,9 @@ export default {
 
       lang,
       langDisplay,
-      clickLang
+      clickLang,
+
+      showBanner: SHOW_BANNER
     }
   }
 }
@@ -1760,5 +1776,15 @@ export default {
   margin-left: 10px;
   margin-right: 10px;
   width: 1px;
+}
+
+.main-container {
+  position: relative;
+}
+
+.banner {
+  position: absolute;
+  right: 10px;
+  top: 10px;
 }
 </style>
