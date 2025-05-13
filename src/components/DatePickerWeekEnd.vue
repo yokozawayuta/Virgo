@@ -88,6 +88,20 @@ export default {
         const w = dayjs(monday).format('YYYY-MM-DD')
         emit('update:endDate', w)
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+      } else {
+        const daysBefore = props.market === 'amazon' ? 5 : 3
+        const recencyMax = dayjs()
+          .subtract(daysBefore, 'day')
+          .startOf('isoWeek')
+        let latest = recencyMax.subtract(1, 'week')
+        if (latest.isBefore(validDate.startMonday)) {
+          latest = validDate.startMonday
+        }
+        const formatted = latest.format('YYYY-MM-DD')
+        state.selectDate = formatted
+        console.log(state.selectDate + 'initDefault')
+        emit('update:endDate', formatted)
+        emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
       }
     }
 
@@ -105,15 +119,18 @@ export default {
       emit('update:endDate', '')
     }
 
+    const isFirstSetup = ref(true)
+
     watch(
       () => props.startDate,
       async (newStart, oldStart) => {
         startLocal.value = newStart
         updateValidDateObj()
         await nextTick()
-        if (oldStart === undefined) {
+        if (isFirstSetup.value) {
           initDefaultDate()
-        } else {
+          isFirstSetup.value = false
+        } else if (newStart) {
           state.selectDate = ''
           emit('update:endDate', '')
         }
@@ -124,9 +141,11 @@ export default {
     watch(
       () => [props.market, props.monthList],
       async () => {
-        updateValidDateObj()
-        await nextTick()
-        initDefaultDate()
+        if (isFirstSetup.value) {
+          updateValidDateObj()
+          await nextTick()
+          initDefaultDate()
+        }
       },
       { immediate: true }
     )

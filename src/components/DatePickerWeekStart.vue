@@ -49,13 +49,27 @@ export default {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       const cutoffDate = dayjs().subtract(daysBefore, 'day')
       const recencyMaxMonday = cutoffDate.startOf('isoWeek')
-      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday))
+      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday)) {
         return true
+      }
       return false
     }
 
     function initDefaultDate() {
-      state.selectDate = ''
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      const recencyMaxMonday = dayjs()
+        .subtract(daysBefore, 'day')
+        .startOf('isoWeek')
+      let latestValid = recencyMaxMonday.subtract(1, 'week')
+
+      if (latestValid.isBefore(startMonday)) {
+        latestValid = startMonday
+      }
+
+      const formatted = latestValid.format('YYYY-MM-DD')
+      state.selectDate = formatted
+      emit('update:startDate', formatted)
+      emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
     }
 
     function onIsoChange(val) {

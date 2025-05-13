@@ -53,6 +53,7 @@
 <script>
 import { reactive, toRefs, watch, onMounted, ref } from 'vue'
 
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
@@ -372,17 +373,89 @@ export default {
       emit('setCondition', state)
     }
 
+    function normalizeDate(raw, dateType, pos) {
+      if (!raw) return ''
+
+      if (dateType === 'month') {
+        if (/^\d{4}-\d{2}$/.test(raw)) {
+          return raw
+        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+          return dayjs(raw, 'YYYY-MM-DD').format('YYYY-MM')
+        }
+        return raw
+      }
+
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        return raw
+      }
+
+      if (/^\d{4}-\d{2}$/.test(raw)) {
+        const d = dayjs(raw, 'YYYY-MM')
+        return pos === 'start'
+          ? d.startOf('month').format('YYYY-MM-DD')
+          : d.endOf('month').format('YYYY-MM-DD')
+      }
+      return raw
+    }
+
     // 価格の初期値を取得して検索を実行する
     async function getDefaultPrice(flag) {
       try {
-        const res = await getDefaultMaxPrice({
-          ...props.condition,
-          market:
-            props.condition.market === 'amazon'
-              ? 'amazontree'
-              : props.condition.market,
-          show_type: state.show_type
-        })
+        const {
+          date_start: rawDateStart,
+          date_end: rawDateEnd,
+          market: originalMarket,
+          cid_path: cidPath,
+          cutType,
+          date_type: dateType,
+          differ_num: differNum,
+          gender,
+          group_type: groupType,
+          is_include_others: includeOthers,
+          other_price: otherPrice,
+          price_segment_num: priceSegmentNum,
+          product_type: productType,
+          segment_type: segmentType,
+          show_num: showNum,
+          tagInfo,
+          tag_group_id: tagGroupId,
+          tag_id: tagId
+        } = props.condition
+
+        // FIXME: 消す
+        console.log(rawDateStart) // yyyy-mm のときがある。
+        console.log(rawDateEnd) // yyyy-mm のときがある。
+        console.log(dateType)
+        const apiDateStart = normalizeDate(rawDateStart, dateType, 'start')
+        const apiDateEnd = normalizeDate(rawDateEnd, dateType, 'end')
+
+        const params = {
+          date_start: apiDateStart,
+          date_end: apiDateEnd,
+          market: originalMarket === 'amazon' ? 'amazontree' : originalMarket,
+          calculation: state.algorithm,
+          price_start: state.price_start ?? '', // ← 追加
+          price_end: state.price_end ?? '',
+          cid_path: cidPath,
+          cutType,
+          date_type: dateType,
+          differ_num: differNum,
+          gender,
+          group_type: groupType,
+          is_include_others: includeOthers,
+          other_price: otherPrice,
+          price_segment_num: priceSegmentNum,
+          product_type: productType,
+          segment_type: segmentType,
+          show_num: showNum,
+          show_type: state.show_type,
+          tagInfo,
+          tag_group_id: tagGroupId,
+          tag_id: tagId
+        }
+
+        const res = await getDefaultMaxPrice(params)
 
         if (res.data.code === 20000) {
           state.price_start = 0
