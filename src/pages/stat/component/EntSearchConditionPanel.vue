@@ -411,7 +411,6 @@ export default {
         }
       }
       if (!dateType) {
-        console.log('!dateType')
         return ''
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
@@ -428,8 +427,6 @@ export default {
 
     const rawDateStart = state.date_start
     const rawDateEnd = state.date_end
-    // console.log(state.date_start) // Invalid Date
-    // console.log(state.date_end) // Invalid Date
     // 価格の初期値を取得して検索を実行する
     async function getDefaultPrice(flag) {
       try {
@@ -452,15 +449,9 @@ export default {
           tag_id: tagId
         } = props.condition
 
-        // FIXME: Invalid Dateになっている。
-        // console.log(props.condition.date_end) // Invalid Date
-        // console.log(state.date_end) // Invalid Date
-        // console.log(rawDateStart) // Invalid Date
-        // console.log(rawDateEnd) // Invalid Date
         const apiDateStart = normalizeDate(rawDateStart, dateType, 'start')
         const apiDateEnd = normalizeDate(rawDateEnd, dateType, 'end')
-        console.log(apiDateStart)
-        console.log(apiDateEnd)
+
         const params = {
           date_start: apiDateStart,
           date_end: apiDateEnd,
@@ -508,7 +499,6 @@ export default {
     onMounted(async () => {
       saveDatas.value = loadLocalStorage(state.market) ?? []
       if (props.tab === '7') {
-        console.log(state)
         await getDefaultPrice()
       }
       initConditionBeforeSearch()

@@ -396,11 +396,11 @@ export default {
     if (route.query?.date_start) {
       state.condition.date_start = route.query.date_start
     }
-    console.log(state.condition.date_start)
+
     if (route.query?.date_end) {
       state.condition.date_end = route.query.date_end
     }
-    console.log(state.condition.date_end)
+
     if (route.query?.market) {
       state.condition.market = route.query.market
     }
