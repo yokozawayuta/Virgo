@@ -98,7 +98,7 @@ import { symbolList } from '../../component/lineSymbol.js'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
-import { useChart } from '@/util/chart.js'
+import { useChart, colorArr } from '@/util/chart.js'
 import { numFormat } from '@/util/numFormat.js'
 
 export const ComparisonOption = {
@@ -145,6 +145,8 @@ export default {
         brand: $t('$trend_tablep8')
       },
       getComparisonOptions,
+      colorMap: {}, // カテゴリ名と色を紐づけるマップ
+      symbolMap: {}, // カテゴリ名とシンボルを紐づけるマップ
       selectedComparisonOption: props.fetchedComparisonOption,
       mainResizeObserver: null,
       compResizeObserver: null
@@ -200,6 +202,43 @@ export default {
       series: []
     }
 
+    /**
+     * カラーとシンボルマップを生成する
+     *
+     * @returns {{colorMap: {}, symbolMap: {}}}
+     */
+    function generateMaps() {
+      const colorMap = {};
+      const symbolMap = {};
+      const allCategories = new Set()
+
+      // 比較元データからカテゴリを収集
+      if (props.data.list && props.data.list.length > 0) {
+        props.data.list.forEach(item => {
+          allCategories.add(item.title)
+        })
+      }
+
+      // 比較先データからカテゴリを収集
+      if (props.comparisonData.list && props.comparisonData.list.length > 0) {
+        props.comparisonData.list.forEach(item => {
+          allCategories.add(item.title)
+        })
+      }
+
+      const colors = [...new Set(colorArr)];
+
+      // カラーとシンボルを割り当てる
+      Array.from(allCategories).filter(Boolean).forEach((category, index) => {
+        colorMap[category] = colors[index % colors.length]
+
+        symbolMap[category] = index % symbolList.length; // symbolList のインデックスを保存する
+      })
+
+      return { colorMap, symbolMap }
+    }
+
+
     function geneData(listData) {
       const legend = []
       const seriesData = []
@@ -234,11 +273,30 @@ export default {
           }
         })
         xAxisHasGened = true
-        seriesData.push({
+
+        const seriesItem = {
           name: item.title,
           data: trendArr,
-          ...symbolList[index % 5]
-        })
+        };
+
+        // カラーマップにもとづいて色を設定する
+        if (state.colorMap[item.title]) {
+          seriesItem.itemStyle = {
+            color: state.colorMap[item.title],
+          }
+        }
+
+        // シンボルマップにもとづいてシンボルを設定する
+        if (state.symbolMap[item.title] !== undefined) {
+          // 保存されているインデックスを使用して symbolList から対応するシンボル設定を適用
+          const symbolIndex = state.symbolMap[item.title]
+          Object.assign(seriesItem, symbolList[symbolIndex])
+        } else {
+          // シンボルマップにない場合
+          Object.assign(seriesItem, symbolList[index % symbolList.length])
+        }
+
+        seriesData.push(seriesItem);
       })
 
       return {
@@ -267,6 +325,11 @@ export default {
     }
 
     onMounted(() => {
+      // カラーとシンボルマップを生成する
+      const maps = generateMaps();
+      state.colorMap = maps.colorMap;
+      state.symbolMap = maps.symbolMap;
+
       drawChart()
 
       if (props.comparisonData.list?.length > 0) {

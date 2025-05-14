@@ -198,6 +198,7 @@ export default {
         date_start: undefined,
         date_end: undefined,
       },
+      colorMap: {}, // カテゴリ名と色を紐づけるカラーマップ
       selectedComparisonOption: ComparisonOption.YOY, // デフォルトで「前年の同月期間と比較」を選択
       isComparisonActive: prop.condition.isComparisonActive || false // 比較のチェックボックスのフラグ
     })
@@ -486,6 +487,44 @@ export default {
       return Object.values(sumDic)
     }
 
+    /**
+     * カラーマップを生成する
+     *
+     * @returns {{}}
+     */
+    function generateColorMap() {
+      const colorMap = {};
+      const allCategories = new Set();
+
+      // 比較元データからカテゴリを収集
+      if (state.tableData.length > 0) {
+        state.tableData.forEach(item => {
+          if (item.maker_name !== '合計') {
+            allCategories.add(item.maker_name);
+          }
+        });
+      }
+
+      // 比較先データからカテゴリを収集
+      if (state.comparisonData.length > 0) {
+        state.comparisonData.forEach(item => {
+          if (item.maker_name !== '合計') {
+            allCategories.add(item.maker_name);
+          }
+        });
+      }
+
+      const colors = [...new Set(colorArr)];
+
+      // カテゴリにカラーを割り当てる
+      Array.from(allCategories).filter(Boolean).forEach((category, index) => {
+        colorMap[category] = colors[index % colors.length];
+      });
+
+      return colorMap;
+    }
+
+
     function getOption(chartId, data) {
       let texts = ''
       let total = 0
@@ -564,6 +603,10 @@ export default {
             numFormat((totalArr[index] / total) * 100, 2) * 1
           ])
         })
+
+        // カラーマップから該当するカテゴリの色を取得
+        const itemColor = state.colorMap[item.name];
+
         seriesData.unshift({
           name: item.name,
           data: mayData,
@@ -574,19 +617,19 @@ export default {
           tooltip: {
             pointFormat:
               "<tr><td style='color:" +
-              colorArr[index1] +
+              itemColor +
               "'>" +
               item.name +
               '：</td> <td>{point.y:.2f}%</td></tr>'
           },
-          color: colorArr[index1]
+          color: itemColor,
         })
       })
 
-      Highcharts.chart(generateHighchartsConfig(Charts.original === chartId ? Charts.original : Charts.comparison, texts, seriesData, colorArr));
+      Highcharts.chart(generateHighchartsConfig(Charts.original === chartId ? Charts.original : Charts.comparison, texts, seriesData));
     }
 
-    function generateHighchartsConfig(containerId, texts, seriesData, colorArr) {
+    function generateHighchartsConfig(containerId, texts, seriesData) {
       return {
         credits: {
           enabled: false
@@ -629,7 +672,6 @@ export default {
           enabled: true,
           reversed: true
         },
-        color: colorArr,
         plotOptions: {
           variwide: {
             stacking: 'normal'
@@ -676,6 +718,10 @@ export default {
       });
       },
     )
+
+    watch(() => [state.tableData, state.comparisonData], () => {
+      state.colorMap = generateColorMap()
+    }, { deep: true })
 
     function openDialogWithBrand(name, price1, price2) {
       state.brandName = name

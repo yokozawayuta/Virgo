@@ -158,7 +158,7 @@ import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
 import NButton from '@/components/NButton'
-import { useChart } from '@/util/chart.js'
+import { useChart, colorArr } from '@/util/chart.js'
 import { numFormat } from '@/util/numFormat.js'
 
 export const ComparisonOption = {
@@ -210,6 +210,7 @@ export default {
       compChartId: 'scale_comp',
       selectedComparisonOption: props.fetchedComparisonOption,
       getComparisonOptions,
+      colorMap: {}, // カテゴリ名と色を紐づけるマップ
       mainResizeObserver: null,
       compResizeObserver: null,
     })
@@ -259,6 +260,47 @@ export default {
       series: []
     }
 
+    /**
+     * カラーマップを生成する
+     *
+     * @returns {{}}
+     */
+    function generateColorMap() {
+      const colorMap = {}
+      const allCategories = new Set()
+
+      // 比較元データからカテゴリを収集
+      if (props.data.list) {
+        props.data.list.forEach(item => {
+          allCategories.add(item.title)
+        })
+      }
+
+      // 比較先データからカテゴリを収集
+      if (props.comparisonData.list) {
+        props.comparisonData.list.forEach(item => {
+          allCategories.add(item.title)
+        })
+      }
+
+      // その他カテゴリがある場合は追加
+      if (props.containOther) {
+        allCategories.add(props.data.total_data?.other_sum?.title)
+        allCategories.add(props.comparisonData.total_data?.other_sum?.title)
+      }
+
+      // カラーパレット
+      const colors = [...new Set(colorArr)];
+
+      // カテゴリごとに色を割り当て
+      Array.from(allCategories).filter(Boolean).forEach((category, index) => {
+        colorMap[category] = colors[index % colors.length]
+      })
+
+      return colorMap
+    }
+
+
     function geneData(listData = props.data.list, isCompDrawing) {
       const seriesData = []
       const list = cloneDeep(listData)
@@ -272,7 +314,13 @@ export default {
         }
       }
       list.forEach((item) => {
-        data.push({ value: item[props.showType], name: item.title })
+        data.push({
+          value: item[props.showType],
+          name: item.title,
+          itemStyle: {
+            color: state.colorMap[item.title], // 色マップから色を取得する
+          }
+        })
       })
       seriesData.push({
         name: 'NoSense',
@@ -305,6 +353,10 @@ export default {
       let chartInstance
       let listData
       let chartId
+
+      if (!Object.keys(state.colorMap).length) {
+        state.colorMap = generateColorMap()
+      }
 
       if (isCompDrawing) {
         chartInstance = comparisonChartInstance
@@ -365,6 +417,14 @@ export default {
           drawChart(true)
         }
       }, { deep: true })
+
+    // データが変更された時にカラーマップを更新
+    watch(() => [props.data, props.comparisonData], () => {
+      if ((props.data.list?.length > 0 || props.comparisonData.list?.length > 0) && props.isComparisonActive) {
+        state.colorMap = generateColorMap()
+      }
+    }, { deep: true })
+
 
     onBeforeUnmount(() => {
       if (state.mainResizeObserver) {
