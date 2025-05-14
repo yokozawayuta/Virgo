@@ -281,9 +281,35 @@ export default {
       return state.condition.tag_group_id
     })
 
+    function isValidPersistedData(data) {
+      if (!data || typeof data.date_type !== 'string') return false
+
+      const {
+        date_type: dateType,
+        date_start: dateStart,
+        date_end: dateEnd
+      } = data
+
+      const monthRe = /^\d{4}-\d{2}$/
+      const dayRe = /^\d{4}-\d{2}-\d{2}$/
+
+      if (dateType === 'month') {
+        return monthRe.test(dateStart) && monthRe.test(dateEnd)
+      }
+      if (dateType === 'week_a' || dateType === 'week_b') {
+        return dayRe.test(dateStart) && dayRe.test(dateEnd)
+      }
+      return false
+    }
+
     if (persistReloadRef.value.length > 0) {
-      state.condition =
-        persistReloadRef.value[persistReloadRef.value.length - 1]
+      const last = persistReloadRef.value[persistReloadRef.value.length - 1]
+      if (isValidPersistedData(last)) {
+        state.condition = { ...last }
+      } else {
+        console.warn('invalid persisted condition, ignoring', last)
+        localStorage.removeItem(key)
+      }
     }
 
     // ジャンル価格分布
@@ -349,10 +375,10 @@ export default {
 
     if (route.query?.date_type && route.query.date_type !== '') {
       state.condition.date_type = route.query.date_type
-      // FIXME: ここは適当に書いてある
     } else {
-      state.condition.date_type = 'week'
+      state.condition.date_type = 'month'
     }
+
     if (route.query?.price_start && route.query.price_start !== '') {
       state.condition.price_start = route.query.price_start
     }
@@ -370,11 +396,11 @@ export default {
     if (route.query?.date_start) {
       state.condition.date_start = route.query.date_start
     }
-
+    console.log(state.condition.date_start)
     if (route.query?.date_end) {
       state.condition.date_end = route.query.date_end
     }
-
+    console.log(state.condition.date_end)
     if (route.query?.market) {
       state.condition.market = route.query.market
     }
@@ -472,6 +498,7 @@ export default {
     }
 
     function setCondition(params) {
+      console.log(params)
       state.condition = {
         ...state.condition,
         segment_type: params.segment_type,

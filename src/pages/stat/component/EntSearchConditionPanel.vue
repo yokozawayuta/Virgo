@@ -13,7 +13,6 @@
     @loadSaveData="loadSaveData"
   >
     <div class="condition-flex">
-      <!-- // FIXME: :condition の中身が更新されない-->
       <EntSearchConditionBasic
         :condition="state"
         :market="market"
@@ -43,7 +42,7 @@
       :entConditionPanelDifferPrice="differ_price"
       @onChangeDetailState="handleChangeDetailState"
       @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
-      @onCulculatePriceEnd="handleCulculatePriceEnd"
+      @onCulculatePriceEnd="handleCalculatePriceEnd"
       :keywordList="keywordList"
       @onChangeKeywordList="handleChangeKeywordList"
       :initAlgorithm="algorithm"
@@ -209,6 +208,9 @@ export default {
     )
 
     function handleChangeBasicState(val) {
+      if (!val.date_start || !val.date_end) {
+        return
+      }
       state.date_type = val.date_type
       state.date_start = val.date_start
       state.date_end = val.date_end
@@ -254,7 +256,7 @@ export default {
       state.priceMaxDisabled = val
     }
 
-    function handleCulculatePriceEnd(val) {
+    function handleCalculatePriceEnd(val) {
       state.price_end = val
     }
 
@@ -347,8 +349,6 @@ export default {
     }
 
     function handleSearch() {
-      // FIXME: 値が入らない。
-      console.log(state.date_start)
       if (state.date_start > state.date_end) {
         ElMessage.error($t('$invalidPeriod') || '期間選択が不正です')
         return
@@ -374,7 +374,14 @@ export default {
     }
 
     function normalizeDate(raw, dateType, pos) {
-      if (!raw) return ''
+      if (!raw) {
+        return ''
+      }
+
+      const parsed = dayjs(raw)
+      if (!parsed.isValid()) {
+        return ''
+      }
 
       if (dateType === 'month') {
         if (/^\d{4}-\d{2}$/.test(raw)) {
@@ -385,26 +392,42 @@ export default {
         }
         return raw
       }
+      if (dateType === 'week_a' || dateType === 'week_b') {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+          return raw
+        }
 
+        if (/^\d{4}-\d{2}$/.test(raw)) {
+          const d = dayjs(raw, 'YYYY-MM')
+          return pos === 'start'
+            ? d.startOf('month').format('YYYY-MM-DD')
+            : d.endOf('month').format('YYYY-MM-DD')
+        }
+      }
+      if (!dateType) {
+        console.log('!dateType')
+        return ''
+      }
       if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
         return raw
       }
-
       if (/^\d{4}-\d{2}$/.test(raw)) {
         const d = dayjs(raw, 'YYYY-MM')
         return pos === 'start'
           ? d.startOf('month').format('YYYY-MM-DD')
           : d.endOf('month').format('YYYY-MM-DD')
       }
-      return raw
+      return ''
     }
 
+    const rawDateStart = state.date_start
+    const rawDateEnd = state.date_end
+    // console.log(state.date_start) // Invalid Date
+    // console.log(state.date_end) // Invalid Date
     // 価格の初期値を取得して検索を実行する
     async function getDefaultPrice(flag) {
       try {
         const {
-          date_start: rawDateStart,
-          date_end: rawDateEnd,
           market: originalMarket,
           cid_path: cidPath,
           cutType,
@@ -423,19 +446,21 @@ export default {
           tag_id: tagId
         } = props.condition
 
-        // FIXME: 消す
-        console.log(rawDateStart) // yyyy-mm のときがある。
-        console.log(rawDateEnd) // yyyy-mm のときがある。
-        console.log(dateType)
+        // FIXME: Invalid Dateになっている。
+        // console.log(props.condition.date_end) // Invalid Date
+        // console.log(state.date_end) // Invalid Date
+        // console.log(rawDateStart) // Invalid Date
+        // console.log(rawDateEnd) // Invalid Date
         const apiDateStart = normalizeDate(rawDateStart, dateType, 'start')
         const apiDateEnd = normalizeDate(rawDateEnd, dateType, 'end')
-
+        console.log(apiDateStart)
+        console.log(apiDateEnd)
         const params = {
           date_start: apiDateStart,
           date_end: apiDateEnd,
           market: originalMarket === 'amazon' ? 'amazontree' : originalMarket,
           calculation: state.algorithm,
-          price_start: state.price_start ?? '', // ← 追加
+          price_start: state.price_start ?? '',
           price_end: state.price_end ?? '',
           cid_path: cidPath,
           cutType,
@@ -477,6 +502,7 @@ export default {
     onMounted(async () => {
       saveDatas.value = loadLocalStorage(state.market) ?? []
       if (props.tab === '7') {
+        console.log(state)
         await getDefaultPrice()
       }
       initConditionBeforeSearch()
@@ -559,7 +585,7 @@ export default {
       handleSearch,
       handleReset,
       handleChangePriceMaxDisabled,
-      handleCulculatePriceEnd,
+      handleCalculatePriceEnd,
       saveCondition,
       updateCondition,
       updateSaveData,

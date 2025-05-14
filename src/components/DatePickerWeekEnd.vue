@@ -24,7 +24,7 @@ export default {
     periodType: { type: [String, Number], default: 1 },
     market: { type: String, default: '' },
     monthList: { type: Array, default: () => [] },
-    startDate: { type: String, default: '' } // YYYYWW
+    startDate: { type: String, default: '' }
   },
   emits: ['update:endDate', 'update:dateType'],
   setup(props, { emit }) {
@@ -81,12 +81,10 @@ export default {
 
     function initDefaultDate() {
       if (startLocal.value) {
-        const year = +startLocal.value.slice(0, 4)
-        const week = +startLocal.value.slice(4)
-        const monday = dayjs().year(year).isoWeek(week).startOf('isoWeek')
-        state.selectDate = monday.format('YYYY-MM-DD')
-        const w = dayjs(monday).format('YYYY-MM-DD')
-        emit('update:endDate', w)
+        const monday = dayjs(startLocal.value, 'YYYY-MM-DD').startOf('isoWeek')
+        const formatted = monday.format('YYYY-MM-DD')
+        state.selectDate = formatted
+        emit('update:endDate', formatted)
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
       } else {
         const daysBefore = props.market === 'amazon' ? 5 : 3
@@ -99,7 +97,6 @@ export default {
         }
         const formatted = latest.format('YYYY-MM-DD')
         state.selectDate = formatted
-        console.log(state.selectDate + 'initDefault')
         emit('update:endDate', formatted)
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
       }
@@ -130,7 +127,7 @@ export default {
         if (isFirstSetup.value) {
           initDefaultDate()
           isFirstSetup.value = false
-        } else if (newStart) {
+        } else if (newStart && oldStart) {
           state.selectDate = ''
           emit('update:endDate', '')
         }

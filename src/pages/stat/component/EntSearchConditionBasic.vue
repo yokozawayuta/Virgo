@@ -260,6 +260,7 @@ export default {
     const state = reactive(getInitialState(props))
     const endPicker = ref(null)
     const startPicker = ref(null)
+    const hasMounted = ref(false)
     function getInitialState() {
       return {
         date_start: cloneDeep(props.condition.date_start),
@@ -438,6 +439,7 @@ export default {
     }
 
     function handleChangePanelCondition() {
+      if (!hasMounted.value || !state.date_start || !state.date_end) return
       emit('onChangeBasicState', { ...state })
     }
 
@@ -464,7 +466,6 @@ export default {
 
       state.date_start = ''
       state.date_end = ''
-
       emit('onChangeBasicState', { ...state })
     }
 
@@ -476,7 +477,7 @@ export default {
     }
 
     onMounted(() => {
-      handleChangePanelCondition()
+      hasMounted.value = true
     })
 
     watch(
@@ -588,8 +589,16 @@ export default {
 
     watch(
       () => [state.date_start, state.date_end],
-      () => {
-        emit('onChangeBasicState', { ...state })
+      ([newStart, newEnd], [oldStart, oldEnd]) => {
+        if (
+          hasMounted.value &&
+          newStart &&
+          newEnd &&
+          (newStart !== oldStart || newEnd !== oldEnd)
+        ) {
+          state.date_type = TYPE_MAP[state.periodType]
+          emit('onChangeBasicState', { ...state })
+        }
       },
       { immediate: false }
     )

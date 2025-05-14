@@ -61,29 +61,18 @@ export default {
     }
 
     function updateValidMonthObj() {
-      if (props.monthList.length > 0) {
-        validMonthObj.start = dayjs(props.monthList[0])
-          .startOf('month')
-          .format('YYYY-MM-DD')
-        validMonthObj.end = dayjs(props.monthList[props.monthList.length - 1])
-          .endOf('month')
-          .format('YYYY-MM-DD')
-        state.defaultDate = [
-          dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
-          validMonthObj.end
-        ]
-        const endMonth = dayjs(validMonthObj.end).format('YYYY-MM')
-        const lastYear = dayjs(validMonthObj.end).year() - 1
-        const decMonth = `${lastYear}-12`
-        let startMonth
-        if (props.monthList.includes(decMonth)) {
-          startMonth = decMonth
-        } else {
-          const m = dayjs(validMonthObj.end).month() + 1
-          startMonth = dayjs(endMonth).subtract(m, 'month').format('YYYY-MM')
-        }
-        state.selectMonth = [startMonth, endMonth]
-      }
+      if (!props.monthList.length) return
+      const first = dayjs(props.monthList[0]).startOf('month')
+      validMonthObj.start = first.format('YYYY-MM-DD')
+      const last = dayjs(props.monthList.at(-1)).endOf('month')
+      validMonthObj.end = last.format('YYYY-MM-DD')
+      state.defaultDate = [
+        last.subtract(1, 'year').format('YYYY-MM-DD'),
+        validMonthObj.end
+      ]
+      const endMonth = last.format('YYYY-MM')
+      const startMonth = last.subtract(1, 'month').format('YYYY-MM')
+      state.selectMonth = [startMonth, endMonth]
     }
     updateValidMonthObj()
 
@@ -93,7 +82,6 @@ export default {
       () => props.monthList,
       (months) => {
         if (!months.length) return
-
         validMonthObj.start = dayjs(months[0])
           .startOf('month')
           .format('YYYY-MM-DD')
@@ -105,19 +93,10 @@ export default {
           dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
           validMonthObj.end
         ]
-
-        const endMonth = dayjs(validMonthObj.end).format('YYYY-MM')
-        const lastYear = dayjs(validMonthObj.end).year() - 1
-        const decMonth = `${lastYear}-12`
-        let startMonth
-        if (props.monthList.includes(decMonth)) {
-          startMonth = decMonth
-        } else {
-          const m = dayjs(validMonthObj.end).month() + 1
-          startMonth = dayjs(endMonth).subtract(m, 'month').format('YYYY-MM')
-        }
+        const end = dayjs(validMonthObj.end, 'YYYY-MM-DD')
+        const startMonth = end.subtract(1, 'month').format('YYYY-MM')
+        const endMonth = end.format('YYYY-MM')
         state.selectMonth = [startMonth, endMonth]
-
         if (isFirstSetup.value) {
           onChange(state.selectMonth)
           isFirstSetup.value = false
