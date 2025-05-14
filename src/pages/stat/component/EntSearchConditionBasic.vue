@@ -390,7 +390,7 @@ export default {
       const monthRange = getMonthsInRange(dateStart, dateEnd)
       state.genreMonthList = monthRange
       if (!monthRange.find((month) => month === state.date_start)) {
-        state.date_start = monthRange[0]
+        state.date_start = monthRange[monthRange.length - 1]
       }
       if (!monthRange.find((month) => month === state.date_end)) {
         state.date_end = monthRange[monthRange.length - 1]
