@@ -720,7 +720,9 @@ export default {
     )
 
     watch(() => [state.tableData, state.comparisonData], () => {
-      state.colorMap = generateColorMap()
+      if (Object.keys(state.colorMap).length === 0) {
+        state.colorMap = generateColorMap()
+      }
     }, { deep: true })
 
     function openDialogWithBrand(name, price1, price2) {
