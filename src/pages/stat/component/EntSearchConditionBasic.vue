@@ -439,7 +439,7 @@ export default {
     }
 
     function handleChangePanelCondition() {
-      if (!hasMounted.value || !state.date_start || !state.date_end) return
+      if (!hasMounted.value) return
       emit('onChangeBasicState', { ...state })
     }
 
@@ -544,6 +544,10 @@ export default {
     watch(
       () => state.date_start,
       (newStart, oldStart) => {
+        if (newStart === '') {
+          emit('onChangeBasicState', { ...state })
+          return
+        }
         if (!state.date_end) return
         if (
           !isValid7DayBlock(newStart, state.date_end) &&
@@ -572,6 +576,10 @@ export default {
     watch(
       () => state.date_end,
       (newEnd) => {
+        if (newEnd === '') {
+          emit('onChangeBasicState', { ...state })
+          return
+        }
         if (!state.date_start) return
         if (state.periodType === 1 || state.periodType === 2) return
         if (
@@ -590,8 +598,12 @@ export default {
     watch(
       () => [state.date_start, state.date_end],
       ([newStart, newEnd], [oldStart, oldEnd]) => {
+        if (!hasMounted.value) return
+        if (newStart === '' && newEnd === '') {
+          emit('onChangeBasicState', { ...state })
+          return
+        }
         if (
-          hasMounted.value &&
           newStart &&
           newEnd &&
           (newStart !== oldStart || newEnd !== oldEnd)

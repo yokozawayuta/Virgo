@@ -11,7 +11,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { ref, reactive, toRefs, watch } from 'vue'
 
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
@@ -72,10 +72,22 @@ export default {
       emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
     }
 
+    const isFirstEndInit = ref(true)
+    const hasUserCleared = ref(false)
+
     function onIsoChange(val) {
-      const w = dayjs(val).format('YYYY-MM-DD')
-      emit('update:startDate', w)
-      emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+      if (val) {
+        const w = dayjs(val).format('YYYY-MM-DD')
+        emit('update:startDate', w)
+        emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+        hasUserCleared.value = false
+      }
+      if (isFirstEndInit.value) {
+        isFirstEndInit.value = false
+        return
+      }
+      hasUserCleared.value = true
+      emit('update:endDate', '')
     }
 
     function resetForm() {

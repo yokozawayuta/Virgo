@@ -208,9 +208,6 @@ export default {
     )
 
     function handleChangeBasicState(val) {
-      if (!val.date_start || !val.date_end) {
-        return
-      }
       state.date_type = val.date_type
       state.date_start = val.date_start
       state.date_end = val.date_end
@@ -349,12 +346,21 @@ export default {
     }
 
     function handleSearch() {
-      if (state.date_start > state.date_end) {
+      const {
+        date_start: dateStart,
+        date_end: dateEnd,
+        date_type: dateType
+      } = state
+      const fmt = dateType === 'month' ? 'YYYY-MM' : 'YYYY-MM-DD'
+      const start = dayjs(dateStart, fmt, true)
+      const end = dayjs(dateEnd, fmt, true)
+
+      if (!start.isValid() || !end.isValid() || start.isAfter(end)) {
         ElMessage.error($t('$invalidPeriod') || '期間選択が不正です')
         return
       }
+
       reflectAlgorithmToStore()
-      // todo enttopconditionのSearchDataのバリデーション処理を移行する
       saveKeywordListToLocalStorage()
       emit('changeCondition', state)
     }

@@ -376,7 +376,7 @@ export default {
     if (route.query?.date_type && route.query.date_type !== '') {
       state.condition.date_type = route.query.date_type
     } else {
-      state.condition.date_type = 'month'
+      state.condition.date_type = 'week_b'
     }
 
     if (route.query?.price_start && route.query.price_start !== '') {
@@ -498,7 +498,6 @@ export default {
     }
 
     function setCondition(params) {
-      console.log(params)
       state.condition = {
         ...state.condition,
         segment_type: params.segment_type,

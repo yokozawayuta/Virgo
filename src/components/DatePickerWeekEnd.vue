@@ -147,10 +147,24 @@ export default {
       { immediate: true }
     )
 
+    const isFirstEndInit = ref(true)
+    const hasUserCleared = ref(false)
+
     function onIsoChange(val) {
-      const w = dayjs(val).format('YYYY-MM-DD')
-      emit('update:endDate', w)
-      emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+      if (val) {
+        const w = dayjs(val).format('YYYY-MM-DD')
+        emit('update:endDate', w)
+        emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+        hasUserCleared.value = false
+      }
+      if (isFirstEndInit.value) {
+        isFirstEndInit.value = false
+        hasUserCleared.value = true
+        emit('update:endDate', '')
+        return
+      }
+      hasUserCleared.value = true
+      emit('update:endDate', '')
     }
 
     updateValidDateObj()
