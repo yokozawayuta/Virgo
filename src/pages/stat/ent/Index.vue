@@ -376,7 +376,7 @@ export default {
     if (route.query?.date_type && route.query.date_type !== '') {
       state.condition.date_type = route.query.date_type
     } else {
-      state.condition.date_type = 'week_b'
+      state.condition.date_type = 'month'
     }
 
     if (route.query?.price_start && route.query.price_start !== '') {
