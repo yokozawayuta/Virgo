@@ -437,7 +437,8 @@ export default {
         group_type: prop.condition.group_type,
         dl_type: downloadType, // 下载方式
         brand_id: prop.condition?.brand_id, // ブランドID
-        brand_title: prop.condition?.brand_title // ブランド名
+        brand_title: prop.condition?.brand_title, // ブランド名
+        isComparisonActive: state.isComparisonActive,
       }
       return obj
     }
