@@ -252,7 +252,7 @@ export default {
 
       // もし選択されている月が選択可能範囲外の場合、範囲内の月に変更する
       if (!monthRange.find((month) => month === state.date_start)) {
-        state.date_start = monthRange[0]
+        state.date_start = monthRange[monthRange.length - 1]
       }
       if (!monthRange.find((month) => month === state.date_end)) {
         state.date_end = monthRange[monthRange.length - 1]
