@@ -61,7 +61,7 @@
             :initialGenreData="getInitialGenreData()"
             :initialTagData="getInitialTagData()"
             :monthList="monthOption"
-            :authVisibleMap="conditionRef?.authVisibleMap"
+            :authVisibleMap="conditionRef.authVisibleMap"
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
             @setCondition="setCondition($event)"
