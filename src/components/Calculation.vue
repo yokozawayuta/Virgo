@@ -63,7 +63,7 @@
       calculationMap?.get(market)?.list?.length > 1 && classType === 'growth'
     "
   >
-    <div class="growth-label">{{ $t('$condition25') || '' }}</div>
+    <div class="growth-label">{{ $t('$condition25') }}</div>
     <el-select :modelValue="defaultCalculation" @update:modelValue="update">
       <el-option
         v-for="item in calculationMap.get(market).list"
