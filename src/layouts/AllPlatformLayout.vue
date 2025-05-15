@@ -76,7 +76,7 @@
         </div>
         <!-- 使用期限 -->
         <div class="serviceTime">
-          <span>{{ $t('$layouts_expires_in') }} {{ serviceTime || '' }}</span>
+          <span>{{ $t('$layouts_expires_in') }} {{ serviceTime }}</span>
         </div>
         <!-- 下拉框 -->
         <div>

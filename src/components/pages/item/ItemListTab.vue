@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="b-flex stat-tab-content" v-show="props.selectedTab">
+    <div class="b-flex stat-tab-content" v-if="props.selectedTab">
       <div
         :class="{
           'stat-tab': true,
