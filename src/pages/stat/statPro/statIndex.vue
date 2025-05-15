@@ -13,7 +13,7 @@
       @initializeMenuData="initializeMenuData"
     />
     <div class="right-content">
-      <NpsBanner/>
+      <NpsBanner />
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0">></span>
@@ -703,6 +703,10 @@ export default {
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   min-height: 666px;
   padding: 20px;
+}
+
+.stat-tab-content {
+  line-height: 44px;
 }
 
 .blue {

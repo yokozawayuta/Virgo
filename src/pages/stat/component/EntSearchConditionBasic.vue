@@ -45,12 +45,20 @@
                 :class="currentLang == 'en-us' ? 'en-us' : ''"
               >
                 <label
-                  class="field-label"
-                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
-                  style="line-height: 34px"
+                  v-if="periodType === 30"
+                  class="field-label leading-34"
+                  :class="currentLang == 'en-us' ? 'en-us' : ''"
+                >
+                  {{ $t('$condition42') }}
+                </label>
+                <label
+                  v-else
+                  class="field-label leading-34"
+                  :class="currentLang == 'en-us' ? 'en-us' : ''"
                 >
                   {{ $t('$condition40') }}
                 </label>
+
                 <template v-if="periodType === 1">
                   <!--週次A-->
                   <DatePickerWeekStart
@@ -58,7 +66,7 @@
                     :market="condition.market"
                     :monthList="monthList"
                     :periodType="periodType"
-                    class="form-md"
+                    class="form-md deep"
                     ref="startPicker"
                   />
                 </template>
@@ -69,7 +77,7 @@
                     v-model:startDate="date_start"
                     :market="condition.market"
                     :monthList="monthList"
-                    class="form-md"
+                    class="form-md deep"
                     @update:dateType="date_type = $event"
                   />
                 </template>
@@ -94,7 +102,7 @@
                 <label
                   v-if="periodType === 1"
                   class="field-label"
-                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
+                  :class="currentLang == 'en-us' ? 'en-us' : ''"
                   style="line-height: 34px"
                 >
                   {{ $t('$condition41') }}
@@ -106,14 +114,14 @@
                     :monthList="monthList"
                     :periodType="periodType"
                     :startDate="date_start"
-                    class="form-md"
+                    class="form-md deep"
                   />
                 </template>
                 <!--週次B-->
                 <label
                   v-if="periodType === 2"
                   class="field-label"
-                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
+                  :class="currentLang == 'en-us' ? 'en-us' : ''"
                   style="line-height: 34px"
                 >
                   {{ $t('$condition41') }}
@@ -125,7 +133,7 @@
                     v-model:endDate="date_end"
                     :market="condition.market"
                     :monthList="monthList"
-                    class="form-md"
+                    class="form-md deep"
                     @update:dateType="date_type = $event"
                     ref="endPicker"
                   />
@@ -133,7 +141,7 @@
               </div>
             </div>
             <div
-              class="form-col-sm"
+              class="form-col-md"
               :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
               <div
@@ -143,7 +151,13 @@
                 <div>
                   <label
                     class="field-label double"
-                    :class="currentLang == 'en-us' ? 'en-us' : ''"
+                    :class="
+                      currentLang === 'en-us'
+                        ? 'en-us-90'
+                        : currentLang === 'zh-cn'
+                        ? 'zh-cn'
+                        : ''
+                    "
                   >
                     {{ $t('$salesEstimate') }}
                     <br />
@@ -166,14 +180,23 @@
                 </div>
               </div>
               <div class="field-wrapper-center" v-if="['1', '2'].includes(tab)">
-                <label class="field-label">
+                <label
+                  class="field-label"
+                  :class="
+                    currentLang === 'en-us'
+                      ? 'en-us-90'
+                      : currentLang === 'zh-cn'
+                      ? 'zh-cn'
+                      : ''
+                  "
+                >
                   {{ $t('$trend_index1') }}
                 </label>
                 <NSelect
                   v-model="segment_type"
                   :dataList="segmentList"
                   @change="handleChangePanelCondition"
-                  class="form-sm"
+                  class="form-sm deep"
                 ></NSelect>
               </div>
               <div class="field-wrapper-center" v-else-if="tab === '7'">
@@ -182,7 +205,7 @@
                   v-model="group_type"
                   :dataList="groupList"
                   @change="handleChangePanelCondition"
-                  class="form-sm"
+                  class="form-sm deep"
                 ></NSelect>
               </div>
             </div>
@@ -614,6 +637,8 @@ export default {
       },
       { immediate: false }
     )
+
+    console.log(currentLang)
     return {
       ...toRefs(state),
       segmentList,
@@ -643,7 +668,7 @@ export default {
 
 .standard-flex {
   display: flex;
-  gap: 10px;
+  gap: 24px;
 }
 
 .form-col-lg {
@@ -658,7 +683,7 @@ export default {
   width: 240px;
 
   &.en-us {
-    width: 280px;
+    width: 260px;
   }
 }
 
@@ -674,8 +699,20 @@ export default {
   width: 180px;
 }
 
+:deep(.form-md.deep) {
+  width: 180px;
+}
+
 .form-sm {
-  width: 150px;
+  width: 170px;
+}
+
+:deep(.form-sm.deep) {
+  width: 170px;
+}
+
+.leading-34 {
+  line-height: 34px;
 }
 
 .field-wrapper {
@@ -703,12 +740,27 @@ export default {
 
   &.en-us {
     display: inline-block;
-    min-width: 90px;
+    min-width: 70px;
   }
 
   &.en-us-80 {
     display: inline-block;
     min-width: 80px;
+  }
+
+  &.en-us-90 {
+    display: inline-block;
+    min-width: 90px;
+  }
+
+  &.en-us-110 {
+    display: inline-block;
+    min-width: 110px;
+  }
+
+  &.zh-cn {
+    display: inline-block;
+    min-width: 50px;
   }
 }
 

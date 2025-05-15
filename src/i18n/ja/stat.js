@@ -207,6 +207,7 @@ const condition = {
   $condition39: 'ブランド',
   $condition40: '期間開始',
   $condition41: '期間終了',
+  $condition42: '期間選択',
   $invalidPeriod: '期間の入力が不正です',
 
   // Algo

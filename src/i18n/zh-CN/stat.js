@@ -202,6 +202,7 @@ const condition = {
   $condition39: '品牌',
   $condition40: '经期开始',
   $condition41: '期间结束',
+  $condition42: '指定期间',
   $invalidPeriod: '您输入的时间段无效',
 
   // Algo

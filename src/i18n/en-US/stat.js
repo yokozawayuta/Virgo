@@ -205,8 +205,9 @@ const condition = {
   $condition34: 'Price Format Error',
   $condition38: 'Remove Tag Information',
   $condition39: 'Brand',
-  $condition40: 'Start of period',
-  $condition41: 'End of period',
+  $condition40: 'From',
+  $condition41: 'To',
+  $condition42: 'Period',
   $invalidPeriod: 'The period you entered is invalid',
 
   // Algo
@@ -521,8 +522,8 @@ export default {
   $freeSelect: 'Select any 7 days',
 
   $monthly: 'Monthly',
-  $startOfMonth: 'Start of month',
-  $endOfMonth: 'End of month',
+  $startOfMonth: 'Start',
+  $endOfMonth: 'End',
   $startMonth: 'Starting month',
   $endMonth: 'End month'
 }

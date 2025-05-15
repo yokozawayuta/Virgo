@@ -1109,6 +1109,10 @@ export default {
   margin-right: 10px;
 }
 
+.stat-tab-content {
+  line-height: 44px;
+}
+
 @media (width >= 1px) {
   .left-content {
     &__title {
