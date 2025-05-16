@@ -109,9 +109,11 @@ export default {
     watch(
       () => [props.startMonth, props.endMonth, props.dateType],
       ([sm, em, dt]) => {
-        if (dt === 'month') {
-          state.selectMonth = sm && em ? [sm, em] : []
+        if (dt !== 'month') return
+        if (!sm || !em) {
+          return
         }
+        state.selectMonth = [sm, em]
       },
       { immediate: true }
     )

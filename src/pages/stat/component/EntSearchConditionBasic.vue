@@ -79,6 +79,7 @@
                     :monthList="monthList"
                     class="form-md deep"
                     @update:dateType="date_type = $event"
+                    ref="startPicker"
                   />
                 </template>
                 <template v-if="periodType === 30">
@@ -115,6 +116,7 @@
                     :periodType="periodType"
                     :startDate="date_start"
                     class="form-md deep"
+                    ref="endPicker"
                   />
                 </template>
                 <!--週次B-->
@@ -431,15 +433,24 @@ export default {
       } else if (state.periodType === 1) {
         startPicker.value?.initDefaultDate()
         endPicker.value?.initDefaultDate()
+      } else if (state.periodType === 2) {
+        startPicker.value?.reset()
+        endPicker.value?.initDefaultDate()
       }
-      ElMessage({
-        message:
-          'ジャンル変更による日付リセット：' +
-          state.date_start +
-          state.date_end,
-        duration: 3000,
-        type: 'info'
-      })
+      if (!state.date_start || !state.date_end) {
+        ElMessage.error('期間の初期化に失敗しました。')
+      } else {
+        ElMessage({
+          message:
+            $t('$resetByChanges') +
+            '：' +
+            state.date_start +
+            ' ~ ' +
+            state.date_end,
+          duration: 3000,
+          type: 'info'
+        })
+      }
     }
 
     const showList = computed(() => {
@@ -611,7 +622,7 @@ export default {
             state.date_start = ''
             state.date_end = ''
             startPicker.value?.reset()
-            endPicker.value?.reset()
+            endPicker.value?.initDefaultDate()
             emit('onChangeBasicState', { ...state })
           }
         }

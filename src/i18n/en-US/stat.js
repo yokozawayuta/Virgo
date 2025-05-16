@@ -209,6 +209,7 @@ const condition = {
   $condition41: 'To',
   $condition42: 'Period',
   $invalidPeriod: 'The period you entered is invalid',
+  $resetByChanges: 'Date reset when genre is changed',
 
   // Algo
   $condition37: '*ver2018 is scheduled for deprecation on November 15, 2024',

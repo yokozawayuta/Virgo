@@ -209,6 +209,7 @@ const condition = {
   $condition41: '期間終了',
   $condition42: '期間選択',
   $invalidPeriod: '期間の入力が不正です',
+  $resetByChanges: 'ジャンル変更により日付リセットします',
 
   // Algo
   $rakutenV2: 'ver2023',

@@ -204,6 +204,7 @@ const condition = {
   $condition41: '期间结束',
   $condition42: '指定期间',
   $invalidPeriod: '您输入的时间段无效',
+  $resetByChanges: '类型改变时日期重置',
 
   // Algo
   $condition37: '※ver2018计划于2024/11/15废止',
