@@ -27,7 +27,7 @@ export default {
     startDate: { type: String, default: '' }
   },
   emits: ['update:endDate', 'update:dateType'],
-  setup(props, { emit }) {
+  setup(props, { emit, expose }) {
     dayjs.en.weekStart = props.periodType || 1
     dayjs.extend(isoWeek)
 
@@ -101,6 +101,7 @@ export default {
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
       }
     }
+    expose({ initDefaultDate })
 
     function resetToStartPlusHalfYear() {
       if (!startLocal.value) {

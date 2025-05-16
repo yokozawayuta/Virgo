@@ -93,7 +93,7 @@ export default {
     function resetForm() {
       state.selectDate = ''
     }
-    expose({ reset: resetForm })
+    expose({ reset: resetForm, initDefaultDate })
 
     watch(
       () => [props.market, props.monthList, props.periodType],

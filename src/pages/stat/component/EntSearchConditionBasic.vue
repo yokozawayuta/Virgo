@@ -220,6 +220,7 @@ import { ref, reactive, toRefs, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import dayjs from 'dayjs'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import GenreSelector from '../component/GenreSelector.vue'
@@ -412,12 +413,33 @@ export default {
     function resetSelectableMonthRange(dateStart, dateEnd) {
       const monthRange = getMonthsInRange(dateStart, dateEnd)
       state.genreMonthList = monthRange
-      if (!monthRange.find((month) => month === state.date_start)) {
-        state.date_start = monthRange[monthRange.length - 1]
+
+      if (state.periodType === 30) {
+        const normalizeMonth = (val) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(val)
+            ? dayjs(val, 'YYYY-MM-DD').format('YYYY-MM')
+            : val
+
+        const currStartMonth = normalizeMonth(state.date_start)
+        if (!monthRange.find((month) => month === currStartMonth)) {
+          state.date_start = monthRange[monthRange.length - 1]
+        }
+        const currEndMonth = normalizeMonth(state.date_end)
+        if (!monthRange.find((month) => month === currEndMonth)) {
+          state.date_end = monthRange[monthRange.length - 1]
+        }
+      } else if (state.periodType === 1) {
+        startPicker.value?.initDefaultDate()
+        endPicker.value?.initDefaultDate()
       }
-      if (!monthRange.find((month) => month === state.date_end)) {
-        state.date_end = monthRange[monthRange.length - 1]
-      }
+      ElMessage({
+        message:
+          'ジャンル変更による日付リセット：' +
+          state.date_start +
+          state.date_end,
+        duration: 3000,
+        type: 'info'
+      })
     }
 
     const showList = computed(() => {
@@ -579,12 +601,12 @@ export default {
           state.date_end = ''
           endPicker.value?.reset()
           emit('onChangeBasicState', { ...state })
-
           if (
             oldStart &&
             newStart &&
             oldStart.length !== newStart.length &&
-            state.periodType !== 30
+            state.periodType !== 30 &&
+            state.periodType !== 1
           ) {
             state.date_start = ''
             state.date_end = ''
@@ -638,7 +660,6 @@ export default {
       { immediate: false }
     )
 
-    console.log(currentLang)
     return {
       ...toRefs(state),
       segmentList,

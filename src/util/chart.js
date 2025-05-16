@@ -9,7 +9,6 @@ import { formatSalesUnit, formatNumUnit, formatSkuUnit } from './numFormat'
 
 import { getRotate } from '@/util/chartsRotate.js'
 
-
 /* eslint-disable camelcase */
 /*
     options = {
@@ -365,9 +364,7 @@ function useChart(options) {
             barMinWidth: 12,
             barMinHeight: 1,
             itemStyle: {
-              normal: {
-                color: colorArr[index]
-              }
+              color: colorArr[index]
             },
             emphasis: {
               focus: 'series'
@@ -391,10 +388,8 @@ function useChart(options) {
             // startAngle: 120,
             selectedMode: 'single',
             itemStyle: {
-              normal: {
-                color: function (colors) {
-                  return colorArr[colors.dataIndex]
-                }
+              color: function (colors) {
+                return colorArr[colors.dataIndex]
               }
             },
             emphasis: {
