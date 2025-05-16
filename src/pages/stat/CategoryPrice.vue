@@ -291,6 +291,9 @@ export default {
       if (downloadType) {
         fetcher(Charts.original, downloadType, formatter(downloadType));
       } else {
+        // データ取得前に colorMap を初期化
+        state.colorMap = {};
+
         fetcher(Charts.original, downloadType, formatter(), false);
       }
 
@@ -531,6 +534,12 @@ export default {
       let total = 0
       const seriesData = []
       const totalArr = []
+
+      // チャート描画前に colorMap が空の場合は生成する
+      if (Object.keys(state.colorMap).length === 0) {
+        state.colorMap = generateColorMap();
+      }
+
       data.forEach((item) => {
         total += item[prop.condition.show_type] * 1
         item.data.forEach((items, index) => {
@@ -719,12 +728,6 @@ export default {
       });
       },
     )
-
-    watch(() => [state.tableData, state.comparisonData], () => {
-      if (Object.keys(state.colorMap).length === 0) {
-        state.colorMap = generateColorMap()
-      }
-    }, { deep: true })
 
     function openDialogWithBrand(name, price1, price2) {
       state.brandName = name
