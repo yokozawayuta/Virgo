@@ -1,13 +1,20 @@
 <template>
   <div>
-    <el-select :modelValue="modelValue" v-bind="$attrs" @update:modelValue="changeSelect">
+    <el-select
+      :modelValue="modelValue"
+      v-bind="$attrs"
+      @update:modelValue="changeSelect"
+    >
       <el-option
-      v-for="item in dataList"
-      :key="item.value"
-      :label="item.label"
-      :value="item.value">
-      <span style="float: left">{{ item.label }}</span>
-      <span style="float: right; color: #8492a6; font-size: 12px;">{{ item.remark }}</span>
+        v-for="item in dataList"
+        :key="item.value"
+        :label="item.label"
+        :value="item.value"
+      >
+        <span style="float: left">{{ item.label }}</span>
+        <span style="color: #8492a6; float: right; font-size: 12px">
+          {{ item.remark }}
+        </span>
       </el-option>
     </el-select>
     <div class="errorMsg" v-if="isShow">{{ errorMsg }}</div>

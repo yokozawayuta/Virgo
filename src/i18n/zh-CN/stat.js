@@ -200,6 +200,9 @@ const condition = {
   $condition34: '价格格式错误',
   $condition38: '解除标签信息',
   $condition39: '品牌',
+  $condition40: '经期开始',
+  $condition41: '期间结束',
+  $invalidPeriod: '您输入的时间段无效',
 
   // Algo
   $condition37: '※ver2018计划于2024/11/15废止',
@@ -491,15 +494,17 @@ export default {
   $sku_tooltip: '商品数按商品的URL计数。',
 
   $aggregationGranularity: '汇总粒度',
-  $weekFormat : 'YYYY[ 第]WW[周]',
-  $weekPickerPlaceholder : '选择周',
+  $weekFormat: 'YYYY[ 第]WW[周]',
+  $weekPickerPlaceholder: '选择周',
   $weekly: '每周',
   $monday: '周一',
   $sunday: '周日',
+  $52weeks: '52周',
+  $freeSelect: '选择任意7天',
 
   $monthly: '每月',
-  $startOfMonth : '月初',
-  $endOfMonth : '月末',
-  $startMonth : '开始月份',
-  $endMonth : '结束月份',
+  $startOfMonth: '月初',
+  $endOfMonth: '月末',
+  $startMonth: '开始月份',
+  $endMonth: '结束月份'
 }

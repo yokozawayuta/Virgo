@@ -34,13 +34,14 @@
                   {{ $t('$aggregationGranularity') }}
                 </label>
                 <NCustomSelect
-                  v-model="aggregationGranularity"
-                  :dataList="aggregationGranularityList"
-                  style="width: 150px"
+                  :model-value="periodType"
+                  :dataList="periodOptions"
+                  class="form-md"
+                  @update:model-value="handlePeriodTypeChange"
                 ></NCustomSelect>
               </div>
               <div
-                class="field-wrapper"
+                class="field-wrapper standard-margin-bottom"
                 :class="currentLang == 'en-us' ? 'en-us' : ''"
               >
                 <label
@@ -48,31 +49,90 @@
                   :class="currentLang == 'en-us' ? 'en-us-80' : ''"
                   style="line-height: 34px"
                 >
-                  {{ $t('$condition9') }}
+                  {{ $t('$condition40') }}
                 </label>
-                <template v-if="aggregationGranularity === 1">
-                  <DatePickerWeek
+                <template v-if="periodType === 1">
+                  <!--週次A-->
+                  <DatePickerWeekStart
                     v-model:startDate="date_start"
-                    v-model:endDate="date_end"
-                    v-model:dateType="date_type"
+                    :market="condition.market"
                     :monthList="monthList"
-                    :aggregationGranularity="aggregationGranularity"
-                    style="width: 150px"
-                  ></DatePickerWeek>
+                    :periodType="periodType"
+                    class="form-md"
+                  />
                 </template>
-                <template v-if="aggregationGranularity === 30">
+                <template v-if="periodType === 2">
+                  <!--週次B-->
+                  <DatePickerDateRangeStart
+                    key="week-b-start"
+                    v-model:startDate="date_start"
+                    :market="condition.market"
+                    :monthList="monthList"
+                    class="form-md"
+                    @update:dateType="date_type = $event"
+                  />
+                </template>
+                <template v-if="periodType === 30">
+                  <!--月次-->
                   <DatePickerMonthRange
+                    key="month"
                     v-model:startMonth="date_start"
                     v-model:endMonth="date_end"
                     v-model:dateType="date_type"
                     :monthList="monthList"
-                    style="width: 150px"
+                    class="form-md"
+                  />
+                </template>
+              </div>
+              <!--週次だけフォーム2つ-->
+              <div
+                class="field-wrapper"
+                :class="currentLang == 'en-us' ? 'en-us' : ''"
+              >
+                <!--週次A-->
+                <label
+                  v-if="periodType === 1"
+                  class="field-label"
+                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
+                  style="line-height: 34px"
+                >
+                  {{ $t('$condition41') }}
+                </label>
+                <template v-if="periodType === 1">
+                  <DatePickerWeekEnd
+                    v-model:endDate="date_end"
+                    :market="condition.market"
+                    :monthList="monthList"
+                    :periodType="periodType"
+                    :startDate="date_start"
+                    class="form-md"
+                  />
+                </template>
+                <!--週次B-->
+                <label
+                  v-if="periodType === 2"
+                  class="field-label"
+                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
+                  style="line-height: 34px"
+                >
+                  {{ $t('$condition41') }}
+                </label>
+                <template v-if="periodType === 2">
+                  <DatePickerDateRangeEnd
+                    key="week-b-end"
+                    :startDate="date_start"
+                    v-model:endDate="date_end"
+                    :market="condition.market"
+                    :monthList="monthList"
+                    class="form-md"
+                    @update:dateType="date_type = $event"
+                    ref="endPicker"
                   />
                 </template>
               </div>
             </div>
             <div
-              class="form-col-md"
+              class="form-col-sm"
               :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
               <div
@@ -93,7 +153,7 @@
                   <el-select
                     :modelValue="show_type"
                     @update:modelValue="handleChangeShowType"
-                    style="width: 150px"
+                    class="form-sm"
                   >
                     <el-option
                       v-for="item in showList"
@@ -112,7 +172,7 @@
                   v-model="segment_type"
                   :dataList="segmentList"
                   @change="handleChangePanelCondition"
-                  style="width: 150px"
+                  class="form-sm"
                 ></NSelect>
               </div>
               <div class="field-wrapper-center" v-else-if="tab === '7'">
@@ -121,7 +181,7 @@
                   v-model="group_type"
                   :dataList="groupList"
                   @change="handleChangePanelCondition"
-                  style="width: 150px"
+                  class="form-sm"
                 ></NSelect>
               </div>
             </div>
@@ -132,16 +192,20 @@
   </Toggle>
 </template>
 <script>
-import { reactive, toRefs, computed, watch, onMounted } from 'vue'
+import { ref, reactive, toRefs, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash'
 
 import GenreSelector from '../component/GenreSelector.vue'
 
 import { $t } from '@/boot/i18n'
+import DatePickerDateRangeEnd from '@/components/DatePickerDateRangeEnd.vue'
+import DatePickerDateRangeStart from '@/components/DatePickerDateRangeStart.vue'
 import DatePickerMonthRange from '@/components/DatePickerMonthRange'
-import DatePickerWeek from '@/components/DatePickerWeek'
+import DatePickerWeekEnd from '@/components/DatePickerWeekEnd'
+import DatePickerWeekStart from '@/components/DatePickerWeekStart'
 import Toggle from '@/components/Toggle.vue'
 import NCustomSelect from '@/components/form/NCustomSelect'
 import NSelect from '@/components/form/NSelect'
@@ -154,13 +218,17 @@ export default {
     GenreSelector,
     NSelect,
     NCustomSelect,
-    DatePickerWeek,
-    DatePickerMonthRange
+    DatePickerWeekStart,
+    DatePickerWeekEnd,
+    DatePickerMonthRange,
+    DatePickerDateRangeStart,
+    DatePickerDateRangeEnd
   },
 
   props: {
     condition: {
       type: Object,
+      required: true,
       default: () => ({})
     },
     monthList: {
@@ -189,11 +257,12 @@ export default {
   setup(props, { emit }) {
     const { locale } = useI18n()
     const state = reactive(getInitialState(props))
+    const endPicker = ref(null)
     function getInitialState() {
       return {
         date_start: cloneDeep(props.condition.date_start),
         date_end: cloneDeep(props.condition.date_end),
-        monthList: cloneDeep(props.monthOption),
+        monthList: cloneDeep(props.monthList),
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
@@ -202,12 +271,18 @@ export default {
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
         genreMonthList: null,
         date_type: props.condition.date_type,
-        aggregationGranularityList: [
+        periodOptions: [
           {
             // 情報の集計粒度のリスト
-            value: 1, // 週間統計の場合、日付形式は「DatePicker-ymd」形式に設定させる 周起始日（1～7） monday
-            label: $t('$weekly'),
-            remark: $t('$monday') + '~' + $t('$sunday')
+            value: 1,
+            label: $t('$weekly') + 'A',
+            remark: $t('$52weeks') + ':' + $t('$monday') + '~' + $t('$sunday')
+          },
+          {
+            // 情報の集計粒度のリスト
+            value: 2,
+            label: $t('$weekly') + 'B',
+            remark: $t('$freeSelect')
           },
           {
             value: 30, // 月次 月間統計の場合、日付形式は「DatePicker-ym」形式に設定させる
@@ -215,7 +290,12 @@ export default {
             remark: $t('$startOfMonth') + '~' + $t('$endOfMonth')
           }
         ],
-        aggregationGranularity: 1 // 情報の集計粒度：週間統計の場合、周起始日（monday）
+        periodType:
+          props.condition.date_type === 'month'
+            ? 30
+            : props.condition.date_type === 'week_b'
+            ? 2
+            : 1
       }
     }
 
@@ -271,24 +351,6 @@ export default {
       }
     ]
 
-    watch(
-      () => props.initialGenreData,
-      (newGenreData) => {
-        state.genreData = newGenreData
-      }
-    )
-    watch(
-      () => props.initialTagData,
-      (newTagData) => {
-        state.tagData = newTagData
-      }
-    )
-    watch(
-      () => [state.date_start, state.date_end],
-      () => {
-        handleChangePanelCondition()
-      }
-    )
     const selectedStartDate = computed({
       get: () => state.date_start,
       set: (newVal) => {
@@ -316,19 +378,14 @@ export default {
         unique_key: '',
         title: $t('$condition5')
       })
-
-      // ジャンル選択時に日付選択可能範囲をリセット
       resetSelectableMonthRange(selectedMenu.dateStart, selectedMenu.dateEnd)
-
       state.genreArr = newGenreArr
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
     function resetSelectableMonthRange(dateStart, dateEnd) {
       const monthRange = getMonthsInRange(dateStart, dateEnd)
       state.genreMonthList = monthRange
-
-      // もし選択されている月が選択可能範囲外の場合、範囲内の月に変更する
       if (!monthRange.find((month) => month === state.date_start)) {
         state.date_start = monthRange[0]
       }
@@ -370,34 +427,23 @@ export default {
 
     function handleChangeShowType(value) {
       state.show_type = value
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
     function handleSelectTag(tagData) {
       state.tagData = tagData
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
     function handleChangePanelCondition() {
-      emit('onChangeBasicState', state)
+      emit('onChangeBasicState', { ...state })
     }
 
-    onMounted(() => {
-      handleChangePanelCondition()
-    })
-
-    // 保存条件が適応された際に、stateを更新する
-    watch(
-      () => props.condition,
-      () => {
-        state.date_start = props.condition.date_start
-        state.date_end = props.condition.date_end
-        state.show_type = props.condition.show_type
-        state.segment_type = props.condition.segment_type
-        state.group_type = props.condition.group_type
-        state.price_segment_num = props.condition.price_segment_num
-      }
-    )
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
 
     const isPriceSegmentNumActivated = computed(() => {
       return (
@@ -409,6 +455,115 @@ export default {
     const currentLang = computed(() => {
       return locale.value
     })
+
+    function handlePeriodTypeChange(val) {
+      state.periodType = val
+      state.date_type = TYPE_MAP[val] || 'month'
+
+      state.date_start = ''
+      state.date_end = ''
+
+      emit('onChangeBasicState', { ...state })
+    }
+
+    function isValid7DayBlock(start, end) {
+      const s = dayjs(start, 'YYYY-MM-DD')
+      const e = dayjs(end, 'YYYY-MM-DD')
+      const diff = e.diff(s, 'day')
+      return diff >= 6 && (diff + 1) % 7 === 0
+    }
+
+    onMounted(() => {
+      handleChangePanelCondition()
+    })
+
+    watch(
+      () => props.initialGenreData,
+      (newGenreData) => {
+        state.genreData = newGenreData
+      }
+    )
+
+    watch(
+      () => props.initialTagData,
+      (newTagData) => {
+        state.tagData = newTagData
+      }
+    )
+
+    watch(
+      () => [state.date_start, state.date_end, state.periodType],
+      ([newStart, newEnd, period]) => {
+        if (period === 30) {
+          let updated = false
+          if (newStart && /^\d{4}-\d{2}-\d{2}$/.test(newStart)) {
+            const fixed = dayjs(newStart, 'YYYY-MM-DD').format('YYYY-MM')
+            state.date_start = fixed
+            updated = true
+          }
+          if (newEnd && /^\d{4}-\d{2}-\d{2}$/.test(newEnd)) {
+            const fixed = dayjs(newEnd, 'YYYY-MM-DD').format('YYYY-MM')
+            state.date_end = fixed
+            updated = true
+          }
+          if (updated) {
+            state.date_type = TYPE_MAP[period]
+            handleChangePanelCondition()
+          }
+          return
+        }
+        if (!newStart || !newEnd) return
+        state.date_type = TYPE_MAP[period]
+        handleChangePanelCondition()
+      }
+    )
+
+    watch(
+      () => props.condition,
+      (newCond, oldCond) => {
+        state.show_type = props.condition.show_type
+        state.segment_type = props.condition.segment_type
+        state.group_type = props.condition.group_type
+        state.price_segment_num = props.condition.price_segment_num
+      }
+    )
+
+    watch(
+      () => state.periodType,
+      (newType) => {
+        state.date_type = TYPE_MAP[newType]
+        state.date_start = ''
+        state.date_end = ''
+        emit('onChangeBasicState', { ...state })
+      }
+    )
+
+    watch(
+      () => state.date_start,
+      (newStart) => {
+        if (!state.date_end) return
+        if (!isValid7DayBlock(newStart, state.date_end)) {
+          state.date_end = ''
+          endPicker.value?.reset()
+          emit('onChangeBasicState', { ...state })
+        }
+      }
+    )
+
+    watch(
+      () => state.date_end,
+      (newEnd) => {
+        if (!state.date_start) return
+        if (state.periodType === 1 || state.periodType === 2) return
+        if (!isValid7DayBlock(state.date_start, newEnd)) {
+          const resetStart = dayjs(newEnd)
+            .subtract(6, 'day')
+            .format('YYYY-MM-DD')
+          state.date_start = resetStart
+          emit('onChangeBasicState', { ...state })
+        }
+      }
+    )
 
     return {
       ...toRefs(state),
@@ -423,7 +578,9 @@ export default {
       handleChangePanelCondition,
       priceSegmentList,
       isPriceSegmentNumActivated,
-      currentLang
+      currentLang,
+      handlePeriodTypeChange,
+      endPicker
     }
   }
 }
@@ -448,11 +605,27 @@ export default {
 }
 
 .form-col-md {
-  width: 210px;
+  width: 240px;
 
   &.en-us {
-    width: 250px;
+    width: 280px;
   }
+}
+
+.form-col-sm {
+  width: 220px;
+
+  &.en-us {
+    width: 260px;
+  }
+}
+
+.form-md {
+  width: 180px;
+}
+
+.form-sm {
+  width: 150px;
 }
 
 .field-wrapper {

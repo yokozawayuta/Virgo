@@ -205,6 +205,9 @@ const condition = {
   $condition34: 'Price Format Error',
   $condition38: 'Remove Tag Information',
   $condition39: 'Brand',
+  $condition40: 'Start of period',
+  $condition41: 'End of period',
+  $invalidPeriod: 'The period you entered is invalid',
 
   // Algo
   $condition37: '*ver2018 is scheduled for deprecation on November 15, 2024',
@@ -509,15 +512,17 @@ export default {
   $sku_tooltip: 'The number of items is counted based on item URLs.',
 
   $aggregationGranularity: 'Granularity',
-  $weekFormat : 'YYYY[ week ]WW',
-  $weekPickerPlaceholder : 'Choice Week',
+  $weekFormat: 'YYYY[ week ]WW',
+  $weekPickerPlaceholder: 'Choice Week',
   $weekly: 'Weekly',
-  $monday: 'Monday',
-  $sunday: 'Sunday',
+  $monday: 'Mon',
+  $sunday: 'Sun',
+  $52weeks: '52 weeks',
+  $freeSelect: 'Select any 7 days',
 
   $monthly: 'Monthly',
-  $startOfMonth : 'Start of month',
-  $endOfMonth : 'End of month',
-  $startMonth : 'Starting month',
-  $endMonth : 'End month',
+  $startOfMonth: 'Start of month',
+  $endOfMonth: 'End of month',
+  $startMonth: 'Starting month',
+  $endMonth: 'End month'
 }
