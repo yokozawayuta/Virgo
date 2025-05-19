@@ -74,7 +74,7 @@ export default {
     function initDefaultValue() {
       if (!props.startMonth && !props.endMonth) {
         if (props.monthArr.length !== 0) {
-          updateStartMonth(props.monthArr[0])
+          updateStartMonth(props.monthArr[props.monthArr.length - 1])
           updateEndMonth(props.monthArr[props.monthArr.length - 1])
         }
       }
@@ -103,7 +103,7 @@ export default {
     }
 
     const currentLang = computed(() => {
-      return locale.value;
+      return locale.value
     })
 
     initDefaultValue()

@@ -30,9 +30,17 @@
               :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
               <div class="field-wrapper standard-margin-bottom">
-                <label class="field-label" style="line-height: 34px">
-                  {{ $t('$aggregationGranularity') }}
-                </label>
+                <el-tooltip
+                  class="box-item"
+                  :content="$t('$weeklyTooltip')"
+                  placement="bottom"
+                  effect="light"
+                  :offset="1"
+                >
+                  <label class="field-label" style="line-height: 34px">
+                    {{ $t('$aggregationGranularity') }}
+                  </label>
+                </el-tooltip>
                 <NCustomSelect
                   :model-value="periodType"
                   :dataList="periodOptions"
@@ -237,7 +245,6 @@ import Toggle from '@/components/Toggle.vue'
 import NCustomSelect from '@/components/form/NCustomSelect'
 import NSelect from '@/components/form/NSelect'
 import { getMonthsInRange } from '@/util/date.js'
-
 export default {
   name: 'EntSearchConditionBasic',
   components: {
@@ -281,7 +288,7 @@ export default {
   },
   emits: ['onChangeBasicState', 'onChangeMonthList'],
 
-  setup(props, { emit }) {
+  setup(props, { emit, expose }) {
     const { locale } = useI18n()
     const state = reactive(getInitialState(props))
     const endPicker = ref(null)
@@ -380,6 +387,12 @@ export default {
       }
     ]
 
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
+
     const selectedStartDate = computed({
       get: () => state.date_start,
       set: (newVal) => {
@@ -410,6 +423,16 @@ export default {
       resetSelectableMonthRange(selectedMenu.dateStart, selectedMenu.dateEnd)
       state.genreArr = newGenreArr
       emit('onChangeBasicState', { ...state })
+      // 通知
+      if (!state.date_start || !state.date_end) {
+        ElMessage.error($t('$failedToResetPeriod'))
+      } else {
+        ElMessage({
+          message: $t('$resetByChanges'),
+          duration: 3000,
+          type: 'info'
+        })
+      }
     }
 
     function resetSelectableMonthRange(dateStart, dateEnd) {
@@ -436,20 +459,6 @@ export default {
       } else if (state.periodType === 2) {
         startPicker.value?.reset()
         endPicker.value?.initDefaultDate()
-      }
-      if (!state.date_start || !state.date_end) {
-        ElMessage.error('期間の初期化に失敗しました。')
-      } else {
-        ElMessage({
-          message:
-            $t('$resetByChanges') +
-            '：' +
-            state.date_start +
-            ' ~ ' +
-            state.date_end,
-          duration: 3000,
-          type: 'info'
-        })
       }
     }
 
@@ -499,12 +508,6 @@ export default {
       emit('onChangeBasicState', { ...state })
     }
 
-    const TYPE_MAP = {
-      1: 'week_a', // 週次A
-      2: 'week_b', // 週次B
-      30: 'month' // 月次
-    }
-
     const isPriceSegmentNumActivated = computed(() => {
       return (
         state.segment_type === 'price_segment' &&
@@ -518,12 +521,25 @@ export default {
 
     function handlePeriodTypeChange(val) {
       state.periodType = val
-      state.date_type = TYPE_MAP[val] || 'month'
-
+      const newDateType = TYPE_MAP[val] || 'month'
+      if (val === state.periodType && newDateType === state.date_type) {
+        return
+      }
+      state.date_type = newDateType
       state.date_start = ''
       state.date_end = ''
       emit('onChangeBasicState', { ...state })
+      if (!state.periodType) {
+        ElMessage.error($t('$failedToResetType'))
+      } else {
+        ElMessage({
+          message: $t('$resetByPeriodType'),
+          duration: 3000,
+          type: 'info'
+        })
+      }
     }
+    expose({ handlePeriodTypeChange })
 
     function isValid7DayBlock(start, end) {
       const s = dayjs(start, 'YYYY-MM-DD')
@@ -604,13 +620,12 @@ export default {
           emit('onChangeBasicState', { ...state })
           return
         }
-        if (!state.date_end) return
         if (
           !isValid7DayBlock(newStart, state.date_end) &&
           state.periodType !== 30
         ) {
           state.date_end = ''
-          endPicker.value?.reset()
+          endPicker.value?.initDefaultDate()
           emit('onChangeBasicState', { ...state })
           if (
             oldStart &&

@@ -622,7 +622,13 @@ export default {
           width: 160,
           align: 'right',
           headerRender(h, scope) {
-            return <div>{item.substring(0, 7).replace('-', '')}</div>
+            let formatted = ''
+            if (item.length === 7) {
+              formatted = item.substring(0, 7).replace('-', '')
+            } else {
+              formatted = item
+            }
+            return <div>{formatted}</div>
           },
           render(h, scope) {
             return (
@@ -689,6 +695,7 @@ export default {
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: prop.condition?.date_start, // 开始日期
         date_end: prop.condition?.date_end, // 结束日期
+        date_type: prop.condition?.date_type,
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称

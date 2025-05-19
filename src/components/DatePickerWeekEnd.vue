@@ -157,6 +157,7 @@ export default {
         emit('update:endDate', w)
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
         hasUserCleared.value = false
+        return
       }
       if (isFirstEndInit.value) {
         isFirstEndInit.value = false

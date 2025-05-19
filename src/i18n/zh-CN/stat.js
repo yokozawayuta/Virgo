@@ -205,6 +205,16 @@ const condition = {
   $condition42: '指定期间',
   $invalidPeriod: '您输入的时间段无效',
   $resetByChanges: '类型改变时日期重置',
+  $failedToResetPeriod: '周期初始化失败。',
+  $failedToResetType: '整体粒度初始化失败。',
+  $resetByPeriodType: '由于聚合粒度的变化而重置日期',
+  $invalidMonth: '传递了无效月份',
+  $weekA: '每周A',
+  $weekB: '每周B',
+  $month: '每月',
+  $unknown: '不清楚',
+  $weeklyTooltip:
+    '每周A采用ISO标准的52周格式。可以任意7天为单位选择每周B。每月显示一个月。',
 
   // Algo
   $condition37: '※ver2018计划于2024/11/15废止',

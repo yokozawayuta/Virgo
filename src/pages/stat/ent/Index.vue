@@ -253,10 +253,6 @@ export default {
       genreMenuData: [],
       monthOption: []
     })
-    /**
-     * LocalStorage に保存される条件名
-     */
-    const key = state.market + 'entSearchCondition'
 
     /**
      * 不正な価格指定を削除する関数
@@ -270,8 +266,6 @@ export default {
         delete state.condition.price_end
       }
     }
-
-    const persistReloadRef = ref(isSet(key) ? loadPrevious(key) : [])
 
     const isTag = computed(() => {
       return state.condition.tag_id
@@ -300,16 +294,6 @@ export default {
         return dayRe.test(dateStart) && dayRe.test(dateEnd)
       }
       return false
-    }
-
-    if (persistReloadRef.value.length > 0) {
-      const last = persistReloadRef.value[persistReloadRef.value.length - 1]
-      if (isValidPersistedData(last)) {
-        state.condition = { ...last }
-      } else {
-        console.warn('invalid persisted condition, ignoring', last)
-        localStorage.removeItem(key)
-      }
     }
 
     // ジャンル価格分布
@@ -413,6 +397,31 @@ export default {
     }
 
     state.condition.product_type = 'ent'
+
+    function capitalize(str = '') {
+      return str.charAt(0).toUpperCase() + str.slice(1)
+    }
+    /**
+     * LocalStorage に保存される条件名
+     */
+    const key = computed(
+      () =>
+        state.market +
+        capitalize(state.condition.date_type) +
+        'EntSearchCondition'
+    )
+    const persistReloadRef = ref(
+      isSet(key.value) ? loadPrevious(key.value) : []
+    )
+    if (persistReloadRef.value.length > 0) {
+      const last = persistReloadRef.value[persistReloadRef.value.length - 1]
+      if (isValidPersistedData(last)) {
+        state.condition = { ...last }
+      } else {
+        console.warn('invalid persisted condition, ignoring', last)
+        localStorage.removeItem(key.value)
+      }
+    }
 
     function initializeMenuData(data) {
       state.genreMenuData = data
@@ -891,7 +900,7 @@ export default {
 
     function searchData(categoryArr) {
       switchTabForTagSearch()
-      saveConditionList(state.condition, key)
+      saveConditionList(state.condition, key.value)
       getTabName()
       getCategoryListArr(categoryArr)
       getTagBreadcrumb()

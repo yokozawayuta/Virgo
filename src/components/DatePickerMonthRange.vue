@@ -110,7 +110,11 @@ export default {
       () => [props.startMonth, props.endMonth, props.dateType],
       ([sm, em, dt]) => {
         if (dt !== 'month') return
-        if (!sm || !em) {
+        const isValidMonth = (v) =>
+          typeof v === 'string' && dayjs(v, 'YYYY-MM', true).isValid()
+
+        if (!isValidMonth(sm) || !isValidMonth(em)) {
+          console.warn($t('$invalidMonth'))
           return
         }
         state.selectMonth = [sm, em]

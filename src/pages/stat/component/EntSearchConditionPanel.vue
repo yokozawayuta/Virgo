@@ -22,6 +22,7 @@
         :initialTagData="tagData"
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
+        ref="basicRef"
       />
       <EntSearchConditionFilter
         :condition="condition"
@@ -186,6 +187,7 @@ export default {
 
     const state = reactive(getInitialState(props))
     const saveDatas = ref([])
+    const basicRef = ref()
 
     watch(
       () => props.initialGenreData,
@@ -282,6 +284,13 @@ export default {
     // index 内部からの参照
     const updateCondition = (saveData) => {
       Object.assign(state, updateConditionUtil(state, saveData))
+      const map = {
+        week_a: 1,
+        week_b: 2,
+        month: 30
+      }
+      const num = map[saveData.date_type] || '30'
+      basicRef.value.handlePeriodTypeChange(num)
       handleSearch()
     }
 
@@ -356,7 +365,8 @@ export default {
       const end = dayjs(dateEnd, fmt, true)
 
       if (!start.isValid() || !end.isValid() || start.isAfter(end)) {
-        ElMessage.error($t('$invalidPeriod') || '期間選択が不正です')
+        ElMessage.error($t('$invalidPeriod') + ':' + dateStart + '~' + dateEnd)
+
         return
       }
 
@@ -522,8 +532,8 @@ export default {
 
     async function handleClear() {
       // 基本項目のパラメータをクリア
-      state.date_start = cloneDeep(props.condition.date_start)
-      state.date_end = cloneDeep(props.condition.date_end)
+      state.date_type = 'month'
+      basicRef.value.handlePeriodTypeChange(30)
       state.genreData = null
       state.genreArr = [
         { cid_path: '', unique_key: '', title: $t('$condition5') }
@@ -588,7 +598,8 @@ export default {
       deleteSaveData,
       loadSaveData,
       handleChangeKeywordList,
-      handleClear
+      handleClear,
+      basicRef
     }
   }
 }
