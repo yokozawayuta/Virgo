@@ -24,7 +24,7 @@ export default {
     periodType: { type: [String, Number], default: 1 },
     market: { type: String, default: '' },
     monthList: { type: Array, default: () => [] },
-    startDate: { type: String, default: '' } // YYYYWW
+    startDate: { type: String, default: '' }
   },
   emits: ['update:endDate', 'update:dateType'],
   setup(props, { emit }) {
@@ -46,10 +46,10 @@ export default {
       const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
       const offset = (1 - firstOfMonth.day() + 7) % 7
       validDate.startMonday = firstOfMonth.add(offset, 'day').startOf('isoWeek')
-
       if (startLocal.value) {
-        const year = +startLocal.value.slice(0, 4)
-        const week = +startLocal.value.slice(4)
+        const mDate = dayjs(startLocal.value, 'YYYY-MM-DD')
+        const year = mDate.year()
+        const week = mDate.isoWeek()
         const sm = dayjs().year(year).isoWeek(week).startOf('isoWeek')
         validDate.limitMonday = sm.add(26, 'week')
       } else {
@@ -73,20 +73,31 @@ export default {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       const cutoffDate = dayjs().subtract(daysBefore, 'day')
       const recencyMaxMonday = cutoffDate.startOf('isoWeek')
-      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday))
+      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday)) {
         return true
-
+      }
       return false
     }
 
     function initDefaultDate() {
       if (startLocal.value) {
-        const year = +startLocal.value.slice(0, 4)
-        const week = +startLocal.value.slice(4)
-        const monday = dayjs().year(year).isoWeek(week).startOf('isoWeek')
-        state.selectDate = monday.format('YYYY-MM-DD')
-        const w = dayjs(monday).format('YYYYWW')
-        emit('update:endDate', w)
+        const monday = dayjs(startLocal.value, 'YYYY-MM-DD').startOf('isoWeek')
+        const formatted = monday.format('YYYY-MM-DD')
+        state.selectDate = formatted
+        emit('update:endDate', formatted)
+        emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+      } else {
+        const daysBefore = props.market === 'amazon' ? 5 : 3
+        const recencyMax = dayjs()
+          .subtract(daysBefore, 'day')
+          .startOf('isoWeek')
+        let latest = recencyMax.subtract(1, 'week')
+        if (latest.isBefore(validDate.startMonday)) {
+          latest = validDate.startMonday
+        }
+        const formatted = latest.format('YYYY-MM-DD')
+        state.selectDate = formatted
+        emit('update:endDate', formatted)
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
       }
     }
@@ -105,15 +116,18 @@ export default {
       emit('update:endDate', '')
     }
 
+    const isFirstSetup = ref(true)
+
     watch(
       () => props.startDate,
       async (newStart, oldStart) => {
         startLocal.value = newStart
         updateValidDateObj()
         await nextTick()
-        if (oldStart === undefined) {
+        if (isFirstSetup.value) {
           initDefaultDate()
-        } else {
+          isFirstSetup.value = false
+        } else if (newStart && oldStart) {
           state.selectDate = ''
           emit('update:endDate', '')
         }
@@ -124,17 +138,33 @@ export default {
     watch(
       () => [props.market, props.monthList],
       async () => {
-        updateValidDateObj()
-        await nextTick()
-        initDefaultDate()
+        if (isFirstSetup.value) {
+          updateValidDateObj()
+          await nextTick()
+          initDefaultDate()
+        }
       },
       { immediate: true }
     )
 
+    const isFirstEndInit = ref(true)
+    const hasUserCleared = ref(false)
+
     function onIsoChange(val) {
-      const w = dayjs(val).format('YYYYWW')
-      emit('update:endDate', w)
-      emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+      if (val) {
+        const w = dayjs(val).format('YYYY-MM-DD')
+        emit('update:endDate', w)
+        emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+        hasUserCleared.value = false
+      }
+      if (isFirstEndInit.value) {
+        isFirstEndInit.value = false
+        hasUserCleared.value = true
+        emit('update:endDate', '')
+        return
+      }
+      hasUserCleared.value = true
+      emit('update:endDate', '')
     }
 
     updateValidDateObj()

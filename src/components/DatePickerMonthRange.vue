@@ -7,18 +7,17 @@
       unlink-panels="true"
       clearable="false"
       clear-icon=""
-      :modelValue="startMonth"
-      @update:modelValue="updateMonth"
       range-separator="-"
       :start-placeholder="startMonthText"
       :end-placeholder="endMonthText"
       :disabled-date="disableMonth"
       :default-value="defaultDate"
+      @change="onChange"
     ></el-date-picker>
   </div>
 </template>
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { ref, reactive, toRefs, watch, onMounted } from 'vue'
 
 import dayjs from 'dayjs'
 
@@ -62,31 +61,22 @@ export default {
     }
 
     function updateValidMonthObj() {
-      if (props.monthList.length > 0) {
-        validMonthObj.start = dayjs(props.monthList[0])
-          .startOf('month')
-          .format('YYYY-MM-DD')
-        validMonthObj.end = dayjs(props.monthList[props.monthList.length - 1])
-          .endOf('month')
-          .format('YYYY-MM-DD')
-        state.defaultDate = [
-          dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
-          validMonthObj.end
-        ]
-        const endMonth = dayjs(validMonthObj.end).format('YYYY-MM')
-        const lastYear = dayjs(validMonthObj.end).year() - 1
-        const decMonth = `${lastYear}-12`
-        let startMonth
-        if (props.monthList.includes(decMonth)) {
-          startMonth = decMonth
-        } else {
-          const m = dayjs(validMonthObj.end).month() + 1
-          startMonth = dayjs(endMonth).subtract(m, 'month').format('YYYY-MM')
-        }
-        state.selectMonth = [startMonth, endMonth]
-      }
+      if (!props.monthList.length) return
+      const first = dayjs(props.monthList[0]).startOf('month')
+      validMonthObj.start = first.format('YYYY-MM-DD')
+      const last = dayjs(props.monthList.at(-1)).endOf('month')
+      validMonthObj.end = last.format('YYYY-MM-DD')
+      state.defaultDate = [
+        last.subtract(1, 'year').format('YYYY-MM-DD'),
+        validMonthObj.end
+      ]
+      const endMonth = last.format('YYYY-MM')
+      const startMonth = endMonth
+      state.selectMonth = [startMonth, endMonth]
     }
     updateValidMonthObj()
+
+    const isFirstSetup = ref(true)
 
     watch(
       () => props.monthList,
@@ -98,10 +88,20 @@ export default {
         validMonthObj.end = dayjs(months.at(-1))
           .endOf('month')
           .format('YYYY-MM-DD')
+
         state.defaultDate = [
           dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
           validMonthObj.end
         ]
+        const endMonth = dayjs(validMonthObj.end, 'YYYY-MM-DD').format(
+          'YYYY-MM'
+        )
+        const startMonth = endMonth
+        state.selectMonth = [startMonth, endMonth]
+        if (isFirstSetup.value) {
+          onChange(state.selectMonth)
+          isFirstSetup.value = false
+        }
       },
       { immediate: true }
     )
@@ -117,35 +117,16 @@ export default {
     )
 
     watch(
-      () => props.monthList,
-      () => {
-        updateValidMonthObj()
-        const endMonth = dayjs(validMonthObj.end).format('YYYY-MM')
-        const m = dayjs(validMonthObj.end).month() + 1
-        state.selectMonth = [
-          dayjs(endMonth).subtract(m, 'month').format('YYYY-MM'),
-          endMonth
-        ]
-        updateMonth(state.selectMonth)
-      },
-      { immediate: true }
-    )
-
-    watch(
       () => props.dateType,
       (dt) => {
         if (dt === 'month') {
           const endMonth =
             props.endMonth || dayjs(validMonthObj.end).format('YYYY-MM')
-          const lastYear = dayjs(validMonthObj.end).year() - 1
-          const decMonth = `${lastYear}-12`
-          const startMonth = props.startMonth
-            ? props.startMonth
-            : props.monthList.includes(decMonth)
-            ? decMonth
-            : dayjs(endMonth).subtract(1, 'year').format('YYYY-MM')
+          const startMonth = props.startMonth || endMonth
           state.selectMonth = [startMonth, endMonth]
-          updateMonth(state.selectMonth)
+          if (isFirstSetup.value) {
+            onChange(state.selectMonth)
+          }
         }
       },
       { immediate: true }
@@ -159,15 +140,20 @@ export default {
       )
     }
 
-    function updateMonth(selectMonthRange) {
-      // 月別統計粒度
-      emit('update:startMonth', dayjs(selectMonthRange[0]).format('YYYY-MM'))
-      emit('update:endMonth', dayjs(selectMonthRange[1]).format('YYYY-MM'))
+    function onChange(range) {
+      const [start, end] = range
+      emit('update:startMonth', start ? dayjs(start).format('YYYY-MM') : '')
+      emit('update:endMonth', end ? dayjs(end).format('YYYY-MM') : '')
       emit('update:dateType', 'month')
     }
+
+    onMounted(() => {
+      isFirstSetup.value = false
+    })
+
     return {
       ...toRefs(state),
-      updateMonth,
+      onChange,
       disableMonth
     }
   }

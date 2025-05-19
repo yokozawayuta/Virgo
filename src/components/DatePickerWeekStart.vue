@@ -11,7 +11,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { ref, reactive, toRefs, watch } from 'vue'
 
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
@@ -26,7 +26,7 @@ export default {
     monthList: { type: Array, default: () => [] }
   },
   emits: ['update:startDate', 'update:dateType'],
-  setup(props, { emit }) {
+  setup(props, { emit, expose }) {
     dayjs.en.weekStart = props.periodType || 1
     dayjs.extend(isoWeek)
 
@@ -49,20 +49,51 @@ export default {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       const cutoffDate = dayjs().subtract(daysBefore, 'day')
       const recencyMaxMonday = cutoffDate.startOf('isoWeek')
-      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday))
+      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday)) {
         return true
+      }
       return false
     }
 
     function initDefaultDate() {
-      state.selectDate = ''
-    }
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      const recencyMaxMonday = dayjs()
+        .subtract(daysBefore, 'day')
+        .startOf('isoWeek')
+      let latestValid = recencyMaxMonday.subtract(1, 'week')
 
-    function onIsoChange(val) {
-      const w = dayjs(val).format('YYYYWW')
-      emit('update:startDate', w)
+      if (latestValid.isBefore(startMonday)) {
+        latestValid = startMonday
+      }
+
+      const formatted = latestValid.format('YYYY-MM-DD')
+      state.selectDate = formatted
+      emit('update:startDate', formatted)
       emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
     }
+
+    const isFirstEndInit = ref(true)
+    const hasUserCleared = ref(false)
+
+    function onIsoChange(val) {
+      if (val) {
+        const w = dayjs(val).format('YYYY-MM-DD')
+        emit('update:startDate', w)
+        emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+        hasUserCleared.value = false
+      }
+      if (isFirstEndInit.value) {
+        isFirstEndInit.value = false
+        return
+      }
+      hasUserCleared.value = true
+      emit('update:endDate', '')
+    }
+
+    function resetForm() {
+      state.selectDate = ''
+    }
+    expose({ reset: resetForm })
 
     watch(
       () => [props.market, props.monthList, props.periodType],
@@ -76,7 +107,8 @@ export default {
     return {
       ...toRefs(state),
       disabledDateIso,
-      onIsoChange
+      onIsoChange,
+      resetForm
     }
   }
 }

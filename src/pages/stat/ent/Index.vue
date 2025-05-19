@@ -281,9 +281,35 @@ export default {
       return state.condition.tag_group_id
     })
 
+    function isValidPersistedData(data) {
+      if (!data || typeof data.date_type !== 'string') return false
+
+      const {
+        date_type: dateType,
+        date_start: dateStart,
+        date_end: dateEnd
+      } = data
+
+      const monthRe = /^\d{4}-\d{2}$/
+      const dayRe = /^\d{4}-\d{2}-\d{2}$/
+
+      if (dateType === 'month') {
+        return monthRe.test(dateStart) && monthRe.test(dateEnd)
+      }
+      if (dateType === 'week_a' || dateType === 'week_b') {
+        return dayRe.test(dateStart) && dayRe.test(dateEnd)
+      }
+      return false
+    }
+
     if (persistReloadRef.value.length > 0) {
-      state.condition =
-        persistReloadRef.value[persistReloadRef.value.length - 1]
+      const last = persistReloadRef.value[persistReloadRef.value.length - 1]
+      if (isValidPersistedData(last)) {
+        state.condition = { ...last }
+      } else {
+        console.warn('invalid persisted condition, ignoring', last)
+        localStorage.removeItem(key)
+      }
     }
 
     // ジャンル価格分布
@@ -349,10 +375,10 @@ export default {
 
     if (route.query?.date_type && route.query.date_type !== '') {
       state.condition.date_type = route.query.date_type
-      // FIXME: ここは適当に書いてある
     } else {
-      state.condition.date_type = 'week'
+      state.condition.date_type = 'month'
     }
+
     if (route.query?.price_start && route.query.price_start !== '') {
       state.condition.price_start = route.query.price_start
     }

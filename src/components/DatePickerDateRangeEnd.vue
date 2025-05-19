@@ -142,18 +142,33 @@ export default {
       return diff >= 6 && (diff + 1) % 7 === 0 ? 'end-highlight' : ''
     }
 
+    const isFirstEndInit = ref(true)
+    const hasUserCleared = ref(false)
+
     function onEndChange(date) {
-      if (!date) return
-      const d = dayjs(date)
-      const diff = d.diff(dayjs(startLocal.value, 'YYYY-MM-DD'), 'day')
-      if (diff < 6 || (diff + 1) % 7 !== 0) {
-        ElMessage.warning('開始日から7日単位でしか選択できません')
-        state.endDate = ''
-        return emit('update:endDate', '')
+      if (date) {
+        const d = dayjs(date)
+        const diff = d.diff(dayjs(startLocal.value, 'YYYY-MM-DD'), 'day')
+        if (diff < 6 || (diff + 1) % 7 !== 0) {
+          ElMessage.warning('開始日から7日単位でしか選択できません')
+          state.endDate = ''
+          return emit('update:endDate', '')
+        }
+        state.endDate = d.toDate()
+        emit('update:endDate', d.format('YYYY-MM-DD'))
+        emit('update:dateType', 'week_b')
+        hasUserCleared.value = false
+        return
       }
-      state.endDate = d.toDate()
-      emit('update:endDate', d.format('YYYY-MM-DD'))
-      emit('update:dateType', 'week_b')
+
+      if (isFirstEndInit.value) {
+        isFirstEndInit.value = false
+        hasUserCleared.value = true
+        emit('update:endDate', '')
+        return
+      }
+      hasUserCleared.value = true
+      emit('update:endDate', '')
     }
 
     watch(

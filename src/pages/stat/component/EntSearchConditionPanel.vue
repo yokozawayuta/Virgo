@@ -14,7 +14,7 @@
   >
     <div class="condition-flex">
       <EntSearchConditionBasic
-        :condition="condition"
+        :condition="state"
         :market="market"
         :tab="localTab"
         :genreMenuData="genreMenuData"
@@ -42,7 +42,7 @@
       :entConditionPanelDifferPrice="differ_price"
       @onChangeDetailState="handleChangeDetailState"
       @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
-      @onCulculatePriceEnd="handleCulculatePriceEnd"
+      @onCulculatePriceEnd="handleCalculatePriceEnd"
       :keywordList="keywordList"
       @onChangeKeywordList="handleChangeKeywordList"
       :initAlgorithm="algorithm"
@@ -52,6 +52,7 @@
 <script>
 import { reactive, toRefs, watch, onMounted, ref } from 'vue'
 
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
@@ -252,7 +253,7 @@ export default {
       state.priceMaxDisabled = val
     }
 
-    function handleCulculatePriceEnd(val) {
+    function handleCalculatePriceEnd(val) {
       state.price_end = val
     }
 
@@ -345,12 +346,21 @@ export default {
     }
 
     function handleSearch() {
-      if (state.date_start > state.date_end) {
+      const {
+        date_start: dateStart,
+        date_end: dateEnd,
+        date_type: dateType
+      } = state
+      const fmt = dateType === 'month' ? 'YYYY-MM' : 'YYYY-MM-DD'
+      const start = dayjs(dateStart, fmt, true)
+      const end = dayjs(dateEnd, fmt, true)
+
+      if (!start.isValid() || !end.isValid() || start.isAfter(end)) {
         ElMessage.error($t('$invalidPeriod') || '期間選択が不正です')
         return
       }
+
       reflectAlgorithmToStore()
-      // todo enttopconditionのSearchDataのバリデーション処理を移行する
       saveKeywordListToLocalStorage()
       emit('changeCondition', state)
     }
@@ -369,17 +379,105 @@ export default {
       emit('setCondition', state)
     }
 
+    function normalizeDate(raw, dateType, pos) {
+      if (!raw) {
+        return ''
+      }
+
+      const parsed = dayjs(raw)
+      if (!parsed.isValid()) {
+        return ''
+      }
+
+      if (dateType === 'month') {
+        if (/^\d{4}-\d{2}$/.test(raw)) {
+          return raw
+        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+          return dayjs(raw, 'YYYY-MM-DD').format('YYYY-MM')
+        }
+        return raw
+      }
+      if (dateType === 'week_a' || dateType === 'week_b') {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+          return raw
+        }
+
+        if (/^\d{4}-\d{2}$/.test(raw)) {
+          const d = dayjs(raw, 'YYYY-MM')
+          return pos === 'start'
+            ? d.startOf('month').format('YYYY-MM-DD')
+            : d.endOf('month').format('YYYY-MM-DD')
+        }
+      }
+      if (!dateType) {
+        return ''
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        return raw
+      }
+      if (/^\d{4}-\d{2}$/.test(raw)) {
+        const d = dayjs(raw, 'YYYY-MM')
+        return pos === 'start'
+          ? d.startOf('month').format('YYYY-MM-DD')
+          : d.endOf('month').format('YYYY-MM-DD')
+      }
+      return ''
+    }
+
+    const rawDateStart = state.date_start
+    const rawDateEnd = state.date_end
     // 価格の初期値を取得して検索を実行する
     async function getDefaultPrice(flag) {
       try {
-        const res = await getDefaultMaxPrice({
-          ...props.condition,
-          market:
-            props.condition.market === 'amazon'
-              ? 'amazontree'
-              : props.condition.market,
-          show_type: state.show_type
-        })
+        const {
+          market: originalMarket,
+          cid_path: cidPath,
+          cutType,
+          date_type: dateType,
+          differ_num: differNum,
+          gender,
+          group_type: groupType,
+          is_include_others: includeOthers,
+          other_price: otherPrice,
+          price_segment_num: priceSegmentNum,
+          product_type: productType,
+          segment_type: segmentType,
+          show_num: showNum,
+          tagInfo,
+          tag_group_id: tagGroupId,
+          tag_id: tagId
+        } = props.condition
+
+        const apiDateStart = normalizeDate(rawDateStart, dateType, 'start')
+        const apiDateEnd = normalizeDate(rawDateEnd, dateType, 'end')
+
+        const params = {
+          date_start: apiDateStart,
+          date_end: apiDateEnd,
+          market: originalMarket === 'amazon' ? 'amazontree' : originalMarket,
+          calculation: state.algorithm,
+          price_start: state.price_start ?? '',
+          price_end: state.price_end ?? '',
+          cid_path: cidPath,
+          cutType,
+          date_type: dateType,
+          differ_num: differNum,
+          gender,
+          group_type: groupType,
+          is_include_others: includeOthers,
+          other_price: otherPrice,
+          price_segment_num: priceSegmentNum,
+          product_type: productType,
+          segment_type: segmentType,
+          show_num: showNum,
+          show_type: state.show_type,
+          tagInfo,
+          tag_group_id: tagGroupId,
+          tag_id: tagId
+        }
+
+        const res = await getDefaultMaxPrice(params)
 
         if (res.data.code === 20000) {
           state.price_start = 0
@@ -483,7 +581,7 @@ export default {
       handleSearch,
       handleReset,
       handleChangePriceMaxDisabled,
-      handleCulculatePriceEnd,
+      handleCalculatePriceEnd,
       saveCondition,
       updateCondition,
       updateSaveData,

@@ -59,6 +59,7 @@
                     :monthList="monthList"
                     :periodType="periodType"
                     class="form-md"
+                    ref="startPicker"
                   />
                 </template>
                 <template v-if="periodType === 2">
@@ -258,6 +259,8 @@ export default {
     const { locale } = useI18n()
     const state = reactive(getInitialState(props))
     const endPicker = ref(null)
+    const startPicker = ref(null)
+    const hasMounted = ref(false)
     function getInitialState() {
       return {
         date_start: cloneDeep(props.condition.date_start),
@@ -387,7 +390,7 @@ export default {
       const monthRange = getMonthsInRange(dateStart, dateEnd)
       state.genreMonthList = monthRange
       if (!monthRange.find((month) => month === state.date_start)) {
-        state.date_start = monthRange[0]
+        state.date_start = monthRange[monthRange.length - 1]
       }
       if (!monthRange.find((month) => month === state.date_end)) {
         state.date_end = monthRange[monthRange.length - 1]
@@ -436,6 +439,7 @@ export default {
     }
 
     function handleChangePanelCondition() {
+      if (!hasMounted.value) return
       emit('onChangeBasicState', { ...state })
     }
 
@@ -462,7 +466,6 @@ export default {
 
       state.date_start = ''
       state.date_end = ''
-
       emit('onChangeBasicState', { ...state })
     }
 
@@ -474,7 +477,7 @@ export default {
     }
 
     onMounted(() => {
-      handleChangePanelCondition()
+      hasMounted.value = true
     })
 
     watch(
@@ -540,12 +543,32 @@ export default {
 
     watch(
       () => state.date_start,
-      (newStart) => {
+      (newStart, oldStart) => {
+        if (newStart === '') {
+          emit('onChangeBasicState', { ...state })
+          return
+        }
         if (!state.date_end) return
-        if (!isValid7DayBlock(newStart, state.date_end)) {
+        if (
+          !isValid7DayBlock(newStart, state.date_end) &&
+          state.periodType !== 30
+        ) {
           state.date_end = ''
           endPicker.value?.reset()
           emit('onChangeBasicState', { ...state })
+
+          if (
+            oldStart &&
+            newStart &&
+            oldStart.length !== newStart.length &&
+            state.periodType !== 30
+          ) {
+            state.date_start = ''
+            state.date_end = ''
+            startPicker.value?.reset()
+            endPicker.value?.reset()
+            emit('onChangeBasicState', { ...state })
+          }
         }
       }
     )
@@ -553,9 +576,16 @@ export default {
     watch(
       () => state.date_end,
       (newEnd) => {
+        if (newEnd === '') {
+          emit('onChangeBasicState', { ...state })
+          return
+        }
         if (!state.date_start) return
         if (state.periodType === 1 || state.periodType === 2) return
-        if (!isValid7DayBlock(state.date_start, newEnd)) {
+        if (
+          !isValid7DayBlock(state.date_start, newEnd) &&
+          state.periodType !== 30
+        ) {
           const resetStart = dayjs(newEnd)
             .subtract(6, 'day')
             .format('YYYY-MM-DD')
@@ -565,6 +595,25 @@ export default {
       }
     )
 
+    watch(
+      () => [state.date_start, state.date_end],
+      ([newStart, newEnd], [oldStart, oldEnd]) => {
+        if (!hasMounted.value) return
+        if (newStart === '' && newEnd === '') {
+          emit('onChangeBasicState', { ...state })
+          return
+        }
+        if (
+          newStart &&
+          newEnd &&
+          (newStart !== oldStart || newEnd !== oldEnd)
+        ) {
+          state.date_type = TYPE_MAP[state.periodType]
+          emit('onChangeBasicState', { ...state })
+        }
+      },
+      { immediate: false }
+    )
     return {
       ...toRefs(state),
       segmentList,
@@ -580,7 +629,8 @@ export default {
       isPriceSegmentNumActivated,
       currentLang,
       handlePeriodTypeChange,
-      endPicker
+      endPicker,
+      startPicker
     }
   }
 }

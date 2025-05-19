@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, watch } from 'vue'
+import { ref, reactive, toRefs, watch } from 'vue'
 
 import dayjs from 'dayjs'
 
@@ -84,10 +84,21 @@ export default {
       )
     }
 
+    const isFirstEndInit = ref(true)
+    const hasUserCleared = ref(false)
+
     function onStartChange(date) {
-      if (!date) return
-      emit('update:startDate', dayjs(date).format('YYYY-MM-DD'))
-      emit('update:dateType', 'week_b')
+      if (date) {
+        emit('update:startDate', dayjs(date).format('YYYY-MM-DD'))
+        emit('update:dateType', 'week_b')
+        hasUserCleared.value = false
+      }
+      if (isFirstEndInit.value) {
+        isFirstEndInit.value = false
+        return
+      }
+      hasUserCleared.value = true
+      emit('update:endDate', '')
     }
 
     return {
