@@ -32,6 +32,17 @@
                 :monthArr="genreMonthList ?? monthList"
                 @onChange="handleChangePanelCondition"
               />
+
+              <!-- 「比較する」. ジャンル規模,ジャンル情勢,ジャンル価格分布, の場合に表示する -->
+              <div
+                v-if="['1', '2', '7'].includes(tab)"
+                class="grid-item-flex flex-end spacing"
+                style="width: 100%"
+              >
+                <el-switch size="small" v-model="isComparisonActive" @change="handleComparisonChange" />
+                <div class="switch-label">{{ $t('$stat_comparison_switch_label') }}</div>
+              </div>
+
             </div>
             <div class="form-col-md">
               <div class="field-wrapper" v-if="showList.length > 0">
@@ -127,7 +138,7 @@ export default {
       default: ''
     }
   },
-  emits: ['onChangeBasicState', 'onChangeMonthList'],
+  emits: ['onChangeBasicState', 'onChangeMonthList', 'onComparisonActivated'],
 
   setup(props, { emit }) {
     const state = reactive(getInitialState(props))
@@ -142,7 +153,8 @@ export default {
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
         group_type: cloneDeep(props.condition.group_type) || 'maker',
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
-        genreMonthList: null
+        genreMonthList: null,
+        isComparisonActive: cloneDeep(props.condition.isComparisonActive) || false,
       }
     }
 
@@ -304,6 +316,11 @@ export default {
       emit('onChangeBasicState', state)
     }
 
+    function handleComparisonChange(value) {
+      state.isComparisonActive = value
+      emit('onComparisonActivated', state)
+    }
+
     onMounted(() => {
       handleChangePanelCondition()
     })
@@ -339,6 +356,7 @@ export default {
       showList,
       handleChangeShowType,
       handleChangePanelCondition,
+      handleComparisonChange,
       priceSegmentList,
       isPriceSegmentNumActivated
     }
@@ -389,7 +407,22 @@ export default {
   }
 }
 
-.standard-margin-bottom {
+.grid-item-flex {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.flex-end {
+  justify-content: flex-end;
+}
+
+.spacing {
   margin-bottom: 10px;
 }
+
+.switch-label {
+  font-size: 12px;
+}
+
 </style>

@@ -64,6 +64,7 @@
             :authVisibleMap="conditionRef.authVisibleMap"
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
+            @comparisonActivated="handleComparisonActivated"
             @setCondition="setCondition($event)"
             @setPanelConditionBeforeSearch="handleisSetPanelCondition"
             @updateAlgorithm="updateAlgorithm"
@@ -487,6 +488,7 @@ export default {
         cid_path: params.genreData?.value ?? '',
         date_start: params.date_start,
         date_end: params.date_end,
+        isComparisonActive: params.isComparisonActive,
 
         maker_title: params.maker_title,
         shop_title: params.shop_title,
@@ -955,6 +957,11 @@ export default {
       state.condition.algorithm = val
     }
 
+    function handleComparisonActivated(params) {
+      // 検索条件を更新する
+      setCondition(params)
+    }
+
     const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
@@ -995,7 +1002,8 @@ export default {
       initializeMonthOption,
       setCondition,
       handleisSetPanelCondition,
-      updateAlgorithm
+      updateAlgorithm,
+      handleComparisonActivated
     }
   }
 }

@@ -2,6 +2,9 @@
   <div class="title">
     <q-icon name="fas fa-tachometer-alt"></q-icon>
     <span>{{ $t('$result') }}</span>
+    <span>
+      <slot name="comparison"></slot>
+    </span>
   </div>
   <div v-loading2="loading" class="main">
     <slot></slot>

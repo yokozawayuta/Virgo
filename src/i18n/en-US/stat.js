@@ -145,6 +145,10 @@ const scale = {
   $scale_tablep2: 'Sales Index',
   $scale_tablep3: 'Sales Volume Index',
   $scale_tablep4: 'By Category',
+  $scale_tablep5: 'Specified Period(Total)',
+  $scale_tablep6: 'Past Period(Total)',
+  $scale_tablep7: 'Sales Index Difference(Thousand Yen)',
+  $scale_tablep8: 'Sales Index Share Difference',
 
   $scale_bar4: 'Bar Chart',
   $scale_bar5: 'Number of Items Ranked (Total {value})',
@@ -425,6 +429,7 @@ export default {
   $stat_item_num_total: 'Sales Volume Index (Total {value} Units)',
   $stat_route_change: 'Screen Transition',
   $stat_warn_title: 'Warning',
+  $stat_permission_denied_error: 'Access denied.',
   $stat_no_data: 'No results found.',
   $stat_network_error: 'Request failed. Please try again.',
   $stat_params_error: 'Parameter error. Please check the conditions.',
@@ -506,5 +511,13 @@ export default {
   $sku_compare_avg: 'Average Sales for Competing Stores',
   $sku_diff: 'Difference in Number of Items',
   $sku_diff_tooltip: 'Difference in number of items compared to the maximum',
-  $sku_tooltip: 'The number of items is counted based on item URLs.'
+  $sku_tooltip: 'The number of items is counted based on item URLs.',
+
+  $stat_comparison_switch_label: 'Comparison past period',
+  $stat_comparison_past_period: 'Past period',
+  $stat_comparison_specified_period: 'Specified period',
+  $stat_comparison_option_yoy: 'Year-over-Year comparison',
+  $stat_comparison_option_recent: 'Recent same period comparison',
+  $stat_comparison_apply: 'Apply',
+  $download_limitation_info: 'Data for the specified period (start to end) can be downloaded.',
 }
