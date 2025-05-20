@@ -6,7 +6,13 @@
     <template #content>
       <div class="grid-container-2column">
         <div>
-          <div v-if="authVisibleMap.get('maker').value">
+          <div
+            v-if="
+              authVisibleMap &&
+              typeof authVisibleMap.get === 'function' &&
+              authVisibleMap.get('maker')?.value
+            "
+          >
             <div class="grid-item-flex b-align-center">
               <label for="maker">{{ $t('$condition10') }}</label>
               <el-select
@@ -40,7 +46,14 @@
               </div>
             </div>
           </div>
-          <div v-if="authVisibleMap.get('brand').value" class="brand-container">
+          <div
+            v-if="
+              authVisibleMap &&
+              typeof authVisibleMap.get === 'function' &&
+              authVisibleMap.get('brand')?.value
+            "
+            class="brand-container"
+          >
             <div class="grid-item-flex b-align-center">
               <label for="brand">{{ $t('$condition39') }}</label>
               <el-select
@@ -74,7 +87,13 @@
               </div>
             </div>
           </div>
-          <div v-if="authVisibleMap.get('shop').value">
+          <div
+            v-if="
+              authVisibleMap &&
+              typeof authVisibleMap.get === 'function' &&
+              authVisibleMap.get('shop')?.value
+            "
+          >
             <div class="grid-item-flex b-align-center">
               <label for="shop">{{ $t('$condition11') }}</label>
               <el-select
@@ -111,7 +130,13 @@
           </div>
         </div>
 
-        <div v-if="authVisibleMap.get('price').value">
+        <div
+          v-if="
+            authVisibleMap &&
+            typeof authVisibleMap.get === 'function' &&
+            authVisibleMap.get('price')?.value
+          "
+        >
           <div class="grid-item-flex b-align-center">
             <label for="price_start">{{ $t('$minPrice_filter') }}</label>
             <el-input
@@ -136,7 +161,11 @@
           </div>
 
           <div
-            v-if="authVisibleMap.get('gender').value"
+            v-if="
+              authVisibleMap &&
+              typeof authVisibleMap.get === 'function' &&
+              authVisibleMap.get('gender')?.value
+            "
             class="grid-item-flex b-align-center"
           >
             <label for="gender">{{ $t('$genderCategory') }}</label>
