@@ -144,6 +144,10 @@ const scale = {
   $scale_tablep2: '销售指数',
   $scale_tablep3: '销售量指数',
   $scale_tablep4: '按类别',
+  $scale_tablep5: '指定期间(合计)',
+  $scale_tablep6: '过去期间(合计)',
+  $scale_tablep7: '销售指数差值(千日元)',
+  $scale_tablep8: '销售指数占比差值',
 
   $scale_bar4: '柱状图',
   $scale_bar5: '商品入围数（合计{value}）',
@@ -409,6 +413,7 @@ export default {
   $stat_item_num_total: '销售量指数（合计{value}件）',
   $stat_route_change: '画面转换',
   $stat_warn_title: '警告',
+  $stat_permission_denied_error: '访问被拒绝。',
   $stat_no_data: '没有获得结果。',
   $stat_network_error: '请求失败，请重试。',
   $stat_params_error: '参数错误，请检查条件。',
@@ -488,5 +493,14 @@ export default {
   $sku_compare_avg: '比较店铺销售平均值',
   $sku_diff: '商品数差分',
   $sku_diff_tooltip: '相对于最大值的商品数差分',
-  $sku_tooltip: '商品数按商品的URL计数。'
+  $sku_tooltip: '商品数按商品的URL计数。',
+
+  $stat_comparison: '比较',
+  $stat_comparison_switch_label: '过去期间比较',
+  $stat_comparison_past_period: '过去期间',
+  $stat_comparison_specified_period: '指定期间',
+  $stat_comparison_option_yoy: '同比比较',
+  $stat_comparison_option_recent: '最近同期比较',
+  $stat_comparison_apply: '应用',
+  $download_limitation_info: '可以下载指定时间段(开始到结束)的数据。',
 }

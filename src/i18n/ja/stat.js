@@ -145,6 +145,10 @@ const scale = {
   $scale_tablep2: '売上指数',
   $scale_tablep3: '販売指数',
   $scale_tablep4: 'ジャンル別',
+  $scale_tablep5: '指定期間(合計)',
+  $scale_tablep6: '過去期間(合計)',
+  $scale_tablep7: '売上指数の差分(千円)',
+  $scale_tablep8: 'シェアの差分',
 
   $scale_bar4: '棒グラフ',
   $scale_bar5: '商品ランク入り数(合計{value})',
@@ -416,6 +420,7 @@ export default {
   $stat_item_num_total: '販売指数(合計{value}個)',
   $stat_route_change: '画面遷移',
   $stat_warn_title: '警告',
+  $stat_permission_denied_error: '閲覧権限がありません。',
   $stat_no_data: '結果が得られませんでした。',
   $stat_network_error: 'リクエストが失敗しました。再試行してください。',
   $stat_params_error: 'パラメータエラー、条件をチェックしてください。',
@@ -497,5 +502,13 @@ export default {
   $sku_compare_avg: '比較店舗売上平均値',
   $sku_diff: '商品点数差分',
   $sku_diff_tooltip: '最大値に対する商品点数差分',
-  $sku_tooltip: '商品点数は商品のURLでカウントしています。'
+  $sku_tooltip: '商品点数は商品のURLでカウントしています。',
+
+  $stat_comparison_switch_label: '過去期間と比較',
+  $stat_comparison_past_period: '過去期間',
+  $stat_comparison_specified_period: '指定期間',
+  $stat_comparison_option_yoy: '前年の同月期間と比較',
+  $stat_comparison_option_recent: '直近の同月期間と比較',
+  $stat_comparison_apply: '適用',
+  $download_limitation_info: '指定期間(開始~終了)のデータをダウンロードできます。',
 }
