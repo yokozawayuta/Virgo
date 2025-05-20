@@ -9,7 +9,7 @@
         ]"
         @click="handleClick"
       >
-        <h4>
+        <h4 :class="[isTitleSmall ? 'small-chart-title' : '']">
           <slot name="title"></slot>
         </h4>
         <q-space />
@@ -35,6 +35,9 @@
             CSV DL
           </NButton>
         </slot>
+        <div class="dl-info-container" v-if="$slots['dl-info']">
+          <slot name="dl-info"></slot>
+        </div>
       </div>
       <div class="main" v-show="!isCollapse">
         <slot name="content"></slot>
@@ -59,6 +62,10 @@ export default {
       type: String
     },
     collapse: {
+      default: false
+    },
+    isTitleSmall: {
+      type: Boolean,
       default: false
     }
   },
@@ -138,6 +145,10 @@ h4 {
   }
 }
 
+.small-chart-title {
+  font-size: 12px;
+}
+
 .btn {
   margin-left: 3px;
 
@@ -148,6 +159,13 @@ h4 {
 
 .btn:last-of-type {
   margin-right: 15px;
+}
+
+.dl-info-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 15px;
 }
 
 .main {

@@ -1,30 +1,111 @@
 <template>
   <div>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      @download="emitDownload"
-      :collapse="true"
-    >
-      <template #title>
-        <div class="title">
-          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
-          {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
-        </div>
+    <ComparisonChartsCommonLayout :showComparisonChart="isComparisonActive">
+      <template #comparison-chart>
+        <!-- 比較対象のチャート -->
+        <ChartFrame
+          v-if="isComparisonActive"
+          :chartId="compChartId"
+          @resize="resizeComparisonChart"
+          @download="emitComparisonDataDownload"
+          :collapse="true"
+          :isTitleSmall="isComparisonActive"
+        >
+          <template #title>
+            <div class="title">
+              <font-awesome-icon
+                :icon="['fas', 'chart-line']"
+                :class="{
+                  'b-mr-5': isComparisonActive,
+                  'b-mr-10': !isComparisonActive
+                }"
+              />
+              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
+              <el-select
+                v-model="selectedComparisonOption"
+                placeholder=""
+                class="comparison-option-select"
+                @click.stop
+              >
+                <el-option
+                  v-for="comparison in getComparisonOptions()"
+                  :key="comparison.value"
+                  :label="comparison.label"
+                  :value="comparison.value"
+                />
+              </el-select>
+              <el-button @click.stop="getComparisonChartData">
+                {{ $t('$stat_comparison_apply') }}
+              </el-button>
+            </div>
+          </template>
+          <template #content>
+            <div class="chart-title">
+              <template
+                v-if="
+                  isComparisonActive &&
+                  comparisonData.dates &&
+                  comparisonData.dates.length > 0
+                "
+              >
+                {{ $t('$stat_comparison_past_period') }}:{{
+                  comparisonData.dates[0]
+                }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
+              </template>
+            </div>
+
+            <div
+              :id="compChartId + 'line1'"
+              class="chart-content"
+              v-if="comparisonData.list && comparisonData.list.length > 0"
+            ></div>
+            <div v-else class="showNoData">{{ $t('$noData') }}</div>
+          </template>
+        </ChartFrame>
       </template>
-      <template #content>
-        <div
-          :id="chartId + 'line1'"
-          style="height: 300px"
-          v-if="!showNoData"
-        ></div>
-        <div v-else class="showNoData">{{ $t('$noData') }}</div>
+
+      <template #main-chart>
+        <!-- 比較元（オリジナル）のチャート -->
+        <ChartFrame
+          :chartId="chartId"
+          @resize="resizeMainChart"
+          @download="emitDownload"
+          :collapse="true"
+          :isTitleSmall="isComparisonActive"
+        >
+          <template #title>
+            <div class="title">
+              <font-awesome-icon
+                :icon="['fas', 'chart-line']"
+                :class="{
+                  'b-mr-5': isComparisonActive,
+                  'b-mr-10': !isComparisonActive
+                }"
+              />
+              {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
+            </div>
+          </template>
+          <template #content>
+            <div class="chart-title">
+              <template v-if="isComparisonActive">
+                {{ $t('$stat_comparison_specified_period') }}
+              </template>
+            </div>
+
+            <div
+              :id="chartId + 'line1'"
+              class="chart-content"
+              v-if="!showNoData"
+            ></div>
+            <div v-else class="showNoData">{{ $t('$noData') }}</div>
+          </template>
+        </ChartFrame>
       </template>
-    </ChartFrame>
+    </ComparisonChartsCommonLayout>
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, onBeforeUnmount, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -32,24 +113,45 @@ import { symbolList } from '../../component/lineSymbol.js'
 
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
-import { useChart } from '@/util/chart.js'
+import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
+import { useChart, colorArr } from '@/util/chart.js'
 import { numFormat } from '@/util/numFormat.js'
+
+export const ComparisonOption = {
+  YOY: '1',
+  RECENT: '2'
+}
+Object.freeze(ComparisonOption)
 
 export default {
   name: 'Line1',
   components: {
-    ChartFrame
+    ChartFrame,
+    ComparisonChartsCommonLayout
   },
   props: {
     data: {},
     segmentType: {},
-    showType: {}
+    showType: {},
+    isComparisonActive: {
+      type: Boolean,
+      default: false
+    },
+    fetchedComparisonOption: {
+      type: String,
+      default: ComparisonOption.YOY
+    },
+    comparisonData: {
+      type: Array,
+      default: () => []
+    }
   },
   emits: ['emit'],
   setup(props, { emit }) {
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
+      compChartId: 'trend_comp',
       legend: [],
       segmentTypeMap: {
         category: $t('$trend_tablep4'),
@@ -57,20 +159,36 @@ export default {
         gender: $t('$trend_tablep6'),
         price_segment: $t('$trend_tablep7'),
         brand: $t('$trend_tablep8')
-      }
+      },
+      getComparisonOptions,
+      colorMap: {}, // カテゴリ名と色を紐づけるマップ
+      symbolMap: {}, // カテゴリ名とシンボルを紐づけるマップ
+      selectedComparisonOption: props.fetchedComparisonOption,
+      mainResizeObserver: null,
+      compResizeObserver: null
     })
 
-    const {
-      mergeOption,
-      init,
+    function getComparisonOptions() {
+      return [
+        {
+          label: $t('$stat_comparison_option_yoy'),
+          value: ComparisonOption.YOY
+        },
+        {
+          label: $t('$stat_comparison_option_recent'),
+          value: ComparisonOption.RECENT
+        }
+      ]
+    }
 
-      resize,
-      getOption,
-      setOption,
-      getMyChart
-    } = useChart({
+    const mainChartInstance = useChart({
       type: 'line',
       id: state.chartId + 'line1',
+      unitType: props.showType
+    })
+    const comparisonChartInstance = useChart({
+      type: 'line',
+      id: state.compChartId + 'line1',
       unitType: props.showType
     })
 
@@ -100,12 +218,50 @@ export default {
       series: []
     }
 
-    function geneData() {
+    /**
+     * カラーとシンボルマップを生成する
+     *
+     * @returns {{colorMap: {}, symbolMap: {}}}
+     */
+    function generateMaps() {
+      const colorMap = {}
+      const symbolMap = {}
+      const allCategories = new Set()
+
+      // 比較元データからカテゴリを収集
+      if (props.data.list && props.data.list.length > 0) {
+        props.data.list.forEach((item) => {
+          allCategories.add(item.title)
+        })
+      }
+
+      // 比較先データからカテゴリを収集
+      if (props.comparisonData.list && props.comparisonData.list.length > 0) {
+        props.comparisonData.list.forEach((item) => {
+          allCategories.add(item.title)
+        })
+      }
+
+      const colors = [...new Set(colorArr)]
+
+      // カラーとシンボルを割り当てる
+      Array.from(allCategories)
+        .filter(Boolean)
+        .forEach((category, index) => {
+          colorMap[category] = colors[index % colors.length]
+
+          symbolMap[category] = index % symbolList.length // symbolList のインデックスを保存する
+        })
+
+      return { colorMap, symbolMap }
+    }
+
+    function geneData(listData) {
       const legend = []
       const seriesData = []
       const xAxisData = []
       let xAxisHasGened = false
-      const list = cloneDeep(props.data.list)
+      const list = cloneDeep(listData)
       if (props.segmentType === 'maker') {
         if (props.data.total_data) {
           list.push(props.data.total_data.other_sum)
@@ -134,11 +290,30 @@ export default {
           }
         })
         xAxisHasGened = true
-        seriesData.push({
+
+        const seriesItem = {
           name: item.title,
-          data: trendArr,
-          ...symbolList[index % 5]
-        })
+          data: trendArr
+        }
+
+        // カラーマップにもとづいて色を設定する
+        if (state.colorMap[item.title]) {
+          seriesItem.itemStyle = {
+            color: state.colorMap[item.title]
+          }
+        }
+
+        // シンボルマップにもとづいてシンボルを設定する
+        if (state.symbolMap[item.title] !== undefined) {
+          // 保存されているインデックスを使用して symbolList から対応するシンボル設定を適用
+          const symbolIndex = state.symbolMap[item.title]
+          Object.assign(seriesItem, symbolList[symbolIndex])
+        } else {
+          // シンボルマップにない場合
+          Object.assign(seriesItem, symbolList[index % symbolList.length])
+        }
+
+        seriesData.push(seriesItem)
       })
 
       return {
@@ -150,25 +325,80 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
-    function getLegendHeight() {
+    function emitComparisonDataDownload(type) {
+      emit('download', type, state.selectedComparisonOption)
+    }
+
+    function getComparisonChartData() {
+      emit('getData', state.selectedComparisonOption)
+    }
+    function getLegendHeight(chartInstance) {
+      const { getMyChart } = chartInstance
       const mychart = getMyChart()
       const legendModel = mychart.getModel().getComponent('legend')
       const legendView = mychart.getViewOfComponentModel(legendModel)
       const { height } = legendView.group.getBoundingRect()
       return height + 40
     }
-    function resizeLegendPosition() {
-      const mergedOption = getOption()
-      const height = getLegendHeight()
-      mergedOption.grid.bottom = height
-      mergedOption.grid.left = 80
-      const div = document.getElementById(state.chartId + 'line1')
-      div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
-      setOption(mergedOption)
-      init()
-    }
+
     onMounted(() => {
-      const { legend, seriesData, xAxisData } = geneData()
+      // カラーとシンボルマップを生成する
+      const maps = generateMaps()
+      state.colorMap = maps.colorMap
+      state.symbolMap = maps.symbolMap
+
+      drawChart()
+
+      if (props.comparisonData.list?.length > 0) {
+        drawChart(true)
+      }
+    })
+
+    onBeforeUnmount(() => {
+      if (state.mainResizeObserver) {
+        state.mainResizeObserver.disconnect()
+      }
+      if (state.compResizeObserver) {
+        state.compResizeObserver.disconnect()
+      }
+    })
+
+    // when check box is checked, fetch comparison data
+    watch(
+      () => props.isComparisonActive,
+      (updatedValue) => {
+        if (updatedValue) {
+          getComparisonChartData()
+        } else {
+          state.compResizeObserver.disconnect()
+        }
+      }
+    )
+
+    function drawChart(isCompDrawing = false) {
+      let chartInstance
+      let listData
+      let chartId
+      if (isCompDrawing) {
+        chartInstance = comparisonChartInstance
+        listData = props.comparisonData.list
+        chartId = state.compChartId
+      } else {
+        chartInstance = mainChartInstance
+        listData = props.data.list
+        chartId = state.chartId
+      }
+
+      // チャート要素が存在することを確認する
+      const element = document.getElementById(chartId + 'line1')
+      if (!element) {
+        return // 要素が存在しない場合は処理を中止する
+      }
+
+      const { mergeOption, getOption, setOption, init, getMyChart } =
+        chartInstance
+
+      const { legend, seriesData, xAxisData } = geneData(listData)
       option.series = seriesData
       option.xAxis.data = xAxisData
       state.legend = legend
@@ -202,9 +432,22 @@ export default {
       init()
       const mychart = getMyChart()
       mychart.on('finished', () => {
-        resizeLegendPosition()
+        adjustLegendPosition(chartInstance)
       })
-    })
+
+      // チャートのサイズ変更を検知
+      if (isCompDrawing) {
+        state.compResizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition(chartInstance)
+        })
+        state.compResizeObserver.observe(element)
+      } else {
+        state.mainResizeObserver = new ResizeObserver(() => {
+          adjustLegendPosition(chartInstance)
+        })
+        state.mainResizeObserver.observe(element)
+      }
+    }
 
     function getTooltipText(value) {
       if (props.showType === 'sales') {
@@ -215,11 +458,23 @@ export default {
         return numFormat(value) + $t('$trend_bar5')
       }
     }
+
+    function adjustLegendPosition(chartInstance) {
+      const { getOption, setOption, init } = chartInstance
+      const mergedOption = getOption()
+      const height = getLegendHeight(chartInstance)
+      mergedOption.grid.bottom = height
+      setOption(mergedOption)
+      init()
+    }
     return {
       ...toRefs(state),
 
-      resize,
-      emitDownload
+      resizeMainChart: mainChartInstance.resize,
+      resizeComparisonChart: comparisonChartInstance.resize,
+      emitDownload,
+      emitComparisonDataDownload,
+      getComparisonChartData
     }
   }
 }
@@ -237,5 +492,28 @@ export default {
       color: white !important;
     }
   }
+}
+
+.chart-title {
+  font-size: 16px;
+  font-weight: 600;
+  padding-top: 12px;
+  text-align: center;
+}
+
+.chart-content {
+  height: 500px;
+}
+
+.comparison-option-select {
+  margin-left: 8px;
+  margin-right: 3px;
+}
+
+.showNoData {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 500px;
 }
 </style>
