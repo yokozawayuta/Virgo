@@ -9,10 +9,17 @@
           @resize="resizeComparisonChart"
           @download="emitComparisonDataDownload"
           :collapse="true"
+          :isTitleSmall="isComparisonActive"
         >
           <template #title>
             <div class="title">
-              <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
+              <font-awesome-icon
+                :icon="['fas', 'chart-pie']"
+                :class="{
+                  'b-mr-5': isComparisonActive,
+                  'b-mr-10': !isComparisonActive
+                }"
+              />
               {{ title }}
               <el-select
                 v-model="selectedComparisonOption"
@@ -34,8 +41,16 @@
           </template>
           <template #content>
             <div class="total">
-              <template v-if="isComparisonActive && comparisonData.dates && comparisonData.dates.length > 0">
-                {{ $t('$stat_comparison_past_period') }}:{{ comparisonData.dates[0] }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
+              <template
+                v-if="
+                  isComparisonActive &&
+                  comparisonData.dates &&
+                  comparisonData.dates.length > 0
+                "
+              >
+                {{ $t('$stat_comparison_past_period') }}:{{
+                  comparisonData.dates[0]
+                }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
               </template>
             </div>
 
@@ -79,7 +94,6 @@
               CSV DL
             </NButton>
           </template>
-
         </ChartFrame>
       </template>
 
@@ -90,10 +104,15 @@
           @resize="resizeMainChart"
           @download="emitDownload"
           :collapse="true"
+          :isTitleSmall="isComparisonActive"
         >
           <template #title>
             <div class="title">
-              <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
+              <font-awesome-icon
+                :icon="['fas', 'chart-pie']"
+                class="b-mr-10"
+                size="5x"
+              />
               {{ title }}
             </div>
           </template>
@@ -212,7 +231,7 @@ export default {
       getComparisonOptions,
       colorMap: {}, // カテゴリ名と色を紐づけるマップ
       mainResizeObserver: null,
-      compResizeObserver: null,
+      compResizeObserver: null
     })
 
     function getComparisonOptions() {
@@ -271,14 +290,14 @@ export default {
 
       // 比較元データからカテゴリを収集
       if (props.data.list) {
-        props.data.list.forEach(item => {
+        props.data.list.forEach((item) => {
           allCategories.add(item.title)
         })
       }
 
       // 比較先データからカテゴリを収集
       if (props.comparisonData.list) {
-        props.comparisonData.list.forEach(item => {
+        props.comparisonData.list.forEach((item) => {
           allCategories.add(item.title)
         })
       }
@@ -290,16 +309,17 @@ export default {
       }
 
       // カラーパレット
-      const colors = [...new Set(colorArr)];
+      const colors = [...new Set(colorArr)]
 
       // カテゴリごとに色を割り当て
-      Array.from(allCategories).filter(Boolean).forEach((category, index) => {
-        colorMap[category] = colors[index % colors.length]
-      })
+      Array.from(allCategories)
+        .filter(Boolean)
+        .forEach((category, index) => {
+          colorMap[category] = colors[index % colors.length]
+        })
 
       return colorMap
     }
-
 
     function geneData(listData = props.data.list, isCompDrawing) {
       const seriesData = []
@@ -318,7 +338,7 @@ export default {
           value: item[props.showType],
           name: item.title,
           itemStyle: {
-            color: state.colorMap[item.title], // 色マップから色を取得する
+            color: state.colorMap[item.title] // 色マップから色を取得する
           }
         })
       })
@@ -369,7 +389,9 @@ export default {
       }
 
       // チャート要素が存在することを確認する
-      const element = document.getElementById(chartId + 'pie' + (props.containOther ? '1' : '0'))
+      const element = document.getElementById(
+        chartId + 'pie' + (props.containOther ? '1' : '0')
+      )
       if (!element) {
         return // 要素が存在しない場合は処理を中止する
       }
@@ -405,26 +427,40 @@ export default {
     })
 
     // when check box is checked, fetch comparison data
-    watch(() => props.isComparisonActive, (updatedValue) => {
+    watch(
+      () => props.isComparisonActive,
+      (updatedValue) => {
         if (updatedValue) {
           getComparisonChartData()
         }
-      })
+      }
+    )
 
     // watch for changes in comparison data
-    watch(() => props.comparisonData, (newValue) => {
+    watch(
+      () => props.comparisonData,
+      (newValue) => {
         if (newValue.list?.length > 0 && props.isComparisonActive) {
           drawChart(true)
         }
-      }, { deep: true })
+      },
+      { deep: true }
+    )
 
     // データが変更された時にカラーマップを更新
-    watch(() => [props.data, props.comparisonData], () => {
-      if ((props.data.list?.length > 0 || props.comparisonData.list?.length > 0) && props.isComparisonActive) {
-        state.colorMap = generateColorMap()
-      }
-    }, { deep: true })
-
+    watch(
+      () => [props.data, props.comparisonData],
+      () => {
+        if (
+          (props.data.list?.length > 0 ||
+            props.comparisonData.list?.length > 0) &&
+          props.isComparisonActive
+        ) {
+          state.colorMap = generateColorMap()
+        }
+      },
+      { deep: true }
+    )
 
     onBeforeUnmount(() => {
       if (state.mainResizeObserver) {
@@ -496,8 +532,8 @@ export default {
 }
 
 .comparison-option-select {
-   margin-left: 8px;
-   margin-right: 3px;
+  margin-left: 8px;
+  margin-right: 3px;
 }
 
 .showNoData {

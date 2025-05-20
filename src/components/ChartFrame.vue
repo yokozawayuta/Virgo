@@ -9,7 +9,7 @@
         ]"
         @click="handleClick"
       >
-        <h4>
+        <h4 :class="[isTitleSmall ? 'small-chart-title' : '']">
           <slot name="title"></slot>
         </h4>
         <q-space />
@@ -62,6 +62,10 @@ export default {
       type: String
     },
     collapse: {
+      default: false
+    },
+    isTitleSmall: {
+      type: Boolean,
       default: false
     }
   },
@@ -139,6 +143,10 @@ h4 {
     color: rgb(13 84 172 / 10%) !important;
     text-shadow: 1px 1px 2px #116bdb, 0 0 0 #0a4186;
   }
+}
+
+.small-chart-title {
+  font-size: 12px;
 }
 
 .btn {

@@ -10,9 +10,16 @@
             @download="getComparisonData"
             class="n-margin-bottom20"
             :collapse="true"
+            :isTitleSmall="isComparisonActive"
           >
             <template #title>
-              <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+              <font-awesome-icon
+                :icon="['fas', 'chart-bar']"
+                :class="{
+                  'b-mr-5': isComparisonActive,
+                  'b-mr-10': !isComparisonActive
+                }"
+              />
               {{ $t('$stat_shopPrice') }}
               <el-select
                 v-model="selectedComparisonOption"
@@ -51,10 +58,17 @@
             @download="getData"
             :class="['n-margin-bottom20']"
             :collapse="true"
+            :isTitleSmall="isComparisonActive"
           >
             <template #title>
               <div class="title">
-                <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
+                <font-awesome-icon
+                  :icon="['fas', 'chart-bar']"
+                  :class="{
+                    'b-mr-5': isComparisonActive,
+                    'b-mr-10': !isComparisonActive
+                  }"
+                />
                 {{ $t('$stat_shopPrice') }}
               </div>
             </template>
@@ -154,15 +168,15 @@ export default {
 
     const Charts = {
       original: 'guer',
-      comparison: 'guer2',
-    };
-    Object.freeze(Charts);
+      comparison: 'guer2'
+    }
+    Object.freeze(Charts)
 
     const ComparisonOption = {
       YOY: '1',
       RECENT: '2'
     }
-    Object.freeze(ComparisonOption);
+    Object.freeze(ComparisonOption)
 
     function getComparisonOptions() {
       return [
@@ -173,7 +187,7 @@ export default {
         {
           label: $t('$stat_comparison_option_recent'),
           value: ComparisonOption.RECENT
-        },
+        }
       ]
     }
 
@@ -196,7 +210,7 @@ export default {
       getComparisonOptions,
       comparisonDates: {
         date_start: undefined,
-        date_end: undefined,
+        date_end: undefined
       },
       colorMap: {}, // カテゴリ名と色を紐づけるカラーマップ
       selectedComparisonOption: ComparisonOption.YOY, // デフォルトで「前年の同月期間と比較」を選択
@@ -204,13 +218,16 @@ export default {
     })
 
     // isComparisonActive の変更を監視する
-    watch(() => prop.condition.isComparisonActive, (isActive) => {
-      state.isComparisonActive = isActive
-    })
+    watch(
+      () => prop.condition.isComparisonActive,
+      (isActive) => {
+        state.isComparisonActive = isActive
+      }
+    )
 
     // 「比較する」がチェックされた時の処理
     function handleComparison() {
-      getComparisonData();
+      getComparisonData()
     }
 
     function fetcher(chartId, downloadType, parameters) {
@@ -219,7 +236,7 @@ export default {
       } else {
         state.loading = true
 
-        let stateName = 'tableData';
+        let stateName = 'tableData'
         if (Charts.comparison === chartId) {
           stateName = 'comparisonData'
         }
@@ -277,7 +294,7 @@ export default {
           .catch(() => {
             nextTick(() => {
               if (Charts.comparison === chartId) {
-                state.comparisonData = [];
+                state.comparisonData = []
               }
             })
           })
@@ -289,12 +306,12 @@ export default {
 
     function getData(downloadType) {
       if (downloadType) {
-        fetcher(Charts.original, downloadType, formatter(downloadType));
+        fetcher(Charts.original, downloadType, formatter(downloadType))
       } else {
         // データ取得前に colorMap を初期化
-        state.colorMap = {};
+        state.colorMap = {}
 
-        fetcher(Charts.original, downloadType, formatter(), false);
+        fetcher(Charts.original, downloadType, formatter(), false)
       }
 
       if (state.isComparisonActive) {
@@ -303,37 +320,34 @@ export default {
     }
 
     function getComparisonData(downloadType) {
-      const params = formatter(downloadType);
+      const params = formatter(downloadType)
 
       switch (state.selectedComparisonOption) {
         case state.ComparisonOption.YOY: {
-          const comparisonDate = getYoyDate(
-            params.date_start,
-            params.date_end,
-          );
+          const comparisonDate = getYoyDate(params.date_start, params.date_end)
 
           params.date_start = comparisonDate.date_start
           params.date_end = comparisonDate.date_end
-          break;
+          break
         }
         case state.ComparisonOption.RECENT: {
           const comparisonDate = getRecentDate(
             params.date_start,
-            params.date_end,
-          );
+            params.date_end
+          )
 
           params.date_start = comparisonDate.date_start
           params.date_end = comparisonDate.date_end
-          break;
+          break
         }
       }
 
       state.comparisonDates = {
         date_start: params.date_start,
-        date_end: params.date_end,
+        date_end: params.date_end
       }
 
-      fetcher(Charts.comparison, downloadType, params);
+      fetcher(Charts.comparison, downloadType, params)
     }
 
     function formatterTableName(data) {
@@ -441,7 +455,7 @@ export default {
         dl_type: downloadType, // 下载方式
         brand_id: prop.condition?.brand_id, // ブランドID
         brand_title: prop.condition?.brand_title, // ブランド名
-        isComparisonActive: state.isComparisonActive,
+        isComparisonActive: state.isComparisonActive
       }
       return obj
     }
@@ -497,37 +511,38 @@ export default {
      * @returns {{}}
      */
     function generateColorMap() {
-      const colorMap = {};
-      const allCategories = new Set();
+      const colorMap = {}
+      const allCategories = new Set()
 
       // 比較元データからカテゴリを収集
       if (state.tableData.length > 0) {
-        state.tableData.forEach(item => {
+        state.tableData.forEach((item) => {
           if (item.maker_name !== '合計') {
-            allCategories.add(item.maker_name);
+            allCategories.add(item.maker_name)
           }
-        });
+        })
       }
 
       // 比較先データからカテゴリを収集
       if (state.comparisonData.length > 0) {
-        state.comparisonData.forEach(item => {
+        state.comparisonData.forEach((item) => {
           if (item.maker_name !== '合計') {
-            allCategories.add(item.maker_name);
+            allCategories.add(item.maker_name)
           }
-        });
+        })
       }
 
-      const colors = [...new Set(colorArr)];
+      const colors = [...new Set(colorArr)]
 
       // カテゴリにカラーを割り当てる
-      Array.from(allCategories).filter(Boolean).forEach((category, index) => {
-        colorMap[category] = colors[index % colors.length];
-      });
+      Array.from(allCategories)
+        .filter(Boolean)
+        .forEach((category, index) => {
+          colorMap[category] = colors[index % colors.length]
+        })
 
-      return colorMap;
+      return colorMap
     }
-
 
     function getOption(chartId, data) {
       let texts = ''
@@ -537,7 +552,7 @@ export default {
 
       // チャート描画前に colorMap が空の場合は生成する
       if (Object.keys(state.colorMap).length === 0) {
-        state.colorMap = generateColorMap();
+        state.colorMap = generateColorMap()
       }
 
       data.forEach((item) => {
@@ -587,11 +602,13 @@ export default {
 
       switch (true) {
         case state.isComparisonActive && chartId === Charts.original:
-          texts = `${texts} ※${$t('$stat_comparison_specified_period')}`;
-          break;
+          texts = `${texts} ※${$t('$stat_comparison_specified_period')}`
+          break
         case state.isComparisonActive && chartId === Charts.comparison:
-          texts = `${texts} ※${$t('$stat_comparison_past_period')}:${ state.comparisonDates.date_start }〜${ state.comparisonDates.date_end }`;
-          break;
+          texts = `${texts} ※${$t('$stat_comparison_past_period')}:${
+            state.comparisonDates.date_start
+          }〜${state.comparisonDates.date_end}`
+          break
       }
 
       data.forEach((item, index1) => {
@@ -615,7 +632,7 @@ export default {
         })
 
         // カラーマップから該当するカテゴリの色を取得
-        const itemColor = state.colorMap[item.name];
+        const itemColor = state.colorMap[item.name]
 
         seriesData.unshift({
           name: item.name,
@@ -632,11 +649,17 @@ export default {
               item.name +
               '：</td> <td>{point.y:.2f}%</td></tr>'
           },
-          color: itemColor,
+          color: itemColor
         })
       })
 
-      Highcharts.chart(generateHighchartsConfig(Charts.original === chartId ? Charts.original : Charts.comparison, texts, seriesData));
+      Highcharts.chart(
+        generateHighchartsConfig(
+          Charts.original === chartId ? Charts.original : Charts.comparison,
+          texts,
+          seriesData
+        )
+      )
     }
 
     function generateHighchartsConfig(containerId, texts, seriesData) {
@@ -649,7 +672,7 @@ export default {
         },
         chart: {
           type: 'variwide',
-          renderTo: containerId,
+          renderTo: containerId
         },
         title: {
           text: texts,
@@ -711,22 +734,24 @@ export default {
     }
 
     // 比較先のチャートが表示されたとき
-    watch(() => state.isComparisonActive, (value, oldValue) => {
-      if (!oldValue && value) {
-        getData();
-      }
-      if (!value) {
-        getData();
-      }
+    watch(
+      () => state.isComparisonActive,
+      (value, oldValue) => {
+        if (!oldValue && value) {
+          getData()
+        }
+        if (!value) {
+          getData()
+        }
 
-      nextTick(() => {
-        Highcharts.charts.forEach((chart) => {
-          if (chart) {
-            chart.reflow() // チャートをリサイズ
-          }
-        });
-      });
-      },
+        nextTick(() => {
+          Highcharts.charts.forEach((chart) => {
+            if (chart) {
+              chart.reflow() // チャートをリサイズ
+            }
+          })
+        })
+      }
     )
 
     function openDialogWithBrand(name, price1, price2) {
