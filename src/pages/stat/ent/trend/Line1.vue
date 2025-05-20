@@ -9,12 +9,16 @@
           @resize="resizeComparisonChart"
           @download="emitComparisonDataDownload"
           :collapse="true"
+          :isTitleSmall="isComparisonActive"
         >
           <template #title>
             <div class="title">
               <font-awesome-icon
                 :icon="['fas', 'chart-line']"
-                class="b-mr-10"
+                :class="{
+                  'b-mr-5': isComparisonActive,
+                  'b-mr-10': !isComparisonActive
+                }"
               />
               {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
               <el-select
@@ -37,8 +41,16 @@
           </template>
           <template #content>
             <div class="chart-title">
-              <template v-if="isComparisonActive && comparisonData.dates && comparisonData.dates.length > 0">
-                {{ $t('$stat_comparison_past_period') }}:{{ comparisonData.dates[0] }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
+              <template
+                v-if="
+                  isComparisonActive &&
+                  comparisonData.dates &&
+                  comparisonData.dates.length > 0
+                "
+              >
+                {{ $t('$stat_comparison_past_period') }}:{{
+                  comparisonData.dates[0]
+                }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
               </template>
             </div>
 
@@ -59,12 +71,16 @@
           @resize="resizeMainChart"
           @download="emitDownload"
           :collapse="true"
+          :isTitleSmall="isComparisonActive"
         >
           <template #title>
             <div class="title">
               <font-awesome-icon
                 :icon="['fas', 'chart-line']"
-                class="b-mr-10"
+                :class="{
+                  'b-mr-5': isComparisonActive,
+                  'b-mr-10': !isComparisonActive
+                }"
               />
               {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
             </div>
@@ -208,36 +224,37 @@ export default {
      * @returns {{colorMap: {}, symbolMap: {}}}
      */
     function generateMaps() {
-      const colorMap = {};
-      const symbolMap = {};
+      const colorMap = {}
+      const symbolMap = {}
       const allCategories = new Set()
 
       // 比較元データからカテゴリを収集
       if (props.data.list && props.data.list.length > 0) {
-        props.data.list.forEach(item => {
+        props.data.list.forEach((item) => {
           allCategories.add(item.title)
         })
       }
 
       // 比較先データからカテゴリを収集
       if (props.comparisonData.list && props.comparisonData.list.length > 0) {
-        props.comparisonData.list.forEach(item => {
+        props.comparisonData.list.forEach((item) => {
           allCategories.add(item.title)
         })
       }
 
-      const colors = [...new Set(colorArr)];
+      const colors = [...new Set(colorArr)]
 
       // カラーとシンボルを割り当てる
-      Array.from(allCategories).filter(Boolean).forEach((category, index) => {
-        colorMap[category] = colors[index % colors.length]
+      Array.from(allCategories)
+        .filter(Boolean)
+        .forEach((category, index) => {
+          colorMap[category] = colors[index % colors.length]
 
-        symbolMap[category] = index % symbolList.length; // symbolList のインデックスを保存する
-      })
+          symbolMap[category] = index % symbolList.length // symbolList のインデックスを保存する
+        })
 
       return { colorMap, symbolMap }
     }
-
 
     function geneData(listData) {
       const legend = []
@@ -276,13 +293,13 @@ export default {
 
         const seriesItem = {
           name: item.title,
-          data: trendArr,
-        };
+          data: trendArr
+        }
 
         // カラーマップにもとづいて色を設定する
         if (state.colorMap[item.title]) {
           seriesItem.itemStyle = {
-            color: state.colorMap[item.title],
+            color: state.colorMap[item.title]
           }
         }
 
@@ -296,7 +313,7 @@ export default {
           Object.assign(seriesItem, symbolList[index % symbolList.length])
         }
 
-        seriesData.push(seriesItem);
+        seriesData.push(seriesItem)
       })
 
       return {
@@ -326,9 +343,9 @@ export default {
 
     onMounted(() => {
       // カラーとシンボルマップを生成する
-      const maps = generateMaps();
-      state.colorMap = maps.colorMap;
-      state.symbolMap = maps.symbolMap;
+      const maps = generateMaps()
+      state.colorMap = maps.colorMap
+      state.symbolMap = maps.symbolMap
 
       drawChart()
 
