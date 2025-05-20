@@ -99,6 +99,19 @@ export default {
       }
     ]
 
+    function getMondayOfISOWeek(year, week) {
+      const jan4 = new Date(Date.UTC(year, 0, 4))
+      const dayOfWeek = jan4.getUTCDay() === 0 ? 7 : jan4.getUTCDay()
+      const monday = new Date(jan4)
+      monday.setUTCDate(jan4.getUTCDate() - (dayOfWeek - 1) + (week - 1) * 7)
+      return monday
+    }
+    function fmt(d) {
+      const m = d.getUTCMonth() + 1
+      const day = d.getUTCDate()
+      return `${m}/${day}`
+    }
+
     function geneData() {
       const dataTmp = cloneDeep(props.data.list || [])
       if (props.data.total_data) {
@@ -136,7 +149,18 @@ export default {
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] =
             getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
-            geneDate.push(trendData.date)
+            const raw = String(trendData.date) // "202519" など
+            let label = raw
+            if (/^\d{6}$/.test(raw)) {
+              const year = +raw.slice(0, 4)
+              const week = +raw.slice(4)
+              const start = getMondayOfISOWeek(year, week)
+              const end = new Date(start)
+              end.setUTCDate(start.getUTCDate() + 6) // 日曜まで
+
+              label = `${fmt(start)}~${fmt(end)}` // 例 "4/28~5/4"
+            }
+            geneDate.push({ raw, label })
           }
         })
 
@@ -155,75 +179,62 @@ export default {
     }
 
     function geneHeader() {
-      const label =
+      const totalLabel =
         props.showType === 'sales'
           ? $t('$trend_table4')
           : props.showType === 's_item_count'
           ? $t('$sku') + '(' + $t('$sku_unit') + ')'
           : $t('$trend_table5')
-      geneDate.forEach((date, index) => {
-        let header = ''
-        if (props.showType === 's_item_count') {
-          header = {
-            label: date,
-            children: [
-              {
-                label,
-                width: 130,
-                align: 'right',
-                prop: date + '_' + props.showType,
-                fitColumn: true
-              }
-            ]
-          }
-        } else {
-          header = {
-            label: date,
-            children: [
-              {
-                label,
-                width: 130,
-                align: 'right',
-                prop: date + '_' + props.showType,
-                fitColumn: true
-              },
-              {
-                label: $t('$trend_table3'),
-                minWidth: 140,
-                align: 'right',
-                fitColumn: true,
-                render(h, row) {
-                  if (index > 0) {
-                    return (
-                      <div style="display:flex; justify-content: flex-end">
-                        {row[date + '_' + props.showType + '_share']}
-                        <span
-                          class={row[date + '_' + props.showType + '_dod_sign']}
-                          style="margin-left: 10px; white-space: nowrap;"
-                        >
-                          <QIcon
-                            name={
-                              'fas fa-arrow-' +
-                              row[date + '_' + props.showType + '_dod_sign']
-                            }
-                          ></QIcon>
-                          {row[date + '_' + props.showType + '_dod']}
-                        </span>
-                      </div>
-                    )
-                  } else {
-                    return (
-                      <div style="display:flex; justify-content: flex-end">
-                        {row[date + '_' + props.showType + '_share']}
-                      </div>
-                    )
-                  }
-                }
-              }
-            ]
+
+      tableName2.length = 0
+
+      geneDate.forEach(({ raw, label }, index) => {
+        const colValue = {
+          label: totalLabel,
+          width: 130,
+          align: 'right',
+          prop: `${raw}_${props.showType}`,
+          fitColumn: true
+        }
+        const colShareOrDod = {
+          label: $t('$trend_table3'),
+          minWidth: 140,
+          align: 'right',
+          fitColumn: true,
+          render(h, row) {
+            const share = row[`${raw}_${props.showType}_share`]
+            const dod = row[`${raw}_${props.showType}_dod`]
+            const sign = row[`${raw}_${props.showType}_dod_sign`]
+            if (index > 0) {
+              return (
+                <div style="display:flex; justify-content: flex-end">
+                  {share}
+                  <span
+                    class={sign}
+                    style="margin-left: 10px; white-space: nowrap;"
+                  >
+                    <QIcon name={'fas fa-arrow-' + sign}></QIcon>
+                    {dod}
+                  </span>
+                </div>
+              )
+            } else {
+              return (
+                <div style="display:flex; justify-content: flex-end">
+                  {share}
+                </div>
+              )
+            }
           }
         }
 
+        const header = {
+          label,
+          children:
+            props.showType === 's_item_count'
+              ? [colValue]
+              : [colValue, colShareOrDod]
+        }
         tableName2.push(header)
       })
       if (props.showType === 's_item_count') {

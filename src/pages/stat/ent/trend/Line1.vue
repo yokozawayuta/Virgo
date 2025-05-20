@@ -100,6 +100,20 @@ export default {
       series: []
     }
 
+    function getMondayOfISOWeek(year, week) {
+      const jan4 = new Date(Date.UTC(year, 0, 4))
+      const dayOfWeek = jan4.getUTCDay() === 0 ? 7 : jan4.getUTCDay()
+      const monday = new Date(jan4)
+      monday.setUTCDate(jan4.getUTCDate() - (dayOfWeek - 1) + (week - 1) * 7)
+      return monday
+    }
+
+    function fmt(d) {
+      const m = d.getUTCMonth() + 1
+      const day = d.getUTCDate()
+      return `${m}/${day}`
+    }
+
     function geneData() {
       const legend = []
       const seriesData = []
@@ -130,7 +144,25 @@ export default {
         trend.forEach((trendData) => {
           trendArr.push(trendData[props.showType])
           if (!xAxisHasGened) {
-            xAxisData.push(trendData.date)
+            // 月
+            if (/^\d{4}-\d{2}$/.test(trendData.date)) {
+              return xAxisData.push(trendData.date)
+            }
+            // 週
+            if (/^\d{4}-\d{2}-\d{2}$/.test(trendData.date)) {
+              return xAxisData.push(trendData.date)
+            }
+            // 週番号
+            if (/^\d{6}$/.test(trendData.date)) {
+              const str = String(trendData.date)
+              const year = +str.slice(0, 4) // 2025
+              const week = +str.slice(4) // 19
+              const start = getMondayOfISOWeek(year, week)
+              const end = new Date(start)
+              end.setUTCDate(start.getUTCDate() + 6) // 日曜
+              const label = `${fmt(start)}~${fmt(end)}`
+              return xAxisData.push(label)
+            }
           }
         })
         xAxisHasGened = true

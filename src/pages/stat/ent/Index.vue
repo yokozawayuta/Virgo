@@ -535,7 +535,9 @@ export default {
         unique_shop_code: params.unique_shop_code,
         brand_title: params.brand_title,
         brand_id: params.brand_id,
-        gender: params.gender
+        gender: params.gender,
+        // クリック判別用
+        isSearchButtonClicked: params.isSearchButtonClicked ?? false
       }
 
       if (params.genreArr) {
