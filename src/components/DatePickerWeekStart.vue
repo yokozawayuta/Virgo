@@ -11,12 +11,10 @@
 </template>
 
 <script>
-import { ref, reactive, toRefs, watch } from 'vue'
+import { ref, reactive, toRefs, watch, computed } from 'vue'
 
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
-
-import { $t } from '@/boot/i18n'
 
 export default {
   name: 'DatePickerWeekStart',
@@ -31,8 +29,14 @@ export default {
     dayjs.extend(isoWeek)
 
     const state = reactive({
-      selectDate: '',
-      formatTxt: $t('$weekFormat')
+      selectDate: ''
+    })
+
+    const formatTxt = computed(() => {
+      if (!state.selectDate) return ''
+      const start = dayjs(state.selectDate)
+      const end = start.isoWeekday(7)
+      return `${start.format('YY/M/D')}  -  ${end.format('YY/M/D')}`
     })
 
     let startMonday = null
@@ -110,7 +114,8 @@ export default {
       ...toRefs(state),
       disabledDateIso,
       onIsoChange,
-      resetForm
+      resetForm,
+      formatTxt
     }
   }
 }

@@ -181,7 +181,10 @@ export default {
           cloneDeep(props.condition.include_threshold_statistics) || 0,
         is_include_others: cloneDeep(props.condition.is_include_others) || 0,
         algorithm: '',
-        keywordList: []
+        keywordList: [],
+
+        // クリック判別用
+        isSearchButtonClicked: false
       }
     }
 
@@ -355,6 +358,7 @@ export default {
     }
 
     function handleSearch() {
+      state.isSearchButtonClicked = true
       const {
         date_start: dateStart,
         date_end: dateEnd,
@@ -386,6 +390,7 @@ export default {
 
     //  初期検索時にent/indexへ検索条件を送るための関数
     async function initConditionBeforeSearch() {
+      state.isSearchButtonClicked = false
       emit('setCondition', state)
     }
 
