@@ -52,7 +52,7 @@
       <div class="tab-content" v-if="tabList.length > 0">
         <div class="mainBox">
           <EntSearchConditionPanel
-            v-show="isFinished"
+            v-if="isFinished"
             ref="entSearchConditionPanelRef"
             :tab="tab"
             :condition="condition"
@@ -61,7 +61,7 @@
             :initialGenreData="getInitialGenreData()"
             :initialTagData="getInitialTagData()"
             :monthList="monthOption"
-            :authVisibleMap="conditionRef?.authVisibleMap"
+            :authVisibleMap="conditionRef.authVisibleMap"
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
             @comparisonActivated="handleComparisonActivated"
