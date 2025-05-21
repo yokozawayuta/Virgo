@@ -136,6 +136,7 @@ h4 {
   color: white;
   font-size: 20px;
   font-weight: 500;
+  line-height: 1.2;
   margin: 0;
   margin-left: 15px;
 
