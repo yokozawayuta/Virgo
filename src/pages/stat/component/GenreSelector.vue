@@ -152,7 +152,7 @@ export default defineComponent({
       }
 
       const converted = apiMenuData.map((item) => {
-        const isDeleted = item.status?.type === 1
+        const isDeleted = item.status?.type === 1 || item.status?.type === 2
         if (isDeleted && !state.showDeleted) {
           return null
         }
@@ -178,7 +178,7 @@ export default defineComponent({
     }
 
     async function handleSelectSearchedGenre(menuItem, menuArr) {
-      handleSelect(menuItem, menuArr)
+      handleSelect(menuItem, [])
 
       try {
         const params = {
@@ -190,6 +190,30 @@ export default defineComponent({
 
         if (res.data.code === 20000) {
           state.menuData = res.data.data.list
+
+          // menuDataを再起的に掘り下げてmenuArrを作成
+          const newMenuArr = []
+          function createMenuArr(menuData) {
+            for (const item of menuData) {
+              if (item.children && item.children.length > 0) {
+                newMenuArr.push({
+                  name: item.title,
+                  value: item.cid_path,
+                  uniqueKey: item.unique_key
+                })
+                createMenuArr(item.children)
+              }
+              if (item.cid_path === menuItem.value) {
+                newMenuArr.push({
+                  name: item.title,
+                  value: item.cid_path,
+                  uniqueKey: item.unique_key
+                })
+              }
+            }
+          }
+          createMenuArr(res.data.data.list)
+          handleSelect(menuItem, newMenuArr)
         }
       } catch (e) {}
     }

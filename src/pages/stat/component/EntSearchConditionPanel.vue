@@ -23,8 +23,10 @@
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
         ref="basicRef"
+        @onComparisonActivated="handleComparisonActivated"
       />
       <EntSearchConditionFilter
+        :tab="localTab"
         :condition="condition"
         :priceMaxDisabled="priceMaxDisabled"
         :entConditionPanelPriceEnd="price_end"
@@ -132,7 +134,10 @@ export default {
     'deleteSaveData',
     'loadSaveData',
     'setCondition',
-    'setPanelConditionBeforeSearch'
+    'setPanelConditionBeforeSearch',
+    'updateAlgorithm',
+    'changeCondition',
+    'comparisonActivated'
   ],
   setup(props, { emit }) {
     const localTab = ref(props.tab)
@@ -160,6 +165,8 @@ export default {
         tagData: cloneDeep(props.initialTagData),
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
+        isComparisonActive:
+          cloneDeep(props.condition.isComparisonActive) || false,
 
         // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
@@ -205,13 +212,6 @@ export default {
       }
     )
 
-    watch(
-      () => props.tab,
-      () => {
-        handleReset()
-      }
-    )
-
     function handleChangeBasicState(val) {
       state.date_type = val.date_type
       state.date_start = val.date_start
@@ -223,6 +223,14 @@ export default {
       state.group_type = val.group_type
       state.tagData = val.tagData
       state.price_segment_num = val.price_segment_num
+      state.isComparisonActive = val.isComparisonActive
+    }
+
+    function handleComparisonActivated(val) {
+      // state を更新する
+      handleChangeBasicState(val)
+      // 親コンポーネントに comparisonActivated イベントを発行する
+      emit('comparisonActivated', state)
     }
 
     function handleChangeFilterState(val) {
@@ -252,6 +260,7 @@ export default {
       }
 
       state.algorithm = val.algorithm
+      emit('updateAlgorithm', val.algorithm)
     }
 
     function handleChangePriceMaxDisabled(val) {
@@ -264,7 +273,10 @@ export default {
 
     function reflectAlgorithmToStore() {
       store.commit('example/setCalculation', {
-        market: props.condition.market,
+        market:
+          props.condition.market === 'amazontree'
+            ? 'amazon'
+            : props.condition.market,
         calculation: state.algorithm
       })
     }
@@ -526,9 +538,13 @@ export default {
 
     watch(
       () => props.tab,
-      async (newVal) => {
+      async (newVal, oldVal) => {
         if (newVal === '7') {
           await getDefaultPrice()
+        }
+        if (oldVal === '7') {
+          state.price_start = 0
+          state.price_end = ''
         }
         initConditionBeforeSearch()
         emit('setPanelConditionBeforeSearch')
@@ -591,6 +607,7 @@ export default {
       localTab,
       saveDatas,
       handleChangeBasicState,
+      handleComparisonActivated,
       handleChangeFilterState,
       handleChangeDetailState,
       handleSearch,

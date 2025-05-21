@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="dateRangeLayout_vertical">
-      <div class="field-wrapper">
+      <div class="field-wrapper spacing">
         <div class="field-label">
           <label for="start-date" class="margin_10">
             {{ $t('$search_startDate') }}
@@ -22,7 +22,7 @@
           </el-select>
         </div>
       </div>
-      <div class="field-wrapper">
+      <div class="field-wrapper spacing">
         <div>
           <label for="end-date" class="margin_10 field-label">
             {{ $t('$search_endDate') }}
@@ -134,7 +134,6 @@ export default {
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .margin_10 {
@@ -164,5 +163,9 @@ export default {
   font-size: 12px;
   font-weight: bold;
   word-break: keep-all;
+}
+
+.spacing {
+  margin-bottom: 10px;
 }
 </style>

@@ -1,7 +1,6 @@
 import LZString from 'lz-string'
 
 import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
 import { getNewestMonth, today } from 'src/util'
 
 const ENT = 'ent'
@@ -13,7 +12,9 @@ const MALL = {
 }
 const FLAGS = {
   DEL_FLAG: 'delete',
-  NEWEST: 'newest'
+  NEWEST: 'newest',
+  SEGMENT_TYPE_INIT: 'category',
+  SHOW_TYPE_INIT: 'sales'
 }
 const LEFT_NAVI_CONDITION = {
   Rakuten: 'RakutenStatEntLeftNaviCondition',
@@ -175,7 +176,12 @@ export const checkLoadDataUtil = (data) => {
     { name: 'gender', func: isNotEmpty },
     { name: 'calculation', func: alwaysFalse },
     { name: 'genre_name', func: isNotEmpty },
-    { name: 'storeCalculation', func: isNotEmpty }
+    { name: 'storeCalculation', func: isNotEmpty },
+    { name: 'genreData', func: isNotEmpty },
+    { name: 'genreArr', func: isNotEmpty },
+    { name: 'tagData', func: isNotEmpty },
+    { name: 'segment_type', func: isNotEmpty },
+    { name: 'show_type', func: isNotEmpty }
   ]
   names.forEach(({ name, func }) => {
     if (!func(data[name])) {
@@ -237,7 +243,8 @@ export const updateConditionUtil = (condition, saveData) => {
     'differ_price',
     'other_price',
     'is_include_others',
-    'sort_type'
+    'sort_type',
+    'algorithm'
   ]
 
   const data = condition
@@ -355,7 +362,12 @@ export const flattenObjectArray = (objArray) => {
     item.saveData.price_start, // item[12]
     item.saveData.price_end, // item[13]
     item.title, // item[14]
-    item.categoryName // item[15]
+    item.categoryName, // item[15]
+    item.saveData.genreData, // item[16]
+    item.saveData.genreArr, // item[17]
+    item.saveData.tagData, // item[18]
+    item.saveData.segment_type, // item[19]
+    item.saveData.show_type // item[20]
   ])
 }
 
@@ -405,7 +417,12 @@ export const arrayToObject = (arr) => {
       brand_title: item[10] != null ? item[10] : FLAGS.DEL_FLAG,
       shop_title: item[11] != null ? item[11] : FLAGS.DEL_FLAG,
       price_start: item[12] != null ? item[12] : FLAGS.DEL_FLAG,
-      price_end: item[13] != null ? item[13] : FLAGS.DEL_FLAG
+      price_end: item[13] != null ? item[13] : FLAGS.DEL_FLAG,
+      genreData: item[16] != null ? item[16] : FLAGS.DEL_FLAG,
+      genreArr: item[17] != null ? item[17] : FLAGS.DEL_FLAG,
+      tagData: item[18] != null ? item[18] : FLAGS.DEL_FLAG,
+      segment_type: item[19] != null ? item[19] : FLAGS.SEGMENT_TYPE_INIT,
+      show_type: item[20] != null ? item[20] : FLAGS.SHOW_TYPE_INIT
     },
     title: item[14] != null ? item[14] : FLAGS.DEL_FLAG,
     categoryName: item[15] != null ? item[15] : FLAGS.DEL_FLAG
@@ -858,18 +875,10 @@ export const createDescription = (condition, breadCrumb) => {
   const priceEnd = condition.price_end ? `¥${condition.price_end}` : ''
   const price = `${priceStart}~${priceEnd}/`
   const gender = genderText()
-  let cPage
-  if (condition.market === MALL.Rakuten) {
-    cPage = MALL.Rakuten
-  } else if (condition.market === MALL.Yahoo) {
-    cPage = MALL.Yahoo
-  } else if (condition.market === MALL.Amazon) {
-    cPage = 'amazon'
-  }
-  const storeCalculation =
-    store.state.example.calculation[cPage] ||
-    getDefaultCalculation(condition.market)
-  const storeCalculationText = getStoreCalc(condition.market, storeCalculation)
+  const storeCalculationText = getStoreCalc(
+    condition.market,
+    condition.algorithm
+  )
 
   return [
     genre +

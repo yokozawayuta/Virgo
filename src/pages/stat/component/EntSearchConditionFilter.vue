@@ -429,6 +429,14 @@ export default {
       initEntPanelCondition()
     })
 
+    // タブ切り替え後、検索が走る前に、親側のstateを更新する
+    watch(
+      () => props.tab,
+      () => {
+        emit('onChangeFilterState', state)
+      }
+    )
+
     watch(
       () => props.priceMaxDisabled,
       (newVal) => {
