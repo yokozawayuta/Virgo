@@ -20,7 +20,7 @@
     </div>
     <div class="toggle-content-box">
       <transition name="slide-fade">
-        <div v-show="isOpenToggle" class="toggle-content" ref="contentBoxRef">
+        <div v-if="isOpenToggle" class="toggle-content" ref="contentBoxRef">
           <slot name="content"></slot>
         </div>
       </transition>
@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import { ref, computed, onMounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 
 export default {
   props: {
@@ -57,10 +57,8 @@ export default {
     }
 
     const updateTitleWidth = () => {
-      if (contentBoxRef.value?.scrollWidth > 0 && !props.fullWidth) {
-        titleWidth.value = `${contentBoxRef.value.scrollWidth - 24}px`
-      } else {
-        titleWidth.value = '100%'
+      if (contentBoxRef.value && !props.fullWidth) {
+        titleWidth.value = `${contentBoxRef.value.scrollWidth}px`
       }
     }
 
@@ -69,16 +67,11 @@ export default {
       updateTitleWidth()
     })
 
-    watch(
-      isOpenToggle,
-      async (open) => {
-        if (open) {
-          await nextTick()
-          updateTitleWidth()
-        }
-      },
-      { flush: 'post' }
-    )
+    watch(isOpenToggle, (newVal) => {
+      if (newVal) {
+        updateTitleWidth()
+      }
+    })
 
     return {
       isOpenToggle,
