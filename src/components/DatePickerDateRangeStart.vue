@@ -2,7 +2,7 @@
   <el-date-picker
     v-model="singleDate"
     type="date"
-    clearable
+    :clearable="false"
     :placeholder="placeholder"
     :disabled-date="disabledDateRange"
     @change="onStartChange"
@@ -75,16 +75,6 @@ export default {
     watch(() => [props.market, props.monthList], updateValidDateObj, {
       immediate: true
     })
-
-    watch(
-      () => state.singleDate,
-      (val) => {
-        if (!val) {
-          emit('update:startDate', '')
-          emit('update:dateType', '')
-        }
-      }
-    )
 
     function disabledDateRange(time) {
       const d = dayjs(time)
