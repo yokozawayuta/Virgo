@@ -191,7 +191,9 @@ export default {
         keywordList: [],
 
         // クリック判別用
-        isSearchButtonClicked: false
+        isSearchButtonClicked: false,
+        // 週次から月次に戻った時の判定
+        isWeekToMonth: false
       }
     }
 
@@ -236,6 +238,7 @@ export default {
       state.tagData = val.tagData
       state.price_segment_num = val.price_segment_num
       state.isComparisonActive = val.isComparisonActive
+      state.isWeekToMonth = val.isWeekToMonth
     }
 
     function handleComparisonActivated(val) {
@@ -564,6 +567,10 @@ export default {
     )
 
     async function handleClear() {
+      // 状況によっては、フリーズするため。
+      if (state.isWeekToMonth) {
+        window.location.reload()
+      }
       // 基本項目のパラメータをクリア
       state.date_type = DATE.MONTH
       basicRef.value.handlePeriodTypeChange(30)

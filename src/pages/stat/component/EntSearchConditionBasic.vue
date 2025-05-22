@@ -348,7 +348,8 @@ export default {
             ? 2
             : 1,
         isComparisonActive:
-          cloneDeep(props.condition.isComparisonActive) || false
+          cloneDeep(props.condition.isComparisonActive) || false,
+        isWeekToMonth: cloneDeep(props.condition.isWeekToMonth)
       }
     }
 
@@ -532,6 +533,10 @@ export default {
     }
 
     function handleComparisonChange(value) {
+      // 週次から月次に戻した時の不具合防止
+      if (state.isWeekToMonth) {
+        window.location.reload()
+      }
       state.isComparisonActive = value
       emit('onComparisonActivated', state)
     }
@@ -565,8 +570,14 @@ export default {
     })
 
     function handlePeriodTypeChange(val) {
+      const prevDateType = state.date_type
       state.periodType = val
       const newDateType = TYPE_MAP[val] || DATE.MONTH
+
+      // 「週から月」への遷移かどうかを判定
+      state.isWeekToMonth =
+        prevDateType !== DATE.MONTH && newDateType === DATE.MONTH
+
       if (val === state.periodType && newDateType === state.date_type) {
         return
       }
