@@ -185,6 +185,18 @@ export default {
       }
     }
 
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
+
+    const DATE = {
+      WEEK_A: TYPE_MAP[1],
+      WEEK_B: TYPE_MAP[2],
+      MONTH: TYPE_MAP[30]
+    }
+
     const state = reactive(getInitialState(props))
     const saveDatas = ref([])
     const basicRef = ref()
@@ -289,7 +301,7 @@ export default {
         week_b: 2,
         month: 30
       }
-      const num = map[saveData.date_type] || '30'
+      const num = map[saveData.date_type] || map.month
       basicRef.value.handlePeriodTypeChange(num)
       handleSearch()
     }
@@ -360,7 +372,7 @@ export default {
         date_end: dateEnd,
         date_type: dateType
       } = state
-      const fmt = dateType === 'month' ? 'YYYY-MM' : 'YYYY-MM-DD'
+      const fmt = dateType === DATE.MONTH ? 'YYYY-MM' : 'YYYY-MM-DD'
       const start = dayjs(dateStart, fmt, true)
       const end = dayjs(dateEnd, fmt, true)
 
@@ -399,7 +411,7 @@ export default {
         return ''
       }
 
-      if (dateType === 'month') {
+      if (dateType === DATE.MONTH) {
         if (/^\d{4}-\d{2}$/.test(raw)) {
           return raw
         }
@@ -408,7 +420,7 @@ export default {
         }
         return raw
       }
-      if (dateType === 'week_a' || dateType === 'week_b') {
+      if (dateType === DATE.WEEK_A || dateType === DATE.WEEK_B) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
           return raw
         }
@@ -532,7 +544,7 @@ export default {
 
     async function handleClear() {
       // 基本項目のパラメータをクリア
-      state.date_type = 'month'
+      state.date_type = DATE.MONTH
       basicRef.value.handlePeriodTypeChange(30)
       state.genreData = null
       state.genreArr = [

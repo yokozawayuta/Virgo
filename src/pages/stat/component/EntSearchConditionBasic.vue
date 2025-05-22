@@ -53,7 +53,7 @@
                 :class="currentLang == 'en-us' ? 'en-us' : ''"
               >
                 <label
-                  v-if="periodType === 30"
+                  v-if="date_type === DATE.MONTH"
                   class="field-label leading-34"
                   :class="currentLang == 'en-us' ? 'en-us' : ''"
                 >
@@ -67,7 +67,7 @@
                   {{ $t('$condition40') }}
                 </label>
 
-                <template v-if="periodType === 1">
+                <template v-if="date_type === DATE.WEEK_A">
                   <!--週次A-->
                   <DatePickerWeekStart
                     v-model:startDate="date_start"
@@ -78,7 +78,7 @@
                     ref="startPicker"
                   />
                 </template>
-                <template v-if="periodType === 2">
+                <template v-if="date_type === DATE.WEEK_B">
                   <!--週次B-->
                   <DatePickerDateRangeStart
                     key="week-b-start"
@@ -90,7 +90,7 @@
                     ref="startPicker"
                   />
                 </template>
-                <template v-if="periodType === 30">
+                <template v-if="date_type === DATE.MONTH">
                   <!--月次-->
                   <DatePickerMonthRange
                     key="month"
@@ -109,14 +109,14 @@
               >
                 <!--週次A-->
                 <label
-                  v-if="periodType === 1"
+                  v-if="date_type === DATE.WEEK_A"
                   class="field-label"
                   :class="currentLang == 'en-us' ? 'en-us' : ''"
                   style="line-height: 34px"
                 >
                   {{ $t('$condition41') }}
                 </label>
-                <template v-if="periodType === 1">
+                <template v-if="date_type === DATE.WEEK_A">
                   <DatePickerWeekEnd
                     v-model:endDate="date_end"
                     :market="condition.market"
@@ -129,14 +129,14 @@
                 </template>
                 <!--週次B-->
                 <label
-                  v-if="periodType === 2"
+                  v-if="date_type === DATE.WEEK_B"
                   class="field-label"
                   :class="currentLang == 'en-us' ? 'en-us' : ''"
                   style="line-height: 34px"
                 >
                   {{ $t('$condition41') }}
                 </label>
-                <template v-if="periodType === 2">
+                <template v-if="date_type === DATE.WEEK_B">
                   <DatePickerDateRangeEnd
                     key="week-b-end"
                     :startDate="date_start"
@@ -311,19 +311,19 @@ export default {
           {
             // 情報の集計粒度のリスト
             value: 1,
-            label: $t('$weekly') + 'A',
-            remark: $t('$52weeks') + ':' + $t('$monday') + '~' + $t('$sunday')
+            label: `${$t('$weekly')}A`,
+            remark: `${$t('$52weeks')}:${$t('$monday')}~${$t('$sunday')}`
           },
           {
             // 情報の集計粒度のリスト
             value: 2,
-            label: $t('$weekly') + 'B',
+            label: `${$t('$weekly')}B`,
             remark: $t('$freeSelect')
           },
           {
             value: 30, // 月次 月間統計の場合、日付形式は「DatePicker-ym」形式に設定させる
             label: $t('$monthly'),
-            remark: $t('$startOfMonth') + '~' + $t('$endOfMonth')
+            remark: `${$t('$startOfMonth')}~${$t('$endOfMonth')}`
           }
         ],
         periodType:
@@ -393,6 +393,12 @@ export default {
       30: 'month' // 月次
     }
 
+    const DATE = {
+      WEEK_A: TYPE_MAP[1],
+      WEEK_B: TYPE_MAP[2],
+      MONTH: TYPE_MAP[30]
+    }
+
     const selectedStartDate = computed({
       get: () => state.date_start,
       set: (newVal) => {
@@ -439,7 +445,7 @@ export default {
       const monthRange = getMonthsInRange(dateStart, dateEnd)
       state.genreMonthList = monthRange
 
-      if (state.periodType === 30) {
+      if (state.date_type === DATE.MONTH) {
         const normalizeMonth = (val) =>
           /^\d{4}-\d{2}-\d{2}$/.test(val)
             ? dayjs(val, 'YYYY-MM-DD').format('YYYY-MM')
@@ -453,10 +459,10 @@ export default {
         if (!monthRange.find((month) => month === currEndMonth)) {
           state.date_end = monthRange[monthRange.length - 1]
         }
-      } else if (state.periodType === 1) {
+      } else if (state.date_type === DATE.WEEK_A) {
         startPicker.value?.initDefaultDate()
         endPicker.value?.initDefaultDate()
-      } else if (state.periodType === 2) {
+      } else if (state.date_type === DATE.WEEK_B) {
         startPicker.value?.reset()
         endPicker.value?.initDefaultDate()
       }
@@ -521,7 +527,7 @@ export default {
 
     function handlePeriodTypeChange(val) {
       state.periodType = val
-      const newDateType = TYPE_MAP[val] || 'month'
+      const newDateType = TYPE_MAP[val] || DATE.MONTH
       if (val === state.periodType && newDateType === state.date_type) {
         return
       }
@@ -622,7 +628,7 @@ export default {
         }
         if (
           !isValid7DayBlock(newStart, state.date_end) &&
-          state.periodType !== 30
+          state.date_type !== DATE.MONTH
         ) {
           state.date_end = ''
           endPicker.value?.initDefaultDate()
@@ -631,8 +637,8 @@ export default {
             oldStart &&
             newStart &&
             oldStart.length !== newStart.length &&
-            state.periodType !== 30 &&
-            state.periodType !== 1
+            state.date_type !== DATE.MONTH &&
+            state.date_type !== DATE.WEEK_A
           ) {
             state.date_start = ''
             state.date_end = ''
@@ -652,10 +658,11 @@ export default {
           return
         }
         if (!state.date_start) return
-        if (state.periodType === 1 || state.periodType === 2) return
+        if (state.date_type === DATE.WEEK_A || state.date_type === DATE.WEEK_B)
+          return
         if (
           !isValid7DayBlock(state.date_start, newEnd) &&
-          state.periodType !== 30
+          state.date_type !== DATE.MONTH
         ) {
           const resetStart = dayjs(newEnd)
             .subtract(6, 'day')
@@ -702,7 +709,8 @@ export default {
       currentLang,
       handlePeriodTypeChange,
       endPicker,
-      startPicker
+      startPicker,
+      DATE
     }
   }
 }
