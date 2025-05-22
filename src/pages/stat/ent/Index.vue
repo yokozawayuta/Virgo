@@ -255,6 +255,18 @@ export default {
       monthOption: []
     })
 
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
+
+    const DATE = {
+      WEEK_A: TYPE_MAP[1],
+      WEEK_B: TYPE_MAP[2],
+      MONTH: TYPE_MAP[30]
+    }
+
     /**
      * 不正な価格指定を削除する関数
      * @return {void}
@@ -288,10 +300,10 @@ export default {
       const monthRe = /^\d{4}-\d{2}$/
       const dayRe = /^\d{4}-\d{2}-\d{2}$/
 
-      if (dateType === 'month') {
+      if (dateType === DATE.MONTH) {
         return monthRe.test(dateStart) && monthRe.test(dateEnd)
       }
-      if (dateType === 'week_a' || dateType === 'week_b') {
+      if (dateType === DATE.WEEK_A || dateType === DATE.WEEK_B) {
         return dayRe.test(dateStart) && dayRe.test(dateEnd)
       }
       return false
@@ -361,7 +373,7 @@ export default {
     if (route.query?.date_type && route.query.date_type !== '') {
       state.condition.date_type = route.query.date_type
     } else {
-      state.condition.date_type = 'month'
+      state.condition.date_type = DATE.MONTH
     }
 
     if (route.query?.price_start && route.query.price_start !== '') {
