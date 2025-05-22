@@ -1088,22 +1088,30 @@ function initCategorySelector() {
       },
       addChildHandler: function (category, $event) {
         const _target = $event.target
-        if (_target.className.indexOf('child-checked') > 0) {
-          for (var i in category.categories) {
-            const _category = category.categories[i]
-            const _key_chain = category.categories[i].key_chain
-            const _market = category.categories[i].market
-            window.categoryApp.deleteCategory(_category.key, _market)
-          }
-        } else {
-          for (var i in category.categories) {
-            const _category = category.categories[i]
-            const _key_chain = category.categories[i].key_chain
-            const _market = category.categories[i].market
-            window.categoryApp.addCategory(_category, _key_chain, _market)
+
+        // 有効なジャンルのみを取得する（del_flag=0）/ 只获取有效的类目（del_flag=0）
+        const childCategories = [];
+        for (const key in category.categories) {
+          const item = category.categories[key];
+          if (item && typeof item === 'object' && item.del_flag === 0) {
+            childCategories.push(item);
           }
         }
-        $(_target).toggleClass('child-checked')
+
+        if (_target.className.indexOf('child-checked') > 0) {
+          // チェックを外す状態 - すべての子ジャンルを削除 / 取消选中状态 - 移除所有子类目
+          for (let i = 0; i < childCategories.length; i++) {
+            const _category = childCategories[i];
+            window.categoryApp.deleteCategory(_category.key, _category.market);
+          }
+        } else {
+          // チェックをつける状態 - すべての子ジャンルを追加 / 选中状态 - 添加所有子类目
+          for (let i = 0; i < childCategories.length; i++) {
+            const _category = childCategories[i];
+            window.categoryApp.addCategory(_category, _category.key_chain, _category.market);
+          }
+        }
+        $(_target).toggleClass('child-checked');
       },
       // 查看超期期类目信息
       viewOutDateInfo: function (category, $event) {
@@ -1453,9 +1461,11 @@ function initCategorySelector() {
         return "<i class='icon-group margin-horizon'></i>" + "<span class='" + (textBold ? 'text-bold' : '') + "'>" + category.cname + '</span>'
       }
       // 对string做html转义
-      const chain = JSON.parse(JSON.stringify(category.cname_chain)).map(function (v, index) {
-        return htmlEncode(v)
-      })
+      const chain = JSON.parse(JSON.stringify(category.cname_chain))
+        .filter(function (v) { return v !== ''; }) // 空文字列をフィルタリング / 过滤掉空字符串
+        .map(function (v, index) {
+          return htmlEncode(v)
+        })
       const length = chain.length
       chain[length - 1] = "<span class='" + (textBold ? 'text-bold' : '') + "'>" + chain[length - 1] + '</span>'
       category.cname_chain_html = "<i class='" + window.categoryApp.getIconClass(category.market) + "-sm'></i>" + chain.join("<i class='ic ic-right'></i>")

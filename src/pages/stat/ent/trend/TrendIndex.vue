@@ -2,15 +2,24 @@
   <div id="trend-index" />
   <ResultFrame>
     <Line1
-      v-if="finish && !loading"
+      v-if="finish && !loading && !loadingCompData"
       :data="data"
+      :comparisonData="comparisonData"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      :isComparisonActive="isComparisonActive"
+      :fetchedComparisonOption="fetchedComparisonOption"
+      @getData="getData"
       class="q-mt-md"
     ></Line1>
     <Line2
-      v-if="finish && !loading && condition.date_type === 'month'"
+      v-if="
+        finish &&
+        !loading &&
+        condition.date_type === 'month' &&
+        !loadingCompData
+      "
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -18,7 +27,7 @@
       class="q-mt-md"
     ></Line2>
     <Bar1
-      v-if="finish && !loading"
+      v-if="finish && !loading && !loadingCompData"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -26,7 +35,7 @@
       class="q-mt-md"
     ></Bar1>
     <Table1
-      v-if="finish && !loading"
+      v-if="finish && !loading && !loadingCompData"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -36,15 +45,16 @@
   </ResultFrame>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 
 import Bar1 from './Bar1'
-import Line1 from './Line1'
+import Line1, { ComparisonOption } from './Line1'
 import Line2 from './Line2'
 import Table1 from './Table1'
 
 import { getTrendData, dlGetTrendData } from '@/api/stat.js'
 import ResultFrame from '@/components/ResultFrame'
+import { getYoyDate, getRecentDate } from '@/util/date'
 
 export default {
   name: 'TrendIndex',
@@ -59,22 +69,51 @@ export default {
   setup(props) {
     const state = reactive({
       loading: false,
+      loadingCompData: false,
       finish: false,
       data: {},
+      comparisonData: {},
       dataSegmentType: '',
-      dataShowType: ''
+      dataShowType: '',
+      fetchedComparisonOption: ComparisonOption.YOY,
+      isComparisonActive: props.condition.isComparisonActive || false // 比較のチェックボックスのフラグ
     })
 
-    function getData() {
-      const params = {
+    // isComparisonActive の変更を監視する
+    watch(
+      () => props.condition.isComparisonActive,
+      (isActive) => {
+        state.isComparisonActive = isActive
+      }
+    )
+
+    function getData(comparisonOption) {
+      let params = {
         ...props.condition
       }
 
-      state.data = {}
+      // 比較チャートが表示された状態で再検索された場合、通常データに合わせて比較データも取得・更新する
+      if (!comparisonOption && state.isComparisonActive) {
+        getData(state.fetchedComparisonOption)
+      }
+
+      if (comparisonOption) {
+        params = updateDatesOfCondition(params, comparisonOption)
+        state.fetchedComparisonOption = comparisonOption
+      }
+
+      // fetch前にデータ初期化
+      if (comparisonOption) {
+        state.comparisonData = {}
+        state.loadingCompData = true
+      } else {
+        state.data = {}
+        state.loading = true
+        state.finish = false
+      }
+
       state.dataSegmentType = params.segment_type
       state.dataShowType = params.show_type
-      state.loading = true
-      state.finish = false
       if (params.segment_type === 'maker') {
         params.sort_type = props.condition.sort_type
       } else {
@@ -83,8 +122,12 @@ export default {
       getTrendData(params)
         .then((res) => {
           if (res.data.code === 20000) {
-            state.data = res.data.data
-            state.finish = true
+            if (comparisonOption) {
+              state.comparisonData = res.data.data
+            } else {
+              state.data = res.data.data
+              state.finish = true
+            }
 
             // scroll
             document
@@ -93,15 +136,22 @@ export default {
           }
         })
         .finally(() => {
-          state.loading = false
+          comparisonOption
+            ? (state.loadingCompData = false)
+            : (state.loading = false)
         })
     }
 
-    function handleDownload(type) {
-      const params = {
+    function handleDownload(type, comparisonOption) {
+      let params = {
         ...props.condition,
         dl_type: type
       }
+
+      if (comparisonOption) {
+        params = updateDatesOfCondition(params, comparisonOption)
+      }
+
       dlGetTrendData(params, type)
     }
 
@@ -111,6 +161,28 @@ export default {
       handleDownload
     }
   }
+}
+
+function updateDatesOfCondition(params, comparisonOption) {
+  switch (comparisonOption) {
+    // 前年比
+    case ComparisonOption.YOY: {
+      const yoyDates = getYoyDate(params.date_start, params.date_end)
+      params.date_start = yoyDates.date_start
+      params.date_end = yoyDates.date_end
+      break
+    }
+    // 前期比
+    case ComparisonOption.RECENT: {
+      const recentDates = getRecentDate(params.date_start, params.date_end)
+      params.date_start = recentDates.date_start
+      params.date_end = recentDates.date_end
+      break
+    }
+    default:
+      break
+  }
+  return params
 }
 </script>
 

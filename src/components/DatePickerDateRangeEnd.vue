@@ -3,6 +3,7 @@
     :key="startLocal"
     v-model="endDate"
     type="date"
+    :clearable="false"
     :placeholder="placeholder"
     :disabled-date="disabledDateRange"
     :disabled="!startLocal"

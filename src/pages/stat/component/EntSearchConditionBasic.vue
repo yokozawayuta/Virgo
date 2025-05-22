@@ -24,12 +24,12 @@
           </div>
         </div>
         <div>
-          <div class="standard-flex standard-margin-bottom">
+          <div class="standard-flex mb10">
             <div
               class="form-col-md"
               :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
-              <div class="field-wrapper standard-margin-bottom">
+              <div class="field-wrapper mb10">
                 <el-tooltip
                   class="box-item"
                   :content="$t('$weeklyTooltip')"
@@ -49,7 +49,7 @@
                 ></NCustomSelect>
               </div>
               <div
-                class="field-wrapper standard-margin-bottom"
+                class="field-wrapper mb10"
                 :class="currentLang == 'en-us' ? 'en-us' : ''"
               >
                 <label
@@ -91,15 +91,33 @@
                   />
                 </template>
                 <template v-if="date_type === DATE.MONTH">
-                  <!--月次-->
-                  <DatePickerMonthRange
-                    key="month"
-                    v-model:startMonth="date_start"
-                    v-model:endMonth="date_end"
-                    v-model:dateType="date_type"
-                    :monthList="monthList"
-                    class="form-md"
-                  />
+                  <div>
+                    <!--月次-->
+                    <DatePickerMonthRange
+                      key="month"
+                      v-model:startMonth="selectedStartDate"
+                      v-model:endMonth="selectedEndDate"
+                      v-model:dateType="date_type"
+                      :monthList="genreMonthList ?? monthList"
+                      class="form-md mb10"
+                      @onChange="handleChangePanelCondition"
+                    />
+                    <!-- 「比較する」. ジャンル規模,ジャンル情勢,ジャンル価格分布, の場合に表示する -->
+                    <div
+                      v-if="['1', '2', '7'].includes(tab)"
+                      class="grid-item-flex flex-end spacing"
+                      style="width: 100%"
+                    >
+                      <el-switch
+                        size="small"
+                        v-model="isComparisonActive"
+                        @change="handleComparisonChange"
+                      />
+                      <div class="switch-label">
+                        {{ $t('$stat_comparison_switch_label') }}
+                      </div>
+                    </div>
+                  </div>
                 </template>
               </div>
               <!--週次だけフォーム2つ-->
@@ -154,10 +172,7 @@
               class="form-col-md"
               :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
-              <div
-                class="field-wrapper standard-margin-bottom"
-                v-if="showList.length > 0"
-              >
+              <div class="field-wrapper mb10" v-if="showList.length > 0">
                 <div>
                   <label
                     class="field-label double"
@@ -286,7 +301,7 @@ export default {
       default: ''
     }
   },
-  emits: ['onChangeBasicState', 'onChangeMonthList'],
+  emits: ['onChangeBasicState', 'onChangeMonthList', 'onComparisonActivated'],
 
   setup(props, { emit, expose }) {
     const { locale } = useI18n()
@@ -331,7 +346,10 @@ export default {
             ? 30
             : props.condition.date_type === 'week_b'
             ? 2
-            : 1
+            : 1,
+        isComparisonActive:
+          cloneDeep(props.condition.isComparisonActive) || false,
+        isWeekToMonth: cloneDeep(props.condition.isWeekToMonth)
       }
     }
 
@@ -514,6 +532,32 @@ export default {
       emit('onChangeBasicState', { ...state })
     }
 
+    function handleComparisonChange(value) {
+      // 週次から月次に戻した時の不具合防止
+      if (state.isWeekToMonth) {
+        window.location.reload()
+      }
+      state.isComparisonActive = value
+      emit('onComparisonActivated', state)
+    }
+
+    onMounted(() => {
+      handleChangePanelCondition()
+    })
+
+    // 保存条件が適応された際に、stateを更新する
+    watch(
+      () => props.condition,
+      () => {
+        state.date_start = props.condition.date_start
+        state.date_end = props.condition.date_end
+        state.show_type = props.condition.show_type
+        state.segment_type = props.condition.segment_type
+        state.group_type = props.condition.group_type
+        state.price_segment_num = props.condition.price_segment_num
+      }
+    )
+
     const isPriceSegmentNumActivated = computed(() => {
       return (
         state.segment_type === 'price_segment' &&
@@ -526,12 +570,21 @@ export default {
     })
 
     function handlePeriodTypeChange(val) {
+      const prevDateType = state.date_type
       state.periodType = val
       const newDateType = TYPE_MAP[val] || DATE.MONTH
+
+      // 「週から月」への遷移かどうかを判定
+      state.isWeekToMonth =
+        prevDateType !== DATE.MONTH && newDateType === DATE.MONTH
+
       if (val === state.periodType && newDateType === state.date_type) {
         return
       }
       state.date_type = newDateType
+      if (newDateType !== 'month') {
+        state.isComparisonActive = false
+      }
       state.date_start = ''
       state.date_end = ''
       emit('onChangeBasicState', { ...state })
@@ -704,6 +757,7 @@ export default {
       showList,
       handleChangeShowType,
       handleChangePanelCondition,
+      handleComparisonChange,
       priceSegmentList,
       isPriceSegmentNumActivated,
       currentLang,
@@ -829,7 +883,25 @@ export default {
   }
 }
 
-.standard-margin-bottom {
+.grid-item-flex {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.flex-end {
+  justify-content: flex-end;
+}
+
+.spacing {
+  margin-bottom: 10px;
+}
+
+.switch-label {
+  font-size: 12px;
+}
+
+.mb10 {
   margin-bottom: 10px;
 }
 </style>

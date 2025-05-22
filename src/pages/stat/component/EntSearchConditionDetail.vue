@@ -36,6 +36,7 @@
                   v-model="keyword.key"
                   :placeholder="placeholderValue"
                   class="keyword-input"
+                  @input="onChangeDetailState"
                 ></el-input>
 
                 <div>
@@ -570,7 +571,7 @@ export default {
         state.sort_type = props.condition.sort_type
         state.keyword = props.condition.keyword
           ? props.condition.keyword
-          : {
+          : state.keyword || {
               key: '',
               value: {
                 have: '',

@@ -15,7 +15,6 @@
       @initializeMonthOption="initializeMonthOption"
     />
     <div class="right-content">
-      <NpsBanner />
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0">></span>
@@ -54,6 +53,7 @@
         <div class="mainBox">
           <EntSearchConditionPanel
             v-if="isFinished"
+            ref="entSearchConditionPanelRef"
             :tab="tab"
             :condition="condition"
             :market="market"
@@ -64,8 +64,10 @@
             :authVisibleMap="conditionRef.authVisibleMap"
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
+            @comparisonActivated="handleComparisonActivated"
             @setCondition="setCondition($event)"
             @setPanelConditionBeforeSearch="handleisSetPanelCondition"
+            @updateAlgorithm="updateAlgorithm"
           />
           <div>
             <ScaleIndex
@@ -142,7 +144,6 @@ import { useStore } from 'vuex'
 
 import { until } from '@vueuse/core'
 
-import NpsBanner from '../../../components/NpsBanner.vue'
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
 import HotItem from '../HotItem.vue'
@@ -190,8 +191,7 @@ export default {
     BrandAnalysisDialog,
     SelectedModeRadio,
     ConditionInitializer,
-    EntSearchConditionPanel,
-    NpsBanner
+    EntSearchConditionPanel
   },
   setup() {
     const TabType = {
@@ -220,6 +220,7 @@ export default {
       isFinished: false,
       conditionRef: null,
       saveSearchConditionRef: null,
+      entSearchConditionPanelRef: null,
       scaleRef: null,
       trendRef: null,
       hotShopRef: null,
@@ -541,6 +542,7 @@ export default {
         date_type: params.date_type,
         date_start: params.date_start,
         date_end: params.date_end,
+        isComparisonActive: params.isComparisonActive,
 
         maker_title: params.maker_title,
         shop_title: params.shop_title,
@@ -641,12 +643,9 @@ export default {
         state.isFinished = true
         getCategoryListArr($event)
       }
-      // ここで、子コンポーネントレンダリング完了を待つ
-      // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
-      // そうしないとConditionInitialzeでとってきたconditonしかもっていない
 
+      // 検索前に各子コンポーネントの初期値をEmitsさせてConditionに反映させる
       isDoneSetPanelCondition.value = false
-      // await nextTick()
       await until(isDoneSetPanelCondition).toBe(true)
       searchData($event)
       resetIsDoneSetPanelCondition()
@@ -976,8 +975,9 @@ export default {
     }
 
     function changeTabFromShopToScale(shopInfo) {
-      state.condition.shop_title = shopInfo.shop_title
-      state.condition.unique_shop_code = shopInfo.unique_shop_code
+      state.entSearchConditionPanelRef.state.shop_title = shopInfo.shop_title
+      state.entSearchConditionPanelRef.state.unique_shop_code =
+        shopInfo.unique_shop_code
       switchTab(TabType.SCALE)
     }
 
@@ -1007,6 +1007,15 @@ export default {
     }
     function resetIsDoneSetPanelCondition() {
       isDoneSetPanelCondition.value = false
+    }
+
+    function updateAlgorithm(val) {
+      state.condition.algorithm = val
+    }
+
+    function handleComparisonActivated(params) {
+      // 検索条件を更新する
+      setCondition(params)
     }
 
     const langStore = useStore()
@@ -1048,7 +1057,9 @@ export default {
       getInitialTagData,
       initializeMonthOption,
       setCondition,
-      handleisSetPanelCondition
+      handleisSetPanelCondition,
+      updateAlgorithm,
+      handleComparisonActivated
     }
   }
 }

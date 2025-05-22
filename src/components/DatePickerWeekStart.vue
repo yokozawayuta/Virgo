@@ -7,6 +7,7 @@
     :disabled-date="disabledDateIso"
     @change="onIsoChange"
     class="form-md"
+    :clearable="false"
   />
 </template>
 

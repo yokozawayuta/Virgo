@@ -1,14 +1,16 @@
 <template>
-  <div>
-    <span style="font-weight: bold">{{ $t('$mode') }}：</span>
-    <el-radio-group
-      v-model="selectedPlan"
-      @change="changeSelectedMode"
-      class="custom-radio-group"
-    >
-      <el-radio label="pro" class="custom-radio">Professional</el-radio>
-      <el-radio label="ent" class="custom-radio">Enterprise</el-radio>
-    </el-radio-group>
+  <div class="mode-container">
+    <div>
+      <span style="font-weight: bold">{{ $t('$mode') }}：</span>
+      <el-radio-group
+        v-model="selectedPlan"
+        @change="changeSelectedMode"
+        class="custom-radio-group"
+      >
+        <el-radio label="pro" class="custom-radio">Professional</el-radio>
+        <el-radio label="ent" class="custom-radio">Enterprise</el-radio>
+      </el-radio-group>
+    </div>
   </div>
 </template>
 
@@ -52,5 +54,10 @@ export default {
 <style>
 .custom-radio {
   margin-right: 10px;
+}
+
+.mode-container {
+  align-items: flex-end;
+  display: flex;
 }
 </style>

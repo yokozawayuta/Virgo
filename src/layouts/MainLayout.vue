@@ -595,7 +595,10 @@
       </q-page>
     </q-page-container>
 
-    <q-page-container :class="['container', 'mbgWhite']" v-else>
+    <q-page-container
+      :class="['container', 'mbgWhite', 'main-container']"
+      v-else
+    >
       <q-page class="page-padding">
         <router-view
           v-if="
@@ -605,19 +608,19 @@
           "
         />
         <router-view v-else :key="$route.fullPath" />
+
+        <div class="banner" v-if="showBanner">
+          <a
+            href="https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx"
+            target="_blank"
+          >
+            <img src="~assets/img/questionnaire-banner.png" height="60" />
+          </a>
+        </div>
       </q-page>
     </q-page-container>
     <!-- footer -->
     <q-footer class="footer row items-center">
-      <div class="col-3 vertical-center">
-        <img
-          class="logo b-pointer"
-          src="~assets/img/logoEC_white_landscape.png"
-          alt="Logo"
-          @click="scrollToTop"
-        />
-      </div>
-      <q-space />
       <a
         flat
         class="footer-btn"
@@ -699,6 +702,8 @@ import store from '@/store/index.js'
 import { initVuexCalculation } from '@/util/calculation.js'
 import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
+const SHOW_BANNER = true // バナーの表示非表示
+
 export default {
   name: 'MainLayout',
   components: {
@@ -720,7 +725,9 @@ export default {
     const setLanguage = (language) => {
       langStore.commit('lang/setLanguage', language)
     }
-    locale.value = langStore.state.lang.language ? langStore.state.lang.language : locale.value
+    locale.value = langStore.state.lang.language
+      ? langStore.state.lang.language
+      : locale.value
 
     const lang = ref(locale.value)
     const langDisplayMap = {
@@ -776,7 +783,7 @@ export default {
         url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`,
 
         url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`,
-        url_chat: 'https://chat.nint.jp/',
+        url_chat: 'https://chat.nint.jp/'
       }
     })
 
@@ -900,6 +907,10 @@ export default {
         handleAuth(resData)
         handleVersion(authRes.data.authVersion)
 
+        // ログイン成功時に userInfo として保存する
+        localStorage.setItem('userInfo', JSON.stringify(resData.info))
+        window.dispatchEvent(new Event('authTokenSet'));
+
         if (checkSimpleExpired()) {
           const res = await getNotices()
 
@@ -964,6 +975,7 @@ export default {
           }
         }
         allAuthLoaded.value = true
+        window.dispatchEvent(new Event('authTokenSet'));
       } else {
         clearLocalStorageExceptReadItem()
         await initAuth()
@@ -1512,7 +1524,9 @@ export default {
 
       lang,
       langDisplay,
-      clickLang
+      clickLang,
+
+      showBanner: SHOW_BANNER
     }
   }
 }
@@ -1742,5 +1756,15 @@ export default {
   margin-left: 10px;
   margin-right: 10px;
   width: 1px;
+}
+
+.main-container {
+  position: relative;
+}
+
+.banner {
+  position: absolute;
+  right: 10px;
+  top: 10px;
 }
 </style>

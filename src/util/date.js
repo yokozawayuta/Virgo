@@ -256,6 +256,99 @@ const disabledDatePurchase = (time) => {
   return time.getTime() < oneYearAgo.getTime() || time.getTime() > fiveDaysAgo.getTime()
 }
 
+/**
+ * start,end それぞれ前年の年月を返却する
+ *
+ * @example getYoyDate('2024-01', '2024-12') は { date_start: '2023-01', date_end: '2023-12' } となる
+ * @example getYoyDate('2023-01', '2024-12') は { date_start: '2022-01', date_end: '2023-12' } となる
+ * @example getYoyDate('2022-01', '2024-12') は { date_start: '2021-01', date_end: '2023-12' } となる
+ *
+ * @param start
+ * @param end
+ * @returns {{date_start: string, date_end: string}}
+ */
+const getYoyDate = (start, end) => {
+  const startDate = parseDate(start);
+  const endDate = parseDate(end);
+
+  // 開始年月と終了年月を1年前にする
+  const beginStart = { year: startDate.year - 1, month: startDate.month };
+  const beginEnd = { year: endDate.year - 1, month: endDate.month };
+
+  return {
+    date_start: formatDate(beginStart),
+    date_end: formatDate(beginEnd)
+  };
+}
+
+/**
+ * 直近の年月を返却する
+ *
+ * @example getRecentDate('2024-01', '2024-04') は { date_start: '2023-09', date_end: '2023-12' } となる
+ * @example getRecentDate('2024-10', '2024-12') は { date_start: '2024-07', date_end: '2024-09' } となる
+ * @example getRecentDate('2024-01', '2024-12') は { date_start: '2023-01', date_end: '2023-12' } となる
+ * @example getRecentDate('2023-01', '2024-12') は { date_start: '2022-01', date_end: '2023-12' } となる
+ * @example getRecentDate('2022-01', '2024-12') は { date_start: '2020-01', date_end: '2022-12' } となる
+ *
+ * @param start
+ * @param end
+ * @returns {{date_start: string, date_end: string}}
+ */
+const getRecentDate = (start, end) => {
+  const addMonths = (year, month, num) => {
+    let newYear = year;
+    let newMonth = month + num;
+    while (newMonth > 12) {
+      newMonth -= 12;
+      newYear += 1;
+    }
+    while (newMonth < 1) {
+      newMonth += 12;
+      newYear -= 1;
+    }
+    return { year: newYear, month: newMonth };
+  };
+
+  const startDate = parseDate(start);
+  const endDate = parseDate(end);
+
+  // 月数の計算
+  const monthDiff = (endDate.year - startDate.year) * 12 + (endDate.month - startDate.month) + 1;
+
+  // 比較期間の開始月を計算
+  const comparisonStart = addMonths(startDate.year, startDate.month, -monthDiff);
+
+  // 比較期間の終了月を計算
+  const comparisonEnd = addMonths(comparisonStart.year, comparisonStart.month, monthDiff - 1);
+
+  return {
+    date_start: formatDate(comparisonStart),
+    date_end: formatDate(comparisonEnd)
+  };
+}
+
+/**
+ * YYYY-MM 形式の文字列を YYYY と MM に分割する
+ *
+ * @param dateStr
+ * @returns {{year: *, month: *}}
+ */
+const parseDate = (dateStr) => {
+  const [year, month] = dateStr.split('-').map(Number);
+  return { year, month };
+};
+
+/**
+ * YYYY と MM の文字列を YYYY-MM 形式に結合する
+ *
+ * @param year
+ * @param month
+ * @returns {`${string}-${string}`}
+ */
+const formatDate = ({ year, month }) => {
+  const m = month < 10 ? `0${month}` : `${month}`;
+  return `${year}-${m}`;
+};
 
 export {
   getAddDate,
@@ -266,5 +359,7 @@ export {
   getNewestMonth,
   today,
   getCalcDate,
-  disabledDatePurchase
+  disabledDatePurchase,
+  getYoyDate,
+  getRecentDate,
 }
