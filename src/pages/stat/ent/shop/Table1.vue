@@ -175,6 +175,7 @@ export default {
       }
     ]
     const tableName2 = []
+
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
       if (!dataTmp || dataTmp.length === 0) {
@@ -213,7 +214,6 @@ export default {
             trendData[props.showType + '_' + 'share'],
             '-'
           )
-
           if (!xAxisHasGened) {
             geneDate.push(trendData.date)
           }
