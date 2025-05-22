@@ -30,9 +30,17 @@
               :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
               <div class="field-wrapper standard-margin-bottom">
-                <label class="field-label" style="line-height: 34px">
-                  {{ $t('$aggregationGranularity') }}
-                </label>
+                <el-tooltip
+                  class="box-item"
+                  :content="$t('$weeklyTooltip')"
+                  placement="bottom"
+                  effect="light"
+                  :offset="1"
+                >
+                  <label class="field-label" style="line-height: 34px">
+                    {{ $t('$aggregationGranularity') }}
+                  </label>
+                </el-tooltip>
                 <NCustomSelect
                   :model-value="periodType"
                   :dataList="periodOptions"
@@ -45,35 +53,44 @@
                 :class="currentLang == 'en-us' ? 'en-us' : ''"
               >
                 <label
-                  class="field-label"
-                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
-                  style="line-height: 34px"
+                  v-if="date_type === DATE.MONTH"
+                  class="field-label leading-34"
+                  :class="currentLang == 'en-us' ? 'en-us' : ''"
+                >
+                  {{ $t('$condition42') }}
+                </label>
+                <label
+                  v-else
+                  class="field-label leading-34"
+                  :class="currentLang == 'en-us' ? 'en-us' : ''"
                 >
                   {{ $t('$condition40') }}
                 </label>
-                <template v-if="periodType === 1">
+
+                <template v-if="date_type === DATE.WEEK_A">
                   <!--週次A-->
                   <DatePickerWeekStart
                     v-model:startDate="date_start"
                     :market="condition.market"
                     :monthList="monthList"
                     :periodType="periodType"
-                    class="form-md"
+                    class="form-md deep"
                     ref="startPicker"
                   />
                 </template>
-                <template v-if="periodType === 2">
+                <template v-if="date_type === DATE.WEEK_B">
                   <!--週次B-->
                   <DatePickerDateRangeStart
                     key="week-b-start"
                     v-model:startDate="date_start"
                     :market="condition.market"
                     :monthList="monthList"
-                    class="form-md"
+                    class="form-md deep"
                     @update:dateType="date_type = $event"
+                    ref="startPicker"
                   />
                 </template>
-                <template v-if="periodType === 30">
+                <template v-if="date_type === DATE.MONTH">
                   <!--月次-->
                   <DatePickerMonthRange
                     key="month"
@@ -92,40 +109,41 @@
               >
                 <!--週次A-->
                 <label
-                  v-if="periodType === 1"
+                  v-if="date_type === DATE.WEEK_A"
                   class="field-label"
-                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
+                  :class="currentLang == 'en-us' ? 'en-us' : ''"
                   style="line-height: 34px"
                 >
                   {{ $t('$condition41') }}
                 </label>
-                <template v-if="periodType === 1">
+                <template v-if="date_type === DATE.WEEK_A">
                   <DatePickerWeekEnd
                     v-model:endDate="date_end"
                     :market="condition.market"
                     :monthList="monthList"
                     :periodType="periodType"
                     :startDate="date_start"
-                    class="form-md"
+                    class="form-md deep"
+                    ref="endPicker"
                   />
                 </template>
                 <!--週次B-->
                 <label
-                  v-if="periodType === 2"
+                  v-if="date_type === DATE.WEEK_B"
                   class="field-label"
-                  :class="currentLang == 'en-us' ? 'en-us-80' : ''"
+                  :class="currentLang == 'en-us' ? 'en-us' : ''"
                   style="line-height: 34px"
                 >
                   {{ $t('$condition41') }}
                 </label>
-                <template v-if="periodType === 2">
+                <template v-if="date_type === DATE.WEEK_B">
                   <DatePickerDateRangeEnd
                     key="week-b-end"
                     :startDate="date_start"
                     v-model:endDate="date_end"
                     :market="condition.market"
                     :monthList="monthList"
-                    class="form-md"
+                    class="form-md deep"
                     @update:dateType="date_type = $event"
                     ref="endPicker"
                   />
@@ -133,7 +151,7 @@
               </div>
             </div>
             <div
-              class="form-col-sm"
+              class="form-col-md"
               :class="currentLang == 'en-us' ? 'en-us' : ''"
             >
               <div
@@ -143,7 +161,13 @@
                 <div>
                   <label
                     class="field-label double"
-                    :class="currentLang == 'en-us' ? 'en-us' : ''"
+                    :class="
+                      currentLang === 'en-us'
+                        ? 'en-us-90'
+                        : currentLang === 'zh-cn'
+                        ? 'zh-cn'
+                        : ''
+                    "
                   >
                     {{ $t('$salesEstimate') }}
                     <br />
@@ -166,14 +190,23 @@
                 </div>
               </div>
               <div class="field-wrapper-center" v-if="['1', '2'].includes(tab)">
-                <label class="field-label">
+                <label
+                  class="field-label"
+                  :class="
+                    currentLang === 'en-us'
+                      ? 'en-us-90'
+                      : currentLang === 'zh-cn'
+                      ? 'zh-cn'
+                      : ''
+                  "
+                >
                   {{ $t('$trend_index1') }}
                 </label>
                 <NSelect
                   v-model="segment_type"
                   :dataList="segmentList"
                   @change="handleChangePanelCondition"
-                  class="form-sm"
+                  class="form-sm deep"
                 ></NSelect>
               </div>
               <div class="field-wrapper-center" v-else-if="tab === '7'">
@@ -182,7 +215,7 @@
                   v-model="group_type"
                   :dataList="groupList"
                   @change="handleChangePanelCondition"
-                  class="form-sm"
+                  class="form-sm deep"
                 ></NSelect>
               </div>
             </div>
@@ -197,6 +230,7 @@ import { ref, reactive, toRefs, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import dayjs from 'dayjs'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import GenreSelector from '../component/GenreSelector.vue'
@@ -211,7 +245,6 @@ import Toggle from '@/components/Toggle.vue'
 import NCustomSelect from '@/components/form/NCustomSelect'
 import NSelect from '@/components/form/NSelect'
 import { getMonthsInRange } from '@/util/date.js'
-
 export default {
   name: 'EntSearchConditionBasic',
   components: {
@@ -255,7 +288,7 @@ export default {
   },
   emits: ['onChangeBasicState', 'onChangeMonthList'],
 
-  setup(props, { emit }) {
+  setup(props, { emit, expose }) {
     const { locale } = useI18n()
     const state = reactive(getInitialState(props))
     const endPicker = ref(null)
@@ -278,19 +311,19 @@ export default {
           {
             // 情報の集計粒度のリスト
             value: 1,
-            label: $t('$weekly') + 'A',
-            remark: $t('$52weeks') + ':' + $t('$monday') + '~' + $t('$sunday')
+            label: `${$t('$weekly')}A`,
+            remark: `${$t('$52weeks')}:${$t('$monday')}~${$t('$sunday')}`
           },
           {
             // 情報の集計粒度のリスト
             value: 2,
-            label: $t('$weekly') + 'B',
+            label: `${$t('$weekly')}B`,
             remark: $t('$freeSelect')
           },
           {
             value: 30, // 月次 月間統計の場合、日付形式は「DatePicker-ym」形式に設定させる
             label: $t('$monthly'),
-            remark: $t('$startOfMonth') + '~' + $t('$endOfMonth')
+            remark: `${$t('$startOfMonth')}~${$t('$endOfMonth')}`
           }
         ],
         periodType:
@@ -354,6 +387,18 @@ export default {
       }
     ]
 
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
+
+    const DATE = {
+      WEEK_A: TYPE_MAP[1],
+      WEEK_B: TYPE_MAP[2],
+      MONTH: TYPE_MAP[30]
+    }
+
     const selectedStartDate = computed({
       get: () => state.date_start,
       set: (newVal) => {
@@ -384,16 +429,42 @@ export default {
       resetSelectableMonthRange(selectedMenu.dateStart, selectedMenu.dateEnd)
       state.genreArr = newGenreArr
       emit('onChangeBasicState', { ...state })
+      // 通知
+      if (!state.date_start || !state.date_end) {
+        ElMessage.error($t('$failedToResetPeriod'))
+      } else {
+        ElMessage({
+          message: $t('$resetByChanges'),
+          duration: 3000,
+          type: 'info'
+        })
+      }
     }
 
     function resetSelectableMonthRange(dateStart, dateEnd) {
       const monthRange = getMonthsInRange(dateStart, dateEnd)
       state.genreMonthList = monthRange
-      if (!monthRange.find((month) => month === state.date_start)) {
-        state.date_start = monthRange[monthRange.length - 1]
-      }
-      if (!monthRange.find((month) => month === state.date_end)) {
-        state.date_end = monthRange[monthRange.length - 1]
+
+      if (state.date_type === DATE.MONTH) {
+        const normalizeMonth = (val) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(val)
+            ? dayjs(val, 'YYYY-MM-DD').format('YYYY-MM')
+            : val
+
+        const currStartMonth = normalizeMonth(state.date_start)
+        if (!monthRange.find((month) => month === currStartMonth)) {
+          state.date_start = monthRange[monthRange.length - 1]
+        }
+        const currEndMonth = normalizeMonth(state.date_end)
+        if (!monthRange.find((month) => month === currEndMonth)) {
+          state.date_end = monthRange[monthRange.length - 1]
+        }
+      } else if (state.date_type === DATE.WEEK_A) {
+        startPicker.value?.initDefaultDate()
+        endPicker.value?.initDefaultDate()
+      } else if (state.date_type === DATE.WEEK_B) {
+        startPicker.value?.reset()
+        endPicker.value?.initDefaultDate()
       }
     }
 
@@ -443,12 +514,6 @@ export default {
       emit('onChangeBasicState', { ...state })
     }
 
-    const TYPE_MAP = {
-      1: 'week_a', // 週次A
-      2: 'week_b', // 週次B
-      30: 'month' // 月次
-    }
-
     const isPriceSegmentNumActivated = computed(() => {
       return (
         state.segment_type === 'price_segment' &&
@@ -462,12 +527,25 @@ export default {
 
     function handlePeriodTypeChange(val) {
       state.periodType = val
-      state.date_type = TYPE_MAP[val] || 'month'
-
+      const newDateType = TYPE_MAP[val] || DATE.MONTH
+      if (val === state.periodType && newDateType === state.date_type) {
+        return
+      }
+      state.date_type = newDateType
       state.date_start = ''
       state.date_end = ''
       emit('onChangeBasicState', { ...state })
+      if (!state.periodType) {
+        ElMessage.error($t('$failedToResetType'))
+      } else {
+        ElMessage({
+          message: $t('$resetByPeriodType'),
+          duration: 3000,
+          type: 'info'
+        })
+      }
     }
+    expose({ handlePeriodTypeChange })
 
     function isValid7DayBlock(start, end) {
       const s = dayjs(start, 'YYYY-MM-DD')
@@ -548,25 +626,24 @@ export default {
           emit('onChangeBasicState', { ...state })
           return
         }
-        if (!state.date_end) return
         if (
           !isValid7DayBlock(newStart, state.date_end) &&
-          state.periodType !== 30
+          state.date_type !== DATE.MONTH
         ) {
           state.date_end = ''
-          endPicker.value?.reset()
+          endPicker.value?.initDefaultDate()
           emit('onChangeBasicState', { ...state })
-
           if (
             oldStart &&
             newStart &&
             oldStart.length !== newStart.length &&
-            state.periodType !== 30
+            state.date_type !== DATE.MONTH &&
+            state.date_type !== DATE.WEEK_A
           ) {
             state.date_start = ''
             state.date_end = ''
             startPicker.value?.reset()
-            endPicker.value?.reset()
+            endPicker.value?.initDefaultDate()
             emit('onChangeBasicState', { ...state })
           }
         }
@@ -581,10 +658,11 @@ export default {
           return
         }
         if (!state.date_start) return
-        if (state.periodType === 1 || state.periodType === 2) return
+        if (state.date_type === DATE.WEEK_A || state.date_type === DATE.WEEK_B)
+          return
         if (
           !isValid7DayBlock(state.date_start, newEnd) &&
-          state.periodType !== 30
+          state.date_type !== DATE.MONTH
         ) {
           const resetStart = dayjs(newEnd)
             .subtract(6, 'day')
@@ -614,6 +692,7 @@ export default {
       },
       { immediate: false }
     )
+
     return {
       ...toRefs(state),
       segmentList,
@@ -630,7 +709,8 @@ export default {
       currentLang,
       handlePeriodTypeChange,
       endPicker,
-      startPicker
+      startPicker,
+      DATE
     }
   }
 }
@@ -643,7 +723,7 @@ export default {
 
 .standard-flex {
   display: flex;
-  gap: 10px;
+  gap: 24px;
 }
 
 .form-col-lg {
@@ -658,7 +738,7 @@ export default {
   width: 240px;
 
   &.en-us {
-    width: 280px;
+    width: 260px;
   }
 }
 
@@ -674,8 +754,20 @@ export default {
   width: 180px;
 }
 
+:deep(.form-md.deep) {
+  width: 180px;
+}
+
 .form-sm {
-  width: 150px;
+  width: 170px;
+}
+
+:deep(.form-sm.deep) {
+  width: 170px;
+}
+
+.leading-34 {
+  line-height: 34px;
 }
 
 .field-wrapper {
@@ -703,12 +795,27 @@ export default {
 
   &.en-us {
     display: inline-block;
-    min-width: 90px;
+    min-width: 70px;
   }
 
   &.en-us-80 {
     display: inline-block;
     min-width: 80px;
+  }
+
+  &.en-us-90 {
+    display: inline-block;
+    min-width: 90px;
+  }
+
+  &.en-us-110 {
+    display: inline-block;
+    min-width: 110px;
+  }
+
+  &.zh-cn {
+    display: inline-block;
+    min-width: 50px;
   }
 }
 

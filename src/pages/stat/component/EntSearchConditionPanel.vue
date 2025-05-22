@@ -22,6 +22,7 @@
         :initialTagData="tagData"
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
+        ref="basicRef"
       />
       <EntSearchConditionFilter
         :condition="condition"
@@ -184,8 +185,21 @@ export default {
       }
     }
 
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
+
+    const DATE = {
+      WEEK_A: TYPE_MAP[1],
+      WEEK_B: TYPE_MAP[2],
+      MONTH: TYPE_MAP[30]
+    }
+
     const state = reactive(getInitialState(props))
     const saveDatas = ref([])
+    const basicRef = ref()
 
     watch(
       () => props.initialGenreData,
@@ -282,6 +296,13 @@ export default {
     // index 内部からの参照
     const updateCondition = (saveData) => {
       Object.assign(state, updateConditionUtil(state, saveData))
+      const map = {
+        week_a: 1,
+        week_b: 2,
+        month: 30
+      }
+      const num = map[saveData.date_type] || map.month
+      basicRef.value.handlePeriodTypeChange(num)
       handleSearch()
     }
 
@@ -351,12 +372,13 @@ export default {
         date_end: dateEnd,
         date_type: dateType
       } = state
-      const fmt = dateType === 'month' ? 'YYYY-MM' : 'YYYY-MM-DD'
+      const fmt = dateType === DATE.MONTH ? 'YYYY-MM' : 'YYYY-MM-DD'
       const start = dayjs(dateStart, fmt, true)
       const end = dayjs(dateEnd, fmt, true)
 
       if (!start.isValid() || !end.isValid() || start.isAfter(end)) {
-        ElMessage.error($t('$invalidPeriod') || '期間選択が不正です')
+        ElMessage.error($t('$invalidPeriod') + ':' + dateStart + '~' + dateEnd)
+
         return
       }
 
@@ -389,7 +411,7 @@ export default {
         return ''
       }
 
-      if (dateType === 'month') {
+      if (dateType === DATE.MONTH) {
         if (/^\d{4}-\d{2}$/.test(raw)) {
           return raw
         }
@@ -398,7 +420,7 @@ export default {
         }
         return raw
       }
-      if (dateType === 'week_a' || dateType === 'week_b') {
+      if (dateType === DATE.WEEK_A || dateType === DATE.WEEK_B) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
           return raw
         }
@@ -522,8 +544,8 @@ export default {
 
     async function handleClear() {
       // 基本項目のパラメータをクリア
-      state.date_start = cloneDeep(props.condition.date_start)
-      state.date_end = cloneDeep(props.condition.date_end)
+      state.date_type = DATE.MONTH
+      basicRef.value.handlePeriodTypeChange(30)
       state.genreData = null
       state.genreArr = [
         { cid_path: '', unique_key: '', title: $t('$condition5') }
@@ -588,7 +610,8 @@ export default {
       deleteSaveData,
       loadSaveData,
       handleChangeKeywordList,
-      handleClear
+      handleClear,
+      basicRef
     }
   }
 }

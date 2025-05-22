@@ -10,7 +10,7 @@
       class="q-mt-md"
     ></Line1>
     <Line2
-      v-if="finish && !loading"
+      v-if="finish && !loading && condition.date_type === 'month'"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"

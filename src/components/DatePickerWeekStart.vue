@@ -81,19 +81,21 @@ export default {
         emit('update:startDate', w)
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
         hasUserCleared.value = false
+        return
       }
       if (isFirstEndInit.value) {
         isFirstEndInit.value = false
         return
       }
       hasUserCleared.value = true
+      emit('update:startDate', '')
       emit('update:endDate', '')
     }
 
     function resetForm() {
       state.selectDate = ''
     }
-    expose({ reset: resetForm })
+    expose({ reset: resetForm, initDefaultDate })
 
     watch(
       () => [props.market, props.monthList, props.periodType],

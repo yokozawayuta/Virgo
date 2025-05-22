@@ -25,7 +25,7 @@ export default {
     monthList: { type: Array, default: () => [] }
   },
   emits: ['update:startDate', 'update:dateType'],
-  setup(props, { emit }) {
+  setup(props, { emit, expose }) {
     const state = reactive({
       singleDate: '',
       placeholder: $t('$weekPickerPlaceholder')
@@ -44,6 +44,17 @@ export default {
       initDefaultDate(daysBefore)
     }
 
+    function reset() {
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      const offset = daysBefore + 6
+      let d = dayjs().subtract(offset, 'day')
+      if (d.isBefore(validDateObj.start)) d = dayjs(validDateObj.start)
+      if (d.isAfter(validDateObj.end)) d = dayjs(validDateObj.end)
+      state.singleDate = d.toDate()
+      emit('update:startDate', d.format('YYYY-MM-DD'))
+      emit('update:dateType', 'week_b')
+    }
+
     function initDefaultDate(daysBefore) {
       const offset = daysBefore + 6
       let d = dayjs().subtract(offset, 'day')
@@ -53,6 +64,7 @@ export default {
       emit('update:startDate', d.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
+    expose({ reset, initDefaultDate })
 
     function onStartClear() {
       state.singleDate = null

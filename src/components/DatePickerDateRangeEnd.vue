@@ -5,7 +5,7 @@
     type="date"
     :placeholder="placeholder"
     :disabled-date="disabledDateRange"
-    :disabled="!startDate"
+    :disabled="!startLocal"
     @change="onEndChange"
     :cell-class-name="cellClassName"
     class="form-md"
@@ -80,7 +80,6 @@ export default {
       emit('update:endDate', d.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
-    expose({ reset: resetToStartPlus6 })
 
     function isValid7DayBlock(start, end) {
       const s = dayjs(start, 'YYYY-MM-DD')
@@ -109,7 +108,7 @@ export default {
       emit('update:endDate', d0.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
-    expose({ reset })
+    expose({ reset, resetToStartPlus6, initDefaultDate })
 
     function disabledDateRange(time) {
       const d = dayjs(time)
@@ -184,6 +183,9 @@ export default {
     watch(
       () => props.startDate,
       async (newStart) => {
+        if (newStart === '') {
+          return
+        }
         startLocal.value = newStart
         await nextTick()
         resetToStartPlus6()
@@ -201,7 +203,8 @@ export default {
       disabledDateRange,
       cellClassName,
       onEndChange,
-      resetToStartPlus6
+      resetToStartPlus6,
+      startLocal
     }
   }
 }
