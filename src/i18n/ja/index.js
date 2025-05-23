@@ -1,3 +1,4 @@
+import agreement from './agreement.js'
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
@@ -18,6 +19,7 @@ export default {
   ...personal,
   ...plan,
   ...numUnit,
+  ...agreement,
   // 报错msg
   $permissionDenied: '権限がありません',
   //
