@@ -78,6 +78,7 @@ import NTable from '@/components/NTable'
 import ResultFrame from '@/components/ResultFrame'
 import Tooltip from '@/components/Tooltip.vue'
 import store from '@/store/index.js'
+import { formatHeaderLabel } from '@/util/date'
 import { NDownLoad } from '@/util/download'
 import { statScatterOption } from '@/util/echartsOption'
 import { numFormat } from '@/util/numFormat'
@@ -451,6 +452,7 @@ export default {
         state.tableData.push(obj)
       })
     }
+
     function getChildren(dates) {
       const arr = []
       dates.forEach((item, index) => {
@@ -458,12 +460,7 @@ export default {
           width: 160,
           align: 'right',
           headerRender(h, scope) {
-            let formatted = ''
-            if (item.length === 7) {
-              formatted = item.substring(0, 7).replace('-', '')
-            } else {
-              formatted = item
-            }
+            const formatted = formatHeaderLabel(item)
             return <div>{formatted}</div>
           },
           render(h, scope) {

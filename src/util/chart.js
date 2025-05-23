@@ -99,8 +99,8 @@ const lineBaseOption = {
       color: '#000',
       interval: 0,
       formatter: function (value) {
-        if (value.length > 11) {
-          return value.slice(0, 11) + '...'
+        if (value.length > 21) {
+          return value.slice(0, 21) + '...'
         } else {
           return value
         }
