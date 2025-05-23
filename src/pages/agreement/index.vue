@@ -299,7 +299,7 @@ Nint 仕⼊（課⾦制、無料のトライアル版あり）
           href="https://www.nint.jp/corp/policy/privacy-policy/"
           target="_blank"
         >
-          {{ $t('privacyPolicy') }}
+          {{ $t('$privacyPolicy') }}
         </a>
       </div>
       <div>
@@ -307,7 +307,7 @@ Nint 仕⼊（課⾦制、無料のトライアル版あり）
           href="https://www.nint.jp/corp/policy/cookie-policy/"
           target="_blank"
         >
-          {{ $t('cookiePolicy') }}
+          {{ $t('$cookiePolicy') }}
         </a>
       </div>
     </div>
@@ -354,7 +354,8 @@ export default {
 }
 
 .agreement-page {
-  padding: 20px 0;
+  margin-bottom: 40px;
+  padding: 20px 10px;
 }
 
 .header-title {
