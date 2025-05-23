@@ -278,7 +278,10 @@ Nint 仕⼊（課⾦制、無料のトライアル版あり）
 
     <!-- Submit Button -->
     <div class="submit-area">
-      <el-button @click.prevent="agree">{{ $t('$agree') }}</el-button>
+      <div v-if="error" class="error-message">エラーが発生しました</div>
+      <el-button :loading="loading" @click.prevent="agree">
+        {{ $t('$agree') }}
+      </el-button>
     </div>
 
     <!-- Links Section -->
@@ -312,6 +315,7 @@ Nint 仕⼊（課⾦制、無料のトライアル版あり）
 </template>
 
 <script>
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { agreeRule } from '@/api/base.js'
@@ -319,17 +323,25 @@ export default {
   name: 'Index',
   setup() {
     const router = useRouter()
+    const error = ref(false)
+    const loading = ref(false)
     const agree = async () => {
+      loading.value = true
       try {
         await agreeRule()
         router.push('/')
       } catch (err) {
         console.error('API request error:', err)
+        error.value = true
+      } finally {
+        loading.value = false
       }
     }
 
     return {
-      agree
+      agree,
+      error,
+      loading
     }
   }
 }
@@ -371,5 +383,11 @@ export default {
 
 .submit-area {
   text-align: center;
+}
+
+/* Added error-message class */
+.error-message {
+  color: red;
+  margin-bottom: 10px;
 }
 </style>
