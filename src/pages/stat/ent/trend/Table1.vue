@@ -27,6 +27,7 @@ import { QIcon } from 'quasar'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import NTable from '@/components/NTable'
+import { formatHeaderLabel } from '@/util/date'
 import {
   numFormat,
   getXox,
@@ -99,19 +100,6 @@ export default {
       }
     ]
 
-    function getMondayOfISOWeek(year, week) {
-      const jan4 = new Date(Date.UTC(year, 0, 4))
-      const dayOfWeek = jan4.getUTCDay() === 0 ? 7 : jan4.getUTCDay()
-      const monday = new Date(jan4)
-      monday.setUTCDate(jan4.getUTCDate() - (dayOfWeek - 1) + (week - 1) * 7)
-      return monday
-    }
-    function fmt(d) {
-      const m = d.getUTCMonth() + 1
-      const day = d.getUTCDate()
-      return `${m}/${day}`
-    }
-
     function geneData() {
       const dataTmp = cloneDeep(props.data.list || [])
       if (props.data.total_data) {
@@ -150,16 +138,7 @@ export default {
             getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
             const raw = String(trendData.date) // "202519" など
-            let label = raw
-            if (/^\d{6}$/.test(raw)) {
-              const year = +raw.slice(0, 4)
-              const week = +raw.slice(4)
-              const start = getMondayOfISOWeek(year, week)
-              const end = new Date(start)
-              end.setUTCDate(start.getUTCDate() + 6) // 日曜まで
-
-              label = `${fmt(start)}~${fmt(end)}` // 例 "4/28~5/4"
-            }
+            const label = formatHeaderLabel(raw)
             geneDate.push({ raw, label })
           }
         })
