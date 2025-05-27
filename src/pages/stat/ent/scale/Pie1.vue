@@ -60,7 +60,7 @@
               v-if="comparisonData.list && comparisonData.list.length > 0"
               @mouseover="handleComparisonChartMouseover"
               @mouseout="handleComparisonChartMouseout"
-              @click.stop="handleChartClick"
+              @click="handleChartClick"
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
           </template>
@@ -132,7 +132,7 @@
               v-if="!showNoData"
               @mouseover="handleChartMouseover"
               @mouseout="handleChartMouseout"
-              @click.stop="handleChartClick"
+              @click="handleChartClick"
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
           </template>
