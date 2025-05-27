@@ -2,7 +2,7 @@
   <div>
     <ComparisonChartsCommonLayout :showComparisonChart="isComparisonActive">
       <template #comparison-chart>
-        <!-- 比較先のチャート -->
+        <!-- 過去期間のチャート -->
         <ChartFrame
           v-if="isComparisonActive"
           :chartId="compChartId"
@@ -58,6 +58,9 @@
               :id="compChartId + 'pie' + (containOther ? '1' : '0')"
               style="height: 510px; padding: 20px"
               v-if="comparisonData.list && comparisonData.list.length > 0"
+              @mouseover="handleComparisonChartMouseover"
+              @mouseout="handleComparisonChartMouseout"
+              @click.stop="handleChartClick"
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
           </template>
@@ -98,7 +101,7 @@
       </template>
 
       <template #main-chart>
-        <!-- 比較元(オリジナル)のチャート -->
+        <!-- 指定期間(オリジナル)のチャート -->
         <ChartFrame
           :chartId="chartId"
           @resize="resizeMainChart"
@@ -119,7 +122,7 @@
           <template #content>
             <div class="total">
               <template v-if="isComparisonActive">
-                {{ $t('$stat_comparison_specified_period') }}
+                {{ $t('$stat_comparison_specified_period') }}:{{ data.dates[0] }}〜{{ data.dates[data.dates.length - 1] }}
               </template>
             </div>
 
@@ -127,6 +130,9 @@
               :id="chartId + 'pie' + (containOther ? '1' : '0')"
               style="height: 510px; padding: 20px"
               v-if="!showNoData"
+              @mouseover="handleChartMouseover"
+              @mouseout="handleChartMouseout"
+              @click.stop="handleChartClick"
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
           </template>
@@ -230,6 +236,11 @@ export default {
       selectedComparisonOption: props.fetchedComparisonOption,
       getComparisonOptions,
       colorMap: {}, // カテゴリ名と色を紐づけるマップ
+      chartFocusedItem: null,
+      chartClickedItems: {
+        before: null,
+        current: null,
+      },
       mainResizeObserver: null,
       compResizeObserver: null
     })
@@ -245,6 +256,135 @@ export default {
           value: ComparisonOption.RECENT
         }
       ]
+    }
+
+    /**
+     * イベントタイプをチャートアクションタイプに変換する
+     *
+     * @param {string} eventType - イベントタイプ（mouseover, mouseout）
+     * @returns {string} - チャートアクションタイプ（highlight, downplay）
+     */
+    function convertEventTypeToActionType(eventType) {
+      const actionTypeMap = {
+        'mouseover': 'highlight',
+        'mouseout': 'downplay',
+      };
+
+      return actionTypeMap[eventType] || eventType;
+    }
+
+    /**
+     * チャートのマウスイベントを処理する共通関数
+     *
+     * @param {Object} sourceChartInstance - イベント発生元のチャートインスタンス
+     * @param {Object} targetChartInstance - ハイライト処理対象のチャートインスタンス
+     * @param {String} eventType - イベントタイプ
+     */
+    function handleChartEvent(sourceChartInstance, targetChartInstance, eventType) {
+      const { getMyChart } = sourceChartInstance
+      const sourceChart = getMyChart()
+
+      // ソースチャートが有効かチェック
+      if (!sourceChart || sourceChart.isDisposed()) {
+        return;
+      }
+
+      // イベントリスナーを登録
+      sourceChart.on(eventType, params => {
+        if (props.isComparisonActive && targetChartInstance) {
+          const { getMyChart } = targetChartInstance
+          const targetChart = getMyChart()
+
+          // ターゲットチャートが有効かチェック
+          if (!targetChart || targetChart.isDisposed()) {
+            return;
+          }
+
+          // イベントタイプに応じたアクションを実行
+          const actionType = convertEventTypeToActionType(eventType);
+
+          state.chartFocusedItem = params.name;
+
+          targetChart.dispatchAction({
+            type: actionType,
+            name: params.name
+          })
+        }
+      })
+    }
+
+    /**
+     * 指定期間チャートのマウスオーバーイベント処理
+     */
+    function handleChartMouseover() {
+      handleChartEvent(mainChartInstance, comparisonChartInstance, 'mouseover')
+    }
+
+    /**
+     * 指定期間チャートのマウスアウトイベント処理
+     */
+    function handleChartMouseout() {
+      handleChartEvent(mainChartInstance, comparisonChartInstance, 'mouseout')
+    }
+
+    /**
+     * 指定期間と過去期間チャートのクリックイベント処理
+     */
+    function handleChartClick() {
+      state.chartClickedItems.before = state.chartClickedItems.current;
+      state.chartClickedItems.current = state.chartFocusedItem;
+
+      resetChart(mainChartInstance);
+      resetChart(comparisonChartInstance);
+
+      setChart(mainChartInstance, state.chartClickedItems.current);
+      setChart(comparisonChartInstance, state.chartClickedItems.current);
+
+      if (state.chartClickedItems.before === state.chartClickedItems.current) {
+        resetChart(mainChartInstance);
+        resetChart(comparisonChartInstance);
+      }
+
+      if (state.chartClickedItems.before === state.chartClickedItems.current) {
+        state.chartClickedItems.before = null;
+        state.chartClickedItems.current = null;
+      }
+    }
+
+    /**
+     * 過去期間チャートのマウスオーバーイベント処理
+     */
+    function handleComparisonChartMouseover() {
+      handleChartEvent(comparisonChartInstance, mainChartInstance, 'mouseover')
+    }
+
+    /**
+     * 過去期間チャートのマウスアウトイベント処理
+     */
+    function handleComparisonChartMouseout() {
+      handleChartEvent(comparisonChartInstance, mainChartInstance, 'mouseout')
+    }
+
+    function resetChart(sourceInstance) {
+      const { getMyChart } = sourceInstance
+      const sourceChart = getMyChart()
+
+      sourceChart.getOption().series[0].data.forEach(item => {
+        sourceChart.dispatchAction({
+          type: 'unselect',
+          name: item.name,
+        });
+      })
+    }
+
+    function setChart(sourceInstance, itemName) {
+      const { getMyChart } = sourceInstance
+      const sourceChart = getMyChart()
+
+      sourceChart.dispatchAction({
+        type: 'select',
+        name: itemName,
+      });
     }
 
     const mainChartInstance = useChart({
@@ -436,17 +576,6 @@ export default {
       }
     )
 
-    // watch for changes in comparison data
-    watch(
-      () => props.comparisonData,
-      (newValue) => {
-        if (newValue.list?.length > 0 && props.isComparisonActive) {
-          drawChart(true)
-        }
-      },
-      { deep: true }
-    )
-
     // データが変更された時にカラーマップを更新
     watch(
       () => [props.data, props.comparisonData],
@@ -510,6 +639,11 @@ export default {
       emitDownload,
       emitComparisonDataDownload,
       getComparisonChartData,
+      handleChartMouseover,
+      handleChartMouseout,
+      handleChartClick,
+      handleComparisonChartMouseover,
+      handleComparisonChartMouseout,
       getAllAuth
     }
   }
