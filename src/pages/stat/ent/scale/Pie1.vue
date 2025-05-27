@@ -130,9 +130,11 @@
               :id="chartId + 'pie' + (containOther ? '1' : '0')"
               style="height: 510px; padding: 20px"
               v-if="!showNoData"
-              @mouseover="handleChartMouseover"
-              @mouseout="handleChartMouseout"
-              @click="handleChartClick"
+              v-on="isComparisonActive ? {
+                mouseover: handleChartMouseover,
+                mouseout: handleChartMouseout,
+                click: handleChartClick,
+              } : {}"
             ></div>
             <div v-else class="showNoData">{{ $t('$noData') }}</div>
           </template>
