@@ -345,9 +345,7 @@ export default {
       if (state.chartClickedItems.before === state.chartClickedItems.current) {
         resetChart(mainChartInstance);
         resetChart(comparisonChartInstance);
-      }
 
-      if (state.chartClickedItems.before === state.chartClickedItems.current) {
         state.chartClickedItems.before = null;
         state.chartClickedItems.current = null;
       }
