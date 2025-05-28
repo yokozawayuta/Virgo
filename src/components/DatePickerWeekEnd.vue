@@ -86,10 +86,10 @@ export default {
 
     function initDefaultDate() {
       if (startLocal.value) {
-        const monday = dayjs(startLocal.value, 'YYYY-MM-DD').startOf('isoWeek')
-        const formatted = monday.format('YYYY-MM-DD')
-        state.selectDate = formatted
-        emit('update:endDate', formatted)
+        const start = dayjs(startLocal.value, 'YYYY-MM-DD').startOf('isoWeek')
+        const end = start.add(6, 'day')
+        state.selectDate = start.format('YYYY-MM-DD')
+        emit('update:endDate', end.format('YYYY-MM-DD'))
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
       } else {
         const daysBefore = props.market === 'amazon' ? 5 : 3
@@ -158,8 +158,9 @@ export default {
 
     function onIsoChange(val) {
       if (val) {
-        const w = dayjs(val).format('YYYY-MM-DD')
-        emit('update:endDate', w)
+        const start = dayjs(val).startOf('isoWeek')
+        const end = start.add(6, 'day')
+        emit('update:endDate', end.format('YYYY-MM-DD'))
         emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
         hasUserCleared.value = false
         return
