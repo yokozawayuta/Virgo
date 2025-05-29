@@ -218,12 +218,12 @@ const condition = {
   $failedToResetType: '集計粒度の初期化に失敗しました。',
   $resetByPeriodType: '集計粒度の変更により日付をリセットします',
   $invalidMonth: '無効な月が渡されました',
-  $weekA: '週次A',
-  $weekB: '週次B',
+  $weekA: '週次（月曜〜日曜）',
+  $weekB: '週次（カスタム）',
   $month: '月次',
   $unknown: '不明',
   $weeklyTooltip:
-    '週次AはISO規格の52週で表示します。週次Bは任意の7日間単位で選択できます。月次は1ヶ月ごとに表示します。',
+    '週次（月曜〜日曜）はISO規格の52週で表示します。週次（カスタム）は任意の7日間単位で選択できます。月次は1ヶ月ごとに表示します。',
 
   // Algo
   $rakutenV2: 'ver2023',
