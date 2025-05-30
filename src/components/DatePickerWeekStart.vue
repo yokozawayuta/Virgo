@@ -36,8 +36,7 @@ export default {
     const formatTxt = computed(() => {
       if (!state.selectDate) return ''
       const start = dayjs(state.selectDate)
-      const end = start.isoWeekday(7)
-      return `${start.format('YY/M/D')}  -  ${end.format('YY/M/D')}`
+      return start.format('YYYY-MM-DD')
     })
 
     let startMonday = null
@@ -94,7 +93,6 @@ export default {
       }
       hasUserCleared.value = true
       emit('update:startDate', '')
-      emit('update:endDate', '')
     }
 
     function resetForm() {

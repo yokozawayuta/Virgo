@@ -23,7 +23,8 @@ export default {
     periodType: { type: [String, Number], default: 1 },
     market: { type: String, default: '' },
     monthList: { type: Array, default: () => [] },
-    startDate: { type: String, default: '' }
+    startDate: { type: String, default: '' },
+    endDate: { type: String, default: '' }
   },
   emits: ['update:endDate', 'update:dateType'],
   setup(props, { emit, expose }) {
@@ -38,7 +39,7 @@ export default {
       if (!state.selectDate) return ''
       const start = dayjs(state.selectDate)
       const end = start.isoWeekday(7)
-      return `${start.format('YY/M/D')}  -  ${end.format('YY/M/D')}`
+      return end.format('YYYY-MM-DD')
     })
 
     const startLocal = ref(props.startDate)
@@ -134,11 +135,29 @@ export default {
           initDefaultDate()
           isFirstSetup.value = false
         } else if (newStart && oldStart) {
-          state.selectDate = ''
-          emit('update:endDate', '')
+          const newStartDate = dayjs(newStart, 'YYYY-MM-DD').startOf('isoWeek')
+          const endDate = dayjs(state.selectDate, 'YYYY-MM-DD').startOf(
+            'isoWeek'
+          )
+          const weekDiff = Math.abs(newStartDate.diff(endDate, 'week'))
+          if (weekDiff <= 26) {
+            return
+          }
+          state.selectDate = newStartDate.format('YYYY-MM-DD')
+          emit('update:endDate', state.selectDate)
         }
       },
       { immediate: true }
+    )
+
+    watch(
+      () => props.endDate,
+      (newEnd) => {
+        if (newEnd) {
+          const startOfWeek = dayjs(newEnd, 'YYYY-MM-DD').startOf('isoWeek')
+          state.selectDate = startOfWeek.format('YYYY-MM-DD')
+        }
+      }
     )
 
     watch(
