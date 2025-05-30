@@ -46,6 +46,7 @@
                   :dataList="periodOptions"
                   class="form-md"
                   @update:model-value="handlePeriodTypeChange"
+                  :language="currentLang"
                 ></NCustomSelect>
               </div>
               <div
@@ -326,13 +327,13 @@ export default {
           {
             // 情報の集計粒度のリスト
             value: 1,
-            label: `${$t('$weekly')}A`,
-            remark: `${$t('$52weeks')}:${$t('$monday')}~${$t('$sunday')}`
+            label: `${$t('$weekA')}`,
+            remark: `${$t('$monday')}~${$t('$sunday')}`
           },
           {
             // 情報の集計粒度のリスト
             value: 2,
-            label: `${$t('$weekly')}B`,
+            label: `${$t('$weekB')}`,
             remark: $t('$freeSelect')
           },
           {
