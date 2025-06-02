@@ -67,13 +67,12 @@ export default {
       const monday = dayjs(time).startOf('isoWeek')
       if (monday.isBefore(validDate.startMonday)) return true
       if (startLocal.value) {
-        const year = +startLocal.value.slice(0, 4)
-        const week = +startLocal.value.slice(4)
-        const startMondayLocal = dayjs()
-          .year(year)
-          .isoWeek(week)
-          .startOf('isoWeek')
-        if (monday.isBefore(startMondayLocal)) return true
+        const startMondayLocal = dayjs(startLocal.value, 'YYYY-MM-DD').startOf(
+          'isoWeek'
+        )
+        if (monday.isBefore(startMondayLocal)) {
+          return true
+        }
       }
       if (monday.isAfter(validDate.limitMonday)) return true
       const daysBefore = props.market === 'amazon' ? 5 : 3
