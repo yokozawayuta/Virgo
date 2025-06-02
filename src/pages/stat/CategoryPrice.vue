@@ -821,13 +821,30 @@ export default {
                   }
                   chart.series.forEach(series => {
                     const targetSeries = chart.series.find(s => s.name === seriesName);
+
                     if (series.name === seriesName) {
                       switch (series.visible) {
                         case true:
+                          // クリックした項目以外を活性化する
+                          chart.series.forEach(series => {
+                            if (series && series.name !== seriesName) {
+                              series.setState('normal')
+                            }
+                          })
+
+                          // クリックした項目を非表示にする
                           series.hide()
                           targetSeries.hide();
                           break;
                         case false:
+                          // クリックした項目以外は非活性にする
+                          chart.series.forEach(series => {
+                            if (series && series.name !== seriesName) {
+                              series.setState('inactive')
+                            }
+                          })
+
+                          // クリックした項目を表示する
                           series.show();
                           targetSeries.show();
                           break;
