@@ -780,7 +780,7 @@ export default {
                     const points = [];
                     chart.series.forEach((series) => {
                       series.data.forEach((point) => {
-                        if (point.category === this.category) {
+                        if (series.visible && point.category === this.category) {
                           points.push(point);
                         }
                       })
@@ -821,7 +821,6 @@ export default {
                   }
                   chart.series.forEach(series => {
                     const targetSeries = chart.series.find(s => s.name === seriesName);
-
                     if (series.name === seriesName) {
                       switch (series.visible) {
                         case true:
