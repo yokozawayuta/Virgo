@@ -602,7 +602,7 @@ export default {
 
       switch (true) {
         case state.isComparisonActive && chartId === Charts.original:
-          texts = `${texts} ※${$t('$stat_comparison_specified_period')}`
+          texts = `${texts} ※${$t('$stat_comparison_specified_period')}:${ prop.condition?.date_start }〜${ prop.condition?.date_end }`
           break
         case state.isComparisonActive && chartId === Charts.comparison:
           texts = `${texts} ※${$t('$stat_comparison_past_period')}:${
