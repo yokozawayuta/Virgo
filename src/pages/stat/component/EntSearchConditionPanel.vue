@@ -22,6 +22,7 @@
         :initialTagData="tagData"
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
+        @onMonthlyReset="handleMonthlyReset"
         ref="basicRef"
         @onComparisonActivated="handleComparisonActivated"
       />
@@ -406,6 +407,16 @@ export default {
       emit('changeCondition', state)
     }
 
+    function handleMonthlyReset() {
+      state.isSearchButtonClicked = false
+      state.date_start = props.monthList.at(-1)
+      state.date_end = props.monthList.at(-1)
+      state.date_type = 'month'
+      reflectAlgorithmToStore()
+      saveKeywordListToLocalStorage()
+      emit('changeCondition', state)
+    }
+
     function handleReset() {
       const initialState = getInitialState()
       Object.assign(state, initialState)
@@ -630,6 +641,7 @@ export default {
       handleChangeFilterState,
       handleChangeDetailState,
       handleSearch,
+      handleMonthlyReset,
       handleReset,
       handleChangePriceMaxDisabled,
       handleCalculatePriceEnd,
