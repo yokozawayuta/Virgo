@@ -254,7 +254,8 @@ export default defineComponent({
     async function handleSearch(keyword) {
       try {
         const params = {
-          market: props.market,
+          // searchCategory() の amazon は amazontree です。
+          market: transformMarket(props.market),
           product_type: getProduceType(),
           keyword
         }
