@@ -182,7 +182,8 @@ export default defineComponent({
 
       try {
         const params = {
-          market: props.market,
+          // getAllList() の amazon は amazontree です。
+          market: transformMarket(props.market),
           product_type: getProduceType(),
           cid_path: menuItem.value
         }
