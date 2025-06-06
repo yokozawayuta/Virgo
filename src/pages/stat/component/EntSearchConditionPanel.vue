@@ -412,9 +412,6 @@ export default {
       state.date_start = props.monthList.at(-1)
       state.date_end = props.monthList.at(-1)
       state.date_type = 'month'
-      reflectAlgorithmToStore()
-      saveKeywordListToLocalStorage()
-      emit('changeCondition', state)
     }
 
     function handleReset() {
