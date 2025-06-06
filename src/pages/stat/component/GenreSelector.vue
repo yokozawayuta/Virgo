@@ -182,7 +182,7 @@ export default defineComponent({
 
       try {
         const params = {
-          market: props.market,
+          market: transformMarket(props.market),
           product_type: getProduceType(),
           cid_path: menuItem.value
         }
