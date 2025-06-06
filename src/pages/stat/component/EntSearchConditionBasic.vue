@@ -539,10 +539,6 @@ export default {
     }
 
     function handleComparisonChange(value) {
-      // 週次から月次に戻した時の不具合防止
-      if (state.isWeekToMonth) {
-        // window.location.reload()
-      }
       state.isComparisonActive = value
       emit('onComparisonActivated', state)
     }

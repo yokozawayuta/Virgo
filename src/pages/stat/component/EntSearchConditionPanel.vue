@@ -577,6 +577,20 @@ export default {
       }
     )
 
+    watch(
+      () => [state.date_start, state.date_end, state.date_type],
+      ([newStart, newEnd, newType], [oldStart, oldEnd, oldType]) => {
+        if (
+          newType === 'month' &&
+          newStart !== '' &&
+          newEnd !== '' &&
+          (newStart !== oldStart || newEnd !== oldEnd)
+        ) {
+          handleSearch()
+        }
+      }
+    )
+
     async function handleClear() {
       // 状況によっては、フリーズするため。
       if (state.isWeekToMonth) {
