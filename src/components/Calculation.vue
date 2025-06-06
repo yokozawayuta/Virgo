@@ -159,6 +159,8 @@ export default {
       getDefaultCalculation()
       // 监听缓存中指定key的值变化
 
+      console.log(calculationMap);
+
       window.addEventListener('storage', storageChangeHandle)
     })
     onUnmounted(() => {

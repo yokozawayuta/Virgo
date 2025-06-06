@@ -14,6 +14,9 @@ function useCalculation() {
     if (getAllAuth('AmazonCalculationV4')) {
       alist.push({ label: $t('$amazonV4'), value: 'v4' })
     }
+    if (getAllAuth('AmazonCalculationV5')) {
+      alist.push({ label: $t('$amazonV5'), value: 'v5' })
+    }
     const aDefault = getADefaultCalculation()
 
     const anetlist = []
@@ -131,11 +134,17 @@ function useCalculation() {
   function getADefaultCalculation() {
     const value = localStorage.getItem('aCalculation')
     const arr = []
+
+    if (getAllAuth('AmazonCalculationV4')) {
+      arr.push('v4')
+    }
+
     if (getAllAuth('AmazonCalculationV3')) {
       arr.push('v3')
     }
-    if (getAllAuth('AmazonCalculationV4')) {
-      arr.push('v4')
+
+    if (getAllAuth('AmazonCalculationV5')) {
+      arr.push('v5')
     }
     if (arr.length > 0) {
       if (arr.includes(value)) {
@@ -183,10 +192,12 @@ function getCalculationName(market, cal) {
     amazon: {
       v3: $t('$amazonV3'),
       v4: $t('$amazonV4'),
+      v5: $t('$amazonV5'),
     },
     amazontree: {
       v3: $t('$amazonV3'),
       v4: $t('$amazonV4'),
+      v5: $t('$amazonV5'),
     },
     amazonNet: {
       v3: $t('$amazonV3'),
@@ -207,8 +218,8 @@ function getDashboardDefaultValue(market) {
   const calMap = {
     rakuten: 'v2',
     yahoo: 'v2',
-    amazon: 'v3',
-    amazontree: 'v3',
+    amazon: 'v4',
+    amazontree: 'v4',
     amazonNet: 'v3'
   }
   return calMap[market]

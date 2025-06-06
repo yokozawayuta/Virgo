@@ -31,5 +31,9 @@ export function setCalculation(state, data) {
     amazontree: 'aCalculation',
     amazonNet: 'aCalculation'
   }
+
+  console.log(marketKey[data.market]);
+  console.log(data.calculation);
+
   window.localStorage.setItem(marketKey[data.market], data.calculation)
 }

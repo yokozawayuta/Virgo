@@ -281,6 +281,8 @@ export default defineComponent({
       if (market === 'amazontree') {
         market = 'amazon'
       }
+      console.log('??????');
+      console.log(store.state.example.calculation);
       return store.state.example.calculation[market]
     }
 
@@ -357,7 +359,8 @@ export default defineComponent({
         getAllAuth('RakutenStatEntController') ||
         getAllAuth('YahooStatEntController') ||
         getAllAuth('AmazonCalculationV3') ||
-        getAllAuth('AmazonCalculationV4')
+        getAllAuth('AmazonCalculationV4') ||
+        getAllAuth('AmazonCalculationV5')
     )
 
     function clearResult() {
