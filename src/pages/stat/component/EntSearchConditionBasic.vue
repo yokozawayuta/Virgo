@@ -302,7 +302,12 @@ export default {
       default: ''
     }
   },
-  emits: ['onChangeBasicState', 'onChangeMonthList', 'onComparisonActivated'],
+  emits: [
+    'onChangeBasicState',
+    'onChangeMonthList',
+    'onComparisonActivated',
+    'onMonthlyReset'
+  ],
 
   setup(props, { emit, expose }) {
     const { locale } = useI18n()
@@ -534,10 +539,6 @@ export default {
     }
 
     function handleComparisonChange(value) {
-      // 週次から月次に戻した時の不具合防止
-      if (state.isWeekToMonth) {
-        window.location.reload()
-      }
       state.isComparisonActive = value
       emit('onComparisonActivated', state)
     }
@@ -570,24 +571,34 @@ export default {
       return locale.value
     })
 
+    function mapPeriodToDateType(val) {
+      return TYPE_MAP[val] || DATE.MONTH
+    }
+
     function handlePeriodTypeChange(val) {
       const prevDateType = state.date_type
-      state.periodType = val
-      const newDateType = TYPE_MAP[val] || DATE.MONTH
+      const newDateType = mapPeriodToDateType(val)
+      if (prevDateType === newDateType) return
 
       // 「週から月」への遷移かどうかを判定
       state.isWeekToMonth =
         prevDateType !== DATE.MONTH && newDateType === DATE.MONTH
-
+      if (state.isWeekToMonth) {
+        emit('onMonthlyReset')
+      }
       if (val === state.periodType && newDateType === state.date_type) {
         return
       }
       state.date_type = newDateType
-      if (newDateType !== 'month') {
-        state.isComparisonActive = false
-      }
-      state.date_start = ''
-      state.date_end = ''
+      Object.assign(state, {
+        periodType: val,
+        date_type: newDateType,
+        date_start: '',
+        date_end: '',
+        isComparisonActive:
+          newDateType === DATE.MONTH ? state.isComparisonActive : false
+      })
+
       emit('onChangeBasicState', { ...state })
       if (!state.periodType) {
         ElMessage.error($t('$failedToResetType'))
