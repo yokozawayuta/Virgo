@@ -281,8 +281,6 @@ export default defineComponent({
       if (market === 'amazontree') {
         market = 'amazon'
       }
-      console.log('??????');
-      console.log(store.state.example.calculation);
       return store.state.example.calculation[market]
     }
 
