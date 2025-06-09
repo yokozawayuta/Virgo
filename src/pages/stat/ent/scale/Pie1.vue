@@ -311,6 +311,24 @@ export default {
             type: actionType,
             name: params.name
           })
+
+          // ツールチップの表示/非表示
+          switch (eventType) {
+            case 'mouseover':
+              // ツールチップを表示
+              targetChart.dispatchAction({
+                type: 'showTip',
+                name: params.name,
+                seriesIndex: 0
+              })
+              break;
+            case 'mouseout':
+              // ツールチップを非表示
+              targetChart.dispatchAction({
+                type: 'hideTip'
+              })
+              break;
+          }
         }
       })
     }
