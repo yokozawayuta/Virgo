@@ -439,7 +439,6 @@ export default {
 
     function handleSelectGenre(selectedMenu, menuArr) {
       state.genreData = selectedMenu
-
       const newGenreArr = menuArr.map((item) => ({
         cid_path: item.value,
         unique_key: item.uniqueKey,
@@ -456,12 +455,6 @@ export default {
       // 通知
       if (!state.date_start || !state.date_end) {
         ElMessage.error($t('$failedToResetPeriod'))
-      } else {
-        ElMessage({
-          message: $t('$resetByChanges'),
-          duration: 3000,
-          type: 'info'
-        })
       }
     }
 
@@ -469,26 +462,54 @@ export default {
       const monthRange = getMonthsInRange(dateStart, dateEnd)
       state.genreMonthList = monthRange
 
-      if (state.date_type === DATE.MONTH) {
-        const normalizeMonth = (val) =>
-          /^\d{4}-\d{2}-\d{2}$/.test(val)
-            ? dayjs(val, 'YYYY-MM-DD').format('YYYY-MM')
-            : val
+      const normalizeToMonth = (val) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(val)
+          ? dayjs(val, 'YYYY-MM-DD').format('YYYY-MM')
+          : val
 
-        const currStartMonth = normalizeMonth(state.date_start)
-        if (!monthRange.find((month) => month === currStartMonth)) {
-          state.date_start = monthRange[monthRange.length - 1]
+      const baseMonthList = state.genreMonthList ?? state.monthList
+      const extendedMonthList = Array.from(
+        new Set([
+          ...baseMonthList,
+          dayjs().subtract(1, 'month').format('YYYY-MM'),
+          dayjs().format('YYYY-MM')
+        ])
+      )
+
+      if (state.date_type === DATE.MONTH) {
+        const currStartMonth = normalizeToMonth(state.date_start)
+        if (!baseMonthList.includes(currStartMonth)) {
+          state.date_start = baseMonthList[baseMonthList.length - 1]
         }
-        const currEndMonth = normalizeMonth(state.date_end)
-        if (!monthRange.find((month) => month === currEndMonth)) {
-          state.date_end = monthRange[monthRange.length - 1]
+        const currEndMonth = normalizeToMonth(state.date_end)
+        if (!baseMonthList.includes(currEndMonth)) {
+          state.date_end = baseMonthList[baseMonthList.length - 1]
         }
-      } else if (state.date_type === DATE.WEEK_A) {
-        startPicker.value?.initDefaultDate()
-        endPicker.value?.initDefaultDate()
-      } else if (state.date_type === DATE.WEEK_B) {
-        startPicker.value?.reset()
-        endPicker.value?.initDefaultDate()
+      } else if (
+        state.date_type === DATE.WEEK_A ||
+        state.date_type === DATE.WEEK_B
+      ) {
+        const currStartMonth = normalizeToMonth(state.date_start)
+        const currEndMonth = normalizeToMonth(state.date_end)
+
+        const isStartOutOfRange = !extendedMonthList.includes(currStartMonth)
+        const isEndOutOfRange = !extendedMonthList.includes(currEndMonth)
+
+        if (isStartOutOfRange || isEndOutOfRange) {
+          if (state.date_type === DATE.WEEK_A) {
+            startPicker.value?.initDefaultDate()
+            endPicker.value?.initDefaultDate()
+          } else if (state.date_type === DATE.WEEK_B) {
+            startPicker.value?.reset()
+            endPicker.value?.initDefaultDate()
+          }
+
+          ElMessage({
+            message: $t('$resetByChanges'),
+            duration: 3000,
+            type: 'info'
+          })
+        }
       }
     }
 
