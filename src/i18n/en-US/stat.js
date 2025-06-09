@@ -220,7 +220,7 @@ const condition = {
   $yahooV3: 'ver2024 (Beta)',
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024',
-  $amazonV5: 'ver2025',
+  $amazonV5: 'ver2025 (Beta)',
 
   $mode: 'Mode',
   $search_startDate: 'Start Date',
