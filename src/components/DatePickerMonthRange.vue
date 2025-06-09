@@ -82,23 +82,23 @@ export default {
       () => props.monthList,
       (months) => {
         if (!months.length) return
-        validMonthObj.start = dayjs(months[0])
-          .startOf('month')
-          .format('YYYY-MM-DD')
-        validMonthObj.end = dayjs(months.at(-1))
-          .endOf('month')
-          .format('YYYY-MM-DD')
-
-        state.defaultDate = [
-          dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
-          validMonthObj.end
-        ]
-        const endMonth = dayjs(validMonthObj.end, 'YYYY-MM-DD').format(
-          'YYYY-MM'
-        )
-        const startMonth = endMonth
-        state.selectMonth = [startMonth, endMonth]
         if (isFirstSetup.value) {
+          validMonthObj.start = dayjs(months[0])
+            .startOf('month')
+            .format('YYYY-MM-DD')
+          validMonthObj.end = dayjs(months.at(-1))
+            .endOf('month')
+            .format('YYYY-MM-DD')
+
+          state.defaultDate = [
+            dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
+            validMonthObj.end
+          ]
+          const endMonth = dayjs(validMonthObj.end, 'YYYY-MM-DD').format(
+            'YYYY-MM'
+          )
+          const startMonth = endMonth
+          state.selectMonth = [startMonth, endMonth]
           onChange(state.selectMonth)
           isFirstSetup.value = false
         }
