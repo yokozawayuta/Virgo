@@ -130,20 +130,36 @@ export default {
         startLocal.value = newStart
         updateValidDateObj()
         await nextTick()
+
+        const startDateObj = newStart
+          ? dayjs(newStart, 'YYYY-MM-DD').startOf('isoWeek')
+          : null
+        const currentEndDateObj = state.selectDate
+          ? dayjs(state.selectDate, 'YYYY-MM-DD').startOf('isoWeek')
+          : null
+
         if (isFirstSetup.value) {
           initDefaultDate()
           isFirstSetup.value = false
-        } else if (newStart && oldStart) {
-          const newStartDate = dayjs(newStart, 'YYYY-MM-DD').startOf('isoWeek')
-          const endDate = dayjs(state.selectDate, 'YYYY-MM-DD').startOf(
-            'isoWeek'
-          )
-          const weekDiff = Math.abs(newStartDate.diff(endDate, 'week'))
-          if (weekDiff <= 26) {
-            return
+        } else if (startDateObj && currentEndDateObj) {
+          const diffWeeks = startDateObj.diff(currentEndDateObj, 'week')
+
+          if (diffWeeks > 0) {
+            const corrected = startDateObj.add(1, 'week')
+            state.selectDate = corrected.format('YYYY-MM-DD')
+            emit('update:endDate', corrected.add(6, 'day').format('YYYY-MM-DD'))
+          } else {
+            const weekDiff = Math.abs(
+              startDateObj.diff(currentEndDateObj, 'week')
+            )
+            if (weekDiff > 26) {
+              state.selectDate = startDateObj.format('YYYY-MM-DD')
+              emit(
+                'update:endDate',
+                startDateObj.add(6, 'day').format('YYYY-MM-DD')
+              )
+            }
           }
-          state.selectDate = newStartDate.format('YYYY-MM-DD')
-          emit('update:endDate', state.selectDate)
         }
       },
       { immediate: true }

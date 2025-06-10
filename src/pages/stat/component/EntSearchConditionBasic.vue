@@ -495,7 +495,15 @@ export default {
         const isStartOutOfRange = !extendedMonthList.includes(currStartMonth)
         const isEndOutOfRange = !extendedMonthList.includes(currEndMonth)
 
-        if (isStartOutOfRange || isEndOutOfRange) {
+        const gapTooLargeOrReversed = (() => {
+          if (!state.date_start || !state.date_end) return false
+          const start = dayjs(state.date_start, 'YYYY-MM-DD')
+          const end = dayjs(state.date_end, 'YYYY-MM-DD')
+          const diff = end.diff(start, 'day')
+          return diff < 0 || diff > 183
+        })()
+
+        if (isStartOutOfRange || isEndOutOfRange || gapTooLargeOrReversed) {
           if (state.date_type === DATE.WEEK_A) {
             startPicker.value?.initDefaultDate()
             endPicker.value?.initDefaultDate()
