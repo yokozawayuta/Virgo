@@ -2,7 +2,7 @@
   <div>
     <ComparisonChartsCommonLayout :showComparisonChart="isComparisonActive">
       <template #comparison-chart>
-        <!-- 比較対象のチャート -->
+        <!-- 過去期間のチャート -->
         <ChartFrame
           v-if="isComparisonActive"
           :chartId="compChartId"
@@ -65,7 +65,7 @@
       </template>
 
       <template #main-chart>
-        <!-- 比較元（オリジナル）のチャート -->
+        <!-- 指定期間のチャート -->
         <ChartFrame
           :chartId="chartId"
           @resize="resizeMainChart"
@@ -88,7 +88,7 @@
           <template #content>
             <div class="chart-title">
               <template v-if="isComparisonActive">
-                {{ $t('$stat_comparison_specified_period') }}
+                {{ $t('$stat_comparison_specified_period') }}:{{ data.dates[0] }}〜{{ data.dates[data.dates.length - 1] }}
               </template>
             </div>
 
@@ -107,6 +107,7 @@
 <script>
 import { reactive, toRefs, onMounted, onBeforeUnmount, watch } from 'vue'
 
+import * as echarts from 'echarts'
 import { cloneDeep } from 'lodash'
 
 import { symbolList } from '../../component/lineSymbol.js'
@@ -341,7 +342,96 @@ export default {
       return height + 40
     }
 
-    onMounted(() => {
+    /**
+     * 指定期間と過去期間チャートを同期
+     */
+    function synchronizeCharts() {
+      const mainChart = mainChartInstance.getMyChart();
+      const compChart = comparisonChartInstance.getMyChart();
+
+      if (!mainChart || !compChart) {
+        return;
+      }
+
+      mainChart.group = state.chartId;
+      compChart.group = state.chartId;
+      echarts.connect(state.chartId);
+
+      // カスタムイベントハンドラを設定
+      setHighlightEvents(mainChart, compChart);
+      setHighlightEvents(compChart, mainChart);
+    }
+
+    /**
+     * 折れ線にマウスオーバーした際のハイライト同期イベントを設定
+     */
+    function setHighlightEvents(sourceChart, targetChart) {
+      sourceChart.getZr().on('mouseover', 'series', (event) => {
+        // ターゲット要素があるか確認
+        if (event.target) {
+          if (event.target.type === 'rect' || event.target.constructor.name === 'Rect') {
+            return; // legend はスキップ
+          }
+
+          // findComponents を使用して series 情報を取得
+          const seriesInfo = sourceChart.getModel().findComponents(
+            { mainType: 'series' },
+            (series) => {
+              return series.__viewId === event.target.__zr.storage._roots[event.target.id].parent.__ecComponentInfo.id;
+            }
+          );
+
+          if (seriesInfo && seriesInfo.length > 0) {
+            let el = event.target;
+            // __ecComponentInfo をもつ親ノードを見つけるまでさかのぼる
+            while (!el.__ecComponentInfo) {
+              el = el.parent;
+            }
+            if (!el) {
+              return;
+            }
+            const ecInfo = el.__ecComponentInfo;
+
+            const seriesName = seriesInfo[ecInfo.index].name;
+
+            // 全ての series を一旦非強調表示にする
+            const allSeriesNames = targetChart.getOption().series.map(s => s.name);
+            allSeriesNames.forEach(name => {
+              if (name !== seriesName) {
+                targetChart.dispatchAction({
+                  type: 'downplay',
+                  seriesName: name
+                });
+              }
+            });
+
+            // マウスオーバーした series を強調表示する
+            targetChart.dispatchAction({
+              type: 'highlight',
+              seriesName: seriesName
+            });
+          }
+        }
+      });
+
+      // マウスアウト時に全ての series を通常表示に戻す
+      sourceChart.getZr().on('mouseout', (event) => {
+        if (!event.target) {
+          return;
+        }
+
+        // 全ての series を非強調表示にする
+        const allSeriesNames = targetChart.getOption().series.map(s => s.name);
+        allSeriesNames.forEach(name => {
+            targetChart.dispatchAction({
+              type: 'downplay',
+              seriesName: name
+            });
+        });
+      });
+    }
+
+    onMounted( () => {
       // カラーとシンボルマップを生成する
       const maps = generateMaps()
       state.colorMap = maps.colorMap
@@ -351,6 +441,10 @@ export default {
 
       if (props.comparisonData.list?.length > 0) {
         drawChart(true)
+
+        setTimeout(() => {
+          synchronizeCharts();
+        }, 100);
       }
     })
 
