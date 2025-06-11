@@ -189,7 +189,21 @@ export default {
         }
         startLocal.value = newStart
         await nextTick()
-        resetToStartPlus6()
+
+        const end = state.endDate ? dayjs(state.endDate) : null
+
+        const start = dayjs(newStart, 'YYYY-MM-DD')
+        const validUntil = start.add(6, 'month').endOf('day')
+
+        const isValid =
+          !!end &&
+          end.isSameOrAfter(start) &&
+          end.isSameOrBefore(validUntil) &&
+          isValid7DayBlock(start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD'))
+
+        if (!isValid) {
+          resetToStartPlus6()
+        }
       },
       { immediate: true, flush: 'post' }
     )
