@@ -469,6 +469,31 @@ export default {
       }
     )
 
+    /**
+     * 指定期間チャートの series 順序に合わせて, 過去期間チャートの series をソートする
+     *
+     * @param {Array} seriesData - ソート対象となる過去期間チャートの series データ
+     * @param {Array} mainSeriesData - 基準となる指定期間チャートの series データ
+     * @returns {Array} - ソート済みの series データ
+     */
+    function sortComparisonChartSeries(seriesData, mainSeriesData) {
+      // メインチャートの series 名とインデックスのマップを作成
+      const mainSeriesOrder = {};
+      mainSeriesData.forEach((series, index) => {
+        mainSeriesOrder[series.name] = index;
+      });
+
+      // 比較チャートの series をメインチャートの順序に合わせてソート
+      return seriesData.sort((a, b) => {
+        // メインチャートに存在する series を優先する
+        const aIndex = mainSeriesOrder[a.name] !== undefined ? mainSeriesOrder[a.name] : Number.MAX_SAFE_INTEGER;
+        const bIndex = mainSeriesOrder[b.name] !== undefined ? mainSeriesOrder[b.name] : Number.MAX_SAFE_INTEGER;
+
+        // メインチャートの順序に基づいてソート
+        return aIndex - bIndex;
+      });
+    }
+
     function drawChart(isCompDrawing = false) {
       let chartInstance
       let listData
@@ -493,9 +518,24 @@ export default {
         chartInstance
 
       const { legend, seriesData, xAxisData } = geneData(listData)
-      option.series = seriesData
-      option.xAxis.data = xAxisData
-      state.legend = legend
+
+      if (isCompDrawing && mainChartInstance.getMyChart()) {
+        // 指定期間チャートの series を取得
+        const mainChart = mainChartInstance.getMyChart();
+        const mainSeriesData = mainChart.getOption().series;
+
+        // 過去期間チャートの series 順序をソートする
+        option.series = sortComparisonChartSeries(seriesData, mainSeriesData);
+        option.legend = {
+          ...option.legend,
+          data: legend.map(item => item.title || item.name)
+        };
+      } else {
+        option.series = seriesData;
+        state.legend = legend;
+      }
+
+      option.xAxis.data = xAxisData;
 
       mergeOption(option)
 

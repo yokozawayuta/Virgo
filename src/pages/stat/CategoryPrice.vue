@@ -740,6 +740,20 @@ export default {
           headerFormat:
             '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
           footerFormat: '</tbody></table></div>',
+          formatter: function () {
+            // カラーマップにもとづいて色を設定する
+            const begin = `<div class="toolTip-table-div"><div class="toolTip-title">${this.points[0].key}</div><table><tbody>`;
+
+            let s = '';
+            this.points.forEach(point => {
+              const seriesName = point.series.name;
+              const color = state.colorMap[seriesName] || point.series.color;
+              s += `<tr><td style="color:${color}">${seriesName}：</td><td>${Highcharts.numberFormat(point.y, 2)}%</td></tr>`;
+            });
+
+            const end = '</tbody></table></div>';
+            return begin + s + end;
+          },
           valueDecimals: 2 // 数据值保留小数位数
         },
         xAxis: {
