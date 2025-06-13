@@ -3,7 +3,7 @@
     <ResultFrame>
       <ComparisonChartsCommonLayout :showComparisonChart="isComparisonActive">
         <template #comparison-chart>
-          <!-- 比較チャート -->
+          <!-- 過去期間のチャート -->
           <ChartFrame
             :chartId="Comparison"
             @resize="resize"
@@ -51,7 +51,7 @@
         </template>
 
         <template #main-chart>
-          <!-- オリジナルのチャート -->
+          <!-- 指定期間のチャート -->
           <ChartFrame
             :chartId="Original"
             @resize="resize"
@@ -602,7 +602,7 @@ export default {
 
       switch (true) {
         case state.isComparisonActive && chartId === Charts.original:
-          texts = `${texts} ※${$t('$stat_comparison_specified_period')}`
+          texts = `${texts} ※${$t('$stat_comparison_specified_period')}:${ prop.condition?.date_start }〜${ prop.condition?.date_end }`
           break
         case state.isComparisonActive && chartId === Charts.comparison:
           texts = `${texts} ※${$t('$stat_comparison_past_period')}:${
@@ -672,7 +672,60 @@ export default {
         },
         chart: {
           type: 'variwide',
-          renderTo: containerId
+          renderTo: containerId,
+          events: {
+            // 凡例のマウスオーバーとマウスアウト処理
+            load: function (e) {
+              e.preventDefault();
+
+              // https://qiita.com/KazuyoshiGoto/items/6c3164248d5cc19bd299
+
+              this.legend.allItems.forEach(item => Highcharts.addEvent(item.legendItem.group.element,
+                'mouseover',
+                function (e) {
+                  const seriesName = item.name;
+
+                  Highcharts.charts.forEach(chart => {
+                    if (! chart) {
+                      return;
+                    }
+                    const targetSeries = chart.series.find(s => s.name === seriesName);
+
+                    if (!targetSeries) {
+                      return;
+                    }
+
+                    chart.series.forEach(series => {
+                      if (series) {
+                        series.setState('inactive')
+                      }
+                    })
+
+                    targetSeries.setState('hover');
+                  })
+                }
+              ));
+
+              this.legend.allItems.forEach(item => Highcharts.addEvent(item.legendItem.group.element,
+                'mouseout',
+                function (e) {
+                  Highcharts.charts.forEach(chart => {
+                    if (!chart) {
+                      return;
+                    }
+                    chart.series.forEach(series => {
+                      if (!series) {
+                        return;
+                      }
+                      series.setState();
+                    })
+                    chart.tooltip.hide();
+                  })
+
+                }
+              ));
+            },
+          },
         },
         title: {
           text: texts,
@@ -687,6 +740,20 @@ export default {
           headerFormat:
             '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
           footerFormat: '</tbody></table></div>',
+          formatter: function () {
+            // カラーマップにもとづいて色を設定する
+            const begin = `<div class="toolTip-table-div"><div class="toolTip-title">${this.points[0].key}</div><table><tbody>`;
+
+            let s = '';
+            this.points.forEach(point => {
+              const seriesName = point.series.name;
+              const color = state.colorMap[seriesName] || point.series.color;
+              s += `<tr><td style="color:${color}">${seriesName}：</td><td>${Highcharts.numberFormat(point.y, 2)}%</td></tr>`;
+            });
+
+            const end = '</tbody></table></div>';
+            return begin + s + end;
+          },
           valueDecimals: 2 // 数据值保留小数位数
         },
         xAxis: {
@@ -710,6 +777,35 @@ export default {
             stacking: 'normal'
           },
           series: {
+            point: {
+              events: {
+                // チャートのマウスオーバー処理
+                mouseOver: function (e) {
+                  // e.preventDefault();
+
+                  Highcharts.charts.forEach(chart => {
+                    if (!chart) {
+                      return;
+                    }
+                    if (containerId === chart.renderTo.id) {
+                      return;
+                    }
+
+                    const points = [];
+                    chart.series.forEach((series) => {
+                      series.data.forEach((point) => {
+                        if (series.visible && point.category === this.category) {
+                          points.push(point);
+                        }
+                      })
+
+                    })
+                    chart.tooltip.refresh(points);
+                  })
+                },
+              },
+            },
+
             events: {
               click: function (e) {
                 const jumpName = e.point.series.name
@@ -725,6 +821,63 @@ export default {
                     openDialogWithMaker(jumpName, price[0], price[1])
                   }
                 }
+              },
+
+              // 凡例のクリック処理
+              legendItemClick: function (e) {
+                e.preventDefault();
+
+                const seriesName = this.name;
+
+                Highcharts.charts.forEach(chart => {
+                  if (!chart) {
+                    return;
+                  }
+                  chart.series.forEach(series => {
+                    const targetSeries = chart.series.find(s => s.name === seriesName);
+
+                    if (series.name === seriesName) {
+                      switch (series.visible) {
+                        case true:
+                          // クリックした項目以外を活性化する
+                          chart.series.forEach(series => {
+                            if (series && series.name !== seriesName) {
+                              series.setState('normal')
+                            }
+                          })
+
+                          // クリックした項目を非表示にする
+                          series.hide()
+                          targetSeries.hide();
+                          break;
+                        case false:
+                          // クリックした項目以外は非活性にする
+                          chart.series.forEach(series => {
+                            if (series && series.name !== seriesName) {
+                              series.setState('inactive')
+                            }
+                          })
+
+                          // クリックした項目を表示する
+                          series.show();
+                          targetSeries.show();
+                          break;
+                      }
+                    }
+                  })
+                })
+              },
+
+              // チャートのマウスアウト処理
+              mouseOut: function (e) {
+                e.preventDefault();
+
+                Highcharts.charts.forEach(chart => {
+                  if (! chart) {
+                    return;
+                  }
+                  chart.tooltip.hide();
+                });
               }
             }
           }
