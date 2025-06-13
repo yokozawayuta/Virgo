@@ -2,7 +2,7 @@
   <div class="agreement-page">
     <!-- Header Section -->
     <div class="agreement-main-content">
-      <a href="/"><img src="~assets/img/logo.png" height="60" /></a>
+      <a href="/v/dashboard"><img src="~assets/img/logo.png" height="60" /></a>
     </div>
     <div class="header-title">
       <p class="agreement-main-content">{{ $t('$agreement') }}</p>
@@ -316,20 +316,18 @@ Nint 仕⼊（課⾦制、無料のトライアル版あり）
 
 <script>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 
 import { agreeRule } from '@/api/base.js'
 export default {
   name: 'Index',
   setup() {
-    const router = useRouter()
     const error = ref(false)
     const loading = ref(false)
     const agree = async () => {
       loading.value = true
       try {
         await agreeRule()
-        router.push('/')
+        location.href = '/v/dashboard'
       } catch (err) {
         console.error('API request error:', err)
         error.value = true
