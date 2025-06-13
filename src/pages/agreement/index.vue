@@ -276,10 +276,15 @@ Nint 仕⼊（課⾦制、無料のトライアル版あり）
       >
     </div>
 
+    <div class="agreement-confirmation">
+      <input type="checkbox" id="termsCheck" v-model="checked" />
+      <label for="termsCheck">規約を確認した</label>
+    </div>
+
     <!-- Submit Button -->
     <div class="submit-area">
       <div v-if="error" class="error-message">エラーが発生しました</div>
-      <el-button :loading="loading" @click.prevent="agree">
+      <el-button :loading="loading" @click.prevent="agree" :disabled="!checked">
         {{ $t('$agree') }}
       </el-button>
     </div>
@@ -323,6 +328,7 @@ export default {
   setup() {
     const error = ref(false)
     const loading = ref(false)
+    const checked = ref(false)
     const agree = async () => {
       loading.value = true
       try {
@@ -339,7 +345,8 @@ export default {
     return {
       agree,
       error,
-      loading
+      loading,
+      checked
     }
   }
 }
@@ -388,5 +395,10 @@ export default {
 .error-message {
   color: red;
   margin-bottom: 10px;
+}
+
+.agreement-confirmation {
+  margin: 20px 0;
+  text-align: center;
 }
 </style>
