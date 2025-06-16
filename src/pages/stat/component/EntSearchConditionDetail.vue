@@ -17,6 +17,7 @@
               :dataList="sortList"
               Id="showSortId"
               @change="onChangeDetailState"
+              ref="sortSelectRef"
             ></NSelect>
           </div>
           <!-- JAN別人気商品・人気商品タブのみキーワード検索を表示 -->
@@ -147,7 +148,15 @@
   />
 </template>
 <script>
-import { reactive, toRefs, computed, watch, onMounted } from 'vue'
+import {
+  ref,
+  reactive,
+  toRefs,
+  computed,
+  watch,
+  onMounted,
+  nextTick
+} from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -623,6 +632,44 @@ export default {
       return str
     })
 
+    const sortSelectRef = ref(null)
+
+    watch(
+      () => props.condition.date_type,
+      async (newVal) => {
+        if (newVal !== 'month') {
+          // 1. sortList を変更
+          state.sortList.splice(0, state.sortList.length, {
+            value: 'total',
+            label: $t('$stat_total')
+          })
+
+          // 2. Vue の描画反映を待つ
+          await nextTick()
+
+          // 3. 値が異なる場合のみセット＆リセット
+          if (state.sort_type !== 'total') {
+            state.sort_type = 'total'
+            emit('onChangeDetailState', state)
+
+            await nextTick() // 念のため再描画待ち
+            sortSelectRef.value?.reset?.() // optional chaining で安全に
+          }
+        } else {
+          state.sortList.splice(
+            0,
+            state.sortList.length,
+            { value: 'first_month', label: $t('$stat_first_month') },
+            { value: 'last_month', label: $t('$stat_last_month') },
+            { value: 'total', label: $t('$stat_total') }
+          )
+        }
+      },
+      {
+        immediate: true
+      }
+    )
+
     return {
       ...toRefs(state),
       changeDifferPrice,
@@ -631,7 +678,8 @@ export default {
       onChangeDetailState,
       onChangeKeyWord,
       handleDeleteKeywordHistory,
-      placeholderValue
+      placeholderValue,
+      sortSelectRef
     }
   }
 }

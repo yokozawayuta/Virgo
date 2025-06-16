@@ -35,7 +35,7 @@ export default {
     }
   },
   emits: ['update:modelValue'],
-  setup(props, { emit }) {
+  setup(props, { emit, expose }) {
     const isShow = ref(false)
     const errorMsg = ref('')
     // const isSelectDisabled = ref(props.disabled)
@@ -47,6 +47,18 @@ export default {
       isShow.value = true
       errorMsg.value = message
     }
+
+    function reset() {
+      if (props.dataList && props.dataList.length > 0) {
+        emit('update:modelValue', props.dataList[0].value)
+      } else {
+        emit('update:modelValue', '')
+      }
+    }
+
+    expose({
+      reset
+    })
     return {
       isShow,
       errorMsg,

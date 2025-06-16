@@ -588,6 +588,13 @@ export default {
       }
     )
 
+    watch(
+      () => state.date_type,
+      (newVal, oldVal) => {
+        emit('setCondition', state)
+      }
+    )
+
     async function handleClear() {
       // 状況によっては、フリーズするため。
       if (state.isWeekToMonth) {
