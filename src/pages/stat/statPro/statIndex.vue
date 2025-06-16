@@ -702,6 +702,10 @@ export default {
   padding: 20px;
 }
 
+.stat-tab-content {
+  line-height: 44px;
+}
+
 .blue {
   color: #337ab7;
   text-decoration: none;

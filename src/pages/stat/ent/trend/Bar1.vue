@@ -40,6 +40,7 @@ import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import NLegend from '@/components/NLegend'
 import { useChart } from '@/util/chart.js'
+import { formatHeaderLabel } from '@/util/date'
 import { numFormat } from '@/util/numFormat.js'
 
 export default {
@@ -109,7 +110,8 @@ export default {
       const trendArr = []
       trend.forEach((trendData) => {
         trendArr.push(trendData[props.showType])
-        yAxisData.push(trendData.date)
+        const formatted = formatHeaderLabel(trendData.date)
+        yAxisData.push(formatted)
       })
       seriesData.push({
         name: label,

@@ -177,8 +177,9 @@ export default {
         return
       }
 
+      // getChildrenList() の amazon は amazontree です。
       const params = {
-        market: condition.value.market,
+        market: transformMarket(condition.value.market),
         product_type: type
       }
       const res = await getChildrenList(params)
@@ -253,8 +254,9 @@ export default {
     }
 
     async function initTreeAndDate() {
+      // getChildrenList() の amazon は amazontree です。
       const params = {
-        market: condition.value.market,
+        market: transformMarket(condition.value.market),
         product_type: props.type
       }
       state.treeLoading = true
@@ -477,6 +479,14 @@ export default {
             return result
           }
         }
+      }
+    }
+
+    function transformMarket(value) {
+      if (value === 'amazon') {
+        return 'amazontree'
+      } else {
+        return value
       }
     }
 

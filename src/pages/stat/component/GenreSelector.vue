@@ -182,7 +182,8 @@ export default defineComponent({
 
       try {
         const params = {
-          market: props.market,
+          // getAllList() の amazon は amazontree です。
+          market: transformMarket(props.market),
           product_type: getProduceType(),
           cid_path: menuItem.value
         }
@@ -220,8 +221,9 @@ export default defineComponent({
 
     async function handleExpandMenuData(cid) {
       try {
+        // getChildrenList() の amazon は amazontree です。
         const params = {
-          market: props.market,
+          market: transformMarket(props.market),
           product_type: getProduceType(),
           cid_path: cid
         }
@@ -253,7 +255,8 @@ export default defineComponent({
     async function handleSearch(keyword) {
       try {
         const params = {
-          market: props.market,
+          // searchCategory() の amazon は amazontree です。
+          market: transformMarket(props.market),
           product_type: getProduceType(),
           keyword
         }
@@ -331,6 +334,14 @@ export default defineComponent({
     }
 
     const tagMenuData = computed(() => convertTagMenuData(state.tagData))
+
+    function transformMarket(value) {
+      if (value === 'amazon') {
+        return 'amazontree'
+      } else {
+        return value
+      }
+    }
 
     return {
       ...toRefs(state),

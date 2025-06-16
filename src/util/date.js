@@ -2,7 +2,6 @@
 // endDate Date类型
 import dayjs from 'dayjs'
 
-
 /**
  * 指定された開始日から終了日までの範囲の月を取得します。
  *
@@ -31,7 +30,6 @@ function getMonthsInRange(startDate, endDate) {
   }
   return months
 }
-
 
 /**
  * 指定された条件に基づいて日付の配列を生成します。
@@ -85,7 +83,6 @@ function getDateArray(length, type, unit = 0) {
   return arr
 }
 
-
 /**
  * 指定された月数前の月の開始日と終了日を計算します。
  * 获取最近n个月的开始日期和结束日期
@@ -126,7 +123,6 @@ function getLastMonth(num, type) {
   return [startDate, endDate]
 }
 
-
 /**
  * 日付を非破壊的に加減算する
  * 非破坏性地添加/减去日期
@@ -160,7 +156,6 @@ const getAddDate = (date, period, number) => {
   return retDate
 }
 
-
 /**
  * 開始と終了の期間の間隔が1年以上かどうかを確認する関数
  *
@@ -179,7 +174,6 @@ function isDateIntervalExceedsOneYear(date1, date2) {
   return diffMonths >= oneYearInMonths
 }
 
-
 /**
  * 現在の日付を基に最新の月を取得します。
  * 現在の日が月の10日以下の場合、2ヶ月前の月を取得します。
@@ -195,7 +189,6 @@ const getNewestMonth = () => {
   return dayjs(getAddDate(now, 'month', CurrentOrLastMonth)).format(dateFormat)
 }
 
-
 /**
  * 今日の日付を "YYYY-MM-DD" 形式の文字列で返します。
  *
@@ -208,7 +201,6 @@ const today = () => {
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
-
 
 /**
  * 日付を非破壊的に加減算する
@@ -253,7 +245,10 @@ const disabledDatePurchase = (time) => {
   const sixDaysAgo = getCalcDate(now, Period.day, -4)
   const oneYearAgo = getCalcDate(sixDaysAgo, Period.year, -1)
   const fiveDaysAgo = getCalcDate(now, Period.day, -5)
-  return time.getTime() < oneYearAgo.getTime() || time.getTime() > fiveDaysAgo.getTime()
+  return (
+    time.getTime() < oneYearAgo.getTime() ||
+    time.getTime() > fiveDaysAgo.getTime()
+  )
 }
 
 /**
@@ -268,17 +263,17 @@ const disabledDatePurchase = (time) => {
  * @returns {{date_start: string, date_end: string}}
  */
 const getYoyDate = (start, end) => {
-  const startDate = parseDate(start);
-  const endDate = parseDate(end);
+  const startDate = parseDate(start)
+  const endDate = parseDate(end)
 
   // 開始年月と終了年月を1年前にする
-  const beginStart = { year: startDate.year - 1, month: startDate.month };
-  const beginEnd = { year: endDate.year - 1, month: endDate.month };
+  const beginStart = { year: startDate.year - 1, month: startDate.month }
+  const beginEnd = { year: endDate.year - 1, month: endDate.month }
 
   return {
     date_start: formatDate(beginStart),
     date_end: formatDate(beginEnd)
-  };
+  }
 }
 
 /**
@@ -296,35 +291,40 @@ const getYoyDate = (start, end) => {
  */
 const getRecentDate = (start, end) => {
   const addMonths = (year, month, num) => {
-    let newYear = year;
-    let newMonth = month + num;
+    let newYear = year
+    let newMonth = month + num
     while (newMonth > 12) {
-      newMonth -= 12;
-      newYear += 1;
+      newMonth -= 12
+      newYear += 1
     }
     while (newMonth < 1) {
-      newMonth += 12;
-      newYear -= 1;
+      newMonth += 12
+      newYear -= 1
     }
-    return { year: newYear, month: newMonth };
-  };
+    return { year: newYear, month: newMonth }
+  }
 
-  const startDate = parseDate(start);
-  const endDate = parseDate(end);
+  const startDate = parseDate(start)
+  const endDate = parseDate(end)
 
   // 月数の計算
-  const monthDiff = (endDate.year - startDate.year) * 12 + (endDate.month - startDate.month) + 1;
+  const monthDiff =
+    (endDate.year - startDate.year) * 12 + (endDate.month - startDate.month) + 1
 
   // 比較期間の開始月を計算
-  const comparisonStart = addMonths(startDate.year, startDate.month, -monthDiff);
+  const comparisonStart = addMonths(startDate.year, startDate.month, -monthDiff)
 
   // 比較期間の終了月を計算
-  const comparisonEnd = addMonths(comparisonStart.year, comparisonStart.month, monthDiff - 1);
+  const comparisonEnd = addMonths(
+    comparisonStart.year,
+    comparisonStart.month,
+    monthDiff - 1
+  )
 
   return {
     date_start: formatDate(comparisonStart),
     date_end: formatDate(comparisonEnd)
-  };
+  }
 }
 
 /**
@@ -334,9 +334,9 @@ const getRecentDate = (start, end) => {
  * @returns {{year: *, month: *}}
  */
 const parseDate = (dateStr) => {
-  const [year, month] = dateStr.split('-').map(Number);
-  return { year, month };
-};
+  const [year, month] = dateStr.split('-').map(Number)
+  return { year, month }
+}
 
 /**
  * YYYY と MM の文字列を YYYY-MM 形式に結合する
@@ -346,9 +346,96 @@ const parseDate = (dateStr) => {
  * @returns {`${string}-${string}`}
  */
 const formatDate = ({ year, month }) => {
-  const m = month < 10 ? `0${month}` : `${month}`;
-  return `${year}-${m}`;
-};
+  const m = month < 10 ? `0${month}` : `${month}`
+  return `${year}-${m}`
+}
+
+// 日付パターン検査
+const datePatterns = {
+  yearMonth: /^\d{4}-\d{2}$/, // "2025-05"
+  fullDate: /^\d{4}-\d{2}-\d{2}$/, // "2025-05-23"
+  isoWeek: /^\d{6}$/ // "202519"（2025年第19週）
+}
+
+function isYearMonth(str) {
+  return datePatterns.yearMonth.test(str)
+}
+function isFullDate(str) {
+  return datePatterns.fullDate.test(str)
+}
+function isISOWeek(str) {
+  return datePatterns.isoWeek.test(str)
+}
+
+// 年・週 → その週の月曜日（UTC）
+function getMondayOfISOWeek(year, week) {
+  const jan4 = new Date(Date.UTC(year, 0, 4))
+  const dayOfWeek = jan4.getUTCDay() === 0 ? 7 : jan4.getUTCDay()
+  const monday = new Date(jan4)
+  monday.setUTCDate(jan4.getUTCDate() - (dayOfWeek - 1) + (week - 1) * 7)
+  return monday
+}
+// 月曜日から指定日数を足す
+function addDaysUTC(date, days) {
+  const d = new Date(date)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d
+}
+// 週番号 → その週の日曜（UTC）
+function getSundayOfISOWeek(year, week) {
+  return addDaysUTC(getMondayOfISOWeek(year, week), 6)
+}
+
+// Date → "M/D" 形式
+function formatMD(date) {
+  return `${date.getUTCMonth() + 1}/${date.getUTCDate()}`
+}
+
+/**
+ * Date → "YYYY/M/D" 形式
+ * 例: new Date(Date.UTC(2025, 4, 12)) → "2025/5/12"
+ */
+export function formatYMD(date) {
+  const fullYear = date.getUTCFullYear()
+  const yy = String(fullYear % 100).padStart(2, '0') // 下2桁＋ゼロ埋め
+  const m = date.getUTCMonth() + 1
+  const d = date.getUTCDate()
+  return `${yy}/${m}/${d}`
+}
+
+// 月次ラベル: "YYYY-MM" → "YYYYMM"
+function formatYearMonthLabel(str) {
+  return str.replace('-', '')
+}
+
+// ISO週ラベル: "202519" → "5/12~5/18"（例）
+function formatISOWeekLabel(isoWeek) {
+  const str = String(isoWeek)
+  const year = +str.slice(0, 4)
+  const week = +str.slice(4)
+  const mon = getMondayOfISOWeek(year, week)
+  const sun = getSundayOfISOWeek(year, week)
+  return `${formatYMD(mon)} ~ ${formatYMD(sun)}`
+}
+
+/**
+ * "YYYY-MM-DD" → "M/D~M/D" （その日〜6日後まで）
+ * 例: "2025-05-12" → "5/12~5/18"
+ */
+export function formatFullDateRangeLabel(dateStr) {
+  const [year, month, day] = dateStr.split('-').map(Number)
+  const start = new Date(Date.UTC(year, month - 1, day))
+  const end = addDaysUTC(start, 6)
+  return `${formatYMD(start)} ~ ${formatYMD(end)}`
+}
+
+// 汎用ヘッダー用フォーマッタ
+function formatHeaderLabel(item) {
+  if (isYearMonth(item)) return formatYearMonthLabel(item)
+  if (isFullDate(item)) return formatFullDateRangeLabel(item)
+  if (isISOWeek(item)) return formatISOWeekLabel(item)
+  return item
+}
 
 export {
   getAddDate,
@@ -362,4 +449,15 @@ export {
   disabledDatePurchase,
   getYoyDate,
   getRecentDate,
+  datePatterns,
+  isYearMonth,
+  isFullDate,
+  isISOWeek,
+  getMondayOfISOWeek,
+  addDaysUTC,
+  getSundayOfISOWeek,
+  formatMD,
+  formatYearMonthLabel,
+  formatISOWeekLabel,
+  formatHeaderLabel
 }
