@@ -127,7 +127,7 @@ export default {
     fetchedComparisonOption: {
       type: String,
       default: ComparisonOption.YOY
-    },
+    }
   },
   emits: ['download', 'getData'],
   setup(props, { emit }) {
@@ -139,7 +139,7 @@ export default {
         maker: $t('$trend_tablep5'),
         gender: $t('$trend_tablep6'),
         price_segment: $t('$trend_tablep7'),
-        brand: $t('$trend_tablep8'),
+        brand: $t('$trend_tablep8')
       },
       previousIsComparisonActive: props.isComparisonActive,
       selectedComparisonOption: props.fetchedComparisonOption,
@@ -160,23 +160,26 @@ export default {
     }
 
     // isComparisonActive の監視
-    watch(() => props.isComparisonActive, (newValue, oldValue) => {
-      if (newValue !== oldValue) {
-        state.previousIsComparisonActive = oldValue
-        state.result = []
-        state.tableName = []
+    watch(
+      () => props.isComparisonActive,
+      (newValue, oldValue) => {
+        if (newValue !== oldValue) {
+          state.previousIsComparisonActive = oldValue
+          state.result = []
+          state.tableName = []
 
-        // isComparisonActive が false から true に更新されたら比較データを取得する
-        if (!oldValue && newValue) {
-          emitGetData(props.fetchedComparisonOption)
+          // isComparisonActive が false から true に更新されたら比較データを取得する
+          if (!oldValue && newValue) {
+            emitGetData(props.fetchedComparisonOption)
+          }
+
+          nextTick(() => {
+            generateTableName()
+            geneData()
+          })
         }
-
-        nextTick(() => {
-          generateTableName()
-          geneData()
-        })
       }
-    })
+    )
 
     function geneData() {
       state.result = []
@@ -205,38 +208,61 @@ export default {
 
           comparisonDataTmp.push(props.comparisonData.total_data.condition_sum)
           comparisonDataTmp.push(props.comparisonData.total_data.category_sum)
-          comparisonDataTmp.push(props.comparisonData.total_data.category_sum_cut)
+          comparisonDataTmp.push(
+            props.comparisonData.total_data.category_sum_cut
+          )
         }
 
-        const comparisonDataMap = new Map();
+        const comparisonDataMap = new Map()
         if (comparisonDataTmp) {
-          comparisonDataTmp.forEach(item => {
-            comparisonDataMap.set(item.title, item);
+          comparisonDataTmp.forEach((item) => {
+            comparisonDataMap.set(item.title, item)
           })
         }
 
         dataTmp.forEach((item) => {
-          const baseValue = item[props.showType];
-          const baseShare = item[props.showType + '_share'];
+          const baseValue = item[props.showType]
+          const baseShare = item[props.showType + '_share']
 
-          const matched = comparisonDataMap.get(item.title);
-          const hasComparisonData = props.comparisonData.list && props.comparisonData.list.length > 0;
-          const comparisonValue = matched ? matched[props.showType] : 0;
-          const comparisonShare = matched ? matched[props.showType + '_share'] : 0;
+          const matched = comparisonDataMap.get(item.title)
+          const hasComparisonData =
+            props.comparisonData.list && props.comparisonData.list.length > 0
+          const comparisonValue = matched ? matched[props.showType] : 0
+          const comparisonShare = matched
+            ? matched[props.showType + '_share']
+            : 0
 
-          const diffValue = baseValue - comparisonValue;
-          const diffValueFormatted = props.showType === 'sales' ? numFormat(diffValue / 1000) : numFormat(diffValue);
-          const diffShare = baseShare - comparisonShare;
-          const diffShareFormatted = getShare(diffShare, '-');
+          const diffValue = baseValue - comparisonValue
+          const diffValueFormatted =
+            props.showType === 'sales'
+              ? numFormat(diffValue / 1000)
+              : numFormat(diffValue)
+          const diffShare = baseShare - comparisonShare
+          const diffShareFormatted = getShare(diffShare, '-')
 
           // Display values
-          const comparisonValueDisplay = matched ? (props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue)) : (hasComparisonData ? (props.showType === 'sales' ? numFormat(0 / 1000) : numFormat(0)) : "-");
-          const comparisonShareDisplay = matched ? getShare(comparisonShare, '-') : (hasComparisonData ? getShare(0, '-') : "-");
+          const comparisonValueDisplay = matched
+            ? props.showType === 'sales'
+              ? numFormat(comparisonValue / 1000)
+              : numFormat(comparisonValue)
+            : hasComparisonData
+            ? props.showType === 'sales'
+              ? numFormat(0 / 1000)
+              : numFormat(0)
+            : '-'
+          const comparisonShareDisplay = matched
+            ? getShare(comparisonShare, '-')
+            : hasComparisonData
+            ? getShare(0, '-')
+            : '-'
 
           const baseData = {
             title: item.title,
             // 比較元データ
-            [props.showType]: props.showType === 'sales' ? numFormat(baseValue / 1000) : numFormat(baseValue),
+            [props.showType]:
+              props.showType === 'sales'
+                ? numFormat(baseValue / 1000)
+                : numFormat(baseValue),
             [props.showType + '_o']: baseValue,
             [props.showType + '_share']: getShare(baseShare, '-'),
             [props.showType + '_share_o']: baseShare,
@@ -246,31 +272,38 @@ export default {
             ['comparison_' + props.showType + '_share']: comparisonShareDisplay,
             ['comparison_' + props.showType + '_share_o']: comparisonShare,
             // 比較元と比較先との差分データ
-            'diff_value': diffValueFormatted,
-            'diff_value_o': diffValue,
-            'diff_share': diffShareFormatted,
-            'diff_share_o': diffShare
+            diff_value: diffValueFormatted,
+            diff_value_o: diffValue,
+            diff_share: diffShareFormatted,
+            diff_share_o: diffShare
           }
           state.result.push(baseData)
-        });
+        })
 
-        const baseDataMap = new Map();
-        dataTmp.forEach(item => {
-          baseDataMap.set(item.title, item);
+        const baseDataMap = new Map()
+        dataTmp.forEach((item) => {
+          baseDataMap.set(item.title, item)
         })
 
         if (comparisonDataTmp) {
           comparisonDataTmp.forEach((item) => {
             // 比較元に存在せず比較先にだけ存在する場合, 比較元は 0 で追加する
             if (!baseDataMap.has(item.title)) {
-
-              const comparisonValue = item[props.showType];
-              const comparisonShare = item[props.showType + '_share'];
-              const hasComparisonData = props.comparisonData.list && props.comparisonData.list.length > 0;
+              const comparisonValue = item[props.showType]
+              const comparisonShare = item[props.showType + '_share']
+              const hasComparisonData =
+                props.comparisonData.list &&
+                props.comparisonData.list.length > 0
 
               // Display values
-              const comparisonValueDisplay = hasComparisonData ? (props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue)) : "-";
-              const comparisonShareDisplay = hasComparisonData ? getShare(comparisonShare, '-') : "-";
+              const comparisonValueDisplay = hasComparisonData
+                ? props.showType === 'sales'
+                  ? numFormat(comparisonValue / 1000)
+                  : numFormat(comparisonValue)
+                : '-'
+              const comparisonShareDisplay = hasComparisonData
+                ? getShare(comparisonShare, '-')
+                : '-'
 
               const comparison = {
                 title: item.title,
@@ -280,23 +313,35 @@ export default {
                 [props.showType + '_share_o']: 0,
                 ['comparison_' + props.showType]: comparisonValueDisplay,
                 ['comparison_' + props.showType + '_o']: comparisonValue,
-                ['comparison_' + props.showType + '_share']: comparisonShareDisplay,
+                ['comparison_' + props.showType + '_share']:
+                  comparisonShareDisplay,
                 ['comparison_' + props.showType + '_share_o']: comparisonShare,
-                'diff_value': props.showType === 'sales' ? numFormat(comparisonValue / 1000) : numFormat(comparisonValue),
-                'diff_value_o': comparisonValue,
-                'diff_share': getShare(comparisonShare, '-'),
-                'diff_share_o': comparisonShare
+                diff_value:
+                  props.showType === 'sales'
+                    ? numFormat(comparisonValue / 1000)
+                    : numFormat(comparisonValue),
+                diff_value_o: comparisonValue,
+                diff_share: getShare(comparisonShare, '-'),
+                diff_share_o: comparisonShare
               }
-              state.result.push(comparison);
+              state.result.push(comparison)
             }
-          });
+          })
         }
 
         // 集計行を末尾に移動させる
-        const summaryTitles = ['指定条件累計', 'ジャンル累計', 'ジャンル累計(重複CUT)'];
-        const summaryRows = state.result.filter(item => summaryTitles.includes(item.title));
-        const otherRows = state.result.filter(item => !summaryTitles.includes(item.title));
-        state.result = [...otherRows, ...summaryRows];
+        const summaryTitles = [
+          '指定条件累計',
+          'ジャンル累計',
+          'ジャンル累計(重複CUT)'
+        ]
+        const summaryRows = state.result.filter((item) =>
+          summaryTitles.includes(item.title)
+        )
+        const otherRows = state.result.filter(
+          (item) => !summaryTitles.includes(item.title)
+        )
+        state.result = [...otherRows, ...summaryRows]
       } else {
         // 「比較する」にチェックが入っていない場合. 比較元テーブル用のデータを構築する
         dataTmp.forEach((item, index) => {
@@ -321,6 +366,12 @@ export default {
     // テーブルを生成する
     function generateTableName() {
       if (props.isComparisonActive) {
+        const dates = Array.isArray(props.comparisonData?.dates)
+          ? props.comparisonData.dates
+          : []
+        const rangeLabel = dates.length
+          ? `${$t('$scale_tablep6')}:${dates[0]}〜${dates[dates.length - 1]}`
+          : $t('$scale_tablep6')
         // 比較先テーブル
         state.tableName = [
           {
@@ -340,8 +391,8 @@ export default {
                   props.showType === 'sales'
                     ? $t('$trend_table4')
                     : props.showType === 's_item_count'
-                      ? $t('$sku') + '(' + $t('$sku_unit') + ')'
-                      : $t('$trend_table5'),
+                    ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+                    : $t('$trend_table5'),
                 minWidth: '30%',
                 align: 'right',
                 fitColumn: true,
@@ -357,16 +408,17 @@ export default {
             ]
           },
           {
-            label: `${$t('$scale_tablep6')}:${props.comparisonData.dates[0]}〜${props.comparisonData.dates[props.comparisonData.dates.length - 1]}`, // 比較期間(差分)
+            label: rangeLabel, // 比較期間(差分)
             minWidth: '60%',
             children: [
               {
-                label: // 売上指数(千円)
+                // 売上指数(千円)
+                label:
                   props.showType === 'sales'
                     ? $t('$trend_table4')
                     : props.showType === 's_item_count'
-                      ? $t('$sku') + '(' + $t('$sku_unit') + ')'
-                      : $t('$trend_table5'),
+                    ? $t('$sku') + '(' + $t('$sku_unit') + ')'
+                    : $t('$trend_table5'),
                 minWidth: '30%',
                 align: 'right',
                 fitColumn: true,
@@ -386,8 +438,17 @@ export default {
             minWidth: '40%',
             align: 'right',
             render(h, row) {
-              const color = row.diff_value_o >= 0 ? 'green' : row.diff_value_o < 0 ? 'red' : 'inherit';
-              return <div style={`font-weight:700; color: ${color}`}>{row.diff_value}</div>
+              const color =
+                row.diff_value_o >= 0
+                  ? 'green'
+                  : row.diff_value_o < 0
+                  ? 'red'
+                  : 'inherit'
+              return (
+                <div style={`font-weight:700; color: ${color}`}>
+                  {row.diff_value}
+                </div>
+              )
             }
           },
           {
@@ -395,10 +456,19 @@ export default {
             minWidth: '40%',
             align: 'right',
             render(h, row) {
-              const color = row.diff_share_o >= 0 ? 'green' : row.diff_share_o < 0 ? 'red' : 'inherit';
-              return <div style={`font-weight:700; color: ${color}`}>{row.diff_share}</div>
+              const color =
+                row.diff_share_o >= 0
+                  ? 'green'
+                  : row.diff_share_o < 0
+                  ? 'red'
+                  : 'inherit'
+              return (
+                <div style={`font-weight:700; color: ${color}`}>
+                  {row.diff_share}
+                </div>
+              )
             }
-          },
+          }
         ]
       } else {
         // 比較元テーブル
@@ -498,7 +568,6 @@ export default {
   margin-left: 10px;
   margin-right: 3px;
 }
-
 
 .toolTip {
   cursor: pointer;

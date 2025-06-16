@@ -254,10 +254,18 @@ export default {
       genreMenuData: [],
       monthOption: []
     })
-    /**
-     * LocalStorage に保存される条件名
-     */
-    const key = state.market + 'entSearchCondition'
+
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
+
+    const DATE = {
+      WEEK_A: TYPE_MAP[1],
+      WEEK_B: TYPE_MAP[2],
+      MONTH: TYPE_MAP[30]
+    }
 
     /**
      * 不正な価格指定を削除する関数
@@ -272,8 +280,6 @@ export default {
       }
     }
 
-    const persistReloadRef = ref(isSet(key) ? loadPrevious(key) : [])
-
     const isTag = computed(() => {
       return state.condition.tag_id
     })
@@ -282,9 +288,25 @@ export default {
       return state.condition.tag_group_id
     })
 
-    if (persistReloadRef.value.length > 0) {
-      state.condition =
-        persistReloadRef.value[persistReloadRef.value.length - 1]
+    function isValidPersistedData(data) {
+      if (!data || typeof data.date_type !== 'string') return false
+
+      const {
+        date_type: dateType,
+        date_start: dateStart,
+        date_end: dateEnd
+      } = data
+
+      const monthRe = /^\d{4}-\d{2}$/
+      const dayRe = /^\d{4}-\d{2}-\d{2}$/
+
+      if (dateType === DATE.MONTH) {
+        return monthRe.test(dateStart) && monthRe.test(dateEnd)
+      }
+      if (dateType === DATE.WEEK_A || dateType === DATE.WEEK_B) {
+        return dayRe.test(dateStart) && dayRe.test(dateEnd)
+      }
+      return false
     }
 
     // ジャンル価格分布
@@ -348,6 +370,12 @@ export default {
       state.condition.brand_title = decodeURIComponent(route.query.brand_title)
     }
 
+    if (route.query?.date_type && route.query.date_type !== '') {
+      state.condition.date_type = route.query.date_type
+    } else {
+      state.condition.date_type = DATE.MONTH
+    }
+
     if (route.query?.price_start && route.query.price_start !== '') {
       state.condition.price_start = route.query.price_start
     }
@@ -382,6 +410,31 @@ export default {
     }
 
     state.condition.product_type = 'ent'
+
+    function capitalize(str = '') {
+      return str.charAt(0).toUpperCase() + str.slice(1)
+    }
+    /**
+     * LocalStorage に保存される条件名
+     */
+    const key = computed(
+      () =>
+        state.market +
+        capitalize(state.condition.date_type) +
+        'EntSearchCondition'
+    )
+    const persistReloadRef = ref(
+      isSet(key.value) ? loadPrevious(key.value) : []
+    )
+    if (persistReloadRef.value.length > 0) {
+      const last = persistReloadRef.value[persistReloadRef.value.length - 1]
+      if (isValidPersistedData(last)) {
+        state.condition = { ...last }
+      } else {
+        console.warn('invalid persisted condition, ignoring', last)
+        localStorage.removeItem(key.value)
+      }
+    }
 
     function initializeMenuData(data) {
       state.genreMenuData = data
@@ -486,6 +539,7 @@ export default {
         cutType: params.cutType,
         defaultPrice: params.defaultPrice,
         cid_path: params.genreData?.value ?? '',
+        date_type: params.date_type,
         date_start: params.date_start,
         date_end: params.date_end,
         isComparisonActive: params.isComparisonActive,
@@ -495,7 +549,9 @@ export default {
         unique_shop_code: params.unique_shop_code,
         brand_title: params.brand_title,
         brand_id: params.brand_id,
-        gender: params.gender
+        gender: params.gender,
+        // クリック判別用
+        isSearchButtonClicked: params.isSearchButtonClicked ?? false
       }
 
       if (params.genreArr) {
@@ -857,7 +913,7 @@ export default {
 
     function searchData(categoryArr) {
       switchTabForTagSearch()
-      saveConditionList(state.condition, key)
+      saveConditionList(state.condition, key.value)
       getTabName()
       getCategoryListArr(categoryArr)
       getTagBreadcrumb()
@@ -1085,6 +1141,10 @@ export default {
 
 .custom-radio {
   margin-right: 10px;
+}
+
+.stat-tab-content {
+  line-height: 44px;
 }
 
 @media (width >= 1px) {

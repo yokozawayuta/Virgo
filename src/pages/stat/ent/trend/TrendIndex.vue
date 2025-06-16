@@ -14,7 +14,12 @@
       class="q-mt-md"
     ></Line1>
     <Line2
-      v-if="finish && !loading && !loadingCompData"
+      v-if="
+        finish &&
+        !loading &&
+        condition.date_type === 'month' &&
+        !loadingCompData
+      "
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -75,9 +80,12 @@ export default {
     })
 
     // isComparisonActive の変更を監視する
-    watch(() => props.condition.isComparisonActive, (isActive) => {
-      state.isComparisonActive = isActive
-    })
+    watch(
+      () => props.condition.isComparisonActive,
+      (isActive) => {
+        state.isComparisonActive = isActive
+      }
+    )
 
     function getData(comparisonOption) {
       let params = {

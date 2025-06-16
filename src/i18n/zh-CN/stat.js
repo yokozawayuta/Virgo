@@ -204,6 +204,21 @@ const condition = {
   $condition34: '价格格式错误',
   $condition38: '解除标签信息',
   $condition39: '品牌',
+  $condition40: '经期开始',
+  $condition41: '期间结束',
+  $condition42: '指定期间',
+  $invalidPeriod: '您输入的时间段无效',
+  $resetByChanges: '类型改变时日期重置',
+  $failedToResetPeriod: '周期初始化失败。',
+  $failedToResetType: '整体粒度初始化失败。',
+  $resetByPeriodType: '由于聚合粒度的变化而重置日期',
+  $invalidMonth: '传递了无效月份',
+  $weekA: '每周A',
+  $weekB: '每周B',
+  $month: '每月',
+  $unknown: '不清楚',
+  $weeklyTooltip:
+    '每周A采用ISO标准的52周格式。可以任意7天为单位选择每周B。每月显示一个月。',
 
   // Algo
   $condition37: '※ver2018计划于2024/11/15废止',
@@ -495,6 +510,20 @@ export default {
   $sku_diff_tooltip: '相对于最大值的商品数差分',
   $sku_tooltip: '商品数按商品的URL计数。',
 
+  $aggregationGranularity: '汇总粒度',
+  $weekFormat: 'YYYY[ 第]WW[周]',
+  $weekPickerPlaceholder: '选择周',
+  $weekly: '每周',
+  $monday: '周一',
+  $sunday: '周日',
+  $52weeks: '52周',
+  $freeSelect: '选择任意7天',
+
+  $monthly: '每月',
+  $startOfMonth: '月初',
+  $endOfMonth: '月末',
+  $startMonth: '开始月份',
+  $endMonth: '结束月份',
   $stat_comparison: '比较',
   $stat_comparison_switch_label: '过去期间比较',
   $stat_comparison_past_period: '过去期间',
@@ -502,5 +531,5 @@ export default {
   $stat_comparison_option_yoy: '同比比较',
   $stat_comparison_option_recent: '最近同期比较',
   $stat_comparison_apply: '应用',
-  $download_limitation_info: '可以下载指定时间段(开始到结束)的数据。',
+  $download_limitation_info: '可以下载指定时间段(开始到结束)的数据。'
 }
