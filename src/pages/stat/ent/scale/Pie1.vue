@@ -486,9 +486,7 @@ export default {
         name: 'NoSense',
         data,
         label: {
-          normal: {
-            formatter: '{b}:{d}%'
-          }
+          formatter: '{b}:{d}%'
         }
       })
 

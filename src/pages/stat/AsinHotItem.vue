@@ -78,6 +78,7 @@ import NTable from '@/components/NTable'
 import ResultFrame from '@/components/ResultFrame'
 import Tooltip from '@/components/Tooltip.vue'
 import store from '@/store/index.js'
+import { formatHeaderLabel } from '@/util/date'
 import { NDownLoad } from '@/util/download'
 import { statScatterOption } from '@/util/echartsOption'
 import { numFormat } from '@/util/numFormat'
@@ -451,6 +452,7 @@ export default {
         state.tableData.push(obj)
       })
     }
+
     function getChildren(dates) {
       const arr = []
       dates.forEach((item, index) => {
@@ -458,7 +460,8 @@ export default {
           width: 160,
           align: 'right',
           headerRender(h, scope) {
-            return <div>{item.substring(0, 7).replace('-', '')}</div>
+            const formatted = formatHeaderLabel(item)
+            return <div>{formatted}</div>
           },
           render(h, scope) {
             return (
@@ -528,6 +531,7 @@ export default {
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: prop.condition?.date_start, // 开始日期
         date_end: prop.condition?.date_end, // 结束日期
+        date_type: prop.condition?.date_type,
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称

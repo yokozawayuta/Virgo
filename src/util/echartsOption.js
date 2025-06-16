@@ -30,9 +30,7 @@ export const statScatterOption = function (data) {
         symbol: iconType[index % 5],
         symbolSize: 10,
         itemStyle: {
-          normal: {
-            color: colorArr[index]
-          }
+          color: colorArr[index]
         },
         data: [item.value]
       }

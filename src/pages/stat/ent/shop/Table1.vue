@@ -33,8 +33,8 @@ import NTable from '@/components/NTable'
 import Tooltip from '@/components/Tooltip'
 import store from '@/store/index.js'
 import { isAmazonSelfShop } from '@/util'
+import { formatHeaderLabel } from '@/util/date'
 import { numFormat, getShare } from '@/util/numFormat.js'
-
 export default {
   name: 'Table1',
   components: {
@@ -175,6 +175,7 @@ export default {
       }
     ]
     const tableName2 = []
+
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
       if (!dataTmp || dataTmp.length === 0) {
@@ -213,9 +214,10 @@ export default {
             trendData[props.showType + '_' + 'share'],
             '-'
           )
-
           if (!xAxisHasGened) {
-            geneDate.push(trendData.date)
+            const date = String(trendData.date) // "202519" など
+            const dateLabel = formatHeaderLabel(date)
+            geneDate.push({ date, dateLabel })
           }
         })
 
@@ -252,9 +254,9 @@ export default {
             : $t('$hotShop_table24')
       }
 
-      geneDate.forEach((date) => {
+      geneDate.forEach(({ date, dateLabel }) => {
         const header = {
-          label: date,
+          label: dateLabel,
           width: 150,
           align: 'right',
           fitColumn: true,

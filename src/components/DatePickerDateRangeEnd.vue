@@ -1,0 +1,232 @@
+<template>
+  <el-date-picker
+    :key="startLocal"
+    v-model="endDate"
+    type="date"
+    :clearable="false"
+    :placeholder="placeholder"
+    :disabled-date="disabledDateRange"
+    :disabled="!startLocal"
+    @change="onEndChange"
+    :cell-class-name="cellClassName"
+    class="form-md"
+  />
+</template>
+
+<script>
+import { reactive, toRefs, watch, onMounted, ref, nextTick } from 'vue'
+
+import dayjs from 'dayjs'
+import minMax from 'dayjs/plugin/minMax'
+import { ElMessage } from 'element-plus'
+
+import { $t } from '@/boot/i18n'
+dayjs.extend(minMax)
+
+export default {
+  name: 'DatePickerDateRangeEnd',
+  props: {
+    startDate: { type: String, default: '' },
+    market: { type: String, default: '' },
+    monthList: { type: Array, default: () => [] },
+    limitStart: {
+      type: String,
+      default: ''
+    }
+  },
+  emits: ['update:endDate', 'update:dateType'],
+  setup(props, { emit, expose }) {
+    const state = reactive({
+      endDate: '',
+      placeholder: $t('$weekPickerPlaceholder')
+    })
+    const startLocal = ref(props.startDate)
+    const validDateObj = { start: dayjs(), end: dayjs() }
+
+    function computeValidRange() {
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      validDateObj.end = dayjs().subtract(daysBefore, 'day').endOf('day')
+      validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
+    }
+
+    function initDefaultDate() {
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      let d = dayjs().subtract(daysBefore, 'day')
+
+      if (d.isAfter(validDateObj.end)) d = validDateObj.end
+      if (d.isBefore(validDateObj.start)) d = validDateObj.start
+
+      state.endDate = d.toDate()
+      emit('update:endDate', d.format('YYYY-MM-DD'))
+      emit('update:dateType', 'week_b')
+    }
+
+    function resetToStartPlus6() {
+      if (!startLocal.value) {
+        state.endDate = null
+        return emit('update:endDate', '')
+      }
+      const d = dayjs(startLocal.value, 'YYYY-MM-DD').add(6, 'day')
+      const diff = d.diff(dayjs(startLocal.value, 'YYYY-MM-DD'), 'day')
+      if (
+        d.isBefore(validDateObj.start) ||
+        d.isAfter(validDateObj.end) ||
+        diff < 6 ||
+        (diff + 1) % 7 !== 0
+      ) {
+        state.endDate = null
+        return emit('update:endDate', '')
+      }
+      state.endDate = d.toDate()
+      emit('update:endDate', d.format('YYYY-MM-DD'))
+      emit('update:dateType', 'week_b')
+    }
+
+    function isValid7DayBlock(start, end) {
+      const s = dayjs(start, 'YYYY-MM-DD')
+      const e = dayjs(end, 'YYYY-MM-DD')
+      const diff = e.diff(s, 'day')
+      return diff >= 6 && (diff + 1) % 7 === 0
+    }
+
+    function reset() {
+      if (!props.startDate) {
+        state.endDate = null
+        emit('update:endDate', '')
+        return
+      }
+      const d0 = dayjs(props.startDate, 'YYYY-MM-DD').add(6, 'day')
+      if (
+        d0.isBefore(validDateObj.start) ||
+        d0.isAfter(validDateObj.end) ||
+        !isValid7DayBlock(props.startDate, d0.format('YYYY-MM-DD'))
+      ) {
+        state.endDate = null
+        emit('update:endDate', '')
+        return
+      }
+      state.endDate = d0.toDate()
+      emit('update:endDate', d0.format('YYYY-MM-DD'))
+      emit('update:dateType', 'week_b')
+    }
+    expose({ reset, resetToStartPlus6, initDefaultDate })
+
+    function disabledDateRange(time) {
+      const d = dayjs(time)
+      const contractStart = dayjs(props.monthList[0], 'YYYY-MM').startOf(
+        'month'
+      )
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      const endLimit = dayjs().subtract(daysBefore, 'day').endOf('day')
+      const halfYearLater = dayjs(startLocal.value).add(6, 'month').endOf('day')
+      const maxEnd = dayjs.min(endLimit, halfYearLater)
+
+      if (d.isBefore(contractStart) || d.isAfter(maxEnd)) {
+        return true
+      }
+      if (!startLocal.value) {
+        return true
+      }
+
+      const start = dayjs(startLocal.value, 'YYYY-MM-DD')
+      const diff = d.diff(start, 'day')
+      return diff < 6 || (diff + 1) % 7 !== 0
+    }
+
+    function cellClassName({ date, type }) {
+      if (type !== 'date' || !startLocal.value) return ''
+      const diff = dayjs(date).diff(
+        dayjs(startLocal.value, 'YYYY-MM-DD'),
+        'day'
+      )
+      return diff >= 6 && (diff + 1) % 7 === 0 ? 'end-highlight' : ''
+    }
+
+    const isFirstEndInit = ref(true)
+    const hasUserCleared = ref(false)
+
+    function onEndChange(date) {
+      if (date) {
+        const d = dayjs(date)
+        const diff = d.diff(dayjs(startLocal.value, 'YYYY-MM-DD'), 'day')
+        if (diff < 6 || (diff + 1) % 7 !== 0) {
+          ElMessage.warning('開始日から7日単位でしか選択できません')
+          state.endDate = ''
+          return emit('update:endDate', '')
+        }
+        state.endDate = d.toDate()
+        emit('update:endDate', d.format('YYYY-MM-DD'))
+        emit('update:dateType', 'week_b')
+        hasUserCleared.value = false
+        return
+      }
+
+      if (isFirstEndInit.value) {
+        isFirstEndInit.value = false
+        hasUserCleared.value = true
+        emit('update:endDate', '')
+        return
+      }
+      hasUserCleared.value = true
+      emit('update:endDate', '')
+    }
+
+    watch(
+      () => [props.market, props.monthList],
+      async () => {
+        computeValidRange()
+        await nextTick()
+        initDefaultDate()
+      },
+      { immediate: true }
+    )
+
+    watch(
+      () => props.startDate,
+      async (newStart) => {
+        if (newStart === '') {
+          return
+        }
+        startLocal.value = newStart
+        await nextTick()
+
+        const end = state.endDate ? dayjs(state.endDate) : null
+
+        const start = dayjs(newStart, 'YYYY-MM-DD')
+        const validUntil = start.add(6, 'month').endOf('day')
+
+        const isValid =
+          !!end &&
+          end.isSameOrAfter(start) &&
+          end.isSameOrBefore(validUntil) &&
+          isValid7DayBlock(start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD'))
+
+        if (!isValid) {
+          resetToStartPlus6()
+        }
+      },
+      { immediate: true, flush: 'post' }
+    )
+
+    onMounted(() => {
+      computeValidRange()
+      initDefaultDate()
+    })
+
+    return {
+      ...toRefs(state),
+      disabledDateRange,
+      cellClassName,
+      onEndChange,
+      resetToStartPlus6,
+      startLocal
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+:deep(.el-date-editor) {
+  --el-date-editor-width: 180px;
+}
+</style>
