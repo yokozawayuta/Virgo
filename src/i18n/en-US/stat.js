@@ -209,6 +209,22 @@ const condition = {
   $condition34: 'Price Format Error',
   $condition38: 'Remove Tag Information',
   $condition39: 'Brand',
+  $condition40: 'From',
+  $condition41: 'To',
+  $condition42: 'Period',
+  $invalidPeriod: 'The period you entered is invalid',
+  $resetByChanges: 'Date reset when genre is changed',
+  $failedToResetPeriod: 'Period initialization failed.',
+  $failedToResetType: 'The initialization of the overall granularity failed.',
+  $resetByPeriodType:
+    'Reset the date due to a change in the aggregation granularity',
+  $invalidMonth: 'An invalid month was passed',
+  $weekA: 'Weekly A',
+  $weekB: 'Weekly B',
+  $month: 'monthly',
+  $unknown: 'unknown',
+  $weeklyTooltip:
+    'Weekly "A" displays the date in 52 weeks based on the ISO standard. Weekly "B" can be selected in any 7-day unit. Monthly displays the date in monthly increments.',
 
   // Algo
   $condition37: '*ver2018 is scheduled for deprecation on November 15, 2024',
@@ -514,11 +530,26 @@ export default {
   $sku_diff_tooltip: 'Difference in number of items compared to the maximum',
   $sku_tooltip: 'The number of items is counted based on item URLs.',
 
+  $aggregationGranularity: 'Granularity',
+  $weekFormat: 'YYYY[ week ]WW',
+  $weekPickerPlaceholder: 'Choice Week',
+  $weekly: 'Weekly',
+  $monday: 'Mon',
+  $sunday: 'Sun',
+  $52weeks: '52 weeks',
+  $freeSelect: 'Select any 7 days',
+
+  $monthly: 'Monthly',
+  $startOfMonth: 'Start',
+  $endOfMonth: 'End',
+  $startMonth: 'Starting month',
+  $endMonth: 'End month',
   $stat_comparison_switch_label: 'Comparison past period',
   $stat_comparison_past_period: 'Past period',
   $stat_comparison_specified_period: 'Specified period',
   $stat_comparison_option_yoy: 'Year-over-Year comparison',
   $stat_comparison_option_recent: 'Recent same period comparison',
   $stat_comparison_apply: 'Apply',
-  $download_limitation_info: 'Data for the specified period (start to end) can be downloaded.',
+  $download_limitation_info:
+    'Data for the specified period (start to end) can be downloaded.'
 }

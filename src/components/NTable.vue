@@ -147,6 +147,9 @@ export default defineComponent({
 
     onUpdated(() => {
       nextTick(() => {
+        if (!TableRef.value || !TableRef.value.$el) {
+          return
+        }
         if (prop.tableData.length > 0) {
           adjustColumnWidth()
           if (!prop.cancelStickyScroller) {

@@ -8,21 +8,20 @@ const MALL = {
   Rakuten: 'rakuten',
   Yahoo: 'yahoo',
   AmazonTree: 'amazontree',
-  Amazon: 'amazon',
+  Amazon: 'amazon'
 }
 const FLAGS = {
   DEL_FLAG: 'delete',
   NEWEST: 'newest',
   SEGMENT_TYPE_INIT: 'category',
-  SHOW_TYPE_INIT: 'sales',
+  SHOW_TYPE_INIT: 'sales'
 }
 const LEFT_NAVI_CONDITION = {
   Rakuten: 'RakutenStatEntLeftNaviCondition',
   Yahoo: 'YahooStatEntLeftNaviCondition',
   Amazon: 'AmazonStatEntLeftNaviCondition',
-  Other: 'UnknownStatEntLeftNaviCondition',
+  Other: 'UnknownStatEntLeftNaviCondition'
 }
-
 
 const UI_TEXT = {
   Gender: $t('$uiTextGender'),
@@ -42,12 +41,12 @@ const UI_TEXT = {
   AmazonV3: $t('$amazonV3'),
   AmazonV4: $t('$amazonV4'),
   AmazonV5: $t('$amazonV5'),
-  UnKnownAlgorism: $t('$uiTextUnKnownAlgorism'),
+  UnKnownAlgorism: $t('$uiTextUnKnownAlgorism')
 
 }
 
 const CONDITION = {
-  AllGenre: $t('$condition5'),
+  AllGenre: $t('$condition5')
 }
 
 const CID_PATTERN = /^[1-3].*@$/
@@ -70,7 +69,6 @@ const isMarketValid = (market) => {
   return [MALL.Rakuten, MALL.Yahoo, MALL.Amazon].includes(market)
 }
 
-
 /**
  * 製品タイプが enterprise かどうか調べる
  *
@@ -80,7 +78,6 @@ const isMarketValid = (market) => {
 const isEnt = (string) => {
   return string === ENT
 }
-
 
 /**
  * 空白ではないか調べる
@@ -92,7 +89,6 @@ const isNotEmpty = (string) => {
   return string !== ''
 }
 
-
 /**
  * "NEWEST" または "" であるか調べる
  *
@@ -102,7 +98,6 @@ const isNotEmpty = (string) => {
 const isNewestOrEmpty = (string) => {
   return string !== FLAGS.NEWEST && string !== ''
 }
-
 
 /**
  * cid_path のパターンに一致するかどうか調べる
@@ -114,7 +109,6 @@ const isCidPath = (cidPath) => {
   return CID_PATTERN.test(cidPath)
 }
 
-
 /**
  * SHOP_CODE_PATTERN に一致するかどうか調べる
  *
@@ -124,7 +118,6 @@ const isCidPath = (cidPath) => {
 const isShopCode = (shopCode) => {
   return SHOP_CODE_PATTERN.test(shopCode)
 }
-
 
 /**
  * 文字列として扱われている数字かどうか調べる
@@ -136,7 +129,6 @@ const isNumeric = (string) => {
   return !isNaN(Number(string))
 }
 
-
 /**
  * 文字列にかかわらず false
  *
@@ -146,7 +138,6 @@ const isNumeric = (string) => {
 const alwaysFalse = (string) => {
   return false
 }
-
 
 /**
  * 条件に合わないものを削除フラグに置き換える
@@ -172,27 +163,27 @@ const alwaysFalse = (string) => {
  */
 export const checkLoadDataUtil = (data) => {
   const names = [
-    { name: 'market',           func: isMarketValid },
-    { name: 'product_type',     func: isEnt },
-    { name: 'cid_path',         func: isCidPath },
-    { name: 'date_start',       func: isNewestOrEmpty },
-    { name: 'date_end',         func: isNewestOrEmpty },
-    { name: 'price_start',      func: isNumeric },
-    { name: 'price_end',        func: isNumeric },
-    { name: 'maker_title',      func: isNotEmpty },
-    { name: 'shop_title',       func: isNotEmpty },
+    { name: 'market', func: isMarketValid },
+    { name: 'product_type', func: isEnt },
+    { name: 'cid_path', func: isCidPath },
+    { name: 'date_start', func: isNewestOrEmpty },
+    { name: 'date_end', func: isNewestOrEmpty },
+    { name: 'price_start', func: isNumeric },
+    { name: 'price_end', func: isNumeric },
+    { name: 'maker_title', func: isNotEmpty },
+    { name: 'shop_title', func: isNotEmpty },
     { name: 'unique_shop_code', func: isShopCode },
-    { name: 'brand_title',      func: isNotEmpty },
-    { name: 'brand_id',         func: isNotEmpty },
-    { name: 'gender',           func: isNotEmpty },
-    { name: 'calculation',      func: alwaysFalse },
-    { name: 'genre_name',       func: isNotEmpty },
+    { name: 'brand_title', func: isNotEmpty },
+    { name: 'brand_id', func: isNotEmpty },
+    { name: 'gender', func: isNotEmpty },
+    { name: 'calculation', func: alwaysFalse },
+    { name: 'genre_name', func: isNotEmpty },
     { name: 'storeCalculation', func: isNotEmpty },
-    { name: 'genreData',        func: isNotEmpty },
-    { name: 'genreArr',         func: isNotEmpty },
-    { name: 'tagData',          func: isNotEmpty },
-    { name: 'segment_type',     func: isNotEmpty },
-    { name: 'show_type',        func: isNotEmpty },
+    { name: 'genreData', func: isNotEmpty },
+    { name: 'genreArr', func: isNotEmpty },
+    { name: 'tagData', func: isNotEmpty },
+    { name: 'segment_type', func: isNotEmpty },
+    { name: 'show_type', func: isNotEmpty }
   ]
   names.forEach(({ name, func }) => {
     if (!func(data[name])) {
@@ -201,20 +192,19 @@ export const checkLoadDataUtil = (data) => {
   })
 
   if (data.date_start === FLAGS.NEWEST) {
-    data.date_start = getNewestMonth();
+    data.date_start = getNewestMonth()
   } else if (data.date_start === '') {
     data.date_start = FLAGS.DEL_FLAG
   }
 
   if (data.date_end === FLAGS.NEWEST) {
-    data.date_end = getNewestMonth();
+    data.date_end = getNewestMonth()
   } else if (data.date_end === '') {
     data.date_end = FLAGS.DEL_FLAG
   }
 
   return data
 }
-
 
 /**
  * 条件オブジェクトを更新する。
@@ -249,7 +239,6 @@ export const updateConditionUtil = (condition, saveData) => {
     'calculation',
     'storeCalculation',
 
-
     'show_num',
     'cutType',
     'differ_num',
@@ -258,7 +247,6 @@ export const updateConditionUtil = (condition, saveData) => {
     'is_include_others',
     'sort_type',
     'algorithm'
-
   ]
 
   const data = condition
@@ -272,7 +260,6 @@ export const updateConditionUtil = (condition, saveData) => {
 
   return data
 }
-
 
 /**
  * 条件に書き込まれた DEL_FLAG を消す
@@ -306,7 +293,6 @@ export const normalizeData = (saveData) => {
   return saveData
 }
 
-
 /**
  * 共有URLを作成する
  * @param {Object} saveDatas
@@ -327,17 +313,19 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
     const flatten = flattenObjectArray(saveDatas)
     const stringSaveDatas = JSON.stringify(flatten)
     const encodedSaveDatas = encodeURIComponent(stringSaveDatas)
-    const compressedData = LZString.compressToEncodedURIComponent(encodedSaveDatas)
+    const compressedData =
+      LZString.compressToEncodedURIComponent(encodedSaveDatas)
     // URL作成
-    const urlPath =  `${process.env.BASEURL}/v/statEnt`
+    const urlPath = `${process.env.BASEURL}/v/statEnt`
     const query = `?Cpage=${cPage}&saveData=${compressedData}`
 
-    const decompressedData = LZString.decompressFromEncodedURIComponent(compressedData)
-    if(!decompressedData) {
+    const decompressedData =
+      LZString.decompressFromEncodedURIComponent(compressedData)
+    if (!decompressedData) {
       throw new Error('生成されたURLの形式が正しくありません')
     }
     return `${urlPath}${query}`
-  } catch (e){
+  } catch (e) {
     throw new Error(e)
   }
 }
@@ -360,7 +348,7 @@ export const publishSharedUrlUtil = (saveDatas, market) => {
  * @returns {Array<Array>} フラット化された配列
  */
 export const flattenObjectArray = (objArray) => {
-  return objArray.map(item => [
+  return objArray.map((item) => [
     item.createdAt, // item[0]
     item.saveData.cid_path, // item[1]
     item.saveData.date_end, // item[2]
@@ -381,7 +369,7 @@ export const flattenObjectArray = (objArray) => {
     item.saveData.genreArr, // item[17]
     item.saveData.tagData, // item[18]
     item.saveData.segment_type, // item[19]
-    item.saveData.show_type, // item[20]
+    item.saveData.show_type // item[20]
   ])
 }
 
@@ -415,9 +403,9 @@ export const flattenObjectArray = (objArray) => {
  *   }
  */
 export const arrayToObject = (arr) => {
-  return arr.map(item => ({
+  return arr.map((item) => ({
     createdAt: item[0] != null ? item[0] : FLAGS.DEL_FLAG,
-    description: "",
+    description: '',
     saveData: {
       cid_path: item[1] != null ? item[1] : FLAGS.DEL_FLAG,
       date_end: item[2] != null ? item[2] : FLAGS.DEL_FLAG,
@@ -450,14 +438,13 @@ export const arrayToObject = (arr) => {
  * @return {Object} 説明文入り検索条件
  */
 export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
-
   // 性別を返す
   const genderText = (gen) => {
     const PREFIX = UI_TEXT.Gender
     if (gen) {
-      if ( gen === '0' ) {
+      if (gen === '0') {
         return `${PREFIX}${UI_TEXT.None}/`
-      } else if ( gen === '1' ) {
+      } else if (gen === '1') {
         return `${PREFIX}${UI_TEXT.Female}/`
       } else {
         return `${PREFIX}${UI_TEXT.Male}/`
@@ -481,12 +468,12 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
     // 1つ目
     const firstAtIndex = str.indexOf('@')
     if (firstAtIndex === -1) {
-        return [str, false]
+      return [str, false]
     }
     // 2つ目
     const secondAtIndex = str.indexOf('@', firstAtIndex + 1)
     if (secondAtIndex === -1) {
-        return [str, false]
+      return [str, false]
     }
     // 3つ目
     const thirdAtIndex = str.indexOf('@', secondAtIndex + 1)
@@ -500,11 +487,11 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
   // categoryName を返す
   const genreText = async (cidPath, treeOption) => {
     let title = null
-    const [Lv1CidPath, hasLv2, hasLv3 ] = removeLv2AndBelow(cidPath)
-    treeOption.forEach(item => {
+    const [Lv1CidPath, hasLv2, hasLv3] = removeLv2AndBelow(cidPath)
+    treeOption.forEach((item) => {
       if (item.cid_path === Lv1CidPath && hasLv3) {
         title = `${item.title} > Lv2階層 > Lv3階層`
-      } else if (item.cid_path === Lv1CidPath  && hasLv2) {
+      } else if (item.cid_path === Lv1CidPath && hasLv2) {
         title = `${item.title} > Lv2階層`
       } else if (item.cid_path === Lv1CidPath) {
         title = item.title
@@ -515,30 +502,58 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
 
   // 各saveData の内容から説明文を作成する
   obj.forEach(async (item) => {
-    const { saveData, categoryName } = item;
-    // eslint-disable-next-line camelcase
-    const { cid_path, date_end, date_start, gender, market, storeCalculation, maker_title, brand_title, shop_title, price_start, price_end } = saveData
-    const genre = categoryName || await genreText(cid_path, treeOption)
-    // eslint-disable-next-line camelcase
-    const dateStart = date_start !== FLAGS.DEL_FLAG ? `${checkNewest(date_start)}` : ''
-    // eslint-disable-next-line camelcase
-    const dateEnd = date_end !== FLAGS.DEL_FLAG ? `${checkNewest(date_end)}` : ''
-    const date = `${dateStart}~${dateEnd}/`
-    // eslint-disable-next-line camelcase
-    const maker = maker_title !== FLAGS.DEL_FLAG ? `${maker_title}/` : ''
-    // eslint-disable-next-line camelcase
-    const brand = brand_title !== FLAGS.DEL_FLAG ? `${brand_title}/` : ''
-    // eslint-disable-next-line camelcase
-    const shop = shop_title !== FLAGS.DEL_FLAG ? `${shop_title}/` : ''
-    // eslint-disable-next-line camelcase
-    const priceStart = price_start !== FLAGS.DEL_FLAG ? `¥${price_start}` : '¥0'
-    // eslint-disable-next-line camelcase
-    const priceEnd = price_end !== FLAGS.DEL_FLAG ? `¥${price_end}` : ''
-    const price = `${priceStart}~${priceEnd}/`
+    const { saveData, categoryName } = item
+
+    // saveData のスネークケースキーをキャメルケースの変数名にマッピング
+    const {
+      cid_path: cidPath,
+      date_start: dateStartRaw,
+      date_end: dateEndRaw,
+      gender,
+      market,
+      storeCalculation,
+      maker_title: makerTitle,
+      brand_title: brandTitle,
+      shop_title: shopTitle,
+      price_start: priceStartRaw,
+      price_end: priceEndRaw
+    } = saveData
+
+    // ジャンル取得
+    const genre = categoryName || (await genreText(cidPath, treeOption))
+
+    // 日付の整形
+    const dateStart =
+      dateStartRaw !== FLAGS.DEL_FLAG ? checkNewest(dateStartRaw) : ''
+    const dateEnd = dateEndRaw !== FLAGS.DEL_FLAG ? checkNewest(dateEndRaw) : ''
+    const dateRange = `${dateStart}~${dateEnd}/`
+
+    // メーカー・ブランド・ショップ
+    const maker = makerTitle !== FLAGS.DEL_FLAG ? `${makerTitle}/` : ''
+    const brand = brandTitle !== FLAGS.DEL_FLAG ? `${brandTitle}/` : ''
+    const shop = shopTitle !== FLAGS.DEL_FLAG ? `${shopTitle}/` : ''
+
+    // 価格
+    const priceStart =
+      priceStartRaw !== FLAGS.DEL_FLAG ? `¥${priceStartRaw}` : '¥0'
+    const priceEnd = priceEndRaw !== FLAGS.DEL_FLAG ? `¥${priceEndRaw}` : ''
+    const priceRange = `${priceStart}~${priceEnd}/`
+
+    // 性別・集計方法
     const genderResult = genderText(gender)
-    const storeCalculationText = getStoreCalc(market, storeCalculation)
-    item.description = genre + date + maker + brand + shop + price + genderResult + storeCalculationText
+    const storeCalcText = getStoreCalc(market, storeCalculation)
+
+    item.description =
+      genre +
+      dateRange +
+      maker +
+      brand +
+      shop +
+      priceRange +
+      genderResult +
+      storeCalcText
   })
+
   return obj
 }
 
@@ -550,15 +565,19 @@ export const generateDescriptionFromSharedUrlUtil = async (obj, treeOption) => {
  * @returns {Object|Array} JSON
  * @throws {Error} データが無効な形式の場合、または解凍/解析中にエラーが発生した場合。
  */
-export const getSaveDataFromSharedUrlUtil = async (compressedData, treeOption) => {
+export const getSaveDataFromSharedUrlUtil = async (
+  compressedData,
+  treeOption
+) => {
   try {
-    const decompressedData = LZString.decompressFromEncodedURIComponent(compressedData)
+    const decompressedData =
+      LZString.decompressFromEncodedURIComponent(compressedData)
     const decodedData = decodeURIComponent(decompressedData)
     const parsedData = JSON.parse(decodedData)
     const associativeArray = arrayToObject(parsedData)
 
     // 不正Parameter に 削除Flag を立てる
-    const flaggedData= []
+    const flaggedData = []
     associativeArray.forEach((saveData) => {
       flaggedData.push(checkLoadDataUtil(saveData))
     })
@@ -570,10 +589,17 @@ export const getSaveDataFromSharedUrlUtil = async (compressedData, treeOption) =
     })
 
     // 説明文追加
-    const withDescriptionData = await generateDescriptionFromSharedUrlUtil(normalizedData, treeOption)
+    const withDescriptionData = await generateDescriptionFromSharedUrlUtil(
+      normalizedData,
+      treeOption
+    )
 
     // newDatas を返す
-    if (withDescriptionData !== null && (Array.isArray(withDescriptionData) || typeof withDescriptionData === 'object')) {
+    if (
+      withDescriptionData !== null &&
+      (Array.isArray(withDescriptionData) ||
+        typeof withDescriptionData === 'object')
+    ) {
       return withDescriptionData
     } else {
       throw new Error('URLの形式が正しくありません')
@@ -582,7 +608,6 @@ export const getSaveDataFromSharedUrlUtil = async (compressedData, treeOption) =
     throw new Error(e)
   }
 }
-
 
 /**
  * 新しいセーブデータかどうかを返す
@@ -603,12 +628,14 @@ export const getLatestCreatedAt = (data) => {
   if (!data) {
     return false
   }
-  if (data.length === 0 || data.some(item => !item.createdAt)) {
-    return false;
+  if (data.length === 0 || data.some((item) => !item.createdAt)) {
+    return false
   }
   // 最新日付を返す
   return data.reduce((latest, current) => {
-    return new Date(current.createdAt) > new Date(latest.createdAt) ? current : latest;
+    return new Date(current.createdAt) > new Date(latest.createdAt)
+      ? current
+      : latest
   })
 }
 
@@ -640,7 +667,6 @@ export const mergeData = (url, previous) => {
   return merged
 }
 
-
 /**
  * 配列データをマージします。既に同じ名前があるものは上書きしません。
  *
@@ -649,7 +675,7 @@ export const mergeData = (url, previous) => {
  * @returns {Array<Object>} マージされたデータの配列。最大50個
  */
 export const mergeDataWithNoOverwrite = (url, previous) => {
-  const map = new Map();
+  const map = new Map()
 
   previous.forEach((item) => {
     map.set(item.title, item)
@@ -669,7 +695,6 @@ export const mergeDataWithNoOverwrite = (url, previous) => {
 
   return merged
 }
-
 
 /**
  * 検索条件を保存します。
@@ -698,11 +723,17 @@ export const mergeDataWithNoOverwrite = (url, previous) => {
  *   storeCalculation: string
  * }>} - 更新されたデータの配列。
  */
-export const saveSearchCondition = (name, description, condition, saveDatas, storeCalculation, categoryName) => {
-
+export const saveSearchCondition = (
+  name,
+  description,
+  condition,
+  saveDatas,
+  storeCalculation,
+  categoryName
+) => {
   const myCondition = { ...condition }
-  myCondition.storeCalculation = storeCalculation || getDefaultCalculation(condition.market)
-
+  myCondition.storeCalculation =
+    storeCalculation || getDefaultCalculation(condition.market)
 
   const newData = {
     title: name,
@@ -712,14 +743,10 @@ export const saveSearchCondition = (name, description, condition, saveDatas, sto
     saveData: { ...myCondition } // deep copy
   }
 
-  const updatedData = [
-    newData,
-    ...saveDatas,
-  ]
+  const updatedData = [newData, ...saveDatas]
 
   return updatedData
 }
-
 
 /**
  * ローカルストレージにデータを保存します。
@@ -741,7 +768,6 @@ export const syncLocalStorage = (saveData, market) => {
 
   localStorage.setItem(name, JSON.stringify(saveData))
 }
-
 
 /**
  * ローカルストレージからデータを読み込みます。
@@ -768,7 +794,6 @@ export const loadLocalStorage = (market) => {
   return null
 }
 
-
 /**
  * 名前を生成する関数。
  *
@@ -786,13 +811,12 @@ export const generateName = (items, inputName) => {
     items.some((item) => item.title === newName)
   ) {
     // 新しい名前を生成
-    number ++
+    number++
     newName = `${name}${number}`
   }
 
   return newName
 }
-
 
 /**
  * 商品情報を基に説明文を生成する関数。
@@ -803,15 +827,14 @@ export const generateName = (items, inputName) => {
  * @return {string} 説明文
  */
 export const createDescription = (condition, breadCrumb) => {
-
   // 性別を返す
   const genderText = () => {
     const PREFIX = UI_TEXT.Gender
     const gen = condition.gender
     if (gen) {
-      if ( gen === '0' ) {
+      if (gen === '0') {
         return `${PREFIX}${UI_TEXT.None}/`
-      } else if ( gen === '1' ) {
+      } else if (gen === '1') {
         return `${PREFIX}${UI_TEXT.Female}/`
       } else {
         return `${PREFIX}${UI_TEXT.Male}/`
@@ -820,8 +843,6 @@ export const createDescription = (condition, breadCrumb) => {
       return '' // 性別の記述を省略
     }
   }
-
-
 
   // 最新月 or yyyy-mm を返す
   const checkNewest = (month) => {
@@ -834,10 +855,21 @@ export const createDescription = (condition, breadCrumb) => {
   }
 
   // const genre = genreText()
-  const genre = condition.genreData?.name ? `${condition.genreData.name}/` : `${CONDITION.AllGenre}/`
-  const dateStart = condition.date_start ? `${checkNewest(condition.date_start)}` : ''
+  const genre = condition.genreData?.name
+    ? `${condition.genreData.name}/`
+    : `${CONDITION.AllGenre}/`
+  const dateStart = condition.date_start
+    ? `${checkNewest(condition.date_start)}`
+    : ''
   const dateEnd = condition.date_end ? `${checkNewest(condition.date_end)}` : ''
   const date = `${dateStart}~${dateEnd}/`
+
+  const map = {
+    week_a: $t('$weekA'),
+    week_b: $t('$weekB'),
+    month: $t('$month')
+  }
+  const dateType = `${map[condition.date_type]}/` || `${$t('$unknown')}/`
   const maker = condition.maker_title ? `${condition.maker_title}/` : ''
   const brand = condition.brand_title ? `${condition.brand_title}/` : ''
   const shop = condition.shop_title ? `${condition.shop_title}/` : ''
@@ -845,14 +877,24 @@ export const createDescription = (condition, breadCrumb) => {
   const priceEnd = condition.price_end ? `¥${condition.price_end}` : ''
   const price = `${priceStart}~${priceEnd}/`
   const gender = genderText()
-  const storeCalculationText = getStoreCalc(condition.market, condition.algorithm)
+  const storeCalculationText = getStoreCalc(
+    condition.market,
+    condition.algorithm
+  )
 
   return [
-    genre + date + maker + brand + shop + price + gender + storeCalculationText, // description
+    genre +
+      dateType +
+      date +
+      maker +
+      brand +
+      shop +
+      price +
+      gender +
+      storeCalculationText, // description
     genre // categoryName
   ]
 }
-
 
 /**
  * 特定の市場と計算方法に基づいて、適切な計算結果の文字列を返します。
@@ -889,11 +931,11 @@ const getStoreCalc = (market, calculation) => {
         return `${UI_TEXT.Algorism}(${storeCalculation})`
       }
     } else if (cPage === 'amazon') {
-      if ( storeCalculation === 'v1') {
+      if (storeCalculation === 'v1') {
         return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV1}`
-      } else if ( storeCalculation === 'v2') {
+      } else if (storeCalculation === 'v2') {
         return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV2}`
-      } else if ( storeCalculation === 'v3') {
+      } else if (storeCalculation === 'v3') {
         return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}`
       } else if (storeCalculation === 'v4') {
         return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}`

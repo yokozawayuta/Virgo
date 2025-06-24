@@ -47,7 +47,8 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, nextTick, watch } from 'vue'
+import { reactive, toRefs, nextTick, watch, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 export default {
   name: 'SearchConditonDateRange',
@@ -65,6 +66,7 @@ export default {
   },
   emits: ['update:endMonth', 'update:startMonth', 'validate', 'onChange'],
   setup(props, { emit }) {
+    const { locale } = useI18n()
     const state = reactive({
       passValidate: true
     })
@@ -72,7 +74,7 @@ export default {
     function initDefaultValue() {
       if (!props.startMonth && !props.endMonth) {
         if (props.monthArr.length !== 0) {
-          updateStartMonth(props.monthArr[0])
+          updateStartMonth(props.monthArr[props.monthArr.length - 1])
           updateEndMonth(props.monthArr[props.monthArr.length - 1])
         }
       }
@@ -100,6 +102,10 @@ export default {
       emit('onChange')
     }
 
+    const currentLang = computed(() => {
+      return locale.value
+    })
+
     initDefaultValue()
     watch(
       () => props.startMonth,
@@ -117,7 +123,8 @@ export default {
       ...toRefs(state),
       validate,
       updateStartMonth,
-      updateEndMonth
+      updateEndMonth,
+      currentLang
     }
   }
 }
@@ -139,23 +146,23 @@ export default {
 
 .errorMsg1 {
   color: red;
+  display: flex;
   font-size: 12px;
   height: 12px;
-  display: flex;
   justify-content: flex-end;
   margin-top: 5px;
 }
 
 .field-wrapper {
+  align-items: center;
   display: flex;
   gap: 10px;
-  align-items: center;
 }
 
 .field-label {
-  word-break: keep-all;
   font-size: 12px;
   font-weight: bold;
+  word-break: keep-all;
 }
 
 .spacing {

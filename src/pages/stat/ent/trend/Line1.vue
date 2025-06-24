@@ -116,6 +116,7 @@ import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
 import { useChart, colorArr } from '@/util/chart.js'
+import { formatHeaderLabel } from '@/util/date'
 import { numFormat } from '@/util/numFormat.js'
 
 export const ComparisonOption = {
@@ -287,7 +288,8 @@ export default {
         trend.forEach((trendData) => {
           trendArr.push(trendData[props.showType])
           if (!xAxisHasGened) {
-            xAxisData.push(trendData.date)
+            const formatted = formatHeaderLabel(trendData.date)
+            return xAxisData.push(formatted)
           }
         })
         xAxisHasGened = true

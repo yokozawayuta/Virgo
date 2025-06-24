@@ -209,6 +209,21 @@ const condition = {
   $condition34: '価格フォーマットエラー',
   $condition38: 'タグ情報を解除',
   $condition39: 'ブランド',
+  $condition40: '期間開始',
+  $condition41: '期間終了',
+  $condition42: '期間選択',
+  $invalidPeriod: '期間の入力が不正です',
+  $resetByChanges: 'ジャンル変更により日付をリセットします',
+  $failedToResetPeriod: '期間の初期化に失敗しました。',
+  $failedToResetType: '集計粒度の初期化に失敗しました。',
+  $resetByPeriodType: '集計粒度の変更により日付をリセットします',
+  $invalidMonth: '無効な月が渡されました',
+  $weekA: '週次（月曜〜日曜）',
+  $weekB: '週次（カスタム）',
+  $month: '月次',
+  $unknown: '不明',
+  $weeklyTooltip:
+    '週次（月曜〜日曜）はISO規格の52週で表示します。週次（カスタム）は任意の7日間単位で選択できます。月次は1ヶ月ごとに表示します。',
 
   // Algo
   $rakutenV2: 'ver2023',
@@ -505,11 +520,26 @@ export default {
   $sku_diff_tooltip: '最大値に対する商品点数差分',
   $sku_tooltip: '商品点数は商品のURLでカウントしています。',
 
+  $aggregationGranularity: '集計粒度',
+  $weekFormat: 'YYYY[ 第]WW[週]',
+  $weekPickerPlaceholder: '選択週間',
+  $weekly: '週次',
+  $monday: '月曜日',
+  $sunday: '日曜日',
+  $52weeks: '52週',
+  $freeSelect: '任意の7日間を選択',
+
+  $monthly: '月次',
+  $startOfMonth: '月　初',
+  $endOfMonth: '月　末',
+  $startMonth: '開始月',
+  $endMonth: '終了月',
   $stat_comparison_switch_label: '過去期間と比較',
   $stat_comparison_past_period: '過去期間',
   $stat_comparison_specified_period: '指定期間',
   $stat_comparison_option_yoy: '前年の同月期間と比較',
   $stat_comparison_option_recent: '直近の同月期間と比較',
   $stat_comparison_apply: '適用',
-  $download_limitation_info: '指定期間(開始~終了)のデータをダウンロードできます。',
+  $download_limitation_info:
+    '指定期間(開始~終了)のデータをダウンロードできます。'
 }
