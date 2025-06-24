@@ -13,13 +13,15 @@
       :disabled-date="disableMonth"
       :default-value="defaultDate"
       @change="onChange"
+      @visible-change="onPickerVisibleChange"
     ></el-date-picker>
   </div>
 </template>
 <script>
-import { ref, reactive, toRefs, watch, onMounted } from 'vue'
+import { ref, reactive, toRefs, watch, onMounted, nextTick } from 'vue'
 
 import dayjs from 'dayjs'
+import $ from 'jquery'
 
 import { $t } from '@/boot/i18n'
 export default {
@@ -153,6 +155,44 @@ export default {
       emit('update:dateType', 'month')
     }
 
+    // monthRange を開いたときに実行
+    const onPickerVisibleChange = (visible) => {
+      if (!visible) return
+
+      nextTick(() => {
+        setTimeout(() => {
+          // 年表示を取得
+          const yearTexts = $('.el-date-range-picker__header > div')
+            .map((_, el) => $(el).text().trim())
+            .get()
+
+          // 条件：2つ目の年（右パネル）が「2026 年」のときだけ実行
+          if (yearTexts[1] === '2026 年') {
+            const $arrows = $('.el-picker-panel__icon-btn.d-arrow-left')
+
+            if ($arrows.length >= 2) {
+              $arrows.eq(0).click()
+
+              // 右パネルはグレーアウトが解除されてからクリックする
+              const waitUntilEnabledAndClick = () => {
+                const $rightArrow = $arrows.eq(1)
+                if (
+                  !$rightArrow.prop('disabled') &&
+                  !$rightArrow.hasClass('is-disabled')
+                ) {
+                  $rightArrow.click()
+                } else {
+                  setTimeout(waitUntilEnabledAndClick, 50) // 解除されるまで繰り返す
+                }
+              }
+
+              waitUntilEnabledAndClick()
+            }
+          }
+        }, 50)
+      })
+    }
+
     onMounted(() => {
       isFirstSetup.value = false
     })
@@ -160,7 +200,8 @@ export default {
     return {
       ...toRefs(state),
       onChange,
-      disableMonth
+      disableMonth,
+      onPickerVisibleChange
     }
   }
 }
