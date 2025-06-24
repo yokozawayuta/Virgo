@@ -40,7 +40,9 @@ const UI_TEXT = {
   AmazonV2: $t('$uiTextAmazonV2'),
   AmazonV3: $t('$amazonV3'),
   AmazonV4: $t('$amazonV4'),
+  AmazonV5: $t('$amazonV5'),
   UnKnownAlgorism: $t('$uiTextUnKnownAlgorism')
+
 }
 
 const CONDITION = {
@@ -937,6 +939,8 @@ const getStoreCalc = (market, calculation) => {
         return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}`
       } else if (storeCalculation === 'v4') {
         return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}`
+      } else if (storeCalculation === 'v5') {
+        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV5}`
       } else {
         return `${UI_TEXT.Algorism}(${storeCalculation})`
       }
