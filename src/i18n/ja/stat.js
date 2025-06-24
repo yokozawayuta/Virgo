@@ -315,6 +315,8 @@ export default {
   $stat_rank: '順位',
   $stat_first_month: '最初の一ヶ月',
   $stat_last_month: '最後の一ヶ月',
+  $stat_first_week: '最初の一週',
+  $stat_last_week: '最後の一週',
   $stat_total: '総計',
   $stat_search_key: '検索キーワード',
   $stat_placholder_jan:
