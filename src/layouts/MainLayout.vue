@@ -351,7 +351,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://helpcenter.nint.jp/"
+          href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
           target="_blank"
         >
           {{ $t('$layouts_help_center') }}
@@ -450,7 +450,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://helpcenter.nint.jp/"
+          href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
           target="_blank"
         >
           {{ $t('$layouts_help_center') }}
@@ -551,7 +551,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://helpcenter.nint.jp/"
+          href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
           target="_blank"
         >
           {{ $t('$layouts_help_center') }}
