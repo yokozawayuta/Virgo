@@ -10,6 +10,7 @@
     @change="onEndChange"
     :cell-class-name="cellClassName"
     class="form-md"
+    @visible-change="onPickerVisibleChange"
   />
 </template>
 
@@ -19,7 +20,11 @@ import { reactive, toRefs, watch, onMounted, ref, nextTick } from 'vue'
 import dayjs from 'dayjs'
 import minMax from 'dayjs/plugin/minMax'
 import { ElMessage } from 'element-plus'
+import $ from 'jquery'
+import tippy from 'tippy.js'
 
+import 'tippy.js/dist/tippy.css'
+import 'tippy.js/themes/light-border.css'
 import { $t } from '@/boot/i18n'
 dayjs.extend(minMax)
 
@@ -171,6 +176,32 @@ export default {
       emit('update:endDate', '')
     }
 
+    // date-picker を開いたときに実行
+    const onPickerVisibleChange = async (visible) => {
+      if (!visible) return
+
+      await nextTick()
+
+      $('.el-picker-panel .el-date-table td.disabled').each(function () {
+        const $td = $(this)
+
+        if ($td.attr('data-tooltip-injected')) return
+
+        // tippy をバインド
+        tippy(this, {
+          content: '最長半年間を一度に選択できます',
+          placement: 'right',
+          arrow: false,
+          delay: [0, 0], // 表示遅延なし
+          offset: [10, 5],
+          theme: 'light-border' // 任意：見た目調整
+        })
+
+        $td.attr('data-tooltip-injected', 'true')
+        $td.css('cursor', 'not-allowed')
+      })
+    }
+
     watch(
       () => [props.market, props.monthList],
       async () => {
@@ -219,7 +250,8 @@ export default {
       cellClassName,
       onEndChange,
       resetToStartPlus6,
-      startLocal
+      startLocal,
+      onPickerVisibleChange
     }
   }
 }
