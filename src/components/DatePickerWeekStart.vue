@@ -8,14 +8,20 @@
     @change="onIsoChange"
     class="form-md"
     :clearable="false"
+    @visible-change="onPickerVisibleChange"
   />
 </template>
 
 <script>
-import { ref, reactive, toRefs, watch, computed } from 'vue'
+import { ref, reactive, toRefs, watch, computed, nextTick } from 'vue'
 
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
+import $ from 'jquery'
+import tippy from 'tippy.js'
+
+import 'tippy.js/dist/tippy.css'
+import 'tippy.js/themes/light-border.css'
 
 export default {
   name: 'DatePickerWeekStart',
@@ -100,6 +106,32 @@ export default {
     }
     expose({ reset: resetForm, initDefaultDate })
 
+    // date-picker を開いたときに実行
+    const onPickerVisibleChange = async (visible) => {
+      if (!visible) return
+
+      await nextTick()
+
+      $('.el-picker-panel .el-date-table td.disabled').each(function () {
+        const $td = $(this)
+
+        if ($td.attr('data-tooltip-injected')) return
+
+        // tippy をバインド
+        tippy(this, {
+          content: '最長半年間を一度に選択できます',
+          placement: 'right',
+          arrow: false,
+          delay: [0, 0], // 表示遅延なし
+          offset: [10, 5],
+          theme: 'light-border' // 任意：見た目調整
+        })
+
+        $td.attr('data-tooltip-injected', 'true')
+        $td.css('cursor', 'not-allowed')
+      })
+    }
+
     watch(
       () => [props.market, props.monthList, props.periodType],
       () => {
@@ -114,7 +146,8 @@ export default {
       disabledDateIso,
       onIsoChange,
       resetForm,
-      formatTxt
+      formatTxt,
+      onPickerVisibleChange
     }
   }
 }
