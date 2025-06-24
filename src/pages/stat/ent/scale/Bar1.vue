@@ -185,20 +185,28 @@ export default {
 
     const option = {
       tooltip: {
-        // trigger: 'axis',
-        // confine: true,
+        trigger: 'axis',
+        axisPointer: {
+          type: 'none',
+        },
         formatter: function (params) {
-          const data = `
-                          <table>
-                          <tbody>
-                           <tr>
-                           <td>${params.name}:</td>
-                            <td>${formatValue(params.data.value)}</td>
-                            </tr>
-                            </tbody>
-                        </table>`
-          const html = '<div class="toolTip-table-div">' + data + '</div>'
-          return html
+          let html = '<div class="toolTip-table-div"><table><tbody>';
+
+          params.forEach(param => {
+            const nameAttribute = param.seriesIndex === 0
+              ? `※指定期間:${ props.data.dates[0] }〜${ props.data.dates[props.data.dates.length - 1] }`
+              : `※過去期間:${ props.comparisonData.dates[0] }〜${ props.comparisonData.dates[props.comparisonData.dates.length - 1] }`;
+
+            html += `
+          <tr>
+            <td style="color: ${param.color}">${param.name} ${nameAttribute}</td>
+            <td style="text-align: right">${formatValue(param.data.value)}</td>
+          </tr>
+        `;
+          });
+
+          html += '</tbody></table></div>';
+          return html;
         }
       },
       yAxis: { data: [] },
@@ -386,6 +394,9 @@ export default {
       mergeOption(option)
       init()
       const myChart = getMyChart()
+
+      synchronizeCharts();
+
       myChart.on('click', function (params) {
         emit('research', {
           segmentType: props.segmentType,
@@ -397,6 +408,65 @@ export default {
     const store = useStore()
     const getAllAuth = (auth) => {
       return store.getters['example/getAllAuth'](auth)
+    }
+
+    /**
+     * 指定期間と過去期間の同期設定
+     */
+    function synchronizeCharts() {
+      const myChart = getMyChart();
+
+      // マウスオーバーイベント処理
+      myChart.on('mouseover', function (params) {
+        myChart.dispatchAction({
+          type: 'highlight',
+          name: params.name
+        });
+      });
+
+      // Axis ポインターのイベント処理
+      myChart.on('updateAxisPointer', function (params) {
+        // グラフのオプションを取得
+        const options = myChart.getOption();
+        const yAxisData = options.yAxis[0].data;
+
+        // 有効なデータインデックスがあるか確認
+        if (params.dataIndex !== undefined &&
+          params.dataIndex >= 0 &&
+          params.dataIndex < yAxisData.length) {
+
+          // 選択された項目名を取得
+          const selectedItem = yAxisData[params.dataIndex];
+
+          // 全ての項目を非強調表示にする
+          yAxisData.forEach(item => {
+            myChart.dispatchAction({
+              type: 'downplay',
+              name: item
+            });
+          });
+
+          // 選択項目のみ強調表示
+          myChart.dispatchAction({
+            type: 'highlight',
+            name: selectedItem
+          });
+
+          // ツールチップを表示
+          myChart.dispatchAction({
+            type: 'showTip',
+            dataIndex: params.dataIndex
+          });
+        } else {
+          // 範囲外の場合は全て非強調表示
+          yAxisData.forEach(item => {
+            myChart.dispatchAction({
+              type: 'downplay',
+              name: item
+            });
+          });
+        }
+      });
     }
 
     function getSummaryText(value) {
