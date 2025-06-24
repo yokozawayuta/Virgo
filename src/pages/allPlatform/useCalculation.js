@@ -17,12 +17,17 @@ function useCalculation(condition) {
 
     if (getAllAuth('AmazonCalculationV3')) {
       alist.push({ label: $t('$amazonV3'), value: 'v3' })
-      aDefault = 'v3'
+      aDefault = 'v4'
     }
 
     if (getAllAuth('AmazonCalculationV4')) {
       alist.push({ label: $t('$amazonV4'), value: 'v4' })
-      aDefault = 'v3'
+      aDefault = 'v4'
+    }
+
+    if (getAllAuth('AmazonCalculationV5')) {
+      alist.push({ label: $t('$amazonV5'), value: 'v5' })
+      aDefault = 'v4'
     }
 
     const rlist = []
