@@ -27,6 +27,7 @@ import { $t } from '@/boot/i18n'
 export default {
   name: 'DatePickerMonthRange',
   props: {
+    market: { type: String, default: '' },
     monthList: {
       default() {
         return ['2021-01']
@@ -62,6 +63,25 @@ export default {
       end: ''
     }
 
+    const localStorageKey = props.market + 'stat-DateRange'
+    const savedRange = localStorage.getItem(localStorageKey)
+    const isFirstSetup = ref(true)
+    if (savedRange) {
+      try {
+        const parsed = JSON.parse(savedRange)
+        if (parsed.start && parsed.end) {
+          state.selectMonth = [parsed.start, parsed.end]
+          emit('update:startMonth', parsed.start)
+          emit('update:endMonth', parsed.end)
+          emit('update:dateType', 'month')
+
+          isFirstSetup.value = false
+        }
+      } catch (e) {
+        console.warn('Invalid localStorage value:', e)
+      }
+    }
+
     function updateValidMonthObj() {
       if (!props.monthList.length) return
       const first = dayjs(props.monthList[0]).startOf('month')
@@ -72,13 +92,8 @@ export default {
         last.subtract(1, 'year').format('YYYY-MM-DD'),
         validMonthObj.end
       ]
-      const endMonth = last.format('YYYY-MM')
-      const startMonth = endMonth
-      state.selectMonth = [startMonth, endMonth]
     }
     updateValidMonthObj()
-
-    const isFirstSetup = ref(true)
 
     watch(
       () => props.monthList,
@@ -153,6 +168,11 @@ export default {
       emit('update:startMonth', start ? dayjs(start).format('YYYY-MM') : '')
       emit('update:endMonth', end ? dayjs(end).format('YYYY-MM') : '')
       emit('update:dateType', 'month')
+
+      localStorage.setItem(
+        props.market + 'stat-DateRange',
+        JSON.stringify({ start, end })
+      )
     }
 
     // monthRange を開いたときに実行
@@ -161,19 +181,20 @@ export default {
 
       nextTick(() => {
         setTimeout(() => {
-          // 年表示を取得
           const yearTexts = $('.el-date-range-picker__header > div')
             .map((_, el) => $(el).text().trim())
             .get()
 
-          // 条件：2つ目の年（右パネル）が「2026 年」のときだけ実行
-          if (yearTexts[1] === '2026 年') {
+          const currentYear = new Date().getFullYear()
+          const leftYear = parseInt(yearTexts[0].replace(/[^\d]/g, ''))
+          const rightYear = parseInt(yearTexts[1].replace(/[^\d]/g, ''))
+
+          if (leftYear === currentYear && rightYear === currentYear + 1) {
             const $arrows = $('.el-picker-panel__icon-btn.d-arrow-left')
 
             if ($arrows.length >= 2) {
               $arrows.eq(0).click()
 
-              // 右パネルはグレーアウトが解除されてからクリックする
               const waitUntilEnabledAndClick = () => {
                 const $rightArrow = $arrows.eq(1)
                 if (
@@ -182,7 +203,7 @@ export default {
                 ) {
                   $rightArrow.click()
                 } else {
-                  setTimeout(waitUntilEnabledAndClick, 50) // 解除されるまで繰り返す
+                  setTimeout(waitUntilEnabledAndClick, 50)
                 }
               }
 
