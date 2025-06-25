@@ -313,6 +313,8 @@ export default {
   $stat_rank: '排名',
   $stat_first_month: '第一个月',
   $stat_last_month: '最后一个月',
+  $stat_first_week: '第一周',
+  $stat_last_week: '最后一周',
   $stat_total: '总计',
   $stat_search_key: '搜索关键词',
   $stat_placholder_jan: '如要显示特定产品，请输入关键词或JAN',
