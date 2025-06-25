@@ -226,7 +226,8 @@ export default {
         // 詳細条件のパラメータ
         // 詳細条件：Jan別人気標品
         sort_type:
-          props.condition.sort_type && props.condition.sort_type.trim() !== ''
+          typeof props.condition.sort_type === 'string' &&
+          props.condition.sort_type.trim() !== ''
             ? cloneDeep(props.condition.sort_type)
             : 'total',
         keyword: props.condition.keyword
