@@ -87,10 +87,10 @@
         <strong>
           <!--// FIXME: article for dashboard URL-->
           <a
-            href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
+            href="https://helpcenter.nint.jp/?site_domain=default"
             target="_blank"
           >
-            https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3
+            https://helpcenter.nint.jp/?site_domain=default
           </a>
         </strong>
       </div>
