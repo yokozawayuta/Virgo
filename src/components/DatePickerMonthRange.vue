@@ -64,6 +64,12 @@ export default {
 
     function updateValidMonthObj() {
       if (!props.monthList.length) return
+
+      if (props.startMonth && props.endMonth) {
+        state.selectMonth = [props.startMonth, props.endMonth]
+        return
+      }
+
       const first = dayjs(props.monthList[0]).startOf('month')
       validMonthObj.start = first.format('YYYY-MM-DD')
       const last = dayjs(props.monthList.at(-1)).endOf('month')
@@ -84,6 +90,12 @@ export default {
       () => props.monthList,
       (months) => {
         if (!months.length) return
+
+        if (props.startMonth && props.endMonth) {
+          state.selectMonth = [props.startMonth, props.endMonth]
+          return
+        }
+
         if (isFirstSetup.value) {
           validMonthObj.start = dayjs(months[0])
             .startOf('month')
