@@ -611,7 +611,7 @@ export default {
       state.unique_shop_code = ''
       state.brand_title = ''
       state.brand_id = ''
-      state.price_start = '0'
+      state.price_start = ''
       state.price_end = ''
       state.gender = ''
       state.priceMaxDisabled = false
