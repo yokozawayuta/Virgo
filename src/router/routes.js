@@ -698,6 +698,15 @@ const routes = [
       }
     ]
   },
+  {
+    path: '/agreement',
+    meta: {
+      title: $t('$agreement')
+    },
+    name: 'agreement',
+    component: () => import('pages/agreement/index.vue')
+  },
+
   // Always leave this as last one,
   // but you can also remove it
   {

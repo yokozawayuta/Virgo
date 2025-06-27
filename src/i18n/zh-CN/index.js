@@ -1,3 +1,4 @@
+import agreement from './agreement.js'
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
@@ -18,6 +19,7 @@ export default {
   ...layout,
   ...personal,
   ...plan,
+  ...agreement,
   $permissionDenied: '没有权限',
   $condition: '详细显示条件',
   $result: '结果',
