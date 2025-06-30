@@ -65,7 +65,10 @@
     <p>{{ $t('$stat_add_item_title12') }}</p>
     <p>{{ $t('$stat_add_item_title13') }}</p>
     <p>
-      <a href="https://helpcenter.nint.jp/?site_domain=default" target="_blank">
+      <a
+        href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
+        target="_blank"
+      >
         {{ $t('$stat_add_item_title14') }}
       </a>
     </p>
