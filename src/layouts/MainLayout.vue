@@ -351,7 +351,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://helpcenter.nint.jp/?site_domain=default"
+          href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
           target="_blank"
         >
           {{ $t('$layouts_help_center') }}
@@ -450,7 +450,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://helpcenter.nint.jp/?site_domain=default"
+          href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
           target="_blank"
         >
           {{ $t('$layouts_help_center') }}
@@ -551,7 +551,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://helpcenter.nint.jp/?site_domain=default"
+          href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
           target="_blank"
         >
           {{ $t('$layouts_help_center') }}
@@ -909,7 +909,7 @@ export default {
 
         // ログイン成功時に userInfo として保存する
         localStorage.setItem('userInfo', JSON.stringify(resData.info))
-        window.dispatchEvent(new Event('authTokenSet'))
+        window.dispatchEvent(new Event('authTokenSet'));
 
         if (checkSimpleExpired()) {
           const res = await getNotices()
@@ -975,7 +975,7 @@ export default {
           }
         }
         allAuthLoaded.value = true
-        window.dispatchEvent(new Event('authTokenSet'))
+        window.dispatchEvent(new Event('authTokenSet'));
       } else {
         clearLocalStorageExceptReadItem()
         await initAuth()
