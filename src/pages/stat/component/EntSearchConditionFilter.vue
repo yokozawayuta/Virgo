@@ -393,10 +393,13 @@ export default {
     })
 
     function updatePrice(key) {
-      if (state[key].trim() === '') {
+      const value = state[key]
+      if (value === '0') {
+        state[key] = '0'
+      } else if (value.trim() === '') {
         state[key] = ''
       } else {
-        state[key] = state[key].replace(/^(0+)|[^\d]+/g, '')
+        state[key] = value.replace(/^(0+)|[^\d]+/g, '')
       }
       onChangeFilterState()
     }
