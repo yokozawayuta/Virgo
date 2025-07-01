@@ -240,6 +240,7 @@ export default {
       state.price_segment_num = val.price_segment_num
       state.isComparisonActive = val.isComparisonActive
       state.isWeekToMonth = val.isWeekToMonth
+      emit('setCondition', state)
     }
 
     function handleComparisonActivated(val) {
@@ -611,7 +612,7 @@ export default {
       state.unique_shop_code = ''
       state.brand_title = ''
       state.brand_id = ''
-      state.price_start = '0'
+      state.price_start = ''
       state.price_end = ''
       state.gender = ''
       state.priceMaxDisabled = false
