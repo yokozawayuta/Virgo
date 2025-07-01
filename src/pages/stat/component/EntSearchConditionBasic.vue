@@ -99,6 +99,7 @@
                       v-model:startMonth="selectedStartDate"
                       v-model:endMonth="selectedEndDate"
                       v-model:dateType="date_type"
+                      :market="condition.market"
                       :monthList="genreMonthList ?? monthList"
                       class="form-md mb10"
                       @onChange="handleChangePanelCondition"
