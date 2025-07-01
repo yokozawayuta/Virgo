@@ -586,7 +586,11 @@ export default {
         state.differ_price = props.condition.differ_price
         state.other_price = props.condition.other_price
         state.is_include_others = props.condition.is_include_others
-        state.sort_type = props.condition.sort_type
+        state.sort_type =
+          typeof props.condition.sort_type === 'string' &&
+          props.condition.sort_type.trim() !== ''
+            ? props.condition.sort_type
+            : 'total'
         state.keyword = props.condition.keyword
           ? props.condition.keyword
           : state.keyword || {
