@@ -1,0 +1,160 @@
+<template>
+  <el-date-picker
+    v-model="selectDate"
+    type="week"
+    :format="formatTxt"
+    value-format="YYYY-MM-DD"
+    :disabled-date="disabledDateIso"
+    @change="onIsoChange"
+    class="form-md"
+    :clearable="false"
+    @visible-change="onPickerVisibleChange"
+  />
+</template>
+
+<script>
+import { ref, reactive, toRefs, watch, computed, nextTick } from 'vue'
+
+import dayjs from 'dayjs'
+import isoWeek from 'dayjs/plugin/isoWeek'
+import $ from 'jquery'
+import tippy from 'tippy.js'
+
+import 'tippy.js/dist/tippy.css'
+import 'tippy.js/themes/light-border.css'
+
+export default {
+  name: 'DatePickerWeekStart',
+  props: {
+    periodType: { type: [String, Number], default: 1 },
+    market: { type: String, default: '' },
+    monthList: { type: Array, default: () => [] }
+  },
+  emits: ['update:startDate', 'update:dateType'],
+  setup(props, { emit, expose }) {
+    dayjs.en.weekStart = props.periodType || 1
+    dayjs.extend(isoWeek)
+
+    const state = reactive({
+      selectDate: ''
+    })
+
+    const formatTxt = computed(() => {
+      if (!state.selectDate) return ''
+      const start = dayjs(state.selectDate)
+      return start.format('YYYY-MM-DD')
+    })
+
+    let startMonday = null
+
+    function updateValidDateObj() {
+      const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
+      const offset = (1 - firstOfMonth.day() + 7) % 7
+      startMonday = firstOfMonth.add(offset, 'day').startOf('isoWeek')
+    }
+
+    function disabledDateIso(time) {
+      const monday = dayjs(time).startOf('isoWeek')
+      if (monday.isBefore(startMonday)) return true
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      const cutoffDate = dayjs().subtract(daysBefore, 'day')
+      const recencyMaxMonday = cutoffDate.startOf('isoWeek')
+      if (monday.isSame(recencyMaxMonday) || monday.isAfter(recencyMaxMonday)) {
+        return true
+      }
+      return false
+    }
+
+    function initDefaultDate() {
+      const daysBefore = props.market === 'amazon' ? 5 : 3
+      const recencyMaxMonday = dayjs()
+        .subtract(daysBefore, 'day')
+        .startOf('isoWeek')
+      let latestValid = recencyMaxMonday.subtract(1, 'week')
+
+      if (latestValid.isBefore(startMonday)) {
+        latestValid = startMonday
+      }
+
+      const formatted = latestValid.format('YYYY-MM-DD')
+      state.selectDate = formatted
+      emit('update:startDate', formatted)
+      emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+    }
+
+    const isFirstEndInit = ref(true)
+    const hasUserCleared = ref(false)
+
+    function onIsoChange(val) {
+      if (val) {
+        const w = dayjs(val).format('YYYY-MM-DD')
+        emit('update:startDate', w)
+        emit('update:dateType', props.periodType === 1 ? 'week_a' : 'week')
+        hasUserCleared.value = false
+        return
+      }
+      if (isFirstEndInit.value) {
+        isFirstEndInit.value = false
+        return
+      }
+      hasUserCleared.value = true
+      emit('update:startDate', '')
+    }
+
+    function resetForm() {
+      state.selectDate = ''
+    }
+    expose({ reset: resetForm, initDefaultDate })
+
+    // date-picker を開いたときに実行
+    const onPickerVisibleChange = async (visible) => {
+      if (!visible) return
+
+      await nextTick()
+
+      $('.el-picker-panel .el-date-table td.disabled').each(function () {
+        const $td = $(this)
+
+        if ($td.attr('data-tooltip-injected')) return
+
+        // tippy をバインド
+        tippy(this, {
+          content: '最長半年間を一度に選択できます',
+          placement: 'right',
+          arrow: false,
+          delay: [0, 0], // 表示遅延なし
+          offset: [10, 5],
+          theme: 'light-border' // 任意：見た目調整
+        })
+
+        $td.attr('data-tooltip-injected', 'true')
+        $td.css('cursor', 'not-allowed')
+      })
+    }
+
+    watch(
+      () => [props.market, props.monthList, props.periodType],
+      () => {
+        updateValidDateObj()
+        initDefaultDate()
+      },
+      { immediate: true }
+    )
+
+    return {
+      ...toRefs(state),
+      disabledDateIso,
+      onIsoChange,
+      resetForm,
+      formatTxt,
+      onPickerVisibleChange
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+::v-deep .el-date-editor {
+  --el-date-editor-width: 180px;
+}
+</style>

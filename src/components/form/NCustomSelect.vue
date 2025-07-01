@@ -1,26 +1,50 @@
 <template>
   <div>
-    <el-select :modelValue="modelValue" v-bind="$attrs" @update:modelValue="changeSelect">
+    <el-select
+      :modelValue="modelValue"
+      v-bind="$attrs"
+      @update:modelValue="changeSelect"
+    >
       <el-option
-      v-for="item in dataList"
-      :key="item.value"
-      :label="item.label"
-      :value="item.value">
-      <span style="float: left">{{ item.label }}</span>
-      <span style="float: right; color: #8492a6;">{{ item.remark }}</span>
+        v-for="item in dataList"
+        :key="item.value"
+        :label="item.label"
+        :value="item.value"
+      >
+        <span style="float: left">{{ item.label }}</span>
+        <span
+          v-if="isShowRemark"
+          style="color: #8492a6; float: right; font-size: 12px"
+        >
+          {{ item.remark }}
+        </span>
       </el-option>
     </el-select>
     <div class="errorMsg" v-if="isShow">{{ errorMsg }}</div>
   </div>
 </template>
 <script>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 export default {
   name: 'NCustomSelect',
-  props: ['modelValue', 'dataList'],
+  props: {
+    modelValue: {
+      type: [String, Number, Object],
+      required: true
+    },
+    dataList: {
+      type: Array,
+      required: true
+    },
+    language: {
+      type: String,
+      default: 'ja'
+    }
+  },
   emits: ['update:modelValue'],
   setup(props, { emit }) {
     const isShow = ref(false)
+    const isShowRemark = computed(() => props.language !== 'ja')
     const errorMsg = ref('')
     function changeSelect(value) {
       emit('update:modelValue', value)
@@ -31,6 +55,7 @@ export default {
     }
     return {
       isShow,
+      isShowRemark,
       errorMsg,
       changeSelect,
       showError

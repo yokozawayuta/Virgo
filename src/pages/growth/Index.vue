@@ -357,7 +357,8 @@ export default defineComponent({
         getAllAuth('RakutenStatEntController') ||
         getAllAuth('YahooStatEntController') ||
         getAllAuth('AmazonCalculationV3') ||
-        getAllAuth('AmazonCalculationV4')
+        getAllAuth('AmazonCalculationV4') ||
+        getAllAuth('AmazonCalculationV5')
     )
 
     function clearResult() {

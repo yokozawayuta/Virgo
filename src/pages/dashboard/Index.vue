@@ -1,6 +1,6 @@
 <template>
   <div class="main-container" v-loading2="reportsLoading">
-    <el-row class="b-align-center b-justify-end q-mt-md q-mb-md">
+    <el-row class="b-align-center q-mt-md q-mb-md">
       <template v-if="!noReports">
         <span class="bold-font">{{ $t('$dashboard_index_1') }}</span>
         <Tooltip :msg="$t('$dashboard_index_2')"></Tooltip>
@@ -87,10 +87,10 @@
         <strong>
           <!--// FIXME: article for dashboard URL-->
           <a
-            href="https://helpcenter.nint.jp/"
+            href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
             target="_blank"
           >
-            https://helpcenter.nint.jp/
+            https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3
           </a>
         </strong>
       </div>

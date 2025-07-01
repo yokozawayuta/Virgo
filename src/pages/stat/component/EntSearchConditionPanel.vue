@@ -14,8 +14,7 @@
   >
     <div class="condition-flex">
       <EntSearchConditionBasic
-        ref="entSearchConditionBasicRef"
-        :condition="condition"
+        :condition="state"
         :market="market"
         :tab="localTab"
         :genreMenuData="genreMenuData"
@@ -23,8 +22,12 @@
         :initialTagData="tagData"
         :monthList="monthList"
         @onChangeBasicState="handleChangeBasicState"
+        @onMonthlyReset="handleMonthlyReset"
+        ref="basicRef"
+        @onComparisonActivated="handleComparisonActivated"
       />
       <EntSearchConditionFilter
+        :tab="localTab"
         :condition="condition"
         :priceMaxDisabled="priceMaxDisabled"
         :entConditionPanelPriceEnd="price_end"
@@ -43,7 +46,7 @@
       :entConditionPanelDifferPrice="differ_price"
       @onChangeDetailState="handleChangeDetailState"
       @onChangePriceMaxDisabled="handleChangePriceMaxDisabled"
-      @onCulculatePriceEnd="handleCulculatePriceEnd"
+      @onCulculatePriceEnd="handleCalculatePriceEnd"
       :keywordList="keywordList"
       @onChangeKeywordList="handleChangeKeywordList"
       :initAlgorithm="algorithm"
@@ -53,6 +56,7 @@
 <script>
 import { reactive, toRefs, watch, onMounted, ref } from 'vue'
 
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
@@ -131,7 +135,10 @@ export default {
     'deleteSaveData',
     'loadSaveData',
     'setCondition',
-    'setPanelConditionBeforeSearch'
+    'setPanelConditionBeforeSearch',
+    'updateAlgorithm',
+    'changeCondition',
+    'comparisonActivated'
   ],
   setup(props, { emit }) {
     const localTab = ref(props.tab)
@@ -150,7 +157,7 @@ export default {
         group_type: cloneDeep(props.groupType) || 'maker',
 
         // 基本項目のパラメータ
-        date_type : props.condition.date_type,
+        date_type: props.condition.date_type,
         date_start: cloneDeep(props.condition.date_start),
         date_end: cloneDeep(props.condition.date_end),
         monthList: cloneDeep(props.monthList),
@@ -159,6 +166,8 @@ export default {
         tagData: cloneDeep(props.initialTagData),
         segment_type: cloneDeep(props.condition.segment_type) || 'category',
         price_segment_num: cloneDeep(props.condition.price_segment_num) || 10,
+        isComparisonActive:
+          cloneDeep(props.condition.isComparisonActive) || false,
 
         // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
@@ -181,12 +190,29 @@ export default {
         is_include_others: cloneDeep(props.condition.is_include_others) || 0,
         algorithm: '',
         keywordList: [],
-        entSearchConditionBasicRef: null
+        basicRef: null,
+        // クリック判別用
+        isSearchButtonClicked: false,
+        // 週次から月次に戻った時の判定
+        isWeekToMonth: false
       }
+    }
+
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
+
+    const DATE = {
+      WEEK_A: TYPE_MAP[1],
+      WEEK_B: TYPE_MAP[2],
+      MONTH: TYPE_MAP[30]
     }
 
     const state = reactive(getInitialState(props))
     const saveDatas = ref([])
+    // const basicRef = ref()
 
     watch(
       () => props.initialGenreData,
@@ -201,13 +227,6 @@ export default {
       }
     )
 
-    watch(
-      () => props.tab,
-      () => {
-        handleReset()
-      }
-    )
-
     function handleChangeBasicState(val) {
       state.date_type = val.date_type
       state.date_start = val.date_start
@@ -219,6 +238,16 @@ export default {
       state.group_type = val.group_type
       state.tagData = val.tagData
       state.price_segment_num = val.price_segment_num
+      state.isComparisonActive = val.isComparisonActive
+      state.isWeekToMonth = val.isWeekToMonth
+      emit('setCondition', state)
+    }
+
+    function handleComparisonActivated(val) {
+      // state を更新する
+      handleChangeBasicState(val)
+      // 親コンポーネントに comparisonActivated イベントを発行する
+      emit('comparisonActivated', state)
     }
 
     function handleChangeFilterState(val) {
@@ -248,19 +277,23 @@ export default {
       }
 
       state.algorithm = val.algorithm
+      emit('updateAlgorithm', val.algorithm)
     }
 
     function handleChangePriceMaxDisabled(val) {
       state.priceMaxDisabled = val
     }
 
-    function handleCulculatePriceEnd(val) {
+    function handleCalculatePriceEnd(val) {
       state.price_end = val
     }
 
     function reflectAlgorithmToStore() {
       store.commit('example/setCalculation', {
-        market: props.condition.market,
+        market:
+          props.condition.market === 'amazontree'
+            ? 'amazon'
+            : props.condition.market,
         calculation: state.algorithm
       })
     }
@@ -293,9 +326,9 @@ export default {
     function updateAggregationGranularityIfNeeded(saveData) {
       if (saveData.date_type !== state.date_type) {
         if (saveData.date_type === DATE_TYPE.WEEK) {
-          state.entSearchConditionBasicRef.setAggregationGranularity(AGGREGATION.WEEKLY)
+          state.basicRef.setAggregationGranularity(AGGREGATION.WEEKLY)
         } else {
-          state.entSearchConditionBasicRef.setAggregationGranularity(AGGREGATION.MONTHLY)
+          state.basicRef.setAggregationGranularity(AGGREGATION.MONTHLY)
         }
       }
     }
@@ -304,6 +337,13 @@ export default {
     const updateCondition = (saveData) => {
       updateAggregationGranularityIfNeeded(saveData)
       Object.assign(state, updateConditionUtil(state, saveData))
+      const map = {
+        week_a: 1,
+        week_b: 2,
+        month: 30
+      }
+      const num = map[saveData.date_type] || map.month
+      state.basicRef.handlePeriodTypeChange(num)
       handleSearch()
     }
 
@@ -368,10 +408,32 @@ export default {
     }
 
     function handleSearch() {
+      state.isSearchButtonClicked = true
+      const {
+        date_start: dateStart,
+        date_end: dateEnd,
+        date_type: dateType
+      } = state
+      const fmt = dateType === DATE.MONTH ? 'YYYY-MM' : 'YYYY-MM-DD'
+      const start = dayjs(dateStart, fmt, true)
+      const end = dayjs(dateEnd, fmt, true)
+
+      if (!start.isValid() || !end.isValid() || start.isAfter(end)) {
+        ElMessage.error($t('$invalidPeriod') + ':' + dateStart + '~' + dateEnd)
+
+        return
+      }
+
       reflectAlgorithmToStore()
-      // todo enttopconditionのSearchDataのバリデーション処理を移行する
       saveKeywordListToLocalStorage()
       emit('changeCondition', state)
+    }
+
+    function handleMonthlyReset() {
+      state.isSearchButtonClicked = false
+      state.date_start = props.monthList.at(-1)
+      state.date_end = props.monthList.at(-1)
+      state.date_type = 'month'
     }
 
     function handleReset() {
@@ -385,20 +447,109 @@ export default {
 
     //  初期検索時にent/indexへ検索条件を送るための関数
     async function initConditionBeforeSearch() {
+      state.isSearchButtonClicked = false
       emit('setCondition', state)
     }
 
+    function normalizeDate(raw, dateType, pos) {
+      if (!raw) {
+        return ''
+      }
+
+      const parsed = dayjs(raw)
+      if (!parsed.isValid()) {
+        return ''
+      }
+
+      if (dateType === DATE.MONTH) {
+        if (/^\d{4}-\d{2}$/.test(raw)) {
+          return raw
+        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+          return dayjs(raw, 'YYYY-MM-DD').format('YYYY-MM')
+        }
+        return raw
+      }
+      if (dateType === DATE.WEEK_A || dateType === DATE.WEEK_B) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+          return raw
+        }
+
+        if (/^\d{4}-\d{2}$/.test(raw)) {
+          const d = dayjs(raw, 'YYYY-MM')
+          return pos === 'start'
+            ? d.startOf('month').format('YYYY-MM-DD')
+            : d.endOf('month').format('YYYY-MM-DD')
+        }
+      }
+      if (!dateType) {
+        return ''
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        return raw
+      }
+      if (/^\d{4}-\d{2}$/.test(raw)) {
+        const d = dayjs(raw, 'YYYY-MM')
+        return pos === 'start'
+          ? d.startOf('month').format('YYYY-MM-DD')
+          : d.endOf('month').format('YYYY-MM-DD')
+      }
+      return ''
+    }
+
+    const rawDateStart = state.date_start
+    const rawDateEnd = state.date_end
     // 価格の初期値を取得して検索を実行する
     async function getDefaultPrice(flag) {
       try {
-        const res = await getDefaultMaxPrice({
-          ...props.condition,
-          market:
-            props.condition.market === 'amazon'
-              ? 'amazontree'
-              : props.condition.market,
-          show_type: state.show_type
-        })
+        const {
+          market: originalMarket,
+          cid_path: cidPath,
+          cutType,
+          date_type: dateType,
+          differ_num: differNum,
+          gender,
+          group_type: groupType,
+          is_include_others: includeOthers,
+          other_price: otherPrice,
+          price_segment_num: priceSegmentNum,
+          product_type: productType,
+          segment_type: segmentType,
+          show_num: showNum,
+          tagInfo,
+          tag_group_id: tagGroupId,
+          tag_id: tagId
+        } = props.condition
+
+        const apiDateStart = normalizeDate(rawDateStart, dateType, 'start')
+        const apiDateEnd = normalizeDate(rawDateEnd, dateType, 'end')
+
+        const params = {
+          date_start: apiDateStart,
+          date_end: apiDateEnd,
+          market: originalMarket === 'amazon' ? 'amazontree' : originalMarket,
+          calculation: state.algorithm,
+          price_start: state.price_start ?? '',
+          price_end: state.price_end ?? '',
+          cid_path: cidPath,
+          cutType,
+          date_type: dateType,
+          differ_num: differNum,
+          gender,
+          group_type: groupType,
+          is_include_others: includeOthers,
+          other_price: otherPrice,
+          price_segment_num: priceSegmentNum,
+          product_type: productType,
+          segment_type: segmentType,
+          show_num: showNum,
+          show_type: state.show_type,
+          tagInfo,
+          tag_group_id: tagGroupId,
+          tag_id: tagId
+        }
+
+        const res = await getDefaultMaxPrice(params)
 
         if (res.data.code === 20000) {
           state.price_start = 0
@@ -432,19 +583,41 @@ export default {
 
     watch(
       () => props.tab,
-      async (newVal) => {
+      async (newVal, oldVal) => {
         if (newVal === '7') {
           await getDefaultPrice()
+        }
+        if (oldVal === '7') {
+          state.price_start = 0
+          state.price_end = ''
         }
         initConditionBeforeSearch()
         emit('setPanelConditionBeforeSearch')
       }
     )
 
+    watch(
+      () => [state.date_start, state.date_end, state.date_type],
+      ([newStart, newEnd, newType], [oldStart, oldEnd, oldType]) => {
+        if (
+          newType === 'month' &&
+          newStart !== '' &&
+          newEnd !== '' &&
+          (newStart !== oldStart || newEnd !== oldEnd)
+        ) {
+          handleSearch()
+        }
+      }
+    )
+
     async function handleClear() {
+      // 状況によっては、フリーズするため。
+      if (state.isWeekToMonth) {
+        window.location.reload()
+      }
       // 基本項目のパラメータをクリア
-      state.date_start = cloneDeep(props.condition.date_start)
-      state.date_end = cloneDeep(props.condition.date_end)
+      state.date_type = DATE.MONTH
+      state.basicRef.handlePeriodTypeChange(30)
       state.genreData = null
       state.genreArr = [
         { cid_path: '', unique_key: '', title: $t('$condition5') }
@@ -460,7 +633,7 @@ export default {
       state.unique_shop_code = ''
       state.brand_title = ''
       state.brand_id = ''
-      state.price_start = '0'
+      state.price_start = ''
       state.price_end = ''
       state.gender = ''
       state.priceMaxDisabled = false
@@ -497,12 +670,14 @@ export default {
       localTab,
       saveDatas,
       handleChangeBasicState,
+      handleComparisonActivated,
       handleChangeFilterState,
       handleChangeDetailState,
       handleSearch,
+      handleMonthlyReset,
       handleReset,
       handleChangePriceMaxDisabled,
-      handleCulculatePriceEnd,
+      handleCalculatePriceEnd,
       saveCondition,
       updateCondition,
       updateSaveData,

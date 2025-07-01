@@ -36,6 +36,7 @@
                   v-model="keyword.key"
                   :placeholder="placeholderValue"
                   class="keyword-input"
+                  @input="onChangeDetailState"
                 ></el-input>
 
                 <div>
@@ -146,7 +147,7 @@
   />
 </template>
 <script>
-import { reactive, toRefs, computed, watch, onMounted } from 'vue'
+import { ref, reactive, toRefs, computed, watch, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -224,12 +225,11 @@ export default {
 
         // 詳細条件のパラメータ
         // 詳細条件：Jan別人気標品
-        sort_type: cloneDeep(props.condition.sort_type) || 'total',
-        sortList: computed(() => [
-          { value: 'first_month', label: $t('$stat_first_month') },
-          { value: 'last_month', label: $t('$stat_last_month') },
-          { value: 'total', label: $t('$stat_total') }
-        ]),
+        sort_type:
+          typeof props.condition.sort_type === 'string' &&
+          props.condition.sort_type.trim() !== ''
+            ? cloneDeep(props.condition.sort_type)
+            : 'total',
         keyword: props.condition.keyword
           ? cloneDeep(props.condition.keyword)
           : {
@@ -290,6 +290,25 @@ export default {
     }
 
     const state = reactive(getInitialState(props))
+
+    const dateType = ref(props.condition.dateType)
+    const sortList = computed(() => {
+      const isWeek = dateType.value === 'week_a' || dateType.value === 'week_b'
+      return [
+        {
+          value: 'first_month',
+          label: isWeek ? $t('$stat_first_week') : $t('$stat_first_month')
+        },
+        {
+          value: 'last_month',
+          label: isWeek ? $t('$stat_last_week') : $t('$stat_last_month')
+        },
+        {
+          value: 'total',
+          label: $t('$stat_total')
+        }
+      ]
+    })
 
     watch(
       () => state.algorithm,
@@ -567,10 +586,14 @@ export default {
         state.differ_price = props.condition.differ_price
         state.other_price = props.condition.other_price
         state.is_include_others = props.condition.is_include_others
-        state.sort_type = props.condition.sort_type
+        state.sort_type =
+          typeof props.condition.sort_type === 'string' &&
+          props.condition.sort_type.trim() !== ''
+            ? props.condition.sort_type
+            : 'total'
         state.keyword = props.condition.keyword
           ? props.condition.keyword
-          : {
+          : state.keyword || {
               key: '',
               value: {
                 have: '',
@@ -583,6 +606,7 @@ export default {
         state.keywordOr = props.condition.keyword?.value.or || ''
         state.keywordAll = props.condition.keyword?.value.all || ''
         state.keywordNot = props.condition.keyword?.value.not || ''
+        dateType.value = props.condition.date_type || ''
       }
     )
 
@@ -630,7 +654,8 @@ export default {
       onChangeDetailState,
       onChangeKeyWord,
       handleDeleteKeywordHistory,
-      placeholderValue
+      placeholderValue,
+      sortList
     }
   }
 }
@@ -650,11 +675,12 @@ export default {
 .grid-item {
   text-align: center;
 }
+
 .grid-item-flex {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
   align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
 }
 
 .keyword-input {
@@ -674,31 +700,30 @@ export default {
 .grid-item-column-1-vertical-center {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
   text-align: center;
 }
 
 .grid-container-5column {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
+  grid-template-columns: repeat(5, 1fr);
   justify-items: start;
 }
 
 .partial-border-container {
-  position: relative;
   display: flex;
-
   gap: 40px;
+  position: relative;
 }
 
 .partial-border-container::before {
+  border-top: 1px solid #dcdfe6;
   content: '';
+  left: 0;
   position: absolute;
   top: 0;
-  left: 0;
   width: 40%; /* 左側 30% のみ */
-  border-top: 1px solid #dcdfe6;
 }
 
 .bold {
@@ -718,7 +743,7 @@ export default {
   display: inline-block;
   font-size: 14px;
   font-weight: normal;
-  line-height: 1.42857;
+  line-height: 1.428;
   padding: 6px 12px 7px;
   padding: 6px 12px;
   text-align: center;

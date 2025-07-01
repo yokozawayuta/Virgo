@@ -1,4 +1,6 @@
 function computedTextWidth(text, fontSize = 14) {
+  const str = typeof text === 'string' || text instanceof String ? text : ''
+
   let span = document.getElementById('computedTextWidth')
   if (!span) {
     span = document.createElement('span')
@@ -9,9 +11,10 @@ function computedTextWidth(text, fontSize = 14) {
     document.body.appendChild(span)
   }
   span.style.fontSize = `${fontSize}px`
-  text = text?.replace(/\r\n/g, '<br>')
-  text = text?.replace(/\n/g, '<br>')
-  span.innerHTML = text
+
+  const html = str.replace(/\r\n/g, '<br>').replace(/\n/g, '<br>')
+
+  span.innerHTML = html
   return span.offsetWidth
 }
 

@@ -152,7 +152,7 @@ export default defineComponent({
       }
 
       const converted = apiMenuData.map((item) => {
-        const isDeleted = item.status?.type === 1
+        const isDeleted = item.status?.type === 1 || item.status?.type === 2
         if (isDeleted && !state.showDeleted) {
           return null
         }
@@ -178,11 +178,12 @@ export default defineComponent({
     }
 
     async function handleSelectSearchedGenre(menuItem, menuArr) {
-      handleSelect(menuItem, menuArr)
+      handleSelect(menuItem, [])
 
       try {
         const params = {
-          market: props.market,
+          // getAllList() の amazon は amazontree です。
+          market: transformMarket(props.market),
           product_type: getProduceType(),
           cid_path: menuItem.value
         }
@@ -190,14 +191,39 @@ export default defineComponent({
 
         if (res.data.code === 20000) {
           state.menuData = res.data.data.list
+
+          // menuDataを再起的に掘り下げてmenuArrを作成
+          const newMenuArr = []
+          function createMenuArr(menuData) {
+            for (const item of menuData) {
+              if (item.children && item.children.length > 0) {
+                newMenuArr.push({
+                  name: item.title,
+                  value: item.cid_path,
+                  uniqueKey: item.unique_key
+                })
+                createMenuArr(item.children)
+              }
+              if (item.cid_path === menuItem.value) {
+                newMenuArr.push({
+                  name: item.title,
+                  value: item.cid_path,
+                  uniqueKey: item.unique_key
+                })
+              }
+            }
+          }
+          createMenuArr(res.data.data.list)
+          handleSelect(menuItem, newMenuArr)
         }
       } catch (e) {}
     }
 
     async function handleExpandMenuData(cid) {
       try {
+        // getChildrenList() の amazon は amazontree です。
         const params = {
-          market: props.market,
+          market: transformMarket(props.market),
           product_type: getProduceType(),
           cid_path: cid
         }
@@ -229,7 +255,8 @@ export default defineComponent({
     async function handleSearch(keyword) {
       try {
         const params = {
-          market: props.market,
+          // searchCategory() の amazon は amazontree です。
+          market: transformMarket(props.market),
           product_type: getProduceType(),
           keyword
         }
@@ -307,6 +334,14 @@ export default defineComponent({
     }
 
     const tagMenuData = computed(() => convertTagMenuData(state.tagData))
+
+    function transformMarket(value) {
+      if (value === 'amazon') {
+        return 'amazontree'
+      } else {
+        return value
+      }
+    }
 
     return {
       ...toRefs(state),

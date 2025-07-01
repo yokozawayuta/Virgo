@@ -15,7 +15,6 @@
       @initializeMonthOption="initializeMonthOption"
     />
     <div class="right-content">
-      <NpsBanner/>
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0">></span>
@@ -54,6 +53,7 @@
         <div class="mainBox">
           <EntSearchConditionPanel
             v-if="isFinished"
+            ref="entSearchConditionPanelRef"
             :tab="tab"
             :condition="condition"
             :market="market"
@@ -64,8 +64,10 @@
             :authVisibleMap="conditionRef.authVisibleMap"
             :breadCrumb="breadCrumb"
             @changeCondition="changeCondition('getData', $event)"
+            @comparisonActivated="handleComparisonActivated"
             @setCondition="setCondition($event)"
             @setPanelConditionBeforeSearch="handleisSetPanelCondition"
+            @updateAlgorithm="updateAlgorithm"
           />
           <div>
             <ScaleIndex
@@ -142,7 +144,6 @@ import { useStore } from 'vuex'
 
 import { until } from '@vueuse/core'
 
-import NpsBanner from '../../../components/NpsBanner.vue'
 import AsinHotItem from '../AsinHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
 import HotItem from '../HotItem.vue'
@@ -190,8 +191,7 @@ export default {
     BrandAnalysisDialog,
     SelectedModeRadio,
     ConditionInitializer,
-    EntSearchConditionPanel,
-    NpsBanner
+    EntSearchConditionPanel
   },
   setup() {
     const TabType = {
@@ -220,6 +220,7 @@ export default {
       isFinished: false,
       conditionRef: null,
       saveSearchConditionRef: null,
+      entSearchConditionPanelRef: null,
       scaleRef: null,
       trendRef: null,
       hotShopRef: null,
@@ -253,10 +254,18 @@ export default {
       genreMenuData: [],
       monthOption: []
     })
-    /**
-     * LocalStorage に保存される条件名
-     */
-    const key = state.market + 'entSearchCondition'
+
+    const TYPE_MAP = {
+      1: 'week_a', // 週次A
+      2: 'week_b', // 週次B
+      30: 'month' // 月次
+    }
+
+    const DATE = {
+      WEEK_A: TYPE_MAP[1],
+      WEEK_B: TYPE_MAP[2],
+      MONTH: TYPE_MAP[30]
+    }
 
     /**
      * 不正な価格指定を削除する関数
@@ -271,8 +280,6 @@ export default {
       }
     }
 
-    const persistReloadRef = ref(isSet(key) ? loadPrevious(key) : [])
-
     const isTag = computed(() => {
       return state.condition.tag_id
     })
@@ -281,9 +288,25 @@ export default {
       return state.condition.tag_group_id
     })
 
-    if (persistReloadRef.value.length > 0) {
-      state.condition =
-        persistReloadRef.value[persistReloadRef.value.length - 1]
+    function isValidPersistedData(data) {
+      if (!data || typeof data.date_type !== 'string') return false
+
+      const {
+        date_type: dateType,
+        date_start: dateStart,
+        date_end: dateEnd
+      } = data
+
+      const monthRe = /^\d{4}-\d{2}$/
+      const dayRe = /^\d{4}-\d{2}-\d{2}$/
+
+      if (dateType === DATE.MONTH) {
+        return monthRe.test(dateStart) && monthRe.test(dateEnd)
+      }
+      if (dateType === DATE.WEEK_A || dateType === DATE.WEEK_B) {
+        return dayRe.test(dateStart) && dayRe.test(dateEnd)
+      }
+      return false
     }
 
     // ジャンル価格分布
@@ -347,11 +370,12 @@ export default {
       state.condition.brand_title = decodeURIComponent(route.query.brand_title)
     }
 
-    if(route.query?.date_type && route.query.date_type !==''){
+    if (route.query?.date_type && route.query.date_type !== '') {
       state.condition.date_type = route.query.date_type
-    }else{
-      state.condition.date_type = 'week'
+    } else {
+      state.condition.date_type = DATE.MONTH
     }
+
     if (route.query?.price_start && route.query.price_start !== '') {
       state.condition.price_start = route.query.price_start
     }
@@ -386,6 +410,31 @@ export default {
     }
 
     state.condition.product_type = 'ent'
+
+    function capitalize(str = '') {
+      return str.charAt(0).toUpperCase() + str.slice(1)
+    }
+    /**
+     * LocalStorage に保存される条件名
+     */
+    const key = computed(
+      () =>
+        state.market +
+        capitalize(state.condition.date_type) +
+        'EntSearchCondition'
+    )
+    const persistReloadRef = ref(
+      isSet(key.value) ? loadPrevious(key.value) : []
+    )
+    if (persistReloadRef.value.length > 0) {
+      const last = persistReloadRef.value[persistReloadRef.value.length - 1]
+      if (isValidPersistedData(last)) {
+        state.condition = { ...last, ...state.condition }
+      } else {
+        console.warn('invalid persisted condition, ignoring', last)
+        localStorage.removeItem(key.value)
+      }
+    }
 
     function initializeMenuData(data) {
       state.genreMenuData = data
@@ -493,13 +542,16 @@ export default {
         date_type: params.date_type,
         date_start: params.date_start,
         date_end: params.date_end,
+        isComparisonActive: params.isComparisonActive,
 
         maker_title: params.maker_title,
         shop_title: params.shop_title,
         unique_shop_code: params.unique_shop_code,
         brand_title: params.brand_title,
         brand_id: params.brand_id,
-        gender: params.gender
+        gender: params.gender,
+        // クリック判別用
+        isSearchButtonClicked: params.isSearchButtonClicked ?? false
       }
 
       if (params.genreArr) {
@@ -591,12 +643,9 @@ export default {
         state.isFinished = true
         getCategoryListArr($event)
       }
-      // ここで、子コンポーネントレンダリング完了を待つ
-      // 検索前に各コンポーネントの初期値をEmitsさせてConditionに反映させる
-      // そうしないとConditionInitialzeでとってきたconditonしかもっていない
 
+      // 検索前に各子コンポーネントの初期値をEmitsさせてConditionに反映させる
       isDoneSetPanelCondition.value = false
-      // await nextTick()
       await until(isDoneSetPanelCondition).toBe(true)
       searchData($event)
       resetIsDoneSetPanelCondition()
@@ -864,7 +913,7 @@ export default {
 
     function searchData(categoryArr) {
       switchTabForTagSearch()
-      saveConditionList(state.condition, key)
+      saveConditionList(state.condition, key.value)
       getTabName()
       getCategoryListArr(categoryArr)
       getTagBreadcrumb()
@@ -926,8 +975,9 @@ export default {
     }
 
     function changeTabFromShopToScale(shopInfo) {
-      state.condition.shop_title = shopInfo.shop_title
-      state.condition.unique_shop_code = shopInfo.unique_shop_code
+      state.entSearchConditionPanelRef.state.shop_title = shopInfo.shop_title
+      state.entSearchConditionPanelRef.state.unique_shop_code =
+        shopInfo.unique_shop_code
       switchTab(TabType.SCALE)
     }
 
@@ -957,6 +1007,15 @@ export default {
     }
     function resetIsDoneSetPanelCondition() {
       isDoneSetPanelCondition.value = false
+    }
+
+    function updateAlgorithm(val) {
+      state.condition.algorithm = val
+    }
+
+    function handleComparisonActivated(params) {
+      // 検索条件を更新する
+      setCondition(params)
     }
 
     const langStore = useStore()
@@ -998,7 +1057,9 @@ export default {
       getInitialTagData,
       initializeMonthOption,
       setCondition,
-      handleisSetPanelCondition
+      handleisSetPanelCondition,
+      updateAlgorithm,
+      handleComparisonActivated
     }
   }
 }
@@ -1080,6 +1141,10 @@ export default {
 
 .custom-radio {
   margin-right: 10px;
+}
+
+.stat-tab-content {
+  line-height: 44px;
 }
 
 @media (width >= 1px) {
