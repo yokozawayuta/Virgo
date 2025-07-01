@@ -240,6 +240,7 @@ export default {
       state.price_segment_num = val.price_segment_num
       state.isComparisonActive = val.isComparisonActive
       state.isWeekToMonth = val.isWeekToMonth
+      emit('setCondition', state)
     }
 
     function handleComparisonActivated(val) {
