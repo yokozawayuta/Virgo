@@ -1205,7 +1205,8 @@ function initCategorySelector() {
         if (window.formApp.categories.length >= 50) {
           jBottomAlert('最大50個まで追加できます。', {
             theme: 'danger',
-            position: 'top'
+            position: 'top',
+            panelCss: { fontWeight: 'bold', color: '#fff', background: '#d32f2f' }
           })
           break
         }
@@ -1390,7 +1391,8 @@ function initCategorySelector() {
       if (window.formApp.categories.length >= 50) {
         jBottomAlert('最大50個まで追加できます。', {
           theme: 'danger',
-          position: 'top'
+          position: 'top',
+          panelCss: { fontWeight: 'bold', color: '#fff', background: '#d32f2f' }
         })
         return
       }
@@ -1436,7 +1438,7 @@ function initCategorySelector() {
         return true
       }
       this.checkedKeys[market].splice(index, 1)
-      // 从checkedCategories中删除
+      // checkedCategoriesからも即時削除
       for (var i in this.checkedCategories) {
         const checkingCategory = this.checkedCategories[i]
         if (checkingCategory.market != market) {
@@ -1444,8 +1446,11 @@ function initCategorySelector() {
         }
         if (checkingCategory.key == key) {
           this.checkedCategories.splice(i, 1)
+          break
         }
       }
+      // UI即時更新
+      this.$forceUpdate && this.$forceUpdate()
     },
     getCategoryNameChainHtml: function (category, textBold) {
       // debugger
