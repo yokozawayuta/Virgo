@@ -333,7 +333,7 @@ export default {
       loading.value = true
       try {
         await agreeRule()
-        location.href = '/v/dashboard'
+        location.href = '/v/agreement-success'
       } catch (err) {
         console.error('API request error:', err)
         error.value = true

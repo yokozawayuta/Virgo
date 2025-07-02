@@ -643,7 +643,14 @@ const routes = [
         name: 'rankDetail',
         component: () => import('pages/rank/detail/Index.vue')
       },
-
+      {
+        path: '/agreement-success',
+        meta: {
+          title: $t('$agreementSuccess')
+        },
+        name: 'agreementSuccess',
+        component: () => import('pages/agreementSuccess/index.vue')
+      },
       {
         path: 'error',
         beforeEnter: (to, from, next) => {

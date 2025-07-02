@@ -1335,6 +1335,8 @@ export default {
         authVisibleMap.value[newMarket].person
       ) {
         return true
+      } else if (route.path.indexOf('/agreement-success') > -1) {
+        return true
       } else {
         return false
       }

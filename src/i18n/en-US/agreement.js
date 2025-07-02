@@ -7,5 +7,9 @@ export default {
   $changeComparison:
     'View the comparison of the changes between old and new terms',
   $privacyPolicy: 'Privacy Policy',
-  $cookiePolicy: 'Cookie Policy'
+  $cookiePolicy: 'Cookie Policy',
+  $agreementSuccess: 'Terms Acceptance Completed',
+  $agreementSuccessMessage1: 'Your agreement to the terms has been confirmed.',
+  $agreementSuccessMessage2:
+    'You may close this screen and continue using the service.'
 }
