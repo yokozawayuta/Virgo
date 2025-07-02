@@ -190,7 +190,6 @@ export default {
         is_include_others: cloneDeep(props.condition.is_include_others) || 0,
         algorithm: '',
         keywordList: [],
-        basicRef: null,
         // クリック判別用
         isSearchButtonClicked: false,
         // 週次から月次に戻った時の判定
@@ -212,7 +211,7 @@ export default {
 
     const state = reactive(getInitialState(props))
     const saveDatas = ref([])
-    // const basicRef = ref()
+    const basicRef = ref(null)
 
     watch(
       () => props.initialGenreData,
@@ -326,9 +325,9 @@ export default {
     function updateAggregationGranularityIfNeeded(saveData) {
       if (saveData.date_type !== state.date_type) {
         if (saveData.date_type === DATE_TYPE.WEEK) {
-          state.basicRef.setAggregationGranularity(AGGREGATION.WEEKLY)
+          basicRef.value.setAggregationGranularity(AGGREGATION.WEEKLY)
         } else {
-          state.basicRef.setAggregationGranularity(AGGREGATION.MONTHLY)
+          basicRef.value.setAggregationGranularity(AGGREGATION.MONTHLY)
         }
       }
     }
@@ -343,7 +342,7 @@ export default {
         month: 30
       }
       const num = map[saveData.date_type] || map.month
-      state.basicRef.handlePeriodTypeChange(num)
+      basicRef.value.handlePeriodTypeChange(num)
       handleSearch()
     }
 
@@ -617,7 +616,7 @@ export default {
       }
       // 基本項目のパラメータをクリア
       state.date_type = DATE.MONTH
-      state.basicRef.handlePeriodTypeChange(30)
+      basicRef.value.handlePeriodTypeChange(30)
       state.genreData = null
       state.genreArr = [
         { cid_path: '', unique_key: '', title: $t('$condition5') }
@@ -684,7 +683,8 @@ export default {
       deleteSaveData,
       loadSaveData,
       handleChangeKeywordList,
-      handleClear
+      handleClear,
+      basicRef
     }
   }
 }

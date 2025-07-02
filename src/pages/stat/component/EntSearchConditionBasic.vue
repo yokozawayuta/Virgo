@@ -597,6 +597,11 @@ export default {
       )
     })
 
+    function setAggregationGranularity(value) {
+      state.aggregationGranularity = value
+      handleChangePanelCondition()
+    }
+
     const currentLang = computed(() => {
       return locale.value
     })
@@ -640,7 +645,7 @@ export default {
         })
       }
     }
-    expose({ handlePeriodTypeChange })
+    expose({ handlePeriodTypeChange, setAggregationGranularity })
 
     function isValid7DayBlock(start, end) {
       const s = dayjs(start, 'YYYY-MM-DD')
