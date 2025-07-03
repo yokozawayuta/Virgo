@@ -386,6 +386,22 @@ export default {
     }
 
     onMounted(() => {
+
+      fetch(`https://ec.nint.jp/api/auth/get-all-auths`, {
+        credentials: 'include',
+      }).then((response) => {
+        console.log('ec.nint.jp:', response);
+      }).catch((error) => {
+        console.error('[ERROR] ec.nint.jp:', error);
+      });
+      fetch(`https://ec-test4.nint.jp/api/auth/get-all-auths`, {
+        credentials: 'include',
+      }).then((response) => {
+        console.log('ec-test4.nint.jp:', response);
+      }).catch((error) => {
+        console.error('[ERROR] ec-test4.nint.jp:', error);
+      });
+
       const { legend, seriesData, yAxisData } = geneData()
       option.series = seriesData
       option.yAxis.data = yAxisData
