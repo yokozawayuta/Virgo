@@ -1,6 +1,7 @@
 <template>
   <div>
     <el-date-picker
+      v-if="validMonthReady"
       v-model="selectMonth"
       type="monthrange"
       value-format="YYYY-MM"
@@ -18,7 +19,15 @@
   </div>
 </template>
 <script>
-import { ref, reactive, toRefs, watch, onMounted, nextTick } from 'vue'
+import {
+  ref,
+  reactive,
+  toRefs,
+  watch,
+  onMounted,
+  nextTick,
+  computed
+} from 'vue'
 
 import dayjs from 'dayjs'
 import $ from 'jquery'
@@ -62,6 +71,19 @@ export default {
       start: '',
       end: ''
     }
+
+    // validMonthObj 初期化
+    if (props.monthList?.length) {
+      const first = dayjs(props.monthList[0]).startOf('month')
+      validMonthObj.start = first.format('YYYY-MM-DD')
+      const last = dayjs(props.monthList.at(-1)).endOf('month')
+      validMonthObj.end = last.format('YYYY-MM-DD')
+    }
+
+    // validMonthObj 完了状態で描画
+    const validMonthReady = computed(() => {
+      return validMonthObj.start !== '' && validMonthObj.end !== ''
+    })
 
     const localStorageKey = props.market + 'stat-DateRange'
     const savedRange = localStorage.getItem(localStorageKey)
@@ -234,7 +256,8 @@ export default {
       ...toRefs(state),
       onChange,
       disableMonth,
-      onPickerVisibleChange
+      onPickerVisibleChange,
+      validMonthReady
     }
   }
 }
