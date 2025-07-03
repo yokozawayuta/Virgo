@@ -403,9 +403,7 @@ export default {
       const start = dayjs(dateStart, fmt, true)
       const end = dayjs(dateEnd, fmt, true)
       if (!start.isValid() || !end.isValid() || !end.isSameOrAfter(start)) {
-        ElMessage.error(
-          $t('$invalidPeriod') + ':' + state.date_start + '~' + state.date_end
-        )
+        ElMessage.error($t('$invalidPeriod') + ':' + dateStart + '~' + dateEnd)
         return
       }
 
