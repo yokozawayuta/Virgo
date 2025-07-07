@@ -321,6 +321,8 @@ export default {
   $stat_rank: 'Rank',
   $stat_first_month: 'First Month',
   $stat_last_month: 'Last Month',
+  $stat_first_week: 'First Week',
+  $stat_last_week: 'Last Week',
   $stat_total: 'Total',
   $stat_search_key: 'Search Keyword',
   $stat_placholder_jan:

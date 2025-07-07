@@ -429,7 +429,7 @@ export default {
     if (persistReloadRef.value.length > 0) {
       const last = persistReloadRef.value[persistReloadRef.value.length - 1]
       if (isValidPersistedData(last)) {
-        state.condition = { ...last }
+        state.condition = { ...last, ...state.condition }
       } else {
         console.warn('invalid persisted condition, ignoring', last)
         localStorage.removeItem(key.value)

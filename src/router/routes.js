@@ -2,6 +2,23 @@ import { $t } from '@/boot/i18n'
 import store from '@/store/index.js'
 
 const routes = [
+  // Addon専用ルート（認証不要）
+  {
+    path: '/addon/confirm-term',
+    name: 'addonUpgrade',
+    component: () => import('pages/addon/confirmTerm.vue'),
+    meta: {
+      title: 'アップグレード手続き - Nint ECommerce'
+    }
+  },
+  {
+    path: '/addon/payment',
+    name: 'addonPayment',
+    component: () => import('pages/addon/payment.vue'),
+    meta: {
+      title: '決済 - Nint ECommerce'
+    }
+  },
   {
     path: '/',
     component: () => import('layouts/MainLayout.vue'),
