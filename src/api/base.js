@@ -3,7 +3,8 @@ import { _post } from '@/boot/axios'
 export const BASE_URL = {
   GETALLAUTH: '/auth/get-all-auths',
   NOTICE: 'site/get-notice',
-  GETNOTICELIST: 'site/get-notice-list'
+  GETNOTICELIST: 'site/get-notice-list',
+  AGREE_RULE: '/site/agree-rule'
 }
 
 export function getAllAuth(params) {
@@ -16,4 +17,8 @@ export function getNotices(params) {
 
 export function getNoticeList(params) {
   return _post(BASE_URL.GETNOTICELIST, params)
+}
+
+export function agreeRule() {
+  return _post(BASE_URL.AGREE_RULE)
 }
