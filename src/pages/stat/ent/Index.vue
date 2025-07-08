@@ -380,7 +380,7 @@ export default {
       state.condition.price_start = route.query.price_start
     }
 
-    if (route.query?.price_end && route.query?.price_end !== '') {
+    if ('price_end' in route.query) {
       state.condition.price_end = route.query.price_end
     }
 

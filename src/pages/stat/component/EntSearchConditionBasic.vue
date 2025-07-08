@@ -243,7 +243,15 @@
   </Toggle>
 </template>
 <script>
-import { ref, reactive, toRefs, computed, watch, onMounted } from 'vue'
+import {
+  ref,
+  reactive,
+  toRefs,
+  computed,
+  watch,
+  onMounted,
+  nextTick
+} from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import dayjs from 'dayjs'
@@ -606,39 +614,43 @@ export default {
     }
 
     function handlePeriodTypeChange(val) {
-      const prevDateType = state.date_type
-      const newDateType = mapPeriodToDateType(val)
-      if (prevDateType === newDateType) return
+      return new Promise((resolve) => {
+        const prevDateType = state.date_type
+        const newDateType = mapPeriodToDateType(val)
+        if (prevDateType === newDateType) return
 
-      // 「週から月」への遷移かどうかを判定
-      state.isWeekToMonth =
-        prevDateType !== DATE.MONTH && newDateType === DATE.MONTH
-      if (state.isWeekToMonth) {
-        emit('onMonthlyReset')
-      }
-      if (val === state.periodType && newDateType === state.date_type) {
-        return
-      }
-      state.date_type = newDateType
-      Object.assign(state, {
-        periodType: val,
-        date_type: newDateType,
-        date_start: '',
-        date_end: '',
-        isComparisonActive:
-          newDateType === DATE.MONTH ? state.isComparisonActive : false
-      })
-
-      emit('onChangeBasicState', { ...state })
-      if (!state.periodType) {
-        ElMessage.error($t('$failedToResetType'))
-      } else {
-        ElMessage({
-          message: $t('$resetByPeriodType'),
-          duration: 3000,
-          type: 'info'
+        // 「週から月」への遷移かどうかを判定
+        state.isWeekToMonth =
+          prevDateType !== DATE.MONTH && newDateType === DATE.MONTH
+        if (state.isWeekToMonth) {
+          emit('onMonthlyReset')
+        }
+        if (val === state.periodType && newDateType === state.date_type) {
+          return
+        }
+        state.date_type = newDateType
+        Object.assign(state, {
+          periodType: val,
+          date_type: newDateType,
+          date_start: '',
+          date_end: '',
+          isComparisonActive:
+            newDateType === DATE.MONTH ? state.isComparisonActive : false
         })
-      }
+        emit('onChangeBasicState', { ...state })
+        if (!state.periodType) {
+          ElMessage.error($t('$failedToResetType'))
+        } else {
+          ElMessage({
+            message: $t('$resetByPeriodType'),
+            duration: 3000,
+            type: 'info'
+          })
+        }
+        nextTick(() => {
+          resolve()
+        })
+      })
     }
     expose({ handlePeriodTypeChange })
 

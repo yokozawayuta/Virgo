@@ -57,6 +57,7 @@
 import { reactive, toRefs, watch, onMounted, ref } from 'vue'
 
 import dayjs from 'dayjs'
+import customParseFormat from 'dayjs/plugin/customParseFormat'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
@@ -76,6 +77,8 @@ import {
   updateConditionUtil,
   getDefaultCalculation
 } from '@/util/'
+
+dayjs.extend(customParseFormat)
 
 export default {
   name: 'EntSearchConditionPanel',
@@ -313,8 +316,10 @@ export default {
       syncLocalStorage(saveDatas.value, state.market)
     }
 
+    // dateTypeを変えた瞬間は、stateの初期化が乱発するので、少し待つ
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
     // index 内部からの参照
-    const updateCondition = (saveData) => {
+    const updateCondition = async (saveData) => {
       Object.assign(state, updateConditionUtil(state, saveData))
       const map = {
         week_a: 1,
@@ -322,7 +327,8 @@ export default {
         month: 30
       }
       const num = map[saveData.date_type] || map.month
-      basicRef.value.handlePeriodTypeChange(num)
+      await basicRef.value.handlePeriodTypeChange(num)
+      await sleep(100)
       handleSearch()
     }
 
@@ -396,10 +402,8 @@ export default {
       const fmt = dateType === DATE.MONTH ? 'YYYY-MM' : 'YYYY-MM-DD'
       const start = dayjs(dateStart, fmt, true)
       const end = dayjs(dateEnd, fmt, true)
-
-      if (!start.isValid() || !end.isValid() || start.isAfter(end)) {
+      if (!start.isValid() || !end.isValid() || !end.isSameOrAfter(start)) {
         ElMessage.error($t('$invalidPeriod') + ':' + dateStart + '~' + dateEnd)
-
         return
       }
 
