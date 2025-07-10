@@ -254,15 +254,21 @@ api.interceptors.request.use(
     // add lang
     config.headers.Lang = store.state.lang.language || 'ja'
 
+    // add calculation header
     const queryData = config.data
     if (queryData.market) {
       let market = queryData.market
       if (market === 'amazontree' && store.state.example.calculation.amazon) {
         market = 'amazon'
       }
-
       config.headers.Calculation = store.state.example.calculation[market] || ''
+    } else {
+      // 如果没有 market 字段，尝试从 URL 或 store 中获取当前 market
+      const urlParams = new URLSearchParams(window.location.search)
+      const currentMarket = urlParams.get('Cpage') || store.state.example.currentMarket || 'rakuten'
+      config.headers.Calculation = store.state.example.calculation[currentMarket] || ''
     }
+    
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
     // 在发送请求之前做些什么
     return config

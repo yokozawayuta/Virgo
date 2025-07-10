@@ -167,12 +167,8 @@ import {
   saveConditionList,
   isSet,
   loadPrevious
-  // checkLoadDataUtil,
-  // updateConditionUtil,
-  // // saveSearchCondition,
-  // syncLocalStorage,
-  // loadLocalStorage
 } from '@/util/'
+import { initVuexCalculation } from '@/util/calculation.js'
 
 export default {
   components: {
@@ -215,6 +211,10 @@ export default {
     Object.freeze(TabType)
     const route = useRoute()
     const router = useRouter()
+
+    // 初始化 calculation 从 localStorage 同步到 vuex
+    const market = route.query?.Cpage || 'rakuten'
+    initVuexCalculation(market, route)
 
     const state = reactive({
       isFinished: false,

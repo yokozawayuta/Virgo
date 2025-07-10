@@ -179,11 +179,32 @@ function useCalculation() {
 }
 
 function initVuexCalculation(market, route) {
+  // 优先从 URL 参数读取 calculation
   if (route.query?.calculation) {
     store.commit('example/setCalculation', {
       market,
       calculation: route.query.calculation
     })
+  } else {
+    // 从 localStorage 读取 calculation 并同步到 vuex
+    const keyMap = {
+      rakuten: 'rCalculation',
+      yahoo: 'yCalculation',
+      amazon: 'aCalculation',
+      amazontree: 'aCalculation',
+      amazonNet: 'aCalculation'
+    }
+    
+    const localStorageKey = keyMap[market]
+    if (localStorageKey) {
+      const calculation = localStorage.getItem(localStorageKey)
+      if (calculation) {
+        store.commit('example/setCalculation', {
+          market,
+          calculation
+        })
+      }
+    }
   }
 }
 
