@@ -112,6 +112,17 @@ export default {
           market: props.market,
           calculation: val
         })
+        // 同步写入 localStorage
+        const keyMap = {
+          rakuten: 'rCalculation',
+          yahoo: 'yCalculation',
+          amazon: 'aCalculation',
+          amazontree: 'aCalculation',
+          amazonNet: 'aCalculation'
+        }
+        if (keyMap[props.market]) {
+          localStorage.setItem(keyMap[props.market], val)
+        }
       } else {
         emit('update:modelValue', val)
       }
