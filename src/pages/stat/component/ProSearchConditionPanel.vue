@@ -60,6 +60,7 @@
             <SelectAlgorithmsRadio
               :market="condition.market"
               v-model="algorithm"
+              :syncLocal="true"
             />
           </template>
         </Toggle>
@@ -135,6 +136,28 @@ export default {
 
   setup(props, { emit }) {
     function getInitialState() {
+      // 从store或localStorage中获取当前的算法值
+      let currentAlgorithm = ''
+      if (props.condition.market) {
+        const market = props.condition.market === 'amazontree' ? 'amazon' : props.condition.market
+        currentAlgorithm = store.state.example.calculation[market] || ''
+        
+        // 如果store中没有值，尝试从localStorage获取
+        if (!currentAlgorithm) {
+          const keyMap = {
+            rakuten: 'rCalculation',
+            yahoo: 'yCalculation',
+            amazon: 'aCalculation',
+            amazontree: 'aCalculation',
+            amazonNet: 'aCalculation'
+          }
+          const localStorageKey = keyMap[market]
+          if (localStorageKey) {
+            currentAlgorithm = localStorage.getItem(localStorageKey) || ''
+          }
+        }
+      }
+      
       return {
         startDate: cloneDeep(props.condition.date_start),
         endDate: cloneDeep(props.condition.date_end),
@@ -142,7 +165,7 @@ export default {
         genreData: cloneDeep(props.initialGenreData),
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
-        algorithm: '',
+        algorithm: currentAlgorithm,
         genreArr: cloneDeep(props.categoryArr)
       }
     }
@@ -226,7 +249,9 @@ export default {
       ]
       state.show_type = 'sales'
       state.tagData = null
-      state.algorithm = getDefaultCalculation(props.market)
+      // 使用正确的market值重置算法
+      const market = props.condition.market === 'amazontree' ? 'amazon' : props.condition.market
+      state.algorithm = getDefaultCalculation(market)
     }
 
     const showList = computed(() => {
