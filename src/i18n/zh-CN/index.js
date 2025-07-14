@@ -52,6 +52,7 @@ export default {
   $add: '添加',
   $added: '已添加至',
   $added2: '已添加',
+  $added3: '文件夹已添加',
   $hasNoticed: '已添加：',
   $resultMakerName: '搜索结果（制造商名称）',
   $choose: '选择',
