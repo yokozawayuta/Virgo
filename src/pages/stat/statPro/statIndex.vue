@@ -164,13 +164,35 @@ export default {
       tabList: [],
       condition: {
         show_type: 'sales',
-        cid_path: ''
+        cid_path: '',
+        algorithm: ''
       },
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
       genreMenuData: [],
       categoryArr: []
     })
+
+    // 初始化算法值
+    const currentMarket = state.market === 'amazontree' ? 'amazon' : state.market
+    let currentAlgorithm = store.state.example.calculation[currentMarket] || ''
+    
+    // 如果store中没有值，尝试从localStorage获取
+    if (!currentAlgorithm) {
+      const keyMap = {
+        rakuten: 'rCalculation',
+        yahoo: 'yCalculation',
+        amazon: 'aCalculation',
+        amazontree: 'aCalculation',
+        amazonNet: 'aCalculation'
+      }
+      const localStorageKey = keyMap[currentMarket]
+      if (localStorageKey) {
+        currentAlgorithm = localStorage.getItem(localStorageKey) || ''
+      }
+    }
+    
+    state.condition.algorithm = currentAlgorithm
 
     watch(
       () => state.tab,
@@ -188,6 +210,10 @@ export default {
       : []
     if (list.length > 0) {
       state.condition = list[list.length - 1]
+      // 确保算法值存在
+      if (!state.condition.algorithm) {
+        state.condition.algorithm = currentAlgorithm
+      }
     }
     if (router.currentRoute.value.query?.date_start) {
       state.condition.date_start = cloneDeep(
@@ -219,6 +245,11 @@ export default {
       state.condition.cid_path = params.genreData?.value ?? ''
       state.categoryArr = params.genreArr
       state.condition.show_type = params.show_type
+
+      // 处理算法参数
+      if (params.algorithm) {
+        state.condition.algorithm = params.algorithm
+      }
 
       // タグの処理
       state.condition.tag_group_id = null
