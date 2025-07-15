@@ -52,9 +52,9 @@ export default {
           market: props.market,
           calculation: val
         })
-      } else {
-        emit('update:modelValue', val)
       }
+      // 无论syncLocal是否为true，都要通知父组件
+      emit('update:modelValue', val)
     }
 
     function getDefaultCalculation(mounted = false) {
@@ -67,15 +67,17 @@ export default {
         market = 'amazon'
       }
 
-      if (!defaultCalculation.value) {
-        if (props.syncLocal && store.state.example.calculation[market]) {
-          update(store.state.example.calculation[market])
-        } else {
-          update(calculationMap.value.get(props.market).default)
-        }
+      // 如果已经有值（从props传入），直接使用
+      if (defaultCalculation.value) {
+        return
+      }
+
+      // 如果syncLocal为true，优先从store获取
+      if (props.syncLocal && store.state.example.calculation[market]) {
+        update(store.state.example.calculation[market])
       } else {
-        // 読込ボタン押下時
-        !mounted && update(store.state.example.calculation[market])
+        // 否则使用默认值
+        update(calculationMap.value.get(props.market).default)
       }
     }
 
