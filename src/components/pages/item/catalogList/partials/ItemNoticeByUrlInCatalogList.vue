@@ -73,7 +73,14 @@ const doNoticeItemByUrl = () => {
     item_url: url,
     catalog_id: props.catalogId
   }).then((res) => {
-    if (ngList.value.includes(url)) {
+    const isAlreadyTracked = ngList.value.some(([catalogId, itemUrl]) => {
+      console.log(catalogId)
+      console.log(props.catalogId)
+      console.log(itemUrl)
+      console.log(url)
+      return catalogId === props.catalogId && itemUrl === url
+    })
+    if (isAlreadyTracked) {
       ElMessage.error($t('$alreadyTracked'))
     } else if (res.data.data.failure) {
       ElMessage.error($t('$text_url_invalid'))
@@ -88,7 +95,7 @@ const doNoticeItemByUrl = () => {
         type: 'success',
         dangerouslyUseHTMLString: true
       })
-      generateNgList(state.inputUrl)
+      generateNgList(props.catalogId, [{ item_url: state.inputUrl }])
       state.inputUrl = ''
       document.getElementById('inputUrl').value = ''
       refresh.value = false
@@ -123,7 +130,7 @@ const addItemByURL = debounce(() => {
       if (res.data.data.success > 0) {
         refresh.value = true
         ElMessage.success(res.data.data.success + $t('$itemTrackSuccess'))
-        generateNgList(state.inputUrl)
+        generateNgList(props.catalogId, [{ item_url: state.inputUrl }])
         state.inputUrl = ''
         refresh.value = false
       } else {
@@ -141,10 +148,9 @@ const onKeyup = (e) => {
   }
 }
 
-const generateNgList = (data) => {
-  ngList.value = []
+const generateNgList = (id, data) => {
   data.forEach((item) => {
-    ngList.value.push(item.item_url)
+    ngList.value.push([id, item.item_url])
   })
 }
 </script>
