@@ -52,7 +52,6 @@ const refresh = inject('refresh')
 const ngList = inject('ngList')
 const state = reactive({
   inputUrl: '',
-  // catalogId: props.catalogId || '0',
   market: props.market || 'rakuten'
 })
 
@@ -61,29 +60,25 @@ const placeholder = computed(() =>
 )
 
 // Methods
-const trimmed = (input) => {
+const trimParams = (input) => {
   const url = input.split('?')[0].replace(/\/+$/, '')
   return url
 }
 
 const doNoticeItemByUrl = () => {
-  const url = trimmed(state.inputUrl)
+  const formattedUrl = trimParams(state.inputUrl)
   noticeItemByUrl({
     market: state.market,
-    item_url: url,
+    item_url: formattedUrl,
     catalog_id: props.catalogId
   }).then((res) => {
     const isAlreadyTracked = ngList.value.some(([catalogId, itemUrl]) => {
-      console.log(catalogId)
-      console.log(props.catalogId)
-      console.log(itemUrl)
-      console.log(url)
-      return catalogId === props.catalogId && itemUrl === url
+      return catalogId === props.catalogId && itemUrl === formattedUrl
     })
     if (isAlreadyTracked) {
-      ElMessage.error($t('$alreadyTracked'))
+      ElMessage.error($t('$alreadyTracked')) // Simple prevention of repeated input
     } else if (res.data.data.failure) {
-      ElMessage.error($t('$text_url_invalid'))
+      ElMessage.error($t('$text_url_invalid')) // ApiResponse.data.failure === 1
     } else if (res.data.data.success) {
       refresh.value = true
       ElMessage({
@@ -95,7 +90,7 @@ const doNoticeItemByUrl = () => {
         type: 'success',
         dangerouslyUseHTMLString: true
       })
-      generateNgList(props.catalogId, [{ item_url: state.inputUrl }])
+      generateNgList(props.catalogId, [{ item_url: formattedUrl }])
       state.inputUrl = ''
       document.getElementById('inputUrl').value = ''
       refresh.value = false

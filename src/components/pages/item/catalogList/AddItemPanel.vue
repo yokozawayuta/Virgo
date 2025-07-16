@@ -5,8 +5,8 @@
         <el-form class="form" label-position="right">
           <el-form-item :label="$t('$noticeToFolder')">
             <NSelect
-              v-model="catalogIdRef"
-              :dataList="catalogListRef"
+              v-model="state.catalogId"
+              :dataList="state.catalogList"
               class="category-selector"
             />
           </el-form-item>
@@ -18,7 +18,7 @@
         <ItemNoticeByUrlInCatalogList
           :title="$t('$inputUrl')"
           :market="market"
-          :catalogId="catalogIdRef"
+          :catalogId="state.catalogId"
           :catalogTitle="catalogTitle"
         />
       </el-col>
@@ -27,7 +27,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { reactive, onMounted, computed, watch, inject } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -46,8 +46,11 @@ const props = defineProps({
 })
 
 // State
-const catalogIdRef = ref('')
-const catalogListRef = ref([])
+const state = reactive({
+  catalogId: '',
+  catalogList: [],
+  refresh: inject('refresh')
+})
 
 // Methods
 const refreshCatalogList = async (selectedCatalogId = null) => {
@@ -55,15 +58,15 @@ const refreshCatalogList = async (selectedCatalogId = null) => {
     const res = await getCatalogs({ market: props.market })
     if (res.data.code === RESPONSE_CODE_SUCCESS) {
       const resData = res.data.data
-      catalogListRef.value = resData.list.map((item) => ({
+      state.catalogList = resData.list.map((item) => ({
         value: item.catalog_id,
         label: item.catalog_title
       }))
 
       if (selectedCatalogId) {
-        catalogIdRef.value = selectedCatalogId
-      } else if (catalogListRef.value.length > 0) {
-        catalogIdRef.value = catalogListRef.value[0].value
+        state.catalogId = selectedCatalogId
+      } else if (state.catalogList.length > 0) {
+        state.catalogId = state.catalogList[0].value
       }
     }
   } catch (e) {
@@ -72,15 +75,22 @@ const refreshCatalogList = async (selectedCatalogId = null) => {
 }
 
 const catalogTitle = computed(() => {
-  const found = catalogListRef.value.find(
-    (item) => item.value === catalogIdRef.value
-  )
+  const found = state.catalogList.find((item) => item.value === state.catalogId)
   return found ? found.label : ''
 })
 
 onMounted(() => {
   refreshCatalogList()
 })
+
+watch(
+  () => state.refresh,
+  (newVal) => {
+    if (newVal) {
+      refreshCatalogList()
+    }
+  }
+)
 </script>
 
 <style lang="scss" scoped>
