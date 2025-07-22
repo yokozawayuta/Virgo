@@ -149,8 +149,6 @@ export default {
   $filteredByCategoryLv2: '第2階層ジャンルでフィルタしました。',
   $filteredByCategoryLv1: '第1階層ジャンルでフィルタしました。',
   $confirmNoticeItem: 'を追跡しますか?',
-  $notSpecified: '未指定',
-  $toFolder: 'フォルダへ',
   $itemTrackSuccess: '件の追跡に成功しました',
   $itemTrackAlreadyInFolder: '商品は既にフォルダに入っています。',
   $gotoItemDetail: '商品詳細',
@@ -241,8 +239,5 @@ export default {
     '該当日に価格が取得できていない場合があります。その場合は直近で取得できた日の価格を表示しています。',
   $decision: '決定',
   $firstAcquisitionDate: '初回取得日',
-  $rankingEntryDate: 'ランク入り日',
-  $msg_failed_get_folder_list: 'フォルダリストの取得に失敗しました。',
-  $text_url_invalid:
-    'URLまたは追跡先フォルダをご確認下さい。既に追跡されているか、URLの形式に誤りがあります。'
+  $rankingEntryDate: 'ランク入り日'
 }

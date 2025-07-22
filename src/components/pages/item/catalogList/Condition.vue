@@ -1,13 +1,13 @@
 <template>
-  <ConditionFrame title="フォルダ管理">
+  <ConditionFrame>
     <el-row :gutter="10">
-      <el-col :span="10">
+      <el-col :span="8">
         <ItemAddCatalog @closeRename="closeRename" />
       </el-col>
-      <el-col :span="10">
+      <el-col :span="8">
         <ItemFilterCatalogByWord />
       </el-col>
-      <el-col :span="4">
+      <el-col :span="8">
         <div class="grid-content" style="width: 100px">
           <NButton
             type="default"
@@ -57,7 +57,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import { ConditionFrame, NButton } from '@/components/'
 import ItemAddCatalog from '@/components/pages/item/catalogList/partials/ItemAddCatalog.vue'
@@ -72,10 +72,11 @@ export default defineComponent({
     ItemAddCatalog
   },
   emits: ['closeRename'],
-  setup(props, { emit }) {
+  setup(_, { emit }) {
     const router = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: props.market || 'rakuten'
+      market: route.query?.Cpage || 'rakuten'
     })
     const linkTo = (name, param) => {
       const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
