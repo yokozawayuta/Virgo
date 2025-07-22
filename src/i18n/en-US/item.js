@@ -152,8 +152,6 @@ export default {
   $filteredByCategoryLv2: 'Filtered by Level 2 Category.',
   $filteredByCategoryLv1: 'Filtered by Level 1 Category.',
   $confirmNoticeItem: 'Track this item?',
-  $notSpecified: '(not specified)',
-  $toFolder: 'Folder:',
   $itemTrackSuccess: '{value} items successfully tracked',
   $itemTrackAlreadyInFolder: 'Item is already in the folder.',
   $gotoItemDetail: 'Item Details',
@@ -245,8 +243,5 @@ export default {
   $decision: 'Decision',
   $advancedSearch: 'Advanced Search',
   $firstAcquisitionDate: 'First Acquisition Date',
-  $rankingEntryDate: 'Ranking Entry Date',
-  $msg_failed_get_folder_list: 'Failed to retrieve the folder list.',
-  $text_url_invalid:
-    'Please check the URL or the tracking folder. It may already be tracked, or the URL format is incorrect.'
+  $rankingEntryDate: 'Ranking Entry Date'
 }
