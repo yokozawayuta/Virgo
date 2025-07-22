@@ -1,13 +1,13 @@
 <template>
-  <ConditionFrame>
+  <ConditionFrame title="フォルダ管理">
     <el-row :gutter="10">
-      <el-col :span="8">
+      <el-col :span="10">
         <ItemAddCatalog @closeRename="closeRename" />
       </el-col>
-      <el-col :span="8">
+      <el-col :span="10">
         <ItemFilterCatalogByWord />
       </el-col>
-      <el-col :span="8">
+      <el-col :span="4">
         <div class="grid-content" style="width: 100px">
           <NButton
             type="default"
@@ -56,8 +56,8 @@
   </ConditionFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { defineComponent } from 'vue'
+import { useRouter } from 'vue-router'
 
 import { ConditionFrame, NButton } from '@/components/'
 import ItemAddCatalog from '@/components/pages/item/catalogList/partials/ItemAddCatalog.vue'
@@ -71,15 +71,17 @@ export default defineComponent({
     ItemFilterCatalogByWord,
     ItemAddCatalog
   },
+  props: {
+    market: {
+      type: String,
+      default: 'rakuten'
+    }
+  },
   emits: ['closeRename'],
-  setup(_, { emit }) {
+  setup(props, { emit }) {
     const router = useRouter()
-    const route = useRoute()
-    const state = reactive({
-      market: route.query?.Cpage || 'rakuten'
-    })
     const linkTo = (name, param) => {
-      const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
+      const mall = props.market !== 'rakuten' ? { Cpage: props.market } : {}
       router.push({ name, state: param, query: { ...mall, ...param } })
     }
     const closeRename = () => {
@@ -87,8 +89,7 @@ export default defineComponent({
     }
     return {
       linkTo,
-      closeRename,
-      ...toRefs(state)
+      closeRename
     }
   }
 })
