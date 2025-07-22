@@ -143,6 +143,8 @@ export default {
   $filteredByCategoryLv2: '已按第2层级类别筛选。',
   $filteredByCategoryLv1: '已按第1层级类别筛选。',
   $confirmNoticeItem: '确定跟踪？',
+  $notSpecified: '未指定',
+  $toFolder: '文件夹',
   $itemTrackSuccess: '跟踪成功',
   $itemTrackAlreadyInFolder: '商品已在文件夹中。',
   $gotoItemDetail: '商品详情',
@@ -233,5 +235,7 @@ export default {
   $firstAcquisitionDate: '首次获取日期',
   $rankingEntryDate: '入榜日期',
   $edit: '编辑',
-  $comment: '评论'
+  $comment: '评论',
+  $msg_failed_get_folder_list: '无法获取文件夹列表。',
+  $text_url_invalid: '请检查URL或追踪文件夹。可能已被追踪，或者URL格式有误。'
 }
