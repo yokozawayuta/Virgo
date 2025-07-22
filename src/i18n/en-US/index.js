@@ -55,7 +55,6 @@ export default {
   $add: 'Add',
   $added: 'Added to',
   $added2: 'Added',
-  $added3: 'folder has been added.',
   $hasNoticed: 'Already Added:',
   $resultMakerName: 'Search Results (Manufacturer Name)',
   $choose: 'Select',

@@ -1,7 +1,7 @@
 <template>
   <div v-if="!hideTitle" class="title">
     <q-icon :name="icon"></q-icon>
-    <span>{{ title || $t('$condition') }}</span>
+    <span>{{ $t('$condition') }}</span>
   </div>
   <div class="main">
     <slot></slot>
@@ -19,10 +19,6 @@ export default defineComponent({
     hideTitle: {
       type: Boolean,
       default: false
-    },
-    title: {
-      type: String,
-      default: ''
     }
   },
   setup() {}
@@ -30,14 +26,14 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .title {
-  align-items: center;
+  align-items:center ;
   color: #777;
   display: flex;
   flex-flow: row nowrap;
   font-size: 18px;
   margin: 10px 0;
 
-  i {
+  i{
     font-size: 16px;
   }
 

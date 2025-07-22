@@ -31,19 +31,7 @@
     </div>
 
     <div class="main-box item" :key="pageKey">
-      <el-row :gutter="20">
-        <el-col :span="16">
-          <Condition
-            icon="fas fa-folder"
-            :market="market"
-            @closeRename="closeRename"
-          />
-        </el-col>
-        <el-col :span="8">
-          <AddItemPanel icon="fas fa-thumbtack" :market="market" />
-        </el-col>
-      </el-row>
-
+      <Condition icon="fas fa-sliders-h" @closeRename="closeRename" />
       <ResultTable />
     </div>
   </div>
@@ -56,7 +44,6 @@ import { useRouter, useRoute } from 'vue-router'
 import { $t } from '@/boot/i18n'
 import Calculation from '@/components/Calculation'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
-import AddItemPanel from '@/components/pages/item/catalogList/AddItemPanel.vue'
 import Condition from '@/components/pages/item/catalogList/Condition.vue'
 import ResultTable from '@/components/pages/item/catalogList/Table.vue'
 import { filterParams } from '@/util'
@@ -66,7 +53,6 @@ export default defineComponent({
   components: {
     ItemBreadcrumbOld,
     Condition,
-    AddItemPanel,
     ResultTable,
     Calculation
   },
@@ -85,8 +71,6 @@ export default defineComponent({
     provide('cannot_delete_item_count', canNotDeleteItemCountRef)
     const isAllDeleteRef = ref([])
     provide('isAllDelete', isAllDeleteRef)
-    const ngListRef = ref([])
-    provide('ngList', ngListRef)
 
     const filterKeyword = ref(history.state?.catalogName)
     const state = reactive({
