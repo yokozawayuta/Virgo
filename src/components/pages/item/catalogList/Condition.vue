@@ -56,7 +56,7 @@
   </ConditionFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ConditionFrame, NButton } from '@/components/'
@@ -71,14 +71,17 @@ export default defineComponent({
     ItemFilterCatalogByWord,
     ItemAddCatalog
   },
+  props: {
+    market: {
+      type: String,
+      default: 'rakuten'
+    }
+  },
   emits: ['closeRename'],
   setup(props, { emit }) {
     const router = useRouter()
-    const state = reactive({
-      market: props.market || 'rakuten'
-    })
     const linkTo = (name, param) => {
-      const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
+      const mall = props.market !== 'rakuten' ? { Cpage: props.market } : {}
       router.push({ name, state: param, query: { ...mall, ...param } })
     }
     const closeRename = () => {
@@ -86,8 +89,7 @@ export default defineComponent({
     }
     return {
       linkTo,
-      closeRename,
-      ...toRefs(state)
+      closeRename
     }
   }
 })
