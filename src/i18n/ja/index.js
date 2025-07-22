@@ -54,6 +54,7 @@ export default {
   $add: '追加',
   $added: 'に追加しました',
   $added2: '追加しました',
+  $added3: 'フォルダを追加しました',
   $hasNoticed: '追加済み：',
   $resultMakerName: '検索結果（メーカー名）',
   $choose: '選択',
