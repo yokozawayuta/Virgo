@@ -94,12 +94,11 @@
     <div class="q-mt-md b-flex b-justify-end">
       <el-form class="form" label-position="right" label-width="120px">
         <el-form-item :label="$t('$destinationFolder')">
-          <NSelectAddNewFolder
+          <NSelect
             v-model="catalog"
             :dataList="catalogList"
             class="select-Width1"
-            @openModal="showCreateModal = true"
-          ></NSelectAddNewFolder>
+          ></NSelect>
           <NButton colorType="white" @click="itemMoveToFolder">
             {{ $t('$change') }}
           </NButton>
@@ -119,7 +118,6 @@
   <ItemConfirmDialog @moveItem="setMoveItem" />
   <ItemNoticePanel v-if="tableData.length > 0" />
   <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
-  <CreateFolderModal v-model="showCreateModal" @submit="handleCreateFolder" />
 </template>
 <script>
 import {
@@ -150,7 +148,6 @@ import {
   deleteItems,
   moveItem,
   RESPONSE_CODE_SUCCESS,
-  addCatalog,
   ITEM_URL
 } from '@/api/item.js'
 import { $t } from '@/boot/i18n'
@@ -161,8 +158,7 @@ import {
   ResultFrame,
   Tooltip
 } from '@/components/'
-import CreateFolderModal from '@/components/form/CreateFolderModal.vue'
-import NSelectAddNewFolder from '@/components/form/NSelectAddNewFolder'
+import NSelect from '@/components/form/NSelect'
 import {
   ItemSetTrackItemBtn,
   ItemNoticePanel,
@@ -173,7 +169,11 @@ import ItemDeleteItemDialog from '@/components/pages/item/itemList/partials/Item
 import ItemCompareDialog from '@/pages/shop/compare/ItemCompareDialog.vue'
 import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
 import store from '@/store/index.js'
-import { getSmallImg, useMixPagination, numFormat } from '@/util/'
+import {
+  getSmallImg,
+  useMixPagination,
+  numFormat
+} from '@/util/'
 import { NDownLoad } from '@/util/download'
 
 export default defineComponent({
@@ -182,8 +182,7 @@ export default defineComponent({
     ResultFrame,
     ChartFrame,
     NTable,
-    NSelectAddNewFolder,
-    CreateFolderModal,
+    NSelect,
     NButton,
     ItemDeleteItemDialog,
     ItemCompareDialog,
@@ -511,7 +510,7 @@ export default defineComponent({
         params.cid_path = info
       } else if (type === 'download') {
         params.dl_type = info
-        NDownLoad(params, ITEM_URL.GETITEMLIST, info)
+        NDownLoad( params, ITEM_URL.GETITEMLIST, info)
       } else if (type === 'search') {
         params.title = info
       }
@@ -1077,18 +1076,10 @@ export default defineComponent({
             if (scope.notice_date === '0000-00-00 00:00:00') {
               return '--'
             } else {
-              return h('div', {}, [
-                h(
-                  'p',
-                  { style: 'margin:0px;' },
-                  dayjs(scope.notice_date).format('YYYY-MM-DD')
-                ),
-                h(
-                  'p',
-                  { style: 'margin:0px;' },
-                  dayjs(scope.notice_date).format('HH:mm:ss')
-                )
-              ])
+              return h("div", {}, [
+                h("p", { style: "margin:0px;" }, dayjs(scope.notice_date).format("YYYY-MM-DD")),
+                h("p", { style: "margin:0px;" }, dayjs(scope.notice_date).format("HH:mm:ss")),
+              ]);
             }
           }
         },
@@ -1223,57 +1214,6 @@ export default defineComponent({
       ]
     }
 
-    const showCreateModal = ref(false)
-    const handleCreateFolder = async (folderName) => {
-      try {
-        const params = {
-          market: state.market,
-          catalog_title: folderName
-        }
-        const res = await addCatalog(params)
-        const id = res.data.data.catalog_id
-        if (res.data.code === RESPONSE_CODE_SUCCESS) {
-          const newCatalogId = res.data.data.catalog_id
-          ElMessage({
-            message: `<a href="/v/item/itemList?Cpage=${
-              state.market
-            }&catalogId=${newCatalogId}" style="color: #409EFF">${folderName}</a>：${$t(
-              '$added3'
-            )}`,
-            type: 'success',
-            dangerouslyUseHTMLString: true
-          })
-          await refreshCatalogList(newCatalogId)
-        }
-        state.catalog = id
-      } catch (e) {
-        console.error(e)
-      }
-    }
-
-    const refreshCatalogList = async (selectedCatalogId = null) => {
-      try {
-        const res = await getCatalogs({ market: state.market })
-        if (res.data.code === RESPONSE_CODE_SUCCESS) {
-          const resData = res.data.data
-          state.catalogList = resData.list.map((item) => ({
-            value: item.catalog_id,
-            label: item.catalog_title
-          }))
-
-          if (selectedCatalogId) {
-            state.catalog = selectedCatalogId
-          } else if (route?.query?.catalogId > 0) {
-            state.catalog = route.query.catalogId
-          } else if (state.catalogList.length > 0) {
-            state.catalog = state.catalogList[0].value
-          }
-        }
-      } catch (e) {
-        errorHandler(e)
-      }
-    }
-
     watch(
       () => curPage,
       (newVal) => {
@@ -1313,9 +1253,7 @@ export default defineComponent({
       ...toRefs(params),
       ...toRefs(state),
       changeRemarkStatus,
-      editRemarkStatus,
-      showCreateModal,
-      handleCreateFolder
+      editRemarkStatus
     }
   }
 })
