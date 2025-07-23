@@ -291,7 +291,7 @@ export default defineComponent({
       excludeAmazonRetail: '',
       excludeAmazonRetailList: [
         { label: '指定なし', value: '' },
-        { label: '直販のみ', value: 1 },
+        { label: '直販含む', value: 1 },
         { label: '直販以外', value: 0 }
       ],
       ruleForm: {
@@ -431,11 +431,11 @@ export default defineComponent({
       return result
     })
 
-    async function checkCidPath(params,cidPath)  {
+    async function checkCidPath(params, cidPath) {
       const res = await getChildrenList(params)
       if (res.data.code === 20000) {
         const result = res.data.data.children.filter((item) => {
-          return (item.status.type === 0) && (cidPath.indexOf(item.cid_path) > -1)
+          return item.status.type === 0 && cidPath.indexOf(item.cid_path) > -1
         })
         return result.length > 0
       } else {
@@ -445,14 +445,14 @@ export default defineComponent({
 
     onMounted(async () => {
       const paramsForCheck = {
-          product_type: "all",
-          cid_path: "",
-          market: "amazontree"
+        product_type: 'all',
+        cid_path: '',
+        market: 'amazontree'
       }
       if (route?.query?.cid_path) {
         const cidPath = decodeURIComponent(route.query.cid_path)
         // cidPathの権限をチェックする
-        const res = await checkCidPath(paramsForCheck,cidPath);
+        const res = await checkCidPath(paramsForCheck, cidPath)
         if (res) {
           state.cidPath = cidPath
           state.itemIncludeKeyword = decodeURIComponent(
@@ -464,12 +464,12 @@ export default defineComponent({
             cid_path: state.cidPath,
             shop_keyword_like: state.shopName,
             curPage: 1
-          };
+          }
           localStorage.setItem(
             state.market + 'itemSearchCondition',
             JSON.stringify(params)
-          );
-          state.showCategory = true;
+          )
+          state.showCategory = true
         } else {
           reset()
         }
@@ -477,9 +477,9 @@ export default defineComponent({
       } else {
         if (getLocal(state.market + 'itemSearchCondition')) {
           const obj = getLocal(state.market + 'itemSearchCondition')
-          if (obj.cid_path !== ''){
+          if (obj.cid_path !== '') {
             // cidPathの権限をチェックする
-            const res = await checkCidPath(paramsForCheck,obj.cid_path);
+            const res = await checkCidPath(paramsForCheck, obj.cid_path)
             if (res) {
               state.cidPath = obj.cid_path
               state.brand = obj.tag_keyword_like
@@ -508,15 +508,15 @@ export default defineComponent({
               state.shopFbaCount2 = obj.shop_fba_count_end || ''
               state.excludeAmazonRetail = obj.amazon_self
             } else {
-              state.cidPath = '';
-              state.curPage = 1;
+              state.cidPath = ''
+              state.curPage = 1
             }
-          }else{
-            state.cidPath = '';
-            state.curPage = 1;
+          } else {
+            state.cidPath = ''
+            state.curPage = 1
           }
         }
-        state.showCategory = true;
+        state.showCategory = true
         submitForm(state.curPage)
       }
     })
