@@ -71,7 +71,8 @@ export default defineComponent({
       if (process.env.ENV === 'prod' || process.env.ENV === 'pre') {
         script.src = 'https://d14ifumrc50y8y.cloudfront.net/chatbot-element.js'
       } else {
-        script.src = 'https://di8go1g6kfsza.cloudfront.net/chatbot-element.js'
+        script.src = 'https://di8go1g6kfsza.cloudfront.net/chatbot-element-v2.js'
+        // script.src = '/chatbot-element.js'
       }
       // スクリプトエラー時のハンドラーを設定
       script.onerror = handleError
