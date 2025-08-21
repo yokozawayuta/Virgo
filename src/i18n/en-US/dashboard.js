@@ -264,7 +264,8 @@ export default {
   $priceChange: 'Price Change',
   $pointMultiplier: 'Point Multiplier',
   $rename: 'Rename',
-  $noRegisteredShop: 'There are no registered own shops.',
+  $noRegisteredShop: 'No registered self-operated shops.',
+  $reset: 'Reset',
   $changeRequest: 'Change Request',
   $previousMonth: 'Previous Month',
   $advice:
