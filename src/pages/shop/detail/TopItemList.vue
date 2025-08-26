@@ -646,8 +646,38 @@ export default {
           state.showCategory = true
         })
         queryData(1, true)
+      } else if (type === 'itemAds') {
+        // itemAds 在新的tab中打开
+        setShopSession(code.unique_item_code, code.item_title)
+        let queryParams = {}
+        
+        if (state.date && state.date.length === 7) {
+          const startDate = state.date || ''
+          queryParams = filterParams({
+            Cpage: state.market,
+            unique_item_code: encodeURIComponent(code.unique_item_code),
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            ad_type: adType || '',
+            date: startDate
+          })
+        } else {
+          queryParams = filterParams({
+            Cpage: state.market,
+            unique_item_code: encodeURIComponent(code.unique_item_code),
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            ad_type: adType || ''
+          })
+        }
+        
+        // 构建完整的URL并在新tab中打开
+        const baseUrl = window.location.origin
+        const queryString = Object.keys(queryParams)
+          .map(key => `${key}=${queryParams[key]}`)
+          .join('&')
+        const fullUrl = `${baseUrl}/v/marketing/item/adList?${queryString}`
+        
+        window.open(fullUrl, '_blank')
       } else if (
-        type === 'itemAds' ||
         type === 'itemAdd' ||
         type === 'adsAnalysis'
       ) {
