@@ -14,6 +14,7 @@
 
 <script>
 import { ref, reactive, toRefs, watch, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import $ from 'jquery'
@@ -32,11 +33,22 @@ export default {
   },
   emits: ['update:startDate', 'update:dateType'],
   setup(props, { emit, expose }) {
+    const route = useRoute()
+    
     const state = reactive({
       singleDate: '',
       placeholder: $t('$weekPickerPlaceholder')
     })
     const validDateObj = reactive({ start: '', end: '' })
+
+    function shouldShowDefaultDate() {
+      // URLに日付パラメータがあり、まだ適用されていない場合は、デフォルト日付を表示しない
+      if (route.query?.date_type && route.query?.date_start && route.query?.applied !== '1') {
+        return false
+      }
+      // それ以外の場合は、デフォルト日付を表示できる
+      return true
+    }
 
     function updateValidDateObj() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
@@ -48,11 +60,13 @@ export default {
         .startOf('month')
         .format('YYYY-MM-DD')
       
-      // 如果有初始值，使用它；否则不自动设置默认值
+      // 初期値がある場合は、それを使用する
       if (props.startDate) {
         state.singleDate = dayjs(props.startDate).toDate()
+      } else if (shouldShowDefaultDate()) {
+        // 初期値がなく、デフォルト日付を表示できる場合は、initDefaultDateを呼び出す
+        initDefaultDate(daysBefore)
       }
-      // 不自动调用 initDefaultDate，让父组件来控制默认值的设置
     }
 
     function reset() {
