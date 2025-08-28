@@ -27,6 +27,7 @@ export default {
   name: 'DatePickerWeekStart',
   props: {
     periodType: { type: [String, Number], default: 1 },
+    startDate: { type: String, default: '' },
     market: { type: String, default: '' },
     monthList: { type: Array, default: () => [] }
   },
@@ -51,6 +52,11 @@ export default {
       const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
       const offset = (1 - firstOfMonth.day() + 7) % 7
       startMonday = firstOfMonth.add(offset, 'day').startOf('isoWeek')
+      
+      // 如果有初始值，使用它；否则不自动设置默认值
+      if (props.startDate) {
+        state.selectDate = props.startDate
+      }
     }
 
     function disabledDateIso(time) {
@@ -66,6 +72,11 @@ export default {
     }
 
     function initDefaultDate() {
+      // 如果有初始值，直接返回，不设置默认值
+      if (props.startDate) {
+        return
+      }
+      
       const daysBefore = props.market === 'amazon' ? 5 : 3
       const recencyMaxMonday = dayjs()
         .subtract(daysBefore, 'day')
@@ -136,10 +147,20 @@ export default {
       () => [props.market, props.monthList, props.periodType],
       () => {
         updateValidDateObj()
-        initDefaultDate()
+        // 不自动调用 initDefaultDate，让父组件来控制默认值的设置
       },
       { immediate: true }
     )
+    
+    // 监听 startDate 的变化
+    watch(() => props.startDate, (newStartDate) => {
+      if (newStartDate) {
+        state.selectDate = newStartDate
+      } else {
+        // 如果 startDate 被清空，也清空组件的内部状态
+        state.selectDate = ''
+      }
+    }, { immediate: true })
 
     return {
       ...toRefs(state),

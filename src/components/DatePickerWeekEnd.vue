@@ -48,7 +48,7 @@ export default {
       return end.format('YYYY-MM-DD')
     })
 
-    const startLocal = ref(props.startDate)
+    const startLocal = ref('')
     const validDate = reactive({
       startMonday: dayjs(),
       limitMonday: dayjs().add(100, 'year')
@@ -66,6 +66,15 @@ export default {
         validDate.limitMonday = sm.add(26, 'week')
       } else {
         validDate.limitMonday = dayjs().add(100, 'year')
+      }
+      
+      // 如果有初始值，使用它；否则不自动设置默认值
+      if (props.endDate) {
+        // endDate 是结束日期，我们需要找到对应的周开始日期
+        // 因为组件内部 selectDate 存储的是周开始日期
+        const endDate = dayjs(props.endDate, 'YYYY-MM-DD')
+        const startOfWeek = endDate.subtract(6, 'day').startOf('isoWeek')
+        state.selectDate = startOfWeek.format('YYYY-MM-DD')
       }
     }
 
@@ -91,6 +100,11 @@ export default {
     }
 
     function initDefaultDate() {
+      // 如果有初始值，直接返回，不设置默认值
+      if (props.endDate) {
+        return
+      }
+      
       if (startLocal.value) {
         const start = dayjs(startLocal.value, 'YYYY-MM-DD').startOf('isoWeek')
         const end = start.add(6, 'day')
@@ -156,6 +170,15 @@ export default {
       })
     }
 
+    // 监听 startDate 的变化，确保 startLocal 同步
+    watch(() => props.startDate, (newStartDate) => {
+      if (newStartDate) {
+        startLocal.value = newStartDate
+      } else {
+        startLocal.value = ''
+      }
+    }, { immediate: true })
+
     watch(
       () => props.startDate,
       async (newStart, oldStart) => {
@@ -171,7 +194,7 @@ export default {
           : null
 
         if (isFirstSetup.value) {
-          initDefaultDate()
+          // 不自动调用 initDefaultDate，让父组件来控制默认值的设置
           isFirstSetup.value = false
         } else if (startDateObj && currentEndDateObj) {
           const diffWeeks = startDateObj.diff(currentEndDateObj, 'week')
@@ -213,7 +236,7 @@ export default {
         if (isFirstSetup.value) {
           updateValidDateObj()
           await nextTick()
-          initDefaultDate()
+          // 不自动调用 initDefaultDate，让父组件来控制默认值的设置
         }
       },
       { immediate: true }
@@ -240,8 +263,6 @@ export default {
       hasUserCleared.value = true
       emit('update:endDate', '')
     }
-
-    updateValidDateObj()
 
     return {
       ...toRefs(state),
