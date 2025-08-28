@@ -162,7 +162,6 @@ export default {
       () => [props.market, props.monthList, props.periodType],
       () => {
         updateValidDateObj()
-        // 不自动调用 initDefaultDate，让父组件来控制默认值的设置
       },
       { immediate: true }
     )
