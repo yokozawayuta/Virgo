@@ -27,7 +27,8 @@ export default {
   name: 'DatePickerDateRangeStart',
   props: {
     market: { type: String, default: '' },
-    monthList: { type: Array, default: () => [] }
+    monthList: { type: Array, default: () => [] },
+    startDate: { type: String, default: '' }
   },
   emits: ['update:startDate', 'update:dateType'],
   setup(props, { emit, expose }) {
@@ -46,7 +47,12 @@ export default {
       validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM')
         .startOf('month')
         .format('YYYY-MM-DD')
-      initDefaultDate(daysBefore)
+      
+      // 如果有初始值，使用它；否则不自动设置默认值
+      if (props.startDate) {
+        state.singleDate = dayjs(props.startDate).toDate()
+      }
+      // 不自动调用 initDefaultDate，让父组件来控制默认值的设置
     }
 
     function reset() {
@@ -80,6 +86,16 @@ export default {
     watch(() => [props.market, props.monthList], updateValidDateObj, {
       immediate: true
     })
+    
+    // 监听 startDate 的变化
+    watch(() => props.startDate, (newStartDate) => {
+      if (newStartDate) {
+        state.singleDate = dayjs(newStartDate).toDate()
+      } else {
+        // 如果 startDate 被清空，也清空组件的内部状态
+        state.singleDate = null
+      }
+    }, { immediate: true })
 
     function disabledDateRange(time) {
       const d = dayjs(time)

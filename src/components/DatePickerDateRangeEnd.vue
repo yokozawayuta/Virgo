@@ -1,7 +1,7 @@
 <template>
   <el-date-picker
     :key="startLocal"
-    v-model="endDate"
+    v-model="singleDate"
     type="date"
     :clearable="false"
     :placeholder="placeholder"
@@ -32,6 +32,7 @@ export default {
   name: 'DatePickerDateRangeEnd',
   props: {
     startDate: { type: String, default: '' },
+    endDate: { type: String, default: '' },
     market: { type: String, default: '' },
     monthList: { type: Array, default: () => [] },
     limitStart: {
@@ -42,7 +43,7 @@ export default {
   emits: ['update:endDate', 'update:dateType'],
   setup(props, { emit, expose }) {
     const state = reactive({
-      endDate: '',
+      singleDate: '',
       placeholder: $t('$weekPickerPlaceholder')
     })
     const startLocal = ref(props.startDate)
@@ -55,20 +56,24 @@ export default {
     }
 
     function initDefaultDate() {
+      if (props.endDate) {
+        state.singleDate = dayjs(props.endDate).toDate()
+        return
+      }
       const daysBefore = props.market === 'amazon' ? 5 : 3
       let d = dayjs().subtract(daysBefore, 'day')
 
       if (d.isAfter(validDateObj.end)) d = validDateObj.end
       if (d.isBefore(validDateObj.start)) d = validDateObj.start
 
-      state.endDate = d.toDate()
+      state.singleDate = d.toDate()
       emit('update:endDate', d.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
 
     function resetToStartPlus6() {
       if (!startLocal.value) {
-        state.endDate = null
+        state.singleDate = null
         return emit('update:endDate', '')
       }
       const d = dayjs(startLocal.value, 'YYYY-MM-DD').add(6, 'day')
@@ -79,10 +84,10 @@ export default {
         diff < 6 ||
         (diff + 1) % 7 !== 0
       ) {
-        state.endDate = null
+        state.singleDate = null
         return emit('update:endDate', '')
       }
-      state.endDate = d.toDate()
+      state.singleDate = d.toDate()
       emit('update:endDate', d.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
@@ -96,7 +101,7 @@ export default {
 
     function reset() {
       if (!props.startDate) {
-        state.endDate = null
+        state.singleDate = null
         emit('update:endDate', '')
         return
       }
@@ -106,11 +111,11 @@ export default {
         d0.isAfter(validDateObj.end) ||
         !isValid7DayBlock(props.startDate, d0.format('YYYY-MM-DD'))
       ) {
-        state.endDate = null
+        state.singleDate = null
         emit('update:endDate', '')
         return
       }
-      state.endDate = d0.toDate()
+      state.singleDate = d0.toDate()
       emit('update:endDate', d0.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
@@ -156,10 +161,10 @@ export default {
         const diff = d.diff(dayjs(startLocal.value, 'YYYY-MM-DD'), 'day')
         if (diff < 6 || (diff + 1) % 7 !== 0) {
           ElMessage.warning('開始日から7日単位でしか選択できません')
-          state.endDate = ''
+          state.singleDate = ''
           return emit('update:endDate', '')
         }
-        state.endDate = d.toDate()
+        state.singleDate = d.toDate()
         emit('update:endDate', d.format('YYYY-MM-DD'))
         emit('update:dateType', 'week_b')
         hasUserCleared.value = false
@@ -221,7 +226,7 @@ export default {
         startLocal.value = newStart
         await nextTick()
 
-        const end = state.endDate ? dayjs(state.endDate) : null
+        const end = state.singleDate ? dayjs(state.singleDate) : null
 
         const start = dayjs(newStart, 'YYYY-MM-DD')
         const validUntil = start.add(6, 'month').endOf('day')
