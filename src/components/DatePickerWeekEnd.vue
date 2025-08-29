@@ -14,7 +14,7 @@
 
 <script>
 import { reactive, toRefs, watch, ref, nextTick, computed } from 'vue'
-import { useRoute } from 'vue-router'
+// import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
@@ -35,7 +35,7 @@ export default {
   },
   emits: ['update:endDate', 'update:dateType'],
   setup(props, { emit, expose }) {
-    const route = useRoute()
+    // const route = useRoute()
     
     dayjs.en.weekStart = props.periodType || 1
     dayjs.extend(isoWeek)
@@ -57,14 +57,14 @@ export default {
       limitMonday: dayjs().add(100, 'year')
     })
 
-    function shouldShowDefaultDate() {
-      // URLに日付パラメータがあり、まだ適用されていない場合は、デフォルト日付を表示しない
-      if (route.query?.date_type && route.query?.date_start && route.query?.date_end && route.query?.applied !== '1') {
-        return false
-      }
-      // それ以外の場合は、デフォルト日付を表示できる
-      return true
-    }
+    // function shouldShowDefaultDate() {
+    //   // URLに日付パラメータがあり、まだ適用されていない場合は、デフォルト日付を表示しない
+    //   if (route.query?.date_type && route.query?.date_start && route.query?.date_end && route.query?.applied !== '1') {
+    //     return false
+    //   }
+    //   // それ以外の場合は、デフォルト日付を表示できる
+    //   return true
+    // }
 
     function updateValidDateObj() {
       const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
@@ -87,7 +87,7 @@ export default {
         const endDate = dayjs(props.endDate, 'YYYY-MM-DD')
         const startOfWeek = endDate.subtract(6, 'day').startOf('isoWeek')
         state.selectDate = startOfWeek.format('YYYY-MM-DD')
-      } else if (shouldShowDefaultDate()) {
+      } else  {
         // 初期値がなく、デフォルト日付を表示できる場合は、initDefaultDateを呼び出す
         initDefaultDate()
       }
