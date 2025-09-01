@@ -14,6 +14,7 @@
 
 <script>
 import { ref, reactive, toRefs, watch, computed, nextTick } from 'vue'
+// import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
@@ -33,6 +34,8 @@ export default {
   },
   emits: ['update:startDate', 'update:dateType'],
   setup(props, { emit, expose }) {
+    // const route = useRoute()
+    
     dayjs.en.weekStart = props.periodType || 1
     dayjs.extend(isoWeek)
 
@@ -48,14 +51,31 @@ export default {
 
     let startMonday = null
 
+    // function shouldShowDefaultDate() {
+    //   // URLに日付パラメータがあり、まだ適用されていない場合は、デフォルト日付を表示しない
+    //   console.log('shouldShowDefaultDate', route.query)
+    //   if (route.query?.date_type && route.query?.date_start && route.query?.applied !== '1') {
+    //     console.log('apply to 1')
+    //     route.query.applied = '1'
+    //     return false
+    //   }
+    //   // それ以外の場合は、デフォルト日付を表示できる
+    //   return true
+    // }
+
     function updateValidDateObj() {
       const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
       const offset = (1 - firstOfMonth.day() + 7) % 7
       startMonday = firstOfMonth.add(offset, 'day').startOf('isoWeek')
       
-      // 如果有初始值，使用它；否则不自动设置默认值
+      // 初期値がある場合は、それを使用する
       if (props.startDate) {
+        console.log('props.startDate', props.startDate)
         state.selectDate = props.startDate
+      } else {
+        console.log('shouldShowDefaultDate')
+        // 初期値がなく、デフォルト日付を表示できる場合は、initDefaultDateを呼び出す
+        initDefaultDate()
       }
     }
 
@@ -146,8 +166,8 @@ export default {
     watch(
       () => [props.market, props.monthList, props.periodType],
       () => {
+        console.log('updateValidDateObj')
         updateValidDateObj()
-        // 不自动调用 initDefaultDate，让父组件来控制默认值的设置
       },
       { immediate: true }
     )

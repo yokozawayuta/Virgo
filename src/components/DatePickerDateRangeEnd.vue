@@ -16,6 +16,7 @@
 
 <script>
 import { reactive, toRefs, watch, onMounted, ref, nextTick } from 'vue'
+// import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import minMax from 'dayjs/plugin/minMax'
@@ -42,17 +43,40 @@ export default {
   },
   emits: ['update:endDate', 'update:dateType'],
   setup(props, { emit, expose }) {
+    // const route = useRoute()
+    
     const state = reactive({
       singleDate: '',
       placeholder: $t('$weekPickerPlaceholder')
     })
-    const startLocal = ref(props.startDate)
+    const startLocal = ref('')
     const validDateObj = { start: dayjs(), end: dayjs() }
+
+    // function shouldShowDefaultDate() {
+    //   // URLに日付パラメータがあり、まだ適用されていない場合は、デフォルト日付を表示しない
+    //   if (route.query?.date_type && route.query?.date_start && route.query?.date_end && route.query?.applied !== '1') {
+    //     return false
+    //   }
+    //   // それ以外の場合は、デフォルト日付を表示できる
+    //   return true
+    // }
 
     function computeValidRange() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       validDateObj.end = dayjs().subtract(daysBefore, 'day').endOf('day')
       validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
+      
+      // 初期値がある場合は、それを使用する
+      if (props.endDate) {
+        // endDateは終了日なので、対応する週の開始日を見つける必要がある
+        // コンポーネント内部のselectDateは週の開始日を保存しているため
+        const endDate = dayjs(props.endDate, 'YYYY-MM-DD')
+        const startOfWeek = endDate.subtract(6, 'day').startOf('isoWeek')
+        state.singleDate = startOfWeek.toDate()
+      } else {
+        // 初期値がなく、デフォルト日付を表示できる場合は、initDefaultDateを呼び出す
+        initDefaultDate()
+      }
     }
 
     function initDefaultDate() {
