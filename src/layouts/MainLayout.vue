@@ -614,7 +614,7 @@
             href="https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx"
             target="_blank"
           >
-            <img src="~assets/img/questionnaire-banner.png" height="60" />
+            <img src="~assets/img/questionnaire-banner.png" height="48" />
           </a>
         </div>
       </q-page>
@@ -909,7 +909,7 @@ export default {
 
         // ログイン成功時に userInfo として保存する
         localStorage.setItem('userInfo', JSON.stringify(resData.info))
-        window.dispatchEvent(new Event('authTokenSet'));
+        window.dispatchEvent(new Event('authTokenSet'))
 
         if (checkSimpleExpired()) {
           const res = await getNotices()
@@ -975,7 +975,7 @@ export default {
           }
         }
         allAuthLoaded.value = true
-        window.dispatchEvent(new Event('authTokenSet'));
+        window.dispatchEvent(new Event('authTokenSet'))
       } else {
         clearLocalStorageExceptReadItem()
         await initAuth()

@@ -14,6 +14,7 @@
 
 <script>
 import { ref, reactive, toRefs, watch, computed, nextTick } from 'vue'
+// import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
@@ -27,11 +28,14 @@ export default {
   name: 'DatePickerWeekStart',
   props: {
     periodType: { type: [String, Number], default: 1 },
+    startDate: { type: String, default: '' },
     market: { type: String, default: '' },
     monthList: { type: Array, default: () => [] }
   },
   emits: ['update:startDate', 'update:dateType'],
   setup(props, { emit, expose }) {
+    // const route = useRoute()
+    
     dayjs.en.weekStart = props.periodType || 1
     dayjs.extend(isoWeek)
 
@@ -47,10 +51,32 @@ export default {
 
     let startMonday = null
 
+    // function shouldShowDefaultDate() {
+    //   // URLに日付パラメータがあり、まだ適用されていない場合は、デフォルト日付を表示しない
+    //   console.log('shouldShowDefaultDate', route.query)
+    //   if (route.query?.date_type && route.query?.date_start && route.query?.applied !== '1') {
+    //     console.log('apply to 1')
+    //     route.query.applied = '1'
+    //     return false
+    //   }
+    //   // それ以外の場合は、デフォルト日付を表示できる
+    //   return true
+    // }
+
     function updateValidDateObj() {
       const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
       const offset = (1 - firstOfMonth.day() + 7) % 7
       startMonday = firstOfMonth.add(offset, 'day').startOf('isoWeek')
+      
+      // 初期値がある場合は、それを使用する
+      if (props.startDate) {
+        console.log('props.startDate', props.startDate)
+        state.selectDate = props.startDate
+      } else {
+        console.log('shouldShowDefaultDate')
+        // 初期値がなく、デフォルト日付を表示できる場合は、initDefaultDateを呼び出す
+        initDefaultDate()
+      }
     }
 
     function disabledDateIso(time) {
@@ -66,6 +92,11 @@ export default {
     }
 
     function initDefaultDate() {
+      // 如果有初始值，直接返回，不设置默认值
+      if (props.startDate) {
+        return
+      }
+      
       const daysBefore = props.market === 'amazon' ? 5 : 3
       const recencyMaxMonday = dayjs()
         .subtract(daysBefore, 'day')
@@ -135,11 +166,21 @@ export default {
     watch(
       () => [props.market, props.monthList, props.periodType],
       () => {
+        console.log('updateValidDateObj')
         updateValidDateObj()
-        initDefaultDate()
       },
       { immediate: true }
     )
+    
+    // 监听 startDate 的变化
+    watch(() => props.startDate, (newStartDate) => {
+      if (newStartDate) {
+        state.selectDate = newStartDate
+      } else {
+        // 如果 startDate 被清空，也清空组件的内部状态
+        state.selectDate = ''
+      }
+    }, { immediate: true })
 
     return {
       ...toRefs(state),

@@ -1,7 +1,7 @@
 <template>
   <el-date-picker
     :key="startLocal"
-    v-model="endDate"
+    v-model="singleDate"
     type="date"
     :clearable="false"
     :placeholder="placeholder"
@@ -16,6 +16,7 @@
 
 <script>
 import { reactive, toRefs, watch, onMounted, ref, nextTick } from 'vue'
+// import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import minMax from 'dayjs/plugin/minMax'
@@ -32,6 +33,7 @@ export default {
   name: 'DatePickerDateRangeEnd',
   props: {
     startDate: { type: String, default: '' },
+    endDate: { type: String, default: '' },
     market: { type: String, default: '' },
     monthList: { type: Array, default: () => [] },
     limitStart: {
@@ -41,34 +43,61 @@ export default {
   },
   emits: ['update:endDate', 'update:dateType'],
   setup(props, { emit, expose }) {
+    // const route = useRoute()
+    
     const state = reactive({
-      endDate: '',
+      singleDate: '',
       placeholder: $t('$weekPickerPlaceholder')
     })
-    const startLocal = ref(props.startDate)
+    const startLocal = ref('')
     const validDateObj = { start: dayjs(), end: dayjs() }
+
+    // function shouldShowDefaultDate() {
+    //   // URLに日付パラメータがあり、まだ適用されていない場合は、デフォルト日付を表示しない
+    //   if (route.query?.date_type && route.query?.date_start && route.query?.date_end && route.query?.applied !== '1') {
+    //     return false
+    //   }
+    //   // それ以外の場合は、デフォルト日付を表示できる
+    //   return true
+    // }
 
     function computeValidRange() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
       validDateObj.end = dayjs().subtract(daysBefore, 'day').endOf('day')
       validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
+      
+      // 初期値がある場合は、それを使用する
+      if (props.endDate) {
+        // endDateは終了日なので、対応する週の開始日を見つける必要がある
+        // コンポーネント内部のselectDateは週の開始日を保存しているため
+        const endDate = dayjs(props.endDate, 'YYYY-MM-DD')
+        const startOfWeek = endDate.subtract(6, 'day').startOf('isoWeek')
+        state.singleDate = startOfWeek.toDate()
+      } else {
+        // 初期値がなく、デフォルト日付を表示できる場合は、initDefaultDateを呼び出す
+        initDefaultDate()
+      }
     }
 
     function initDefaultDate() {
+      if (props.endDate) {
+        state.singleDate = dayjs(props.endDate).toDate()
+        return
+      }
       const daysBefore = props.market === 'amazon' ? 5 : 3
       let d = dayjs().subtract(daysBefore, 'day')
 
       if (d.isAfter(validDateObj.end)) d = validDateObj.end
       if (d.isBefore(validDateObj.start)) d = validDateObj.start
 
-      state.endDate = d.toDate()
+      state.singleDate = d.toDate()
       emit('update:endDate', d.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
 
     function resetToStartPlus6() {
       if (!startLocal.value) {
-        state.endDate = null
+        state.singleDate = null
         return emit('update:endDate', '')
       }
       const d = dayjs(startLocal.value, 'YYYY-MM-DD').add(6, 'day')
@@ -79,10 +108,10 @@ export default {
         diff < 6 ||
         (diff + 1) % 7 !== 0
       ) {
-        state.endDate = null
+        state.singleDate = null
         return emit('update:endDate', '')
       }
-      state.endDate = d.toDate()
+      state.singleDate = d.toDate()
       emit('update:endDate', d.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
@@ -96,7 +125,7 @@ export default {
 
     function reset() {
       if (!props.startDate) {
-        state.endDate = null
+        state.singleDate = null
         emit('update:endDate', '')
         return
       }
@@ -106,11 +135,11 @@ export default {
         d0.isAfter(validDateObj.end) ||
         !isValid7DayBlock(props.startDate, d0.format('YYYY-MM-DD'))
       ) {
-        state.endDate = null
+        state.singleDate = null
         emit('update:endDate', '')
         return
       }
-      state.endDate = d0.toDate()
+      state.singleDate = d0.toDate()
       emit('update:endDate', d0.format('YYYY-MM-DD'))
       emit('update:dateType', 'week_b')
     }
@@ -156,10 +185,10 @@ export default {
         const diff = d.diff(dayjs(startLocal.value, 'YYYY-MM-DD'), 'day')
         if (diff < 6 || (diff + 1) % 7 !== 0) {
           ElMessage.warning('開始日から7日単位でしか選択できません')
-          state.endDate = ''
+          state.singleDate = ''
           return emit('update:endDate', '')
         }
-        state.endDate = d.toDate()
+        state.singleDate = d.toDate()
         emit('update:endDate', d.format('YYYY-MM-DD'))
         emit('update:dateType', 'week_b')
         hasUserCleared.value = false
@@ -221,7 +250,7 @@ export default {
         startLocal.value = newStart
         await nextTick()
 
-        const end = state.endDate ? dayjs(state.endDate) : null
+        const end = state.singleDate ? dayjs(state.singleDate) : null
 
         const start = dayjs(newStart, 'YYYY-MM-DD')
         const validUntil = start.add(6, 'month').endOf('day')

@@ -14,6 +14,7 @@
 
 <script>
 import { ref, reactive, toRefs, watch, nextTick } from 'vue'
+// import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import $ from 'jquery'
@@ -27,15 +28,27 @@ export default {
   name: 'DatePickerDateRangeStart',
   props: {
     market: { type: String, default: '' },
-    monthList: { type: Array, default: () => [] }
+    monthList: { type: Array, default: () => [] },
+    startDate: { type: String, default: '' }
   },
   emits: ['update:startDate', 'update:dateType'],
   setup(props, { emit, expose }) {
+    // const route = useRoute()
+    
     const state = reactive({
       singleDate: '',
       placeholder: $t('$weekPickerPlaceholder')
     })
     const validDateObj = reactive({ start: '', end: '' })
+
+    // function shouldShowDefaultDate() {
+    //   // URLに日付パラメータがあり、まだ適用されていない場合は、デフォルト日付を表示しない
+    //   if (route.query?.date_type && route.query?.date_start && route.query?.applied !== '1') {
+    //     return false
+    //   }
+    //   // それ以外の場合は、デフォルト日付を表示できる
+    //   return true
+    // }
 
     function updateValidDateObj() {
       const daysBefore = props.market === 'amazon' ? 5 : 3
@@ -46,7 +59,14 @@ export default {
       validDateObj.start = dayjs(props.monthList[0], 'YYYY-MM')
         .startOf('month')
         .format('YYYY-MM-DD')
-      initDefaultDate(daysBefore)
+      
+      // 初期値がある場合は、それを使用する
+      if (props.startDate) {
+        state.singleDate = dayjs(props.startDate).toDate()
+      } else {
+        // 初期値がなく、デフォルト日付を表示できる場合は、initDefaultDateを呼び出す
+        initDefaultDate(daysBefore)
+      }
     }
 
     function reset() {
@@ -80,6 +100,16 @@ export default {
     watch(() => [props.market, props.monthList], updateValidDateObj, {
       immediate: true
     })
+    
+    // 监听 startDate 的变化
+    watch(() => props.startDate, (newStartDate) => {
+      if (newStartDate) {
+        state.singleDate = dayjs(newStartDate).toDate()
+      } else {
+        // 如果 startDate 被清空，也清空组件的内部状态
+        state.singleDate = null
+      }
+    }, { immediate: true })
 
     function disabledDateRange(time) {
       const d = dayjs(time)
