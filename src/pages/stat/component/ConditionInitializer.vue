@@ -198,6 +198,11 @@ export default {
     }
 
     function correctDate() {
+      // 当 date_type 为 week_a 或 week_b 时，不进行日期修正，保持具体的日期信息
+      if (condition.value.date_type === 'week_a' || condition.value.date_type === 'week_b') {
+        return
+      }
+      
       const optionStartDate = new Date(state.monthOption[0])
       const optionEndDate = new Date(
         state.monthOption[state.monthOption.length - 1]

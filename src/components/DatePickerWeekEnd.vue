@@ -14,6 +14,7 @@
 
 <script>
 import { reactive, toRefs, watch, ref, nextTick, computed } from 'vue'
+// import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
@@ -34,6 +35,8 @@ export default {
   },
   emits: ['update:endDate', 'update:dateType'],
   setup(props, { emit, expose }) {
+    // const route = useRoute()
+    
     dayjs.en.weekStart = props.periodType || 1
     dayjs.extend(isoWeek)
 
@@ -48,11 +51,20 @@ export default {
       return end.format('YYYY-MM-DD')
     })
 
-    const startLocal = ref(props.startDate)
+    const startLocal = ref('')
     const validDate = reactive({
       startMonday: dayjs(),
       limitMonday: dayjs().add(100, 'year')
     })
+
+    // function shouldShowDefaultDate() {
+    //   // URLに日付パラメータがあり、まだ適用されていない場合は、デフォルト日付を表示しない
+    //   if (route.query?.date_type && route.query?.date_start && route.query?.date_end && route.query?.applied !== '1') {
+    //     return false
+    //   }
+    //   // それ以外の場合は、デフォルト日付を表示できる
+    //   return true
+    // }
 
     function updateValidDateObj() {
       const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
@@ -66,6 +78,18 @@ export default {
         validDate.limitMonday = sm.add(26, 'week')
       } else {
         validDate.limitMonday = dayjs().add(100, 'year')
+      }
+      
+      // 初期値がある場合は、それを使用する
+      if (props.endDate) {
+        // endDateは終了日なので、対応する週の開始日を見つける必要がある
+        // コンポーネント内部のselectDateは週の開始日を保存しているため
+        const endDate = dayjs(props.endDate, 'YYYY-MM-DD')
+        const startOfWeek = endDate.subtract(6, 'day').startOf('isoWeek')
+        state.selectDate = startOfWeek.format('YYYY-MM-DD')
+      } else  {
+        // 初期値がなく、デフォルト日付を表示できる場合は、initDefaultDateを呼び出す
+        initDefaultDate()
       }
     }
 
@@ -91,6 +115,11 @@ export default {
     }
 
     function initDefaultDate() {
+      // 如果有初始值，直接返回，不设置默认值
+      if (props.endDate) {
+        return
+      }
+      
       if (startLocal.value) {
         const start = dayjs(startLocal.value, 'YYYY-MM-DD').startOf('isoWeek')
         const end = start.add(6, 'day')
@@ -156,6 +185,15 @@ export default {
       })
     }
 
+    // 监听 startDate 的变化，确保 startLocal 同步
+    watch(() => props.startDate, (newStartDate) => {
+      if (newStartDate) {
+        startLocal.value = newStartDate
+      } else {
+        startLocal.value = ''
+      }
+    }, { immediate: true })
+
     watch(
       () => props.startDate,
       async (newStart, oldStart) => {
@@ -171,7 +209,7 @@ export default {
           : null
 
         if (isFirstSetup.value) {
-          initDefaultDate()
+          // 不自动调用 initDefaultDate，让父组件来控制默认值的设置
           isFirstSetup.value = false
         } else if (startDateObj && currentEndDateObj) {
           const diffWeeks = startDateObj.diff(currentEndDateObj, 'week')
@@ -213,7 +251,7 @@ export default {
         if (isFirstSetup.value) {
           updateValidDateObj()
           await nextTick()
-          initDefaultDate()
+          // 不自动调用 initDefaultDate，让父组件来控制默认值的设置
         }
       },
       { immediate: true }
@@ -240,8 +278,6 @@ export default {
       hasUserCleared.value = true
       emit('update:endDate', '')
     }
-
-    updateValidDateObj()
 
     return {
       ...toRefs(state),

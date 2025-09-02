@@ -914,21 +914,75 @@ export default {
       price2 = price2 * 1
       state.maxPrice = isNaN(price2) ? '' : price2
       state.showDialog = true
-      state.url3 = `${process.env.BASEURL}/v/statEnt?type=3&Cpage=${
-        state.market
-      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
-      state.url5 = `${process.env.BASEURL}/v/statEnt?type=5&Cpage=${
-        state.market
-      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
-      state.url4 = `${process.env.BASEURL}/v/statEnt?type=4&Cpage=${
-        state.market
-      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
+      
+      // 构建完整的查询参数，包含所有表示条件
+      const baseParams = new URLSearchParams({
+        type: '3',
+        Cpage: state.market,
+        brand_title: state.brandName,
+        price_start: state.minPrice,
+        price_end: state.maxPrice
+      })
+      
+      // 添加其他重要的表示条件
+      if (prop.condition?.cid_path) {
+        baseParams.append('cid_path', prop.condition.cid_path)
+      }
+      if (prop.condition?.date_start) {
+        baseParams.append('date_start', prop.condition.date_start)
+      }
+      if (prop.condition?.date_end) {
+        baseParams.append('date_end', prop.condition.date_end)
+      }
+      if (prop.condition?.show_type) {
+        baseParams.append('show_type', prop.condition.show_type)
+      }
+      if (prop.condition?.group_type) {
+        baseParams.append('group_type', prop.condition.group_type)
+      }
+      if (prop.condition?.unique_shop_code) {
+        baseParams.append('unique_shop_code', prop.condition.unique_shop_code)
+      }
+      if (prop.condition?.shop_title) {
+        baseParams.append('shop_title', prop.condition.shop_title)
+      }
+      if (prop.condition?.maker_title) {
+        baseParams.append('maker_title', prop.condition.maker_title)
+      }
+      if (prop.condition?.age) {
+        baseParams.append('age', prop.condition.age)
+      }
+      if (prop.condition?.gender) {
+        baseParams.append('gender', prop.condition.gender)
+      }
+      if (prop.condition?.show_num) {
+        baseParams.append('show_num', prop.condition.show_num)
+      }
+      if (prop.condition?.differ_num) {
+        baseParams.append('differ_num', prop.condition.differ_num)
+      }
+      if (prop.condition?.differ_price) {
+        baseParams.append('differ_price', prop.condition.differ_price)
+      }
+      if (prop.condition?.other_price) {
+        baseParams.append('other_price', prop.condition.other_price)
+      }
+      if (prop.condition?.is_include_others) {
+        baseParams.append('is_include_others', prop.condition.is_include_others)
+      }
+      if (prop.condition?.brand_id) {
+        baseParams.append('brand_id', prop.condition.brand_id)
+      }
+      if (prop.condition?.date_type) {
+        baseParams.append('date_type', prop.condition.date_type)
+      }
+      
+      const baseUrl = `${process.env.BASEURL}/v/statEnt?${baseParams.toString()}`
+      
+      // 为不同的链接设置不同的type参数
+      state.url3 = baseUrl.replace('type=3', 'type=3')
+      state.url5 = baseUrl.replace('type=3', 'type=5')
+      state.url4 = baseUrl.replace('type=3', 'type=4')
     }
 
     function openDialogWithMaker(name, price1, price2) {
@@ -937,21 +991,75 @@ export default {
       price2 = price2 * 1
       state.maxPrice = isNaN(price2) ? '' : price2
       state.showDialog = true
-      state.url3 = `${process.env.BASEURL}/v/statEnt?type=3&Cpage=${
-        state.market
-      }&maker_title=${encodeURIComponent(state.makerName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
-      state.url5 = `${process.env.BASEURL}/v/statEnt?type=5&Cpage=${
-        state.market
-      }&maker_title=${encodeURIComponent(state.makerName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
-      state.url4 = `${process.env.BASEURL}/v/statEnt?type=4&Cpage=${
-        state.market
-      }&maker_title=${encodeURIComponent(state.makerName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
+      
+      // 构建完整的查询参数，包含所有表示条件
+      const baseParams = new URLSearchParams({
+        type: '3',
+        Cpage: state.market,
+        maker_title: state.makerName,
+        price_start: state.minPrice,
+        price_end: state.maxPrice
+      })
+      
+      // 添加其他重要的表示条件
+      if (prop.condition?.cid_path) {
+        baseParams.append('cid_path', prop.condition.cid_path)
+      }
+      if (prop.condition?.date_start) {
+        baseParams.append('date_start', prop.condition.date_start)
+      }
+      if (prop.condition?.date_end) {
+        baseParams.append('date_end', prop.condition.date_end)
+      }
+      if (prop.condition?.show_type) {
+        baseParams.append('show_type', prop.condition.show_type)
+      }
+      if (prop.condition?.group_type) {
+        baseParams.append('group_type', prop.condition.group_type)
+      }
+      if (prop.condition?.unique_shop_code) {
+        baseParams.append('unique_shop_code', prop.condition.unique_shop_code)
+      }
+      if (prop.condition?.shop_title) {
+        baseParams.append('shop_title', prop.condition.shop_title)
+      }
+      if (prop.condition?.brand_title) {
+        baseParams.append('brand_title', prop.condition.brand_title)
+      }
+      if (prop.condition?.age) {
+        baseParams.append('age', prop.condition.age)
+      }
+      if (prop.condition?.gender) {
+        baseParams.append('gender', prop.condition.gender)
+      }
+      if (prop.condition?.show_num) {
+        baseParams.append('show_num', prop.condition.show_num)
+      }
+      if (prop.condition?.differ_num) {
+        baseParams.append('differ_num', prop.condition.differ_num)
+      }
+      if (prop.condition?.differ_price) {
+        baseParams.append('differ_price', prop.condition.differ_price)
+      }
+      if (prop.condition?.other_price) {
+        baseParams.append('other_price', prop.condition.other_price)
+      }
+      if (prop.condition?.is_include_others) {
+        baseParams.append('is_include_others', prop.condition.is_include_others)
+      }
+      if (prop.condition?.brand_id) {
+        baseParams.append('brand_id', prop.condition.brand_id)
+      }
+      if (prop.condition?.date_type) {
+        baseParams.append('date_type', prop.condition.date_type)
+      }
+      
+      const baseUrl = `${process.env.BASEURL}/v/statEnt?${baseParams.toString()}`
+      
+      // 为不同的链接设置不同的type参数
+      state.url3 = baseUrl.replace('type=3', 'type=3')
+      state.url5 = baseUrl.replace('type=3', 'type=5')
+      state.url4 = baseUrl.replace('type=3', 'type=4')
     }
 
     function goTo(type) {
