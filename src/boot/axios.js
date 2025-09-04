@@ -258,7 +258,7 @@ api.interceptors.request.use(
     const queryData = config.data
     if (queryData.market) {
       let market = queryData.market
-      if (market === 'amazontree' && store.state.example.calculation.amazon) {
+      if (market === 'amazontree' && !store.state.example.calculation.amazontree && store.state.example.calculation.amazon) {
         market = 'amazon'
       }
       config.headers.Calculation = store.state.example.calculation[market] || ''
