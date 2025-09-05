@@ -154,7 +154,6 @@ export default {
     )
 
     function getInitialState() {
-      console.log('props.condition', props.condition)
       return {
         // ent/indexのパラメータ
         market: props.market,
