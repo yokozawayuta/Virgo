@@ -154,6 +154,7 @@ export default {
     )
 
     function getInitialState() {
+      console.log('props.condition', props.condition)
       return {
         // ent/indexのパラメータ
         market: props.market,
@@ -591,6 +592,15 @@ export default {
           handleSearch()
         }
       }
+    )
+
+    watch(
+      () => props.condition,
+      () => {
+        const initialState = getInitialState()
+        Object.assign(state, initialState)
+      },
+      { deep: true }  // 添加深度监听
     )
 
     async function handleClear() {
