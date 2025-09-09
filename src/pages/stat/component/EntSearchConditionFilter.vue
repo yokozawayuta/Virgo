@@ -464,7 +464,8 @@ export default {
         state.price_start = props.condition.price_start
         state.price_end = props.condition.price_end
         state.gender = props.condition.gender
-      }
+      },
+      { deep: true }  // 添加深度监听
     )
 
     return {
