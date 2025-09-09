@@ -135,6 +135,11 @@
       </div>
     </div>
     <BrandAnalysisDialog ref="dialogRef" />
+    <PdfExportButton 
+      target-selector=".main-content"
+      :filename="`statistics-report-${market}-${new Date().toISOString().split('T')[0]}`"
+      :include-csv="true"
+    />
   </div>
 </template>
 <script>
@@ -160,6 +165,7 @@ import Trend from './trend/TrendIndex'
 import { $t } from '@/boot/i18n'
 import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
 import Tooltip from '@/components/Tooltip.vue'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
 import store from '@/store/index.js'
@@ -187,7 +193,8 @@ export default {
     BrandAnalysisDialog,
     SelectedModeRadio,
     ConditionInitializer,
-    EntSearchConditionPanel
+    EntSearchConditionPanel,
+    PdfExportButton
   },
   setup() {
     const TabType = {
