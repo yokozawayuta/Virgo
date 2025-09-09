@@ -593,6 +593,15 @@ export default {
       }
     )
 
+    watch(
+      () => props.condition,
+      () => {
+        const initialState = getInitialState()
+        Object.assign(state, initialState)
+      },
+      { deep: true }  // 添加深度监听
+    )
+
     async function handleClear() {
       // 状況によっては、フリーズするため。
       if (state.isWeekToMonth) {
