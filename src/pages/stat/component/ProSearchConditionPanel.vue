@@ -139,7 +139,8 @@ export default {
       // 从store或localStorage中获取当前的算法值
       let currentAlgorithm = ''
       if (props.condition.market) {
-        const market = props.condition.market === 'amazontree' ? 'amazon' : props.condition.market
+        // 对于 amazon 市场，统一使用 amazontree 作为 store 键
+        const market = props.condition.market === 'amazon' ? 'amazontree' : props.condition.market
         currentAlgorithm = store.state.example.calculation[market] || ''
         
         // 如果store中没有值，尝试从localStorage获取
@@ -224,8 +225,10 @@ export default {
     }
 
     function reflectAlgorithmToStore() {
+      // 对于 amazon 市场，统一使用 amazontree 作为 store 键
+      const market = props.condition.market === 'amazon' ? 'amazontree' : props.condition.market
       store.commit('example/setCalculation', {
-        market: props.condition.market,
+        market,
         calculation: state.algorithm
       })
     }
@@ -250,7 +253,7 @@ export default {
       state.show_type = 'sales'
       state.tagData = null
       // 使用正确的market值重置算法
-      const market = props.condition.market === 'amazontree' ? 'amazon' : props.condition.market
+      const market = props.condition.market === 'amazon' ? 'amazontree' : props.condition.market
       state.algorithm = getDefaultCalculation(market)
     }
 
