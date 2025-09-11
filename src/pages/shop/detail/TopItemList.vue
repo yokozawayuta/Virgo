@@ -559,10 +559,10 @@ export default {
 
     // 监听params初始化完成，触发第一次查询
     watch(
-      () => [params.cid_path, params.date, params.item_keyword_like, params.ad_type],
+      () => [params.cid_path, params.date, params.item_keyword_like, params.ad_type, params.platform_shop_codes],
       (newValues) => {
-        // 确保所有必要的参数都已设置
-        if (newValues.some(val => val !== undefined && val !== '')) {
+        // 确保有必要的参数（platform_shop_codes 或其他参数）
+        if (newValues.some(val => val !== undefined && val !== '' && val !== null)) {
           // 延迟执行，确保组件完全初始化
           nextTick(() => {
             queryData(1, true)
