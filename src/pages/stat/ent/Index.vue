@@ -716,10 +716,12 @@ export default {
         state.condition.price_start = params.info.price_start
         state.condition.price_end = params.info.price_end
       }
-      state.categoryArr.push({
-        title: params.info.cid_name,
-        cid_path: params.info.cid_path
-      })
+      if (params.info.cid_name && params.info.cid_path) {
+        state.categoryArr.push({
+            title: params.info.cid_name,
+            cid_path: params.info.cid_path
+          })
+      }
       searchData(state.categoryArr)
     }
 
