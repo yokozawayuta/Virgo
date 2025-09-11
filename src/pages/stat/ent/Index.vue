@@ -135,6 +135,8 @@
       </div>
     </div>
     <BrandAnalysisDialog ref="dialogRef" />
+  </div>
+  <div class="pdf-export-container">
     <PdfExportButton 
       target-selector=".main-content"
       :filename="`statistics-report-${market}-${new Date().toISOString().split('T')[0]}`"
@@ -164,8 +166,8 @@ import Trend from './trend/TrendIndex'
 
 import { $t } from '@/boot/i18n'
 import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
-import Tooltip from '@/components/Tooltip.vue'
 import PdfExportButton from '@/components/PdfExportButton.vue'
+import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
 import store from '@/store/index.js'
@@ -1177,5 +1179,12 @@ export default {
       }
     }
   }
+}
+
+.pdf-export-container {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  z-index: 1000;
 }
 </style>

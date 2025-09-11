@@ -98,7 +98,7 @@ export default {
 <style scoped lang="scss">
 .pdf-export-button {
   position: fixed;
-  top: 70px; /* 10px (banner top) + 48px (banner height) + 12px (spacing) */
+  top: 150px; /* 调整位置，避免被header挡住 */
   right: 20px;
   width: 50px;
   height: 50px;
@@ -177,7 +177,7 @@ export default {
   .pdf-export-button {
     width: 45px;
     height: 45px;
-    top: 65px; /* 10px (banner top) + 48px (banner height) + 7px (spacing) */
+    top: 110px; /* 调整移动端位置，避免被header挡住 */
     right: 15px;
 
     i {

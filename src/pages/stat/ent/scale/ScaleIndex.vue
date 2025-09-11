@@ -138,10 +138,6 @@ export default {
               state.data = res.data.data
               state.finish = true
 
-              // scroll
-              document
-                .getElementById('scale-index')
-                .scrollIntoView({ behavior: 'smooth' })
             }
           }
         })
