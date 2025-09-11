@@ -157,7 +157,8 @@ export default {
       // store または localStorage から現在のアルゴリズム値を取得
       let currentAlgorithm = ''
       if (props.market) {
-        const market = props.market
+        // 对于 amazon 市场，统一使用 amazontree 作为 store 键
+        const market = props.market === 'amazon' ? 'amazontree' : props.market
         currentAlgorithm = store.state.example.calculation[market] || ''
         
         // store に値がない場合、localStorage から取得を試行
@@ -316,9 +317,10 @@ export default {
     }
 
     function reflectAlgorithmToStore() {
-      const market = props.market
+      // 对于 amazon 市场，统一使用 amazontree 作为 store 键
+      const market = props.market === 'amazon' ? 'amazontree' : props.market
       store.commit('example/setCalculation', {
-        market: market,
+        market,
         calculation: state.algorithm
       })
     }
