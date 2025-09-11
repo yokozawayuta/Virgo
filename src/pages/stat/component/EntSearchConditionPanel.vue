@@ -154,6 +154,28 @@ export default {
     )
 
     function getInitialState() {
+      // store または localStorage から現在のアルゴリズム値を取得
+      let currentAlgorithm = ''
+      if (props.market) {
+        const market = props.market
+        currentAlgorithm = store.state.example.calculation[market] || ''
+        
+        // store に値がない場合、localStorage から取得を試行
+        if (!currentAlgorithm) {
+          const keyMap = {
+            rakuten: 'rCalculation',
+            yahoo: 'yCalculation',
+            amazon: 'aCalculation',
+            amazontree: 'aCalculation',
+            amazonNet: 'aCalculation'
+          }
+          const localStorageKey = keyMap[market]
+          if (localStorageKey) {
+            currentAlgorithm = localStorage.getItem(localStorageKey) || ''
+          }
+        }
+      }
+
       return {
         // ent/indexのパラメータ
         market: props.market,
@@ -191,7 +213,7 @@ export default {
         other_price:
           cloneDeep(props.condition.include_threshold_statistics) || 0,
         is_include_others: cloneDeep(props.condition.is_include_others) || 0,
-        algorithm: '',
+        algorithm: currentAlgorithm,
         keywordList: [],
 
         // クリック判別用
@@ -280,6 +302,8 @@ export default {
       }
 
       state.algorithm = val.algorithm
+      // すぐに store と localStorage を更新
+      reflectAlgorithmToStore()
       emit('updateAlgorithm', val.algorithm)
     }
 
@@ -292,11 +316,9 @@ export default {
     }
 
     function reflectAlgorithmToStore() {
+      const market = props.market
       store.commit('example/setCalculation', {
-        market:
-          props.condition.market === 'amazontree'
-            ? 'amazon'
-            : props.condition.market,
+        market: market,
         calculation: state.algorithm
       })
     }
@@ -599,7 +621,7 @@ export default {
         const initialState = getInitialState()
         Object.assign(state, initialState)
       },
-      { deep: true }  // 添加深度监听
+      { deep: true }  // 深度監視を追加
     )
 
     async function handleClear() {
