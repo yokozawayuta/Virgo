@@ -107,15 +107,17 @@ export default {
     function updateValidMonthObj() {
       if (!props.monthList.length) return
 
+      // 先更新 validMonthObj
+      const first = dayjs(props.monthList[0]).startOf('month')
+      validMonthObj.start = first.format('YYYY-MM-DD')
+      const last = dayjs(props.monthList.at(-1)).endOf('month')
+      validMonthObj.end = last.format('YYYY-MM-DD')
+
       if (props.startMonth && props.endMonth) {
         state.selectMonth = [props.startMonth, props.endMonth]
         return
       }
 
-      const first = dayjs(props.monthList[0]).startOf('month')
-      validMonthObj.start = first.format('YYYY-MM-DD')
-      const last = dayjs(props.monthList.at(-1)).endOf('month')
-      validMonthObj.end = last.format('YYYY-MM-DD')
       state.defaultDate = [
         last.subtract(1, 'year').format('YYYY-MM-DD'),
         validMonthObj.end
@@ -128,19 +130,20 @@ export default {
       (months) => {
         if (!months.length) return
 
+        // 先更新 validMonthObj，无论什么情况都要更新
+        validMonthObj.start = dayjs(months[0])
+          .startOf('month')
+          .format('YYYY-MM-DD')
+        validMonthObj.end = dayjs(months.at(-1))
+          .endOf('month')
+          .format('YYYY-MM-DD')
+
         if (props.startMonth && props.endMonth) {
           state.selectMonth = [props.startMonth, props.endMonth]
           return
         }
 
         if (isFirstSetup.value) {
-          validMonthObj.start = dayjs(months[0])
-            .startOf('month')
-            .format('YYYY-MM-DD')
-          validMonthObj.end = dayjs(months.at(-1))
-            .endOf('month')
-            .format('YYYY-MM-DD')
-
           state.defaultDate = [
             dayjs(validMonthObj.end).subtract(1, 'year').format('YYYY-MM-DD'),
             validMonthObj.end
