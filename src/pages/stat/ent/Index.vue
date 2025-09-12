@@ -713,6 +713,13 @@ export default {
             cid_path: params.info.cid_path
           })
       }
+      
+      // 条件更新を強制実行し、子コンポーネントが変化を検出できるようにする
+      await nextTick()
+      // 新しい condition オブジェクトを作成し、すべての子コンポーネントが変化を検出できるようにする
+      const newCondition = { ...state.condition }
+      state.condition = newCondition
+      
       searchData(state.categoryArr)
     }
 
