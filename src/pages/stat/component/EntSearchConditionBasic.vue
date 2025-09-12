@@ -595,8 +595,7 @@ export default {
         state.segment_type = props.condition.segment_type
         state.group_type = props.condition.group_type
         state.price_segment_num = props.condition.price_segment_num
-      },
-      { deep: true }
+      }
     )
 
     const isPriceSegmentNumActivated = computed(() => {
