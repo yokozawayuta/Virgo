@@ -597,6 +597,17 @@ export default {
         state.price_segment_num = props.condition.price_segment_num
       }
     )
+    
+    // 特定属性の変化を監視し、深層属性の更新を確実に検出する
+    watch(
+      () => props.condition.segment_type,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.segment_type = newVal
+        }
+      }
+    )
+    
 
     const isPriceSegmentNumActivated = computed(() => {
       return (

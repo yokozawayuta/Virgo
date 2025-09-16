@@ -464,8 +464,36 @@ export default {
         state.price_start = props.condition.price_start
         state.price_end = props.condition.price_end
         state.gender = props.condition.gender
-      },
-      { deep: true }  // 添加深度监听
+      }
+      // { deep: true }  // 添加深度监听
+    )
+    
+    // 特定属性の変化を監視し、深層属性の更新を確実に検出する
+    watch(
+      () => props.condition.maker_title,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.maker_title = newVal
+        }
+      }
+    )
+    
+    watch(
+      () => props.condition.brand_title,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.brand_title = newVal
+        }
+      }
+    )
+    
+    watch(
+      () => props.condition.brand_id,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.brand_id = newVal
+        }
+      }
     )
 
     return {

@@ -618,12 +618,12 @@ export default {
     )
 
     watch(
-      () => props.condition,
-      () => {
-        const initialState = getInitialState()
-        Object.assign(state, initialState)
-      },
-      { deep: true }  // 深度監視を追加
+      () => props.condition.segment_type,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.segment_type = newVal
+        }
+      }
     )
 
     async function handleClear() {
