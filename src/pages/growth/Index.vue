@@ -41,6 +41,15 @@
       :tab="tab"
     ></Result>
   </div>
+  
+  <!-- PDFエクスポートボタン -->
+  <div class="pdf-export-container">
+    <PdfExportButton 
+      target-selector=".tab-contents"
+      :filename="`growth-analysis-report-${condition?.market || 'rakuten'}-${new Date().toISOString().split('T')[0]}`"
+      :include-csv="true"
+    />
+  </div>
 </template>
 
 <script>
@@ -56,6 +65,7 @@ import Result from './Result'
 import { CODE } from '@/api/code.js'
 import { getData, MAKERGROWTH_URL } from '@/api/makerGrowth.js'
 import { $t } from '@/boot/i18n.js'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { NDownLoad } from '@/util/download'
@@ -64,7 +74,8 @@ export default defineComponent({
   name: 'Index',
   components: {
     Condition,
-    Result
+    Result,
+    PdfExportButton
   },
   props: {},
   setup(props, { emit }) {
@@ -433,5 +444,12 @@ export default defineComponent({
   i {
     color: #0f55ad;
   }
+}
+
+.pdf-export-container {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  z-index: 1000;
 }
 </style>
