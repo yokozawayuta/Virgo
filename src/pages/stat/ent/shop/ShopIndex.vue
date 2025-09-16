@@ -144,6 +144,10 @@ export default {
             state.data = res.data.data
             state.finish = true
 
+            // scroll
+            document
+              .getElementById('shop-index')
+              .scrollIntoView({ behavior: 'smooth' })
           }
         })
         .finally(() => {

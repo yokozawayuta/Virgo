@@ -129,6 +129,10 @@ export default {
               state.finish = true
             }
 
+            // scroll
+            document
+              .getElementById('trend-index')
+              .scrollIntoView({ behavior: 'smooth' })
           }
         })
         .finally(() => {
