@@ -6,7 +6,7 @@
   >
     <i v-if="!isExporting" class="fas fa-file-pdf"></i>
     <i v-else class="fas fa-spinner fa-spin"></i>
-    <span class="tooltip">{{ isExporting ? '正在生成PDF...' : '导出PDF' }}</span>
+    <span class="tooltip">{{ isExporting ? 'PDFを生成中...' : 'PDFをエクスポート' }}</span>
   </div>
 </template>
 
@@ -16,17 +16,17 @@ import { exportToPDF } from '@/util/pdfExport'
 export default {
   name: 'PdfExportButton',
   props: {
-    // 要导出的元素选择器，默认为整个页面
+    // エクスポートする要素のセレクター、デフォルトはページ全体
     targetSelector: {
       type: String,
       default: '.main-content'
     },
-    // 文件名
+    // ファイル名
     filename: {
       type: String,
       default: 'statistics-report'
     },
-    // 是否包含CSV数据
+    // CSVデータを含むかどうか
     includeCsv: {
       type: Boolean,
       default: true
@@ -48,12 +48,12 @@ export default {
         
         const element = document.querySelector(this.targetSelector)
         if (!element) {
-          console.error(`未找到选择器为 "${this.targetSelector}" 的元素`)
-          this.showMessage('导出失败：未找到目标元素', 'error')
+          console.error(`セレクター "${this.targetSelector}" の要素が見つかりません`)
+          this.showMessage('エクスポート失敗：対象要素が見つかりません', 'error')
           return
         }
 
-        // 临时隐藏浮动按钮，避免在PDF中出现
+        // 一時的にフローティングボタンを非表示にして、PDFに含まれないようにする
         const button = document.querySelector('.pdf-export-button')
         if (button) {
           button.style.display = 'none'
@@ -64,17 +64,17 @@ export default {
         })
         
         if (success) {
-          this.showMessage('PDF导出成功！', 'success')
+          this.showMessage('PDFエクスポート成功！', 'success')
         } else {
-          this.showMessage('PDF导出失败，请重试', 'error')
+          this.showMessage('PDFエクスポート失敗、再試行してください', 'error')
         }
       } catch (error) {
-        console.error('PDF导出失败:', error)
-        this.showMessage('PDF导出失败，请重试', 'error')
+        console.error('PDFエクスポート失敗:', error)
+        this.showMessage('PDFエクスポート失敗、再試行してください', 'error')
       } finally {
         this.isExporting = false
         
-        // 恢复浮动按钮显示
+        // フローティングボタンの表示を復元
         const button = document.querySelector('.pdf-export-button')
         if (button) {
           button.style.display = 'flex'
@@ -83,11 +83,11 @@ export default {
     },
     
     showMessage(message, type = 'info') {
-      // 尝试使用Element Plus的消息组件
+      // Element Plusのメッセージコンポーネントを使用を試行
       if (this.$message) {
         this.$message[type](message)
       } else {
-        // 降级到原生alert
+        // ネイティブのalertにフォールバック
         alert(message)
       }
     }
@@ -98,7 +98,7 @@ export default {
 <style scoped lang="scss">
 .pdf-export-button {
   position: fixed;
-  top: 150px; /* 调整位置，避免被header挡住 */
+  top: 150px; /* 位置を調整して、ヘッダーに隠れないようにする */
   right: 20px;
   width: 50px;
   height: 50px;
