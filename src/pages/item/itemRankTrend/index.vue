@@ -42,6 +42,15 @@
       <Monthly :parentState="stateRef" ref="monthRef" />
       <Daily :parentState="stateRef" ref="dayRef" />
     </div>
+    
+    <!-- PDFエクスポートボタン - 商品詳細タブのみ -->
+    <div class="pdf-export-container">
+      <PdfExportButton 
+        target-selector=".main-box"
+        :filename="`item-detail-report-${market}-${catalogId}-${new Date().toISOString().split('T')[0]}`"
+        :include-csv="true"
+      />
+    </div>
   </div>
 </template>
 
@@ -51,6 +60,7 @@ import { useRouter, useRoute } from 'vue-router'
 
 import { getItemInfo, getCatalogs } from '@/api/item'
 import Calculation from '@/components/Calculation'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import Daily from '@/components/pages/item/itemRankTrend/Daily.vue'
 import Monthly from '@/components/pages/item/itemRankTrend/Monthly.vue'
@@ -62,7 +72,8 @@ export default defineComponent({
     ItemBreadcrumbOld,
     Monthly,
     Daily,
-    Calculation
+    Calculation,
+    PdfExportButton
   },
   props: ['isShop'],
   setup() {
@@ -255,5 +266,12 @@ export default defineComponent({
       background: #fff;
     }
   }
+}
+
+.pdf-export-container {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  z-index: 1000;
 }
 </style>

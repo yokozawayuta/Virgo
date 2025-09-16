@@ -50,6 +50,15 @@
         <ShopAds v-if="tab === '8'" ref="shopAdsRef"></ShopAds>
       </div>
     </div>
+    
+    <!-- PDFエクスポートボタン - 商品一覧タブのみ -->
+    <div v-if="tab === '1'" class="pdf-export-container">
+      <PdfExportButton 
+        target-selector=".shop-content"
+        :filename="`shop-item-list-report-${market}-${new Date().toISOString().split('T')[0]}`"
+        :include-csv="true"
+      />
+    </div>
   </div>
 </template>
 <script>
@@ -69,6 +78,7 @@ import { getItemInfo } from '@/api/item'
 import { getShopDetail, getShopTitle } from '@/api/shop'
 import { $t } from '@/boot/i18n.js'
 import Calculation from '@/components/Calculation'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { filterParams, getShopSession } from '@/util/diff'
@@ -83,7 +93,8 @@ export default {
     ShopAds,
     ShopDetail,
     CategoryAnalysis,
-    Calculation
+    Calculation,
+    PdfExportButton
   },
   setup() {
     const marketingInvisibleAuth = {
@@ -431,5 +442,12 @@ export default {
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   padding: 20px 10px 60px;
+}
+
+.pdf-export-container {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  z-index: 1000;
 }
 </style>

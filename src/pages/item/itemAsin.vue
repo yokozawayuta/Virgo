@@ -37,6 +37,15 @@
         </div>
       </template>
     </ItemPriceTrendTab>
+    
+    <!-- PDFエクスポートボタン -->
+    <div class="pdf-export-container">
+      <PdfExportButton 
+        target-selector=".main-box"
+        :filename="`asin-trend-report-${conditionState.unique_item_code}-${new Date().toISOString().split('T')[0]}`"
+        :include-csv="true"
+      />
+    </div>
   </div>
 </template>
 <script>
@@ -55,6 +64,7 @@ import {
 } from '@/api/item.js'
 import { $t } from '@/boot/i18n'
 import Calculation from '@/components/Calculation'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import ItemPriceTrendBreadCrumb from '@/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
 import Condition from '@/components/pages/item/itemPriceTrend/Condition.vue'
 import Result from '@/components/pages/item/itemPriceTrend/Result.vue'
@@ -68,7 +78,8 @@ export default {
     ItemPriceTrendTab,
     Condition,
     Result,
-    Calculation
+    Calculation,
+    PdfExportButton
   },
 
   provides: ['trendSalesApiGetDone'],
@@ -523,3 +534,12 @@ export default {
   }
 }
 </script>
+
+<style scoped lang="scss">
+.pdf-export-container {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  z-index: 1000;
+}
+</style>
