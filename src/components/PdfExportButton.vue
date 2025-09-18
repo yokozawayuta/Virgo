@@ -6,7 +6,7 @@
   >
     <i v-if="!isExporting" class="fas fa-file-pdf"></i>
     <i v-else class="fas fa-spinner fa-spin"></i>
-    <span class="tooltip">{{ isExporting ? 'PDFを生成中...' : 'PDFをエクスポート' }}</span>
+    <span class="tooltip" v-html="isExporting ? 'PDFを生成中...' : 'AI用PDF DL<br/>Link:AI利用のコツ（※URL：作成中）'"></span>
   </div>
 </template>
 
@@ -97,9 +97,7 @@ export default {
 
 <style scoped lang="scss">
 .pdf-export-button {
-  position: fixed;
-  top: 150px; /* 位置を調整して、ヘッダーに隠れないようにする */
-  right: 20px;
+  position: relative;
   width: 50px;
   height: 50px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -120,7 +118,7 @@ export default {
     .tooltip {
       opacity: 1;
       visibility: visible;
-      transform: translateX(-50%) translateY(-100%);
+      transform: translateY(-50%) translateX(-10px);
     }
   }
 
@@ -135,7 +133,7 @@ export default {
     .tooltip {
       opacity: 1;
       visibility: visible;
-      transform: translateX(-50%) translateY(-100%);
+      transform: translateY(-50%) translateX(-10px);
     }
   }
 
@@ -146,28 +144,33 @@ export default {
 
   .tooltip {
     position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%) translateY(-120%);
+    top: 50%;
+    right: 100%;
+    transform: translateY(-50%) translateX(-10px);
     background: rgba(0, 0, 0, 0.8);
     color: white;
-    padding: 6px 12px;
+    padding: 8px 12px;
     border-radius: 4px;
     font-size: 12px;
     white-space: nowrap;
+    text-align: right;
+    line-height: 1.4;
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;
     pointer-events: none;
+    margin-right: 8px;
+    min-width: 200px;
+    max-width: 250px;
 
     &::after {
       content: '';
       position: absolute;
-      top: 100%;
-      left: 50%;
-      transform: translateX(-50%);
+      top: 50%;
+      left: 100%;
+      transform: translateY(-50%);
       border: 4px solid transparent;
-      border-top-color: rgba(0, 0, 0, 0.8);
+      border-left-color: rgba(0, 0, 0, 0.8);
     }
   }
 }

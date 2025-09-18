@@ -19,7 +19,7 @@
     <div class="pdf-export-container">
       <PdfExportButton 
         target-selector=".shop-content"
-        :filename="`shop-item-detail-report-${market}-${new Date().toISOString().split('T')[0]}`"
+        :filename="`${market.charAt(0).toUpperCase() + market.slice(1)}_ショップ分析_商品詳細_${new Date().toISOString().split('T')[0].replace(/-/g, '')}`"
         :include-csv="true"
       />
     </div>
@@ -167,7 +167,7 @@ export default {
 <style scoped lang="scss">
 .pdf-export-container {
   position: fixed;
-  bottom: 80px;
+  bottom: 560px;
   right: 20px;
   z-index: 1000;
 }

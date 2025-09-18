@@ -139,7 +139,7 @@
   <div class="pdf-export-container">
     <PdfExportButton 
       target-selector=".main-content"
-      :filename="`statistics-report-${market}-${new Date().toISOString().split('T')[0]}`"
+      :filename="pdfFilename"
       :include-csv="true"
     />
   </div>
@@ -1036,6 +1036,16 @@ export default {
       setCondition(params)
     }
 
+    // PDF文件名生成
+    const pdfFilename = computed(() => {
+      const mallName = state.market.charAt(0).toUpperCase() + state.market.slice(1)
+      const functionName = '業種分析(Enterprise)'
+      const currentTab = state.tabList.find(tab => tab.type === state.tab)
+      const tabName = currentTab ? currentTab.name : 'Unknown'
+      const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '')
+      return `${mallName}_${functionName}_${tabName}_${dateStr}`
+    })
+
     const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
@@ -1077,7 +1087,8 @@ export default {
       setCondition,
       handleisSetPanelCondition,
       updateAlgorithm,
-      handleComparisonActivated
+      handleComparisonActivated,
+      pdfFilename
     }
   }
 }
@@ -1192,7 +1203,7 @@ export default {
 
 .pdf-export-container {
   position: fixed;
-  bottom: 80px;
+  bottom: 560px;
   right: 20px;
   z-index: 1000;
 }
