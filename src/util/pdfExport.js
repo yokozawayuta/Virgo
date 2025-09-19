@@ -1,5 +1,6 @@
 import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
+import { PDFDocument } from 'pdf-lib'
 
 
 
@@ -183,65 +184,83 @@ function parseCSVText(csvText) {
 }
 
 /**
- * CSVデータを元のCSVテキスト形式に変換
+ * CSVデータをPDF添付ファイル形式に変換
  * @param {Array} csvData - CSVデータ配列
- * @returns {string} CSVテキストHTML文字列
+ * @param {string} filename - CSVファイル名（拡張子なし）
+ * @returns {Object} CSV添付情報を含むオブジェクト
  */
-function csvToTableHTML(csvData) {
+function processCSVForAttachment(csvData, filename = 'data') {
   if (!csvData || csvData.length === 0) {
-    return ''
+    return null
   }
-
-  // データサイズをチェック
-  const maxRows = 1000 // 最大1000行に制限
-  const maxCellsPerRow = 50 // 最大50列に制限
-  
-  let processedData = csvData
-  
-  // 行数制限
-  if (csvData.length > maxRows) {
-    console.warn(`CSVデータが大きすぎます。${maxRows}行に制限します。元の行数: ${csvData.length}`)
-    processedData = csvData.slice(0, maxRows)
-    // 最後に制限メッセージを追加
-    processedData.push([`... (${csvData.length - maxRows}行が省略されました)`])
-  }
-  
-  // 列数制限
-  processedData = processedData.map(row => {
-    if (row.length > maxCellsPerRow) {
-      const truncatedRow = row.slice(0, maxCellsPerRow)
-      truncatedRow.push('...')
-      return truncatedRow
-    }
-    return row
-  })
 
   // 二次元配列をCSVテキスト形式に変換
-  const csvText = processedData.map(row => 
+  const csvText = csvData.map(row => 
     row.map(cell => {
-      // セルにカンマ、引用符、または改行が含まれている場合は、引用符で囲む必要がある
-      if (cell.includes(',') || cell.includes('"') || cell.includes('\n')) {
-        return `"${cell.replace(/"/g, '""')}"`
+      // セルの値を文字列に変換
+      const cellStr = String(cell || '').trim()
+      
+      // セルにカンマ、引用符、または改行が含まれている場合は、引用符で囲む
+      if (cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\n') || cellStr.includes('\r')) {
+        return `"${cellStr.replace(/"/g, '""')}"`
       }
-      return cell
+      return cellStr
     }).join(',')
   ).join('\n')
 
-  let html = '<div style="page-break-before: always; margin-top: 20px; font-family: "Courier New", monospace;">'
-  html += '<h3 style="color: #333; margin-bottom: 15px; font-size: 16px; border-bottom: 2px solid #007bff; padding-bottom: 5px;">#CSV</h3>'
+  // UTF-8 BOMを追加してエンコーディング問題を防ぐ
+  const csvWithBOM = '\uFEFF' + csvText
   
-  // データサイズ情報を表示
-  if (csvData.length > maxRows) {
-    html += `<p style="color: #666; font-size: 12px; margin-bottom: 10px;">データが大きいため、最初の${maxRows}行のみ表示されています。全データ: ${csvData.length}行</p>`
+  // Base64エンコード
+  const base64Data = btoa(unescape(encodeURIComponent(csvWithBOM)))
+
+  return {
+    filename: `${filename}.csv`,
+    data: base64Data,
+    mimeType: 'text/csv',
+    originalRowCount: csvData.length,
+    size: csvWithBOM.length
   }
-  
-  html += '<div style="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 15px; margin-top: 10px;">'
-  html += '<pre style="margin: 0; font-size: 11px; line-height: 1.4; color: #212529; white-space: pre-wrap; word-wrap: break-word; overflow-x: auto;">'
-  html += csvText
-  html += '</pre>'
-  html += '</div>'
-  return html
 }
+
+/**
+ * pdf-libを使用してPDFにCSVファイルを真の添付ファイルとして追加
+ * @param {Uint8Array} pdfBytes - jsPDFで生成されたPDFのバイト配列
+ * @param {Object} csvAttachment - processCSVForAttachment()の戻り値
+ * @returns {Promise<Uint8Array>} 添付ファイル付きPDFのバイト配列
+ */
+async function addCSVAttachmentToPDF(pdfBytes, csvAttachment) {
+  if (!csvAttachment || !csvAttachment.data) {
+    return pdfBytes
+  }
+
+  try {
+    // 既存のPDFを読み込み
+    const pdfDoc = await PDFDocument.load(pdfBytes)
+    
+    // Base64データをUint8Arrayに変換
+    const csvData = Uint8Array.from(atob(csvAttachment.data), c => c.charCodeAt(0))
+    
+    // CSVファイルを添付
+    await pdfDoc.attach(csvData, csvAttachment.filename, {
+      mimeType: csvAttachment.mimeType,
+      description: `CSV data file containing ${csvAttachment.originalRowCount} rows`,
+      creationDate: new Date(),
+      modificationDate: new Date()
+    })
+    
+    console.log(`CSV file attached using pdf-lib: ${csvAttachment.filename} (${csvAttachment.size} bytes, ${csvAttachment.originalRowCount} rows)`)
+    
+    // 修正されたPDFを返す
+    return await pdfDoc.save()
+  } catch (error) {
+    console.warn('pdf-libでの添付に失敗しました:', error)
+    // フォールバック: 元のPDFを返す
+    return pdfBytes
+  }
+}
+
+
 
 /**
  * ページ要素をPDFに変換してダウンロード
@@ -311,38 +330,22 @@ export async function exportToPDF(element, filename = 'export', options = {}) {
     document.body.appendChild(loadingElement)
 
     // CSVデータの取得を試行
-    let csvData = null
+    let csvAttachment = null
     if (options.includeCsv !== false) {
       try {
         loadingElement.textContent = 'CSVデータを取得中...'
-        csvData = await getCSVData(element)
-        if (!csvData) {
+        const csvData = await getCSVData(element)
+        if (csvData) {
+          loadingElement.textContent = 'CSVデータを処理中...'
+          // CSV添付ファイルとして処理
+          csvAttachment = processCSVForAttachment(csvData, filename)
+        } else {
           console.warn('CSVデータが取得できませんでした')
         }
       } catch (error) {
         console.warn('CSVデータの取得に失敗しました:', error)
-        csvData = null
+        csvAttachment = null
       }
-    }
-
-    // CSVデータが取得できた場合、ページに追加
-    let csvElement = null
-    if (csvData) {
-      loadingElement.textContent = 'CSVデータを処理中...'
-      
-      // CSVデータコンテナを作成
-      csvElement = document.createElement('div')
-      csvElement.innerHTML = csvToTableHTML(csvData)
-      csvElement.style.cssText = `
-        position: absolute;
-        top: -9999px;
-        left: -9999px;
-        width: 800px;
-        background: white;
-        padding: 20px;
-        font-family: Arial, sans-serif;
-      `
-      document.body.appendChild(csvElement)
     }
 
     loadingElement.textContent = 'PDFを生成中...'
@@ -410,49 +413,7 @@ export async function exportToPDF(element, filename = 'export', options = {}) {
       }
     }
     
-    // CSVデータが存在する場合、それもcanvasに変換
-    let csvCanvas = null
-    if (csvElement) {
-      try {
-        // CSV要素のサイズをチェック
-        const elementHeight = csvElement.scrollHeight
-        const maxHeight = 5000 // 最大高さ制限（ピクセル）
-        
-        if (elementHeight > maxHeight) {
-          console.warn(`CSV要素が大きすぎます。高さ: ${elementHeight}px, 最大: ${maxHeight}px`)
-          // 要素の高さを制限
-          csvElement.style.maxHeight = `${maxHeight}px`
-          csvElement.style.overflow = 'auto'
-        }
-        
-        csvCanvas = await html2canvas(csvElement, {
-          scale: 1.0, // CSVの場合はスケールを下げる
-          useCORS: false,
-          allowTaint: false,
-          backgroundColor: '#ffffff',
-          width: csvElement.scrollWidth,
-          height: Math.min(csvElement.scrollHeight, maxHeight),
-          logging: false
-        })
-        
-        // CSV canvasの有効性をチェック
-        if (!csvCanvas || csvCanvas.width === 0 || csvCanvas.height === 0) {
-          console.warn('CSV canvasが無効です')
-          csvCanvas = null
-        } else if (csvCanvas.width * csvCanvas.height > 10000000) { // 1000万ピクセル制限
-          console.warn('CSV canvasが大きすぎます。スキップします。')
-          csvCanvas = null
-        }
-      } catch (error) {
-        console.warn('CSV canvasの生成に失敗しました:', error)
-        csvCanvas = null
-      }
-      
-      // CSV要素をクリーンアップ
-      if (csvElement && document.body.contains(csvElement)) {
-        document.body.removeChild(csvElement)
-      }
-    }
+    // CSVデータの処理は不要（添付ファイルとして処理するため）
     
     // ローディング状態を削除
     if (loadingElement && document.body.contains(loadingElement)) {
@@ -515,49 +476,36 @@ export async function exportToPDF(element, filename = 'export', options = {}) {
       pdf.addImage(imgData, 'PNG', xOffset, yOffset, finalWidth, finalHeight)
     }
 
-    // CSVデータが存在する場合、新しいページを追加
-    if (csvCanvas) {
-      try {
-        pdf.addPage()
-        
-        const csvImgData = csvCanvas.toDataURL('image/png', 0.95)
-        
-        // CSV画像データの有効性をチェック
-        if (!csvImgData || csvImgData === 'data:,' || !csvImgData.startsWith('data:image/')) {
-          console.warn('CSV画像データが無効です。CSVページをスキップします。')
-        } else {
-          const csvImgWidth = csvCanvas.width
-          const csvImgHeight = csvCanvas.height
-          const csvRatio = Math.min(pdfWidth / csvImgWidth, pdfHeight / csvImgHeight)
-          const csvFinalWidth = csvImgWidth * csvRatio
-          const csvFinalHeight = csvImgHeight * csvRatio
+    // CSV情報ページは追加しない（ユーザー要求により）
 
-          if (csvFinalHeight > pdfHeight) {
-            const pageHeight = pdfHeight
-            const totalPages = Math.ceil(csvFinalHeight / pageHeight)
-            
-            for (let i = 0; i < totalPages; i++) {
-              if (i > 0) {
-                pdf.addPage()
-              }
-              
-              const yOffset = -i * pageHeight
-              pdf.addImage(csvImgData, 'PNG', 0, yOffset, csvFinalWidth, csvFinalHeight)
-            }
-          } else {
-            // 単ページコンテンツ、中央揃えで表示
-            const xOffset = (pdfWidth - csvFinalWidth) / 2
-            const yOffset = (pdfHeight - csvFinalHeight) / 2
-            pdf.addImage(csvImgData, 'PNG', xOffset, yOffset, csvFinalWidth, csvFinalHeight)
-          }
-        }
-      } catch (error) {
-        console.warn('CSVページの追加に失敗しました:', error)
+    // PDFを生成してCSV添付ファイルを追加
+    try {
+      // jsPDFからPDFバイト配列を取得
+      const pdfBytes = pdf.output('arraybuffer')
+      const pdfUint8Array = new Uint8Array(pdfBytes)
+      
+      // pdf-libを使用してCSVファイルを添付
+      let finalPdfBytes = pdfUint8Array
+      if (csvAttachment) {
+        finalPdfBytes = await addCSVAttachmentToPDF(pdfUint8Array, csvAttachment)
       }
+      
+      // 最終PDFをダウンロード
+      const blob = new Blob([finalPdfBytes], { type: 'application/pdf' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${filename}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      
+    } catch (error) {
+      console.warn('PDF生成またはCSV添付に失敗しました、通常のダウンロードにフォールバック:', error)
+      // フォールバック: 通常のjsPDFダウンロード
+      pdf.save(`${filename}.pdf`)
     }
-
-    // PDFをダウンロード
-    pdf.save(`${filename}.pdf`)
     
     return true
   } catch (error) {
