@@ -49,6 +49,7 @@
     "lz-string": "^1.5.0",
     "mockjs": "^1.1.0",
     "papaparse": "^5.4.1",
+    "pdf-lib": "^1.17.1",
     "quasar": "^2.6.0",
     "tinycolor2": "^1.6.0",
     "tippy.js": "^6.3.7",
