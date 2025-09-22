@@ -717,7 +717,7 @@ export default {
       }
     )
 
-    watch(
+     watch(
       () => props.condition,
       (newCond, oldCond) => {
         state.show_type = props.condition.show_type
