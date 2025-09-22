@@ -609,14 +609,9 @@
         />
         <router-view v-else :key="$route.fullPath" />
 
-        <div class="banner" v-if="showBanner">
-          <a
-            href="https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx"
-            target="_blank"
-          >
-            <img src="~assets/img/questionnaire-banner.png" height="48" />
-          </a>
-        </div>
+        <BottomLeftPromo
+          storageKey="promo_banner"
+        />
       </q-page>
     </q-page-container>
     <!-- footer -->
@@ -701,15 +696,16 @@ import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { initVuexCalculation } from '@/util/calculation.js'
 import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
+import BottomLeftPromo from '@/components/BottomLeftPromo.vue'
 
-const SHOW_BANNER = true // バナーの表示非表示
 
 export default {
   name: 'MainLayout',
   components: {
     ErrorExpired,
     Error,
-    ErrorNoAuth
+    ErrorNoAuth,
+    BottomLeftPromo
   },
   setup() {
     // const store = useStore()
@@ -1527,8 +1523,6 @@ export default {
       lang,
       langDisplay,
       clickLang,
-
-      showBanner: SHOW_BANNER
     }
   }
 }
