@@ -270,7 +270,7 @@ export default defineComponent({
 
 .pdf-export-container {
   position: fixed;
-  top: 120px;
+  top: 110px;
   right: 20px;
   z-index: 1000;
 }
