@@ -538,7 +538,7 @@ export default {
 <style scoped lang="scss">
 .pdf-export-container {
   position: fixed;
-  bottom: 560px;
+  top: 120px;
   right: 20px;
   z-index: 1000;
 }
