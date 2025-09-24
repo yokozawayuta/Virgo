@@ -267,8 +267,9 @@ async function addCSVAttachmentToPDF(pdfBytes, csvAttachment) {
  * @param {HTMLElement} element - 変換するDOM要素
  * @param {string} filename - ファイル名（拡張子なし）
  * @param {Object} options - 設定オプション
+ * @param {Function} onSuccess - ダウンロード成功時のコールバック関数
  */
-export async function exportToPDF(element, filename = 'export', options = {}) {
+export async function exportToPDF(element, filename = 'export', options = {}, onSuccess = null) {
   try {
     // 要素のサイズをチェックして適切なスケールを決定
     const elementWidth = element.scrollWidth
@@ -501,10 +502,30 @@ export async function exportToPDF(element, filename = 'export', options = {}) {
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
       
+      // ダウンロード成功時のコールバックを呼び出し
+      console.log('PDFダウンロード完了、コールバック呼び出し:', filename, 'onSuccess存在:', !!onSuccess)
+      if (onSuccess && typeof onSuccess === 'function') {
+        console.log('コールバック関数を実行中...')
+        onSuccess(filename)
+        console.log('コールバック関数実行完了')
+      } else {
+        console.log('コールバック関数が存在しないか、関数ではありません')
+      }
+      
     } catch (error) {
       console.warn('PDF生成またはCSV添付に失敗しました、通常のダウンロードにフォールバック:', error)
       // フォールバック: 通常のjsPDFダウンロード
       pdf.save(`${filename}.pdf`)
+      
+      // フォールバックでもダウンロード成功時のコールバックを呼び出し
+      console.log('フォールバックPDFダウンロード完了、コールバック呼び出し:', filename, 'onSuccess存在:', !!onSuccess)
+      if (onSuccess && typeof onSuccess === 'function') {
+        console.log('フォールバックコールバック関数を実行中...')
+        onSuccess(filename)
+        console.log('フォールバックコールバック関数実行完了')
+      } else {
+        console.log('フォールバックコールバック関数が存在しないか、関数ではありません')
+      }
     }
     
     return true

@@ -141,6 +141,7 @@
       target-selector=".main-content"
       :filename="pdfFilename"
       :include-csv="true"
+      :feature-name="pdfFeatureName"
     />
   </div>
 </template>
@@ -1046,6 +1047,13 @@ export default {
       return `${mallName}_${functionName}_${tabName}_${dateStr}`
     })
 
+    const pdfFeatureName = computed(() => {
+      const functionName = '業種分析(Enterprise)'
+      const currentTab = state.tabList.find(tab => tab.type === state.tab)
+      const tabName = currentTab ? currentTab.name : 'Unknown'
+      return `${functionName}_${tabName}`
+    })
+
     const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
@@ -1088,7 +1096,8 @@ export default {
       handleisSetPanelCondition,
       updateAlgorithm,
       handleComparisonActivated,
-      pdfFilename
+      pdfFilename,
+      pdfFeatureName
     }
   }
 }
