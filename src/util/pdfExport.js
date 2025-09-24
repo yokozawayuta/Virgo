@@ -29,7 +29,6 @@ async function getCSVData(element) {
       return
     }
 
-    console.log('CSVダウンロードボタンが見つかりました。API呼び出しをインターセプトします')
 
     // XMLHttpRequestとfetchリクエストをインターセプト
     let requestIntercepted = false
@@ -59,7 +58,6 @@ async function getCSVData(element) {
           }
           
           requestIntercepted = true
-          console.log('CSVレスポンスを検出しました:', this._url, 'Content-Type:', contentType)
           
           if (this.responseType === 'blob' || this.responseType === 'arraybuffer') {
             // blobまたはarraybufferレスポンスを処理
@@ -76,7 +74,6 @@ async function getCSVData(element) {
               reader.onload = function (e) {
                 const csvText = e.target.result
                 const csvArray = parseCSVText(csvText)
-                console.log('CSVデータの取得に成功しました:', csvArray.length, '行')
                 resolve(csvArray)
               }
               reader.readAsText(blob)
@@ -88,7 +85,6 @@ async function getCSVData(element) {
             // テキストレスポンスを処理
             const csvText = this.responseText
             const csvArray = parseCSVText(csvText)
-            console.log('CSVデータの取得に成功しました:', csvArray.length, '行')
             resolve(csvArray)
           } else {
             console.warn('サポートされていないレスポンスタイプ:', this.responseType)
@@ -121,12 +117,10 @@ async function getCSVData(element) {
           }
           
           requestIntercepted = true
-          console.log('CSVレスポンスを検出しました (fetch):', url, 'Content-Type:', contentType)
           
           if (response.ok) {
             return response.text().then(text => {
               const csvArray = parseCSVText(text)
-              console.log('CSVデータの取得に成功しました:', csvArray.length, '行')
               resolve(csvArray)
               return response
             })
@@ -249,7 +243,6 @@ async function addCSVAttachmentToPDF(pdfBytes, csvAttachment) {
       modificationDate: new Date()
     })
     
-    console.log(`CSV file attached using pdf-lib: ${csvAttachment.filename} (${csvAttachment.size} bytes, ${csvAttachment.originalRowCount} rows)`)
     
     // 修正されたPDFを返す
     return await pdfDoc.save()
@@ -503,13 +496,8 @@ export async function exportToPDF(element, filename = 'export', options = {}, on
       URL.revokeObjectURL(url)
       
       // ダウンロード成功時のコールバックを呼び出し
-      console.log('PDFダウンロード完了、コールバック呼び出し:', filename, 'onSuccess存在:', !!onSuccess)
       if (onSuccess && typeof onSuccess === 'function') {
-        console.log('コールバック関数を実行中...')
         onSuccess(filename)
-        console.log('コールバック関数実行完了')
-      } else {
-        console.log('コールバック関数が存在しないか、関数ではありません')
       }
       
     } catch (error) {
@@ -518,13 +506,8 @@ export async function exportToPDF(element, filename = 'export', options = {}, on
       pdf.save(`${filename}.pdf`)
       
       // フォールバックでもダウンロード成功時のコールバックを呼び出し
-      console.log('フォールバックPDFダウンロード完了、コールバック呼び出し:', filename, 'onSuccess存在:', !!onSuccess)
       if (onSuccess && typeof onSuccess === 'function') {
-        console.log('フォールバックコールバック関数を実行中...')
         onSuccess(filename)
-        console.log('フォールバックコールバック関数実行完了')
-      } else {
-        console.log('フォールバックコールバック関数が存在しないか、関数ではありません')
       }
     }
     
