@@ -12,7 +12,7 @@
       />
 
       <a
-        href="https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx"
+        :href="resolvedLink"
         target="_blank"
         rel="noopener"
         class="blp-link"
@@ -26,15 +26,21 @@
         />
       </a>
 
-      <div class="blp-text">
+      <a
+        :href="resolvedLink"
+        target="_blank"
+        rel="noopener"
+        class="blp-text blp-text-link"
+        aria-label="promo-text"
+      >
         アンケートはこちら >>
-      </div>
+      </a>
     </q-card>
   </transition>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000 // 1週間
 
@@ -45,6 +51,10 @@ const props = defineProps({
   defaultShow: { type: Boolean, default: true }
 })
 
+const resolvedLink = computed(() =>
+  props.link || 'https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx'
+)
+
 const visible = ref(props.defaultShow)
 
 onMounted(() => {
@@ -53,7 +63,6 @@ onMounted(() => {
     if (closedAt) {
       const closedTime = parseInt(closedAt, 10)
       const now = Date.now()
-      // 閉じてから1週間経っていなければ非表示
       if (now - closedTime < ONE_WEEK_MS) {
         visible.value = false
       }
@@ -64,7 +73,6 @@ onMounted(() => {
 function close() {
   visible.value = false
   try {
-    // 閉じた時刻を保存
     localStorage.setItem(props.storageKey, Date.now().toString())
   } catch (_) {}
 }
@@ -120,6 +128,14 @@ function close() {
   background: #fff;
   color: #333;
   border-top: 1px solid #eee;
+}
+
+.blp-text-link {
+  display: block;
+  text-decoration: none;
+  cursor: pointer;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
 }
 
 .fade-enter-active,
