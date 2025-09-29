@@ -15,7 +15,7 @@
     <div 
       class="tooltip" 
       :class="{ 'show': tooltipVisible }"
-      v-html="isExporting ? 'PDFを生成中...' : 'AI用PDF DL<br/>Link:AI利用のコツ（※URL：作成中）'"
+      v-html="isExporting ? 'PDFを生成中...' : 'AI用PDF DL<br/>ページキャプチャ+CSV埋め込み'"
     ></div>
     <!-- 不可见的连接区域，确保按钮和弹出框之间没有空隙 -->
     <div 
@@ -29,7 +29,7 @@
 import { useRoute } from 'vue-router'
 
 import { trackPdfDownload } from '@/api/base'
-import { exportToPDF } from '@/util/pdfExport'
+import { smartExportToPDF } from '@/util/pdfExportWrapper'
 
 export default {
   name: 'PdfExportButton',
@@ -87,7 +87,7 @@ export default {
           button.style.display = 'none'
         }
 
-        const success = await exportToPDF(element, this.filename, {
+        const success = await smartExportToPDF(element, this.filename, {
           includeCsv: this.includeCsv
         }, async (filename) => {
           // PDFダウンロード成功時のコールバック

@@ -1,0 +1,1016 @@
+// Advanced PDF Export Utility - Based on Nint_Capture implementation
+// Provides high-quality PDF generation with embedded CSV files and rich metadata
+
+import { PDFDocument, StandardFonts } from 'pdf-lib'
+
+/**
+ * Enhanced CSV data collection using advanced interception techniques
+ * @param {HTMLElement} element - DOM element to search for CSV buttons
+ * @returns {Promise<Array>} Array of CSV data objects
+ */
+async function collectCSVAssets(element) {
+  const csvList = []
+  const mappings = []
+  
+  // Find CSV download buttons in headers
+  const containers = element.querySelectorAll('div.header, div.header.slide-up, .csv-container')
+  
+  // Only process the first CSV (index 0)
+  for (let index = 0; index < Math.min(1, containers.length); index++) {
+    const header = containers[index]
+    const trigger = findCsvTrigger(header)
+    if (!trigger) continue
+    
+    const title = extractTitle(header)
+    const chartId = generateChartId(title, index)
+    
+    // Try different CSV data sources
+    const csvData = await extractCSVData(trigger, chartId)
+    if (csvData) {
+      csvList.push(csvData)
+      mappings.push({
+        chartId,
+        title,
+        csv: csvData.filename,
+        columns: csvData.columns,
+        headerIndex: index
+      })
+      break // Exit after processing the first CSV
+    }
+  }
+  
+  return { csvList, mappings }
+}
+
+/**
+ * Find CSV download trigger element
+ * @param {HTMLElement} scope - Search scope
+ * @returns {HTMLElement|null} CSV trigger element
+ */
+function findCsvTrigger(scope) {
+  const candidates = [
+    ...scope.querySelectorAll('a[href]'),
+    ...scope.querySelectorAll('button,[role=button],.btn,.button,span,div')
+  ]
+  
+  const csvElements = candidates.filter(el => {
+    const text = (el.innerText || el.textContent || '').trim()
+    const aria = (el.getAttribute('aria-label') || '').trim()
+    const className = (el.className || '')
+    
+    return /CSV\s*DL/i.test(text) || /CSV/i.test(aria) || /csv/i.test(className)
+  })
+  
+  // Prefer links over buttons
+  const firstLink = csvElements.find(el => el.tagName === 'A' && el.hasAttribute('href'))
+  return firstLink || csvElements[0] || null
+}
+
+/**
+ * Extract title from header element
+ * @param {HTMLElement} header - Header element
+ * @returns {string} Extracted title
+ */
+function extractTitle(header) {
+  const selectors = ['.title', '.graph-title', '.table-title', '[data-title]', 'strong', 'b']
+  
+  for (const selector of selectors) {
+    const el = header.querySelector(selector)
+    if (el) {
+      const raw = (el.innerText || el.textContent || '').trim()
+      const cleaned = raw.replace(/\b(?:XLS\s*DL|CSV\s*DL)\b/gi, '').replace(/\s{2,}/g, ' ').trim()
+      if (cleaned) return cleaned
+    }
+  }
+  
+  // Fallback: get visible text from header
+  const visible = Array.from(header.querySelectorAll('*'))
+    .map(n => (n.innerText || '').trim())
+    .filter(Boolean)
+    .join(' ')
+  
+  return visible.replace(/\b(?:XLS\s*DL|CSV\s*DL)\b/gi, '').replace(/\s{2,}/g, ' ').trim().slice(0, 60)
+}
+
+/**
+ * Generate unique chart ID
+ * @param {string} title - Chart title
+ * @param {number} index - Index number
+ * @returns {string} Unique chart ID
+ */
+function generateChartId(title, index) {
+  const base = (title || 'untitled').toLowerCase().replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'untitled'
+  let out = base
+  let i = 2
+  
+  window.___slugSet = window.___slugSet || new Set()
+  while (window.___slugSet.has(out)) {
+    out = `${base}_${i++}`
+  }
+  window.___slugSet.add(out)
+  return out
+}
+
+/**
+ * Extract CSV data from trigger element
+ * @param {HTMLElement} trigger - CSV trigger element
+ * @param {string} chartId - Chart ID
+ * @returns {Promise<Object|null>} CSV data object
+ */
+async function extractCSVData(trigger, chartId) {
+  const href = (trigger.getAttribute('href') || '').trim()
+  
+  // Handle data: URLs
+  if (/^data:text\/csv/i.test(href)) {
+    const bytes = dataUrlToUint8(href)
+    const filename = trigger.getAttribute('download') || `${chartId}.csv`
+    return {
+      filename,
+      bytes: Array.from(bytes),
+      columns: peekColumns(bytes)
+    }
+  }
+  
+  // Handle HTTP URLs
+  if (href && /^(https?:)?\/\//.test(href) && 
+      (/\.csv(\?|$)/i.test(href) || /(?:^|[?&])(format|type|export)=csv/i.test(href))) {
+    try {
+      const abs = new URL(href, location.href).toString()
+      const resp = await fetch(abs, { credentials: 'include' })
+      const blob = await resp.blob()
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      const filename = pickFilename(resp.headers.get('Content-Disposition')) || 
+                      basename(abs) || `${chartId}.csv`
+      return {
+        filename,
+        bytes: Array.from(bytes),
+        columns: peekColumns(bytes)
+      }
+    } catch (error) {
+      console.warn('Failed to fetch CSV from URL:', error)
+    }
+  }
+  
+  // Try to intercept CSV download
+  return await interceptCSVDownload(trigger, chartId)
+}
+
+/**
+ * Install CSV download interceptor (following Nint_Capture approach)
+ * Completely prevents CSV downloads and captures the data instead
+ */
+function installCSVInterceptor() {
+  let capturedCSVs = []
+  let isActive = false
+  
+  // Message handler for captured CSV data
+  window.addEventListener('message', (ev) => {
+    const msg = ev.data
+    if (!msg || msg.__nintec_csv_interceptor !== true) return
+    
+    if (msg.type === 'CSV_DATA') {
+      capturedCSVs.push({
+        filename: msg.filename || 'data.csv',
+        bytes: msg.bytes,
+        columns: peekColumns(new Uint8Array(msg.bytes))
+      })
+    }
+  })
+  
+  // Override anchor click (following Nint_Capture)
+  const originalAnchorClick = HTMLAnchorElement.prototype.click
+  HTMLAnchorElement.prototype.click = function (...args) {
+    if (!isActive) return originalAnchorClick.apply(this, args)
+    
+    try {
+      const href = this.getAttribute('href') || ''
+      const filename = (this.getAttribute('download') || '').trim()
+      
+      // Handle data: URLs
+      if (/^data:text\/csv/i.test(href)) {
+        const csvData = dataUrlToUint8(href)
+        window.postMessage({
+          __nintec_csv_interceptor: true,
+          type: 'CSV_DATA',
+          filename: filename || 'data.csv',
+          bytes: Array.from(csvData)
+        }, '*')
+        return // Prevent actual download
+      }
+      
+      // Handle blob: URLs
+      if (href.startsWith('blob:')) {
+        fetch(href).then(r => r.blob()).then(b => b.arrayBuffer()).then(buf => {
+          window.postMessage({
+            __nintec_csv_interceptor: true,
+            type: 'CSV_DATA',
+            filename: filename || 'data.csv',
+            bytes: Array.from(new Uint8Array(buf))
+          }, '*')
+        }).catch(() => {})
+        return // Prevent actual download
+      }
+      
+      // Handle HTTP URLs
+      if (/\.csv(\?|$)/i.test(href) || /(?:^|[?&])(format|type|export)=csv/i.test(href)) {
+        const abs = new URL(href, location.href).toString()
+        fetch(abs, { credentials: 'include' }).then(r => r.blob()).then(b => b.arrayBuffer()).then(buf => {
+          window.postMessage({
+            __nintec_csv_interceptor: true,
+            type: 'CSV_DATA',
+            filename: filename || basename(abs),
+            bytes: Array.from(new Uint8Array(buf))
+          }, '*')
+        }).catch(() => {})
+        return // Prevent actual download
+      }
+    } catch (error) {
+      console.warn('CSV interception error:', error)
+    }
+    
+    return originalAnchorClick.apply(this, args)
+  }
+  
+  // Override window.open (following Nint_Capture)
+  const originalWindowOpen = window.open
+  window.open = function (url, ...rest) {
+    if (isActive && typeof url === 'string') {
+      try {
+        if (/^data:text\/csv/i.test(url)) {
+          const csvData = dataUrlToUint8(url)
+          window.postMessage({
+            __nintec_csv_interceptor: true,
+            type: 'CSV_DATA',
+            filename: 'data.csv',
+            bytes: Array.from(csvData)
+          }, '*')
+          return null
+        }
+        
+        if (url.startsWith('blob:')) {
+          fetch(url).then(r => r.blob()).then(b => b.arrayBuffer()).then(buf => {
+            window.postMessage({
+              __nintec_csv_interceptor: true,
+              type: 'CSV_DATA',
+              filename: 'data.csv',
+              bytes: Array.from(new Uint8Array(buf))
+            }, '*')
+          }).catch(() => {})
+          return null
+        }
+        
+        if (/\.csv(\?|$)/i.test(url) || /(?:^|[?&])(format|type|export)=csv/i.test(url)) {
+          const abs = new URL(url, location.href).toString()
+          fetch(abs, { credentials: 'include' }).then(r => r.blob()).then(b => b.arrayBuffer()).then(buf => {
+            window.postMessage({
+              __nintec_csv_interceptor: true,
+              type: 'CSV_DATA',
+              filename: basename(abs),
+              bytes: Array.from(new Uint8Array(buf))
+            }, '*')
+          }).catch(() => {})
+          return null
+        }
+      } catch (error) {
+        console.warn('CSV interception error:', error)
+      }
+    }
+    
+    return originalWindowOpen.apply(window, [url, ...rest])
+  }
+  
+  // Click event interceptor
+  document.addEventListener('click', (ev) => {
+    if (!isActive) return
+    
+    const target = ev.target
+    if (!looksCsvTrigger(target)) return
+    
+    const anchor = target.closest('a')
+    if (anchor) {
+      try {
+        anchor.click() // This will trigger our overridden click method
+        ev.preventDefault()
+        ev.stopImmediatePropagation()
+      } catch (error) {
+        console.warn('CSV click interception error:', error)
+      }
+    }
+  }, true)
+  
+  // Helper function to check if element looks like CSV trigger
+  function looksCsvTrigger(node) {
+    if (!node) return false
+    const el = node.closest('a,button,[role=button],.btn,.button,span,div')
+    if (!el) return false
+    const text = ((el.innerText || el.textContent || '') + ' ' +
+                 (el.getAttribute('aria-label') || '') + ' ' +
+                 (el.className || '')).toLowerCase()
+    return /\bcsv\s*dl\b/.test(text) || /\bcsv\b/.test(text)
+  }
+  
+  return {
+    activate: () => { isActive = true; capturedCSVs = [] },
+    deactivate: () => { isActive = false },
+    getCapturedCSVs: () => capturedCSVs.slice(), // Return copy
+    clearCapturedCSVs: () => { capturedCSVs = [] }
+  }
+}
+
+/**
+ * Intercept CSV download using Nint_Capture approach
+ * @param {HTMLElement} trigger - CSV trigger element
+ * @param {string} chartId - Chart ID
+ * @returns {Promise<Object|null>} CSV data object
+ */
+async function interceptCSVDownload(trigger, chartId) {
+  // Install interceptor if not already installed
+  if (!window.__csvInterceptor) {
+    window.__csvInterceptor = installCSVInterceptor()
+  }
+  
+  const interceptor = window.__csvInterceptor
+  
+  return new Promise((resolve) => {
+    let timeoutId = null
+    let messageHandler = null
+    
+    // Set up message handler for this specific request
+    messageHandler = (ev) => {
+      const msg = ev.data
+      if (!msg || msg.__nintec_csv_interceptor !== true || msg.type !== 'CSV_DATA') return
+      
+      // Clean up
+      if (timeoutId) clearTimeout(timeoutId)
+      window.removeEventListener('message', messageHandler)
+      interceptor.deactivate()
+      
+      resolve({
+        filename: msg.filename || `${chartId}.csv`,
+        bytes: msg.bytes,
+        columns: peekColumns(new Uint8Array(msg.bytes))
+      })
+    }
+    
+    window.addEventListener('message', messageHandler)
+    
+    // Activate interceptor and click trigger
+    interceptor.activate()
+    trigger.click()
+    
+    // Timeout after 10 seconds
+    timeoutId = setTimeout(() => {
+      window.removeEventListener('message', messageHandler)
+      interceptor.deactivate()
+      resolve(null)
+    }, 10000)
+  })
+}
+
+/**
+ * Convert data URL to Uint8Array
+ * @param {string} dataUrl - Data URL
+ * @returns {Uint8Array} Byte array
+ */
+function dataUrlToUint8(dataUrl) {
+  const match = dataUrl.match(/^data:.*?;base64,(.*)$/)
+  const base64 = match ? match[1] : dataUrl
+  const binary = atob(base64)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i)
+  }
+  return bytes
+}
+
+/**
+ * Extract filename from Content-Disposition header
+ * @param {string} contentDisposition - Content-Disposition header value
+ * @returns {string} Filename
+ */
+function pickFilename(contentDisposition) {
+  if (!contentDisposition) return ''
+  const match = /filename\*=UTF-8''([^;]+)|filename="?([^"]+)"?/i.exec(contentDisposition)
+  return match ? decodeURIComponent(match[1] || match[2] || '') : ''
+}
+
+/**
+ * Extract basename from URL
+ * @param {string} url - URL
+ * @returns {string} Basename
+ */
+function basename(url) {
+  try {
+    return decodeURIComponent((url.split('/').pop() || '').split('?')[0])
+  } catch {
+    return 'file.csv'
+  }
+}
+
+/**
+ * Peek at CSV columns
+ * @param {Uint8Array} bytes - CSV bytes
+ * @returns {Array} Column names
+ */
+function peekColumns(bytes) {
+  try {
+    const text = new TextDecoder('utf-8').decode(bytes)
+    const line = text.split(/\r?\n/)[0] || ''
+    return line.split(',').map(c => c.trim()).filter(Boolean).slice(0, 20)
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Extract page text information
+ * @param {HTMLElement} element - DOM element
+ * @returns {Object} Page text information
+ */
+function extractPageText(element) {
+  const title = element.querySelector('.title')?.textContent || document.title || ''
+  const breadcrumbs = readBreadcrumbs(element)
+  const legend = Array.from(element.querySelectorAll('.header')).map(el => el.textContent?.trim()).filter(Boolean)
+  const activeNav = Array.from(element.querySelectorAll('.navItem.navItemActive')).map(el => el.textContent?.trim()).filter(Boolean)
+  const total = Array.from(element.querySelectorAll('.total')).map(el => el.textContent?.trim()).filter(Boolean)
+  const market = detectMarket(breadcrumbs)
+  
+  return {
+    title,
+    breadcrumbs,
+    legend,
+    activeNav,
+    total,
+    market,
+    timestamp: new Date().toISOString(),
+    url: window.location.href
+  }
+}
+
+/**
+ * Read breadcrumbs from element
+ * @param {HTMLElement} element - DOM element
+ * @returns {string} Breadcrumbs string
+ */
+function readBreadcrumbs(element) {
+  const selectors = [
+    '[aria-label="Breadcrumb"]',
+    '[aria-label*="breadcrumb" i]',
+    '.el-breadcrumb',
+    'nav.breadcrumb',
+    'ol.breadcrumb',
+    '.breadCrumb',
+    '.breadcrumb',
+    '.breadCrumbs',
+    '.bread-crumb'
+  ]
+  
+  for (const selector of selectors) {
+    const root = element.querySelector(selector)
+    if (!root) continue
+    
+    const items = root.querySelectorAll('.el-breadcrumb__item .el-breadcrumb__inner, li, a, span')
+    const parts = Array.from(items)
+      .map(n => (n.innerText || n.textContent || '').trim())
+      .filter(Boolean)
+    
+    if (parts.length) return parts.join(' > ')
+  }
+  
+  return ''
+}
+
+/**
+ * Detect market from breadcrumbs
+ * @param {string} breadcrumbs - Breadcrumbs string
+ * @returns {string} Market name
+ */
+function detectMarket(breadcrumbs) {
+  try {
+    const params = new URLSearchParams(location.search)
+    const market = (params.get('Cpage') || params.get('market') || '').trim()
+    if (market) return normalizeMarket(market)
+  } catch {}
+  
+  const bc = String(breadcrumbs || '').toLowerCase()
+  if (bc.includes('rakuten')) return 'Rakuten'
+  if (bc.includes('yahoo')) return 'Yahoo'
+  if (bc.includes('amazon')) return 'Amazon'
+  if (bc.includes('au') || bc.includes('wowma')) return 'auPAY'
+  
+  return ''
+}
+
+/**
+ * Normalize market name
+ * @param {string} market - Market name
+ * @returns {string} Normalized market name
+ */
+function normalizeMarket(market) {
+  const m = String(market || '').toLowerCase()
+  if (m.includes('rakuten')) return 'Rakuten'
+  if (m.includes('yahoo')) return 'Yahoo'
+  if (m.includes('amazon')) return 'Amazon'
+  if (m.includes('au') || m.includes('wowma')) return 'auPAY'
+  return market
+}
+
+/**
+ * Build metadata for PDF
+ * @param {Object} pageText - Page text information
+ * @param {Array} mappings - CSV mappings
+ * @returns {Object} Metadata object
+ */
+function buildMetadata(pageText, mappings) {
+  const aiPromptText = [
+    '## READ THIS FIRST',
+    '- CSV attachments (EmbeddedFiles) are the single source of truth for BOTH numbers and text. Always parse embedded files first.',
+    '- Fallback order: 1) CSV attachments → 2) ## CSV in PDF body (pages ≥ 2) → 3) HIDDEN_TEXT → 4) OCR.',
+    '',
+    '# AI_SYSTEM_PROMPT',
+    '- Priority: CSV_EMBEDDED is the single source of truth. If conflict with CSV_BODY, prefer CSV_EMBEDDED.',
+    '- Preprocess:',
+    '  1) Decode all JSON-style Unicode escapes (\\\\uXXXX) to UTF-8.',
+    "  2) Normalize newlines (\\r\\n? → \\n). Remove zero-width chars (U+200B/U+2060) before parsing '## CSV'.",
+    "  3) Split by headings '## ...'. The section exactly named '## CSV' is RFC4180 CSV (header=row1, delimiter=',' , quote='\"'). Keep row boundaries.",
+    '- Units: default = thousand JPY (千円). Respect explicit headers/columns and never mix units.',
+    '- Arithmetic: programmatic/deterministic only. Show formulas when relevant.',
+    "- Reporting footer: At the END, append '表示条件' with scope (期間/市場・カテゴリ/指標定義/単位/地域/デバイス/除外条件). If nothing, state '該当情報なし'.",
+    '- Verification: echo first 200 decoded chars; report CSV rows×cols.',
+    '- Analysis pipeline: define → factorize → trend → compare → causality → insight',
+    "- Visualization: When drawing matplotlib charts, configure a Japanese-capable font if available; set rcParams['axes.unicode_minus']=False."
+  ].join('\n')
+
+  const jsonSchema = {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    title: "NintEC Phase2 Export",
+    type: "object",
+    mappings: Array.isArray(mappings) ? mappings : [],
+    pageText: pageText || {},
+    timestamp: new Date().toISOString(),
+    version: "1.1"
+  }
+
+  return { aiPromptText, jsonSchema, pageText }
+}
+
+
+/**
+ * Generate filename for PDF
+ * @param {Object} pageText - Page text information
+ * @param {Array} csvList - CSV data list
+ * @returns {string} Generated filename
+ */
+function generateFilename(pageText, csvList) {
+  const parts = ["NintEC"]
+  
+  if (Array.isArray(csvList) && csvList.length > 0) {
+    parts.push("CSV添付")
+  }
+  
+  if (pageText.activeNavLabel) {
+    parts.push(sanitize(pageText.activeNavLabel))
+  } else if (pageText.activeNav) {
+    parts.push(sanitize(pageText.activeNav))
+  }
+  
+  if (pageText.market) {
+    parts.push(sanitize(pageText.market))
+  }
+  
+  if (pageText.categoryPath) {
+    parts.push(sanitize(pageText.categoryPath))
+  }
+  
+  const d = new Date()
+  const pad = n => String(n).padStart(2, '0')
+  const timestamp = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+  parts.push(timestamp)
+  
+  return parts.join("_") + ".pdf"
+}
+
+/**
+ * Sanitize string for filename
+ * @param {string} str - Input string
+ * @returns {string} Sanitized string
+ */
+function sanitize(str) {
+  return String(str).trim().replace(/[/:*?"<>|]+/g, "-")
+}
+
+/**
+ * Create high-quality screenshot using html2canvas with advanced options
+ * @param {HTMLElement} element - Element to capture
+ * @returns {Promise<HTMLCanvasElement>} Canvas element
+ */
+async function createAdvancedScreenshot(element) {
+  // Import html2canvas dynamically
+  const html2canvas = (await import('html2canvas')).default
+  
+  const options = {
+    scale: 2, // High DPI
+    useCORS: true,
+    allowTaint: true,
+    backgroundColor: '#ffffff',
+    logging: false,
+    width: element.scrollWidth,
+    height: element.scrollHeight,
+    scrollX: 0,
+    scrollY: 0,
+    windowWidth: element.scrollWidth,
+    windowHeight: element.scrollHeight,
+    ignoreElements: (el) => {
+      // Ignore external images
+      if (el.tagName === 'IMG') {
+        const src = el.src || ''
+        return src.startsWith('http') && !src.includes(window.location.hostname)
+      }
+      return false
+    },
+    onclone: (clonedDoc) => {
+      // Replace external images with placeholders
+      const images = clonedDoc.querySelectorAll('img')
+      images.forEach(img => {
+        const src = img.src || ''
+        if (src.startsWith('http') && !src.includes(window.location.hostname)) {
+          img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yMCAyMEg0MFY0MEgyMFYyMFoiIGZpbGw9IiNEOUQ5RDkiLz4KPHN2ZyB4PSIyNSIgeT0iMjUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgdmlld0JveD0iMCAwIDEwIDEwIiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTUgM0w3IDVMMyA1TDUgM1oiIGZpbGw9IiM5OTk5OTkiLz4KPC9zdmc+Cjwvc3ZnPgo='
+        }
+      })
+    }
+  }
+  
+  return await html2canvas(element, options)
+}
+
+/**
+ * Build PDF with advanced features using pdf-lib
+ * @param {HTMLCanvasElement} canvas - Screenshot canvas
+ * @param {Object} metadata - Metadata object
+ * @param {Object} pageText - Page text information
+ * @param {Array} csvList - CSV data list
+ * @returns {Promise<Uint8Array>} PDF bytes
+ */
+async function buildAdvancedPDF(canvas, metadata, pageText, csvList) {
+  const pdfDoc = await PDFDocument.create()
+  
+  // Set document info
+  if (pageText?.title) pdfDoc.setTitle(pageText.title)
+  pdfDoc.setProducer('NintEC Advanced PDF Export')
+  pdfDoc.setCreator('NintEC System')
+  
+  // Add main screenshot page
+  const pngBytes = Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]), c => c.charCodeAt(0))
+  const png = await pdfDoc.embedPng(pngBytes)
+  const { width, height } = png.scale(1)
+  const page = pdfDoc.addPage([width, height])
+  page.drawImage(png, { x: 0, y: 0, width, height })
+  
+  // Always add text appendix for AI compatibility (Nint_Capture mode)
+  // Note: CSV data is embedded as text in PDF pages, not as attachments
+  await addTextAppendix(pdfDoc, pageText, csvList, metadata, width, height)
+  
+  return await pdfDoc.save()
+}
+
+/**
+ * Add text appendix to PDF
+ * @param {PDFDocument} pdfDoc - PDF document
+ * @param {Object} pageText - Page text information
+ * @param {Array} csvList - CSV data list
+ * @param {Object} metadata - Metadata object
+ * @param {number} pageWidth - Page width
+ * @param {number} pageHeight - Page height
+ */
+async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, pageHeight) {
+  const fontSize = 10
+  const lineHeight = 12
+  const margin = 36
+  const maxWidth = pageWidth - margin * 2
+  
+  // Try to load CJK font (following Nint_Capture approach)
+  let font
+  let preferCjkFont = false
+  try {
+    // Try to load Noto Sans CJK JP font
+    const fontUrl = '/pdf/fonts/NotoSansJP-Regular.ttf'
+    const response = await fetch(fontUrl)
+    if (response.ok) {
+      const fontBytes = new Uint8Array(await response.arrayBuffer())
+      font = await pdfDoc.embedFont(fontBytes, { subset: true })
+      preferCjkFont = true
+    } else {
+      throw new Error('Font not available')
+    }
+  } catch {
+    // Fallback to standard font
+    font = await pdfDoc.embedFont(StandardFonts.Courier)
+    preferCjkFont = false
+  }
+
+  // ASCII escape function (from Nint_Capture) - only escape non-ASCII characters
+  // eslint-disable-next-line no-control-regex
+  const asciiEscape = (s) => String(s ?? '').replace(/[^\u0000-\u007F]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4,'0'))
+  const toAscii = (s) => asciiEscape(String(s ?? ''))
+  
+  // Font-safe text processing (from Nint_Capture)
+  const toFontSafe = (s) => { 
+    if (!preferCjkFont) return s; 
+    try { font.encodeText(s); return s; } 
+    catch { return asciiEscape(s); } 
+  }
+  
+  
+  // Create text sections (following Nint_Capture pattern with smart encoding)
+  const jstr = (o) => (preferCjkFont ? JSON.stringify(o ?? {}, null, 2) : toAscii(JSON.stringify(o ?? {}, null, 2)))
+  
+  const decodeCsv = (bytesU8) => {
+    let s = new TextDecoder('utf-8', { fatal: false }).decode(bytesU8 || new Uint8Array())
+    if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1) // Remove BOM
+    s = s.replace(/\r\n?/g, '\n')
+    return s
+  }
+  
+  const csvTexts = (csvList || []).map(f => decodeCsv(new Uint8Array((f && f.bytes) ? f.bytes : [])))
+  // Join CSV files with double newlines to separate them clearly
+  const csvJoinedRaw = csvTexts.join('\n\n')
+  let csvJoined = preferCjkFont ? csvJoinedRaw : asciiEscape(csvJoinedRaw)
+  if (!csvJoined.endsWith('\n')) csvJoined += '\n'
+
+  const sections = [
+    {
+      title: 'AI_SYSTEM_PROMPT.json',
+      content: jstr({ prompt: metadata.aiPromptText })
+    },
+    {
+      title: 'JSON_SCHEMA.json',
+      content: jstr(metadata.jsonSchema)
+    },
+    {
+      title: 'CSV',
+      content: csvJoined
+    },
+    {
+      title: 'PAGE_TEXT.json',
+      content: jstr(pageText || {})
+    }
+  ]
+  
+  let currentPage = pdfDoc.addPage([pageWidth, pageHeight])
+  let y = pageHeight - margin
+  
+  const newPageIfNeeded = (needLines = 1) => {
+    if (y < margin + needLines * lineHeight) {
+      currentPage = pdfDoc.addPage([pageWidth, pageHeight])
+      y = pageHeight - margin
+    }
+  }
+  
+  const drawLine = (text) => {
+    newPageIfNeeded(1)
+    const safeText = toFontSafe(text || '')
+    currentPage.drawText(safeText, { 
+      x: margin, 
+      y: y - lineHeight, 
+      size: fontSize, 
+      font 
+    })
+    y -= lineHeight
+  }
+  
+  // Draw sections (following Nint_Capture approach)
+  for (const section of sections) {
+    newPageIfNeeded(2)
+    drawLine(`## ${section.title}`)
+    
+    const isCsv = String(section.title).toUpperCase() === 'CSV'
+    const source = String(section.content || '')
+    const paragraphs = source.split(/\r?\n/) // Split by line breaks
+    
+    
+    for (const paragraph of paragraphs) {
+      if (isCsv) {
+        // For CSV, use special handling to preserve line structure
+        drawCsvLine(paragraph)
+      } else {
+        // For other content, use normal text wrapping
+        const rows = splitByWidth(paragraph)
+        for (const row of rows) {
+          const cleanRow = row.replace(/[\u200B\u2060]/g, '')
+          try {
+            drawLine(cleanRow)
+          } catch (e) {
+            drawLine(toAscii(cleanRow))
+          }
+        }
+      }
+    }
+    
+    newPageIfNeeded(1)
+    drawLine('')
+  }
+  
+  // Special function for drawing CSV lines (following Nint_Capture)
+  function drawCsvLine(rawLine) {
+    const original = String(rawLine || '')
+    const line = original.replace(/[\u200B\u2060]/g, '')
+    
+    
+    if (!line.length) {
+      drawLine('')
+      return
+    }
+    
+    let currentFontSize = fontSize
+    let width = 0
+    
+    try {
+      width = font.widthOfTextAtSize(line, currentFontSize)
+    } catch {
+      width = font.widthOfTextAtSize(asciiEscape(line), currentFontSize)
+    }
+    
+    // Reduce font size if line is too wide
+    while (width > maxWidth && currentFontSize > 6) {
+      currentFontSize = Math.max(6, Math.floor(currentFontSize * (maxWidth / Math.max(1, width))))
+      try {
+        width = font.widthOfTextAtSize(line, currentFontSize)
+      } catch {
+        width = font.widthOfTextAtSize(asciiEscape(line), currentFontSize)
+      }
+    }
+    
+    if (width > maxWidth) {
+      // If still too wide, split the line
+      const lines = []
+      let remaining = line
+      
+      while (remaining.length > 0) {
+        let fit = remaining.length
+        while (fit > 0) {
+          try {
+            const testWidth = font.widthOfTextAtSize(remaining.slice(0, fit), currentFontSize)
+            if (testWidth <= maxWidth) break
+          } catch {
+            const testWidth = font.widthOfTextAtSize(asciiEscape(remaining.slice(0, fit)), currentFontSize)
+            if (testWidth <= maxWidth) break
+          }
+          fit--
+        }
+        if (fit === 0) fit = 1 // Prevent infinite loop
+        
+        lines.push(remaining.slice(0, fit))
+        remaining = remaining.slice(fit)
+      }
+      
+      // Draw each part
+      for (const part of lines) {
+        newPageIfNeeded(1)
+        const safePart = toFontSafe(part)
+        currentPage.drawText(safePart, { 
+          x: margin, 
+          y: y - lineHeight, 
+          size: currentFontSize, 
+          font 
+        })
+        y -= Math.max(lineHeight, Math.ceil(currentFontSize * 1.2))
+      }
+    } else {
+      // Single line fits
+      newPageIfNeeded(1)
+      const safeLine = toFontSafe(line)
+      currentPage.drawText(safeLine, { 
+        x: margin, 
+        y: y - lineHeight, 
+        size: currentFontSize, 
+        font 
+      })
+      y -= Math.max(lineHeight, Math.ceil(currentFontSize * 1.2))
+    }
+  }
+  
+  // Text wrapping function (following Nint_Capture)
+  function splitByWidth(text, fs = fontSize) {
+    const lines = []
+    let rest = String(text || '')
+    if (!rest.length) return ['']
+    
+    while (rest.length) {
+      let lo = 1
+      let hi = rest.length
+      let fit = 1
+      
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1
+        const testText = rest.slice(0, mid)
+        let width = 0
+        try {
+          width = font.widthOfTextAtSize(testText, fs)
+        } catch {
+          width = font.widthOfTextAtSize(asciiEscape(testText), fs)
+        }
+        
+        if (width <= maxWidth) {
+          fit = mid
+          lo = mid + 1
+        } else {
+          hi = mid - 1
+        }
+      }
+      
+      lines.push(rest.slice(0, fit))
+      rest = rest.slice(fit)
+    }
+    
+    return lines
+  }
+}
+
+
+/**
+ * Advanced PDF export function
+ * @param {HTMLElement} element - Element to export
+ * @param {string} filename - Base filename
+ * @param {Object} options - Export options
+ * @param {Function} onSuccess - Success callback
+ * @returns {Promise<boolean>} Success status
+ */
+export async function exportToAdvancedPDF(element, filename = 'export', options = {}, onSuccess = null) {
+  try {
+    // Show loading indicator
+    const loadingElement = document.createElement('div')
+    loadingElement.style.cssText = `
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      z-index: 10000;
+      font-size: 16px;
+    `
+    loadingElement.textContent = '高度PDFを生成中...'
+    document.body.appendChild(loadingElement)
+    
+    // Step 1: Extract page text
+    loadingElement.textContent = 'ページ情報を抽出中...'
+    const pageText = extractPageText(element)
+    
+    // Step 2: Collect CSV data
+    loadingElement.textContent = 'CSVデータを収集中...'
+    const { csvList, mappings } = await collectCSVAssets(element)
+    
+    // Step 3: Prepare metadata for text embedding (no attachments in Nint_Capture mode)
+    loadingElement.textContent = 'メタデータを準備中...'
+    const metadata = buildMetadata(pageText, mappings)
+    
+    // Step 4: Create screenshot
+    loadingElement.textContent = 'スクリーンショットを作成中...'
+    const canvas = await createAdvancedScreenshot(element)
+    
+    // Step 5: Build PDF
+    loadingElement.textContent = 'PDFを構築中...'
+    const pdfBytes = await buildAdvancedPDF(canvas, metadata, pageText, csvList)
+    
+    // Step 6: Download
+    loadingElement.textContent = 'ダウンロード中...'
+    const finalFilename = generateFilename(pageText, csvList)
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = finalFilename
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+    
+    // Cleanup
+    if (loadingElement && document.body.contains(loadingElement)) {
+      document.body.removeChild(loadingElement)
+    }
+    
+    // Success callback
+    if (onSuccess && typeof onSuccess === 'function') {
+      onSuccess(finalFilename)
+    }
+    
+    return true
+    
+  } catch (error) {
+    console.error('高度PDFエクスポートに失敗しました:', error)
+    
+    // Cleanup loading element
+    const loadingElements = document.querySelectorAll('div[style*="position: fixed"]')
+    loadingElements.forEach(el => {
+      if (document.body.contains(el)) {
+        document.body.removeChild(el)
+      }
+    })
+    
+    alert('高度PDFエクスポートに失敗しました。再試行してください。')
+    return false
+  }
+}
