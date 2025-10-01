@@ -689,6 +689,7 @@ import { useGtm } from '@gtm-support/vue-gtm'
 
 import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
 import { getDateRange } from '@/api/shop/shop.js'
+import BottomLeftPromo from '@/components/BottomLeftPromo.vue'
 import Error from '@/pages/Error'
 import ErrorExpired from '@/pages/ErrorExpired'
 import ErrorNoAuth from '@/pages/ErrorNoAuth'
@@ -696,7 +697,6 @@ import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { initVuexCalculation } from '@/util/calculation.js'
 import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
-import BottomLeftPromo from '@/components/BottomLeftPromo.vue'
 
 
 export default {

@@ -19,7 +19,7 @@
         aria-label="promo"
       >
         <img
-          src="~assets/img/questionnaire-banner.png"
+          src="~assets/img/ec-banner.png"
           class="blp-image"
           :alt="alt"
           loading="lazy"
@@ -33,7 +33,7 @@
         class="blp-text blp-text-link"
         aria-label="promo-text"
       >
-        アンケートはこちら >>
+        イベントはこちら >>
       </a>
     </q-card>
   </transition>
@@ -52,7 +52,7 @@ const props = defineProps({
 })
 
 const resolvedLink = computed(() =>
-  props.link || 'https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx'
+  props.link || 'https://www.ec-masters.club/p/seminar251009?agent=nint'
 )
 
 const visible = ref(props.defaultShow)
