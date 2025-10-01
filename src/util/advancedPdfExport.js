@@ -910,7 +910,7 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
     let fontBytes = null
     try {
       // Construct absolute URL from current origin
-      const fontUrl = new URL('/pdf/fonts/NotoSansJP-Regular.ttf', window.location.origin).href
+      const fontUrl = new URL('/v/pdf/fonts/NotoSansJP-Regular.ttf', window.location.origin).href
       const response = await fetch(fontUrl)
       if (response.ok) {
         fontBytes = new Uint8Array(await response.arrayBuffer())
