@@ -97,9 +97,40 @@ function findCsvTrigger(scope) {
   // eslint-disable-next-line no-console
   console.log('Found CSV elements:', csvElements.length)
   
-  // Prefer links over buttons
+  // Priority order: links with href > buttons > other clickable elements
+  // 1. Prefer links with href
   const firstLink = csvElements.find(el => el.tagName === 'A' && el.hasAttribute('href'))
-  return firstLink || csvElements[0] || null
+  if (firstLink) {
+    // eslint-disable-next-line no-console
+    console.log('Selected CSV trigger: LINK with href')
+    return firstLink
+  }
+  
+  // 2. Prefer actual button elements
+  const firstButton = csvElements.find(el => el.tagName === 'BUTTON')
+  if (firstButton) {
+    // eslint-disable-next-line no-console
+    console.log('Selected CSV trigger: BUTTON element')
+    return firstButton
+  }
+  
+  // 3. Look for button-like elements inside divs
+  for (const el of csvElements) {
+    if (el.tagName === 'DIV') {
+      // Check if this div contains a button
+      const button = el.querySelector('button')
+      if (button) {
+        // eslint-disable-next-line no-console
+        console.log('Selected CSV trigger: BUTTON inside DIV')
+        return button
+      }
+    }
+  }
+  
+  // 4. Fallback to first element
+  // eslint-disable-next-line no-console
+  console.log('Selected CSV trigger: Fallback to first element', csvElements[0]?.tagName)
+  return csvElements[0] || null
 }
 
 /**
@@ -772,11 +803,33 @@ async function createAdvancedScreenshot(element) {
  * @returns {Promise<HTMLCanvasElement>} Merged canvas
  */
 async function mergeTilesToCanvas(tiles, totalWidth, totalHeight) {
+  // 计算合理的缩放比例，避免超过canvas最大尺寸限制
+  // 浏览器canvas最大尺寸通常是 32767 或 65535 像素
+  const MAX_CANVAS_SIZE = 32000
+  let scale = 2 // 默认高DPI缩放
+  
+  // 如果总高度超过限制，调整缩放比例
+  if (totalHeight * scale > MAX_CANVAS_SIZE) {
+    scale = Math.floor(MAX_CANVAS_SIZE / totalHeight)
+    scale = Math.max(1, Math.min(scale, 2)) // 确保scale在1-2之间
+    // eslint-disable-next-line no-console
+    console.log(`Adjusted scale to ${scale} to fit canvas size limit`)
+  }
+  
   // 创建最终的大canvas
   const finalCanvas = document.createElement('canvas')
-  finalCanvas.width = totalWidth * 2 // scale 2 for high DPI
-  finalCanvas.height = totalHeight * 2
+  finalCanvas.width = Math.floor(totalWidth * scale)
+  finalCanvas.height = Math.floor(totalHeight * scale)
+  
+  // 验证canvas尺寸
+  if (finalCanvas.width === 0 || finalCanvas.height === 0) {
+    throw new Error(`Invalid canvas size: ${finalCanvas.width}x${finalCanvas.height}`)
+  }
+  
   const ctx = finalCanvas.getContext('2d')
+  if (!ctx) {
+    throw new Error('Failed to get canvas 2d context')
+  }
   
   // 设置白色背景
   ctx.fillStyle = '#ffffff'
@@ -784,8 +837,17 @@ async function mergeTilesToCanvas(tiles, totalWidth, totalHeight) {
   
   // 将每个分片绘制到最终canvas上
   for (const tile of tiles) {
-    const destY = tile.y * 2 // scale 2 for high DPI
-    ctx.drawImage(tile.canvas, 0, destY)
+    const destY = Math.floor(tile.y * scale)
+    // 计算分片的缩放尺寸
+    const destWidth = Math.floor(tile.canvas.width * scale / 2) // tile.canvas已经是scale 2的
+    const destHeight = Math.floor(tile.canvas.height * scale / 2)
+    
+    try {
+      ctx.drawImage(tile.canvas, 0, destY, destWidth, destHeight)
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.warn(`Failed to draw tile at y=${tile.y}:`, error)
+    }
   }
   
   return finalCanvas
@@ -811,12 +873,15 @@ async function buildAdvancedPDF(canvas, metadata, pageText, csvList) {
   const pngBytes = Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]), c => c.charCodeAt(0))
   const png = await pdfDoc.embedPng(pngBytes)
   const { width, height } = png.scale(1)
-  const page = pdfDoc.addPage([width, height])
-  page.drawImage(png, { x: 0, y: 0, width, height })
+  const screenshotPage = pdfDoc.addPage([width, height])
+  screenshotPage.drawImage(png, { x: 0, y: 0, width, height })
   
   // Always add text appendix for AI compatibility (Nint_Capture mode)
   // Note: CSV data is embedded as text in PDF pages, not as attachments
-  await addTextAppendix(pdfDoc, pageText, csvList, metadata, width, height)
+  // Use standard page size for text appendix (A4 landscape if screenshot is wide)
+  const textPageWidth = width > 800 ? width : 842  // A4 width in points (595) or match screenshot
+  const textPageHeight = 595  // A4 height in points (or standard size)
+  await addTextAppendix(pdfDoc, pageText, csvList, metadata, textPageWidth, textPageHeight)
   
   return await pdfDoc.save()
 }
@@ -841,25 +906,18 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
   let preferCjkFont = false
   try {
     // Try to load Noto Sans CJK JP font
-    // Use different paths for dev and production
-    const fontPaths = [
-      '/pdf/fonts/NotoSansJP-Regular.ttf',
-      `${process.env.BASE_URL || '/'}pdf/fonts/NotoSansJP-Regular.ttf`,
-      './pdf/fonts/NotoSansJP-Regular.ttf'
-    ]
-    
+    // Use URL constructor for reliable path resolution in both dev and production
     let fontBytes = null
-    for (const fontUrl of fontPaths) {
-      try {
-        const response = await fetch(fontUrl)
-        if (response.ok) {
-          fontBytes = new Uint8Array(await response.arrayBuffer())
-          break
-        }
-      } catch (e) {
-        // Try next path
-        continue
+    try {
+      // Construct absolute URL from current origin
+      const fontUrl = new URL('/pdf/fonts/NotoSansJP-Regular.ttf', window.location.origin).href
+      const response = await fetch(fontUrl)
+      if (response.ok) {
+        fontBytes = new Uint8Array(await response.arrayBuffer())
       }
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.warn('Failed to load font:', e)
     }
     
     if (fontBytes) {

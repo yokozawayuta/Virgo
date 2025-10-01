@@ -3,7 +3,7 @@ import { exportToAdvancedPDF } from './advancedPdfExport'
 import { exportToPDF } from './pdfExport'
 
 /**
- * Smart PDF export that tries advanced export first, falls back to basic export
+ * Smart PDF export - uses advanced PDF export only (no fallback)
  * @param {HTMLElement} element - Element to export
  * @param {string} filename - Base filename
  * @param {Object} options - Export options
@@ -12,34 +12,22 @@ import { exportToPDF } from './pdfExport'
  */
 export async function smartExportToPDF(element, filename = 'export', options = {}, onSuccess = null) {
   try {
-    // Try advanced PDF export first
+    // eslint-disable-next-line no-console
     console.log('Attempting advanced PDF export...')
     const success = await exportToAdvancedPDF(element, filename, options, onSuccess)
     
     if (success) {
+      // eslint-disable-next-line no-console
       console.log('Advanced PDF export successful')
       return true
     }
     
-    console.warn('Advanced PDF export failed, falling back to basic export')
-  } catch (error) {
-    console.warn('Advanced PDF export error, falling back to basic export:', error)
-  }
-  
-  try {
-    // Fallback to basic PDF export
-    console.log('Attempting basic PDF export...')
-    const success = await exportToPDF(element, filename, options, onSuccess)
-    
-    if (success) {
-      console.log('Basic PDF export successful')
-      return true
-    }
-    
-    console.error('Basic PDF export also failed')
+    // eslint-disable-next-line no-console
+    console.error('Advanced PDF export failed')
     return false
   } catch (error) {
-    console.error('Basic PDF export error:', error)
+    // eslint-disable-next-line no-console
+    console.error('Advanced PDF export error:', error)
     return false
   }
 }
