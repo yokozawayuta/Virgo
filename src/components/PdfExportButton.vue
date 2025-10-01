@@ -15,8 +15,13 @@
     <div 
       class="tooltip" 
       :class="{ 'show': tooltipVisible }"
-      v-html="isExporting ? 'PDFを生成中...' : 'AI用PDF DL<br/>ページキャプチャ+CSV埋め込み'"
-    ></div>
+    >
+      <div v-if="isExporting">PDFを生成中...</div>
+      <div v-else>
+        AI用PDF DL<br/>
+        Link: <a href="https://nint.notion.site/AI-279173b00878806ea509c5b47e07f8a2?source=copy_link" target="_blank" class="tooltip-link">AI利用のコツ</a>
+      </div>
+    </div>
     <!-- 不可见的连接区域，确保按钮和弹出框之间没有空隙 -->
     <div 
       class="tooltip-bridge" 
@@ -309,8 +314,8 @@ export default {
   transform: translateY(-50%) translateX(0px);
   background: rgba(0, 0, 0, 0.8);
   color: white;
-  padding: 8px 12px;
-  border-radius: 4px;
+  padding: 12px 16px;
+  border-radius: 6px;
   font-size: 12px;
   white-space: nowrap;
   text-align: right;
@@ -318,17 +323,16 @@ export default {
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
-  pointer-events: none;
-  margin-right: 0px;
-  min-width: 200px;
-  max-width: 250px;
+  pointer-events: auto;
+  margin-right: 10px;
+  min-width: 150px;
+  max-width: 200px;
   z-index: 1001;
 
   &.show {
     opacity: 1;
     visibility: visible;
     transform: translateY(-50%) translateX(0px);
-    pointer-events: auto;
   }
 
   &::after {
@@ -339,6 +343,18 @@ export default {
     transform: translateY(-50%);
     border: 4px solid transparent;
     border-left-color: rgba(0, 0, 0, 0.8);
+  }
+
+  .tooltip-link {
+    color: #4fc3f7;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #81d4fa;
+      text-decoration: none;
+    }
   }
 }
 

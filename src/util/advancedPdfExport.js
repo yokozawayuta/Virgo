@@ -12,13 +12,28 @@ async function collectCSVAssets(element) {
   const csvList = []
   const mappings = []
   
-  // Find CSV download buttons in headers
-  const containers = element.querySelectorAll('div.header, div.header.slide-up, .csv-container')
+  // Find CSV download buttons in headers - expanded search
+  const containers = element.querySelectorAll('div.header, div.header.slide-up, .csv-container, .Frameborder .header, .header')
   
-  // Only process the first CSV (index 0)
-  for (let index = 0; index < Math.min(1, containers.length); index++) {
+  // eslint-disable-next-line no-console
+  console.log('CSV Assets Collection Debug:')
+  // eslint-disable-next-line no-console
+  console.log('Found containers:', containers.length)
+  containers.forEach((container, index) => {
+    // eslint-disable-next-line no-console
+    console.log(`Container ${index}:`, container.className, container.textContent?.trim().substring(0, 50))
+  })
+  
+  // Process all containers to find CSV buttons
+  for (let index = 0; index < containers.length; index++) {
     const header = containers[index]
     const trigger = findCsvTrigger(header)
+    // eslint-disable-next-line no-console
+    console.log(`Container ${index} CSV trigger:`, trigger ? 'Found' : 'Not found')
+    if (trigger) {
+      // eslint-disable-next-line no-console
+      console.log('Trigger element:', trigger.tagName, trigger.textContent?.trim())
+    }
     if (!trigger) continue
     
     const title = extractTitle(header)
@@ -27,6 +42,8 @@ async function collectCSVAssets(element) {
     // Try different CSV data sources
     const csvData = await extractCSVData(trigger, chartId)
     if (csvData) {
+      // eslint-disable-next-line no-console
+      console.log('CSV data extracted successfully:', csvData.filename)
       csvList.push(csvData)
       mappings.push({
         chartId,
@@ -39,6 +56,8 @@ async function collectCSVAssets(element) {
     }
   }
   
+  // eslint-disable-next-line no-console
+  console.log('Final CSV list length:', csvList.length)
   return { csvList, mappings }
 }
 
@@ -53,13 +72,30 @@ function findCsvTrigger(scope) {
     ...scope.querySelectorAll('button,[role=button],.btn,.button,span,div')
   ]
   
+  // eslint-disable-next-line no-console
+  console.log('findCsvTrigger - Total candidates:', candidates.length)
+  
   const csvElements = candidates.filter(el => {
     const text = (el.innerText || el.textContent || '').trim()
     const aria = (el.getAttribute('aria-label') || '').trim()
     const className = (el.className || '')
     
-    return /CSV\s*DL/i.test(text) || /CSV/i.test(aria) || /csv/i.test(className)
+    // 更详细的调试信息
+    if (text || aria || className) {
+      // eslint-disable-next-line no-console
+      console.log('Checking element:', el.tagName, 'text:', text, 'aria:', aria, 'class:', className)
+    }
+    
+    const isMatch = /CSV\s*DL/i.test(text) || /CSV/i.test(aria) || /csv/i.test(className)
+    if (isMatch) {
+      // eslint-disable-next-line no-console
+      console.log('Found CSV element:', el.tagName, text, className)
+    }
+    return isMatch
   })
+  
+  // eslint-disable-next-line no-console
+  console.log('Found CSV elements:', csvElements.length)
   
   // Prefer links over buttons
   const firstLink = csvElements.find(el => el.tagName === 'A' && el.hasAttribute('href'))
@@ -147,6 +183,7 @@ async function extractCSVData(trigger, chartId) {
         columns: peekColumns(bytes)
       }
     } catch (error) {
+      // eslint-disable-next-line no-console
       console.warn('Failed to fetch CSV from URL:', error)
     }
   }
@@ -272,6 +309,7 @@ function installCSVInterceptor() {
           return null
         }
       } catch (error) {
+        // eslint-disable-next-line no-console
         console.warn('CSV interception error:', error)
       }
     }
@@ -293,6 +331,7 @@ function installCSVInterceptor() {
         ev.preventDefault()
         ev.stopImmediatePropagation()
       } catch (error) {
+        // eslint-disable-next-line no-console
         console.warn('CSV click interception error:', error)
       }
     }
@@ -600,7 +639,7 @@ function sanitize(str) {
 }
 
 /**
- * Create high-quality screenshot using html2canvas with advanced options
+ * Create high-quality screenshot using html2canvas with tiling for large content
  * @param {HTMLElement} element - Element to capture
  * @returns {Promise<HTMLCanvasElement>} Canvas element
  */
@@ -608,39 +647,148 @@ async function createAdvancedScreenshot(element) {
   // Import html2canvas dynamically
   const html2canvas = (await import('html2canvas')).default
   
-  const options = {
-    scale: 2, // High DPI
-    useCORS: true,
-    allowTaint: true,
-    backgroundColor: '#ffffff',
-    logging: false,
-    width: element.scrollWidth,
-    height: element.scrollHeight,
-    scrollX: 0,
-    scrollY: 0,
-    windowWidth: element.scrollWidth,
-    windowHeight: element.scrollHeight,
-    ignoreElements: (el) => {
-      // Ignore external images
-      if (el.tagName === 'IMG') {
-        const src = el.src || ''
-        return src.startsWith('http') && !src.includes(window.location.hostname)
-      }
-      return false
-    },
-    onclone: (clonedDoc) => {
-      // Replace external images with placeholders
-      const images = clonedDoc.querySelectorAll('img')
-      images.forEach(img => {
-        const src = img.src || ''
-        if (src.startsWith('http') && !src.includes(window.location.hostname)) {
-          img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yMCAyMEg0MFY0MEgyMFYyMFoiIGZpbGw9IiNEOUQ5RDkiLz4KPHN2ZyB4PSIyNSIgeT0iMjUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgdmlld0JveD0iMCAwIDEwIDEwIiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTUgM0w3IDVMMyA1TDUgM1oiIGZpbGw9IiM5OTk5OTkiLz4KPC9zdmc+Cjwvc3ZnPgo='
+  const elementWidth = element.scrollWidth
+  const elementHeight = element.scrollHeight
+  
+  // 设置单次截图的高度限制（参考 Nint_Capture 的 16000 像素限制）
+  const ONE_SHOT_LIMIT = 16000
+  const MAX_TILE_HEIGHT = 8000 // 每个分片的最大高度
+  
+  // eslint-disable-next-line no-console
+  console.log(`Screenshot dimensions: ${elementWidth}x${elementHeight}`)
+  
+  if (elementHeight <= ONE_SHOT_LIMIT) {
+    // 单次截图
+    // eslint-disable-next-line no-console
+    console.log('Using single-shot screenshot')
+    const options = {
+      scale: 2, // High DPI
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      width: elementWidth,
+      height: elementHeight,
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: elementWidth,
+      windowHeight: elementHeight,
+      ignoreElements: (el) => {
+        // Ignore external images
+        if (el.tagName === 'IMG') {
+          const src = el.src || ''
+          return src.startsWith('http') && !src.includes(window.location.hostname)
         }
-      })
+        return false
+      },
+      onclone: (clonedDoc) => {
+        // Replace external images with placeholders
+        const images = clonedDoc.querySelectorAll('img')
+        images.forEach(img => {
+          const src = img.src || ''
+          if (src.startsWith('http') && !src.includes(window.location.hostname)) {
+            img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yMCAyMEg0MFY0MEgyMFYyMFoiIGZpbGw9IiNEOUQ5RDkiLz4KPHN2ZyB4PSIyNSIgeT0iMjUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgdmlld0JveD0iMCAwIDEwIDEwIiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTUgM0w3IDVMMyA1TDUgM1oiIGZpbGw9IiM5OTk5OTkiLz4KPC9zdmc+Cjwvc3ZnPgo='
+          }
+        })
+      }
     }
+    
+    return await html2canvas(element, options)
+  } else {
+    // 分页截图
+    // eslint-disable-next-line no-console
+    console.log('Using tiled screenshot approach')
+    const tiles = []
+    
+    for (let y = 0; y < elementHeight; y += MAX_TILE_HEIGHT) {
+      const tileHeight = Math.min(MAX_TILE_HEIGHT, elementHeight - y)
+      // eslint-disable-next-line no-console
+      console.log(`Capturing tile at y=${y}, height=${tileHeight}`)
+      
+      const options = {
+        scale: 2, // High DPI
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        width: elementWidth,
+        height: tileHeight,
+        scrollX: 0,
+        scrollY: y,
+        windowWidth: elementWidth,
+        windowHeight: elementHeight,
+        x: 0,
+        y,
+        ignoreElements: (el) => {
+          // Ignore external images
+          if (el.tagName === 'IMG') {
+            const src = el.src || ''
+            return src.startsWith('http') && !src.includes(window.location.hostname)
+          }
+          return false
+        },
+        onclone: (clonedDoc) => {
+          // Replace external images with placeholders
+          const images = clonedDoc.querySelectorAll('img')
+          images.forEach(img => {
+            const src = img.src || ''
+            if (src.startsWith('http') && !src.includes(window.location.hostname)) {
+              img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yMCAyMEg0MFY0MEgyMFYyMFoiIGZpbGw9IiNEOUQ5RDkiLz4KPHN2ZyB4PSIyNSIgeT0iMjUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgdmlld0JveD0iMCAwIDEwIDEwIiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTUgM0w3IDVMMyA1TDUgM1oiIGZpbGw9IiM5OTk5OTkiLz4KPC9zdmc+Cjwvc3ZnPgo='
+            }
+          })
+        }
+      }
+      
+      try {
+        const tileCanvas = await html2canvas(element, options)
+        tiles.push({
+          canvas: tileCanvas,
+          y,
+          height: tileHeight
+        })
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.warn(`Failed to capture tile at y=${y}:`, error)
+        // 继续处理其他分片
+      }
+    }
+    
+    // 将所有分片合成一个完整的canvas
+    if (tiles.length === 0) {
+      throw new Error('Failed to capture any tiles')
+    }
+    
+    // eslint-disable-next-line no-console
+    console.log(`Merging ${tiles.length} tiles into single canvas`)
+    return await mergeTilesToCanvas(tiles, elementWidth, elementHeight)
+  }
+}
+
+/**
+ * Merge multiple tile canvases into a single canvas
+ * @param {Array} tiles - Array of tile objects with canvas, y, height
+ * @param {number} totalWidth - Total width
+ * @param {number} totalHeight - Total height
+ * @returns {Promise<HTMLCanvasElement>} Merged canvas
+ */
+async function mergeTilesToCanvas(tiles, totalWidth, totalHeight) {
+  // 创建最终的大canvas
+  const finalCanvas = document.createElement('canvas')
+  finalCanvas.width = totalWidth * 2 // scale 2 for high DPI
+  finalCanvas.height = totalHeight * 2
+  const ctx = finalCanvas.getContext('2d')
+  
+  // 设置白色背景
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height)
+  
+  // 将每个分片绘制到最终canvas上
+  for (const tile of tiles) {
+    const destY = tile.y * 2 // scale 2 for high DPI
+    ctx.drawImage(tile.canvas, 0, destY)
   }
   
-  return await html2canvas(element, options)
+  return finalCanvas
 }
 
 /**
@@ -936,9 +1084,11 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
  * @returns {Promise<boolean>} Success status
  */
 export async function exportToAdvancedPDF(element, filename = 'export', options = {}, onSuccess = null) {
+  let loadingElement = null
   try {
     // Show loading indicator
-    const loadingElement = document.createElement('div')
+    loadingElement = document.createElement('div')
+    loadingElement.id = 'advanced-pdf-loading'
     loadingElement.style.cssText = `
       position: fixed;
       top: 50%;
@@ -976,7 +1126,7 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
     
     // Step 6: Download
     loadingElement.textContent = 'ダウンロード中...'
-    const finalFilename = generateFilename(pageText, csvList)
+    const finalFilename = filename || generateFilename(pageText, csvList)
     const blob = new Blob([pdfBytes], { type: 'application/pdf' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -987,11 +1137,6 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
     
-    // Cleanup
-    if (loadingElement && document.body.contains(loadingElement)) {
-      document.body.removeChild(loadingElement)
-    }
-    
     // Success callback
     if (onSuccess && typeof onSuccess === 'function') {
       onSuccess(finalFilename)
@@ -1000,17 +1145,35 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
     return true
     
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error('高度PDFエクスポートに失敗しました:', error)
-    
-    // Cleanup loading element
-    const loadingElements = document.querySelectorAll('div[style*="position: fixed"]')
-    loadingElements.forEach(el => {
-      if (document.body.contains(el)) {
-        document.body.removeChild(el)
-      }
-    })
     
     alert('高度PDFエクスポートに失敗しました。再試行してください。')
     return false
+  } finally {
+    // Cleanup loading element - always execute this block
+    try {
+      // Remove by ID first
+      const loadingById = document.getElementById('advanced-pdf-loading')
+      if (loadingById && document.body.contains(loadingById)) {
+        document.body.removeChild(loadingById)
+      }
+      
+      // Fallback: remove by reference
+      if (loadingElement && document.body.contains(loadingElement)) {
+        document.body.removeChild(loadingElement)
+      }
+      
+      // Extra cleanup: remove any orphaned loading elements
+      const orphanedLoaders = document.querySelectorAll('#advanced-pdf-loading')
+      orphanedLoaders.forEach(el => {
+        if (document.body.contains(el)) {
+          document.body.removeChild(el)
+        }
+      })
+    } catch (cleanupError) {
+      // eslint-disable-next-line no-console
+      console.warn('Failed to cleanup loading element:', cleanupError)
+    }
   }
 }
