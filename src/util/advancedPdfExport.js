@@ -672,9 +672,10 @@ function sanitize(str) {
 /**
  * Create high-quality screenshot using html2canvas with tiling for large content
  * @param {HTMLElement} element - Element to capture
+ * @param {Function} onProgress - Progress callback function(message)
  * @returns {Promise<HTMLCanvasElement>} Canvas element
  */
-async function createAdvancedScreenshot(element) {
+async function createAdvancedScreenshot(element, onProgress = null) {
   // Import html2canvas dynamically
   const html2canvas = (await import('html2canvas')).default
   
@@ -730,11 +731,20 @@ async function createAdvancedScreenshot(element) {
     // eslint-disable-next-line no-console
     console.log('Using tiled screenshot approach')
     const tiles = []
+    const totalTiles = Math.ceil(elementHeight / MAX_TILE_HEIGHT)
+    let currentTile = 0
     
     for (let y = 0; y < elementHeight; y += MAX_TILE_HEIGHT) {
+      currentTile++
       const tileHeight = Math.min(MAX_TILE_HEIGHT, elementHeight - y)
+      
+      // Update progress
+      if (onProgress) {
+        onProgress(`スクリーンショットを作成中... (${currentTile}/${totalTiles})`)
+      }
+      
       // eslint-disable-next-line no-console
-      console.log(`Capturing tile at y=${y}, height=${tileHeight}`)
+      console.log(`Capturing tile ${currentTile}/${totalTiles} at y=${y}, height=${tileHeight}`)
       
       const options = {
         scale: 2, // High DPI
@@ -787,6 +797,11 @@ async function createAdvancedScreenshot(element) {
     // 将所有分片合成一个完整的canvas
     if (tiles.length === 0) {
       throw new Error('Failed to capture any tiles')
+    }
+    
+    // Update progress
+    if (onProgress) {
+      onProgress(`スクリーンショットを結合中... (${tiles.length}個の画像)`)
     }
     
     // eslint-disable-next-line no-console
@@ -1192,9 +1207,11 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
     loadingElement.textContent = 'メタデータを準備中...'
     const metadata = buildMetadata(pageText, mappings)
     
-    // Step 4: Create screenshot
+    // Step 4: Create screenshot with progress callback
     loadingElement.textContent = 'スクリーンショットを作成中...'
-    const canvas = await createAdvancedScreenshot(element)
+    const canvas = await createAdvancedScreenshot(element, (progressMessage) => {
+      loadingElement.textContent = progressMessage
+    })
     
     // Step 5: Build PDF
     loadingElement.textContent = 'PDFを構築中...'
