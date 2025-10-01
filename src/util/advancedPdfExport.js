@@ -841,10 +841,28 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
   let preferCjkFont = false
   try {
     // Try to load Noto Sans CJK JP font
-    const fontUrl = '/pdf/fonts/NotoSansJP-Regular.ttf'
-    const response = await fetch(fontUrl)
-    if (response.ok) {
-      const fontBytes = new Uint8Array(await response.arrayBuffer())
+    // Use different paths for dev and production
+    const fontPaths = [
+      '/pdf/fonts/NotoSansJP-Regular.ttf',
+      `${process.env.BASE_URL || '/'}pdf/fonts/NotoSansJP-Regular.ttf`,
+      './pdf/fonts/NotoSansJP-Regular.ttf'
+    ]
+    
+    let fontBytes = null
+    for (const fontUrl of fontPaths) {
+      try {
+        const response = await fetch(fontUrl)
+        if (response.ok) {
+          fontBytes = new Uint8Array(await response.arrayBuffer())
+          break
+        }
+      } catch (e) {
+        // Try next path
+        continue
+      }
+    }
+    
+    if (fontBytes) {
       font = await pdfDoc.embedFont(fontBytes, { subset: true })
       preferCjkFont = true
     } else {
