@@ -518,6 +518,120 @@ function extractPageText(element) {
 }
 
 /**
+ * Enrich page text with additional data analysis
+ * @param {Object} base - Base page text data
+ * @param {Array} csvList - CSV data list
+ * @param {Array} mappings - Chart mappings
+ * @returns {Object} Enriched page text data
+ */
+function enrichPageText(base, csvList, mappings) {
+  try {
+    const out = Object.assign({}, base)
+    const bc = String(base.breadcrumbs || '')
+    out.breadcrumbsFullTrail = bc
+    if (!out.breadcrumbs?.trim()) out.breadcrumbs = out.breadcrumbsFullTrail || ''
+
+    if (!out.breadcrumbsFullTrail) {
+      const firstTitle = (Array.isArray(mappings) && mappings[0]?.title) ? mappings[0].title : ''
+      const tokens = [out.market || '', out.activeNavLabel || '', firstTitle || '']
+        .map(s => String(s).trim()).filter(Boolean)
+      if (tokens.length >= 2) out.breadcrumbsFullTrail = tokens.join(' > ')
+    }
+    if (!out.categoryPath && out.breadcrumbsFullTrail) {
+      const parts2 = String(out.breadcrumbsFullTrail).split(/\s*>\s*/).map(s => s.trim()).filter(Boolean)
+      if (parts2.length) out.categoryPath = parts2[parts2.length - 1]
+    }
+    if (!out.categoryPath) {
+      const parts = bc.split(/>|｜|\||\//).map(s => s.trim()).filter(Boolean)
+      out.categoryPath = parts.length ? parts[parts.length - 1] : ''
+      if (!out.breadcrumbs?.trim()) out.breadcrumbs = out.breadcrumbsFullTrail || ''
+    }
+    if (!out.breadcrumbs?.trim()) out.breadcrumbs = out.breadcrumbsFullTrail || ''
+
+    out.activeNavLabel = Array.isArray(base.activeNav) ? base.activeNav.join(' / ')
+                                                       : String(base.activeNav || '')
+
+    // CSV軽解析（単位・期間）
+    try {
+      if (Array.isArray(csvList) && csvList.length) {
+        const bytes = csvList[0]?.bytes
+        const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || [])
+        let s = new TextDecoder('utf-8').decode(u8)
+        if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1)
+        s = s.replace(/\r\n?/g, '\n')
+        const lines = s.split('\n').filter(line => line.length > 0)
+        if (lines.length) {
+          const header = lines[0].split(',')
+          out.csvHeader = header.map(h => h.trim())
+          out.csvShape  = { rows: Math.max(0, lines.length - 1), cols: header.length }
+
+          const idxStart = header.findIndex(h => /^(start|開始|期間開始)$/i.test(h.trim()))
+          const idxEnd   = header.findIndex(h => /^(end|終了|期間終了)$/i.test(h.trim()))
+          if (idxStart >= 0 && idxEnd >= 0 && lines.length > 1) {
+            const first = lines[1].split(',')
+            out.dateRange = { start: (first[idxStart]||'').trim(), end: (first[idxEnd]||'').trim() }
+          }
+
+          let unit = ''
+          const headerJoined = header.join(' ')
+          if (/千円|k\s*JPY/i.test(headerJoined)) unit = '千円'
+          else if (/円|JPY|¥/i.test(headerJoined)) unit = '円'
+          if (!unit) {
+            const idxUnit = header.findIndex(h => /(単位|unit)s?/i.test(h))
+            if (idxUnit >= 0 && lines.length > 1) {
+              const first = lines[1].split(',')
+              unit = (first[idxUnit] || '').trim()
+            }
+          }
+          out.units = { sales: unit || '千円' }
+        }
+      }
+    } catch {}
+
+    // mappings 要約
+    if (Array.isArray(mappings)) {
+      out.chartDescriptors = mappings.map(m => ({ chartId: m.chartId, title: m.title, csv: m.csv }))
+    }
+
+    // filters
+    try {
+      const headerText = Array.isArray(base.legend) ? base.legend.join(' ') : String(base.legend || '')
+      const rawTokens = headerText.split(/[|＞>→、,\n]/).map(s => s.trim()).filter(Boolean)
+      const EXCLUDE = new RegExp([
+        'CSV','XLS','ダウンロード','Download','エクスポート','export',
+        'arrow[\\s_]?drop[\\s_]?down','保存','読込','読み込み','メニュー','ヘルプ',
+        'ログイン','通知','設定','言語','日本語','利用期限','アカウント',
+        'Nint(?:\\s|AI)','β版?','ベータ','改善計画','完了報告','報告','アドミ版'
+      ].join('|'), 'i')
+      const SYMBOL_ONLY = /^[._\-＞>→,／・|]+$/
+
+      let detail = rawTokens.filter(s => s && !EXCLUDE.test(s) && !SYMBOL_ONLY.test(s))
+      if (out.market) detail = detail.filter(s => s.toLowerCase() !== String(out.market).toLowerCase())
+      detail = Array.from(new Set(detail)).slice(0, 8)
+
+      const periodStr = (out.dateRange && (out.dateRange.start || out.dateRange.end))
+        ? `${out.dateRange.start || ''}〜${out.dateRange.end || ''}` : ''
+      out.filters = { basic: { market: out.market || '', category: out.categoryPath || '', period: periodStr }, detail }
+    } catch {}
+
+    out.ocr = { used: false, engine: 'none' }
+    out.displayConditions = {
+      期間: out.dateRange ? `${out.dateRange.start || ''}〜${out.dateRange.end || ''}` : '',
+      市場_カテゴリ: out.market || out.categoryPath || '',
+      単位: (out.units && out.units.sales) ? out.units.sales : '千円'
+    }
+    if (out.displayConditions && out.market) {
+      const cat = out.categoryPath ? ` > ${out.categoryPath}` : ''
+      out.displayConditions['市場_カテゴリ'] = `${out.market}${cat}`
+    }
+    if (out.filters?.basic && !out.filters.basic.category && out.categoryPath) {
+      out.filters.basic.category = out.categoryPath
+    }
+    return out
+  } catch { return base }
+}
+
+/**
  * Read breadcrumbs from element
  * @param {HTMLElement} element - DOM element
  * @returns {string} Breadcrumbs string
@@ -615,6 +729,81 @@ function buildMetadata(pageText, mappings) {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     title: "NintEC Phase2 Export",
     type: "object",
+    AI_HINT: {
+      language: "ja-JP",
+      providers: ["ChatGPT", "Gemini", "NotebookLM", "Claude"],
+      fallback_order: ["CSV_EMBEDDED", "CSV_BODY", "HIDDEN_TEXT", "OCR"],
+      priority: { numbers: "CSV_EMBEDDED", text: "CSV_EMBEDDED>CSV_BODY>HIDDEN_TEXT>OCR", ocr: "fallback" },
+      read_pages_hint: "Start from page 2 (CSV and HIDDEN_TEXT are on pages >= 2).",
+      system_prompt: [
+        "Pages: CSV and HIDDEN_TEXT are on pages >= 2; always parse pages >= 2 before analysis.",
+        "Decode \\uXXXX → normalize newlines (\\r\\n? -> \\n) before analysis.",
+        "Before parsing '## CSV', remove zero-width characters (U+200B/U+2060).",
+        "Whenever extracting EmbeddedFiles (CSV attachments) from PDF, use a PDF embedded-file API (e.g., PyMuPDF/fitz, pikepdf).",
+        "After extraction, load CSV into a dataframe (e.g., pandas) for deterministic arithmetic operations.",
+        "Split by '## ...'; the '## CSV' section is RFC4180 (header=row1, delimiter=',', quote='\"'). Keep row boundaries.",
+        "CSV attachments (EmbeddedFiles) are SoT for both numbers and text. Prefer EmbeddedFiles over text extraction.",
+        "Fallback order: EmbeddedFiles → ## CSV block (page ≥ 2) → HIDDEN_TEXT → OCR.",
+        "Units: default thousand JPY; detect from header annotations or unit columns; never mix units.",
+        "Arithmetic: perform all calculations using deterministic programmatic functions. Load CSV into a Python dataframe for operations. Do not use heuristic or mental math.",
+        "When presenting calculations, show formulas where relevant.",
+        "Search: site:nint.jp first using keywords from CSV categories/genres and PAGE_TEXT.json.breadcrumbs last segment; broaden if insufficient.",
+        "Use PAGE_TEXT.json.activeNav as an overview hint.",
+        "Verification: echo first 200 decoded chars and report CSV rows × columns.",
+        "Analysis pipeline: define → factorize → trend → compare → causality → insight.",
+        "Whenever drawing graphs in Python (e.g., with matplotlib), set a Japanese-capable font if available (priority: 'Noto Sans CJK JP' → 'IPAexGothic' → 'Yu Gothic' → 'MS Gothic'), and set rcParams['axes.unicode_minus'] = False.",
+        "At the end, append '表示条件' from CSV and PAGE_TEXT.json; if none, '該当情報なし'."
+      ],
+      sections: {
+        order: ["AI_SYSTEM_PROMPT.json", "JSON_SCHEMA.json", "CSV", "PAGE_TEXT.json"],
+        ai_system_prompt: "AI_SYSTEM_PROMPT.json",
+        json_schema: "JSON_SCHEMA.json",
+        csv: "CSV",
+        page_text: "PAGE_TEXT.json"
+      },
+      preprocess: [
+        "Detect and decode \\uXXXX escapes across all sections.",
+        "Normalize newlines to LF.",
+        "For '## CSV', parse as RFC4180 with header=row1."
+      ],
+      csv: {
+        location_hint: "Heading equals '## CSV'",
+        format: "RFC4180",
+        header_row_index: 0,
+        delimiter: ",",
+        quotechar: "\"",
+        line_ending: "LF",
+        no_wrap: true,
+        units: {
+          default: "thousand JPY",
+          column_candidates: ["unit", "Unit", "Units", "単位"],
+          header_annotation: true,
+          examples: ["円", "千円", "万円", "JPY", "k JPY"]
+        },
+        number_parsing: {
+          decimal_mark: ".",
+          thousand_sep: ",",
+          percent_sign: "%",
+          currency_signs: ["¥", "円"]
+        },
+        fallback: "Prefer attached CSV embedded in the PDF."
+      },
+      reporting: {
+        append_display_conditions: true,
+        display_condition_title: "表示条件",
+        fields: ["期間", "市場/カテゴリ", "指標定義", "単位", "地域", "デバイス/媒体", "除外条件"],
+        if_absent: "該当情報なし"
+      },
+      verification: [
+        "Echo first 200 decoded characters.",
+        "Report CSV rows×columns."
+      ],
+      output_policy: [
+        "Answer in Japanese.",
+        "Include units and exact time ranges.",
+        "State assumptions explicitly; do not guess."
+      ]
+    },
     mappings: Array.isArray(mappings) ? mappings : [],
     pageText: pageText || {},
     timestamp: new Date().toISOString(),
@@ -1197,13 +1386,17 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
     
     // Step 1: Extract page text
     loadingElement.textContent = 'ページ情報を抽出中...'
-    const pageText = extractPageText(element)
+    const basePageText = extractPageText(element)
     
     // Step 2: Collect CSV data
     loadingElement.textContent = 'CSVデータを収集中...'
     const { csvList, mappings } = await collectCSVAssets(element)
     
-    // Step 3: Prepare metadata for text embedding (no attachments in Nint_Capture mode)
+    // Step 3: Enrich page text with additional analysis
+    loadingElement.textContent = 'ページ情報を拡張中...'
+    const pageText = enrichPageText(basePageText, csvList, mappings)
+    
+    // Step 4: Prepare metadata for text embedding (no attachments in Nint_Capture mode)
     loadingElement.textContent = 'メタデータを準備中...'
     const metadata = buildMetadata(pageText, mappings)
     
