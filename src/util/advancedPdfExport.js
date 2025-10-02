@@ -1083,9 +1083,9 @@ async function buildAdvancedPDF(canvas, metadata, pageText, csvList) {
   // Always add text appendix for AI compatibility (Nint_Capture mode)
   // Note: CSV data is embedded as text in PDF pages, not as attachments
   // Use standard page size for text appendix (A4 landscape if screenshot is wide)
-  const textPageWidth = width > 800 ? width : 842  // A4 width in points (595) or match screenshot
-  const textPageHeight = 595  // A4 height in points (or standard size)
-  await addTextAppendix(pdfDoc, pageText, csvList, metadata, textPageWidth, textPageHeight)
+  // Use the same page size as the screenshot for consistency and better space utilization
+  
+  await addTextAppendix(pdfDoc, pageText, csvList, metadata, width, height)
   
   return await pdfDoc.save()
 }
@@ -1100,8 +1100,8 @@ async function buildAdvancedPDF(canvas, metadata, pageText, csvList) {
  * @param {number} pageHeight - Page height
  */
 async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, pageHeight) {
-  const fontSize = 10
-  const lineHeight = 12
+  const fontSize = 12
+  const lineHeight = 16
   const margin = 36
   const maxWidth = pageWidth - margin * 2
   
@@ -1259,8 +1259,8 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
     }
     
     // Reduce font size if line is too wide
-    while (width > maxWidth && currentFontSize > 6) {
-      currentFontSize = Math.max(6, Math.floor(currentFontSize * (maxWidth / Math.max(1, width))))
+    while (width > maxWidth && currentFontSize > 8) {
+      currentFontSize = Math.max(8, Math.floor(currentFontSize * (maxWidth / Math.max(1, width))))
       try {
         width = font.widthOfTextAtSize(line, currentFontSize)
       } catch {
@@ -1301,7 +1301,7 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
           size: currentFontSize, 
           font 
         })
-        y -= Math.max(lineHeight, Math.ceil(currentFontSize * 1.2))
+        y -= Math.max(lineHeight, Math.ceil(currentFontSize * 1.4))
       }
     } else {
       // Single line fits
@@ -1313,7 +1313,7 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
         size: currentFontSize, 
         font 
       })
-      y -= Math.max(lineHeight, Math.ceil(currentFontSize * 1.2))
+      y -= Math.max(lineHeight, Math.ceil(currentFontSize * 1.4))
     }
   }
   
