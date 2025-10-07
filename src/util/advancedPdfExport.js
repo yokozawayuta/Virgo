@@ -537,13 +537,12 @@ function enrichPageText(base, csvList, mappings) {
         .map(s => String(s).trim()).filter(Boolean)
       if (tokens.length >= 2) out.breadcrumbsFullTrail = tokens.join(' > ')
     }
+    // Extract middle category path (excluding first 3 and last 1 levels)
     if (!out.categoryPath && out.breadcrumbsFullTrail) {
-      const parts2 = String(out.breadcrumbsFullTrail).split(/\s*>\s*/).map(s => s.trim()).filter(Boolean)
-      if (parts2.length) out.categoryPath = parts2[parts2.length - 1]
+      out.categoryPath = extractMiddleCategoryPath(out.breadcrumbsFullTrail)
     }
-    if (!out.categoryPath) {
-      const parts = bc.split(/>|｜|\||\//).map(s => s.trim()).filter(Boolean)
-      out.categoryPath = parts.length ? parts[parts.length - 1] : ''
+    if (!out.categoryPath && bc) {
+      out.categoryPath = extractMiddleCategoryPath(bc)
       if (!out.breadcrumbs?.trim()) out.breadcrumbs = out.breadcrumbsFullTrail || ''
     }
     if (!out.breadcrumbs?.trim()) out.breadcrumbs = out.breadcrumbsFullTrail || ''
@@ -646,22 +645,57 @@ function readBreadcrumbs(element) {
     '.breadCrumb',
     '.breadcrumb',
     '.breadCrumbs',
-    '.bread-crumb'
+    '.bread-crumb',
+    '.stat-breadCrumb'
   ]
   
   for (const selector of selectors) {
     const root = element.querySelector(selector)
     if (!root) continue
     
-    const items = root.querySelectorAll('.el-breadcrumb__item .el-breadcrumb__inner, li, a, span')
-    const parts = Array.from(items)
-      .map(n => (n.innerText || n.textContent || '').trim())
-      .filter(Boolean)
+    let items, parts
+    
+    // Special handling for stat-breadCrumb
+    if (selector === '.stat-breadCrumb') {
+      // For stat-breadCrumb, we need to get all spans but exclude the split spans
+      items = root.querySelectorAll('span:not(.split)')
+      parts = Array.from(items)
+        .map(n => (n.innerText || n.textContent || '').trim())
+        .filter(Boolean)
+    } else {
+      // Default handling for other breadcrumb types
+      items = root.querySelectorAll('.el-breadcrumb__item .el-breadcrumb__inner, li, a, span')
+      parts = Array.from(items)
+        .map(n => (n.innerText || n.textContent || '').trim())
+        .filter(Boolean)
+    }
     
     if (parts.length) return parts.join(' > ')
   }
   
   return ''
+}
+
+/**
+ * Extract middle category path from breadcrumbs
+ * Excludes first 3 levels and last level to get the actual category hierarchy
+ * @param {string} breadcrumbs - Breadcrumbs string
+ * @returns {string} Middle category path
+ */
+function extractMiddleCategoryPath(breadcrumbs) {
+  if (!breadcrumbs || typeof breadcrumbs !== 'string') return ''
+  
+  // Split by common separators
+  const parts = breadcrumbs.split(/>|｜|\||\//).map(s => s.trim()).filter(Boolean)
+  
+  // Need at least 5 parts to have middle categories (3 front + 2 middle + 1 back)
+  if (parts.length < 5) return ''
+  
+  // Extract middle parts: exclude first 3 and last 1
+  const middleParts = parts.slice(3, -1)
+  
+  // Join with ' > ' separator
+  return middleParts.join(' > ')
 }
 
 /**
