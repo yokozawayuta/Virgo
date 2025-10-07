@@ -12,11 +12,19 @@ async function collectCSVAssets(element) {
   const csvList = []
   const mappings = []
   
-  // Find CSV download buttons in headers - expanded search
-  const containers = element.querySelectorAll('div.header, div.header.slide-up, .csv-container, .Frameborder .header, .header')
-  
   // eslint-disable-next-line no-console
   console.log('CSV Assets Collection Debug:')
+  
+  // Strategy 1: Try to collect from NButton-style CSV buttons (for stat pages)
+  const nButtonCsvData = await collectFromNButtonStyle(element)
+  if (nButtonCsvData) {
+    csvList.push(...nButtonCsvData.csvList)
+    mappings.push(...nButtonCsvData.mappings)
+  }
+  
+  // Strategy 2: Find CSV download buttons in headers - traditional approach
+  const containers = element.querySelectorAll('div.header, div.header.slide-up, .csv-container, .Frameborder .header, .header')
+  
   // eslint-disable-next-line no-console
   console.log('Found containers:', containers.length)
   containers.forEach((container, index) => {
@@ -62,6 +70,239 @@ async function collectCSVAssets(element) {
 }
 
 /**
+ * Collect CSV data from NButton-style download buttons (for stat pages)
+ * @param {HTMLElement} element - DOM element to search
+ * @returns {Promise<Object|null>} CSV data object
+ */
+async function collectFromNButtonStyle(element) {
+  const csvList = []
+  const mappings = []
+  
+  // Install global CSV download blocker first
+  const blocker = installGlobalCSVDownloadBlocker()
+  
+  try {
+    // Find all ChartFrame components with CSV buttons
+    const chartFrames = element.querySelectorAll('[id$="Frame"]')
+    
+    // eslint-disable-next-line no-console
+    console.log('Found ChartFrames:', chartFrames.length)
+    
+    for (const frame of chartFrames) {
+      // Find CSV DL button within this frame
+      const buttons = frame.querySelectorAll('button, .btn, [role="button"]')
+      let csvButton = null
+      
+      for (const btn of buttons) {
+        const text = (btn.textContent || '').trim()
+        if (/CSV\s*DL/i.test(text)) {
+          csvButton = btn
+          break
+        }
+      }
+      
+      if (!csvButton) continue
+      
+      // eslint-disable-next-line no-console
+      console.log('Found CSV button in frame:', frame.id)
+      
+      // Try to trigger download and capture the data using the blocker
+      const csvData = await captureNButtonCSVDownload(csvButton, frame, blocker)
+      if (csvData) {
+        const title = extractTitleFromFrame(frame)
+        const chartId = frame.id.replace('Frame', '') || generateChartId(title, csvList.length)
+        
+        csvList.push(csvData)
+        mappings.push({
+          chartId,
+          title,
+          csv: csvData.filename,
+          columns: csvData.columns,
+          source: 'NButton'
+        })
+        
+        // eslint-disable-next-line no-console
+        console.log('✅ CSV data added to list:', csvData.filename)
+        break // Only capture the first CSV for now
+      }
+    }
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn('Failed to collect from NButton style:', error)
+  } finally {
+    // Note: blocker will remain active until the entire PDF export is complete
+    // It will be cleaned up in the exportToAdvancedPDF finally block
+    if (!window.__csvDownloadBlocker) {
+      window.__csvDownloadBlocker = blocker
+    }
+  }
+  
+  return csvList.length > 0 ? { csvList, mappings } : null
+}
+
+/**
+ * Install global CSV download blocker
+ * Prevents ALL CSV downloads during PDF export AND captures the first one
+ * @returns {Object} Blocker controller
+ */
+function installGlobalCSVDownloadBlocker() {
+  const originalCreateElement = document.createElement
+  let isBlocking = true
+  const blockedDownloads = []
+  let firstCsvData = null
+  let captureCount = 0
+  const capturedAnchors = [] // インターセプトされたanchor要素を保存
+  let captureResolve = null // Promise resolver for waiting
+  const capturePromise = new Promise((resolve) => {
+    captureResolve = resolve
+  })
+  
+  // Override createElement to block ALL CSV downloads
+  document.createElement = function (tagName) {
+    const element = originalCreateElement.call(document, tagName)
+    
+    if (tagName.toLowerCase() === 'a' && isBlocking) {
+      // Store reference to this anchor
+      capturedAnchors.push(element)
+      
+      // Override click to capture first CSV and block all downloads
+      const originalClick = element.click
+      element.click = function () {
+        const filename = this.download || ''
+        const href = this.href || ''
+        
+        // Check if this is a CSV download
+        if (filename.endsWith('.csv') || href.includes('csv') || /\.csv(\?|$)/i.test(href)) {
+          captureCount++
+          
+          // Capture the first CSV data
+          if (captureCount === 1 && !firstCsvData) {
+            firstCsvData = { href, filename, element: this }
+            // eslint-disable-next-line no-console
+            console.log('📥 Captured first CSV blob for PDF:', filename, 'href:', href)
+            
+            // Notify waiters that data is ready
+            if (captureResolve) {
+              captureResolve(firstCsvData)
+            }
+          } else {
+            // eslint-disable-next-line no-console
+            console.log('🚫 Blocked CSV download:', filename || href)
+          }
+          
+          blockedDownloads.push({ filename, href })
+          
+          // Prevent ALL CSV downloads (including the first one)
+          return
+        }
+        
+        // For non-CSV downloads, allow them
+        return originalClick.call(this)
+      }
+    }
+    
+    return element
+  }
+  
+  return {
+    getFirstCsv: () => {
+      // eslint-disable-next-line no-console
+      console.log('🔍 getFirstCsv called, firstCsvData:', firstCsvData)
+      return firstCsvData
+    },
+    waitForFirstCsv: (timeout = 2000) => {
+      return Promise.race([
+        capturePromise,
+        new Promise((resolve) => setTimeout(() => resolve(null), timeout))
+      ])
+    },
+    deactivate: () => {
+      isBlocking = false
+      document.createElement = originalCreateElement
+      // eslint-disable-next-line no-console
+      console.log(`✅ CSV blocker deactivated. Blocked ${blockedDownloads.length} downloads, captured ${firstCsvData ? 1 : 0} for PDF.`)
+    },
+    getBlockedCount: () => blockedDownloads.length,
+    getCapturedAnchors: () => capturedAnchors
+  }
+}
+
+/**
+ * Capture CSV download from NButton-style button using global blocker
+ * @param {HTMLElement} button - CSV button element  
+ * @param {HTMLElement} frame - ChartFrame element
+ * @param {Object} blocker - Global CSV blocker
+ * @returns {Promise<Object|null>} CSV data object
+ */
+async function captureNButtonCSVDownload(button, frame, blocker) {
+  try {
+    // eslint-disable-next-line no-console
+    console.log('🎯 Triggering CSV button to capture data...')
+    
+    // Trigger the button click (blocker will prevent actual download)
+    button.click()
+    
+    // Wait for the blocker to capture the first CSV data (with timeout)
+    // eslint-disable-next-line no-console
+    console.log('⏳ Waiting for CSV data to be captured by blocker...')
+    
+    const firstCsv = await blocker.waitForFirstCsv(2000)
+    
+    if (firstCsv && firstCsv.href) {
+      try {
+        // eslint-disable-next-line no-console
+        console.log('📥 Fetching CSV data from blob:', firstCsv.filename, 'href:', firstCsv.href)
+        
+        // Convert blob URL to actual data
+        const response = await fetch(firstCsv.href)
+        const blob = await response.blob()
+        const bytes = new Uint8Array(await blob.arrayBuffer())
+        
+        // eslint-disable-next-line no-console
+        console.log('✅ CSV data fetched successfully:', firstCsv.filename, bytes.length, 'bytes')
+        
+        // Clean up: revoke the blob URL
+        if (firstCsv.href.startsWith('blob:')) {
+          URL.revokeObjectURL(firstCsv.href)
+        }
+        
+        return {
+          filename: firstCsv.filename,
+          bytes: Array.from(bytes),
+          columns: peekColumns(bytes)
+        }
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.warn('❌ Failed to fetch blob:', error)
+        return null
+      }
+    } else {
+      // eslint-disable-next-line no-console
+      console.warn('⚠️ No CSV data captured from button click after waiting. FirstCsv:', firstCsv)
+      return null
+    }
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn('❌ Failed to trigger CSV button:', error)
+    return null
+  }
+}
+
+/**
+ * Extract title from ChartFrame
+ * @param {HTMLElement} frame - ChartFrame element
+ * @returns {string} Extracted title
+ */
+function extractTitleFromFrame(frame) {
+  const titleEl = frame.querySelector('.header h4, .header .title, h4, .title')
+  if (titleEl) {
+    const text = (titleEl.textContent || '').trim()
+    return text.replace(/\b(?:XLS\s*DL|CSV\s*DL|XLS\s*ALL)\b/gi, '').trim()
+  }
+  return 'Chart Data'
+}
+
+/**
  * Find CSV download trigger element
  * @param {HTMLElement} scope - Search scope
  * @returns {HTMLElement|null} CSV trigger element
@@ -80,7 +321,7 @@ function findCsvTrigger(scope) {
     const aria = (el.getAttribute('aria-label') || '').trim()
     const className = (el.className || '')
     
-    // 更详细的调试信息
+    // より詳細なデバッグ情報
     if (text || aria || className) {
       // eslint-disable-next-line no-console
       console.log('Checking element:', el.tagName, 'text:', text, 'aria:', aria, 'class:', className)
@@ -893,6 +1134,157 @@ function sanitize(str) {
 }
 
 /**
+ * Process cloned document to fix icons and text rendering
+ * @param {Document} clonedDoc - Cloned document
+ */
+function processClonedDocumentForScreenshot(clonedDoc) {
+  try {
+    // Font Awesome图标映射
+    const iconMap = {
+      'fa-download': '↓',
+      'fa-file-pdf': '📄',
+      'fa-th-list': '☰',
+      'fa-chart-bar': '📊',
+      'fa-chart-pie': '🥧',
+      'fa-table': '⊞',
+      'fa-spinner': '⟳',
+      'fa-plus-circle': '+',
+      'fa-minus-circle': '-',
+      'fa-edit': '✎',
+      'fa-search': '🔍',
+      'fa-info-circle': 'ℹ'
+    }
+    
+    // すべてのアイコン要素を処理
+    const icons = clonedDoc.querySelectorAll('i.fa, i.fas, i.far, i.fal, i.fab, .q-icon, [class*="fa-"]')
+    icons.forEach(icon => {
+      try {
+        // 対応するアイコンシンボルを見つける
+        let replacement = '●'
+        for (const [className, symbol] of Object.entries(iconMap)) {
+          if (icon.className && icon.className.includes(className)) {
+            replacement = symbol
+            break
+          }
+        }
+        
+        // アイコンをテキストに置き換える
+        icon.textContent = replacement
+        icon.style.fontFamily = 'Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif'
+        icon.style.fontStyle = 'normal'
+        icon.style.fontSize = icon.style.fontSize || '14px'
+      } catch (e) {
+        // 個別のアイコン処理エラーを無視
+      }
+    })
+    
+    // q-icon (Quasarアイコン)を処理
+    const qIcons = clonedDoc.querySelectorAll('.q-icon')
+    qIcons.forEach(icon => {
+      try {
+        if (!icon.textContent || icon.textContent.trim() === '') {
+          icon.textContent = '●'
+          icon.style.fontFamily = 'Arial, sans-serif'
+        }
+      } catch (e) {
+        // 個別のアイコン処理エラーを無視
+      }
+    })
+    
+    // ボタンテキストの表示を確保
+    const buttons = clonedDoc.querySelectorAll('button, .btn, .el-button')
+    // eslint-disable-next-line no-console
+    console.log('🔧 Processing buttons:', buttons.length)
+    buttons.forEach((btn, index) => {
+      try {
+        // eslint-disable-next-line no-console
+        console.log(`  Button ${index}: "${btn.textContent?.trim()}"`)
+        
+        // ボタンの背景色とボーダーを確保
+        if (!btn.style.backgroundColor || btn.style.backgroundColor === 'transparent') {
+          btn.style.backgroundColor = '#f5f5f5'
+          btn.style.border = '1px solid #ddd'
+        }
+        
+        // ボタンテキストの表示を確保
+        if (!btn.style.color) {
+          btn.style.color = '#333'
+        }
+        
+        // ボタン自体を強制的に表示
+        btn.style.visibility = 'visible'
+        btn.style.opacity = '1'
+        
+        // ボタンスタイルを簡素化し、レンダリングを妨げる可能性のあるCSSを削除
+        // ボタンのすべてのスタイルをシンプルなデフォルト値にリセット
+        btn.style.cssText = `
+          background-color: #ffffff !important;
+          border: 1px solid #333 !important;
+          color: #000000 !important;
+          font-family: Arial, sans-serif !important;
+          font-size: 14px !important;
+          padding: 5px 10px !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+          display: inline-block !important;
+        `
+        
+        // ボタン内のすべての要素もシンプルなスタイルを使用するよう確保
+        const allChildren = btn.querySelectorAll('*')
+        allChildren.forEach(child => {
+          child.style.cssText = `
+            visibility: visible !important;
+            opacity: 1 !important;
+            display: inline !important;
+            color: #000000 !important;
+            font-family: Arial, sans-serif !important;
+            font-size: 14px !important;
+          `
+        })
+        
+        // Vueのコメントノード（<!--v-if-->など）を削除、レンダリングを妨げる可能性がある
+        const walker = clonedDoc.createTreeWalker(btn, NodeFilter.SHOW_COMMENT, null, false)
+        const commentsToRemove = []
+        let node
+        while ((node = walker.nextNode())) {
+          commentsToRemove.push(node)
+        }
+        commentsToRemove.forEach(comment => {
+          if (comment.parentNode) {
+            comment.parentNode.removeChild(comment)
+          }
+        })
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.warn('Button processing error:', e)
+      }
+    })
+    
+    // すべてのテキストの表示を確保
+    const allElements = clonedDoc.querySelectorAll('*')
+    allElements.forEach(el => {
+      try {
+        // 非表示要素を修正（tooltipを除く）
+        if (el.style.visibility === 'hidden' && !el.classList.contains('tooltip')) {
+          el.style.visibility = 'visible'
+        }
+        
+        // テキストに色があることを確保
+        if (el.style.color === 'transparent' || el.style.color === 'rgba(0, 0, 0, 0)') {
+          el.style.color = '#333'
+        }
+      } catch (e) {
+        // 個別の要素処理エラーを無視
+      }
+    })
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn('processClonedDocumentForScreenshot error:', error)
+    // 続行し、スクリーンショットプロセスをブロックしない
+  }
+}
+
+/**
  * Create high-quality screenshot using html2canvas with tiling for large content
  * @param {HTMLElement} element - Element to capture
  * @param {Function} onProgress - Progress callback function(message)
@@ -905,15 +1297,15 @@ async function createAdvancedScreenshot(element, onProgress = null) {
   const elementWidth = element.scrollWidth
   const elementHeight = element.scrollHeight
   
-  // 设置单次截图的高度限制（参考 Nint_Capture 的 16000 像素限制）
+  // 単一スクリーンショットの高さ制限を設定（Nint_Captureの16000ピクセル制限を参考）
   const ONE_SHOT_LIMIT = 16000
-  const MAX_TILE_HEIGHT = 8000 // 每个分片的最大高度
+  const MAX_TILE_HEIGHT = 8000 // 各タイルの最大高さ
   
   // eslint-disable-next-line no-console
   console.log(`Screenshot dimensions: ${elementWidth}x${elementHeight}`)
   
   if (elementHeight <= ONE_SHOT_LIMIT) {
-    // 单次截图
+    // 単一ショット
     // eslint-disable-next-line no-console
     console.log('Using single-shot screenshot')
     const options = {
@@ -934,6 +1326,7 @@ async function createAdvancedScreenshot(element, onProgress = null) {
           const src = el.src || ''
           return src.startsWith('http') && !src.includes(window.location.hostname)
         }
+        // ボタンやテキスト要素は無視しない
         return false
       },
       onclone: (clonedDoc) => {
@@ -945,12 +1338,15 @@ async function createAdvancedScreenshot(element, onProgress = null) {
             img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yMCAyMEg0MFY0MEgyMFYyMFoiIGZpbGw9IiNEOUQ5RDkiLz4KPHN2ZyB4PSIyNSIgeT0iMjUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgdmlld0JveD0iMCAwIDEwIDEwIiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTUgM0w3IDVMMyA1TDUgM1oiIGZpbGw9IiM5OTk5OTkiLz4KPC9zdmc+Cjwvc3ZnPgo='
           }
         })
+        
+        // アイコンとテキストのレンダリングを処理
+        processClonedDocumentForScreenshot(clonedDoc)
       }
     }
     
     return await html2canvas(element, options)
   } else {
-    // 分页截图
+    // タイルスクリーンショット
     // eslint-disable-next-line no-console
     console.log('Using tiled screenshot approach')
     const tiles = []
@@ -1000,6 +1396,9 @@ async function createAdvancedScreenshot(element, onProgress = null) {
               img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0yMCAyMEg0MFY0MEgyMFYyMFoiIGZpbGw9IiNEOUQ5RDkiLz4KPHN2ZyB4PSIyNSIgeT0iMjUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgdmlld0JveD0iMCAwIDEwIDEwIiBmaWxsPSJub25lIj4KPHBhdGggZD0iTTUgM0w3IDVMMyA1TDUgM1oiIGZpbGw9IiM5OTk5OTkiLz4KPC9zdmc+Cjwvc3ZnPgo='
             }
           })
+          
+          // アイコンとテキストのレンダリングを処理
+          processClonedDocumentForScreenshot(clonedDoc)
         }
       }
       
@@ -1013,11 +1412,11 @@ async function createAdvancedScreenshot(element, onProgress = null) {
       } catch (error) {
         // eslint-disable-next-line no-console
         console.warn(`Failed to capture tile at y=${y}:`, error)
-        // 继续处理其他分片
+        // 他のタイルの処理を続行
       }
     }
     
-    // 将所有分片合成一个完整的canvas
+    // すべてのタイルを1つの完全なcanvasに結合
     if (tiles.length === 0) {
       throw new Error('Failed to capture any tiles')
     }
@@ -1041,25 +1440,25 @@ async function createAdvancedScreenshot(element, onProgress = null) {
  * @returns {Promise<HTMLCanvasElement>} Merged canvas
  */
 async function mergeTilesToCanvas(tiles, totalWidth, totalHeight) {
-  // 计算合理的缩放比例，避免超过canvas最大尺寸限制
-  // 浏览器canvas最大尺寸通常是 32767 或 65535 像素
+  // 適切なスケール比率を計算し、canvasの最大サイズ制限を超えないようにする
+  // ブラウザのcanvas最大サイズは通常32767または65535ピクセル
   const MAX_CANVAS_SIZE = 32000
-  let scale = 2 // 默认高DPI缩放
+  let scale = 2 // デフォルトの高DPIスケール
   
-  // 如果总高度超过限制，调整缩放比例
+  // 総高さが制限を超える場合、スケール比率を調整
   if (totalHeight * scale > MAX_CANVAS_SIZE) {
     scale = Math.floor(MAX_CANVAS_SIZE / totalHeight)
-    scale = Math.max(1, Math.min(scale, 2)) // 确保scale在1-2之间
+    scale = Math.max(1, Math.min(scale, 2)) // scaleが1-2の範囲内であることを確保
     // eslint-disable-next-line no-console
     console.log(`Adjusted scale to ${scale} to fit canvas size limit`)
   }
   
-  // 创建最终的大canvas
+  // 最終的な大きなcanvasを作成
   const finalCanvas = document.createElement('canvas')
   finalCanvas.width = Math.floor(totalWidth * scale)
   finalCanvas.height = Math.floor(totalHeight * scale)
   
-  // 验证canvas尺寸
+  // canvasのサイズを検証
   if (finalCanvas.width === 0 || finalCanvas.height === 0) {
     throw new Error(`Invalid canvas size: ${finalCanvas.width}x${finalCanvas.height}`)
   }
@@ -1069,15 +1468,15 @@ async function mergeTilesToCanvas(tiles, totalWidth, totalHeight) {
     throw new Error('Failed to get canvas 2d context')
   }
   
-  // 设置白色背景
+  // 白い背景を設定
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height)
   
-  // 将每个分片绘制到最终canvas上
+  // 各タイルを最終canvasに描画
   for (const tile of tiles) {
     const destY = Math.floor(tile.y * scale)
-    // 计算分片的缩放尺寸
-    const destWidth = Math.floor(tile.canvas.width * scale / 2) // tile.canvas已经是scale 2的
+    // タイルのスケールされたサイズを計算
+    const destWidth = Math.floor(tile.canvas.width * scale / 2) // tile.canvasはすでにscale 2
     const destHeight = Math.floor(tile.canvas.height * scale / 2)
     
     try {
@@ -1193,11 +1592,24 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
     return s
   }
   
+  // eslint-disable-next-line no-console
+  console.log('📝 Processing CSV for PDF appendix:')
+  // eslint-disable-next-line no-console
+  console.log('  - csvList length:', csvList?.length || 0)
+  
   const csvTexts = (csvList || []).map(f => decodeCsv(new Uint8Array((f && f.bytes) ? f.bytes : [])))
+  // eslint-disable-next-line no-console
+  console.log('  - csvTexts length:', csvTexts.length)
+  // eslint-disable-next-line no-console
+  console.log('  - First CSV text length:', csvTexts[0]?.length || 0)
+  
   // Join CSV files with double newlines to separate them clearly
   const csvJoinedRaw = csvTexts.join('\n\n')
   let csvJoined = preferCjkFont ? csvJoinedRaw : asciiEscape(csvJoinedRaw)
   if (!csvJoined.endsWith('\n')) csvJoined += '\n'
+  
+  // eslint-disable-next-line no-console
+  console.log('  - Final CSV text length:', csvJoined.length)
 
   const sections = [
     {
@@ -1418,13 +1830,26 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
     loadingElement.textContent = '高度PDFを生成中...'
     document.body.appendChild(loadingElement)
     
+    // 重要：CSV収集は元の要素（イベントバインディングがある）から行う
+    // スクリーンショットは渡された要素（headerを含む可能性がある）から行う
+    const csvSourceElement = element.__originalElement || element
+    
     // Step 1: Extract page text
     loadingElement.textContent = 'ページ情報を抽出中...'
-    const basePageText = extractPageText(element)
+    const basePageText = extractPageText(csvSourceElement)
     
-    // Step 2: Collect CSV data
+    // Step 2: Collect CSV data from original element (with event bindings)
     loadingElement.textContent = 'CSVデータを収集中...'
-    const { csvList, mappings } = await collectCSVAssets(element)
+    const { csvList, mappings } = await collectCSVAssets(csvSourceElement)
+    
+    // eslint-disable-next-line no-console
+    console.log('🔍 CSV Collection Result:')
+    // eslint-disable-next-line no-console
+    console.log('  - csvList length:', csvList.length)
+    // eslint-disable-next-line no-console
+    console.log('  - csvList:', csvList)
+    // eslint-disable-next-line no-console
+    console.log('  - mappings:', mappings)
     
     // Step 3: Enrich page text with additional analysis
     loadingElement.textContent = 'ページ情報を拡張中...'
@@ -1434,7 +1859,7 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
     loadingElement.textContent = 'メタデータを準備中...'
     const metadata = buildMetadata(pageText, mappings)
     
-    // Step 4: Create screenshot with progress callback
+    // Step 5: Create screenshot from the display element (may include header)
     loadingElement.textContent = 'スクリーンショットを作成中...'
     const canvas = await createAdvancedScreenshot(element, (progressMessage) => {
       loadingElement.textContent = progressMessage
@@ -1442,6 +1867,12 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
     
     // Step 5: Build PDF
     loadingElement.textContent = 'PDFを構築中...'
+    // eslint-disable-next-line no-console
+    console.log('📄 Building PDF with CSV list:', csvList.length, 'files')
+    if (csvList.length > 0) {
+      // eslint-disable-next-line no-console
+      console.log('  First CSV:', csvList[0].filename, csvList[0].bytes?.length || 0, 'bytes')
+    }
     const pdfBytes = await buildAdvancedPDF(canvas, metadata, pageText, csvList)
     
     // Step 6: Download
@@ -1467,8 +1898,14 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('高度PDFエクスポートに失敗しました:', error)
+    // eslint-disable-next-line no-console
+    console.error('Error details:', {
+      message: error.message,
+      stack: error.stack,
+      name: error.name
+    })
     
-    alert('高度PDFエクスポートに失敗しました。再試行してください。')
+    alert(`高度PDFエクスポートに失敗しました。再試行してください。\nエラー: ${error.message}`)
     return false
   } finally {
     // Cleanup loading element - always execute this block
@@ -1491,6 +1928,12 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
           document.body.removeChild(el)
         }
       })
+      
+      // Deactivate global CSV download blocker
+      if (window.__csvDownloadBlocker) {
+        window.__csvDownloadBlocker.deactivate()
+        window.__csvDownloadBlocker = null
+      }
     } catch (cleanupError) {
       // eslint-disable-next-line no-console
       console.warn('Failed to cleanup loading element:', cleanupError)

@@ -62,13 +62,27 @@ export default {
     featureName: {
       type: String,
       default: ''
+    },
+    // ページ全体をエクスポートするかどうか（headerを含む）
+    includeHeader: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
     return {
       isExporting: false,
-      tooltipVisible: false
+      tooltipVisible: false,
+      headerHeight: 110 // 默认header高度
     }
+  },
+  mounted() {
+    this.adjustButtonPosition()
+    // 监听窗口大小变化
+    window.addEventListener('resize', this.adjustButtonPosition)
+  },
+  beforeUnmount() {
+    window.removeEventListener('resize', this.adjustButtonPosition)
   },
   methods: {
     async handleExport() {
@@ -92,7 +106,25 @@ export default {
           button.style.display = 'none'
         }
 
-        const success = await smartExportToPDF(element, this.filename, {
+        // 重要：CSVデータは元の要素から収集する必要がある（イベントバインディングがあるため）
+        // headerを含める場合でも、CSV収集は元の要素に対して行う
+        let exportElement = element
+        let tempContainer = null
+        
+        if (this.includeHeader) {
+          // 1. まず元の要素に対してsmartExportToPDFを呼び出してCSVを収集させる
+          // 2. その後、headerを含む完全なスナップショットを作成する
+          // この順序が重要：CSV収集 → ページ組み立て → スクリーンショット
+          exportElement = await this.createFullPageSnapshot(element)
+          tempContainer = exportElement
+          
+          // CSV収集のために、元の要素への参照を保持
+          // smartExportToPDFに特別なオプションを渡して、
+          // CSV収集は元の要素から、スクリーンショットは新しい要素から行うように指示
+          exportElement.__originalElement = element
+        }
+
+        const success = await smartExportToPDF(exportElement, this.filename, {
           includeCsv: this.includeCsv
         }, async (filename) => {
           // PDFダウンロード成功時のコールバック
@@ -104,6 +136,11 @@ export default {
             // トラッキング失敗はユーザー体験に影響しない、警告のみ記録
           }
         })
+        
+        // 一時コンテナをクリーンアップ
+        if (tempContainer && tempContainer.parentNode) {
+          tempContainer.parentNode.removeChild(tempContainer)
+        }
         
         if (success) {
           this.showMessage('PDFエクスポート成功！', 'success')
@@ -122,6 +159,55 @@ export default {
           button.style.display = 'flex'
         }
       }
+    },
+    
+    async createFullPageSnapshot(contentElement) {
+      // headerとcontentを含む完全なページスナップショットを作成
+      const header = document.querySelector('.header, q-header')
+      
+      if (!header) {
+        console.warn('Headerが見つかりません。コンテンツのみをエクスポートします。')
+        return contentElement
+      }
+      
+      // 一時的なコンテナを作成
+      const container = document.createElement('div')
+      container.style.cssText = `
+        position: fixed;
+        top: -99999px;
+        left: -99999px;
+        width: ${contentElement.offsetWidth}px;
+        background: #f6f5f6;
+        z-index: -1;
+      `
+      
+      // headerのクローンを作成
+      const headerClone = header.cloneNode(true)
+      headerClone.style.cssText = `
+        position: relative;
+        width: 100%;
+      `
+      
+      // contentのクローンを作成
+      const contentClone = contentElement.cloneNode(true)
+      contentClone.style.cssText = `
+        position: relative;
+        width: 100%;
+        background: #f6f5f6;
+        padding: 20px;
+      `
+      
+      // コンテナに追加
+      container.appendChild(headerClone)
+      container.appendChild(contentClone)
+      
+      // DOMに追加（一時的）
+      document.body.appendChild(container)
+      
+      // スタイルが適用されるまで少し待つ
+      await new Promise(resolve => setTimeout(resolve, 100))
+      
+      return container
     },
     
     showMessage(message, type = 'info') {
@@ -261,6 +347,42 @@ export default {
     
     hideTooltip() {
       this.tooltipVisible = false
+    },
+    
+    adjustButtonPosition() {
+      // 获取header元素的实际高度
+      const header = document.querySelector('.header, q-header, [role="banner"]')
+      let headerHeight = 110 // 默认值
+      
+      if (header) {
+        headerHeight = header.offsetHeight || header.getBoundingClientRect().height
+        // 添加一些缓冲空间，确保按钮不被遮挡
+        headerHeight += 10
+      }
+      
+      this.headerHeight = headerHeight
+      
+      // 动态调整所有PDF按钮容器的位置
+      const containers = document.querySelectorAll('.pdf-export-container')
+      containers.forEach(container => {
+        container.style.top = `${headerHeight}px`
+        container.classList.add('dynamic-position')
+      })
+      
+      // 如果窗口宽度很小，进一步调整位置
+      if (window.innerWidth <= 768) {
+        containers.forEach(container => {
+          const currentTop = parseInt(container.style.top) || headerHeight
+          container.style.top = `${currentTop + 20}px` // 在小屏幕上额外降低20px
+        })
+      }
+      
+      if (window.innerWidth <= 480) {
+        containers.forEach(container => {
+          const currentTop = parseInt(container.style.top) || headerHeight
+          container.style.top = `${currentTop + 20}px` // 在更小屏幕上再降低20px
+        })
+      }
     }
   }
 }
@@ -376,7 +498,7 @@ export default {
   }
 }
 
-// 响应式设计
+// 响应式设计和动态定位
 @media (max-width: 768px) {
   .pdf-export-button {
     width: 45px;
@@ -386,5 +508,30 @@ export default {
       font-size: 18px;
     }
   }
+}
+
+// 全局PDF按钮容器样式 - 支持动态定位
+.pdf-export-container {
+  position: fixed;
+  right: 20px;
+  z-index: 1000;
+  
+  // 默认位置（兼容现有代码）
+  top: 110px;
+  
+  // 响应式调整
+  @media (max-width: 768px) {
+    top: 130px; // 在小屏幕上稍微降低位置
+  }
+  
+  @media (max-width: 480px) {
+    top: 150px; // 在更小的屏幕上进一步降低
+    right: 10px; // 减少右边距
+  }
+}
+
+// 动态调整类 - 通过JavaScript动态添加
+.pdf-export-container.dynamic-position {
+  // 这个类会被JavaScript动态调整top值
 }
 </style>
