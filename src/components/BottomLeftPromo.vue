@@ -42,39 +42,53 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 
-const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000 // 1週間
+/**
+ * 1 週間（ミリ秒）
+ */
+const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 const props = defineProps({
   link: { type: String, default: '' },
   alt: { type: String, default: 'promotion' },
   storageKey: { type: String, default: 'blp_closed' },
-  defaultShow: { type: Boolean, default: true }
+  defaultShow: { type: Boolean, default: false },
+  showDelayMs: { type: Number, default: 0 }
 })
 
-const resolvedLink = computed(() =>
-  props.link || 'https://www.ec-masters.club/p/seminar251009?agent=nint'
+const resolvedLink = computed(
+  () => props.link || 'https://www.ec-masters.club/p/seminar251009?agent=nint'
 )
 
-const visible = ref(props.defaultShow)
+const visible = ref(false)
 
 onMounted(() => {
   try {
     const closedAt = localStorage.getItem(props.storageKey)
-    if (closedAt) {
-      const closedTime = parseInt(closedAt, 10)
-      const now = Date.now()
-      if (now - closedTime < ONE_WEEK_MS) {
-        visible.value = false
+    const now = Date.now()
+    const shouldShow = !closedAt || (now - parseInt(closedAt, 10)) >= ONE_WEEK_MS
+
+    if (shouldShow) {
+      if (props.showDelayMs > 0) {
+        setTimeout(() => {
+          visible.value = true
+        }, props.showDelayMs)
+      } else {
+        visible.value = true
       }
+    } else {
+      visible.value = false
     }
-  } catch (_) {}
+  } catch (_) {
+    visible.value = true
+  }
 })
 
 function close() {
   visible.value = false
   try {
     localStorage.setItem(props.storageKey, Date.now().toString())
-  } catch (_) {}
+  } catch (_) {
+  }
 }
 </script>
 
@@ -89,6 +103,7 @@ function close() {
   overflow: visible;
   z-index: 9999;
   box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  background: #fff;
 }
 
 .blp-close {
