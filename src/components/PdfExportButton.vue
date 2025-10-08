@@ -1,5 +1,7 @@
 <template>
+  <!-- トライアル版ユーザーには表示しない -->
   <div 
+    v-if="!isTrialUser"
     class="pdf-export-container-wrapper"
     @mouseenter="showTooltip"
     @mouseleave="hideTooltip"
@@ -73,10 +75,12 @@ export default {
     return {
       isExporting: false,
       tooltipVisible: false,
-      headerHeight: 110 // 默认header高度
+      headerHeight: 110, // 默认header高度
+      isTrialUser: false // トライアル版ユーザーかどうか
     }
   },
   mounted() {
+    this.checkUserRole()
     this.adjustButtonPosition()
     // 监听窗口大小变化
     window.addEventListener('resize', this.adjustButtonPosition)
@@ -85,6 +89,25 @@ export default {
     window.removeEventListener('resize', this.adjustButtonPosition)
   },
   methods: {
+    checkUserRole() {
+      // ユーザー情報を取得
+      try {
+        const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}')
+        const userRole = userInfo.userRole || ''
+        
+        // トライアル版ユーザーかどうかをチェック
+        this.isTrialUser = userRole === 'トライアル版'
+        
+        // デバッグログ
+        if (this.isTrialUser) {
+          console.log('PDF export button hidden for trial user')
+        }
+      } catch (error) {
+        console.error('Failed to check user role:', error)
+        this.isTrialUser = false
+      }
+    },
+    
     async handleExport() {
       if (this.isExporting) {
         return
