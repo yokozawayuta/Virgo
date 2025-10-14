@@ -905,6 +905,8 @@ export default {
 
         // ログイン成功時に userInfo として保存する
         localStorage.setItem('userInfo', JSON.stringify(resData.info))
+        // ログイン時間を記録
+        localStorage.setItem('lastLoginTime', new Date().toISOString())
         window.dispatchEvent(new Event('authTokenSet'))
 
         if (checkSimpleExpired()) {
@@ -945,6 +947,25 @@ export default {
       allAuthLoaded.value = true
     }
 
+    // ログイン時間が前月かどうかをチェックする関数
+    function isLoginTimePreviousMonth() {
+      const lastLoginTime = localStorage.getItem('lastLoginTime')
+      if (!lastLoginTime) {
+        return false
+      }
+      
+      const lastLogin = new Date(lastLoginTime)
+      const now = new Date()
+      
+      // 年が異なる、または同じ年で月が異なる場合は前月とみなす
+      if (lastLogin.getFullYear() < now.getFullYear() ||
+          (lastLogin.getFullYear() === now.getFullYear() && lastLogin.getMonth() < now.getMonth())) {
+        return true
+      }
+      
+      return false
+    }
+
     async function getBaseAuth() {
       if (localStorage.getItem('-htuaV2') != null) {
         const localStorageAuth = decodeURIComponent(
@@ -952,7 +973,11 @@ export default {
         )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
-        if (!localStorage.getItem(market.value + 'shop-dateRange')) {
+        
+        // ログイン時間が前月の場合、shop-dateRangeを自動更新
+        const shouldUpdateDateRange = isLoginTimePreviousMonth()
+        
+        if (!localStorage.getItem(market.value + 'shop-dateRange') || shouldUpdateDateRange) {
           const dateRes = await getDateRange({
             market: market.value || 'rakuten'
           })
@@ -968,6 +993,11 @@ export default {
               }
             })
             localStorage.setItem(market.value + 'shop-dateRange', params)
+            
+            // 日付範囲を更新した場合、ログイン時間も更新
+            if (shouldUpdateDateRange) {
+              localStorage.setItem('lastLoginTime', new Date().toISOString())
+            }
           }
         }
         allAuthLoaded.value = true
