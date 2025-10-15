@@ -48,7 +48,7 @@ import { ref, onMounted, computed } from 'vue'
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 const props = defineProps({
-  link: { type: String, default: '' },
+  link: { type: String, default: 'https://us02web.zoom.us/webinar/register/8917593917176/WN_0PgQu74UTCK-EOzR_fZm5g' },
   alt: { type: String, default: 'promotion' },
   storageKey: { type: String, default: 'blp_closed' },
   defaultShow: { type: Boolean, default: false },
@@ -56,7 +56,7 @@ const props = defineProps({
 })
 
 const resolvedLink = computed(
-  () => props.link || 'https://www.ec-masters.club/p/seminar251009?agent=nint'
+  () => props.link || ''
 )
 
 const visible = ref(false)
