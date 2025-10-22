@@ -135,6 +135,13 @@ module.exports = configure(function (ctx) {
       port: 8081,
       open: true, // opens browser window automatically
       proxy: {
+        '/api/mock': {
+          target: (env && env.MOCK_API_URL) || 'http://127.0.0.1:5000/api',
+          changeOrigin: true,
+          pathRewrite: {
+            '^/api/mock': '/'
+          }
+        },
         '/api': {
           // '/api'是代理标识，用于告诉node，url前面是/api的就是使用代理的
           target: 'https://ec-test.nint.jp/api' || env.API_URL,

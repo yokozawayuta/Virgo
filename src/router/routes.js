@@ -94,6 +94,11 @@ const routes = [
             component: () => import('pages/item/searchItem/index.vue')
           },
           {
+            path: 'searchKeyword',
+            name: 'searchKeyword',
+            component: () => import('pages/item/searchKeyword/index.vue')
+          },
+          {
             path: 'trend',
             name: 'itemTrend',
             component: () => import('pages/item/trend/index.vue')
@@ -121,6 +126,30 @@ const routes = [
             path: 'detail',
             name: 'itemRankTrend',
             component: () => import('pages/item/itemRankTrend/index.vue')
+          },
+          {
+            path: 'keywordAnalysis',
+            name: 'itemKeywordAnalysis',
+            component: () => import('pages/item/keywordAnalysis/index.vue')
+          },
+          {
+            path: 'keywordRecommend',
+            redirect: (to) => ({
+              name: 'itemKeywordAnalysis',
+              query: { ...to.query, tab: 'recommend' }
+            })
+          },
+          {
+            path: 'keywordApearTrack',
+            redirect: (to) => ({
+              name: 'itemKeywordAnalysis',
+              query: { ...to.query, tab: 'track' }
+            })
+          },
+          {
+            path: 'keywordApearDetail',
+            name: 'itemKeywordApearDetail',
+            component: () => import('pages/item/keywordApearDetail/index.vue')
           },
           {
             path: 'compareItem',
@@ -175,6 +204,10 @@ const routes = [
                 redirect: { name: 'searchItem', query: { Cpage: 'yahoo' } }
               },
               {
+                path: 'searchKeyword',
+                redirect: { name: 'searchKeyword', query: { Cpage: 'yahoo' } }
+              },
+              {
                 path: 'trend',
                 redirect: { name: 'itemTrend', query: { Cpage: 'yahoo' } }
               },
@@ -197,6 +230,34 @@ const routes = [
               {
                 path: 'itemRankTrend',
                 redirect: { name: 'itemRankTrend', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'keywordAnalysis',
+                redirect: {
+                  name: 'itemKeywordAnalysis',
+                  query: { Cpage: 'yahoo' }
+                }
+              },
+              {
+                path: 'keywordRecommend',
+                redirect: (to) => ({
+                  name: 'itemKeywordAnalysis',
+                  query: { ...to.query, Cpage: 'yahoo', tab: 'recommend' }
+                })
+              },
+              {
+                path: 'keywordApearTrack',
+                redirect: (to) => ({
+                  name: 'itemKeywordAnalysis',
+                  query: { ...to.query, Cpage: 'yahoo', tab: 'track' }
+                })
+              },
+              {
+                path: 'keywordApearDetail',
+                redirect: {
+                  name: 'itemKeywordApearDetail',
+                  query: { Cpage: 'yahoo' }
+                }
               },
               {
                 path: 'compareItem',
@@ -251,6 +312,10 @@ const routes = [
                 redirect: { name: 'searchItem', query: { Cpage: 'amazon' } }
               },
               {
+                path: 'searchKeyword',
+                redirect: { name: 'searchKeyword', query: { Cpage: 'amazon' } }
+              },
+              {
                 path: 'trend',
                 redirect: { name: 'itemTrend', query: { Cpage: 'amazon' } }
               },
@@ -273,6 +338,34 @@ const routes = [
               {
                 path: 'itemRankTrend',
                 redirect: { name: 'itemRankTrend', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'keywordAnalysis',
+                redirect: {
+                  name: 'itemKeywordAnalysis',
+                  query: { Cpage: 'amazon' }
+                }
+              },
+              {
+                path: 'keywordRecommend',
+                redirect: (to) => ({
+                  name: 'itemKeywordAnalysis',
+                  query: { ...to.query, Cpage: 'amazon', tab: 'recommend' }
+                })
+              },
+              {
+                path: 'keywordApearTrack',
+                redirect: (to) => ({
+                  name: 'itemKeywordAnalysis',
+                  query: { ...to.query, Cpage: 'amazon', tab: 'track' }
+                })
+              },
+              {
+                path: 'keywordApearDetail',
+                redirect: {
+                  name: 'itemKeywordApearDetail',
+                  query: { Cpage: 'amazon' }
+                }
               },
               {
                 path: 'compareItem',

@@ -31,6 +31,16 @@
         <i class="fa fa-fw fa-eye" />
         {{ $t('$trackItem') }}
       </div>
+      <div
+        :class="{
+          'stat-tab': true,
+          'stat-tab-active': selectedTab === 'track'
+        }"
+        @click="linkToTrack"
+      >
+        <i class="fa fa-fw fa-eye" />
+        {{ $t('$trackItem') }}
+      </div>
     </div>
     <div class="tab-contents">
       <slot />

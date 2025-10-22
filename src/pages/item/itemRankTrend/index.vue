@@ -37,6 +37,17 @@
           {{ $t('$trackItem') }}
         </span>
       </a>
+      <a
+        class="stat-tab link"
+        @click.prevent="linkTo('itemKeywordAnalysis', $event)"
+        :href="url5"
+      >
+        <span>
+          <font-awesome-icon :icon="['fas', 'chart-line']" />
+          キーワード分析
+          <span class="new-badge">New!</span>
+        </span>
+      </a>
     </div>
     <div class="main-box item">
       <Monthly :parentState="stateRef" ref="monthRef" />
@@ -91,7 +102,8 @@ export default defineComponent({
       url1: '',
       url2: '',
       url3: '',
-      url4: ''
+      url4: '',
+      url5: ''
     })
 
     const checkEncoded = (code) => {
@@ -194,6 +206,11 @@ export default defineComponent({
     )}&item_code=${route.query.item_code}&type_local=${
       route.query?.type_local || ''
     }`
+    state.url5 = `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${
+      state.market
+    }&catalogId=${route.query?.catalogId || ''}&unique_item_code=${encodeURIComponent(
+      route.query.unique_item_code
+    )}`
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(
@@ -201,10 +218,12 @@ export default defineComponent({
             ? state.url4
             : name === 'itemTrackFromItemList'
             ? state.url3
+            : name === 'itemKeywordAnalysis'
+            ? state.url5
             : state.form
             ? state.url2
             : state.url1
-        )
+      )
       } else {
         if (name !== '') {
           const uic = checkEncoded(route.query?.unique_item_code)
@@ -247,6 +266,18 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+.new-badge {
+  display: inline-block;
+  background-color: #f56c6c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+  line-height: 1.2;
+}
 .main-box {
   background: #fff;
   border: 1px solid transparent;

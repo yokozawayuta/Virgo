@@ -8,6 +8,8 @@ export const ITEM_URL = {
   ORDERCATALOG: 'item/order-catalog',
   RENAMECATALOG: 'item/rename-catalog',
   GETITEMINFO: 'item/get-item-info',
+  GET_KEYWORD_RECOMMEND: 'item/get-keyword-recommend',
+  SEARCH_KEYWORD: 'item/search-keyword',
   SETTRACKITEM: 'item/set-track-item',
   SEARCHITEM: 'item/search-item',
   GETCATALOGS: 'item/get-catalogs',
@@ -25,7 +27,11 @@ export const ITEM_URL = {
   GETITEMTRENDDETAIL: 'item/get-item-trend-detail',
   CATALOGTREND: 'item/get-catalog-trend',
   GETITEMSTRENDADCOUNT: 'item/get-items-trend-ad-count',
-  SETITEMCONTENT: 'item/set-item-content'
+  SETITEMCONTENT: 'item/set-item-content',
+  SET_KEYWORD_TRACK: 'item/set-keyword-track',
+  GET_KEYWORD_TRACK_LIST: 'item/get-keyword-track-list',
+  GET_ITEM_KEYWORD_TRACK_LIST: 'item/get-item-keyword-track-list',
+  DEL_KEYWORD_TRACK: 'item/del-keyword-track'
 }
 export const RESPONSE_CODE_SUCCESS = 20000
 
@@ -62,6 +68,14 @@ export async function renameCatalog(params) {
 }
 export function getItemInfo(params) {
   return _post(ITEM_URL.GETITEMINFO, params)
+}
+
+export function getKeywordRecommend(params) {
+  return _post(ITEM_URL.GET_KEYWORD_RECOMMEND, params)
+}
+
+export function searchKeyword(params) {
+  return _post(ITEM_URL.SEARCH_KEYWORD, params)
 }
 
 export async function setTrackItem(params) {
@@ -154,4 +168,20 @@ export async function getItemsTrendAdCount(params) {
 export function setItemContent(params) {
   const res = _post(ITEM_URL.SETITEMCONTENT, params)
   return res
+}
+
+export function setKeywordTrack(params, config) {
+  return _post(ITEM_URL.SET_KEYWORD_TRACK, params, config)
+}
+
+export function getKeywordTrackList(params) {
+  return _post(ITEM_URL.GET_KEYWORD_TRACK_LIST, params)
+}
+
+export function getItemKeywordTrackList(params) {
+  return _post(ITEM_URL.GET_ITEM_KEYWORD_TRACK_LIST, params)
+}
+
+export function delKeywordTrack(params) {
+  return _post(ITEM_URL.DEL_KEYWORD_TRACK, params)
 }

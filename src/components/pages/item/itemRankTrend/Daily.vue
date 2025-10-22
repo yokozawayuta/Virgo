@@ -113,10 +113,13 @@ export default defineComponent({
       if (!state.passValidate) {
         return
       }
+      const rawCode =
+        route?.query?.unique_item_code || route?.query?.unique_item_codes || ''
+      const normalizedCode = rawCode ? decodeURIComponent(rawCode) : ''
       const uic =
         state.platform_shop_code !== ''
-          ? decodeURIComponent(route?.query?.unique_item_code)
-          : state.unique_item_codes[0]
+          ? normalizedCode
+          : state.unique_item_codes?.[0] || normalizedCode
       const params = {
         market: state.market,
         unique_item_code: uic,
@@ -146,8 +149,11 @@ export default defineComponent({
         state.result2 = null
       }
 
+      const rawCode2 =
+        route?.query?.unique_item_code || route?.query?.unique_item_codes || ''
+      const normalizedCode2 = rawCode2 ? decodeURIComponent(rawCode2) : ''
       if (state.platform_shop_code !== '') {
-        const uic = decodeURIComponent(route?.query?.unique_item_code)
+        const uic = normalizedCode2
 
         const params = {
           market: state.market,
@@ -173,7 +179,9 @@ export default defineComponent({
       } else {
         const params = {
           market: state.market,
-          unique_item_codes: [state.unique_item_codes[0]],
+          unique_item_codes: [
+            state.unique_item_codes?.[0] || normalizedCode2
+          ],
           date_start: state.dateStart,
           date_end: state.dateEnd,
           catalog_id: state.catalog_id,

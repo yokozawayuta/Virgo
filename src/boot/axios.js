@@ -283,11 +283,15 @@ async function _post(url, data = {}, config) {
   if (!url) {
     return
   }
-  if (config) {
-    return api.post(url, data, config)
-  } else {
-    return api.post(url, data)
+  let finalUrl = url
+  const cfg = config ? { ...config } : undefined
+  if (cfg && cfg.mock === true && process.env.DEV) {
+    const clean = (u) => (u || '').replace(/^\/+/, '')
+    if (!/^\/mock\//.test(url)) {
+      finalUrl = '/mock/' + clean(url)
+    }
   }
+  return cfg ? api.post(finalUrl, data, cfg) : api.post(finalUrl, data)
 }
 
 export default boot(({ app }) => {

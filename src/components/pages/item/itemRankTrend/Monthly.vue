@@ -111,10 +111,17 @@ export default defineComponent({
       if (!state.passValidate) {
         return
       }
+      const rawCode =
+        route?.query?.unique_item_code || route?.query?.unique_item_codes || ''
+      const normalizedCode = rawCode ? decodeURIComponent(rawCode) : ''
       const uic =
         state.platform_shop_code !== ''
-          ? [decodeURIComponent(route?.query?.unique_item_code)]
-          : state.unique_item_codes
+          ? [normalizedCode]
+          : state.unique_item_codes && state.unique_item_codes.length
+          ? state.unique_item_codes
+          : normalizedCode
+          ? [normalizedCode]
+          : []
 
       const params = {
         market: state.market,

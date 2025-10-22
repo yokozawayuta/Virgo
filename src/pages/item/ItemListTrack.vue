@@ -34,6 +34,19 @@
           {{ $t('$itemListTrackTitle') }}
         </span>
       </a>
+      <a
+        class="stat-tab"
+        :href="url2"
+        @click.prevent="
+          linkTo({ catalogId: 0, type: 'keyword', Cpage: market }, $event, url2)
+        "
+        :class="[track_type === 'keyword' ? 'stat-tab-active' : 'link']"
+      >
+        <span>
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$itemListTrackKeyword') }}
+        </span>
+      </a>
     </div>
     <div class="main-box">
       <ResultFrame>
