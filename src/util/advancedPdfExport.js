@@ -1309,7 +1309,7 @@ async function createAdvancedScreenshot(element, onProgress = null) {
     // eslint-disable-next-line no-console
     console.log('Using single-shot screenshot')
     const options = {
-      scale: 1, // High DPI
+      scale: 2, // High DPI
       useCORS: true,
       allowTaint: true,
       backgroundColor: '#ffffff',
@@ -1540,16 +1540,10 @@ async function buildAdvancedPDF(canvas, metadata, pageText, csvList) {
  * @param {number} pageHeight - Page height
  */
 async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, pageHeight) {
-  const fontSize = 1
-  const lineHeight = 1
+  const fontSize = 12
+  const lineHeight = 16
   const margin = 36
-  
-  // 使用截图页面的尺寸，但确保不超过Adobe PDF限制
-  // Adobe PDF reader has limits: max 14400 points (200 inches) per dimension
-  const MAX_PAGE_SIZE = 14400
-  const textPageWidth = Math.min(pageWidth, MAX_PAGE_SIZE)
-  const textPageHeight = Math.min(pageHeight, MAX_PAGE_SIZE)
-  const maxWidth = textPageWidth - margin * 2
+  const maxWidth = pageWidth - margin * 2
   
   // Try to load CJK font (following Nint_Capture approach)
   let font
@@ -1643,13 +1637,13 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
     }
   ]
   
-  let currentPage = pdfDoc.addPage([textPageWidth, textPageHeight])
-  let y = textPageHeight - margin
+  let currentPage = pdfDoc.addPage([pageWidth, pageHeight])
+  let y = pageHeight - margin
   
   const newPageIfNeeded = (needLines = 1) => {
     if (y < margin + needLines * lineHeight) {
-      currentPage = pdfDoc.addPage([textPageWidth, textPageHeight])
-      y = textPageHeight - margin
+      currentPage = pdfDoc.addPage([pageWidth, pageHeight])
+      y = pageHeight - margin
     }
   }
   
@@ -1718,8 +1712,8 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
     }
     
     // Reduce font size if line is too wide
-    while (width > maxWidth && currentFontSize > 1) {
-      currentFontSize = Math.max(1, Math.floor(currentFontSize * (maxWidth / Math.max(1, width))))
+    while (width > maxWidth && currentFontSize > 8) {
+      currentFontSize = Math.max(8, Math.floor(currentFontSize * (maxWidth / Math.max(1, width))))
       try {
         width = font.widthOfTextAtSize(line, currentFontSize)
       } catch {
