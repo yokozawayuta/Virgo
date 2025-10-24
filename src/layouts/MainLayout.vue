@@ -609,9 +609,9 @@
         />
         <router-view v-else :key="$route.fullPath" />
 
-        <BottomLeftPromo
+        <!-- <BottomLeftPromo
           storageKey="promo_banner"
-        />
+        /> -->
       </q-page>
     </q-page-container>
     <!-- footer -->
@@ -689,7 +689,7 @@ import { useGtm } from '@gtm-support/vue-gtm'
 
 import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
 import { getDateRange } from '@/api/shop/shop.js'
-import BottomLeftPromo from '@/components/BottomLeftPromo.vue'
+// import BottomLeftPromo from '@/components/BottomLeftPromo.vue'
 import Error from '@/pages/Error'
 import ErrorExpired from '@/pages/ErrorExpired'
 import ErrorNoAuth from '@/pages/ErrorNoAuth'
@@ -705,7 +705,7 @@ export default {
     ErrorExpired,
     Error,
     ErrorNoAuth,
-    BottomLeftPromo
+    // BottomLeftPromo
   },
   setup() {
     // const store = useStore()
