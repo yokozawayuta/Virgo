@@ -675,8 +675,6 @@
       </q-card-actions>
     </q-card>
   </q-dialog>
-
-  <form :action="url.url31" style="display: none" ref="form"></form>
 </template>
 
 <script>
@@ -687,7 +685,7 @@ import { useStore } from 'vuex'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
+import { getAllAuth as getAllAuthApi, getNotices, logout as logoutApi } from '@/api/base.js'
 import { getDateRange } from '@/api/shop/shop.js'
 // import BottomLeftPromo from '@/components/BottomLeftPromo.vue'
 import Error from '@/pages/Error'
@@ -698,13 +696,12 @@ import store from '@/store/index.js'
 import { initVuexCalculation } from '@/util/calculation.js'
 import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
 
-
 export default {
   name: 'MainLayout',
   components: {
     ErrorExpired,
     Error,
-    ErrorNoAuth,
+    ErrorNoAuth
     // BottomLeftPromo
   },
   setup() {
@@ -713,7 +710,6 @@ export default {
     const tab = ref('analysis')
 
     const alert = ref(false)
-    const form = ref(null)
     const market = ref(route.query.Cpage || 'rakuten')
 
     const { locale } = useI18n()
@@ -763,8 +759,6 @@ export default {
         url29: `https://www.nint.jp/ec/customers/`,
         url30: `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}`,
 
-        url31: `${process.env.BASEURL}/site/logout`,
-
         url32: `${process.env.BASEURL}/v/growth/maker?Cpage=${market.value}`,
         url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
         url23: `${process.env.BASEURL}/v/personal?Cpage=${market.value}`,
@@ -783,9 +777,16 @@ export default {
       }
     })
 
-    function logout() {
-      clearLocalStorageExceptReadItem()
-      form.value.submit()
+    async function logout() {
+      try {
+        await logoutApi()
+        clearLocalStorageExceptReadItem()
+        window.location.href = `${process.env.BASEURL}/`
+      } catch (error) {
+        console.error('Logout failed:', error)
+        clearLocalStorageExceptReadItem()
+        window.location.href = `${process.env.BASEURL}/`
+      }
     }
 
     const serviceTime = ref('')
@@ -953,16 +954,19 @@ export default {
       if (!lastLoginTime) {
         return false
       }
-      
+
       const lastLogin = new Date(lastLoginTime)
       const now = new Date()
-      
+
       // 年が異なる、または同じ年で月が異なる場合は前月とみなす
-      if (lastLogin.getFullYear() < now.getFullYear() ||
-          (lastLogin.getFullYear() === now.getFullYear() && lastLogin.getMonth() < now.getMonth())) {
+      if (
+        lastLogin.getFullYear() < now.getFullYear() ||
+        (lastLogin.getFullYear() === now.getFullYear() &&
+          lastLogin.getMonth() < now.getMonth())
+      ) {
         return true
       }
-      
+
       return false
     }
 
@@ -973,11 +977,14 @@ export default {
         )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
-        
+
         // ログイン時間が前月の場合、shop-dateRangeを自動更新
         const shouldUpdateDateRange = isLoginTimePreviousMonth()
-        
-        if (!localStorage.getItem(market.value + 'shop-dateRange') || shouldUpdateDateRange) {
+
+        if (
+          !localStorage.getItem(market.value + 'shop-dateRange') ||
+          shouldUpdateDateRange
+        ) {
           const dateRes = await getDateRange({
             market: market.value || 'rakuten'
           })
@@ -993,7 +1000,7 @@ export default {
               }
             })
             localStorage.setItem(market.value + 'shop-dateRange', params)
-            
+
             // 日付範囲を更新した場合、ログイン時間も更新
             if (shouldUpdateDateRange) {
               localStorage.setItem('lastLoginTime', new Date().toISOString())
@@ -1528,7 +1535,6 @@ export default {
       tab,
       market,
       alert,
-      form,
       logout,
 
       route,
@@ -1552,7 +1558,7 @@ export default {
 
       lang,
       langDisplay,
-      clickLang,
+      clickLang
     }
   }
 }
