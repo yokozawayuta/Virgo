@@ -680,7 +680,7 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useStore } from 'vuex'
@@ -697,6 +697,7 @@ import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { initVuexCalculation } from '@/util/calculation.js'
 import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
+import { initPdfButtonPositionManager } from '@/util/pdfButtonPositionManager'
 
 
 export default {
@@ -739,6 +740,14 @@ export default {
       router.push({ name: '404' })
     }
     initVuexCalculation(market.value, route)
+    
+    // 初始化PDF按钮位置管理器
+    onMounted(() => {
+      // 延迟初始化，确保DOM完全加载
+      setTimeout(() => {
+        initPdfButtonPositionManager()
+      }, 500)
+    })
 
     const url = computed(() => {
       return {
