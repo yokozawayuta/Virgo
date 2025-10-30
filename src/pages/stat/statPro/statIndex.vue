@@ -110,6 +110,15 @@
         </div>
       </div>
     </div>
+    
+    <!-- PDFエクスポートボタン -->
+    <div class="pdf-export-container">
+      <PdfExportButton 
+        target-selector=".main-content"
+        :filename="pdfFilename"
+        :include-csv="true"
+      />
+    </div>
   </div>
 </template>
 <script>
@@ -130,6 +139,7 @@ import Trend from './trend/TrendIndex'
 
 import { getDateRange as getDateRangeApi } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
@@ -147,7 +157,8 @@ export default {
     MakerScale,
     MakerTrend,
     SimpleHotItem,
-    SelectedModeRadio
+    SelectedModeRadio,
+    PdfExportButton
   },
   setup() {
     const router = useRouter()
@@ -173,11 +184,11 @@ export default {
       categoryArr: []
     })
 
-    // 初始化算法值
+    // アルゴリズム値を初期化
     const currentMarket = state.market === 'amazontree' ? 'amazon' : state.market
     let currentAlgorithm = store.state.example.calculation[currentMarket] || ''
     
-    // 如果store中没有值，尝试从localStorage获取
+    // storeに値がない場合、localStorageから取得を試行
     if (!currentAlgorithm) {
       const keyMap = {
         rakuten: 'rCalculation',
@@ -210,7 +221,7 @@ export default {
       : []
     if (list.length > 0) {
       state.condition = list[list.length - 1]
-      // 确保算法值存在
+      // アルゴリズム値が存在することを確認
       if (!state.condition.algorithm) {
         state.condition.algorithm = currentAlgorithm
       }
@@ -246,7 +257,7 @@ export default {
       state.categoryArr = params.genreArr
       state.condition.show_type = params.show_type
 
-      // 处理算法参数
+      // アルゴリズムパラメータを処理
       if (params.algorithm) {
         state.condition.algorithm = params.algorithm
       }
@@ -689,6 +700,16 @@ export default {
       }
     }
 
+    // PDF文件名生成
+    const pdfFilename = computed(() => {
+      const mallName = state.market.charAt(0).toUpperCase() + state.market.slice(1)
+      const functionName = '業種分析(Pro)'
+      const currentTab = state.tabList.find(tab => tab.type === state.tab)
+      const tabName = currentTab ? currentTab.name : 'Unknown'
+      const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '')
+      return `${mallName}_${functionName}_${tabName}_${dateStr}`
+    })
+
     return {
       ...toRefs(state),
       switchTab,
@@ -707,7 +728,8 @@ export default {
       initializeMenuData,
       handleUpdateCategoryArr,
       getInitialGenreData,
-      getInitialTagData
+      getInitialTagData,
+      pdfFilename
     }
   }
 }
@@ -758,5 +780,12 @@ export default {
 
 .el-col {
   padding: 0 15px;
+}
+
+.pdf-export-container {
+  position: fixed;
+  top: 110px;
+  right: 20px;
+  z-index: 1000;
 }
 </style>

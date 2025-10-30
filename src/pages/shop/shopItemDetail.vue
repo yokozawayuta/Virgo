@@ -13,7 +13,16 @@
       </template>
     </div>
 
-    <itemRankTrend :isShop="true"></itemRankTrend>
+    <itemRankTrend :isShop="true" ref="itemRankTrendRef"></itemRankTrend>
+    
+    <!-- PDFエクスポートボタン - 商品詳細タブのみ -->
+    <div class="pdf-export-container">
+      <PdfExportButton 
+        target-selector=".shop-content"
+        :filename="`${market.charAt(0).toUpperCase() + market.slice(1)}_ショップ分析_商品詳細_${new Date().toISOString().split('T')[0].replace(/-/g, '')}`"
+        :include-csv="true"
+      />
+    </div>
   </div>
 </template>
 <script>
@@ -23,11 +32,15 @@ import { useRoute, useRouter } from 'vue-router'
 import { getItemInfo } from '@/api/item'
 import { getShopDetail } from '@/api/shop'
 import { $t } from '@/boot/i18n'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import itemRankTrend from '@/pages/item/itemRankTrend/index'
 import { getShopSession } from '@/util'
 
 export default {
-  components: { itemRankTrend },
+  components: { 
+    itemRankTrend,
+    PdfExportButton
+  },
   setup() {
     const route = useRoute()
     const router = useRouter()
@@ -150,3 +163,12 @@ export default {
   }
 }
 </script>
+
+<style scoped lang="scss">
+.pdf-export-container {
+  position: fixed;
+  top: 110px;
+  right: 20px;
+  z-index: 1000;
+}
+</style>
