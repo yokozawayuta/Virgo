@@ -42,7 +42,7 @@
     <div class="pdf-export-container">
       <PdfExportButton 
         target-selector=".main-box"
-        :filename="`${market.charAt(0).toUpperCase() + market.slice(1)}_商品分析_ASIN動向_${new Date().toISOString().split('T')[0].replace(/-/g, '')}`"
+        :filename="`${(conditionState?.market || 'amazon').charAt(0).toUpperCase() + (conditionState?.market || 'amazon').slice(1)}_商品分析_ASIN動向_${new Date().toISOString().split('T')[0].replace(/-/g, '')}`"
         :include-csv="true"
       />
     </div>
