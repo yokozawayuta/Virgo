@@ -626,6 +626,16 @@ export default {
       }
     )
 
+    watch(
+      () => [props.condition.brand_id, props.condition.brand_title],
+      ([newBrandId, newBrandTitle]) => {
+        if (newBrandId !== undefined && newBrandTitle !== undefined) {
+          state.brand_id = newBrandId
+          state.brand_title = newBrandTitle
+        }
+      }
+    )
+
     async function handleClear() {
       // 状況によっては、フリーズするため。
       if (state.isWeekToMonth) {
