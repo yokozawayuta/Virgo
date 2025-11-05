@@ -636,6 +636,15 @@ export default {
       }
     )
 
+    watch(
+      () => [props.condition.maker_title],
+      ([newMakerTitle]) => {
+        if (newMakerTitle !== undefined) {
+          state.maker_title = newMakerTitle
+        }
+      }
+    )
+
     async function handleClear() {
       // 状況によっては、フリーズするため。
       if (state.isWeekToMonth) {
