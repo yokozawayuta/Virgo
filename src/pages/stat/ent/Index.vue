@@ -136,6 +136,14 @@
     </div>
     <BrandAnalysisDialog ref="dialogRef" />
   </div>
+  <div class="pdf-export-container">
+    <PdfExportButton 
+      target-selector=".main-content"
+      :filename="pdfFilename"
+      :include-csv="true"
+      :feature-name="pdfFeatureName"
+    />
+  </div>
 </template>
 <script>
 import { nextTick, reactive, toRefs, ref, computed } from 'vue'
@@ -159,6 +167,7 @@ import Trend from './trend/TrendIndex'
 
 import { $t } from '@/boot/i18n'
 import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
@@ -187,7 +196,8 @@ export default {
     BrandAnalysisDialog,
     SelectedModeRadio,
     ConditionInitializer,
-    EntSearchConditionPanel
+    EntSearchConditionPanel,
+    PdfExportButton
   },
   setup() {
     const TabType = {
@@ -1027,6 +1037,23 @@ export default {
       setCondition(params)
     }
 
+    // PDF文件名生成
+    const pdfFilename = computed(() => {
+      const mallName = state.market.charAt(0).toUpperCase() + state.market.slice(1)
+      const functionName = '業種分析(Enterprise)'
+      const currentTab = state.tabList.find(tab => tab.type === state.tab)
+      const tabName = currentTab ? currentTab.name : 'Unknown'
+      const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '')
+      return `${mallName}_${functionName}_${tabName}_${dateStr}`
+    })
+
+    const pdfFeatureName = computed(() => {
+      const functionName = '業種分析(Enterprise)'
+      const currentTab = state.tabList.find(tab => tab.type === state.tab)
+      const tabName = currentTab ? currentTab.name : 'Unknown'
+      return `${functionName}_${tabName}`
+    })
+
     const langStore = useStore()
     langStore.watch(
       (state) => langStore.state.lang.language,
@@ -1068,7 +1095,9 @@ export default {
       setCondition,
       handleisSetPanelCondition,
       updateAlgorithm,
-      handleComparisonActivated
+      handleComparisonActivated,
+      pdfFilename,
+      pdfFeatureName
     }
   }
 }
@@ -1179,5 +1208,12 @@ export default {
       }
     }
   }
+}
+
+.pdf-export-container {
+  position: fixed;
+  top: 110px;
+  right: 20px;
+  z-index: 1000;
 }
 </style>
