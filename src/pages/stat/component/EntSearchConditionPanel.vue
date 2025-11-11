@@ -626,6 +626,25 @@ export default {
       }
     )
 
+    watch(
+      () => [props.condition.brand_id, props.condition.brand_title],
+      ([newBrandId, newBrandTitle]) => {
+        if (newBrandId !== undefined && newBrandTitle !== undefined) {
+          state.brand_id = newBrandId
+          state.brand_title = newBrandTitle
+        }
+      }
+    )
+
+    watch(
+      () => [props.condition.maker_title],
+      ([newMakerTitle]) => {
+        if (newMakerTitle !== undefined) {
+          state.maker_title = newMakerTitle
+        }
+      }
+    )
+
     async function handleClear() {
       // 状況によっては、フリーズするため。
       if (state.isWeekToMonth) {
