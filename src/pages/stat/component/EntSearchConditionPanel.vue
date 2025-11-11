@@ -212,8 +212,8 @@ export default {
         differ_num: cloneDeep(props.condition.differ_num) || 10,
         differ_price: cloneDeep(props.condition.differ_price),
         other_price:
-          cloneDeep(props.condition.include_threshold_statistics) || 0,
-        is_include_others: cloneDeep(props.condition.is_include_others) || 0,
+          cloneDeep(props.condition.include_threshold_statistics) || 1,
+        is_include_others: cloneDeep(props.condition.is_include_others) || 1,
         algorithm: currentAlgorithm,
         keywordList: [],
 
@@ -626,6 +626,25 @@ export default {
       }
     )
 
+    watch(
+      () => [props.condition.brand_id, props.condition.brand_title],
+      ([newBrandId, newBrandTitle]) => {
+        if (newBrandId !== undefined && newBrandTitle !== undefined) {
+          state.brand_id = newBrandId
+          state.brand_title = newBrandTitle
+        }
+      }
+    )
+
+    watch(
+      () => [props.condition.maker_title],
+      ([newMakerTitle]) => {
+        if (newMakerTitle !== undefined) {
+          state.maker_title = newMakerTitle
+        }
+      }
+    )
+
     async function handleClear() {
       // 状況によっては、フリーズするため。
       if (state.isWeekToMonth) {
@@ -668,8 +687,8 @@ export default {
       state.makerDisplayNum = 10
       state.cutType = '0'
       state.differ_num = 10
-      state.other_price = 0
-      state.is_include_others = false
+      state.other_price = 1
+      state.is_include_others = 1
       state.algorithm = getDefaultCalculation(props.market)
 
       // max_price, differ_priceを初期化
