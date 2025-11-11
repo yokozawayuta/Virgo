@@ -273,12 +273,12 @@ export default {
           props.entConditionPanelDifferPrice,
         culculatePriceEnd: null,
         other_price:
-          cloneDeep(props.condition.include_threshold_statistics) || 0,
+          cloneDeep(props.condition.include_threshold_statistics) || 1,
         isIncludeLabelList: computed(() => [
           { label: $t('$stat_include'), value: 1 },
           { label: $t('$stat_not_include'), value: 0 }
         ]),
-        is_include_others: cloneDeep(props.condition.is_include_others) || 0,
+        is_include_others: cloneDeep(props.condition.is_include_others) || 1,
         makerDisplayNumDisabled: false,
         differNumDisabled: false,
         differPriceDisabled: false,
