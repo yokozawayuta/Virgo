@@ -134,6 +134,7 @@ export default {
           if (res.data.code === 20000) {
             if (comparisonOption) {
               state.comparisonData = res.data.data
+              state.data = res.data.data
             } else {
               state.data = res.data.data
               state.finish = true
