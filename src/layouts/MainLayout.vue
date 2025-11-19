@@ -609,9 +609,7 @@
         />
         <router-view v-else :key="$route.fullPath" />
 
-        <!-- <BottomLeftPromo
-          storageKey="promo_banner"
-        /> -->
+        <BottomLeftPromo storageKey="promo_banner" />
       </q-page>
     </q-page-container>
     <!-- footer -->
@@ -685,9 +683,13 @@ import { useStore } from 'vuex'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAllAuth as getAllAuthApi, getNotices, logout as logoutApi } from '@/api/base.js'
+import {
+  getAllAuth as getAllAuthApi,
+  getNotices,
+  logout as logoutApi
+} from '@/api/base.js'
 import { getDateRange } from '@/api/shop/shop.js'
-// import BottomLeftPromo from '@/components/BottomLeftPromo.vue'
+import BottomLeftPromo from '@/components/BottomLeftPromo.vue'
 import Error from '@/pages/Error'
 import ErrorExpired from '@/pages/ErrorExpired'
 import ErrorNoAuth from '@/pages/ErrorNoAuth'
@@ -702,8 +704,8 @@ export default {
   components: {
     ErrorExpired,
     Error,
-    ErrorNoAuth
-    // BottomLeftPromo
+    ErrorNoAuth,
+    BottomLeftPromo
   },
   setup() {
     // const store = useStore()
@@ -736,7 +738,7 @@ export default {
       router.push({ name: '404' })
     }
     initVuexCalculation(market.value, route)
-    
+
     // 初始化PDF按钮位置管理器
     onMounted(() => {
       // 延迟初始化，确保DOM完全加载

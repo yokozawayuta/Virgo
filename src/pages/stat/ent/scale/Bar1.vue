@@ -503,12 +503,7 @@ export default {
 
     // isComparisonActiveの変更を監視
     watch(() => props.isComparisonActive, (isActive) => {
-      if (isActive) {
-        // isComparisonActive が true の場合, 比較チャートを描画する
-        emit('getData', state.selectedComparisonOption)
-      } else {
-        emit('getData');
-      }
+      emit('getData');
     })
 
     return {
