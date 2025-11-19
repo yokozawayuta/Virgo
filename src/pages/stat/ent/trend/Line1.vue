@@ -335,7 +335,7 @@ export default {
     }
 
     function getComparisonChartData() {
-      emit('getData', state.selectedComparisonOption)
+      emit('getData')
     }
     function getLegendHeight(chartInstance) {
       const { getMyChart } = chartInstance
