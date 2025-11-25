@@ -36,9 +36,25 @@
         <div class="total">
           {{ getSummaryText(data.summary.condition_total) }}
 
-          <template v-if="isComparisonActive && comparisonData.dates && comparisonData.dates.length > 0">
-            ※{{ $t('$stat_comparison_past_period') }}:{{ comparisonData.dates[0] }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
-          </template>
+          <div v-if="isComparisonActive" class="period-info q-mt-sm">
+            <span
+              v-if="data.dates && data.dates.length > 0"
+              :style="{ color: colorArr[0] }"
+            >
+              ※{{ $t('$stat_comparison_specified_period') }}:{{
+                data.dates[0]
+              }}〜{{ data.dates[data.dates.length - 1] }}
+            </span>
+            <span
+              v-if="comparisonData.dates && comparisonData.dates.length > 0"
+              class="q-ml-md"
+              :style="{ color: colorArr[1] }"
+            >
+              ※{{ $t('$stat_comparison_past_period') }}:{{
+                comparisonData.dates[0]
+              }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
+            </span>
+          </div>
         </div>
 
         <div
@@ -105,7 +121,7 @@ import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import NButton from '@/components/NButton'
 import NLegend from '@/components/NLegend'
-import { useChart } from '@/util/chart.js'
+import { useChart, colorArr } from '@/util/chart.js'
 import {
   formatNumUnit,
   formatSalesUnit,
@@ -187,26 +203,35 @@ export default {
       tooltip: {
         trigger: 'axis',
         axisPointer: {
-          type: 'none',
+          type: 'none'
         },
         formatter: function (params) {
-          let html = '<div class="toolTip-table-div"><table><tbody>';
+          let html = '<div class="toolTip-table-div"><table><tbody>'
 
-          params.forEach(param => {
-            const nameAttribute = param.seriesIndex === 0
-              ? `※指定期間:${ props.data.dates[0] }〜${ props.data.dates[props.data.dates.length - 1] }`
-              : `※過去期間:${ props.comparisonData.dates[0] }〜${ props.comparisonData.dates[props.comparisonData.dates.length - 1] }`;
+          params.forEach((param) => {
+            const nameAttribute =
+              param.seriesIndex === 0
+                ? `※指定期間:${props.data.dates[0]}〜${
+                    props.data.dates[props.data.dates.length - 1]
+                  }`
+                : `※過去期間:${props.comparisonData.dates[0]}〜${
+                    props.comparisonData.dates[
+                      props.comparisonData.dates.length - 1
+                    ]
+                  }`
 
             html += `
           <tr>
-            <td style="color: ${param.color}">${param.name} ${nameAttribute}</td>
+            <td style="color: ${param.color}">${
+              param.name
+            } ${nameAttribute}</td>
             <td style="text-align: right">${formatValue(param.data.value)}</td>
           </tr>
-        `;
-          });
+        `
+          })
 
-          html += '</tbody></table></div>';
-          return html;
+          html += '</tbody></table></div>'
+          return html
         }
       },
       yAxis: { data: [] },
@@ -228,25 +253,40 @@ export default {
 
       // 比較元チャート用のデータを取得する
       const baseDatasets = props.data.list
-      const { baseCharts, mappedBaseCharts } = getBaseChartData(baseDatasets, props.showType);
+      const { baseCharts, mappedBaseCharts } = getBaseChartData(
+        baseDatasets,
+        props.showType
+      )
 
       // Y 軸に追加する
-      yAxisData.push(...baseDatasets.map(item => item.title));
+      yAxisData.push(...baseDatasets.map((item) => item.title))
 
       // 比較元と比較先グラフを表示する場合
       if (props.isComparisonActive) {
         // 比較先用のラベリング
-        const comparisonLabel = getComparisonLabel(label, state.selectedComparisonOption);
+        const comparisonLabel = getComparisonLabel(
+          label,
+          state.selectedComparisonOption
+        )
         legend.push({
           title: comparisonLabel,
           name: comparisonLabel,
-          isActive: true,
+          isActive: true
         })
 
         // 比較元と比較先チャート用のデータを取得する
         const comparisonDatasets = props.comparisonData.list
-        const { baseCharts: convertedBaseCharts, comparisonCharts, newYAxisItems } =
-          getChartsData(baseDatasets, baseCharts, mappedBaseCharts, comparisonDatasets, props.showType)
+        const {
+          baseCharts: convertedBaseCharts,
+          comparisonCharts,
+          newYAxisItems
+        } = getChartsData(
+          baseDatasets,
+          baseCharts,
+          mappedBaseCharts,
+          comparisonDatasets,
+          props.showType
+        )
 
         // 新しい項目がある場合は Y 軸に追加する
         if (newYAxisItems.length > 0) {
@@ -267,7 +307,7 @@ export default {
         })
 
         // 項目毎の高さを調整する
-        state.height = baseDatasets.length + (yAxisData.length * 1.5) * 28;
+        state.height = baseDatasets.length + yAxisData.length * 1.5 * 28
       } else {
         // 比較元グラフだけ表示する場合
         seriesData.push({
@@ -277,7 +317,7 @@ export default {
         })
 
         // 項目毎の高さを調整する
-        state.height = baseDatasets.length * 28;
+        state.height = baseDatasets.length * 28
       }
 
       return {
@@ -297,18 +337,18 @@ export default {
       return showType === 'sales'
         ? $t('$scale_bar2')
         : showType === 's_item_count'
-          ? $t('$sku')
-          : $t('$scale_bar3')
+        ? $t('$sku')
+        : $t('$scale_bar3')
     }
 
     /**
      * 比較先のラベルを返却する
-      */
+     */
     function getComparisonLabel(baseLabel, comparisonOptionValue) {
       const selectedComparisonOption = getComparisonOptions().find(
-        option => option.value === comparisonOptionValue
-      );
-      return `${baseLabel}(${selectedComparisonOption.label})`;
+        (option) => option.value === comparisonOptionValue
+      )
+      return `${baseLabel}(${selectedComparisonOption.label})`
     }
 
     /**
@@ -319,15 +359,15 @@ export default {
      * @returns {{baseCharts: *[], mappedBaseCharts: Map<any, any>}}
      */
     function getBaseChartData(dataSources, showType) {
-      const baseCharts = [];
-      const mappedBaseCharts = new Map();
+      const baseCharts = []
+      const mappedBaseCharts = new Map()
 
       dataSources.forEach((dataSource) => {
-        baseCharts.push({ value: dataSource[showType], info: dataSource.info });
-        mappedBaseCharts.set(dataSource.title, dataSource);
-      });
+        baseCharts.push({ value: dataSource[showType], info: dataSource.info })
+        mappedBaseCharts.set(dataSource.title, dataSource)
+      })
 
-      return { baseCharts, mappedBaseCharts };
+      return { baseCharts, mappedBaseCharts }
     }
 
     /**
@@ -340,41 +380,53 @@ export default {
      * @param showType
      * @returns {{baseCharts, comparisonCharts: *[], newYAxisItems: *[]}}
      */
-    function getChartsData(baseDatasets, baseCharts, mappedBaseCharts, comparisonValues, showType) {
-      const comparisonCharts = [];
-      const mappedComparisonCharts = new Map();
-      const newYAxisItems = [];
+    function getChartsData(
+      baseDatasets,
+      baseCharts,
+      mappedBaseCharts,
+      comparisonValues,
+      showType
+    ) {
+      const comparisonCharts = []
+      const mappedComparisonCharts = new Map()
+      const newYAxisItems = []
 
-      if (! comparisonValues) {
-        return { baseCharts, comparisonCharts, newYAxisItems };
+      if (!comparisonValues) {
+        return { baseCharts, comparisonCharts, newYAxisItems }
       }
 
       // 比較データのマッピングを作成
       comparisonValues.forEach((item) => {
-        mappedComparisonCharts.set(item.title, item);
-      });
+        mappedComparisonCharts.set(item.title, item)
+      })
 
       baseDatasets.forEach((data) => {
-        const matched = mappedComparisonCharts.get(data.title);
+        const matched = mappedComparisonCharts.get(data.title)
         if (matched) {
           // 比較元のジャンルが比較先に存在する場合, 比較先の値をそのまま追加する
-          comparisonCharts.push({ value: matched[showType], info: matched.info });
+          comparisonCharts.push({
+            value: matched[showType],
+            info: matched.info
+          })
         } else {
           // 比較元のジャンルが比較先に存在しない場合, 比較先の値を 0 で追加する
-          comparisonCharts.push({ value: 0, info: data.info });
+          comparisonCharts.push({ value: 0, info: data.info })
         }
-      });
+      })
 
       comparisonValues.forEach((comparisonValue) => {
         // 比較元に存在せず比較先にだけ存在するジャンルの場合, 比較元は 0 で追加する
         if (!mappedBaseCharts.has(comparisonValue.title)) {
-          newYAxisItems.push(comparisonValue.title);
+          newYAxisItems.push(comparisonValue.title)
           baseCharts.push({ value: 0, info: comparisonValue.info }) // 比較元
-          comparisonCharts.push({ value: comparisonValue[showType], info: comparisonValue.info }); // 比較先
+          comparisonCharts.push({
+            value: comparisonValue[showType],
+            info: comparisonValue.info
+          }) // 比較先
         }
-      });
+      })
 
-      return { baseCharts, comparisonCharts, newYAxisItems };
+      return { baseCharts, comparisonCharts, newYAxisItems }
     }
 
     function emitDownload(type) {
@@ -395,7 +447,7 @@ export default {
       init()
       const myChart = getMyChart()
 
-      synchronizeCharts();
+      synchronizeCharts()
 
       myChart.on('click', function (params) {
         emit('research', {
@@ -414,59 +466,60 @@ export default {
      * 指定期間と過去期間の同期設定
      */
     function synchronizeCharts() {
-      const myChart = getMyChart();
+      const myChart = getMyChart()
 
       // マウスオーバーイベント処理
       myChart.on('mouseover', function (params) {
         myChart.dispatchAction({
           type: 'highlight',
           name: params.name
-        });
-      });
+        })
+      })
 
       // Axis ポインターのイベント処理
       myChart.on('updateAxisPointer', function (params) {
         // グラフのオプションを取得
-        const options = myChart.getOption();
-        const yAxisData = options.yAxis[0].data;
+        const options = myChart.getOption()
+        const yAxisData = options.yAxis[0].data
 
         // 有効なデータインデックスがあるか確認
-        if (params.dataIndex !== undefined &&
+        if (
+          params.dataIndex !== undefined &&
           params.dataIndex >= 0 &&
-          params.dataIndex < yAxisData.length) {
-
+          params.dataIndex < yAxisData.length
+        ) {
           // 選択された項目名を取得
-          const selectedItem = yAxisData[params.dataIndex];
+          const selectedItem = yAxisData[params.dataIndex]
 
           // 全ての項目を非強調表示にする
-          yAxisData.forEach(item => {
+          yAxisData.forEach((item) => {
             myChart.dispatchAction({
               type: 'downplay',
               name: item
-            });
-          });
+            })
+          })
 
           // 選択項目のみ強調表示
           myChart.dispatchAction({
             type: 'highlight',
             name: selectedItem
-          });
+          })
 
           // ツールチップを表示
           myChart.dispatchAction({
             type: 'showTip',
             dataIndex: params.dataIndex
-          });
+          })
         } else {
           // 範囲外の場合は全て非強調表示
-          yAxisData.forEach(item => {
+          yAxisData.forEach((item) => {
             myChart.dispatchAction({
               type: 'downplay',
               name: item
-            });
-          });
+            })
+          })
         }
-      });
+      })
     }
 
     function getSummaryText(value) {
@@ -502,14 +555,17 @@ export default {
     }
 
     // isComparisonActiveの変更を監視
-    watch(() => props.isComparisonActive, (isActive) => {
-      if (isActive) {
-        // isComparisonActive が true の場合, 比較チャートを描画する
-        emit('getData', state.selectedComparisonOption)
-      } else {
-        emit('getData');
+    watch(
+      () => props.isComparisonActive,
+      (isActive) => {
+        if (isActive) {
+          // isComparisonActive が true の場合, 比較チャートを描画する
+          emit('getData', state.selectedComparisonOption)
+        } else {
+          emit('getData')
+        }
       }
-    })
+    )
 
     return {
       ...toRefs(state),
@@ -520,7 +576,8 @@ export default {
       emitDownload,
       getAllAuth,
       getSummaryText,
-      getComparisonChartData
+      getComparisonChartData,
+      colorArr
     }
   }
 }

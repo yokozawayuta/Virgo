@@ -346,6 +346,19 @@ export default {
       return height + 40
     }
 
+    function getMaxFromSeries(seriesData) {
+      let max = 0
+      seriesData.forEach((series) => {
+        if (series.data) {
+          series.data.forEach((val) => {
+            const v = Number(val)
+            if (!isNaN(v) && v > max) max = v
+          })
+        }
+      })
+      return max
+    }
+
     /**
      * 指定期間と過去期間チャートを同期
      */
@@ -551,6 +564,27 @@ export default {
       } else {
         option.series = seriesData
         state.legend = legend
+      }
+
+      if (props.isComparisonActive) {
+        let otherListData = isCompDrawing
+          ? props.data.list
+          : props.comparisonData.list
+        const { seriesData: otherSeries } = geneData(otherListData)
+
+        const currentMax = getMaxFromSeries(seriesData)
+        const otherMax = getMaxFromSeries(otherSeries)
+
+        let globalMax = Math.max(currentMax, otherMax)
+        // Add 5% padding
+        globalMax = globalMax * 1.05
+
+        if (globalMax > 0) {
+          option.yAxis = {
+            ...option.yAxis,
+            max: globalMax
+          }
+        }
       }
 
       option.xAxis.data = xAxisData

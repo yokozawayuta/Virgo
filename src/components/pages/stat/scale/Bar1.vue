@@ -14,6 +14,9 @@
         </div>
       </template>
       <template #content>
+        <div class="dateRange" v-if="dateRangeText">
+          {{ $t('$dateRange') }}: {{ dateRangeText }}
+        </div>
         <template v-if="!isTg">
           <div class="total" v-if="showType === 'sales'">
             {{
@@ -90,8 +93,10 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, computed } from 'vue'
 import { useStore } from 'vuex'
+
+import dayjs from 'dayjs'
 
 import ChartFrame from '@/components/ChartFrame'
 import NButton from '@/components/NButton'
@@ -225,6 +230,18 @@ export default {
     const getAllAuth = (auth) => {
       return store.getters['example/getAllAuth'](auth)
     }
+
+    const dateRangeText = computed(() => {
+      if (props.data?.data?.date_start && props.data?.data?.date_end) {
+        return (
+          dayjs(props.data.data.date_start).format('YYYY-MM') +
+          ' ~ ' +
+          dayjs(props.data.data.date_end).format('YYYY-MM')
+        )
+      }
+      return ''
+    })
+
     return {
       ...toRefs(state),
       legendToggleSelect,
@@ -233,7 +250,8 @@ export default {
       formatNumUnit,
       emitDownload,
       numFormat,
-      getAllAuth
+      getAllAuth,
+      dateRangeText
     }
   }
 }
@@ -251,6 +269,15 @@ export default {
       color: white !important;
     }
   }
+}
+
+.dateRange {
+  color: rgb(0 0 0 / 40%);
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  justify-content: center;
+  margin-bottom: 0;
 }
 
 .total {
