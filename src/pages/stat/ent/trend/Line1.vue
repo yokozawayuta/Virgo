@@ -346,17 +346,39 @@ export default {
       return height + 40
     }
 
-    function getMaxFromSeries(seriesData) {
-      let max = 0
-      seriesData.forEach((series) => {
-        if (series.data) {
-          series.data.forEach((val) => {
-            const v = Number(val)
-            if (!isNaN(v) && v > max) max = v
-          })
-        }
-      })
-      return max
+    /**
+     * Y軸の最大値を同期
+     */
+    function syncYAxisMax() {
+      if (!props.isComparisonActive) return
+
+      const mainChart = mainChartInstance.getMyChart()
+      const compChart = comparisonChartInstance.getMyChart()
+
+      if (!mainChart || !compChart) return
+
+      // EChartsの内部モデルからY軸の実際の範囲を取得
+      const mainYAxisModel = mainChart.getModel().getComponent('yAxis', 0)
+      const compYAxisModel = compChart.getModel().getComponent('yAxis', 0)
+
+      // Y軸のスケールから実際の最大値を取得
+      const mainExtent = mainYAxisModel.axis.scale.getExtent()
+      const compExtent = compYAxisModel.axis.scale.getExtent()
+
+      const mainYAxisMax = mainExtent[1]
+      const compYAxisMax = compExtent[1]
+
+      // 大きい方の値を両方に適用
+      const maxYAxis = Math.max(mainYAxisMax, compYAxisMax)
+
+      // setOptionで確実に更新
+      const mainOption = mainChart.getOption()
+      mainOption.yAxis[0].max = maxYAxis
+      mainChart.setOption(mainOption)
+
+      const compOption = compChart.getOption()
+      compOption.yAxis[0].max = maxYAxis
+      compChart.setOption(compOption)
     }
 
     /**
@@ -469,6 +491,8 @@ export default {
 
         setTimeout(() => {
           synchronizeCharts()
+          // Y軸の最大値を同期
+          syncYAxisMax()
         }, 100)
       }
     })
@@ -564,26 +588,6 @@ export default {
       } else {
         option.series = seriesData
         state.legend = legend
-      }
-
-      if (props.isComparisonActive) {
-        // 両方のデータセットから最大値を計算してY軸を揃える
-        const { seriesData: currentSeries } = geneData(props.data.list)
-        const { seriesData: comparisonSeries } = geneData(props.comparisonData.list)
-
-        const currentMax = getMaxFromSeries(currentSeries)
-        const compMax = getMaxFromSeries(comparisonSeries)
-        
-        let globalMax = Math.max(currentMax, compMax)
-        // Y軸最大値に5%の余白を追加
-        globalMax = globalMax * 1.05
-
-        if (globalMax > 0) {
-          option.yAxis = {
-            ...option.yAxis,
-            max: globalMax
-          }
-        }
       }
 
       option.xAxis.data = xAxisData
