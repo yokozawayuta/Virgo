@@ -370,12 +370,9 @@ export default {
 
       // 大きい方の値を両方に適用
       const maxYAxis = Math.max(mainYAxisMax, compYAxisMax)
-
-      // setOptionで確実に更新
       const mainOption = mainChart.getOption()
       mainOption.yAxis[0].max = maxYAxis
       mainChart.setOption(mainOption)
-
       const compOption = compChart.getOption()
       compOption.yAxis[0].max = maxYAxis
       compChart.setOption(compOption)
@@ -491,7 +488,6 @@ export default {
 
         setTimeout(() => {
           synchronizeCharts()
-          // Y軸の最大値を同期
           syncYAxisMax()
         }, 100)
       }
