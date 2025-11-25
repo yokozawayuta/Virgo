@@ -146,8 +146,8 @@ export default {
       default: ComparisonOption.YOY
     },
     comparisonData: {
-      type: Array,
-      default: () => []
+      type: Object,
+      default: () => ({})
     }
   },
   emits: ['emit'],
@@ -344,6 +344,19 @@ export default {
       const legendView = mychart.getViewOfComponentModel(legendModel)
       const { height } = legendView.group.getBoundingRect()
       return height + 40
+    }
+
+    function getMaxFromSeries(seriesData) {
+      let max = 0
+      seriesData.forEach((series) => {
+        if (series.data) {
+          series.data.forEach((val) => {
+            const v = Number(val)
+            if (!isNaN(v) && v > max) max = v
+          })
+        }
+      })
+      return max
     }
 
     /**
@@ -551,6 +564,26 @@ export default {
       } else {
         option.series = seriesData
         state.legend = legend
+      }
+
+      if (props.isComparisonActive) {
+        // 両方のデータセットから最大値を計算してY軸を揃える
+        const { seriesData: currentSeries } = geneData(props.data.list)
+        const { seriesData: comparisonSeries } = geneData(props.comparisonData.list)
+
+        const currentMax = getMaxFromSeries(currentSeries)
+        const compMax = getMaxFromSeries(comparisonSeries)
+        
+        let globalMax = Math.max(currentMax, compMax)
+        // Y軸最大値に5%の余白を追加
+        globalMax = globalMax * 1.05
+
+        if (globalMax > 0) {
+          option.yAxis = {
+            ...option.yAxis,
+            max: globalMax
+          }
+        }
       }
 
       option.xAxis.data = xAxisData
