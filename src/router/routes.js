@@ -713,6 +713,22 @@ const routes = [
     name: 'agreement',
     component: () => import('pages/agreement/index.vue')
   },
+  {
+    path: '/findPassword',
+    meta: {
+      title: 'パスワードを忘れた方'
+    },
+    name: 'findPassword',
+    component: () => import('pages/findPassword/index.vue')
+  },
+  {
+    path: '/findPasswordEdit',
+    meta: {
+      title: 'パスワードの再設定'
+    },
+    name: 'findPasswordEdit',
+    component: () => import('pages/findPasswordEdit/index.vue')
+  },
 
   // Always leave this as last one,
   // but you can also remove it

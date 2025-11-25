@@ -3,7 +3,8 @@
 </template>
 
 <script>
-import { defineComponent, onMounted } from 'vue'
+import { defineComponent, onMounted, watch, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 /**
@@ -12,11 +13,11 @@ import { ElMessage } from 'element-plus'
  * @return {Promise<any>}
  */
 function isScript404(url) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const xhr = new XMLHttpRequest()
     xhr.open('HEAD', url, false)
 
-    xhr.onreadystatechange = function () {
+    xhr.onreadystatechange = () => {
       if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 404) {
         resolve(true)
         return
@@ -64,8 +65,22 @@ window.addEventListener('error', handleError, true)
 
 export default defineComponent({
   name: 'App',
-  setup(prop, { emit }) {
+  setup() {
+    const route = useRoute()
+    const chatbotLoaded = ref(false)
+
     function loadChatbotScript() {
+      // Prevent loading chatbot multiple times
+      if (chatbotLoaded.value) {
+        return
+      }
+
+      // Check if current route is password reset page
+      const excludedRoutes = ['findPassword', 'findPasswordEdit']
+      if (route.name && excludedRoutes.includes(route.name)) {
+        return
+      }
+
       const script = document.createElement('script')
       script.type = 'module'
       if (process.env.ENV === 'prod' || process.env.ENV === 'pre') {
@@ -76,10 +91,25 @@ export default defineComponent({
       // スクリプトエラー時のハンドラーを設定
       script.onerror = handleError
       document.body.appendChild(script)
+      chatbotLoaded.value = true
     }
 
+    // Watch for route changes and load chatbot when route is ready
+    watch(
+      () => route.name,
+      (newRouteName) => {
+        if (newRouteName) {
+          loadChatbotScript()
+        }
+      },
+      { immediate: true }
+    )
+
     onMounted(() => {
-      loadChatbotScript()
+      // Fallback: try to load on mount if route is already available
+      if (route.name) {
+        loadChatbotScript()
+      }
     })
   }
 })
