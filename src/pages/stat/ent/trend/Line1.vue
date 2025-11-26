@@ -370,11 +370,31 @@ export default {
 
       // 大きい方の値を両方に適用
       const maxYAxis = Math.max(mainYAxisMax, compYAxisMax)
+      
+      // 大きい方のチャートからintervalを取得
+      let interval = null
+      if (mainYAxisMax >= compYAxisMax) {
+        if (typeof mainYAxisModel.axis.scale.getInterval === 'function') {
+          interval = mainYAxisModel.axis.scale.getInterval()
+        }
+      } else {
+        if (typeof compYAxisModel.axis.scale.getInterval === 'function') {
+          interval = compYAxisModel.axis.scale.getInterval()
+        }
+      }
+
       const mainOption = mainChart.getOption()
       mainOption.yAxis[0].max = maxYAxis
+      if (interval) {
+        mainOption.yAxis[0].interval = interval
+      }
       mainChart.setOption(mainOption)
+
       const compOption = compChart.getOption()
       compOption.yAxis[0].max = maxYAxis
+      if (interval) {
+        compOption.yAxis[0].interval = interval
+      }
       compChart.setOption(compOption)
     }
 
