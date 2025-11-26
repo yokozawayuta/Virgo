@@ -6,12 +6,12 @@
           <img src="~assets/img/logo.png" height="60" alt="Nint" />
         </a>
       </h1>
-      <h2>パスワードの再設定</h2>
+      <h2>{{ $t('login.resetPasswordTitle') }}</h2>
       <p style="margin: 0px">
-        新しいパスワードを半角英数字8-20文字で入力し、パスワード再設定ボタンを押してください。
+        {{ $t('login.resetPasswordDesc') }}
       </p>
       <p :style="{ color: state.errorTagColor }" id="errorTag">
-        ※パスワードは、英文字（大文字、小文字）、数字、記号の内、3種類以上を組み合わせて、8文字以上20文字以内で作成してください。
+        {{ $t('login.passwordRule') }}
       </p>
 
       <el-form
@@ -21,12 +21,14 @@
         @submit.prevent="handleSubmit"
       >
         <div class="form-content">
-          <label class="input-label" for="password">新しいパスワード</label>
+          <label class="input-label" for="password">
+            {{ $t('login.newPasswordLabel') }}
+          </label>
           <el-input
             v-model="state.password"
             type="password"
             id="password"
-            placeholder="新しいパスワードを入力してください"
+            :placeholder="$t('login.newPasswordPlaceholder')"
             maxlength="20"
             @input="updateStrength"
           />
@@ -37,7 +39,7 @@
 
         <div class="password-strength-container">
           <span class="fz-12">
-            パスワードの安全性：
+            {{ $t('login.passwordStrengthLabel') }}
             <span id="strength-text">{{ strengthText }}</span>
           </span>
           <div class="pass-strength">
@@ -49,13 +51,13 @@
 
         <div class="form-content">
           <label class="input-label" for="repassword">
-            新しいパスワード再入力
+            {{ $t('login.rePasswordLabel') }}
           </label>
           <el-input
             v-model="state.repassword"
             type="password"
             id="repassword"
-            placeholder="新しいパスワードを再入力してください"
+            :placeholder="$t('login.rePasswordPlaceholder')"
             maxlength="20"
             @keyup.enter="handleSubmit"
           />
@@ -71,16 +73,16 @@
             :disabled="state.loading"
             @click="handleSubmit"
           >
-            パスワード再設定
+            {{ $t('login.resetPasswordBtn') }}
             <i v-if="state.loading" class="fa fa-spinner wx_loading_icon"></i>
           </button>
         </div>
       </el-form>
 
       <p class="append-msg">
-        ※ メールアドレスがご不明な場合は担当営業または
+        {{ $t('login.contactSupport1') }}
         <a href="mailto:info@nint.jp" target="_blank">info@nint.jp</a>
-        までお問い合わせください。
+        {{ $t('login.contactSupport2') }}
       </p>
     </div>
   </div>
@@ -89,12 +91,14 @@
 <script>
 import { reactive, ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { findPasswordEdit } from '@/api/password'
 
 export default {
   name: 'FindPasswordEdit',
   setup() {
+    const { t } = useI18n()
     const route = useRoute()
     const router = useRouter()
     const formRef = ref(null)
@@ -112,9 +116,9 @@ export default {
     })
 
     const strengthText = computed(() => {
-      if (state.strength <= 1) return '弱'
-      if (state.strength === 2) return '中'
-      return '強'
+      if (state.strength <= 1) return t('login.strengthWeak')
+      if (state.strength === 2) return t('login.strengthMedium')
+      return t('login.strengthStrong')
     })
 
     const updateStrength = () => {
@@ -151,7 +155,7 @@ export default {
       const reg = /^[\w`~!@#$%^&*()\-_+={}[\]\\|/?<>.,:;'"]+$/g
 
       if (!state.password) {
-        state.passwordError = '※パスワードを入力してください'
+        state.passwordError = t('login.passwordRequired')
         return false
       }
 
@@ -170,12 +174,12 @@ export default {
       }
 
       if (!state.repassword) {
-        state.repasswordError = '※新しいパスワードを再入力してください'
+        state.repasswordError = t('login.rePasswordRequired')
         return false
       }
 
       if (state.repassword !== state.password) {
-        state.repasswordError = '※パスワードが一致しません。'
+        state.repasswordError = t('login.passwordMismatch')
         return false
       }
 
@@ -188,7 +192,7 @@ export default {
       }
 
       if (!state.id || !state.key) {
-        ElMessage.error('無効なリンクです')
+        ElMessage.error(t('login.invalidLink'))
         return
       }
 
@@ -203,28 +207,24 @@ export default {
 
         if (res?.data?.code === 20000) {
           if (res.data.success) {
-            ElMessage.success('パスワードを再設定しました')
+            ElMessage.success(t('login.resetSuccess'))
 
             // Redirected to the login page by default
             setTimeout(() => {
               router.push({ path: '/' })
             }, 1000)
           } else {
-            state.passwordError =
-              res.data.data.msg || 'パスワードの再設定に失敗しました'
-            ElMessage.error(
-              res.data.data.msg || 'パスワードの再設定に失敗しました'
-            )
+            state.passwordError = res.data.data.msg || t('login.resetFail')
+            ElMessage.error(res.data.data.msg || t('login.resetFail'))
           }
         } else {
-          state.passwordError = 'パスワードの再設定に失敗しました'
-          ElMessage.error('パスワードの再設定に失敗しました')
+          state.passwordError = t('login.resetFail')
+          ElMessage.error(t('login.resetFail'))
         }
       } catch (err) {
         console.error('Password reset error:', err)
-        state.passwordError =
-          'エラーが発生しました。しばらくしてから再度お試しください'
-        ElMessage.error('エラーが発生しました')
+        state.passwordError = t('login.errorOccurred')
+        ElMessage.error(t('login.errorOccurredToast'))
       } finally {
         state.loading = false
       }
@@ -236,7 +236,7 @@ export default {
       state.key = route.query.key || ''
 
       if (!state.id || !state.key) {
-        ElMessage.error('無効なリンクです')
+        ElMessage.error(t('login.invalidLink'))
       }
     })
 

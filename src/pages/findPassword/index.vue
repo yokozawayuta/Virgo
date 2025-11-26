@@ -6,11 +6,11 @@
           <img src="~assets/img/logo.png" height="60" alt="Nint" />
         </a>
       </h1>
-      <h2>パスワードを忘れた方</h2>
+      <h2>{{ $t('login.forgotPasswordTitle') }}</h2>
       <p>
-        登録済みのメールアドレスを入力の上、送信ボタンを押してください。
+        {{ $t('login.forgotPasswordDesc1') }}
         <br />
-        パスワード再設定リンクを送信いたします。リンクよりパスワードの再設定を行ってください。
+        {{ $t('login.forgotPasswordDesc2') }}
       </p>
 
       <el-form
@@ -20,12 +20,14 @@
         @submit.prevent="handleSubmit"
       >
         <div class="form-content">
-          <label class="input-label" for="email">メールアドレス</label>
+          <label class="input-label" for="email">
+            {{ $t('login.emailLabel') }}
+          </label>
           <el-input
             v-model="state.email"
             type="text"
             id="email"
-            placeholder="メールアドレスを入力してください"
+            :placeholder="$t('login.emailPlaceholder')"
             maxlength="100"
             @keyup.enter="handleSubmit"
           />
@@ -47,16 +49,16 @@
             :disabled="state.loading"
             @click="handleSubmit"
           >
-            送信
+            {{ $t('login.sendBtn') }}
             <i v-if="state.loading" class="fa fa-spinner wx_loading_icon"></i>
           </button>
         </div>
       </el-form>
 
       <p class="append-msg">
-        ※ メールアドレスがご不明な場合は担当営業または
+        {{ $t('login.contactSupport1') }}
         <a href="mailto:info@nint.jp" target="_blank">info@nint.jp</a>
-        までお問い合わせください。
+        {{ $t('login.contactSupport2') }}
       </p>
     </div>
   </div>
@@ -64,12 +66,14 @@
 
 <script>
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { findPassword } from '@/api/password'
 
 export default {
   name: 'FindPassword',
   setup() {
+    const { t } = useI18n()
     const formRef = ref(null)
     const state = reactive({
       email: '',
@@ -83,13 +87,13 @@ export default {
       state.successMessage = ''
 
       if (!state.email) {
-        state.emailError = '※メールアドレスを入力してください'
+        state.emailError = t('login.emailRequired')
         return false
       }
 
       const emailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
       if (!emailReg.test(state.email)) {
-        state.emailError = '※正しいメールアドレスを入力してください'
+        state.emailError = t('login.emailInvalid')
         return false
       }
 
@@ -111,24 +115,21 @@ export default {
 
         if (res?.data?.code === 20000) {
           if (res.data.success) {
-            state.successMessage =
-              '登録済みメールアドレスにパスワード再発行メールが送信されました'
+            state.successMessage = t('login.emailSentSuccess')
             state.email = ''
-            ElMessage.success('メールを送信しました')
+            ElMessage.success(t('login.emailSentToast'))
           } else {
-            state.emailError =
-              res.data.data.msg || '※メールの送信に失敗しました'
-            ElMessage.error(res.data.data.msg || 'メールの送信に失敗しました')
+            state.emailError = res.data.data.msg || t('login.emailSentFail')
+            ElMessage.error(res.data.data.msg || t('login.emailSentFailToast'))
           }
         } else {
-          state.emailError = '※メールの送信に失敗しました'
-          ElMessage.error('メールの送信に失敗しました')
+          state.emailError = t('login.emailSentFail')
+          ElMessage.error(t('login.emailSentFailToast'))
         }
       } catch (err) {
         console.error('Find password error:', err)
-        state.emailError =
-          '※エラーが発生しました。しばらくしてから再度お試しください'
-        ElMessage.error('エラーが発生しました')
+        state.emailError = t('login.errorOccurred')
+        ElMessage.error(t('login.errorOccurredToast'))
       } finally {
         state.loading = false
       }

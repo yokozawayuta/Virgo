@@ -2,6 +2,7 @@ import agreement from './agreement.js'
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
+import login from './login.js'
 import numUnit from './numUnit.js'
 import personal from './personal.js'
 import plan from './plan.js'
@@ -17,6 +18,7 @@ export default {
   ...dashboard,
   ...purchase,
   ...layout,
+  ...login,
   ...personal,
   ...plan,
   ...agreement,
