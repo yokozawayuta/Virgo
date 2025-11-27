@@ -389,6 +389,13 @@ export default {
         mainOption.yAxis[0].interval = interval
       }
       mainChart.setOption(mainOption)
+      // baseOptionにも反映させる（リサイズ時に維持するため）
+      mainChartInstance.mergeOption({
+        yAxis: {
+          max: maxYAxis,
+          interval: interval
+        }
+      })
 
       const compOption = compChart.getOption()
       compOption.yAxis[0].max = maxYAxis
@@ -396,6 +403,13 @@ export default {
         compOption.yAxis[0].interval = interval
       }
       compChart.setOption(compOption)
+      // baseOptionにも反映させる（リサイズ時に維持するため）
+      comparisonChartInstance.mergeOption({
+        yAxis: {
+          max: maxYAxis,
+          interval: interval
+        }
+      })
     }
 
     /**
@@ -621,6 +635,12 @@ export default {
         mergedOption.legend.selected[item.title] = item.isActive
       })
       mergedOption.animation = false
+      // Y軸の最大値と間隔をリセットして、自動スケーリングを有効にする
+      if (mergedOption.yAxis) {
+        delete mergedOption.yAxis.max
+        delete mergedOption.yAxis.interval
+      }
+
       mergedOption.yAxis = {
         ...mergedOption.yAxis,
         name:
