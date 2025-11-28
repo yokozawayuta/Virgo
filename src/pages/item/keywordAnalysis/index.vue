@@ -1,9 +1,15 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld :catalogTitle="catalogTitle" v-if="!form" />
+    <ItemBreadcrumbOld
+      :catalogTitle="catalogTitle"
+      :catalogId="catalogId"
+      :itemTitle="itemTitle"
+      v-if="!form"
+    />
     <Calculation
       :market="market"
       :syncLocal="true"
+      @change="windowReload"
       classType="save-to-local-type"
     ></Calculation>
     <!-- タブ -->
@@ -37,17 +43,22 @@
       <a class="stat-tab stat-tab-active" :href="url5" @click.prevent>
         <span>
           <font-awesome-icon :icon="['fas', 'chart-line']" />
-          キーワード分析
+          キーワード追跡
           <span class="new-badge">New!</span>
         </span>
       </a>
     </div>
 
     <div class="main-box item">
-      <!-- サブタブ（露出追跡中リスト / レコメンド検索） -->
-      <el-tabs v-model="activeTab" @tab-change="onTabChange">
+      <!-- サブタブ（露出追跡 / レコメンド検索） -->
+      <el-tabs
+        v-model="activeTab"
+        @update:modelValue="onTabChange"
+        @tab-change="onTabChange"
+        @tab-click="onTabClick"
+      >
         <!-- 露出追跡タブ -->
-        <el-tab-pane label="露出追跡中リスト" name="track">
+        <el-tab-pane label="検索順位モニタリング" name="track">
           <el-row :gutter="20">
             <el-col :span="3" class="thumb-col">
               <div class="thumb-box">
@@ -61,7 +72,7 @@
                   <div class="item-title" :title="itemTitle">{{ itemTitle }}</div>
                   <div class="item-shop" :title="shopTitle">{{ shopTitle }}</div>
                 </div>
-                <el-form label-width="150px" label-position="left" class="kw-form compact-form">
+                <el-form label-width="120px" label-position="left" class="kw-form compact-form" @submit.prevent>
                   <el-row :gutter="10">
                     <el-col :span="24">
                       <el-form-item label="ジャンル">
@@ -88,8 +99,17 @@
                           <NButton colorType="green" @click="onAddCombined" class="track-add-btn">
                             追加
                           </NButton>
+                          <NButton colorType="blue" @click="goToRecommendTab" class="track-recommend-btn">
+                            ジャンル頻出ワードからキーワードを探す
+                          </NButton>
                         </div>
                       </el-form-item>
+                      <div class="keyword-desc q-mt-sm text-grey-8" style="font-size: 12px; line-height: 1.5; margin-left: 120px;">
+                        <div>任意のキーワードにて、非ログイン状態でPCからモール内検索を行った際の、当該商品の表示順位が表現されます。</div>
+                        <div>各モール1ページ目のみ対象となり、2ページ目以降に当該ページが存在していた場合は圏外となります。</div>
+                        <div>登録後、翌日分から反映されます。</div>
+                        <div>枠数に限りがあるため、不要なキーワードは削除頂くことをお勧めします。</div>
+                      </div>
                     </el-col>
                   </el-row>
                 </el-form>
@@ -97,14 +117,38 @@
             </el-col>
           </el-row>
 
-          <ResultFrame>
+          <div class="result-header-custom">
+            <q-icon name="fas fa-tachometer-alt"></q-icon>
+            <span>{{ $t('$result') }}</span>
+            <NButton 
+              colorType="blue" 
+              class="all-keywords-btn" 
+              @click="openAllKeywordsList"
+            >
+              すべてのキーワード一覧
+            </NButton>
+          </div>
+          <div class="result-main">
             <ChartFrame>
               <template #title>
                 <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
                 追跡キーワード一覧
                 <div class="title-stats-inline">
-                  <div>商品分析枠数(10/500)</div>
-                  <div>露出追跡枠数(10/25)</div>
+                  <div>キーワード追跡枠数({{ keywordCount }}/{{ keywordLimit }})</div>
+                </div>
+              </template>
+              <template #btns>
+                <div class="q-mr-xs">
+                  <NButton colorType="white" class="btn" @click="onDownloadTrack('xls')">
+                    <q-icon class="fas fa-download q-mr-xs"></q-icon>
+                    XLS DL
+                  </NButton>
+                </div>
+                <div class="q-mr-md">
+                  <NButton colorType="white" class="btn" @click="onDownloadTrack('csv')">
+                    <q-icon class="fas fa-download q-mr-xs"></q-icon>
+                    CSV DL
+                  </NButton>
                 </div>
               </template>
               <template #dl-info>
@@ -127,11 +171,11 @@
                 </div>
               </template>
             </ChartFrame>
-          </ResultFrame>
+          </div>
         </el-tab-pane>
 
         <!-- レコメンド検索タブ -->
-        <el-tab-pane label="キーワードレコメンド" name="recommend">
+        <el-tab-pane label="ジャンル頻出ワード" name="recommend">
           <el-row :gutter="20">
             <el-col :span="3" class="thumb-col">
               <div class="thumb-box">
@@ -139,13 +183,13 @@
                 <div v-else class="thumb thumb--placeholder"></div>
               </div>
             </el-col>
-            <el-col :span="13">
+            <el-col :span="21">
               <ConditionFrame title="検索" icon="fas fa-sliders-h">
                 <div class="item-meta item-meta--inline q-mb-sm">
                   <div class="item-title" :title="itemTitle">{{ itemTitle }}</div>
                   <div class="item-shop" :title="shopTitle">{{ shopTitle }}</div>
                 </div>
-                <el-form label-width="190px" label-position="left" class="kw-form compact-form">
+                <el-form label-width="120px" label-position="left" class="kw-form compact-form">
                   <el-row :gutter="10">
                     <el-col :span="24">
                       <el-form-item label="ジャンル">
@@ -198,37 +242,11 @@
                       </el-form-item>
                     </el-col>
                   </el-row>
+                  <div class="keyword-desc q-mt-sm text-grey-8" style="font-size: 12px; line-height: 1.5;">
+                    <div>当該アイテムが所属するジャンルで前月売上Top300アイテムの”商品名”を分解し頻出のワードを表示しています。</div>
+                    <div>キーワード検索欄に文字列を入力すると、当該の文字列を含むキーワードが表示されます。</div>
+                  </div>
                 </el-form>
-              </ConditionFrame>
-            </el-col>
-            <el-col :span="8">
-              <ConditionFrame title="商品への追跡キーワード追加" icon="fas fa-folder">
-                <div class="keyword-note">※検索してチェックをつけたキーワードを商品に追加します。</div>
-                <div class="folder-row q-mb-sm">
-                  <NSelectAddNewFolder
-                    v-model="selectedFolder"
-                    :dataList="folderOptions"
-                    class="folder-select"
-                    @openModal="openCreate"
-                  />
-                  <NButton
-                    v-if="selectedFolder && !itemTrackedInFolder"
-                    colorType="blue"
-                    @click="onAddItemToFolder"
-                    class="folder-inline-btn"
-                  >
-                    商品をフォルダに追加
-                  </NButton>
-                </div>
-                <div class="folder-status q-mb-sm" v-if="selectedFolder">
-                  <span v-if="itemTrackedInFolder">この商品はフォルダに追加済みです。</span>
-                  <span v-else>このフォルダに商品が追加されていません。追跡を開始してください。</span>
-                </div>
-                <div class="folder-row">
-                  <NButton colorType="green" @click="onAddToFolder" class="full-width-btn">
-                    キーワードを商品に追加
-                  </NButton>
-                </div>
               </ConditionFrame>
             </el-col>
           </el-row>
@@ -238,6 +256,30 @@
               <template #title>
                 <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
                 キーワード一覧
+                <div class="title-stats-inline">
+                  <div>キーワード追跡枠数({{ keywordCount }}/{{ keywordLimit }})</div>
+                </div>
+              </template>
+              <template #btns>
+                <div class="q-mr-xs">
+                  <NButton colorType="white" class="btn" @click="onDownloadRecommend('xls')">
+                    <q-icon class="fas fa-download q-mr-xs"></q-icon>
+                    XLS DL
+                  </NButton>
+                </div>
+                <div class="q-mr-md">
+                  <NButton colorType="white" class="btn" @click="onDownloadRecommend('csv')">
+                    <q-icon class="fas fa-download q-mr-xs"></q-icon>
+                    CSV DL
+                  </NButton>
+                </div>
+              </template>
+              <template #dl-info>
+                <div class="title-header-actions">
+                  <NButton colorType="green" @click="onAddToFolder" class="add-keyword-btn">
+                    チェックしたキーワードを商品に追加
+                  </NButton>
+                </div>
               </template>
               <template #content>
                 <div class="table-content" v-loading2="recommendLoading">
@@ -248,6 +290,8 @@
                     :tableData="recommendTableData"
                     :tableName="recommendTableName"
                     :multipleSelect="true"
+                    :row-class-name="getRecommendRowClass"
+                    :selectable="isRecommendRowSelectable"
                   />
                 </div>
               </template>
@@ -263,18 +307,21 @@
 </template>
 
 <script>
-import { defineComponent, toRefs, reactive, onMounted, computed, ref, watch } from 'vue'
+import { defineComponent, toRefs, reactive, onMounted, computed, ref, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
-import { getItemInfo, getCatalogs, getItemList, getItemTrendDetail, getKeywordRecommend, setKeywordTrack, getItemKeywordTrackList, delKeywordTrack, addCatalog, RESPONSE_CODE_SUCCESS, setTrackItem } from '@/api/item'
+import { getItemInfo, getCatalogs, getItemList, getItemTrendDetail, getKeywordRecommend, setKeywordTrack, getItemKeywordTrackList, delKeywordTrack, addCatalog, RESPONSE_CODE_SUCCESS, noticeItems } from '@/api/item'
 import { getAllParentTitle } from '@/api/genre'
 import { ConditionFrame, NButton, ChartFrame, ResultFrame, NTable } from '@/components/'
-import NSelectAddNewFolder from '@/components/form/NSelectAddNewFolder.vue'
+
 import CreateFolderModal from '@/components/form/CreateFolderModal.vue'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import Calculation from '@/components/Calculation'
 import { initDate } from '@/pages/shop/commonJs/date.js'
+
+import { $t } from '@/boot/i18n'
+import { numFormat, downloadCsv, downloadExcel } from '@/util/'
 
 export default defineComponent({
   name: 'itemKeywordAnalysis',
@@ -286,7 +333,7 @@ export default defineComponent({
     ResultFrame,
     NButton,
     NTable,
-    NSelectAddNewFolder,
+
     CreateFolderModal
   },
   setup() {
@@ -391,7 +438,7 @@ export default defineComponent({
       trackSampleRow: {
         __sample: true,
         keyword: 'サンプルキーワード',
-        words_count: 3,
+        words_count: 1,
         last_spider_time: '2024-01-01 00:00:00',
         rank_ads: '-',
         rank_normal: '-'
@@ -400,8 +447,14 @@ export default defineComponent({
       folderOptions: [],
       selectedFolder: '',
       itemTrackedInFolder: false,
+      itemTrackedInAnyFolder: false,
       trackSelectedFolder: '',
-      showCreateModal: false
+      showCreateModal: false,
+      // Dynamic counts for display
+      keywordCount: 0,
+      keywordLimit: 25,
+      itemCount: 0,
+      itemLimit: 500
     })
     const recommendTableRef = ref(null)
     const trackTableRef = ref(null)
@@ -419,24 +472,48 @@ export default defineComponent({
       ui.trackTableData.length > 0 ? ui.trackTableData : [ui.trackSampleRow]
     )
 
-    const onTabChange = (tabName) => {
+    const normalizeTabName = (tab) => {
+      if (typeof tab === 'string' || typeof tab === 'number') return String(tab)
+      return tab?.props?.name || tab?.paneName?.value || tab?.paneName || tab?.name || ''
+    }
+
+    const onTabChange = (tab) => {
+      const tabName = normalizeTabName(tab)
+      if (!tabName) return
+
+      if (ui.activeTab !== tabName) {
+        ui.activeTab = tabName
+      }
+
       // Update URL query parameter
-      const query = { ...route.query, tab: tabName }
-      router.replace({ query })
+      if (route.query?.tab !== tabName) {
+        const query = { ...route.query, tab: tabName }
+        router.replace({ query })
+      }
       
       // Fetch track keywords when switching to track tab
       if (tabName === 'track') {
         fetchTrackKeywords()
+      } else if (tabName === 'recommend') {
+        onSearchRecommend()
       }
+    }
+
+    const onTabClick = (pane) => {
+      const tabName = normalizeTabName(pane)
+      if (tabName) onTabChange(tabName)
     }
 
     // Watch for tab changes from URL
     watch(() => route.query?.tab, (newTab) => {
-      if (newTab && newTab !== ui.activeTab) {
+      if (!newTab) return
+      if (newTab !== ui.activeTab) {
         ui.activeTab = newTab
-        if (newTab === 'track') {
-          fetchTrackKeywords()
-        }
+      }
+      if (newTab === 'track') {
+        fetchTrackKeywords()
+      } else if (newTab === 'recommend') {
+        onSearchRecommend()
       }
     })
 
@@ -447,9 +524,17 @@ export default defineComponent({
       }
     })
 
+
+
+    // Function to check if row is selectable
+    const isRecommendRowSelectable = (row) => {
+      // Return true (selectable) if NOT traced
+      return !row.is_traced
+    }
+
     const buildRecommendTable = () => {
       ui.recommendTableName = [
-        { type: 'selection', width: 40, fixed: 'left' },
+        { type: 'selection', width: 60, fixed: 'left', selectable: isRecommendRowSelectable },
         { label: 'キーワード', prop: 'keyword', minWidth: 140, align: 'left', fixed: 'left' },
         {
           label: '検索トレンド',
@@ -462,35 +547,46 @@ export default defineComponent({
             const q = encodeURIComponent(kw)
             const url = `https://trends.google.com/trends/explore?hl=ja&geo=JP&q=${q}`
             return (
-              <a href={url} target="_blank" rel="noopener" title="Google Trends で見る">
+              <NButton
+                colorType="white"
+                size="small"
+                onClick={() => window.open(url, '_blank')}
+                title="Google Trends で見る"
+              >
                 Google Trends
-              </a>
+              </NButton>
             )
           }
         },
-        { label: '商品数', prop: 'item_count', minWidth: 80, align: 'right' },
+        { label: '商品数', prop: 'item_count', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.item_count) },
         {
-          label: '直近30日',
-          minWidth: 160,
+          label: $t('$lastSaleAll2'),
+          minWidth: 480,
           children: [
-            { label: '売上', prop: 'last30_sales', minWidth: 80, align: 'right' },
-            { label: '販売量', prop: 'last30_num', minWidth: 80, align: 'right' }
-          ]
-        },
-        {
-          label: '直近14日',
-          minWidth: 160,
-          children: [
-            { label: '売上', prop: 'last14_sales', minWidth: 80, align: 'right' },
-            { label: '販売量', prop: 'last14_num', minWidth: 80, align: 'right' }
-          ]
-        },
-        {
-          label: '直近7日',
-          minWidth: 160,
-          children: [
-            { label: '売上', prop: 'last7_sales', minWidth: 80, align: 'right' },
-            { label: '販売量', prop: 'last7_num', minWidth: 80, align: 'right' }
+            {
+              label: '直近7日',
+              minWidth: 160,
+              children: [
+                { label: '売上', prop: 'last7_sales', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(Math.round(scope.last7_sales / 1000)) },
+                { label: '販売量', prop: 'last7_num', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.last7_num) }
+              ]
+            },
+            {
+              label: '直近14日',
+              minWidth: 160,
+              children: [
+                { label: '売上', prop: 'last14_sales', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(Math.round(scope.last14_sales / 1000)) },
+                { label: '販売量', prop: 'last14_num', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.last14_num) }
+              ]
+            },
+            {
+              label: '直近30日',
+              minWidth: 160,
+              children: [
+                { label: '売上', prop: 'last30_sales', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(Math.round(scope.last30_sales / 1000)) },
+                { label: '販売量', prop: 'last30_num', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.last30_num) }
+              ]
+            }
           ]
         }
       ]
@@ -498,7 +594,7 @@ export default defineComponent({
 
     const buildTrackTable = () => {
       ui.trackTableName = [
-        { type: 'selection', width: 40, fixed: 'left' },
+        { type: 'selection', width: 60, fixed: 'left' },
         { label: 'キーワード', prop: 'keyword', minWidth: 140, align: 'left', fixed: 'left' },
         {
           label: '単語の数',
@@ -510,19 +606,36 @@ export default defineComponent({
           label: '最新取得日時',
           prop: 'last_spider_time',
           minWidth: 150,
-          align: 'left'
+          align: 'left',
+          render: (h, scope) => {
+            return scope.last_spider_time || '取得中'
+          }
         },
         {
-          label: '<PR>サーチ広告表示順位',
+          label: '<PR>サーチ広告表示順位(PC)',
           prop: 'rank_ads',
           minWidth: 170,
-          align: 'right'
+          align: 'right',
+          render: (h, scope) => {
+            const val = scope.rank_ads
+            if (val === null || val === undefined || val === '' || val === '0' || val === 0 || val === '-') {
+              return '圏外(2ページ目以降)'
+            }
+            return val
+          }
         },
         {
           label: '<organic>直近表示順位',
           prop: 'rank_normal',
           minWidth: 150,
-          align: 'right'
+          align: 'right',
+          render: (h, scope) => {
+            const val = scope.rank_normal
+            if (val === null || val === undefined || val === '' || val === '0' || val === 0 || val === '-') {
+              return '圏外(2ページ目以降)'
+            }
+            return val
+          }
         },
         {
           label: '操作',
@@ -600,7 +713,7 @@ export default defineComponent({
         const list = res?.data?.list || []
         ui.folderOptions = list.map((x) => ({ label: x.catalog_title, value: x.catalog_id }))
         const catalogIdFromRoute = route.query?.catalogId
-        const matchedFolder = ui.folderOptions.find((f) => f.value === catalogIdFromRoute)
+        const matchedFolder = ui.folderOptions.find((f) => String(f.value) === String(catalogIdFromRoute))
         if (matchedFolder) {
           ui.selectedFolder = matchedFolder.value
           ui.trackSelectedFolder = matchedFolder.value
@@ -608,33 +721,75 @@ export default defineComponent({
           ui.selectedFolder = ui.folderOptions[0].value
           ui.trackSelectedFolder = ui.folderOptions[0].value
         }
+        if (!matchedFolder && String(catalogIdFromRoute || '0') === '0') {
+          await checkItemInAnyFolder()
+        }
       } catch (e) {
         // ignore
       }
     }
 
     const fetchItemsInFolder = async () => {
+      console.info('[DEBUG] fetchItemsInFolder called, selectedFolder:', ui.selectedFolder)
       if (!ui.selectedFolder) {
         ui.itemTrackedInFolder = false
         return
       }
       
       try {
-        const { data: res } = await getItemList({
+        const params = {
           market: state.market,
           catalog_id: ui.selectedFolder,
           page: 1,
           page_size: 1000
-        })
+        }
+        console.info('[DEBUG] getItemList params:', params)
+        const { data: res } = await getItemList(params)
+        console.info('[DEBUG] getItemList response:', res)
         
         const list = res?.data?.list || []
         const currentItem = decodeURIComponent(currentCode || '')
+        console.info('[DEBUG] Looking for currentItem:', currentItem, 'in list of', list.length, 'items')
         ui.itemTrackedInFolder = Array.isArray(list)
           ? list.some((item) => item.unique_item_code === currentItem)
           : false
+        if (ui.itemTrackedInFolder) {
+          ui.itemTrackedInAnyFolder = true
+        }
+        console.info('[DEBUG] itemTrackedInFolder:', ui.itemTrackedInFolder)
       } catch (e) {
         console.error('[ERROR] Failed to fetch items:', e)
         ui.itemTrackedInFolder = false
+      }
+    }
+
+    const checkItemInAnyFolder = async () => {
+      try {
+        if (!ui.folderOptions.length) return
+        const currentItem = decodeURIComponent(currentCode || '')
+        if (!currentItem) return
+
+        ui.itemTrackedInAnyFolder = false
+        for (const folder of ui.folderOptions) {
+          const params = {
+            market: state.market,
+            catalog_id: folder.value,
+            page: 1,
+            page_size: 1000
+          }
+          const { data: res } = await getItemList(params)
+          const list = res?.data?.list || []
+          if (Array.isArray(list) && list.some((item) => item.unique_item_code === currentItem)) {
+            ui.itemTrackedInAnyFolder = true
+            if (!route.query?.catalogId || String(route.query?.catalogId) === '0') {
+              ui.selectedFolder = folder.value
+              ui.trackSelectedFolder = folder.value
+            }
+            return
+          }
+        }
+      } catch (e) {
+        console.error('[ERROR] Failed to check item in any folder:', e)
       }
     }
 
@@ -666,6 +821,9 @@ export default defineComponent({
               rank_normal: it.rank_normal ?? ''
             }))
           : []
+        // Update counts from response
+        if (res?.data?.notice_keyword_limit !== undefined) ui.keywordLimit = res.data.notice_keyword_limit
+        if (res?.data?.notice_keyword_count !== undefined) ui.keywordCount = res.data.notice_keyword_count
       } catch (e) {
         console.error('[ERROR] Failed to fetch track keywords:', e)
         ui.trackTableData = []
@@ -678,6 +836,11 @@ export default defineComponent({
     const onSearchRecommend = async () => {
       ui.recommendLoading = true
       try {
+        // Ensure track keywords are loaded for checking is_traced
+        if (ui.trackTableData.length === 0) {
+            await fetchTrackKeywords()
+        }
+
         const params = {
           unique_item_code: decodeURIComponent(currentCode || ''),
           market: state.market,
@@ -689,6 +852,14 @@ export default defineComponent({
         const { data: res } = await getKeywordRecommend(params)
         console.info('[DEBUG] RESP /api/item/get-keyword-recommend:', res)
         const list = res?.data?.list || []
+
+        // Update counts from response
+        if (res?.data?.notice_keyword_limit !== undefined) ui.keywordLimit = res.data.notice_keyword_limit
+        if (res?.data?.notice_keyword_count !== undefined) ui.keywordCount = res.data.notice_keyword_count
+        
+        // Create a Set of tracked keywords for efficient lookup
+        const trackedKeywords = new Set(ui.trackTableData.map(t => t.keyword))
+
         ui.recommendTableData = Array.isArray(list)
           ? list.map((it) => {
               const pick = (...keys) => {
@@ -698,8 +869,12 @@ export default defineComponent({
                 }
                 return 0
               }
+              const keyword = Array.isArray(it.words) ? it.words.join(' ') : it.keyword || ''
+              // Check API's is_traced OR client-side tracked keywords match
+              const isTraced = (it.is_traced ?? false) || trackedKeywords.has(keyword)
+
               return {
-                keyword: Array.isArray(it.words) ? it.words.join(' ') : it.keyword || '',
+                keyword: keyword,
                 trend: '',
                 last30_sales: pick('last_30_days_sales', 'last30_days_sales', 'last_30_sales'),
                 last30_num: pick('last_30_days_num', 'last30_days_num', 'last_30_num'),
@@ -708,13 +883,25 @@ export default defineComponent({
                 last7_sales: pick('last_7_days_sales', 'last7_days_sales', 'last_7_sales'),
                 last7_num: pick('last_7_days_num', 'last7_days_num', 'last_7_num'),
                 item_count: pick('item_count', 'item_cnt'),
-                is_traced: it.is_traced ?? false,
+                is_traced: isTraced,
                 words_count: pick('words_count', 'wordsLength'),
                 words_hash_id: it.words_hash_id,
                 raw_words: it.words
               }
             })
           : []
+          
+        // Auto-check traced rows for visual clarity
+        nextTick(() => {
+          const table = recommendTableRef.value?.TableRef
+          if (!table) return
+          table.clearSelection?.()
+          ui.recommendTableData.forEach((row) => {
+            if (row.is_traced) {
+              table.toggleRowSelection(row, true)
+            }
+          })
+        })
       } catch (e) {
         ui.recommendTableData = []
       } finally {
@@ -722,16 +909,84 @@ export default defineComponent({
       }
     }
 
+    const onDownloadRecommend = (type) => {
+      const header = [
+        'キーワード',
+        'item_code',
+        '商品数',
+        '最近7日売上指数（千円）',
+        '最近7日販売数量（個数）',
+        '最近14日売上指数（千円）',
+        '最近14日販売数量（個数）',
+        '最近30日売上指数（千円）',
+        '最近30日販売数量（個数）'
+      ]
+      const rows = ui.recommendTableData.map((r) => [
+        r.keyword,
+        (decodeURIComponent(currentCode || '')).split('@').pop(),
+        r.item_count,
+        Math.round(r.last7_sales / 1000),
+        r.last7_num,
+        Math.round(r.last14_sales / 1000),
+        r.last14_num,
+        Math.round(r.last30_sales / 1000),
+        r.last30_num
+      ])
+      if (type === 'xls') downloadExcel([header, ...rows])
+      else downloadCsv([header, ...rows])
+    }
+
+    const onDownloadTrack = (type) => {
+      const header = [
+        'キーワード',
+        'item_code',
+        '単語の数',
+        '最新取得日時',
+        '<PR>サーチ広告表示順位(PC)',
+        '<organic>直近表示順位'
+      ]
+      
+      const formatRank = (val) => {
+        if (val === null || val === undefined || val === '' || val === '0' || val === 0 || val === '-') {
+          return '圏外(2ページ目以降)'
+        }
+        return val
+      }
+
+      const rows = ui.trackTableData.map((r) => [
+        r.keyword,
+        (decodeURIComponent(currentCode || '')).split('@').pop(),
+        r.words_count,
+        r.last_spider_time || '取得中',
+        formatRank(r.rank_ads),
+        formatRank(r.rank_normal)
+      ])
+
+      if (type === 'xls') downloadExcel([header, ...rows])
+      else downloadCsv([header, ...rows])
+    }
+
     const onAddToFolder = async () => {
       try {
+        console.info('[DEBUG] onAddToFolder called')
+        console.info('[DEBUG] recommendTableRef:', recommendTableRef?.value)
         const rows = recommendTableRef?.value?.getSelectionRows?.() || []
-        const keywords = rows.map((r) => r.keyword).filter(Boolean)
+        console.info('[DEBUG] Selected rows:', rows)
+        const keywords = Array.from(
+          new Set(
+            rows
+              .filter((r) => !r.is_traced)
+              .map((r) => r.keyword)
+              .filter(Boolean)
+          )
+        )
+        console.info('[DEBUG] Keywords to add:', keywords)
         
         if (!ui.selectedFolder) {
           ElMessage.warning('フォルダを選択してください')
           return
         }
-        if (!ui.itemTrackedInFolder) {
+        if (!ui.itemTrackedInFolder && !ui.itemTrackedInAnyFolder) {
           ElMessage.warning('先に商品をフォルダに追加してください')
           return
         }
@@ -751,9 +1006,20 @@ export default defineComponent({
         console.info('[DEBUG] RESP /item/set-keyword-track:', res)
         
         if (res?.code === RESPONSE_CODE_SUCCESS) {
-          ElMessage.success(`${keywords.length}件のキーワードを追加しました`)
+          const registered = res?.data?.registered
+          const skipped = res?.data?.skipped
+          const addedCount = Array.isArray(registered) ? registered.length : keywords.length
+          const skippedCount = Array.isArray(skipped) ? skipped.length : 0
+          const message = skippedCount > 0
+            ? `${addedCount}件のキーワードを追加しました（既に登録済み: ${skippedCount}件）`
+            : `${addedCount}件のキーワードを追加しました`
+          ElMessage.success(message)
           // Clear selection
           recommendTableRef?.value?.clearSelection?.()
+          // Switch to track tab to show the updated list
+          if (ui.activeTab === 'recommend') {
+            onTabChange('track')
+          }
         } else {
           ElMessage.error(res?.message || '追加に失敗しました')
         }
@@ -764,27 +1030,30 @@ export default defineComponent({
     }
     const onAddItemToFolder = async () => {
       try {
+        console.info('[DEBUG] onAddItemToFolder called')
+        console.info('[DEBUG] selectedFolder:', ui.selectedFolder)
         if (!ui.selectedFolder) {
           ElMessage.warning('フォルダを選択してください')
           return
         }
         const uniqueItemCode = decodeURIComponent(currentCode || '')
+        console.info('[DEBUG] uniqueItemCode:', uniqueItemCode)
         const payload = {
           market: state.market,
-          catalog_id: ui.selectedFolder,
-          unique_item_code: uniqueItemCode,
           unique_item_codes: [uniqueItemCode],
-          item_code: route.query?.item_code,
-          platform_shop_code: route.query?.platform_shop_code,
-          type_local: route.query?.type_local
+          catalog_id: String(ui.selectedFolder)
         }
-        console.info('[DEBUG] POST /api/item/set-track-item payload:', payload)
-        const { data: res } = await setTrackItem(payload)
-        console.info('[DEBUG] RESP /api/item/set-track-item:', res)
-        if (res?.code === RESPONSE_CODE_SUCCESS) {
+        console.info('[DEBUG] POST /api/item/notice-items payload:', payload)
+        const { data: res } = await noticeItems(payload)
+        console.info('[DEBUG] RESP /api/item/notice-items:', res)
+        if (res?.data?.success > 0) {
           ElMessage.success('商品をフォルダに追加しました')
           ui.itemTrackedInFolder = true
           // Re-check folder contents to keep state in sync
+          fetchItemsInFolder()
+        } else if (res?.code === RESPONSE_CODE_SUCCESS && res?.data?.success === 0) {
+          ElMessage.warning('この商品は既にフォルダに追加されています')
+          ui.itemTrackedInFolder = true
           fetchItemsInFolder()
         } else {
           ElMessage.error(res?.message || '商品の追加に失敗しました')
@@ -797,12 +1066,21 @@ export default defineComponent({
 
     const onAddCombined = async () => {
       try {
-        const rows = (trackTableRef?.value?.getSelectionRows?.() || []).filter(
-          (r) => !r.__sample
-        )
+        let rows = []
+        // Get selection based on active tab
+        if (ui.activeTab === 'recommend') {
+            // NTable exposes getSelectionRows directly
+            rows = recommendTableRef.value?.getSelectionRows?.() || []
+        } else {
+            rows = trackTableRef?.value?.getSelectionRows?.() || []
+            // Filter sample data if checking track table
+            rows = rows.filter((r) => !r.__sample)
+        }
+
         let keywords = rows.map((r) => r.keyword).filter(Boolean)
         const extra = (ui.trackKeyword || '').trim()
         if (extra) keywords = Array.from(new Set([extra, ...keywords]))
+        
         if (!ui.trackSelectedFolder) {
           ElMessage.warning('フォルダを選択してください')
           return
@@ -831,7 +1109,16 @@ export default defineComponent({
           // Refresh the track keywords list
           await fetchTrackKeywords()
           ElMessage.success('キーワードを追加しました')
-          ui.trackKeyword = ''
+           ui.trackKeyword = ''
+
+          // If on recommend tab, switch to track tab
+          if (ui.activeTab === 'recommend') {
+             ui.activeTab = 'track'
+             router.replace({ query: { ...route.query, tab: 'track' } })
+             // Also clear selection on recommend table to avoid confusion when returning?
+             // Actually fetchTrackKeywords + onSearchRecommend (when returning) will re-sync selection
+             // But immediate switch implies we want to see the new keywords providing they are now tracked.
+          }
         } else {
           ElMessage.error(res?.message || '追加に失敗しました')
         }
@@ -882,6 +1169,7 @@ export default defineComponent({
         platform_shop_code: route.query?.platform_shop_code,
         item_code: route.query?.item_code,
         type_local: route.query?.type_local,
+        unique_item_code: decodeURIComponent(currentCode || ''),
         kw
       }
       if (evt && (evt.ctrlKey || evt.metaKey)) {
@@ -925,19 +1213,49 @@ export default defineComponent({
       }
     }
 
+
+
     onMounted(() => {
       buildRecommendTable()
       buildTrackTable()
       fetchItem()
-      fetchFolders().then(() => {
-        // Fetch track keywords if on track tab
-        if (ui.activeTab === 'track') {
-          fetchTrackKeywords()
+      fetchFolders().then(async () => {
+        // Run initial recommend search with empty keyword only if tab is recommend
+        if (ui.activeTab === 'recommend') {
+          onSearchRecommend()
         }
       })
-      // Run initial recommend search with empty keyword
-      onSearchRecommend()
     })
+
+    const windowReload = () => {
+      if (ui.activeTab === 'recommend') {
+        onSearchRecommend()
+      } else if (ui.activeTab === 'track') {
+        fetchTrackKeywords()
+      }
+    }
+
+    // Function to navigate to recommend tab
+    const goToRecommendTab = () => {
+      onTabChange('recommend')
+      onSearchRecommend()
+    }
+
+    // Function to open all keywords list in new tab
+    const openAllKeywordsList = () => {
+      const url = `${process.env.BASEURL}/v/item/itemListTrack?Cpage=${state.market}&catalogId=0&type=keyword`
+      window.open(url, '_blank')
+    }
+
+    // Function to get row class for recommend table
+    const getRecommendRowClass = ({ row }) => {
+      if (row.is_traced) {
+        return 'traced-row'
+      }
+      return ''
+    }
+
+
 
     return {
       ...toRefs(state),
@@ -955,7 +1273,15 @@ export default defineComponent({
       handleCreateFolder,
       recommendTableRef,
       trackTableRef,
-      trackTableDisplay
+      onDownloadTrack,
+      onDownloadRecommend,
+      trackTableDisplay,
+      goToRecommendTab,
+      onTabClick,
+      openAllKeywordsList,
+      getRecommendRowClass,
+      isRecommendRowSelectable,
+      windowReload
     }
   }
 })
@@ -1084,6 +1410,28 @@ export default defineComponent({
   font-weight: normal;
   vertical-align: middle;
 }
+.title-row-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+.all-keywords-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-left: 8px;
+}
+.result-header-custom {
+  display: flex;
+  align-items: center;
+  color: #777;
+  font-size: 18px;
+  margin: 10px 0 10px 1px;
+  gap: 8px;
+}
+.result-main {
+  // Wrapper for main content
+}
 .delete-btn {
   flex-shrink: 0;
   :deep(button) {
@@ -1139,5 +1487,10 @@ export default defineComponent({
   margin-left: 6px;
   vertical-align: middle;
   line-height: 1.2;
+}
+
+// Traced row style for recommend table
+:deep(.el-table .traced-row) {
+  color: #999;
 }
 </style>

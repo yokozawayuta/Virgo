@@ -53,11 +53,11 @@
         </NButton>
         <NButton
           v-if="market !== 'amazon'"
-          id="title-track-btn"
+          id="keyword-track-btn"
           type="default"
           class="link-btn"
           colorType="blue"
-          @click="linkTo('itemListTracks', { catalogId: 0, type: 'title' })"
+          @click="linkTo('itemListTracks', { catalogId: 0, type: 'keyword' })"
         >
           {{ $t('$itemListTrackKeyword') }}
         </NButton>

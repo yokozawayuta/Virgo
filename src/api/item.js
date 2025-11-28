@@ -31,7 +31,8 @@ export const ITEM_URL = {
   SET_KEYWORD_TRACK: 'item/set-keyword-track',
   GET_KEYWORD_TRACK_LIST: 'item/get-keyword-track-list',
   GET_ITEM_KEYWORD_TRACK_LIST: 'item/get-item-keyword-track-list',
-  DEL_KEYWORD_TRACK: 'item/del-keyword-track'
+  DEL_KEYWORD_TRACK: 'item/del-keyword-track',
+  GET_KEYWORD_TRACK_METRICS: 'item/get-keyword-track-metrics'
 }
 export const RESPONSE_CODE_SUCCESS = 20000
 
@@ -185,3 +186,8 @@ export function getItemKeywordTrackList(params) {
 export function delKeywordTrack(params) {
   return _post(ITEM_URL.DEL_KEYWORD_TRACK, params)
 }
+
+export function getKeywordTrackMetrics(params) {
+  return _post(ITEM_URL.GET_KEYWORD_TRACK_METRICS, params)
+}
+

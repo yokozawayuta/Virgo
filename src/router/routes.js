@@ -93,11 +93,7 @@ const routes = [
             name: 'searchItem',
             component: () => import('pages/item/searchItem/index.vue')
           },
-          {
-            path: 'searchKeyword',
-            name: 'searchKeyword',
-            component: () => import('pages/item/searchKeyword/index.vue')
-          },
+
           {
             path: 'trend',
             name: 'itemTrend',
@@ -203,10 +199,7 @@ const routes = [
                 path: 'search',
                 redirect: { name: 'searchItem', query: { Cpage: 'yahoo' } }
               },
-              {
-                path: 'searchKeyword',
-                redirect: { name: 'searchKeyword', query: { Cpage: 'yahoo' } }
-              },
+
               {
                 path: 'trend',
                 redirect: { name: 'itemTrend', query: { Cpage: 'yahoo' } }
@@ -311,10 +304,7 @@ const routes = [
                 path: 'search',
                 redirect: { name: 'searchItem', query: { Cpage: 'amazon' } }
               },
-              {
-                path: 'searchKeyword',
-                redirect: { name: 'searchKeyword', query: { Cpage: 'amazon' } }
-              },
+
               {
                 path: 'trend',
                 redirect: { name: 'itemTrend', query: { Cpage: 'amazon' } }

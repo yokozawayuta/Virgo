@@ -29,13 +29,14 @@
       </span>
     </a>
     <a
+      v-if="state.isItemInAnyFolder"
       class="stat-tab link"
       @click.prevent="linkTo('itemKeywordAnalysis', $event)"
       :href="state.url5"
     >
       <span>
         <font-awesome-icon :icon="['fas', 'chart-line']" />
-        キーワード分析
+        キーワード追跡
         <span class="new-badge">New!</span>
       </span>
     </a>
@@ -50,6 +51,7 @@ import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from '@/boot/i18n'
+import { getCatalogs, getItemList } from '@/api/item'
 import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import ItemListTab from '@/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from '@/components/pages/item/trackFromItemList/Search.vue'
@@ -87,7 +89,8 @@ const state = reactive({
   url2: '',
   url3: '',
   url4: '',
-  url5: ''
+  url5: '',
+  isItemInAnyFolder: false
 })
 const checkParams = async () => {
   const query = route.query
@@ -190,7 +193,41 @@ const linkTo = (name, $event) => {
   }
 }
 
-defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams'])
+// Check if item is in any tracking folder
+const checkItemInFolders = async () => {
+  try {
+    const currentCode = route.query?.unique_item_codes || route.query?.unique_item_code
+    if (!currentCode) return
+
+    // Get all folders
+    const foldersRes = await getCatalogs({
+      market: state.market || 'rakuten',
+      need_count: 0
+    })
+    const folders = foldersRes?.data?.data?.list || []
+
+    // Check each folder for this item
+    for (const folder of folders) {
+      const itemsRes = await getItemList({
+        market: state.market || 'rakuten',
+        catalog_id: folder.catalog_id,
+        page: 1,
+        page_size: 1000
+      })
+      const items = itemsRes?.data?.data?.list || []
+      const decodedCode = decodeURIComponent(currentCode)
+      if (items.some(item => item.unique_item_code === decodedCode)) {
+        state.isItemInAnyFolder = true
+        return
+      }
+    }
+  } catch (e) {
+    console.error('[ERROR] Failed to check item in folders:', e)
+  }
+}
+checkItemInFolders()
+
+defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams', 'checkItemInFolders'])
 </script>
 <style lang="scss" scoped>
 .new-badge {

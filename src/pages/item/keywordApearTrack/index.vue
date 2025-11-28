@@ -64,8 +64,7 @@
           </template>
           <template #dl-info>
             <div class="title-stats-block">
-              <div>商品分析枠数(10/500)</div>
-              <div>露出追跡枠数(10/25)</div>
+              <div>キーワード追跡枠数({{ keywordCount }}/{{ keywordLimit }})</div>
             </div>
           </template>
           <template #content>

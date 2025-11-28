@@ -72,6 +72,7 @@ export default defineComponent({
         script.src = 'https://d14ifumrc50y8y.cloudfront.net/chatbot-element.js'
       } else {
         script.src = 'https://di8go1g6kfsza.cloudfront.net/chatbot-element.js'
+        // script.src = '/chatbot-element.js'
       }
       // スクリプトエラー時のハンドラーを設定
       script.onerror = handleError

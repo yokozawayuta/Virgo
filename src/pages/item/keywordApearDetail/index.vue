@@ -1,6 +1,11 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld :catalogTitle="catalogTitle" v-if="!form" />
+    <ItemBreadcrumbOld
+      :catalogTitle="catalogTitle"
+      :catalogId="catalogId"
+      :itemTitle="itemTitle"
+      v-if="!form"
+    />
     <Calculation :market="market" :syncLocal="true" classType="save-to-local-type" />
     <!-- このページはタブナビゲーションを持たない独立ページ -->
     <div class="main-box item">
@@ -19,8 +24,8 @@
                   <el-form-item label="商品名">
                     <div class="field-text">{{ itemTitle || '—' }}</div>
                   </el-form-item>
-                  <el-form-item label="メーカー">
-                    <div class="field-text">{{ makerTitle || '—' }}</div>
+                  <el-form-item label="ショップ名">
+                    <div class="field-text">{{ shopTitle || '—' }}</div>
                   </el-form-item>
                   <el-form-item label="ジャンル">
                     <div class="table-category genre">
@@ -41,22 +46,18 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="最新取得日時">
-                    <div class="field-text">{{ latestFetchedAt || '—' }}</div>
+                    <div class="field-text" v-loading="loading">{{ latestFetchedAt || '—' }}</div>
                   </el-form-item>
                   <el-form-item label="最新広告順位">
                     <div class="field-text">{{ latestAdRank ?? '—' }}</div>
                   </el-form-item>
                   <el-form-item label="最新検索順位">
-                    <div class="field-text">{{ latestSearchRank ?? '—' }}</div>
+                    <div class="field-text" v-loading="loading">{{ latestSearchRank ?? '—' }}</div>
                   </el-form-item>
                   <el-form-item label="期間">
                     <div class="field-text">{{ periodStart }} 〜 {{ periodEnd }}</div>
                   </el-form-item>
-                  <el-form-item label="キーワード">
-                    <div class="kw-inputs">
-                      <NButton colorType="blue" @click="refresh">更新</NButton>
-                    </div>
-                  </el-form-item>
+
                 </el-col>
               </el-row>
             </el-form>
@@ -71,20 +72,35 @@
               <template #title>
                 <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" /> 検索順位トレンド
               </template>
-              <template #btns></template>
+              <template #btns>
+                <div class="q-mr-xs">
+                  <NButton colorType="white" class="btn" :disabled="loading || trendData.length === 0" @click="onDownload('xls')">
+                    <font-awesome-icon :icon="['fas', 'download']" class="q-mr-xs" /> XLS DL
+                  </NButton>
+                </div>
+                <div class="q-mr-md">
+                  <NButton colorType="white" class="btn" :disabled="loading || trendData.length === 0" @click="onDownload('csv')">
+                    <font-awesome-icon :icon="['fas', 'download']" class="q-mr-xs" /> CSV DL
+                  </NButton>
+                </div>
+              </template>
+
               <template #content>
-                <div class="chart" ref="chartRef"></div>
+                <div class="chart" ref="chartRef" v-loading="loading"></div>
               </template>
             </ChartFrame>
           </el-col>
           <el-col :span="10">
             <ChartFrame :hideDefaultBtns="true">
               <template #title>
-                <font-awesome-icon :icon="['fas', 'chart-area']" class="b-mr-10" /> Google Trends（モック）
+                <font-awesome-icon :icon="['fas', 'chart-area']" class="b-mr-10" /> Google Trends
               </template>
-              <template #btns></template>
+
               <template #content>
-                <div class="gt-container" ref="gtRef"></div>
+                <div v-if="!trendsLoaded" class="gt-placeholder">
+                  <el-button type="primary" @click="loadTrends">Google Trendsを読み込む</el-button>
+                </div>
+                <div v-else class="gt-container" ref="gtRef"></div>
               </template>
             </ChartFrame>
           </el-col>
@@ -100,11 +116,13 @@ import { defineComponent, reactive, toRefs, onMounted, ref, computed, nextTick }
 import { useRoute } from 'vue-router'
 import * as echarts from 'echarts'
 
-import { getItemInfo, getItemTrendDetail } from '@/api/item'
-import { ConditionFrame, NButton, ChartFrame, ResultFrame } from '@/components/'
+import { getItemInfo, getItemTrendDetail, getItemKeywordTrackList, getKeywordTrackMetrics } from '@/api/item'
+import { ConditionFrame, ChartFrame, ResultFrame, NButton } from '@/components/'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import Calculation from '@/components/Calculation'
+
 import { initDate } from '@/pages/shop/commonJs/date.js'
+import { downloadCsv, downloadExcel } from '@/util/'
 
 export default defineComponent({
   name: 'itemKeywordApearDetail',
@@ -127,13 +145,16 @@ export default defineComponent({
       genreText: '',
       keyword: decodeURIComponent(route.query?.kw || '') || '',
       itemTitle: '',
-      makerTitle: '',
+      shopTitle: '',
       latestFetchedAt: '',
       latestAdRank: null,
       latestSearchRank: null,
       periodStart: '',
       periodEnd: '',
-      loading: false
+
+      loading: false,
+      trendsLoaded: false,
+      trendData: []
     })
     const splitGenre = (text) => {
       if (!text || typeof text !== 'string') return []
@@ -149,41 +170,167 @@ export default defineComponent({
     const gtRef = ref(null)
     let chart
 
-    const renderChart = () => {
+    const renderChart = (dataList = []) => {
       if (!chartRef.value) return
       if (chart) { chart.dispose() }
       chart = echarts.init(chartRef.value, null, { renderer: 'svg' })
-      const days = Array.from({ length: 14 }, (_, idx) => {
+      
+      const days = []
+      const ranks = []
+      
+      if (dataList.length > 0) {
+        dataList.forEach(item => {
+          // item.date is expected to be YYYY-MM-DD
+          days.push(item.date.slice(5)) // MM-DD
+          // If rank is 0 or null, it means out of rank. ECharts handles unlinked data if null.
+          ranks.push(item.rank && item.rank > 0 ? item.rank : null)
+        })
+      } else {
+        // Fallback or empty state if no data
         const d = new Date()
-        d.setDate(d.getDate() - (13 - idx))
-        return `${d.getMonth() + 1}/${d.getDate()}`
-      })
-      const mock = days.map((_, i) => Math.max(1, Math.floor(1 + Math.abs(7 - i) + Math.random() * 5)))
+        const dateStr = `${d.getMonth() + 1}/${d.getDate()}`
+        days.push(dateStr)
+        ranks.push(null)
+      }
+
       const option = {
         tooltip: { trigger: 'axis' },
         grid: { left: 40, right: 20, top: 30, bottom: 30 },
         xAxis: { type: 'category', data: days, boundaryGap: false },
-        yAxis: { type: 'value', inverse: true, name: '順位', nameLocation: 'start', nameGap: 10 },
-        series: [{ name: '検索順位', type: 'line', smooth: true, data: mock }]
+        yAxis: { 
+          type: 'value', 
+          inverse: true, 
+          name: '順位', 
+          nameLocation: 'start', 
+          nameGap: 10,
+          min: 1,
+          minInterval: 1
+        },
+        series: [{ 
+          name: '検索順位', 
+          type: 'line', 
+          smooth: true, 
+          connectNulls: false, // Breaks line if rank is missing/null (out of rank)
+          data: ranks 
+        }]
       }
       chart.setOption(option)
     }
 
+    const fetchTrendData = async () => {
+      ui.loading = true
+      try {
+        const kw = ui.keyword
+        if (!kw) {
+          renderChart([])
+          ui.trendData = []
+          return
+        }
+        
+        // Use latestFetchedAt if available, otherwise today
+        let endDateStr = ''
+        if (ui.latestFetchedAt) {
+           endDateStr = ui.latestFetchedAt.split(' ')[0]
+        } else {
+           const today = new Date()
+           const y = today.getFullYear()
+           const m = ('0' + (today.getMonth() + 1)).slice(-2)
+           const d = ('0' + today.getDate()).slice(-2)
+           endDateStr = `${y}-${m}-${d}`
+        }
+
+        const end = new Date(endDateStr)
+        const start = new Date(end)
+        start.setDate(start.getDate() - 29) // 30 days range including end date
+
+        const formatDate = (d) => {
+          const y = d.getFullYear()
+          const m = ('0' + (d.getMonth() + 1)).slice(-2)
+          const day = ('0' + d.getDate()).slice(-2)
+          return `${y}-${m}-${day}`
+        }
+
+        const params = {
+          market: state.market,
+          unique_item_code: decodeURIComponent(currentCode),
+          keyword: kw,
+          date_start: formatDate(start),
+          date_end: formatDate(end)
+        }
+
+        const { data: res } = await getKeywordTrackMetrics(params)
+        const list = res?.data?.list || []
+        
+        // Map to internal format
+        // The API returns list of { date, rank_ads, rank_normal }
+        // We want to fill in missing dates? Or just use what's returned?
+        // The previous logic generated 30 dates. The new API might return gaps.
+        // Let's rely on API data, or fill gaps if needed. ECharts handles time axis but here we use category.
+        // Ideally we should have continuous dates.
+        
+        // Let's just use the list from API for now, assuming it returns contiguous days or we accept gaps.
+        // Actually, for "Trend" usually continuous X axis is better. 
+        // Let's stick to API return order.
+        
+        const validResults = list.map(item => ({
+          date: item.date,
+          rank: item.rank_normal,
+          rank_ads: item.rank_ads,
+          rank_normal: item.rank_normal
+        }))
+
+        ui.trendData = validResults
+
+        if (validResults.length > 0) {
+           const lastValid = validResults[validResults.length - 1]
+           ui.latestSearchRank = lastValid.rank
+           ui.latestAdRank = lastValid.rank_ads
+           // latestFetchedAtはfetchItem内でgetItemKeywordTrackListから取得したlast_spider_timeを使用
+           // ここでは更新しない（keywordAnalysisページと一致させるため）
+        } else {
+           ui.latestSearchRank = null
+           ui.latestAdRank = null
+        }
+
+        renderChart(validResults)
+
+      } catch (e) {
+        console.error(e)
+        renderChart([])
+        ui.trendData = []
+      } finally {
+        ui.loading = false
+      }
+    }
+
     const loadTrends = async () => {
+      ui.trendsLoaded = true
+      await nextTick()
+
       const kw = ui.keyword || 'Cursor'
       const ensureLoader = () => new Promise((resolve) => {
         if (window.trends && window.trends.embed) return resolve()
+        
         const id = 'trends-embed-loader'
-        if (document.getElementById(id)) {
-          const onReady = () => resolve()
-          setTimeout(onReady, 500)
-          return
+        let s = document.getElementById(id)
+        if (!s) {
+          s = document.createElement('script')
+          s.id = id
+          s.src = 'https://ssl.gstatic.com/trends_nrtr/4215_RC01/embed_loader.js'
+          document.head.appendChild(s)
         }
-        const s = document.createElement('script')
-        s.id = id
-        s.src = 'https://ssl.gstatic.com/trends_nrtr/4215_RC01/embed_loader.js'
-        s.onload = () => resolve()
-        document.head.appendChild(s)
+        
+        const interval = setInterval(() => {
+          if (window.trends && window.trends.embed) {
+            clearInterval(interval)
+            resolve()
+          }
+        }, 100)
+        
+        setTimeout(() => {
+          clearInterval(interval)
+          resolve()
+        }, 10000)
       })
       await ensureLoader()
       nextTick(() => {
@@ -203,8 +350,8 @@ export default defineComponent({
     }
 
     const refresh = () => {
-      renderChart()
-      loadTrends()
+      ui.trendsLoaded = false
+      fetchTrendData()
     }
 
     const fetchItem = async () => {
@@ -213,7 +360,22 @@ export default defineComponent({
         const info = res?.data?.list?.[0] || {}
         ui.itemImage = info.item_image || info.info?.item_image || ''
         ui.itemTitle = info.item_title || info.info?.item_title || ''
-        ui.makerTitle = info.maker_title || info.info?.maker_title || info.brand_title || info.info?.brand_title || ''
+        ui.shopTitle = info.shop_title || info.info?.shop_title || ''
+        // Fallback: extract shop name from item title if missing
+        if (!ui.shopTitle && ui.itemTitle) {
+          const parts = ui.itemTitle.split(/[|｜]/)
+          if (parts.length > 1) {
+            const lastPart = parts[parts.length - 1].trim()
+            if (lastPart) {
+              ui.shopTitle = lastPart
+            }
+          } else {
+            const match = ui.itemTitle.match(/【(.*?)】$/)
+            if (match && match[1]) {
+              ui.shopTitle = match[1]
+            }
+          }
+        }
         ui.genreText = info.cid_path_title || info.info?.cid_path_title || ''
         const d = initDate(state.market)
         ui.periodStart = d.dateStart
@@ -222,20 +384,32 @@ export default defineComponent({
           const { data } = await getItemTrendDetail({ market: state.market, unique_item_code: decodeURIComponent(currentCode), date_start: d.dateStart, date_end: d.dateEnd }, { mock: true })
           const cr = data?.data?.category_rank || []
           if (!ui.genreText && cr.length > 0) ui.genreText = cr[cr.length - 1]?.cid_path_title || cr[0]?.cid_path_title || ''
-          // 最新検索順位（最後のカテゴリの最後のトレンドのrank）
-          const lastCat = cr?.[cr.length - 1]
-          const lastTrend = lastCat?.trend?.[lastCat.trend.length - 1]
-          ui.latestSearchRank = lastTrend?.rank ?? null
-          // 最新取得日時（トレンドが持つ日時 or 現在時刻）
-          ui.latestFetchedAt = lastTrend?.date || new Date().toISOString().slice(0, 19).replace('T', ' ')
         } catch (e) {}
+
+        // 最新取得日時はgetItemKeywordTrackListから取得したlast_spider_timeを使用（keywordAnalysisと一致させる）
+        // データがない場合は空のままにする
+        if (state.catalogId) {
+           try {
+             const { data: res } = await getItemKeywordTrackList({
+               market: state.market,
+               unique_item_code: decodeURIComponent(currentCode),
+               catalog_id: state.catalogId
+             })
+             const list = res?.data?.list || []
+             const trackItem = list.find(x => x.keyword === ui.keyword)
+             if (trackItem && trackItem.last_spider_time) {
+               ui.latestFetchedAt = trackItem.last_spider_time
+             }
+           } catch (e) {
+             console.error(e)
+           }
+        }
       } catch (e) {}
     }
 
-    onMounted(() => {
-      fetchItem()
-      renderChart()
-      loadTrends()
+    onMounted(async () => {
+      await fetchItem()
+      fetchTrendData()
     })
 
     const wordCount = computed(() => {
@@ -244,7 +418,38 @@ export default defineComponent({
       return kw.split(/\s+/).filter(Boolean).length
     })
 
-    return { ...toRefs(state), ...toRefs(ui), genrePath, chartRef, gtRef, refresh, wordCount }
+    const onDownload = (type) => {
+      const header = [
+        '取得日時',
+        'キーワード',
+        '単語の数',
+        '<PR>サーチ広告表示順位(PC)',
+        '<organic>直近表示順位'
+      ]
+
+      const adCheck = (val) => {
+        if (val === null || val === undefined || val === '' || val === '0' || val === 0 || val === '-') {
+          return '圏外(2ページ目以降)'
+        }
+        return val
+      }
+
+      const rows = ui.trendData.map((item) => {
+        const rank = item.rank_normal && item.rank_normal > 0 ? item.rank_normal : '圏外(2ページ目以降)'
+        return [
+          item.date,
+          ui.keyword,
+          wordCount.value,
+          adCheck(item.rank_ads),
+          rank
+        ]
+      })
+
+      if (type === 'xls') downloadExcel([header, ...rows], 'SearchRankTrend')
+      else downloadCsv([header, ...rows], 'SearchRankTrend')
+    }
+
+    return { ...toRefs(state), ...toRefs(ui), genrePath, chartRef, gtRef, refresh, wordCount, loadTrends, onDownload }
   }
 })
 </script>
@@ -259,4 +464,5 @@ export default defineComponent({
 .genre-sep { color: #d00; }
 .chart { width: 100%; height: 380px; }
 .gt-container { width: 100%; height: 380px; overflow: hidden; }
+.gt-placeholder { width: 100%; height: 380px; display: flex; justify-content: center; align-items: center; background: #fafafa; border: 1px dashed #eee; }
 </style>

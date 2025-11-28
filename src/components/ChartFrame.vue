@@ -19,7 +19,7 @@
             colorType="white"
             class="btn"
             @click.stop="emitDownload('xls')"
-            v-if="getAllAuth('Download')"
+            v-if="!hideDefaultBtns && getAllAuth('Download')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             XLS DL
@@ -29,7 +29,7 @@
             colorType="white"
             class="btn"
             @click.stop="emitDownload('csv')"
-            v-if="getAllAuth('Download')"
+            v-if="!hideDefaultBtns && getAllAuth('Download')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             CSV DL
@@ -65,6 +65,10 @@ export default {
       default: false
     },
     isTitleSmall: {
+      type: Boolean,
+      default: false
+    },
+    hideDefaultBtns: {
       type: Boolean,
       default: false
     }

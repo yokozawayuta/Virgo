@@ -29,17 +29,6 @@
           {{ $t('$searchItem') }}
         </span>
       </a>
-      <a
-        class="stat-tab link"
-        @click.prevent="linkTo('searchKeyword', $event)"
-        :href="url3"
-      >
-        <span>
-          <q-icon name="fas fa-search"></q-icon>
-          {{ $t('$searchKeyword') }}
-          <span class="new-badge">New!</span>
-        </span>
-      </a>
     </div>
 
     <div class="main-box item" :key="pageKey">
@@ -106,7 +95,6 @@ export default defineComponent({
       catalogId: null,
       url1: '',
       url2: '',
-      url3: '',
       catalogTitle: history.state.catalogTitle
         ? history.state.catalogTitle
         : 'ALL'
@@ -115,7 +103,6 @@ export default defineComponent({
       state.market
     }&catalogName=${state.catalogTitle === 'ALL' ? '' : state.catalogTitle}`
     state.url2 = `${process.env.BASEURL}/v/item/search?Cpage=${state.market}&catalogId=0`
-    state.url3 = `${process.env.BASEURL}/v/item/searchKeyword?Cpage=${state.market}&catalogId=0`
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(name === 'searchItem' ? state.url2 : state.url1)
@@ -162,18 +149,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.new-badge {
-  display: inline-block;
-  background-color: #f56c6c;
-  color: #fff;
-  font-size: 10px;
-  font-weight: bold;
-  padding: 2px 6px;
-  border-radius: 3px;
-  margin-left: 6px;
-  vertical-align: middle;
-  line-height: 1.2;
-}
+
 .main-box {
   background: #fff;
   border: 1px solid transparent;

@@ -79,11 +79,10 @@ jobs:
           BRANCH=\"$BRANCH\"
           BUILD_CMD=\"$BUILD_CMD\"
           cd /var/www/\$DIRECTORY
-          git fetch
-
-          echo "Checking out branch: \$BRANCH"
-          git checkout -f \$BRANCH
-          git pull origin \$BRANCH
+          git fetch origin $BRANCH
+          
+          echo "Checking out and resetting branch: $BRANCH"
+          git checkout -f -B $BRANCH origin/$BRANCH
 
           GIT_PAGER=cat git branch
 

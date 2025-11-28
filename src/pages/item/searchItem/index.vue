@@ -27,17 +27,6 @@
         {{ $t('$searchItem') }}
       </span>
     </a>
-    <a
-      class="stat-tab link"
-      @click.prevent="linkTo('searchKeyword', $event)"
-      :href="url3"
-    >
-      <span>
-        <q-icon name="fas fa-search"></q-icon>
-        {{ $t('$searchKeyword') }}
-        <span class="new-badge">New!</span>
-      </span>
-    </a>
   </div>
   <div class="main-box item">
     <Condition
@@ -153,14 +142,12 @@ export default defineComponent({
         : 'ALL',
       params: {},
       url1: '',
-      url2: '',
-      url3: ''
+      url2: ''
     })
     state.url1 = `${process.env.BASEURL}/v/item/catalogList?Cpage=${
       state.market
     }&catalogName=${state.catalogTitle === 'ALL' ? '' : state.catalogTitle}`
     state.url2 = `${process.env.BASEURL}/v/item/search?Cpage=${state.market}&catalogId=0`
-    state.url3 = `${process.env.BASEURL}/v/item/searchKeyword?Cpage=${state.market}&catalogId=0`
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(name === 'searchItem' ? state.url2 : state.url1)

@@ -309,18 +309,23 @@ export default defineComponent({
             const q = encodeURIComponent(kw)
             const url = `https://trends.google.com/trends/explore?hl=ja&geo=JP&q=${q}`
             return (
-              <a href={url} target="_blank" rel="noopener" title="Google Trends で見る">
+              <NButton
+                colorType="white"
+                size="small"
+                onClick={() => window.open(url, '_blank')}
+                title="Google Trends で見る"
+              >
                 Google Trends
-              </a>
+              </NButton>
             )
           }
         },
         {
-          label: '直近30日',
+          label: '直近7日',
           minWidth: 160,
           children: [
-            { label: '売上', prop: 'last30_sales', minWidth: 80, align: 'right' },
-            { label: '販売量', prop: 'last30_num', minWidth: 80, align: 'right' }
+            { label: '売上', prop: 'last7_sales', minWidth: 80, align: 'right' },
+            { label: '販売量', prop: 'last7_num', minWidth: 80, align: 'right' }
           ]
         },
         {
@@ -332,11 +337,11 @@ export default defineComponent({
           ]
         },
         {
-          label: '直近7日',
+          label: '直近30日',
           minWidth: 160,
           children: [
-            { label: '売上', prop: 'last7_sales', minWidth: 80, align: 'right' },
-            { label: '販売量', prop: 'last7_num', minWidth: 80, align: 'right' }
+            { label: '売上', prop: 'last30_sales', minWidth: 80, align: 'right' },
+            { label: '販売量', prop: 'last30_num', minWidth: 80, align: 'right' }
           ]
         },
         { label: '商品数', prop: 'item_count', minWidth: 80, align: 'right' },
