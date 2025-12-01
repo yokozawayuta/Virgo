@@ -265,8 +265,6 @@
       </q-card-actions>
     </q-card>
   </q-dialog>
-
-  <form :action="url.url31" style="display: none" ref="form"></form>
 </template>
 
 <script>
@@ -274,7 +272,7 @@ import { ref, computed, watch } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
-import { getAllAuth as getAllAuthApi, getNotices } from 'src/api/base.js'
+import { getAllAuth as getAllAuthApi, getNotices, logout as logoutApi } from 'src/api/base.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { clearNintLocalStorage } from 'src/util/localstorage.js'
@@ -295,7 +293,6 @@ export default {
     const tab = ref('allPlatform')
 
     const alert = ref(false)
-    const form = ref(null)
 
     const url = computed(() => {
       return {
@@ -314,16 +311,21 @@ export default {
         url29: `${process.env.BASEURL}/site/casestudy?Cpage=`,
         url30: `${process.env.BASEURL}/news/notice?Cpage=`,
 
-        url31: `${process.env.BASEURL}/site/logout`,
-
         url100: `${process.env.BASEURL}/v/statPro?Cpage=rakuten`,
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=rakuten`
       }
     })
 
-    function logout() {
-      clearNintLocalStorage()
-      form.value.submit()
+    async function logout() {
+      try {
+        await logoutApi()
+        clearNintLocalStorage()
+        window.location.href = `${process.env.BASEURL}/`
+      } catch (error) {
+        console.error('Logout failed:', error)
+        clearNintLocalStorage()
+        window.location.href = `${process.env.BASEURL}/`
+      }
     }
 
     const serviceTime = ref('')
@@ -735,7 +737,6 @@ export default {
       tab,
 
       alert,
-      form,
       logout,
 
       route,
