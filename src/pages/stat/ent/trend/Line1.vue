@@ -146,8 +146,8 @@ export default {
       default: ComparisonOption.YOY
     },
     comparisonData: {
-      type: Array,
-      default: () => []
+      type: Object,
+      default: () => ({})
     }
   },
   emits: ['emit'],
@@ -347,6 +347,72 @@ export default {
     }
 
     /**
+     * Y軸の最大値を同期
+     */
+    function syncYAxisMax() {
+      if (!props.isComparisonActive) return
+
+      const mainChart = mainChartInstance.getMyChart()
+      const compChart = comparisonChartInstance.getMyChart()
+
+      if (!mainChart || !compChart) return
+
+      // EChartsの内部モデルからY軸の実際の範囲を取得
+      const mainYAxisModel = mainChart.getModel().getComponent('yAxis', 0)
+      const compYAxisModel = compChart.getModel().getComponent('yAxis', 0)
+
+      // Y軸のスケールから実際の最大値を取得
+      const mainExtent = mainYAxisModel.axis.scale.getExtent()
+      const compExtent = compYAxisModel.axis.scale.getExtent()
+
+      const mainYAxisMax = mainExtent[1]
+      const compYAxisMax = compExtent[1]
+
+      // 大きい方の値を両方に適用
+      const maxYAxis = Math.max(mainYAxisMax, compYAxisMax)
+      
+      // 大きい方のチャートからintervalを取得
+      let interval = null
+      if (mainYAxisMax >= compYAxisMax) {
+        if (typeof mainYAxisModel.axis.scale.getInterval === 'function') {
+          interval = mainYAxisModel.axis.scale.getInterval()
+        }
+      } else {
+        if (typeof compYAxisModel.axis.scale.getInterval === 'function') {
+          interval = compYAxisModel.axis.scale.getInterval()
+        }
+      }
+
+      const mainOption = mainChart.getOption()
+      mainOption.yAxis[0].max = maxYAxis
+      if (interval) {
+        mainOption.yAxis[0].interval = interval
+      }
+      mainChart.setOption(mainOption)
+      // baseOptionにも反映させる（リサイズ時に維持するため）
+      mainChartInstance.mergeOption({
+        yAxis: {
+          max: maxYAxis,
+          interval: interval
+        }
+      })
+
+      const compOption = compChart.getOption()
+      compOption.yAxis[0].max = maxYAxis
+      if (interval) {
+        compOption.yAxis[0].interval = interval
+      }
+      compChart.setOption(compOption)
+      // baseOptionにも反映させる（リサイズ時に維持するため）
+      comparisonChartInstance.mergeOption({
+        yAxis: {
+          max: maxYAxis,
+          interval: interval
+        }
+      })
+    }
+
+    /**
      * 指定期間と過去期間チャートを同期
      */
     function synchronizeCharts() {
@@ -456,6 +522,7 @@ export default {
 
         setTimeout(() => {
           synchronizeCharts()
+          syncYAxisMax()
         }, 100)
       }
     })
@@ -568,6 +635,12 @@ export default {
         mergedOption.legend.selected[item.title] = item.isActive
       })
       mergedOption.animation = false
+      // Y軸の最大値と間隔をリセットして、自動スケーリングを有効にする
+      if (mergedOption.yAxis) {
+        delete mergedOption.yAxis.max
+        delete mergedOption.yAxis.interval
+      }
+
       mergedOption.yAxis = {
         ...mergedOption.yAxis,
         name:

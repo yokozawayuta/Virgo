@@ -365,6 +365,15 @@ export default {
 
     // テーブルを生成する
     function generateTableName() {
+      const specifiedDates = Array.isArray(props.data?.dates)
+        ? props.data.dates
+        : []
+      const specifiedRangeLabel = specifiedDates.length
+        ? `${$t('$scale_tablep5')}:${specifiedDates[0]}〜${
+            specifiedDates[specifiedDates.length - 1]
+          }`
+        : $t('$scale_tablep5')
+
       if (props.isComparisonActive) {
         const dates = Array.isArray(props.comparisonData?.dates)
           ? props.comparisonData.dates
@@ -383,7 +392,7 @@ export default {
             }
           },
           {
-            label: $t('$scale_tablep5'), // 指定期間(合計)
+            label: specifiedRangeLabel, // 指定期間(合計)
             minWidth: '60%',
             children: [
               {
@@ -482,7 +491,7 @@ export default {
             }
           },
           {
-            label: $t('$scale_tablep5'),
+            label: specifiedRangeLabel,
             minWidth: '60%',
             children: [
               {
