@@ -36,9 +36,14 @@
         <div class="total">
           {{ getSummaryText(data.summary.condition_total) }}
 
-          <template v-if="isComparisonActive && comparisonData.dates && comparisonData.dates.length > 0">
-            ※{{ $t('$stat_comparison_past_period') }}:{{ comparisonData.dates[0] }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
-          </template>
+          <div v-if="isComparisonActive" class="period-info q-mt-sm">
+            <span v-if="data.dates && data.dates.length > 0" :style="{ color: colorArr[0] }">
+              ※{{ $t('$stat_comparison_specified_period') }}:{{ data.dates[0] }}〜{{ data.dates[data.dates.length - 1] }}
+            </span>
+            <span v-if="comparisonData.dates && comparisonData.dates.length > 0" class="q-ml-md" :style="{ color: colorArr[1] }">
+              ※{{ $t('$stat_comparison_past_period') }}:{{ comparisonData.dates[0] }}〜{{ comparisonData.dates[comparisonData.dates.length - 1] }}
+            </span>
+          </div>
         </div>
 
         <div
@@ -105,7 +110,7 @@ import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import NButton from '@/components/NButton'
 import NLegend from '@/components/NLegend'
-import { useChart } from '@/util/chart.js'
+import { useChart, colorArr } from '@/util/chart.js'
 import {
   formatNumUnit,
   formatSalesUnit,
@@ -515,7 +520,8 @@ export default {
       emitDownload,
       getAllAuth,
       getSummaryText,
-      getComparisonChartData
+      getComparisonChartData,
+      colorArr
     }
   }
 }

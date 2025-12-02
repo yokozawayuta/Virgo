@@ -5,6 +5,7 @@ export const BASE_URL = {
   NOTICE: 'site/get-notice',
   GETNOTICELIST: 'site/get-notice-list',
   AGREE_RULE: '/site/agree-rule',
+  LOGOUT: '/session/logout',
   PDF_DOWNLOAD_TRACKING: '/tracking/pdf-download'
 }
 
@@ -22,6 +23,10 @@ export function getNoticeList(params) {
 
 export function agreeRule() {
   return _post(BASE_URL.AGREE_RULE)
+}
+
+export function logout() {
+  return _post(BASE_URL.LOGOUT)
 }
 
 export function trackPdfDownload(params) {
