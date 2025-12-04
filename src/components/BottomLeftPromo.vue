@@ -19,7 +19,7 @@
         aria-label="promo"
       >
         <img
-          src="~assets/img/ec-banner.png"
+          src="~assets/img/questionnaire.png"
           class="blp-image"
           :alt="alt"
           loading="lazy"
@@ -48,7 +48,7 @@ import { ref, onMounted, computed } from 'vue'
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 const props = defineProps({
-  link: { type: String, default: 'https://www.nint.jp/events/seminar-20251217/?form_Nint_BN' },
+  link: { type: String, default: 'https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx' },
   alt: { type: String, default: 'promotion' },
   storageKey: { type: String, default: 'blp_closed' },
   defaultShow: { type: Boolean, default: false },
