@@ -18,12 +18,7 @@
         class="blp-link"
         aria-label="promo"
       >
-        <img
-          src="~assets/img/questionnaire.png"
-          class="blp-image"
-          :alt="alt"
-          loading="lazy"
-        />
+        <img :src="resolvedImage" class="blp-image" :alt="alt" loading="lazy" />
       </a>
 
       <a
@@ -33,7 +28,7 @@
         class="blp-text blp-text-link"
         aria-label="promo-text"
       >
-        イベントはこちら >>
+        {{ resolvedText }}
       </a>
     </q-card>
   </transition>
@@ -41,6 +36,8 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
+import { getActiveBanner } from '@/api/base'
+import defaultBannerImg from 'assets/img/questionnaire.png'
 
 /**
  * 1 週間（ミリ秒）
@@ -48,26 +45,61 @@ import { ref, onMounted, computed } from 'vue'
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 const props = defineProps({
-  link: { type: String, default: 'https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx' },
+  link: {
+    type: String,
+    default: 'https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx'
+  },
   alt: { type: String, default: 'promotion' },
   storageKey: { type: String, default: 'blp_closed' },
   defaultShow: { type: Boolean, default: false },
   showDelayMs: { type: Number, default: 0 }
 })
 
-const resolvedLink = computed(
-  () => props.link || ''
+const apiData = ref(null)
+
+const resolvedLink = computed(() =>
+  apiData.value && apiData.value.banner_url
+    ? apiData.value.banner_url
+    : props.link || ''
+)
+
+const resolvedImage = computed(() =>
+  apiData.value && apiData.value.image_url
+    ? apiData.value.image_url
+    : defaultBannerImg
+)
+
+const resolvedText = computed(() =>
+  apiData.value && apiData.value.banner_text
+    ? apiData.value.banner_text
+    : 'イベントはこちら >>'
 )
 
 const visible = ref(false)
 
-onMounted(() => {
+onMounted(async () => {
   try {
     const closedAt = localStorage.getItem(props.storageKey)
     const now = Date.now()
-    const shouldShow = !closedAt || (now - parseInt(closedAt, 10)) >= ONE_WEEK_MS
+    const shouldShow = !closedAt || now - parseInt(closedAt, 10) >= ONE_WEEK_MS
 
     if (shouldShow) {
+      // Only fetch banner data when needed
+      try {
+        const res = await getActiveBanner()
+        if (
+          res &&
+          res.data &&
+          res.data.success &&
+          res.data.data &&
+          res.data.data.banner
+        ) {
+          apiData.value = res.data.data.banner
+        }
+      } catch (e) {
+        // ignore API errors, use default content
+      }
+
       if (props.showDelayMs > 0) {
         setTimeout(() => {
           visible.value = true
@@ -87,8 +119,7 @@ function close() {
   visible.value = false
   try {
     localStorage.setItem(props.storageKey, Date.now().toString())
-  } catch (_) {
-  }
+  } catch (_) {}
 }
 </script>
 
@@ -102,7 +133,7 @@ function close() {
   border-radius: 16px;
   overflow: visible;
   z-index: 9999;
-  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   background: #fff;
 }
 
@@ -111,7 +142,7 @@ function close() {
   top: 0;
   right: 0;
   transform: translate(50%, -50%);
-  background: rgba(255,255,255,.85);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(2px);
   z-index: 2;
   border: 1px solid #ccc;
@@ -155,7 +186,7 @@ function close() {
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity .2s;
+  transition: opacity 0.2s;
 }
 .fade-enter-from,
 .fade-leave-to {
