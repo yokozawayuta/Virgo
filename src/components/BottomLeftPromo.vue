@@ -79,21 +79,27 @@ const visible = ref(false)
 
 onMounted(async () => {
   try {
-    const res = await getActiveBanner()
-    if (res && res.data && res.data.success && res.data.data && res.data.data.banner) {
-      apiData.value = res.data.data.banner
-    }
-  } catch (e) {
-    // ignore
-  }
-
-  try {
     const closedAt = localStorage.getItem(props.storageKey)
     const now = Date.now()
-    const shouldShow =
-      !closedAt || now - parseInt(closedAt, 10) >= ONE_WEEK_MS || true
+    const shouldShow = !closedAt || now - parseInt(closedAt, 10) >= ONE_WEEK_MS
 
     if (shouldShow) {
+      // Only fetch banner data when needed
+      try {
+        const res = await getActiveBanner()
+        if (
+          res &&
+          res.data &&
+          res.data.success &&
+          res.data.data &&
+          res.data.data.banner
+        ) {
+          apiData.value = res.data.data.banner
+        }
+      } catch (e) {
+        // ignore API errors, use default content
+      }
+
       if (props.showDelayMs > 0) {
         setTimeout(() => {
           visible.value = true
