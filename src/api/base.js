@@ -7,7 +7,7 @@ export const BASE_URL = {
   AGREE_RULE: '/site/agree-rule',
   LOGOUT: '/session/logout',
   PDF_DOWNLOAD_TRACKING: '/tracking/pdf-download',
-  GET_ACTIVE_BANNER: '/admin-banner/get-active-banner'
+  GET_ACTIVE_BANNER: '/banner/get-active-banner'
 }
 
 export function getAllAuth(params) {
