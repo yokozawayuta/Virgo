@@ -87,14 +87,13 @@ onMounted(async () => {
       // Only fetch banner data when needed
       try {
         const res = await getActiveBanner()
-        if (
-          res &&
-          res.data &&
-          res.data.success &&
-          res.data.data &&
-          res.data.data.banner
-        ) {
-          apiData.value = res.data.data.banner
+        if (res?.data?.success && res.data.data) {
+          if (res.data.data.banner) {
+            apiData.value = res.data.data.banner
+          } else {
+            visible.value = false
+            return
+          }
         }
       } catch (e) {
         // ignore API errors, use default content
