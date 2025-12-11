@@ -57,6 +57,32 @@
         <Toggle :fullWidth="true">
           <template #title>{{ $t('$detailParams') }}</template>
           <template #content>
+            <div v-if="tab === '5'" class="keyword-option-container">
+              <div>
+                <div class="label-bottom-margin">
+                  <label class="bold">
+                    {{ $t('$stat_search_btn') }}
+                  </label>
+                </div>
+
+                <div class="grid-item-flex">
+                  <el-input
+                    v-model="keyword.key"
+                    :placeholder="placeholderValue"
+                    class="keyword-input"
+                  ></el-input>
+
+                  <div>
+                    <button
+                      class="keyword-option-button"
+                      @click="showKeywordOptionDialog = true"
+                    >
+                      {{ $t('$stat_search_btn') }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
             <SelectAlgorithmsRadio
               :market="condition.market"
               v-model="algorithm"
@@ -67,11 +93,20 @@
       </div>
     </div>
   </SearchConditonFrame>
+  <KeywordOptionDialog
+    v-model="showKeywordOptionDialog"
+    :keyword="keyword"
+    :keywordList="keywordList"
+    @onChangeKeyword="onChangeKeyWord"
+    @onDeleteKeywordHistory="handleDeleteKeywordHistory"
+  />
 </template>
 <script>
 import { reactive, toRefs, computed, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
+
+import KeywordOptionDialog from './KeywordOptionDialog.vue'
 
 import GenreSelector from '../component/GenreSelector.vue'
 import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
@@ -90,7 +125,8 @@ export default {
     SearchConditonDateRange,
     GenreSelector,
     SearchConditonFrame,
-    SelectAlgorithmsRadio
+    SelectAlgorithmsRadio,
+    KeywordOptionDialog
   },
 
   props: {
@@ -140,9 +176,12 @@ export default {
       let currentAlgorithm = ''
       if (props.condition.market) {
         // 对于 amazon 市场，统一使用 amazontree 作为 store 键
-        const market = props.condition.market === 'amazon' ? 'amazontree' : props.condition.market
+        const market =
+          props.condition.market === 'amazon'
+            ? 'amazontree'
+            : props.condition.market
         currentAlgorithm = store.state.example.calculation[market] || ''
-        
+
         // 如果store中没有值，尝试从localStorage获取
         if (!currentAlgorithm) {
           const keyMap = {
@@ -158,7 +197,7 @@ export default {
           }
         }
       }
-      
+
       return {
         startDate: cloneDeep(props.condition.date_start),
         endDate: cloneDeep(props.condition.date_end),
@@ -167,11 +206,34 @@ export default {
         show_type: cloneDeep(props.condition.show_type) || 'sales',
         tagData: cloneDeep(props.initialTagData),
         algorithm: currentAlgorithm,
-        genreArr: cloneDeep(props.categoryArr)
+        genreArr: cloneDeep(props.categoryArr),
+        keyword: props.condition.keyword
+          ? cloneDeep(props.condition.keyword)
+          : {
+              key: '',
+              value: {
+                have: '',
+                all: '',
+                or: '',
+                not: ''
+              }
+            },
+        showKeywordOptionDialog: false,
+        keywordList: []
       }
     }
 
     const state = reactive(getInitialState())
+
+    // Load keyword history
+    const keywordListStr = localStorage.getItem('keyWordList')
+    if (keywordListStr) {
+      try {
+        state.keywordList = JSON.parse(keywordListStr)
+      } catch (e) {
+        console.error('Failed to parse keyword history', e)
+      }
+    }
 
     watch(
       () => props.initialGenreData,
@@ -226,7 +288,10 @@ export default {
 
     function reflectAlgorithmToStore() {
       // 对于 amazon 市场，统一使用 amazontree 作为 store 键
-      const market = props.condition.market === 'amazon' ? 'amazontree' : props.condition.market
+      const market =
+        props.condition.market === 'amazon'
+          ? 'amazontree'
+          : props.condition.market
       store.commit('example/setCalculation', {
         market,
         calculation: state.algorithm
@@ -253,8 +318,20 @@ export default {
       state.show_type = 'sales'
       state.tagData = null
       // 使用正确的market值重置算法
-      const market = props.condition.market === 'amazon' ? 'amazontree' : props.condition.market
+      const market =
+        props.condition.market === 'amazon'
+          ? 'amazontree'
+          : props.condition.market
       state.algorithm = getDefaultCalculation(market)
+      state.keyword = {
+        key: '',
+        value: {
+          have: '',
+          all: '',
+          or: '',
+          not: ''
+        }
+      }
     }
 
     const showList = computed(() => {
@@ -321,6 +398,29 @@ export default {
       state.show_type = value
     }
 
+    function onChangeKeyWord(obj) {
+      state.keyword = obj
+    }
+
+    function handleDeleteKeywordHistory(list) {
+      state.keywordList = list
+    }
+
+    const placeholderValue = computed(() => {
+      // Pro版でのプレースホルダーロジック (Ent版を参考に簡略化、必要に応じて調整)
+      if (props.tab === '5') {
+        if (
+          props.condition.market !== 'amazon' &&
+          props.condition.market !== 'amazontree'
+        ) {
+          return $t('$stat_placholder_item')
+        } else {
+          return $t('$stat_key_placholder1')
+        }
+      }
+      return ''
+    })
+
     function handleSelectTag(tagData) {
       state.tagData = tagData
     }
@@ -335,7 +435,10 @@ export default {
       handleReset,
       showList,
       handleChangeShowType,
-      handleClear
+      handleClear,
+      onChangeKeyWord,
+      handleDeleteKeywordHistory,
+      placeholderValue
     }
   }
 }
@@ -343,6 +446,7 @@ export default {
 <style scoped>
 .search-condition-frame {
   display: flex;
+  flex-wrap: wrap;
   gap: 50px;
 }
 
@@ -353,6 +457,47 @@ export default {
 
 .form-col-lg {
   width: 300px;
+}
+
+.keyword-option-container {
+  width: 600px;
+  margin-bottom: 20px;
+}
+
+.label-bottom-margin {
+  margin-bottom: 5px;
+}
+
+.grid-item-flex {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.keyword-input {
+  width: 100%;
+}
+
+.keyword-option-button {
+  background: #f0f0f0;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1.428;
+  padding: 6px 12px 7px;
+  text-align: center;
+  touch-action: manipulation;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.bold {
+  font-weight: bold;
 }
 
 .form-col-md {
