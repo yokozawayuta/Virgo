@@ -1,6 +1,7 @@
 // Advanced PDF Export Utility - Based on Nint_Capture implementation
 // Provides high-quality PDF generation with embedded CSV files and rich metadata
 
+import { ElMessage } from 'element-plus'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 
 /**
@@ -15,14 +16,25 @@ async function collectCSVAssets(element) {
   // eslint-disable-next-line no-console
   console.log('CSV Assets Collection Debug:')
   
+  // Install global CSV download blocker FIRST, before any CSV collection attempts
+  if (!window.__csvDownloadBlocker) {
+    window.__csvDownloadBlocker = installGlobalCSVDownloadBlocker()
+    // eslint-disable-next-line no-console
+    console.log('✅ Global CSV blocker installed at start of collectCSVAssets')
+  }
+  
   // Strategy 1: Try to collect from NButton-style CSV buttons (for stat pages)
   const nButtonCsvData = await collectFromNButtonStyle(element)
-  if (nButtonCsvData) {
+  if (nButtonCsvData && nButtonCsvData.csvList && nButtonCsvData.csvList.length > 0) {
     csvList.push(...nButtonCsvData.csvList)
     mappings.push(...nButtonCsvData.mappings)
+    // eslint-disable-next-line no-console
+    console.log('✅ Strategy 1 (NButton) succeeded, skipping Strategy 2')
+    return { csvList, mappings }
   }
   
   // Strategy 2: Find CSV download buttons in headers - traditional approach
+  // Only try if Strategy 1 failed
   const containers = element.querySelectorAll('div.header, div.header.slide-up, .csv-container, .Frameborder .header, .header')
   
   // eslint-disable-next-line no-console
@@ -78,8 +90,11 @@ async function collectFromNButtonStyle(element) {
   const csvList = []
   const mappings = []
   
-  // Install global CSV download blocker first
-  const blocker = installGlobalCSVDownloadBlocker()
+  // Use existing global blocker if available, otherwise create new one
+  const blocker = window.__csvDownloadBlocker || installGlobalCSVDownloadBlocker()
+  if (!window.__csvDownloadBlocker) {
+    window.__csvDownloadBlocker = blocker
+  }
   
   try {
     // Find all ChartFrame components with CSV buttons
@@ -129,13 +144,9 @@ async function collectFromNButtonStyle(element) {
   } catch (error) {
     // eslint-disable-next-line no-console
     console.warn('Failed to collect from NButton style:', error)
-  } finally {
-    // Note: blocker will remain active until the entire PDF export is complete
-    // It will be cleaned up in the exportToAdvancedPDF finally block
-    if (!window.__csvDownloadBlocker) {
-      window.__csvDownloadBlocker = blocker
-    }
   }
+  // Note: blocker will remain active until the entire PDF export is complete
+  // It will be cleaned up in the exportToAdvancedPDF finally block
   
   return csvList.length > 0 ? { csvList, mappings } : null
 }
@@ -156,53 +167,171 @@ function installGlobalCSVDownloadBlocker() {
   const capturePromise = new Promise((resolve) => {
     captureResolve = resolve
   })
+  let observer = null // MutationObserver for new anchors
+  const originalAnchorClick = HTMLAnchorElement.prototype.click // Store original for cleanup
   
-  // Override createElement to block ALL CSV downloads
-  document.createElement = function (tagName) {
-    const element = originalCreateElement.call(document, tagName)
+  // Global click event listener to block CSV downloads at the earliest stage
+  const globalClickHandler = function (ev) {
+    if (!isBlocking) return
     
-    if (tagName.toLowerCase() === 'a' && isBlocking) {
-      // Store reference to this anchor
-      capturedAnchors.push(element)
-      
-      // Override click to capture first CSV and block all downloads
-      const originalClick = element.click
-      element.click = function () {
-        const filename = this.download || ''
-        const href = this.href || ''
-        
-        // Check if this is a CSV download
-        if (filename.endsWith('.csv') || href.includes('csv') || /\.csv(\?|$)/i.test(href)) {
-          captureCount++
-          
-          // Capture the first CSV data
-          if (captureCount === 1 && !firstCsvData) {
-            firstCsvData = { href, filename, element: this }
-            // eslint-disable-next-line no-console
-            console.log('📥 Captured first CSV blob for PDF:', filename, 'href:', href)
-            
-            // Notify waiters that data is ready
-            if (captureResolve) {
-              captureResolve(firstCsvData)
-            }
-          } else {
-            // eslint-disable-next-line no-console
-            console.log('🚫 Blocked CSV download:', filename || href)
-          }
-          
-          blockedDownloads.push({ filename, href })
-          
-          // Prevent ALL CSV downloads (including the first one)
-          return
-        }
-        
-        // For non-CSV downloads, allow them
-        return originalClick.call(this)
-      }
+    const target = ev.target
+    const buttonText = (target.textContent || target.innerText || '').trim()
+    const isCsvButton = /CSV\s*DL/i.test(buttonText)
+    
+    // Check for anchor element
+    const anchor = target.closest('a') || (target.tagName === 'A' ? target : null)
+    
+    // If CSV button clicked, allow it to proceed so it can create the anchor
+    // The anchor will be caught by HTMLAnchorElement.prototype.click override
+    if (isCsvButton && !anchor) {
+      // eslint-disable-next-line no-console
+      console.log('🔍 CSV button clicked, allowing event to proceed for anchor creation...')
+      // Don't prevent default - let the button handler create the anchor
+      return // Allow the event to proceed
     }
     
+    // Check anchor for CSV download
+    if (anchor) {
+      const filename = anchor.getAttribute('download') || ''
+      const href = anchor.getAttribute('href') || anchor.href || ''
+      
+      if (filename.endsWith('.csv') || href.includes('csv') || /\.csv(\?|$)/i.test(href)) {
+        ev.preventDefault()
+        ev.stopPropagation()
+        ev.stopImmediatePropagation()
+        
+        captureCount++
+        
+        if (captureCount === 1 && !firstCsvData) {
+          firstCsvData = { href, filename, element: anchor }
+          // eslint-disable-next-line no-console
+          console.log('📥 Captured first CSV blob for PDF (click handler):', filename, 'href:', href)
+          if (captureResolve) {
+            captureResolve(firstCsvData)
+          }
+        } else {
+          // eslint-disable-next-line no-console
+          console.log('🚫 Blocked CSV download (count:', captureCount, '):', filename || href)
+        }
+        
+        blockedDownloads.push({ filename, href })
+        return false
+      }
+    }
+  }
+  
+  // Add event listener at capture phase (earliest possible)
+  document.addEventListener('click', globalClickHandler, true)
+  
+  // Override HTMLAnchorElement.prototype.click to block ALL CSV downloads globally
+  HTMLAnchorElement.prototype.click = function (...args) {
+    if (!isBlocking) return originalAnchorClick.apply(this, args)
+    
+    const filename = this.getAttribute('download') || this.download || ''
+    const href = this.getAttribute('href') || this.href || ''
+    
+    // Check if this is a CSV download
+    if (filename.endsWith('.csv') || href.includes('csv') || /\.csv(\?|$)/i.test(href)) {
+      captureCount++
+      
+      // Capture the first CSV data
+      if (captureCount === 1 && !firstCsvData) {
+        firstCsvData = { href, filename, element: this }
+        // eslint-disable-next-line no-console
+        console.log('📥 Captured CSV from anchor.click():', filename, 'href:', href)
+        if (captureResolve) {
+          captureResolve(firstCsvData)
+        }
+      } else {
+        // eslint-disable-next-line no-console
+        console.log('🚫 Blocked CSV download (prototype):', filename || href)
+      }
+      
+      blockedDownloads.push({ filename, href })
+      return // Prevent download
+    }
+    
+    return originalAnchorClick.apply(this, args)
+  }
+  
+  // Override createElement to track new anchors (prototype.click already handles blocking)
+  document.createElement = function (tagName) {
+    const element = originalCreateElement.call(document, tagName)
+    if (tagName.toLowerCase() === 'a' && isBlocking) {
+      capturedAnchors.push(element)
+    }
     return element
   }
+  
+  // Use MutationObserver to capture dynamically created CSV anchors
+  observer = new MutationObserver((mutations) => {
+    if (!isBlocking || firstCsvData) return
+    
+    mutations.forEach(mutation => {
+      mutation.addedNodes.forEach(node => {
+        if (node.nodeType === 1) { // Element node
+          const anchor = node.tagName === 'A' ? node : node.querySelector('a')
+          if (anchor) {
+            const filename = anchor.getAttribute('download') || ''
+            const href = anchor.getAttribute('href') || anchor.href || ''
+            if ((filename.endsWith('.csv') || href.includes('csv') || /\.csv(\?|$)/i.test(href)) && !firstCsvData) {
+              captureCount++
+              firstCsvData = { href, filename, element: anchor }
+              // eslint-disable-next-line no-console
+              console.log('📥 Captured CSV from dynamically created anchor:', filename, 'href:', href)
+              if (captureResolve) {
+                captureResolve(firstCsvData)
+              }
+            }
+          }
+        }
+      })
+    })
+  })
+  observer.observe(document.body, { childList: true, subtree: true })
+  
+  let checkInterval = null
+  
+  const deactivateFn = () => {
+    isBlocking = false
+    document.createElement = originalCreateElement
+    document.removeEventListener('click', globalClickHandler, true)
+    HTMLAnchorElement.prototype.click = originalAnchorClick
+    if (observer) observer.disconnect()
+    if (checkInterval) clearInterval(checkInterval)
+    // eslint-disable-next-line no-console
+    console.log(`✅ CSV blocker deactivated. Blocked ${blockedDownloads.length} downloads, captured ${firstCsvData ? 1 : 0} for PDF.`)
+  }
+  
+  // Also periodically check for anchors that might be created (fallback)
+  checkInterval = setInterval(() => {
+    if (!isBlocking || firstCsvData) {
+      if (checkInterval) {
+        clearInterval(checkInterval)
+        checkInterval = null
+      }
+      return
+    }
+    const anchors = document.querySelectorAll('a[download*=".csv"], a[href*="csv"]')
+    for (const anchor of anchors) {
+      const filename = anchor.getAttribute('download') || ''
+      const href = anchor.getAttribute('href') || anchor.href || ''
+      if ((filename.endsWith('.csv') || href.includes('csv') || /\.csv(\?|$)/i.test(href)) && !firstCsvData) {
+        captureCount++
+        firstCsvData = { href, filename, element: anchor }
+        // eslint-disable-next-line no-console
+        console.log('📥 Captured CSV from periodic check:', filename, 'href:', href)
+        if (captureResolve) {
+          captureResolve(firstCsvData)
+        }
+        if (checkInterval) {
+          clearInterval(checkInterval)
+          checkInterval = null
+        }
+        break
+      }
+    }
+  }, 50) // Check every 50ms
   
   return {
     getFirstCsv: () => {
@@ -210,18 +339,13 @@ function installGlobalCSVDownloadBlocker() {
       console.log('🔍 getFirstCsv called, firstCsvData:', firstCsvData)
       return firstCsvData
     },
-    waitForFirstCsv: (timeout = 2000) => {
+    waitForFirstCsv: (timeout = 4000) => {
       return Promise.race([
         capturePromise,
         new Promise((resolve) => setTimeout(() => resolve(null), timeout))
       ])
     },
-    deactivate: () => {
-      isBlocking = false
-      document.createElement = originalCreateElement
-      // eslint-disable-next-line no-console
-      console.log(`✅ CSV blocker deactivated. Blocked ${blockedDownloads.length} downloads, captured ${firstCsvData ? 1 : 0} for PDF.`)
-    },
+    deactivate: deactivateFn,
     getBlockedCount: () => blockedDownloads.length,
     getCapturedAnchors: () => capturedAnchors
   }
@@ -239,14 +363,14 @@ async function captureNButtonCSVDownload(button, frame, blocker) {
     // eslint-disable-next-line no-console
     console.log('🎯 Triggering CSV button to capture data...')
     
-    // Trigger the button click (blocker will prevent actual download)
+    // Trigger button click - blocker will intercept the anchor creation
     button.click()
     
     // Wait for the blocker to capture the first CSV data (with timeout)
     // eslint-disable-next-line no-console
     console.log('⏳ Waiting for CSV data to be captured by blocker...')
     
-    const firstCsv = await blocker.waitForFirstCsv(2000)
+    const firstCsv = await blocker.waitForFirstCsv(4000)
     
     if (firstCsv && firstCsv.href) {
       try {
@@ -486,6 +610,32 @@ function installCSVInterceptor() {
     }
   })
   
+  // Global click event listener to block CSV downloads at the earliest stage
+  const globalClickHandler = function (ev) {
+    if (!isActive) return
+    
+    const target = ev.target
+    const anchor = target.closest('a') || (target.tagName === 'A' ? target : null)
+    
+    if (anchor) {
+      const filename = anchor.getAttribute('download') || ''
+      const href = anchor.getAttribute('href') || anchor.href || ''
+      
+      // Check if this is a CSV download
+      if (filename.endsWith('.csv') || href.includes('csv') || /\.csv(\?|$)/i.test(href)) {
+        ev.preventDefault()
+        ev.stopPropagation()
+        ev.stopImmediatePropagation()
+        // eslint-disable-next-line no-console
+        console.log('🚫 CSV interceptor blocked download:', filename || href)
+        return false
+      }
+    }
+  }
+  
+  // Add event listener at capture phase (earliest possible) - but don't add it yet, wait for activate
+  // We'll add it in activate() and remove it in deactivate()
+  
   // Override anchor click (following Nint_Capture)
   const originalAnchorClick = HTMLAnchorElement.prototype.click
   HTMLAnchorElement.prototype.click = function (...args) {
@@ -621,8 +771,17 @@ function installCSVInterceptor() {
   }
   
   return {
-    activate: () => { isActive = true; capturedCSVs = [] },
-    deactivate: () => { isActive = false },
+    activate: () => { 
+      isActive = true
+      capturedCSVs = []
+      // Add global click handler when activated
+      document.addEventListener('click', globalClickHandler, true)
+    },
+    deactivate: () => { 
+      isActive = false
+      // Remove global click handler when deactivated
+      document.removeEventListener('click', globalClickHandler, true)
+    },
     getCapturedCSVs: () => capturedCSVs.slice(), // Return copy
     clearCapturedCSVs: () => { capturedCSVs = [] }
   }
@@ -651,10 +810,10 @@ async function interceptCSVDownload(trigger, chartId) {
       const msg = ev.data
       if (!msg || msg.__nintec_csv_interceptor !== true || msg.type !== 'CSV_DATA') return
       
-      // Clean up
+      // Clean up message handler only, keep interceptor active to continue blocking CSV downloads
       if (timeoutId) clearTimeout(timeoutId)
       window.removeEventListener('message', messageHandler)
-      interceptor.deactivate()
+      // Do not deactivate interceptor here - keep it active until PDF export completes
       
       resolve({
         filename: msg.filename || `${chartId}.csv`,
@@ -669,12 +828,15 @@ async function interceptCSVDownload(trigger, chartId) {
     interceptor.activate()
     trigger.click()
     
-    // Timeout after 10 seconds
+    // Timeout after 20 seconds
+    // Note: Do not deactivate interceptor on timeout to keep blocking CSV downloads
     timeoutId = setTimeout(() => {
       window.removeEventListener('message', messageHandler)
-      interceptor.deactivate()
+      // Keep interceptor active to continue blocking CSV downloads even after timeout
+      // eslint-disable-next-line no-console
+      console.warn('⚠️ CSV download timeout - interceptor remains active to block downloads')
       resolve(null)
-    }, 10000)
+    }, 20000)
   })
 }
 
@@ -1808,6 +1970,7 @@ async function addTextAppendix(pdfDoc, pageText, csvList, metadata, pageWidth, p
 }
 
 
+
 /**
  * Advanced PDF export function
  * @param {HTMLElement} element - Element to export
@@ -1857,6 +2020,29 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
     console.log('  - csvList:', csvList)
     // eslint-disable-next-line no-console
     console.log('  - mappings:', mappings)
+    
+    // Check if CSV data collection failed
+    if (!csvList || csvList.length === 0) {
+      // Remove loading indicator
+      if (loadingElement && document.body.contains(loadingElement)) {
+        document.body.removeChild(loadingElement)
+      }
+      
+      // Show error message using ElMessage (same as other error messages)
+      ElMessage.error('データの抽出に失敗しました。ネットワーク環境起因のため、再度お試しください')
+      
+      // Cleanup CSV blocker and interceptor
+      if (window.__csvDownloadBlocker) {
+        window.__csvDownloadBlocker.deactivate()
+        window.__csvDownloadBlocker = null
+      }
+      if (window.__csvInterceptor) {
+        window.__csvInterceptor.deactivate()
+        window.__csvInterceptor = null
+      }
+      
+      return false
+    }
     
     // Step 3: Enrich page text with additional analysis
     loadingElement.textContent = 'ページ情報を拡張中...'
@@ -1936,10 +2122,14 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
         }
       })
       
-      // Deactivate global CSV download blocker
+      // Deactivate global CSV download blocker and interceptor
       if (window.__csvDownloadBlocker) {
         window.__csvDownloadBlocker.deactivate()
         window.__csvDownloadBlocker = null
+      }
+      if (window.__csvInterceptor) {
+        window.__csvInterceptor.deactivate()
+        window.__csvInterceptor = null
       }
     } catch (cleanupError) {
       // eslint-disable-next-line no-console
