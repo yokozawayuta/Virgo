@@ -244,6 +244,14 @@ export default {
       () => props.initialGenreData,
       (newGenreData) => {
         state.genreData = newGenreData
+        
+        // genreData.value に genreArr をフィルタリングする
+        if (newGenreData && newGenreData.value && state.genreArr && Array.isArray(state.genreArr)) {
+          const valueLength = newGenreData.value.length
+          state.genreArr = state.genreArr.filter(item => {
+            return !item.cid_path || item.cid_path.length <= valueLength
+          })
+        }
       }
     )
     watch(
