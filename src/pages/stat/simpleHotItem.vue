@@ -535,7 +535,7 @@ export default {
         segment_type: 'item',
         tag_group_id: prop.condition?.tag_group_id,
         tag_id: prop.condition?.tag_id,
-        sort_type: state.sortType,
+        sort_type: prop.condition?.sort_type,
         item_keyword: prop.condition?.keyword?.key,
         dl_type: download // 下载方式
       }

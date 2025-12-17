@@ -267,6 +267,11 @@ export default {
       state.categoryArr = params.genreArr
       state.condition.show_type = params.show_type
 
+      // ソート順
+      if (params.sort_type) {
+        state.condition.sort_type = params.sort_type
+      }
+
       // アルゴリズムパラメータを処理
       if (params.algorithm) {
         state.condition.algorithm = params.algorithm
