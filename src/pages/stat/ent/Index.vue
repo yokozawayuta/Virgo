@@ -137,7 +137,7 @@
     <BrandAnalysisDialog ref="dialogRef" />
   </div>
   <div class="pdf-export-container">
-    <PdfExportButton 
+    <PdfExportButton
       target-selector=".main-content"
       :filename="pdfFilename"
       :include-csv="true"
@@ -172,11 +172,7 @@ import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
 import store from '@/store/index.js'
-import {
-  saveConditionList,
-  isSet,
-  loadPrevious
-} from '@/util/'
+import { saveConditionList, isSet, loadPrevious } from '@/util/'
 import { initVuexCalculation } from '@/util/calculation.js'
 
 export default {
@@ -504,7 +500,7 @@ export default {
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
             if (state.tab === TabType.JAN_HOT_ITEM) {
-              state.breadCrumb.push({ title: $t('$stat_hot_item') })
+              state.breadCrumb.push({ title: $t('$stat_asinHotItem') })
             } else {
               state.breadCrumb.push({ title: item.name })
             }
@@ -520,7 +516,7 @@ export default {
           if (item.type === state.tab) {
             if (state.tab === TabType.JAN_HOT_ITEM) {
               state.breadCrumb[state.breadCrumb.length - 1].title =
-                $t('$stat_hot_item')
+                $t('$stat_asinHotItem')
             } else {
               state.breadCrumb[state.breadCrumb.length - 1].title = item.name
             }
@@ -719,17 +715,17 @@ export default {
       }
       if (params.info.cid_name && params.info.cid_path) {
         state.categoryArr.push({
-            title: params.info.cid_name,
-            cid_path: params.info.cid_path
-          })
+          title: params.info.cid_name,
+          cid_path: params.info.cid_path
+        })
       }
-      
+
       // 条件更新を強制実行し、子コンポーネントが変化を検出できるようにする
       await nextTick()
       // 新しい condition オブジェクトを作成し、すべての子コンポーネントが変化を検出できるようにする
       const newCondition = { ...state.condition }
       state.condition = newCondition
-      
+
       searchData(state.categoryArr)
     }
 
@@ -1039,9 +1035,10 @@ export default {
 
     // PDF文件名生成
     const pdfFilename = computed(() => {
-      const mallName = state.market.charAt(0).toUpperCase() + state.market.slice(1)
+      const mallName =
+        state.market.charAt(0).toUpperCase() + state.market.slice(1)
       const functionName = '業種分析(Enterprise)'
-      const currentTab = state.tabList.find(tab => tab.type === state.tab)
+      const currentTab = state.tabList.find((tab) => tab.type === state.tab)
       const tabName = currentTab ? currentTab.name : 'Unknown'
       const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '')
       return `${mallName}_${functionName}_${tabName}_${dateStr}`
@@ -1049,7 +1046,7 @@ export default {
 
     const pdfFeatureName = computed(() => {
       const functionName = '業種分析(Enterprise)'
-      const currentTab = state.tabList.find(tab => tab.type === state.tab)
+      const currentTab = state.tabList.find((tab) => tab.type === state.tab)
       const tabName = currentTab ? currentTab.name : 'Unknown'
       return `${functionName}_${tabName}`
     })
