@@ -482,7 +482,7 @@ export default {
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
             if (state.tab === StatType.JAN_ASIN_HOT_ITEM) {
-              state.breadCrumb.push({ title: $t('$stat_hot_item') })
+              state.breadCrumb.push({ title: $t('$stat_asinHotItem') })
             } else {
               state.breadCrumb.push({ title: item.name })
             }
@@ -498,7 +498,7 @@ export default {
           if (item.type === state.tab) {
             if (state.tab === StatType.JAN_ASIN_HOT_ITEM) {
               state.breadCrumb[state.breadCrumb.length - 1].title =
-                $t('$stat_hot_item')
+                $t('$stat_asinHotItem')
             } else {
               state.breadCrumb[state.breadCrumb.length - 1].title = item.name
             }
