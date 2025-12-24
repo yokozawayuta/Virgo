@@ -222,6 +222,10 @@ export function getScaleData(params) {
       _post(STAT_URL.GETSCALEDATA, copyparams)
         .then((res) => {
           if (res.data.code === 20000) {
+            const warningMsg = res.data.data?.message || res.data.message
+            if (warningMsg && warningMsg !== 'success') {
+              ElMessage.warning(warningMsg)
+            }
             res.data.data.list.forEach((item) => {
               if (item.info.is_own_category * 1 && item.info.cid_path) {
                 item.info.cid_path += 'self@'
