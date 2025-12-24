@@ -57,7 +57,10 @@
         <Toggle :fullWidth="true">
           <template #title>{{ $t('$detailParams') }}</template>
           <template #content>
-            <div v-if="tab === '5'" class="keyword-option-container">
+            <div
+              v-if="tab === StatType.HOT_ITEM"
+              class="keyword-option-container"
+            >
               <div>
                 <div class="label-bottom-margin">
                   <label class="bold">
@@ -110,6 +113,7 @@ import GenreSelector from '../component/GenreSelector.vue'
 import SearchConditonDateRange from '../component/SearchConditonDateRange.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
 import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
+import { StatType } from '../statType'
 import KeywordOptionDialog from './KeywordOptionDialog.vue'
 
 import { $t } from '@/boot/i18n'
@@ -337,7 +341,7 @@ export default {
 
     const showList = computed(() => {
       // 人気ショップタブ
-      if (props.tab === '4') {
+      if (props.tab === StatType.SHOP) {
         if (props.isSimple) {
           return [
             {
@@ -369,7 +373,7 @@ export default {
       }
 
       // 人気商品タブ
-      if (props.tab === '5') {
+      if (props.tab === StatType.HOT_ITEM) {
         return [
           {
             value: 'sales',
@@ -395,7 +399,7 @@ export default {
 
     const placeholderValue = computed(() => {
       // Pro版でのプレースホルダーロジック (Ent版を参考に簡略化、必要に応じて調整)
-      if (props.tab === '5') {
+      if (props.tab === StatType.HOT_ITEM) {
         if (
           props.condition.market !== 'amazon' &&
           props.condition.market !== 'amazontree'
@@ -412,7 +416,7 @@ export default {
       () => props.tab,
       (newVal, oldVal) => {
         // ジャンル情勢タブ
-        if (props.tab === '2') {
+        if (props.tab === StatType.TREND) {
           state.show_type = 'sales'
           state.sort_type = 'total' // 総計で固定する
         }

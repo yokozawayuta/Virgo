@@ -52,6 +52,8 @@
 <script>
 import { reactive, toRefs, defineComponent, watch, computed } from 'vue'
 
+import { StatType, isTagRelatedTab } from '../statType'
+
 import { getChildrenList, searchCategory, getAllList } from '@/api/genre.js'
 import { getTags } from '@/api/stat.js'
 import NestedDropDownMenu from '@/components/NestedDropdownMenu/index.vue'
@@ -102,27 +104,10 @@ export default defineComponent({
       loadingTag: false
     })
 
-    const TabTypeRelatedTag = {
-      // 人気ショップ
-      SHOP: '4',
-      // 人気商品
-      HOT_ITEM: '5',
-      // タグシェア
-      MAKER_SCALE: '8',
-      // タグ情勢
-      MAKER_TREND: '9'
-    }
-
     const isShowTagSelector = computed(() => {
-      const isTagRelatedTab = [
-        TabTypeRelatedTag.SHOP,
-        TabTypeRelatedTag.HOT_ITEM,
-        TabTypeRelatedTag.MAKER_SCALE,
-        TabTypeRelatedTag.MAKER_TREND
-      ].includes(props.tab)
       const isRakuten = props.market === 'rakuten'
 
-      return isTagRelatedTab && isRakuten
+      return isTagRelatedTab(props.tab) && isRakuten
     })
 
     watch(
@@ -152,7 +137,9 @@ export default defineComponent({
       }
 
       const converted = apiMenuData.map((item) => {
-        const isDeleted = item.status?.type === 1 || item.status?.type === 2
+        const isDeleted =
+          item.status?.type === StatType.SCALE ||
+          item.status?.type === StatType.TREND
         if (isDeleted && !state.showDeleted) {
           return null
         }
@@ -310,7 +297,8 @@ export default defineComponent({
       }
 
       return apiMenuData.map((item) => {
-        const isNestedAvailable = props.tab === '4' || props.tab === '5'
+        const isNestedAvailable =
+          props.tab === StatType.SHOP || props.tab === StatType.HOT_ITEM
         return {
           name: item.tg_title ?? item.title,
           value: item.tg_id ?? item.id,
@@ -392,10 +380,10 @@ export default defineComponent({
 }
 
 .delete-tag-button {
-  color: #007bff;
-  cursor: pointer;
   background-color: transparent;
   border: none;
+  color: #007bff;
+  cursor: pointer;
   font-size: 12px;
 }
 </style>

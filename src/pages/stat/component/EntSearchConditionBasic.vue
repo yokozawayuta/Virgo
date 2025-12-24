@@ -106,7 +106,13 @@
                     />
                     <!-- 「比較する」. ジャンル規模,ジャンル情勢,ジャンル価格分布, の場合に表示する -->
                     <div
-                      v-if="['1', '2', '7'].includes(tab)"
+                      v-if="
+                        [
+                          StatType.SCALE,
+                          StatType.TREND,
+                          StatType.CATEGORY_PRICE
+                        ].includes(tab)
+                      "
                       class="grid-item-flex flex-end spacing"
                       style="width: 100%"
                     >
@@ -206,7 +212,10 @@
                   </el-select>
                 </div>
               </div>
-              <div class="field-wrapper-center" v-if="['1', '2'].includes(tab)">
+              <div
+                class="field-wrapper-center"
+                v-if="[StatType.SCALE, StatType.TREND].includes(tab)"
+              >
                 <label
                   class="field-label"
                   :class="
@@ -226,7 +235,10 @@
                   class="form-sm deep"
                 ></NSelect>
               </div>
-              <div class="field-wrapper-center" v-else-if="tab === '7'">
+              <div
+                class="field-wrapper-center"
+                v-else-if="tab === StatType.CATEGORY_PRICE"
+              >
                 <label class="field-label">{{ $t('$trend_index1') }}</label>
                 <NSelect
                   v-model="group_type"
@@ -259,6 +271,7 @@ import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import GenreSelector from '../component/GenreSelector.vue'
+import { StatType } from '../statType'
 
 import { $t } from '@/boot/i18n'
 import DatePickerDateRangeEnd from '@/components/DatePickerDateRangeEnd.vue'
@@ -531,7 +544,14 @@ export default {
     }
 
     const showList = computed(() => {
-      if ([1, 2, 4, 7].includes(Number(props.tab))) {
+      if (
+        [
+          StatType.SCALE,
+          StatType.TREND,
+          StatType.SHOP,
+          StatType.CATEGORY_PRICE
+        ].includes(Number(props.tab))
+      ) {
         return [
           {
             value: 'sales',
@@ -597,7 +617,7 @@ export default {
         state.price_segment_num = props.condition.price_segment_num
       }
     )
-    
+
     // 特定属性の変化を監視し、深層属性の更新を確実に検出する
     watch(
       () => props.condition.segment_type,
@@ -607,12 +627,11 @@ export default {
         }
       }
     )
-    
 
     const isPriceSegmentNumActivated = computed(() => {
       return (
         state.segment_type === 'price_segment' &&
-        [1, 2].includes(Number(props.tab))
+        [StatType.SCALE, StatType.TREND].includes(Number(props.tab))
       )
     })
 
@@ -717,7 +736,7 @@ export default {
       }
     )
 
-     watch(
+    watch(
       () => props.condition,
       (newCond, oldCond) => {
         state.show_type = props.condition.show_type

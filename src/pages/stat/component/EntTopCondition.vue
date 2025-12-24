@@ -1,9 +1,9 @@
 <template>
-  <el-row v-if="tab !== '7'">
+  <el-row v-if="tab !== StatType.CATEGORY_PRICE">
     <el-col
       :span="3"
       style="min-width: 160px"
-      v-if="tab === '1' || tab === '2'"
+      v-if="tab === StatType.SCALE || tab === StatType.TREND"
     >
       <NStatSelect
         v-model="segment_type"
@@ -15,7 +15,10 @@
     </el-col>
     <el-col
       :span="3"
-      v-if="segment_type === 'price_segment' && (tab === '1' || tab === '2')"
+      v-if="
+        segment_type === 'price_segment' &&
+        (tab === StatType.SCALE || tab === StatType.TREND)
+      "
       style="min-width: 200px"
     >
       <NStatSelect
@@ -40,10 +43,10 @@
       class="stat-rank"
       style="min-width: 150px"
       v-if="
-        tab === '3' ||
-        tab === '5' ||
-        tab === '4' ||
-        (tab === '2' && segment_type === 'maker')
+        tab === StatType.JAN_ASIN_HOT_ITEM ||
+        tab === StatType.HOT_ITEM ||
+        tab === StatType.SHOP ||
+        (tab === StatType.TREND && segment_type === 'maker')
       "
     >
       <NStatSelect
@@ -54,7 +57,10 @@
         Id="showSortId"
       ></NStatSelect>
     </el-col>
-    <el-col :span="11" v-if="tab === '3' || tab === '5'">
+    <el-col
+      :span="11"
+      v-if="tab === StatType.JAN_ASIN_HOT_ITEM || tab === StatType.HOT_ITEM"
+    >
       <div class="search-condition">
         <span class="title">{{ $t('$stat_search_key') }}</span>
         <div class="keyWord">
@@ -65,7 +71,10 @@
         </div>
       </div>
     </el-col>
-    <el-col :span="4" v-if="tab === '3' || tab === '5'">
+    <el-col
+      :span="4"
+      v-if="tab === StatType.JAN_ASIN_HOT_ITEM || tab === StatType.HOT_ITEM"
+    >
       <div class="search-condition">
         <span class="title">&nbsp;</span>
         <span class="search-key" @click="openDialog">
@@ -74,7 +83,7 @@
       </div>
     </el-col>
   </el-row>
-  <el-row v-if="tab === '7'">
+  <el-row v-if="tab === StatType.CATEGORY_PRICE">
     <el-col :span="4">
       <NStatSelect
         :title="$t('$stat_segment')"
@@ -175,7 +184,7 @@
   </el-row>
   <div class="search-btn">
     <div class="btn">
-      <span @click="getDefault(true)" v-if="tab === '7'">
+      <span @click="getDefault(true)" v-if="tab === StatType.CATEGORY_PRICE">
         {{ $t('$stat_reset') }}
       </span>
       <span @click="submit(false)">{{ $t('$stat_search') }}</span>
@@ -265,6 +274,8 @@ import { reactive, computed, toRefs, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 import { trim, cloneDeep, debounce } from 'lodash'
+
+import { StatType } from '../statType'
 
 import { getDefaultMaxPrice } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
@@ -450,7 +461,14 @@ export default {
     }
 
     const showTypeList = computed(() => {
-      if ([1, 2, 4, 7].includes(props.tab * 1)) {
+      if (
+        [
+          StatType.SCALE,
+          StatType.TREND,
+          StatType.SHOP,
+          StatType.CATEGORY_PRICE
+        ].includes(props.tab)
+      ) {
         return [
           {
             value: 'sales',
@@ -481,7 +499,7 @@ export default {
     })
 
     function fixShowType(value) {
-      if ([3, 5].includes(value * 1)) {
+      if ([StatType.JAN_ASIN_HOT_ITEM, StatType.HOT_ITEM].includes(value)) {
         if (props.condition.show_type === 's_item_count') {
           state.show_type = 'sales'
         }
@@ -739,7 +757,7 @@ export default {
     }
     const placeholderValue = computed(() => {
       let str = ''
-      if (props.tab === '5') {
+      if (props.tab === StatType.HOT_ITEM) {
         if (
           props.condition.market !== 'amazon' &&
           props.condition.market !== 'amazontree'
@@ -748,7 +766,7 @@ export default {
         } else {
           str = $t('$stat_key_placholder1')
         }
-      } else if (props.tab === '3') {
+      } else if (props.tab === StatType.JAN_ASIN_HOT_ITEM) {
         if (
           props.condition.market !== 'amazon' &&
           props.condition.market !== 'amazontree'
@@ -765,7 +783,7 @@ export default {
         getDefault()
         return
       }
-      if (props.tab === '7') {
+      if (props.tab === StatType.CATEGORY_PRICE) {
         if (state.priceEnd * 1 > 1000000000) {
           return ElMessage({
             showClose: true,
@@ -809,7 +827,10 @@ export default {
           })
         }
       }
-      if (props.tab === '3' || props.tab === '5') {
+      if (
+        props.tab === StatType.HOT_ITEM ||
+        props.tab === StatType.JAN_ASIN_HOT_ITEM
+      ) {
         if (state.keyword.key !== '') {
           const keywordList =
             JSON.parse(localStorage.getItem('keyWordList')) || []
@@ -935,7 +956,7 @@ export default {
     const submit = debounce(function () {
       if (props.condition.price_start || props.condition.price_end) {
         if (
-          props.tab === '7' &&
+          props.tab === StatType.CATEGORY_PRICE &&
           (props.condition.price_start > state.priceStart ||
             props.condition.price_end < state.priceEnd)
         ) {

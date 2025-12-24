@@ -275,13 +275,21 @@
     </div>
   </div>
 
-  <a :href="npsUrl" target="_blank" >
-    <img src="../../../assets/img/nps.png" alt="アンケート" style="width: 100%;border-radius:4px"/>
+  <a :href="npsUrl" target="_blank">
+    <img
+      src="../../../assets/img/nps.png"
+      alt="アンケート"
+      style="border-radius: 4px; width: 100%"
+    />
   </a>
 
-  <div class="condition" v-if="showSurveyFlag" style="padding: 0px;">
-    <a :href="surveyUrl" target="_blank" >
-      <img src="../../../assets/img/survey.png" alt="アンケート" style="width: 100%;border-radius:4px"/>
+  <div class="condition" v-if="showSurveyFlag" style="padding: 0">
+    <a :href="surveyUrl" target="_blank">
+      <img
+        src="../../../assets/img/survey.png"
+        alt="アンケート"
+        style="border-radius: 4px; width: 100%"
+      />
     </a>
   </div>
   <button id="dummy-btn" style="position: absolute; top: -9999px">
@@ -297,10 +305,12 @@ import {
   onMounted,
   watch,
   nextTick,
-  getCurrentInstance } from 'vue'
+  getCurrentInstance
+} from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
+import { StatType } from '../statType'
 import Tag from './Tag'
 
 import {
@@ -356,14 +366,13 @@ export default {
           props.market === 'amazon' &&
           route.currentRoute.value.query?.amazontree * 1 !== 1
         ) {
-          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
         } else if (
           props.market === 'amazon' &&
           !getAllAuth('StatEntAmazonTree') &&
           getAllAuth('StatEntAmazonNet')
         ) {
-          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
+          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=${StatType.SCALE}&amazontree=0`
           return
         }
       } else {
@@ -372,7 +381,7 @@ export default {
           !getAllAuth('StatEntAmazonTree') &&
           getAllAuth('StatEntAmazonNet')
         ) {
-          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
+          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=${StatType.SCALE}&amazontree=0`
           return
         }
       }
@@ -402,23 +411,25 @@ export default {
       parentArr: [],
       filterTreeLabel: false,
       tagRef: null,
-      npsUrl :'https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx',
-      surveyUrl : `${process.env.BASEURL}/survey/survey`,
-      showSurveyFlag : false
+      npsUrl: 'https://share.hsforms.com/1hz9tVFQISBWacrJr-Apcng3vplx',
+      surveyUrl: `${process.env.BASEURL}/survey/survey`,
+      showSurveyFlag: false
     })
 
     // Get the user's survey status
-    function getSurveyStatus(){
-      const instance = getCurrentInstance();
-      instance?.appContext.config.globalProperties.$axios({
-        method: 'get',
-        url: `${process.env.BASEURL}/survey/surveystatus`,
-        headers: {'Content-Type': 'application/json'}
-      }).then(function (res) {
-        if(res.data?.status){
-          state.showSurveyFlag = true;
-        }
-      })
+    function getSurveyStatus() {
+      const instance = getCurrentInstance()
+      instance?.appContext.config.globalProperties
+        .$axios({
+          method: 'get',
+          url: `${process.env.BASEURL}/survey/surveystatus`,
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(function (res) {
+          if (res.data?.status) {
+            state.showSurveyFlag = true
+          }
+        })
     }
     getSurveyStatus()
 
@@ -530,14 +541,14 @@ export default {
     }
 
     function geneTreeLabel(label, status) {
-      if (status.type === 0) {
+      if (status.type === StatType.UNKNOWN) {
         return label
-      } else if (status.type === 1) {
+      } else if (status.type === StatType.SCALE) {
         // state.time  = '2014-09-01'
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition26') + ')'
-      } else if (status.type === 2) {
+      } else if (status.type === StatType.TREND) {
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition27') + ')'
@@ -1273,7 +1284,7 @@ export default {
       () => condition.value.market,
       (newVal) => {
         if (newVal === 'amazon' && props.type === 'ent') {
-          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
+          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=${StatType.SCALE}&amazontree=0`
         }
       }
     )

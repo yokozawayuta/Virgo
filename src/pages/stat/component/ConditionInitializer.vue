@@ -6,6 +6,8 @@ import { reactive, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
+import { StatType } from '../statType'
+
 import { getChildrenList, getAmazonNetTree, getAllList } from '@/api/genre.js'
 import { $t } from '@/boot/i18n'
 import store from '@/store/index.js'
@@ -130,14 +132,14 @@ export default {
     }
 
     function geneTreeLabel(label, status) {
-      if (status.type === 0) {
+      if (status.type === StatType.UNKNOWN) {
         return label
-      } else if (status.type === 1) {
+      } else if (status.type === StatType.SCALE) {
         // state.time  = '2014-09-01'
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition26') + ')'
-      } else if (status.type === 2) {
+      } else if (status.type === StatType.TREND) {
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition27') + ')'
@@ -199,10 +201,13 @@ export default {
 
     function correctDate() {
       // 当 date_type 为 week_a 或 week_b 时，不进行日期修正，保持具体的日期信息
-      if (condition.value.date_type === 'week_a' || condition.value.date_type === 'week_b') {
+      if (
+        condition.value.date_type === 'week_a' ||
+        condition.value.date_type === 'week_b'
+      ) {
         return
       }
-      
+
       const optionStartDate = new Date(state.monthOption[0])
       const optionEndDate = new Date(
         state.monthOption[state.monthOption.length - 1]
@@ -352,7 +357,7 @@ export default {
       () => condition.value.market,
       (newVal) => {
         if (newVal === 'amazon' && props.type === 'ent') {
-          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
+          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=${StatType.SCALE}&amazontree=0`
         }
       }
     )
