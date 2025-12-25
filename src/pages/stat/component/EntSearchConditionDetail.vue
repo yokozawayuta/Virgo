@@ -666,7 +666,8 @@ export default {
       onChangeKeyWord,
       handleDeleteKeywordHistory,
       placeholderValue,
-      sortList
+      sortList,
+      StatType
     }
   }
 }

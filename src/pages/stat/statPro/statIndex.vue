@@ -745,7 +745,8 @@ export default {
       handleUpdateCategoryArr,
       getInitialGenreData,
       getInitialTagData,
-      pdfFilename
+      pdfFilename,
+      StatType
     }
   }
 }

@@ -1125,7 +1125,8 @@ export default {
       handleComparison,
       getSummaries,
       goTo,
-      getAllAuth
+      getAllAuth,
+      StatType
     }
   }
 }

@@ -1516,7 +1516,8 @@ export default {
       handleOpenDialog,
       options,
       calculationComponent,
-      getDefaultCalculation
+      getDefaultCalculation,
+      StatType
     }
   }
 }

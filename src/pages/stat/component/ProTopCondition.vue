@@ -150,7 +150,8 @@ export default {
     }, 500)
     return {
       ...toRefs(state),
-      searchData
+      searchData,
+      StatType
     }
   }
 }
@@ -197,7 +198,7 @@ export default {
     display: inline-block;
     font-size: 14px;
     font-weight: normal;
-    line-height: 1.42857;
+    line-height: 1.4286;
     padding: 6px 12px 7px;
     padding: 6px 12px;
     text-align: center;

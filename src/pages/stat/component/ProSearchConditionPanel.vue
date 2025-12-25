@@ -444,7 +444,8 @@ export default {
       handleClear,
       onChangeKeyWord,
       handleDeleteKeywordHistory,
-      placeholderValue
+      placeholderValue,
+      StatType
     }
   }
 }

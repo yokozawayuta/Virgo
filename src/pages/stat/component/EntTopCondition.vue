@@ -993,12 +993,53 @@ export default {
       getKeyWord,
       submit,
       placeholderValue,
-      changePrice
+      changePrice,
+      StatType
     }
   }
 }
 </script>
 <style lang="scss" scoped>
+.search-key {
+  background: #f0f0f0;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1.4286;
+  margin-top: 20px;
+  padding: 6px 12px 7px;
+  padding: 6px 12px;
+  text-align: center;
+  touch-action: manipulation;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: 120px;
+}
+
+.keyWord {
+  align-items: center;
+  display: flex;
+  flex-flow: row;
+  height: 34px;
+  justify-content: flex-start;
+  margin-top: 20px;
+  width: 100%;
+
+  .el-input {
+    min-width: 285px;
+    width: 100%;
+  }
+
+  :deep(.el-input__wrapper) {
+    border-radius: 6px;
+    height: 40px;
+  }
+}
+
 .search-condition {
   align-items: flex-start;
   display: flex;
@@ -1014,39 +1055,6 @@ export default {
     margin: 4px 0;
     text-align: center;
     width: 100%;
-  }
-
-  .keyWord {
-    align-items: center;
-    display: flex;
-    flex-flow: row nowrap;
-    height: 34px;
-    justify-content: flex-start;
-    margin-top: 20px;
-    width: 100%;
-
-    .el-input {
-      margin-right: 30px;
-      min-width: 285px;
-    }
-  }
-
-  .search-key {
-    background: #f0f0f0;
-    background-image: none;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    cursor: pointer;
-    display: inline-block;
-    font-size: 14px;
-    font-weight: normal;
-    line-height: 1.42857;
-    padding: 6px 12px 7px;
-    padding: 6px 12px;
-    text-align: center;
-    touch-action: manipulation;
-    vertical-align: middle;
-    white-space: nowrap;
   }
 
   .select {
@@ -1099,12 +1107,12 @@ export default {
     margin-right: 20px;
   }
 
-  span:first-child:hover {
+  span:last-child {
     background: #5bc0de;
     color: #fff;
   }
 
-  span:last-child {
+  span:first-child:hover {
     background: #5bc0de;
     color: #fff;
   }
@@ -1114,83 +1122,65 @@ export default {
   }
 }
 
-.search-key {
-  background: #f0f0f0;
-  background-image: none;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  cursor: pointer;
-  display: inline-block;
-  font-size: 14px;
-  font-weight: normal;
-  line-height: 1.4286;
-  margin-top: 20px;
-  padding: 6px 12px 7px;
-  padding: 6px 12px;
-  text-align: center;
-  touch-action: manipulation;
-  vertical-align: middle;
-  white-space: nowrap;
-  width: 120px;
-}
+#notice {
+  .key-dialog {
+    align-items: flex-end;
+    display: flex;
+    flex-flow: column;
+    justify-content: flex-start;
 
-.key-dialog {
-  align-items: flex-end;
-  display: flex;
-  flex-flow: column;
-  justify-content: flex-start;
+    .key-input {
+      align-items: center;
+      display: flex;
+      flex-flow: row nowrap;
+      justify-content: flex-start;
+      margin-bottom: 20px;
+      width: 100%;
 
-  .key-input {
+      span {
+        background-color: #eee;
+        border: 1px solid #ccc;
+        border-radius: 4px 0 0 4px;
+        color: #555;
+        display: inline-block;
+        font-size: 14px;
+        font-weight: normal;
+        height: 34px;
+        line-height: 34px;
+        text-align: center;
+        width: 205px;
+      }
+
+      .search-select {
+        border-radius: 0 4 4 0;
+        margin-left: -2px;
+        width: calc(100% - 205px);
+      }
+    }
+
+    .keyword-btn {
+      background-color: #337ab7;
+      border-color: #2e6da4;
+      border-radius: 4px;
+      color: #fff;
+      display: block;
+      display: inline-block;
+      float: right;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      padding: 6px 12px 7px;
+      width: 54px;
+    }
+  }
+
+  .key-content {
     align-items: center;
     display: flex;
-    flex-flow: row nowrap;
+    flex-flow: row wrap;
     justify-content: flex-start;
-    margin-bottom: 20px;
     width: 100%;
-
-    span {
-      background-color: #eee;
-      border: 1px solid #ccc;
-      border-radius: 4px 0 0 4px;
-      color: #555;
-      display: inline-block;
-      font-size: 14px;
-      font-weight: normal;
-      height: 34px;
-      line-height: 34px;
-      text-align: center;
-      width: 205px;
-    }
-
-    .search-select {
-      border-radius: 0 4 4 0;
-      margin-left: -2px;
-      width: calc(100% - 205px);
-    }
   }
-
-  .keyword-btn {
-    background-color: #337ab7;
-    border-color: #2e6da4;
-    border-radius: 4px;
-    color: #fff;
-    display: block;
-    display: inline-block;
-    float: right;
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 20px;
-    padding: 6px 12px 7px;
-    width: 54px;
-  }
-}
-
-.key-content {
-  align-items: center;
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: flex-start;
-  width: 100%;
 }
 
 .keyList {
@@ -1207,26 +1197,6 @@ export default {
   i {
     font-size: 12px;
     margin-left: 15px;
-  }
-}
-
-.keyWord {
-  align-items: center;
-  display: flex;
-  flex-flow: row;
-  height: 34px;
-  justify-content: flex-start;
-  margin-top: 20px;
-  width: 100%;
-
-  .el-input {
-    min-width: 285px;
-    width: 100%;
-  }
-
-  :deep(.el-input__wrapper) {
-    border-radius: 6px;
-    height: 40px;
   }
 }
 </style>

@@ -848,7 +848,8 @@ export default {
       handlePeriodTypeChange,
       endPicker,
       startPicker,
-      DATE
+      DATE,
+      StatType
     }
   }
 }

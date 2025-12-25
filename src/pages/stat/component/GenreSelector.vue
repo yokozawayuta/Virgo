@@ -341,7 +341,8 @@ export default defineComponent({
       resetTagData,
       tagMenuData,
       handleSelectSearchedGenre,
-      isShowTagSelector
+      isShowTagSelector,
+      StatType
     }
   }
 })
