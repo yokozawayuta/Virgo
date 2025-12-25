@@ -370,7 +370,7 @@ export default {
 
       // 大きい方の値を両方に適用
       const maxYAxis = Math.max(mainYAxisMax, compYAxisMax)
-      
+
       // 大きい方のチャートからintervalを取得
       let interval = null
       if (mainYAxisMax >= compYAxisMax) {
@@ -393,7 +393,7 @@ export default {
       mainChartInstance.mergeOption({
         yAxis: {
           max: maxYAxis,
-          interval: interval
+          interval
         }
       })
 
@@ -407,7 +407,7 @@ export default {
       comparisonChartInstance.mergeOption({
         yAxis: {
           max: maxYAxis,
-          interval: interval
+          interval
         }
       })
     }
@@ -736,9 +736,9 @@ export default {
 }
 
 .showNoData {
-  display: flex;
-  justify-content: center;
   align-items: center;
+  display: flex;
   height: 500px;
+  justify-content: center;
 }
 </style>

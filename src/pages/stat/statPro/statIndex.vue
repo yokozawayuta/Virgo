@@ -110,10 +110,10 @@
         </div>
       </div>
     </div>
-    
+
     <!-- PDFエクスポートボタン -->
     <div class="pdf-export-container">
-      <PdfExportButton 
+      <PdfExportButton
         target-selector=".main-content"
         :filename="pdfFilename"
         :include-csv="true"
@@ -176,7 +176,16 @@ export default {
       condition: {
         show_type: 'sales',
         cid_path: '',
-        algorithm: ''
+        algorithm: '',
+        keyword: {
+          key: '',
+          value: {
+            alert: '',
+            or: '',
+            not: '',
+            have: ''
+          }
+        }
       },
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
@@ -185,9 +194,10 @@ export default {
     })
 
     // アルゴリズム値を初期化
-    const currentMarket = state.market === 'amazontree' ? 'amazon' : state.market
+    const currentMarket =
+      state.market === 'amazontree' ? 'amazon' : state.market
     let currentAlgorithm = store.state.example.calculation[currentMarket] || ''
-    
+
     // storeに値がない場合、localStorageから取得を試行
     if (!currentAlgorithm) {
       const keyMap = {
@@ -202,7 +212,7 @@ export default {
         currentAlgorithm = localStorage.getItem(localStorageKey) || ''
       }
     }
-    
+
     state.condition.algorithm = currentAlgorithm
 
     watch(
@@ -257,9 +267,19 @@ export default {
       state.categoryArr = params.genreArr
       state.condition.show_type = params.show_type
 
+      // ソート順
+      if (params.sort_type) {
+        state.condition.sort_type = params.sort_type
+      }
+
       // アルゴリズムパラメータを処理
       if (params.algorithm) {
         state.condition.algorithm = params.algorithm
+      }
+
+      // 検索オプション
+      if (params.keyword) {
+        state.condition.keyword = params.keyword
       }
 
       // タグの処理
@@ -702,9 +722,10 @@ export default {
 
     // PDF文件名生成
     const pdfFilename = computed(() => {
-      const mallName = state.market.charAt(0).toUpperCase() + state.market.slice(1)
+      const mallName =
+        state.market.charAt(0).toUpperCase() + state.market.slice(1)
       const functionName = '業種分析(Pro)'
-      const currentTab = state.tabList.find(tab => tab.type === state.tab)
+      const currentTab = state.tabList.find((tab) => tab.type === state.tab)
       const tabName = currentTab ? currentTab.name : 'Unknown'
       const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '')
       return `${mallName}_${functionName}_${tabName}_${dateStr}`
@@ -784,8 +805,8 @@ export default {
 
 .pdf-export-container {
   position: fixed;
-  top: 110px;
   right: 20px;
+  top: 110px;
   z-index: 1000;
 }
 </style>
