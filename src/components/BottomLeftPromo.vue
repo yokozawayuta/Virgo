@@ -36,8 +36,10 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { getActiveBanner } from '@/api/base'
+
 import defaultBannerImg from 'assets/img/questionnaire.png'
+
+import { getActiveBanner } from '@/api/base'
 
 /**
  * 1 週間（ミリ秒）
@@ -124,27 +126,27 @@ function close() {
 
 <style scoped lang="scss">
 .blp-card {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  width: min(250px, 38vw);
-  max-width: 520px;
-  border-radius: 16px;
-  overflow: visible;
-  z-index: 9999;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   background: #fff;
+  border-radius: 16px;
+  bottom: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  left: 16px;
+  max-width: 520px;
+  overflow: visible;
+  position: fixed;
+  width: min(250px, 38vw);
+  z-index: 9999;
 }
 
 .blp-close {
-  position: absolute;
-  top: 0;
-  right: 0;
-  transform: translate(50%, -50%);
-  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(2px);
-  z-index: 2;
+  background: rgba(255 255 255 / 85%);
   border: 1px solid #ccc;
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform: translate(50%, -50%);
+  z-index: 2;
 }
 
 .blp-link {
@@ -154,39 +156,37 @@ function close() {
 }
 
 .blp-image {
-  width: 100%;
-  max-height: 240px;
-  height: auto;
+  border-radius: 16px 16px 0 0;
   display: block;
+  height: auto;
+  max-height: 240px;
   object-fit: cover;
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  width: 100%;
 }
 
 .blp-text {
-  text-align: center;
+  background: #fff;
+  border-top: 1px solid #eee;
+  color: #333;
   font-size: 14px;
   font-weight: 500;
   padding: 8px 12px;
-  background: #fff;
-  color: #333;
-  border-top: 1px solid #eee;
+  text-align: center;
 }
 
 .blp-text-link {
-  display: block;
-  text-decoration: none;
-  cursor: pointer;
   border-bottom-left-radius: 16px;
   border-bottom-right-radius: 16px;
+  cursor: pointer;
+  display: block;
+  text-decoration: none;
 }
 
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.2s;
 }
+
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
