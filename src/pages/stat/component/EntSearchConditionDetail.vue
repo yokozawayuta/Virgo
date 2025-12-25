@@ -272,13 +272,19 @@ export default {
           cloneDeep(props.condition.differ_price) ||
           props.entConditionPanelDifferPrice,
         culculatePriceEnd: null,
-        other_price:
-          cloneDeep(props.condition.include_threshold_statistics) || 1,
+        // other_price は other_price または include_threshold_statistics から読み込む（互換性のため）
+        other_price: props.condition.other_price !== undefined && props.condition.other_price !== null
+          ? cloneDeep(props.condition.other_price)
+          : (props.condition.include_threshold_statistics !== undefined && props.condition.include_threshold_statistics !== null
+            ? cloneDeep(props.condition.include_threshold_statistics)
+            : 1),
         isIncludeLabelList: computed(() => [
           { label: $t('$stat_include'), value: 1 },
           { label: $t('$stat_not_include'), value: 0 }
         ]),
-        is_include_others: cloneDeep(props.condition.is_include_others) || 1,
+        is_include_others: props.condition.is_include_others !== undefined && props.condition.is_include_others !== null
+          ? cloneDeep(props.condition.is_include_others)
+          : 1,
         makerDisplayNumDisabled: false,
         differNumDisabled: false,
         differPriceDisabled: false,
@@ -584,8 +590,15 @@ export default {
         state.cutType = props.condition.cutType
         state.differ_num = props.condition.differ_num
         state.differ_price = props.condition.differ_price
-        state.other_price = props.condition.other_price
-        state.is_include_others = props.condition.is_include_others
+        // other_price は other_price または include_threshold_statistics から読み込む（互換性のため）
+        if (props.condition.other_price !== undefined && props.condition.other_price !== null) {
+          state.other_price = props.condition.other_price
+        } else if (props.condition.include_threshold_statistics !== undefined && props.condition.include_threshold_statistics !== null) {
+          state.other_price = props.condition.include_threshold_statistics
+        }
+        if (props.condition.is_include_others !== undefined && props.condition.is_include_others !== null) {
+          state.is_include_others = props.condition.is_include_others
+        }
         state.sort_type =
           typeof props.condition.sort_type === 'string' &&
           props.condition.sort_type.trim() !== ''

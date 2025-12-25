@@ -199,9 +199,14 @@ export default {
       unique_shop_code: props.condition.unique_shop_code,
       brand_title: props.condition.brand_title,
       brand_id: props.condition.brand_id,
-      price_start: props.condition.price_start || '',
-      price_end:
-        props.condition.price_end || props.entConditionPanelPriceEnd || '',
+      // price_start と price_end を正しく初期化
+      // price_start が 0 の場合は 0 を保持し、undefined/null の場合のみ空文字を使用
+      price_start: props.condition.price_start !== undefined && props.condition.price_start !== null
+        ? props.condition.price_start
+        : '',
+      price_end: props.condition.price_end !== undefined && props.condition.price_end !== null
+        ? props.condition.price_end
+        : (props.entConditionPanelPriceEnd || ''),
       gender: props.condition.gender,
       makerLoading: false,
       shopLoading: false,
@@ -461,11 +466,16 @@ export default {
         state.maker_title = props.condition.maker_title
         state.shop_title = props.condition.shop_title
         state.brand_title = props.condition.brand_title
-        state.price_start = props.condition.price_start
-        state.price_end = props.condition.price_end
+        // price_start と price_end を正しく更新
+        if (props.condition.price_start !== undefined) {
+          state.price_start = props.condition.price_start
+        }
+        if (props.condition.price_end !== undefined) {
+          state.price_end = props.condition.price_end
+        }
         state.gender = props.condition.gender
-      }
-      // { deep: true }  // 添加深度监听
+      },
+      { deep: true }  // 深度监听を有効化
     )
     
     // 特定属性の変化を監視し、深層属性の更新を確実に検出する
