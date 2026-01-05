@@ -550,7 +550,7 @@ export default {
           StatType.TREND,
           StatType.SHOP,
           StatType.CATEGORY_PRICE
-        ].includes(Number(props.tab))
+        ].includes(props.tab)
       ) {
         return [
           {
@@ -631,7 +631,7 @@ export default {
     const isPriceSegmentNumActivated = computed(() => {
       return (
         state.segment_type === 'price_segment' &&
-        [StatType.SCALE, StatType.TREND].includes(Number(props.tab))
+        [StatType.SCALE, StatType.TREND].includes(props.tab)
       )
     })
 
