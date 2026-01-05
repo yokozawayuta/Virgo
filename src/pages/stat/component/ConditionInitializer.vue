@@ -132,14 +132,14 @@ export default {
     }
 
     function geneTreeLabel(label, status) {
-      if (status.type === StatType.UNKNOWN) {
+      if (String(status.type) === StatType.UNKNOWN) {
         return label
-      } else if (status.type === StatType.SCALE) {
+      } else if (String(status.type) === StatType.SCALE) {
         // state.time  = '2014-09-01'
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition26') + ')'
-      } else if (status.type === StatType.TREND) {
+      } else if (String(status.type) === StatType.TREND) {
         const timeArr = status.time.split('-')
         const time = timeArr[0].slice(2, 5) + timeArr[1]
         return label + '(' + time + $t('$condition27') + ')'
