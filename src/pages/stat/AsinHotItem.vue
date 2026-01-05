@@ -542,11 +542,7 @@ export default {
         segment_type: 'asin',
         show_type: prop.condition.show_type,
         sort_type: prop.condition.sort_type,
-        item_keyword:
-          prop.condition?.date_type === 'week_a' ||
-          prop.condition?.date_type === 'week_b'
-            ? ''
-            : prop.condition?.keyword?.key,
+        item_keyword: prop.condition?.keyword?.key,
         dl_type: download, // 下载方式
         brand_id: prop.condition?.brand_id, // ブランドID
         brand_title: prop.condition?.brand_title // ブランド名
