@@ -1,9 +1,9 @@
 <template>
-  <el-row v-if="tab !== '7'">
+  <el-row v-if="tab !== StatType.CATEGORY_PRICE">
     <el-col
       :span="3"
       style="min-width: 160px"
-      v-if="tab === '1' || tab === '2'"
+      v-if="tab === StatType.SCALE || tab === StatType.TREND"
     >
       <NStatSelect
         v-model="segment_type"
@@ -15,7 +15,10 @@
     </el-col>
     <el-col
       :span="3"
-      v-if="segment_type === 'price_segment' && (tab === '1' || tab === '2')"
+      v-if="
+        segment_type === 'price_segment' &&
+        (tab === StatType.SCALE || tab === StatType.TREND)
+      "
       style="min-width: 200px"
     >
       <NStatSelect
@@ -40,10 +43,10 @@
       class="stat-rank"
       style="min-width: 150px"
       v-if="
-        tab === '3' ||
-        tab === '5' ||
-        tab === '4' ||
-        (tab === '2' && segment_type === 'maker')
+        tab === StatType.JAN_ASIN_HOT_ITEM ||
+        tab === StatType.HOT_ITEM ||
+        tab === StatType.SHOP ||
+        (tab === StatType.TREND && segment_type === 'maker')
       "
     >
       <NStatSelect
@@ -54,7 +57,10 @@
         Id="showSortId"
       ></NStatSelect>
     </el-col>
-    <el-col :span="11" v-if="tab === '3' || tab === '5'">
+    <el-col
+      :span="11"
+      v-if="tab === StatType.JAN_ASIN_HOT_ITEM || tab === StatType.HOT_ITEM"
+    >
       <div class="search-condition">
         <span class="title">{{ $t('$stat_search_key') }}</span>
         <div class="keyWord">
@@ -65,7 +71,10 @@
         </div>
       </div>
     </el-col>
-    <el-col :span="4" v-if="tab === '3' || tab === '5'">
+    <el-col
+      :span="4"
+      v-if="tab === StatType.JAN_ASIN_HOT_ITEM || tab === StatType.HOT_ITEM"
+    >
       <div class="search-condition">
         <span class="title">&nbsp;</span>
         <span class="search-key" @click="openDialog">
@@ -74,7 +83,7 @@
       </div>
     </el-col>
   </el-row>
-  <el-row v-if="tab === '7'">
+  <el-row v-if="tab === StatType.CATEGORY_PRICE">
     <el-col :span="4">
       <NStatSelect
         :title="$t('$stat_segment')"
@@ -175,7 +184,7 @@
   </el-row>
   <div class="search-btn">
     <div class="btn">
-      <span @click="getDefault(true)" v-if="tab === '7'">
+      <span @click="getDefault(true)" v-if="tab === StatType.CATEGORY_PRICE">
         {{ $t('$stat_reset') }}
       </span>
       <span @click="submit(false)">{{ $t('$stat_search') }}</span>
@@ -265,6 +274,8 @@ import { reactive, computed, toRefs, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 import { trim, cloneDeep, debounce } from 'lodash'
+
+import { StatType } from '../statType'
 
 import { getDefaultMaxPrice } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
@@ -450,7 +461,14 @@ export default {
     }
 
     const showTypeList = computed(() => {
-      if ([1, 2, 4, 7].includes(props.tab * 1)) {
+      if (
+        [
+          StatType.SCALE,
+          StatType.TREND,
+          StatType.SHOP,
+          StatType.CATEGORY_PRICE
+        ].includes(props.tab)
+      ) {
         return [
           {
             value: 'sales',
@@ -481,7 +499,7 @@ export default {
     })
 
     function fixShowType(value) {
-      if ([3, 5].includes(value * 1)) {
+      if ([StatType.JAN_ASIN_HOT_ITEM, StatType.HOT_ITEM].includes(value)) {
         if (props.condition.show_type === 's_item_count') {
           state.show_type = 'sales'
         }
@@ -739,7 +757,7 @@ export default {
     }
     const placeholderValue = computed(() => {
       let str = ''
-      if (props.tab === '5') {
+      if (props.tab === StatType.HOT_ITEM) {
         if (
           props.condition.market !== 'amazon' &&
           props.condition.market !== 'amazontree'
@@ -748,7 +766,7 @@ export default {
         } else {
           str = $t('$stat_key_placholder1')
         }
-      } else if (props.tab === '3') {
+      } else if (props.tab === StatType.JAN_ASIN_HOT_ITEM) {
         if (
           props.condition.market !== 'amazon' &&
           props.condition.market !== 'amazontree'
@@ -765,7 +783,7 @@ export default {
         getDefault()
         return
       }
-      if (props.tab === '7') {
+      if (props.tab === StatType.CATEGORY_PRICE) {
         if (state.priceEnd * 1 > 1000000000) {
           return ElMessage({
             showClose: true,
@@ -809,7 +827,10 @@ export default {
           })
         }
       }
-      if (props.tab === '3' || props.tab === '5') {
+      if (
+        props.tab === StatType.HOT_ITEM ||
+        props.tab === StatType.JAN_ASIN_HOT_ITEM
+      ) {
         if (state.keyword.key !== '') {
           const keywordList =
             JSON.parse(localStorage.getItem('keyWordList')) || []
@@ -935,7 +956,7 @@ export default {
     const submit = debounce(function () {
       if (props.condition.price_start || props.condition.price_end) {
         if (
-          props.tab === '7' &&
+          props.tab === StatType.CATEGORY_PRICE &&
           (props.condition.price_start > state.priceStart ||
             props.condition.price_end < state.priceEnd)
         ) {
@@ -972,12 +993,53 @@ export default {
       getKeyWord,
       submit,
       placeholderValue,
-      changePrice
+      changePrice,
+      StatType
     }
   }
 }
 </script>
 <style lang="scss" scoped>
+.search-key {
+  background: #f0f0f0;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1.4286;
+  margin-top: 20px;
+  padding: 6px 12px 7px;
+  padding: 6px 12px;
+  text-align: center;
+  touch-action: manipulation;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: 120px;
+}
+
+.keyWord {
+  align-items: center;
+  display: flex;
+  flex-flow: row;
+  height: 34px;
+  justify-content: flex-start;
+  margin-top: 20px;
+  width: 100%;
+
+  .el-input {
+    min-width: 285px;
+    width: 100%;
+  }
+
+  :deep(.el-input__wrapper) {
+    border-radius: 6px;
+    height: 40px;
+  }
+}
+
 .search-condition {
   align-items: flex-start;
   display: flex;
@@ -993,39 +1055,6 @@ export default {
     margin: 4px 0;
     text-align: center;
     width: 100%;
-  }
-
-  .keyWord {
-    align-items: center;
-    display: flex;
-    flex-flow: row nowrap;
-    height: 34px;
-    justify-content: flex-start;
-    margin-top: 20px;
-    width: 100%;
-
-    .el-input {
-      margin-right: 30px;
-      min-width: 285px;
-    }
-  }
-
-  .search-key {
-    background: #f0f0f0;
-    background-image: none;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    cursor: pointer;
-    display: inline-block;
-    font-size: 14px;
-    font-weight: normal;
-    line-height: 1.42857;
-    padding: 6px 12px 7px;
-    padding: 6px 12px;
-    text-align: center;
-    touch-action: manipulation;
-    vertical-align: middle;
-    white-space: nowrap;
   }
 
   .select {
@@ -1078,12 +1107,12 @@ export default {
     margin-right: 20px;
   }
 
-  span:first-child:hover {
+  span:last-child {
     background: #5bc0de;
     color: #fff;
   }
 
-  span:last-child {
+  span:first-child:hover {
     background: #5bc0de;
     color: #fff;
   }
@@ -1093,83 +1122,65 @@ export default {
   }
 }
 
-.search-key {
-  background: #f0f0f0;
-  background-image: none;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  cursor: pointer;
-  display: inline-block;
-  font-size: 14px;
-  font-weight: normal;
-  line-height: 1.4286;
-  margin-top: 20px;
-  padding: 6px 12px 7px;
-  padding: 6px 12px;
-  text-align: center;
-  touch-action: manipulation;
-  vertical-align: middle;
-  white-space: nowrap;
-  width: 120px;
-}
+#notice {
+  .key-dialog {
+    align-items: flex-end;
+    display: flex;
+    flex-flow: column;
+    justify-content: flex-start;
 
-.key-dialog {
-  align-items: flex-end;
-  display: flex;
-  flex-flow: column;
-  justify-content: flex-start;
+    .key-input {
+      align-items: center;
+      display: flex;
+      flex-flow: row nowrap;
+      justify-content: flex-start;
+      margin-bottom: 20px;
+      width: 100%;
 
-  .key-input {
+      span {
+        background-color: #eee;
+        border: 1px solid #ccc;
+        border-radius: 4px 0 0 4px;
+        color: #555;
+        display: inline-block;
+        font-size: 14px;
+        font-weight: normal;
+        height: 34px;
+        line-height: 34px;
+        text-align: center;
+        width: 205px;
+      }
+
+      .search-select {
+        border-radius: 0 4 4 0;
+        margin-left: -2px;
+        width: calc(100% - 205px);
+      }
+    }
+
+    .keyword-btn {
+      background-color: #337ab7;
+      border-color: #2e6da4;
+      border-radius: 4px;
+      color: #fff;
+      display: block;
+      display: inline-block;
+      float: right;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      padding: 6px 12px 7px;
+      width: 54px;
+    }
+  }
+
+  .key-content {
     align-items: center;
     display: flex;
-    flex-flow: row nowrap;
+    flex-flow: row wrap;
     justify-content: flex-start;
-    margin-bottom: 20px;
     width: 100%;
-
-    span {
-      background-color: #eee;
-      border: 1px solid #ccc;
-      border-radius: 4px 0 0 4px;
-      color: #555;
-      display: inline-block;
-      font-size: 14px;
-      font-weight: normal;
-      height: 34px;
-      line-height: 34px;
-      text-align: center;
-      width: 205px;
-    }
-
-    .search-select {
-      border-radius: 0 4 4 0;
-      margin-left: -2px;
-      width: calc(100% - 205px);
-    }
   }
-
-  .keyword-btn {
-    background-color: #337ab7;
-    border-color: #2e6da4;
-    border-radius: 4px;
-    color: #fff;
-    display: block;
-    display: inline-block;
-    float: right;
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 20px;
-    padding: 6px 12px 7px;
-    width: 54px;
-  }
-}
-
-.key-content {
-  align-items: center;
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: flex-start;
-  width: 100%;
 }
 
 .keyList {
@@ -1186,26 +1197,6 @@ export default {
   i {
     font-size: 12px;
     margin-left: 15px;
-  }
-}
-
-.keyWord {
-  align-items: center;
-  display: flex;
-  flex-flow: row;
-  height: 34px;
-  justify-content: flex-start;
-  margin-top: 20px;
-  width: 100%;
-
-  .el-input {
-    min-width: 285px;
-    width: 100%;
-  }
-
-  :deep(.el-input__wrapper) {
-    border-radius: 6px;
-    height: 40px;
   }
 }
 </style>

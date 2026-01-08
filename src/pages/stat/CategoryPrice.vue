@@ -143,6 +143,8 @@ import Oldie from 'highcharts/modules/oldie'
 import Variwide from 'highcharts/modules/variwide'
 import Xrange from 'highcharts/modules/xrange'
 
+import { StatType } from './statType'
+
 import { getPriceDifferData, dlGetPriceDifferData } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
@@ -603,7 +605,9 @@ export default {
 
       switch (true) {
         case state.isComparisonActive && chartId === Charts.original:
-          texts = `${texts} ※${$t('$stat_comparison_specified_period')}:${ prop.condition?.date_start }〜${ prop.condition?.date_end }`
+          texts = `${texts} ※${$t('$stat_comparison_specified_period')}:${
+            prop.condition?.date_start
+          }〜${prop.condition?.date_end}`
           break
         case state.isComparisonActive && chartId === Charts.comparison:
           texts = `${texts} ※${$t('$stat_comparison_past_period')}:${
@@ -677,56 +681,63 @@ export default {
           events: {
             // 凡例のマウスオーバーとマウスアウト処理
             load: function (e) {
-              e.preventDefault();
+              e.preventDefault()
 
               // https://qiita.com/KazuyoshiGoto/items/6c3164248d5cc19bd299
 
-              this.legend.allItems.forEach(item => Highcharts.addEvent(item.legendItem.group.element,
-                'mouseover',
-                function (e) {
-                  const seriesName = item.name;
+              this.legend.allItems.forEach((item) =>
+                Highcharts.addEvent(
+                  item.legendItem.group.element,
+                  'mouseover',
+                  function (e) {
+                    const seriesName = item.name
 
-                  Highcharts.charts.forEach(chart => {
-                    if (! chart) {
-                      return;
-                    }
-                    const targetSeries = chart.series.find(s => s.name === seriesName);
-
-                    if (!targetSeries) {
-                      return;
-                    }
-
-                    chart.series.forEach(series => {
-                      if (series) {
-                        series.setState('inactive')
+                    Highcharts.charts.forEach((chart) => {
+                      if (!chart) {
+                        return
                       }
-                    })
+                      const targetSeries = chart.series.find(
+                        (s) => s.name === seriesName
+                      )
 
-                    targetSeries.setState('hover');
-                  })
-                }
-              ));
-
-              this.legend.allItems.forEach(item => Highcharts.addEvent(item.legendItem.group.element,
-                'mouseout',
-                function (e) {
-                  Highcharts.charts.forEach(chart => {
-                    if (!chart) {
-                      return;
-                    }
-                    chart.series.forEach(series => {
-                      if (!series) {
-                        return;
+                      if (!targetSeries) {
+                        return
                       }
-                      series.setState();
-                    })
-                    chart.tooltip.hide();
-                  })
 
-                }
-              ));
-            },
-          },
+                      chart.series.forEach((series) => {
+                        if (series) {
+                          series.setState('inactive')
+                        }
+                      })
+
+                      targetSeries.setState('hover')
+                    })
+                  }
+                )
+              )
+
+              this.legend.allItems.forEach((item) =>
+                Highcharts.addEvent(
+                  item.legendItem.group.element,
+                  'mouseout',
+                  function (e) {
+                    Highcharts.charts.forEach((chart) => {
+                      if (!chart) {
+                        return
+                      }
+                      chart.series.forEach((series) => {
+                        if (!series) {
+                          return
+                        }
+                        series.setState()
+                      })
+                      chart.tooltip.hide()
+                    })
+                  }
+                )
+              )
+            }
+          }
         },
         title: {
           text: texts,
@@ -743,17 +754,20 @@ export default {
           footerFormat: '</tbody></table></div>',
           formatter: function () {
             // カラーマップにもとづいて色を設定する
-            const begin = `<div class="toolTip-table-div"><div class="toolTip-title">${this.points[0].key}</div><table><tbody>`;
+            const begin = `<div class="toolTip-table-div"><div class="toolTip-title">${this.points[0].key}</div><table><tbody>`
 
-            let s = '';
-            this.points.forEach(point => {
-              const seriesName = point.series.name;
-              const color = state.colorMap[seriesName] || point.series.color;
-              s += `<tr><td style="color:${color}">${seriesName}：</td><td>${Highcharts.numberFormat(point.y, 2)}%</td></tr>`;
-            });
+            let s = ''
+            this.points.forEach((point) => {
+              const seriesName = point.series.name
+              const color = state.colorMap[seriesName] || point.series.color
+              s += `<tr><td style="color:${color}">${seriesName}：</td><td>${Highcharts.numberFormat(
+                point.y,
+                2
+              )}%</td></tr>`
+            })
 
-            const end = '</tbody></table></div>';
-            return begin + s + end;
+            const end = '</tbody></table></div>'
+            return begin + s + end
           },
           valueDecimals: 2 // 数据值保留小数位数
         },
@@ -784,27 +798,29 @@ export default {
                 mouseOver: function (e) {
                   // e.preventDefault();
 
-                  Highcharts.charts.forEach(chart => {
+                  Highcharts.charts.forEach((chart) => {
                     if (!chart) {
-                      return;
+                      return
                     }
                     if (containerId === chart.renderTo.id) {
-                      return;
+                      return
                     }
 
-                    const points = [];
+                    const points = []
                     chart.series.forEach((series) => {
                       series.data.forEach((point) => {
-                        if (series.visible && point.category === this.category) {
-                          points.push(point);
+                        if (
+                          series.visible &&
+                          point.category === this.category
+                        ) {
+                          points.push(point)
                         }
                       })
-
                     })
-                    chart.tooltip.refresh(points);
+                    chart.tooltip.refresh(points)
                   })
-                },
-              },
+                }
+              }
             },
 
             events: {
@@ -826,22 +842,24 @@ export default {
 
               // 凡例のクリック処理
               legendItemClick: function (e) {
-                e.preventDefault();
+                e.preventDefault()
 
-                const seriesName = this.name;
+                const seriesName = this.name
 
-                Highcharts.charts.forEach(chart => {
+                Highcharts.charts.forEach((chart) => {
                   if (!chart) {
-                    return;
+                    return
                   }
-                  chart.series.forEach(series => {
-                    const targetSeries = chart.series.find(s => s.name === seriesName);
+                  chart.series.forEach((series) => {
+                    const targetSeries = chart.series.find(
+                      (s) => s.name === seriesName
+                    )
 
                     if (series.name === seriesName) {
                       switch (series.visible) {
                         case true:
                           // クリックした項目以外を活性化する
-                          chart.series.forEach(series => {
+                          chart.series.forEach((series) => {
                             if (series && series.name !== seriesName) {
                               series.setState('normal')
                             }
@@ -849,20 +867,20 @@ export default {
 
                           // クリックした項目を非表示にする
                           series.hide()
-                          targetSeries.hide();
-                          break;
+                          targetSeries.hide()
+                          break
                         case false:
                           // クリックした項目以外は非活性にする
-                          chart.series.forEach(series => {
+                          chart.series.forEach((series) => {
                             if (series && series.name !== seriesName) {
                               series.setState('inactive')
                             }
                           })
 
                           // クリックした項目を表示する
-                          series.show();
-                          targetSeries.show();
-                          break;
+                          series.show()
+                          targetSeries.show()
+                          break
                       }
                     }
                   })
@@ -871,14 +889,14 @@ export default {
 
               // チャートのマウスアウト処理
               mouseOut: function (e) {
-                e.preventDefault();
+                e.preventDefault()
 
-                Highcharts.charts.forEach(chart => {
-                  if (! chart) {
-                    return;
+                Highcharts.charts.forEach((chart) => {
+                  if (!chart) {
+                    return
                   }
-                  chart.tooltip.hide();
-                });
+                  chart.tooltip.hide()
+                })
               }
             }
           }
@@ -914,16 +932,16 @@ export default {
       price2 = price2 * 1
       state.maxPrice = isNaN(price2) ? '' : price2
       state.showDialog = true
-      
+
       // 构建完整的查询参数，包含所有表示条件
       const baseParams = new URLSearchParams({
-        type: '3',
+        type: String(StatType.JAN_ASIN_HOT_ITEM),
         Cpage: state.market,
         brand_title: state.brandName,
         price_start: state.minPrice,
         price_end: state.maxPrice
       })
-      
+
       // 添加其他重要的表示条件
       if (prop.condition?.cid_path) {
         baseParams.append('cid_path', prop.condition.cid_path)
@@ -976,13 +994,24 @@ export default {
       if (prop.condition?.date_type) {
         baseParams.append('date_type', prop.condition.date_type)
       }
-      
-      const baseUrl = `${process.env.BASEURL}/v/statEnt?${baseParams.toString()}`
-      
+
+      const baseUrl = `${
+        process.env.BASEURL
+      }/v/statEnt?${baseParams.toString()}`
+
       // 为不同的链接设置不同的type参数
-      state.url3 = baseUrl.replace('type=3', 'type=3')
-      state.url5 = baseUrl.replace('type=3', 'type=5')
-      state.url4 = baseUrl.replace('type=3', 'type=4')
+      state.url3 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`
+      )
+      state.url5 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.HOT_ITEM}`
+      )
+      state.url4 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.SHOP}`
+      )
     }
 
     function openDialogWithMaker(name, price1, price2) {
@@ -991,16 +1020,16 @@ export default {
       price2 = price2 * 1
       state.maxPrice = isNaN(price2) ? '' : price2
       state.showDialog = true
-      
+
       // 构建完整的查询参数，包含所有表示条件
       const baseParams = new URLSearchParams({
-        type: '3',
+        type: String(StatType.JAN_ASIN_HOT_ITEM),
         Cpage: state.market,
         maker_title: state.makerName,
         price_start: state.minPrice,
         price_end: state.maxPrice
       })
-      
+
       // 添加其他重要的表示条件
       if (prop.condition?.cid_path) {
         baseParams.append('cid_path', prop.condition.cid_path)
@@ -1053,13 +1082,24 @@ export default {
       if (prop.condition?.date_type) {
         baseParams.append('date_type', prop.condition.date_type)
       }
-      
-      const baseUrl = `${process.env.BASEURL}/v/statEnt?${baseParams.toString()}`
-      
+
+      const baseUrl = `${
+        process.env.BASEURL
+      }/v/statEnt?${baseParams.toString()}`
+
       // 为不同的链接设置不同的type参数
-      state.url3 = baseUrl.replace('type=3', 'type=3')
-      state.url5 = baseUrl.replace('type=3', 'type=5')
-      state.url4 = baseUrl.replace('type=3', 'type=4')
+      state.url3 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`
+      )
+      state.url5 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.HOT_ITEM}`
+      )
+      state.url4 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.SHOP}`
+      )
     }
 
     function goTo(type) {
@@ -1085,7 +1125,8 @@ export default {
       handleComparison,
       getSummaries,
       goTo,
-      getAllAuth
+      getAllAuth,
+      StatType
     }
   }
 }
@@ -1237,9 +1278,9 @@ export default {
 }
 
 .showNoData {
-  display: flex;
-  justify-content: center;
   align-items: center;
+  display: flex;
   height: 700px;
+  justify-content: center;
 }
 </style>
