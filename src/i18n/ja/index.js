@@ -1,3 +1,4 @@
+import agreement from './agreement.js'
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
@@ -18,6 +19,7 @@ export default {
   ...personal,
   ...plan,
   ...numUnit,
+  ...agreement,
   // 报错msg
   $permissionDenied: '権限がありません',
   //
@@ -52,6 +54,7 @@ export default {
   $add: '追加',
   $added: 'に追加しました',
   $added2: '追加しました',
+  $added3: 'フォルダを追加しました',
   $hasNoticed: '追加済み：',
   $resultMakerName: '検索結果（メーカー名）',
   $choose: '選択',

@@ -1,30 +1,93 @@
 <template>
   <div id="category-price" class="mainBox" v-show="!loading">
     <ResultFrame>
-      <ChartFrame
-        :chartId="chartId"
-        @resize="resize"
-        @download="getData"
-        class="n-margin-bottom20"
-        :collapse="true"
-      >
-        <template #title>
-          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
-          {{ $t('$stat_shopPrice') }}
+      <ComparisonChartsCommonLayout :showComparisonChart="isComparisonActive">
+        <template #comparison-chart>
+          <!-- 過去期間のチャート -->
+          <ChartFrame
+            :chartId="Comparison"
+            @resize="resize"
+            @download="getComparisonData"
+            class="n-margin-bottom20"
+            :collapse="true"
+            :isTitleSmall="isComparisonActive"
+          >
+            <template #title>
+              <font-awesome-icon
+                :icon="['fas', 'chart-bar']"
+                :class="{
+                  'b-mr-5': isComparisonActive,
+                  'b-mr-10': !isComparisonActive
+                }"
+              />
+              {{ $t('$stat_shopPrice') }}
+              <el-select
+                v-model="selectedComparisonOption"
+                placeholder=""
+                @click.stop
+                class="chart-select-menu-margin"
+              >
+                <el-option
+                  v-for="comparison in getComparisonOptions()"
+                  :key="comparison.value"
+                  :label="comparison.label"
+                  :value="comparison.value"
+                />
+              </el-select>
+              <el-button @click.stop="handleComparison">
+                {{ $t('$stat_comparison_apply') }}
+              </el-button>
+            </template>
+            <template #content>
+              <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
+              <div
+                :id="Charts.comparison"
+                v-if="comparisonData.length > 0"
+                class="chart-content"
+              ></div>
+              <div v-else class="showNoData">{{ $t('$noData') }}</div>
+            </template>
+          </ChartFrame>
         </template>
-        <template #content>
-          <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
-          <div
-            id="guer"
-            v-if="tableData.length > 0"
-            style="height: 700px"
-          ></div>
-          <div v-else style="height: 700px"></div>
-          <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
+
+        <template #main-chart>
+          <!-- 指定期間のチャート -->
+          <ChartFrame
+            :chartId="Original"
+            @resize="resize"
+            @download="getData"
+            :class="['n-margin-bottom20']"
+            :collapse="true"
+            :isTitleSmall="isComparisonActive"
+          >
+            <template #title>
+              <div class="title">
+                <font-awesome-icon
+                  :icon="['fas', 'chart-bar']"
+                  :class="{
+                    'b-mr-5': isComparisonActive,
+                    'b-mr-10': !isComparisonActive
+                  }"
+                />
+                {{ $t('$stat_shopPrice') }}
+              </div>
+            </template>
+            <template #content>
+              <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
+              <div
+                :id="Charts.original"
+                v-if="tableData.length > 0"
+                class="chart-content"
+              ></div>
+              <div v-else class="chart-content"></div>
+              <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
+            </template>
+          </ChartFrame>
         </template>
-      </ChartFrame>
+      </ComparisonChartsCommonLayout>
+
       <ChartFrame
-        :chartId="chartId"
+        :chartId="Original"
         @resize="resize"
         @download="getData"
         class="n-margin-bottom20"
@@ -70,7 +133,7 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs } from 'vue'
+import { nextTick, reactive, toRefs, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -80,13 +143,17 @@ import Oldie from 'highcharts/modules/oldie'
 import Variwide from 'highcharts/modules/variwide'
 import Xrange from 'highcharts/modules/xrange'
 
+import { StatType } from './statType'
+
 import { getPriceDifferData, dlGetPriceDifferData } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
+import ComparisonChartsCommonLayout from '@/components/ComparisonChartsCommonLayout'
 import NTable from '@/components/NTable'
 import ResultFrame from '@/components/ResultFrame'
 import store from '@/store/index.js'
 import { colorArr } from '@/util/chart'
+import { getYoyDate, getRecentDate } from '@/util/date'
 import { numFormat, formatSkuUnit } from '@/util/numFormat'
 
 Xrange(Highcharts)
@@ -95,11 +162,37 @@ Oldie(Highcharts)
 Variwide(Highcharts)
 
 export default {
-  components: { ResultFrame, ChartFrame, NTable },
+  components: { ResultFrame, ChartFrame, NTable, ComparisonChartsCommonLayout },
   name: 'CategoryPrice',
   props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
+
+    const Charts = {
+      original: 'guer',
+      comparison: 'guer2'
+    }
+    Object.freeze(Charts)
+
+    const ComparisonOption = {
+      YOY: '1',
+      RECENT: '2'
+    }
+    Object.freeze(ComparisonOption)
+
+    function getComparisonOptions() {
+      return [
+        {
+          label: $t('$stat_comparison_option_yoy'),
+          value: ComparisonOption.YOY
+        },
+        {
+          label: $t('$stat_comparison_option_recent'),
+          value: ComparisonOption.RECENT
+        }
+      ]
+    }
+
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [],
@@ -110,18 +203,49 @@ export default {
       maxPrice: '',
       showDialog: false,
       tableData: [],
+      comparisonData: [],
       url3: '',
       url4: '',
-      url5: ''
+      url5: '',
+      Charts,
+      ComparisonOption,
+      getComparisonOptions,
+      comparisonDates: {
+        date_start: undefined,
+        date_end: undefined
+      },
+      colorMap: {}, // カテゴリ名と色を紐づけるカラーマップ
+      selectedComparisonOption: ComparisonOption.YOY, // デフォルトで「前年の同月期間と比較」を選択
+      isComparisonActive: prop.condition.isComparisonActive || false // 比較のチェックボックスのフラグ
     })
-    function getData(downloadType) {
+
+    // isComparisonActive の変更を監視する
+    watch(
+      () => prop.condition.isComparisonActive,
+      (isActive) => {
+        state.isComparisonActive = isActive
+      }
+    )
+
+    // 「比較する」がチェックされた時の処理
+    function handleComparison() {
+      getComparisonData()
+    }
+
+    function fetcher(chartId, downloadType, parameters) {
       if (downloadType) {
-        dlGetPriceDifferData(formatter(downloadType), downloadType)
+        dlGetPriceDifferData(parameters, downloadType)
       } else {
         state.loading = true
-        getPriceDifferData(formatter())
+
+        let stateName = 'tableData'
+        if (Charts.comparison === chartId) {
+          stateName = 'comparisonData'
+        }
+
+        getPriceDifferData(parameters)
           .then((res) => {
-            state.tableData = []
+            state[stateName] = []
             if (res.data.code === 20000) {
               if (res.data.data.list?.length > 0) {
                 let dataColNum = 0
@@ -135,7 +259,7 @@ export default {
                     obj['data' + index] = items[prop.condition.show_type]
                     obj.total += items[prop.condition.show_type] * 1
                   })
-                  state.tableData.push(obj)
+                  state[stateName].push(obj)
                 })
 
                 const totalObj = {
@@ -145,18 +269,18 @@ export default {
 
                 for (let i = 0; i < dataColNum; i++) {
                   totalObj['data' + i] = 0
-                  state.tableData.forEach((item) => {
+                  state[stateName].forEach((item) => {
                     totalObj['data' + i] += item['data' + i] * 1
                   })
                 }
 
-                state.tableData.forEach((item) => {
+                state[stateName].forEach((item) => {
                   totalObj.total += item.total * 1
                 })
-                state.tableData.push(totalObj)
+                state[stateName].push(totalObj)
 
                 nextTick(() => {
-                  getOption(res.data.data.list)
+                  getOption(chartId, res.data.data.list)
                 })
               }
               formatterTableName(res.data.data.list)
@@ -169,11 +293,65 @@ export default {
               ElMessage.error(res.data.message)
             }
           })
+          .catch(() => {
+            nextTick(() => {
+              if (Charts.comparison === chartId) {
+                state.comparisonData = []
+              }
+            })
+          })
           .finally(() => {
             state.loading = false
           })
       }
     }
+
+    function getData(downloadType) {
+      if (downloadType) {
+        fetcher(Charts.original, downloadType, formatter(downloadType))
+      } else {
+        // データ取得前に colorMap を初期化
+        state.colorMap = {}
+
+        fetcher(Charts.original, downloadType, formatter(), false)
+      }
+
+      if (state.isComparisonActive) {
+        getComparisonData()
+      }
+    }
+
+    function getComparisonData(downloadType) {
+      const params = formatter(downloadType)
+
+      switch (state.selectedComparisonOption) {
+        case state.ComparisonOption.YOY: {
+          const comparisonDate = getYoyDate(params.date_start, params.date_end)
+
+          params.date_start = comparisonDate.date_start
+          params.date_end = comparisonDate.date_end
+          break
+        }
+        case state.ComparisonOption.RECENT: {
+          const comparisonDate = getRecentDate(
+            params.date_start,
+            params.date_end
+          )
+
+          params.date_start = comparisonDate.date_start
+          params.date_end = comparisonDate.date_end
+          break
+        }
+      }
+
+      state.comparisonDates = {
+        date_start: params.date_start,
+        date_end: params.date_end
+      }
+
+      fetcher(Charts.comparison, downloadType, params)
+    }
+
     function formatterTableName(data) {
       state.tableName = [
         {
@@ -252,6 +430,7 @@ export default {
         }
       }
     }
+
     function formatter(downloadType) {
       const obj = {
         market:
@@ -277,7 +456,9 @@ export default {
         group_type: prop.condition.group_type,
         dl_type: downloadType, // 下载方式
         brand_id: prop.condition?.brand_id, // ブランドID
-        brand_title: prop.condition?.brand_title // ブランド名
+        brand_title: prop.condition?.brand_title, // ブランド名
+        date_type: prop.condition.date_type,
+        isComparisonActive: state.isComparisonActive
       }
       return obj
     }
@@ -326,11 +507,57 @@ export default {
       })
       return Object.values(sumDic)
     }
-    function getOption(data) {
+
+    /**
+     * カラーマップを生成する
+     *
+     * @returns {{}}
+     */
+    function generateColorMap() {
+      const colorMap = {}
+      const allCategories = new Set()
+
+      // 比較元データからカテゴリを収集
+      if (state.tableData.length > 0) {
+        state.tableData.forEach((item) => {
+          if (item.maker_name !== '合計') {
+            allCategories.add(item.maker_name)
+          }
+        })
+      }
+
+      // 比較先データからカテゴリを収集
+      if (state.comparisonData.length > 0) {
+        state.comparisonData.forEach((item) => {
+          if (item.maker_name !== '合計') {
+            allCategories.add(item.maker_name)
+          }
+        })
+      }
+
+      const colors = [...new Set(colorArr)]
+
+      // カテゴリにカラーを割り当てる
+      Array.from(allCategories)
+        .filter(Boolean)
+        .forEach((category, index) => {
+          colorMap[category] = colors[index % colors.length]
+        })
+
+      return colorMap
+    }
+
+    function getOption(chartId, data) {
       let texts = ''
       let total = 0
       const seriesData = []
       const totalArr = []
+
+      // チャート描画前に colorMap が空の場合は生成する
+      if (Object.keys(state.colorMap).length === 0) {
+        state.colorMap = generateColorMap()
+      }
+
       data.forEach((item) => {
         total += item[prop.condition.show_type] * 1
         item.data.forEach((items, index) => {
@@ -376,6 +603,19 @@ export default {
             : $t('$stat_item_num_total', { value: numFormat(total) })
       }
 
+      switch (true) {
+        case state.isComparisonActive && chartId === Charts.original:
+          texts = `${texts} ※${$t('$stat_comparison_specified_period')}:${
+            prop.condition?.date_start
+          }〜${prop.condition?.date_end}`
+          break
+        case state.isComparisonActive && chartId === Charts.comparison:
+          texts = `${texts} ※${$t('$stat_comparison_past_period')}:${
+            state.comparisonDates.date_start
+          }〜${state.comparisonDates.date_end}`
+          break
+      }
+
       data.forEach((item, index1) => {
         const mayData = []
         item.data.forEach((items, index) => {
@@ -395,6 +635,10 @@ export default {
             numFormat((totalArr[index] / total) * 100, 2) * 1
           ])
         })
+
+        // カラーマップから該当するカテゴリの色を取得
+        const itemColor = state.colorMap[item.name]
+
         seriesData.unshift({
           name: item.name,
           data: mayData,
@@ -405,15 +649,26 @@ export default {
           tooltip: {
             pointFormat:
               "<tr><td style='color:" +
-              colorArr[index1] +
+              itemColor +
               "'>" +
               item.name +
               '：</td> <td>{point.y:.2f}%</td></tr>'
           },
-          color: colorArr[index1]
+          color: itemColor
         })
       })
-      Highcharts.chart('guer', {
+
+      Highcharts.chart(
+        generateHighchartsConfig(
+          Charts.original === chartId ? Charts.original : Charts.comparison,
+          texts,
+          seriesData
+        )
+      )
+    }
+
+    function generateHighchartsConfig(containerId, texts, seriesData) {
+      return {
         credits: {
           enabled: false
         },
@@ -421,7 +676,68 @@ export default {
           enabled: false
         },
         chart: {
-          type: 'variwide'
+          type: 'variwide',
+          renderTo: containerId,
+          events: {
+            // 凡例のマウスオーバーとマウスアウト処理
+            load: function (e) {
+              e.preventDefault()
+
+              // https://qiita.com/KazuyoshiGoto/items/6c3164248d5cc19bd299
+
+              this.legend.allItems.forEach((item) =>
+                Highcharts.addEvent(
+                  item.legendItem.group.element,
+                  'mouseover',
+                  function (e) {
+                    const seriesName = item.name
+
+                    Highcharts.charts.forEach((chart) => {
+                      if (!chart) {
+                        return
+                      }
+                      const targetSeries = chart.series.find(
+                        (s) => s.name === seriesName
+                      )
+
+                      if (!targetSeries) {
+                        return
+                      }
+
+                      chart.series.forEach((series) => {
+                        if (series) {
+                          series.setState('inactive')
+                        }
+                      })
+
+                      targetSeries.setState('hover')
+                    })
+                  }
+                )
+              )
+
+              this.legend.allItems.forEach((item) =>
+                Highcharts.addEvent(
+                  item.legendItem.group.element,
+                  'mouseout',
+                  function (e) {
+                    Highcharts.charts.forEach((chart) => {
+                      if (!chart) {
+                        return
+                      }
+                      chart.series.forEach((series) => {
+                        if (!series) {
+                          return
+                        }
+                        series.setState()
+                      })
+                      chart.tooltip.hide()
+                    })
+                  }
+                )
+              )
+            }
+          }
         },
         title: {
           text: texts,
@@ -435,8 +751,24 @@ export default {
           borderColor: 'transparent',
           headerFormat:
             '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
-
           footerFormat: '</tbody></table></div>',
+          formatter: function () {
+            // カラーマップにもとづいて色を設定する
+            const begin = `<div class="toolTip-table-div"><div class="toolTip-title">${this.points[0].key}</div><table><tbody>`
+
+            let s = ''
+            this.points.forEach((point) => {
+              const seriesName = point.series.name
+              const color = state.colorMap[seriesName] || point.series.color
+              s += `<tr><td style="color:${color}">${seriesName}：</td><td>${Highcharts.numberFormat(
+                point.y,
+                2
+              )}%</td></tr>`
+            })
+
+            const end = '</tbody></table></div>'
+            return begin + s + end
+          },
           valueDecimals: 2 // 数据值保留小数位数
         },
         xAxis: {
@@ -455,12 +787,42 @@ export default {
           enabled: true,
           reversed: true
         },
-        color: colorArr,
         plotOptions: {
           variwide: {
             stacking: 'normal'
           },
           series: {
+            point: {
+              events: {
+                // チャートのマウスオーバー処理
+                mouseOver: function (e) {
+                  // e.preventDefault();
+
+                  Highcharts.charts.forEach((chart) => {
+                    if (!chart) {
+                      return
+                    }
+                    if (containerId === chart.renderTo.id) {
+                      return
+                    }
+
+                    const points = []
+                    chart.series.forEach((series) => {
+                      series.data.forEach((point) => {
+                        if (
+                          series.visible &&
+                          point.category === this.category
+                        ) {
+                          points.push(point)
+                        }
+                      })
+                    })
+                    chart.tooltip.refresh(points)
+                  })
+                }
+              }
+            },
+
             events: {
               click: function (e) {
                 const jumpName = e.point.series.name
@@ -476,13 +838,93 @@ export default {
                     openDialogWithMaker(jumpName, price[0], price[1])
                   }
                 }
+              },
+
+              // 凡例のクリック処理
+              legendItemClick: function (e) {
+                e.preventDefault()
+
+                const seriesName = this.name
+
+                Highcharts.charts.forEach((chart) => {
+                  if (!chart) {
+                    return
+                  }
+                  chart.series.forEach((series) => {
+                    const targetSeries = chart.series.find(
+                      (s) => s.name === seriesName
+                    )
+
+                    if (series.name === seriesName) {
+                      switch (series.visible) {
+                        case true:
+                          // クリックした項目以外を活性化する
+                          chart.series.forEach((series) => {
+                            if (series && series.name !== seriesName) {
+                              series.setState('normal')
+                            }
+                          })
+
+                          // クリックした項目を非表示にする
+                          series.hide()
+                          targetSeries.hide()
+                          break
+                        case false:
+                          // クリックした項目以外は非活性にする
+                          chart.series.forEach((series) => {
+                            if (series && series.name !== seriesName) {
+                              series.setState('inactive')
+                            }
+                          })
+
+                          // クリックした項目を表示する
+                          series.show()
+                          targetSeries.show()
+                          break
+                      }
+                    }
+                  })
+                })
+              },
+
+              // チャートのマウスアウト処理
+              mouseOut: function (e) {
+                e.preventDefault()
+
+                Highcharts.charts.forEach((chart) => {
+                  if (!chart) {
+                    return
+                  }
+                  chart.tooltip.hide()
+                })
               }
             }
           }
         },
         series: seriesData
-      })
+      }
     }
+
+    // 比較先のチャートが表示されたとき
+    watch(
+      () => state.isComparisonActive,
+      (value, oldValue) => {
+        if (!oldValue && value) {
+          getData()
+        }
+        if (!value) {
+          getData()
+        }
+
+        nextTick(() => {
+          Highcharts.charts.forEach((chart) => {
+            if (chart) {
+              chart.reflow() // チャートをリサイズ
+            }
+          })
+        })
+      }
+    )
 
     function openDialogWithBrand(name, price1, price2) {
       state.brandName = name
@@ -490,21 +932,86 @@ export default {
       price2 = price2 * 1
       state.maxPrice = isNaN(price2) ? '' : price2
       state.showDialog = true
-      state.url3 = `${process.env.BASEURL}/v/statEnt?type=3&Cpage=${
-        state.market
-      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
-      state.url5 = `${process.env.BASEURL}/v/statEnt?type=5&Cpage=${
-        state.market
-      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
-      state.url4 = `${process.env.BASEURL}/v/statEnt?type=4&Cpage=${
-        state.market
-      }&brand_title=${encodeURIComponent(state.brandName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
+
+      // 构建完整的查询参数，包含所有表示条件
+      const baseParams = new URLSearchParams({
+        type: String(StatType.JAN_ASIN_HOT_ITEM),
+        Cpage: state.market,
+        brand_title: state.brandName,
+        price_start: state.minPrice,
+        price_end: state.maxPrice
+      })
+
+      // 添加其他重要的表示条件
+      if (prop.condition?.cid_path) {
+        baseParams.append('cid_path', prop.condition.cid_path)
+      }
+      if (prop.condition?.date_start) {
+        baseParams.append('date_start', prop.condition.date_start)
+      }
+      if (prop.condition?.date_end) {
+        baseParams.append('date_end', prop.condition.date_end)
+      }
+      if (prop.condition?.show_type) {
+        baseParams.append('show_type', prop.condition.show_type)
+      }
+      if (prop.condition?.group_type) {
+        baseParams.append('group_type', prop.condition.group_type)
+      }
+      if (prop.condition?.unique_shop_code) {
+        baseParams.append('unique_shop_code', prop.condition.unique_shop_code)
+      }
+      if (prop.condition?.shop_title) {
+        baseParams.append('shop_title', prop.condition.shop_title)
+      }
+      if (prop.condition?.maker_title) {
+        baseParams.append('maker_title', prop.condition.maker_title)
+      }
+      if (prop.condition?.age) {
+        baseParams.append('age', prop.condition.age)
+      }
+      if (prop.condition?.gender) {
+        baseParams.append('gender', prop.condition.gender)
+      }
+      if (prop.condition?.show_num) {
+        baseParams.append('show_num', prop.condition.show_num)
+      }
+      if (prop.condition?.differ_num) {
+        baseParams.append('differ_num', prop.condition.differ_num)
+      }
+      if (prop.condition?.differ_price) {
+        baseParams.append('differ_price', prop.condition.differ_price)
+      }
+      if (prop.condition?.other_price) {
+        baseParams.append('other_price', prop.condition.other_price)
+      }
+      if (prop.condition?.is_include_others) {
+        baseParams.append('is_include_others', prop.condition.is_include_others)
+      }
+      if (prop.condition?.brand_id) {
+        baseParams.append('brand_id', prop.condition.brand_id)
+      }
+      if (prop.condition?.date_type) {
+        baseParams.append('date_type', prop.condition.date_type)
+      }
+
+      const baseUrl = `${
+        process.env.BASEURL
+      }/v/statEnt?${baseParams.toString()}`
+
+      // 为不同的链接设置不同的type参数
+      state.url3 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`
+      )
+      state.url5 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.HOT_ITEM}`
+      )
+      state.url4 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.SHOP}`
+      )
     }
 
     function openDialogWithMaker(name, price1, price2) {
@@ -513,21 +1020,86 @@ export default {
       price2 = price2 * 1
       state.maxPrice = isNaN(price2) ? '' : price2
       state.showDialog = true
-      state.url3 = `${process.env.BASEURL}/v/statEnt?type=3&Cpage=${
-        state.market
-      }&maker_title=${encodeURIComponent(state.makerName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
-      state.url5 = `${process.env.BASEURL}/v/statEnt?type=5&Cpage=${
-        state.market
-      }&maker_title=${encodeURIComponent(state.makerName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
-      state.url4 = `${process.env.BASEURL}/v/statEnt?type=4&Cpage=${
-        state.market
-      }&maker_title=${encodeURIComponent(state.makerName)}&price_start=${
-        state.minPrice
-      }&price_end=${state.maxPrice}`
+
+      // 构建完整的查询参数，包含所有表示条件
+      const baseParams = new URLSearchParams({
+        type: String(StatType.JAN_ASIN_HOT_ITEM),
+        Cpage: state.market,
+        maker_title: state.makerName,
+        price_start: state.minPrice,
+        price_end: state.maxPrice
+      })
+
+      // 添加其他重要的表示条件
+      if (prop.condition?.cid_path) {
+        baseParams.append('cid_path', prop.condition.cid_path)
+      }
+      if (prop.condition?.date_start) {
+        baseParams.append('date_start', prop.condition.date_start)
+      }
+      if (prop.condition?.date_end) {
+        baseParams.append('date_end', prop.condition.date_end)
+      }
+      if (prop.condition?.show_type) {
+        baseParams.append('show_type', prop.condition.show_type)
+      }
+      if (prop.condition?.group_type) {
+        baseParams.append('group_type', prop.condition.group_type)
+      }
+      if (prop.condition?.unique_shop_code) {
+        baseParams.append('unique_shop_code', prop.condition.unique_shop_code)
+      }
+      if (prop.condition?.shop_title) {
+        baseParams.append('shop_title', prop.condition.shop_title)
+      }
+      if (prop.condition?.brand_title) {
+        baseParams.append('brand_title', prop.condition.brand_title)
+      }
+      if (prop.condition?.age) {
+        baseParams.append('age', prop.condition.age)
+      }
+      if (prop.condition?.gender) {
+        baseParams.append('gender', prop.condition.gender)
+      }
+      if (prop.condition?.show_num) {
+        baseParams.append('show_num', prop.condition.show_num)
+      }
+      if (prop.condition?.differ_num) {
+        baseParams.append('differ_num', prop.condition.differ_num)
+      }
+      if (prop.condition?.differ_price) {
+        baseParams.append('differ_price', prop.condition.differ_price)
+      }
+      if (prop.condition?.other_price) {
+        baseParams.append('other_price', prop.condition.other_price)
+      }
+      if (prop.condition?.is_include_others) {
+        baseParams.append('is_include_others', prop.condition.is_include_others)
+      }
+      if (prop.condition?.brand_id) {
+        baseParams.append('brand_id', prop.condition.brand_id)
+      }
+      if (prop.condition?.date_type) {
+        baseParams.append('date_type', prop.condition.date_type)
+      }
+
+      const baseUrl = `${
+        process.env.BASEURL
+      }/v/statEnt?${baseParams.toString()}`
+
+      // 为不同的链接设置不同的type参数
+      state.url3 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`
+      )
+      state.url5 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.HOT_ITEM}`
+      )
+      state.url4 = baseUrl.replace(
+        `type=${StatType.JAN_ASIN_HOT_ITEM}`,
+        `type=${StatType.SHOP}`
+      )
     }
 
     function goTo(type) {
@@ -545,17 +1117,47 @@ export default {
     function getAllAuth(auth) {
       return store.getters['example/getAllAuth'](auth)
     }
+
     return {
       ...toRefs(state),
       getData,
+      getComparisonData,
+      handleComparison,
       getSummaries,
       goTo,
-      getAllAuth
+      getAllAuth,
+      StatType
     }
   }
 }
 </script>
 <style scoped lang="scss">
+.title {
+  align-items: center;
+  display: flex;
+}
+
+.chart-container {
+  display: flex;
+  gap: 20px; /* チャート間のスペースを設定 */
+}
+
+.full-width {
+  width: 100%;
+}
+
+.half-width {
+  width: 50%;
+}
+
+.chart-select-menu-margin {
+  margin-right: 3px;
+}
+
+.chart-content {
+  height: 700px;
+}
+
 .mainBox {
   :deep(.main) {
     padding: 0;
@@ -673,5 +1275,12 @@ export default {
 // maybe global style
 .highcharts-point-hover {
   cursor: pointer;
+}
+
+.showNoData {
+  align-items: center;
+  display: flex;
+  height: 700px;
+  justify-content: center;
 }
 </style>

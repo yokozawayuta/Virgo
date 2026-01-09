@@ -15,9 +15,9 @@
       :span="3"
       style="min-width: 180px"
       v-if="
-        !(tab === '2' && isSimple) &&
-        !(tab === '2' && isTagGroup) &&
-        !(tab === '1' && isTagGroup)
+        !(tab === StatType.TREND && isSimple) &&
+        !(tab === StatType.TREND && isTagGroup) &&
+        !(tab === StatType.SCALE && isTagGroup)
       "
     >
       <NStatSelect
@@ -39,6 +39,8 @@ import { reactive, computed, toRefs, watch } from 'vue'
 
 import { cloneDeep, debounce } from 'lodash'
 
+import { StatType } from '../statType'
+
 import { $t } from '@/boot/i18n'
 import DateRange from '@/components/DateRange'
 import NStatSelect from '@/components/NStatSelect.vue'
@@ -54,7 +56,7 @@ export default {
       showList: []
     })
     state.showList = computed(() => {
-      if (props.tab === '4') {
+      if (props.tab === StatType.SHOP) {
         if (props.isSimple) {
           return [
             {
@@ -84,7 +86,7 @@ export default {
           ]
         }
       }
-      if (props.tab === '5') {
+      if (props.tab === StatType.HOT_ITEM) {
         return [
           {
             value: 'sales',
@@ -108,7 +110,7 @@ export default {
         ]
       }
     })
-    if (props.tab === '5' || props.tab === '4') {
+    if (props.tab === StatType.HOT_ITEM || props.tab === StatType.SHOP) {
       state.show_type = props.condition.show_type === 'sales' ? 'sales' : 'num'
       emit('fixShowType', state.show_type)
     } else {
@@ -124,7 +126,7 @@ export default {
     watch(
       () => props.tab,
       (newVal, oldVal) => {
-        if (props.tab === '5' || props.tab === '4') {
+        if (props.tab === StatType.HOT_ITEM || props.tab === StatType.SHOP) {
           state.show_type =
             props.condition.show_type === 'sales' ? 'sales' : 'num'
           emit('fixShowType', state.show_type)
@@ -148,7 +150,8 @@ export default {
     }, 500)
     return {
       ...toRefs(state),
-      searchData
+      searchData,
+      StatType
     }
   }
 }
@@ -195,7 +198,7 @@ export default {
     display: inline-block;
     font-size: 14px;
     font-weight: normal;
-    line-height: 1.42857;
+    line-height: 1.4286;
     padding: 6px 12px 7px;
     padding: 6px 12px;
     text-align: center;

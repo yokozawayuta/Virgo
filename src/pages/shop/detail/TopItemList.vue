@@ -44,6 +44,9 @@
       <span @click="submit" class="shop-search">
         {{ $t('$search') }}
       </span>
+      <span @click="resetForm" class="shop-reset">
+        {{ $t('$reset') }}
+      </span>
     </el-form>
   </ConditionFrame>
   <div class="margin-collapse"></div>
@@ -174,19 +177,9 @@ export default {
         : '',
       showCategory: true,
       screenWidth: window.innerWidth / 1218,
-      categoryTitles: '',
+      categoryTitles: ''
     })
-    onMounted(() => {
-      window.onresize = () => {
-        return (() => {
-          state.screenWidth =
-            window.innerWidth / 1218 ||
-            document.documentElement.clientWidth / 1218 ||
-            document.body.clientWidth / 1218
-          getTableName()
-        })()
-      }
-    })
+
     if (route.query.ad_type) {
       state.adType = route.query.ad_type.split('-')[0] * 1
       state.adType1 = route.query.ad_type.split('-')[1]
@@ -199,18 +192,70 @@ export default {
       state.monthList.push({ value: item, label: item })
     })
     state.monthList.unshift({ value: '', label: $t('$shop_last_month') })
+
+    // 初始化params对象
     const params = reactive({
-      cid_path: state.cidPath,
-      date: state.date,
-      item_keyword_like: state.item_title,
-      platform_shop_codes: state.platform_shop_code
-        ? [state.platform_shop_code]
-        : [],
+      cid_path: '',
+      date: '',
+      item_keyword_like: '',
+      platform_shop_codes: [],
       market: state.market,
-      ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
+      ad_type: '',
       sort_type: route.query?.sort_type || 'last_30_sales',
       order_type: route.query?.order_type || 'desc'
     })
+
+    // 在onMounted中正确初始化params
+    onMounted(() => {
+      // 初始化params值
+      params.cid_path = state.cidPath
+      params.date = state.date
+      params.item_keyword_like = state.item_title
+      params.platform_shop_codes = state.platform_shop_code
+        ? [state.platform_shop_code]
+        : []
+      params.ad_type =
+        state.adType === '' ? '' : state.adType + '-' + state.adType1
+
+      window.onresize = () => {
+        return (() => {
+          state.screenWidth =
+            window.innerWidth / 1218 ||
+            document.documentElement.clientWidth / 1218 ||
+            document.body.clientWidth / 1218
+          getTableName()
+        })()
+      }
+    })
+
+    // 添加watch来同步状态变化到params
+    watch(
+      () => [
+        state.cidPath,
+        state.date,
+        state.item_title,
+        state.adType,
+        state.adType1,
+        state.platform_shop_code
+      ],
+      ([
+        newCidPath,
+        newDate,
+        newItemTitle,
+        newAdType,
+        newAdType1,
+        newPlatformShopCode
+      ]) => {
+        params.cid_path = newCidPath
+        params.date = newDate
+        params.item_keyword_like = newItemTitle
+        params.platform_shop_codes = newPlatformShopCode
+          ? [newPlatformShopCode]
+          : []
+        params.ad_type = newAdType === '' ? '' : newAdType + '-' + newAdType1
+      },
+      { deep: true }
+    )
     state.adsList1 = computed(() => {
       const arr = getAdTypeList(state.market, state.adType)
       return arr
@@ -218,7 +263,10 @@ export default {
     watch(
       () => state.adType,
       (newVal, oldVal) => {
-        state.adType1 = 'all'
+        // 只有当adType真正变化时才重置adType1
+        if (oldVal !== undefined && newVal !== oldVal) {
+          state.adType1 = 'all'
+        }
       }
     )
     const defaultSort = ref({
@@ -526,8 +574,34 @@ export default {
       step: 10,
       apiFunc: getTopItemList,
       params,
-      resultFunc: formatter
+      resultFunc: formatter,
+      cancelMountedQuery: true
     })
+
+    // 监听params初始化完成，触发第一次查询
+    watch(
+      () => [
+        params.cid_path,
+        params.date,
+        params.item_keyword_like,
+        params.ad_type,
+        params.platform_shop_codes
+      ],
+      (newValues) => {
+        // 确保有必要的参数（platform_shop_codes 或其他参数）
+        if (
+          newValues.some(
+            (val) => val !== undefined && val !== '' && val !== null
+          )
+        ) {
+          // 延迟执行，确保组件完全初始化
+          nextTick(() => {
+            queryData(1, true)
+          })
+        }
+      },
+      { immediate: true, deep: true }
+    )
     function formatter(data) {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
@@ -565,11 +639,7 @@ export default {
           info
         )
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
-        params.date = state.date
-        params.item_keyword_like = state.item_title
-        params.ad_type =
-          state.adType === '' ? '' : state.adType + '-' + state.adType1
+        // params已经通过watch自动同步，直接查询即可
         queryData(1, true)
       }
     }
@@ -607,11 +677,38 @@ export default {
           state.showCategory = true
         })
         queryData(1, true)
-      } else if (
-        type === 'itemAds' ||
-        type === 'itemAdd' ||
-        type === 'adsAnalysis'
-      ) {
+      } else if (type === 'itemAds') {
+        // itemAds 在新的tab中打开
+        setShopSession(code.unique_item_code, code.item_title)
+        let queryParams = {}
+
+        if (state.date && state.date.length === 7) {
+          const startDate = state.date || ''
+          queryParams = filterParams({
+            Cpage: state.market,
+            unique_item_code: encodeURIComponent(code.unique_item_code),
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            ad_type: adType || '',
+            date: startDate
+          })
+        } else {
+          queryParams = filterParams({
+            Cpage: state.market,
+            unique_item_code: encodeURIComponent(code.unique_item_code),
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            ad_type: adType || ''
+          })
+        }
+
+        // 构建完整的URL并在新tab中打开
+        const baseUrl = window.location.origin
+        const queryString = Object.keys(queryParams)
+          .map((key) => `${key}=${queryParams[key]}`)
+          .join('&')
+        const fullUrl = `${baseUrl}/v/marketing/item/adList?${queryString}`
+
+        window.open(fullUrl, '_blank')
+      } else if (type === 'itemAdd' || type === 'adsAnalysis') {
         setShopSession(code.unique_item_code, code.item_title)
         // dateのstateが年月のみの場合であるかどうか
         if (state.date && state.date.length === 7) {
@@ -665,15 +762,28 @@ export default {
         }
       })
     }
+    function resetForm() {
+      state.item_title = ''
+      state.adType = ''
+      state.adType1 = ''
+      state.date = ''
+      state.cidPath = ''
+
+      // 先隐藏CategoryCascade组件，然后重新显示，强制重新渲染
+      state.showCategory = false
+      nextTick(() => {
+        state.showCategory = true
+      })
+
+      params.cid_path = ''
+      params.date = ''
+      params.item_keyword_like = ''
+      params.ad_type = ''
+      queryData(1, true)
+    }
     const submit = debounce(function () {
-      if (state.date && state.date.length === 7) {
-        router.replace({
-          query: {
-            ...route.query,
-            date: state.date
-          }
-        })
-      }
+      // 移除router.replace调用，避免路由变化导致状态重置
+      // 直接进行搜索即可
       getData('search', '')
     }, 500)
     const getCategoryTitles = (string) => {
@@ -703,7 +813,8 @@ export default {
       startMove,
       goToCompare,
       submit,
-      getCategoryTitles
+      getCategoryTitles,
+      resetForm
     }
   }
 }
@@ -712,5 +823,28 @@ export default {
 .notice-track2 {
   left: 11px !important;
   top: 637px !important;
+}
+
+.shop-reset {
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  color: #666;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 14px;
+  margin-left: 10px;
+  padding: 8px 16px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background-color: #e8e8e8;
+    border-color: #ccc;
+    color: #333;
+  }
+
+  &:active {
+    background-color: #d9d9d9;
+  }
 }
 </style>

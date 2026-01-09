@@ -7,7 +7,11 @@
       <template #content>
         <!-- JAN別人気商品・人気商品・人気ショップタブ -->
         <div
-          v-if="tab === '3' || tab === '4' || tab === '5'"
+          v-if="
+            tab === StatType.JAN_ASIN_HOT_ITEM ||
+            tab === StatType.SHOP ||
+            tab === StatType.HOT_ITEM
+          "
           class="popular-container-flex"
         >
           <div class="grid-item-column-1-vertical-center">
@@ -21,7 +25,9 @@
           </div>
           <!-- JAN別人気商品・人気商品タブのみキーワード検索を表示 -->
           <div
-            v-if="tab === '3' || tab === '5'"
+            v-if="
+              tab === StatType.JAN_ASIN_HOT_ITEM || tab === StatType.HOT_ITEM
+            "
             class="keyword-option-container"
           >
             <div>
@@ -29,76 +35,33 @@
                 <label class="bold">
                   {{ $t('$stat_search_btn') }}
                 </label>
-                <label>（{{ $t('$stat_placholder_jan') }}）</label>
               </div>
 
-              <div class="grid-container-2column">
-                <div class="grid-item-flex">
-                  <label>{{ $t('$stat_key_like') }}</label>
-                  <el-input
-                    v-model="keywordLike"
-                    @input="onChangeKeyWord"
-                    :placeholder="$t('$stat_key_like_placholder')"
-                    class="keyword-input"
-                  ></el-input>
-                </div>
-                <div class="grid-item-flex">
-                  <label>{{ $t('$stat_key_or') }}</label>
-                  <el-input
-                    v-model="keywordOr"
-                    :placeholder="$t('$stat_key_or_placholder')"
-                    @input="onChangeKeyWord"
-                    class="keyword-input"
-                  ></el-input>
-                </div>
+              <div class="grid-item-flex">
+                <el-input
+                  v-model="keyword.key"
+                  :placeholder="placeholderValue"
+                  class="keyword-input"
+                  @input="onChangeDetailState"
+                ></el-input>
 
-                <div class="grid-item-flex">
-                  <label>{{ $t('$stat_key_all') }}</label>
-                  <el-input
-                    v-model="keywordAll"
-                    :placeholder="$t('$stat_key_all_placholder')"
-                    @input="onChangeKeyWord"
-                    class="keyword-input"
-                  ></el-input>
+                <div>
+                  <button
+                    class="keyword-option-button"
+                    @click="showKeywordOptionDialog = true"
+                  >
+                    {{ $t('$stat_search_btn') }}
+                  </button>
                 </div>
-                <div class="grid-item-flex">
-                  <label>{{ $t('$stat_key_not') }}</label>
-                  <el-input
-                    v-model="keywordNot"
-                    :placeholder="$t('$stat_key_not_placholder')"
-                    @input="onChangeKeyWord"
-                    class="keyword-input"
-                  ></el-input>
-                </div>
-              </div>
-            </div>
-
-            <div v-if="keywordList.length > 0">
-              <div class="label-bottom-margin">
-                <label class="bold">
-                  {{ $t('$stat_key_search_history') }}
-                </label>
-              </div>
-              <div class="key-content">
-                <span
-                  v-for="(item, index) in keywordList"
-                  :key="index"
-                  class="keyList"
-                >
-                  <span @click="handleClickKeywordHistory(item)">
-                    {{ item.key }}
-                  </span>
-                  <i
-                    class="fas fa-times"
-                    @click="handleDeleteKeywordHistory(index)"
-                  ></i>
-                </span>
               </div>
             </div>
           </div>
         </div>
         <!-- ジャンル価格分布タブ -->
-        <div v-if="tab === '7'" class="grid-container-5column">
+        <div
+          v-if="tab === StatType.CATEGORY_PRICE"
+          class="grid-container-5column"
+        >
           <div class="grid-item">
             <label class="bold">
               {{
@@ -176,7 +139,8 @@
         </div>
         <div
           :class="{
-            'partial-border-container': tab !== '1' && tab !== '2'
+            'partial-border-container':
+              tab !== StatType.SCALE && tab !== StatType.TREND
           }"
         >
           <SelectAlgorithmsRadio :market="market" v-model="algorithm" />
@@ -184,15 +148,24 @@
       </template>
     </Toggle>
   </div>
+  <KeywordOptionDialog
+    v-model="showKeywordOptionDialog"
+    :keyword="keyword"
+    :keywordList="keywordList"
+    @onChangeKeyword="onChangeKeyWord"
+    @onDeleteKeywordHistory="handleDeleteKeywordHistory"
+  />
 </template>
 <script>
-import { reactive, toRefs, computed, watch, onMounted } from 'vue'
+import { ref, reactive, toRefs, computed, watch, onMounted } from 'vue'
 
-import { cloneDeep, trim } from 'lodash'
+import { cloneDeep } from 'lodash'
 
 import Toggle from 'src/components/Toggle.vue'
 
 import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
+import { StatType } from '../statType'
+import KeywordOptionDialog from './KeywordOptionDialog.vue'
 
 import { $t } from '@/boot/i18n'
 import NSelect from '@/components/form/NSelect.vue'
@@ -202,7 +175,8 @@ export default {
   components: {
     Toggle,
     SelectAlgorithmsRadio,
-    NSelect
+    NSelect,
+    KeywordOptionDialog
   },
   props: {
     market: {
@@ -262,12 +236,11 @@ export default {
 
         // 詳細条件のパラメータ
         // 詳細条件：Jan別人気標品
-        sort_type: cloneDeep(props.condition.sort_type) || 'total',
-        sortList: computed(() => [
-          { value: 'first_month', label: $t('$stat_first_month') },
-          { value: 'last_month', label: $t('$stat_last_month') },
-          { value: 'total', label: $t('$stat_total') }
-        ]),
+        sort_type:
+          typeof props.condition.sort_type === 'string' &&
+          props.condition.sort_type.trim() !== ''
+            ? cloneDeep(props.condition.sort_type)
+            : 'total',
         keyword: props.condition.keyword
           ? cloneDeep(props.condition.keyword)
           : {
@@ -311,22 +284,42 @@ export default {
           props.entConditionPanelDifferPrice,
         culculatePriceEnd: null,
         other_price:
-          cloneDeep(props.condition.include_threshold_statistics) || 0,
+          cloneDeep(props.condition.include_threshold_statistics) || 1,
         isIncludeLabelList: computed(() => [
           { label: $t('$stat_include'), value: 1 },
           { label: $t('$stat_not_include'), value: 0 }
         ]),
-        is_include_others: cloneDeep(props.condition.is_include_others) || 0,
+        is_include_others: cloneDeep(props.condition.is_include_others) || 1,
         makerDisplayNumDisabled: false,
         differNumDisabled: false,
         differPriceDisabled: false,
         priceMaxDisabled: false,
         // アルゴリズム
-        algorithm: ''
+        algorithm: '',
+        showKeywordOptionDialog: false
       }
     }
 
     const state = reactive(getInitialState(props))
+
+    const dateType = ref(props.condition.dateType)
+    const sortList = computed(() => {
+      const isWeek = dateType.value === 'week_a' || dateType.value === 'week_b'
+      return [
+        {
+          value: 'first_month',
+          label: isWeek ? $t('$stat_first_week') : $t('$stat_first_month')
+        },
+        {
+          value: 'last_month',
+          label: isWeek ? $t('$stat_last_week') : $t('$stat_last_month')
+        },
+        {
+          value: 'total',
+          label: $t('$stat_total')
+        }
+      ]
+    })
 
     watch(
       () => state.algorithm,
@@ -337,61 +330,7 @@ export default {
 
     // tab３．5,７JAN別人気商品・人気商品・人気ショップの処理ーーーーー
 
-    function onChangeKeyWord() {
-      const obj = {
-        key: '',
-        value: {
-          have: '',
-          all: '',
-          or: '',
-          not: ''
-        }
-      }
-      if (state.keywordLike !== '') {
-        obj.key += trim(state.keywordLike)
-        obj.value.have = trim(state.keywordLike)
-      }
-      if (state.keywordAll !== '') {
-        if (obj.key) {
-          obj.key += '&&' + '"' + state.keywordAll + '"'
-        } else {
-          obj.key += '"' + state.keywordAll + '"'
-        }
-
-        obj.value.all = trim(state.keywordAll)
-      }
-      if (state.keywordOr !== '') {
-        state.keywordOr = state.keywordOr.replace(/\s/gi, ' ')
-        const arr = state.keywordOr.split(' ')
-        obj.value.or = trim(state.keywordOr)
-        arr.forEach((item, index) => {
-          if (item !== '') {
-            if (obj.key) {
-              if (index === 0) {
-                obj.key += '&&' + item
-              } else {
-                obj.key += '||' + item
-              }
-            } else {
-              obj.key += item
-            }
-          }
-        })
-      }
-      if (state.keywordNot !== '') {
-        state.keywordNot = state.keywordNot.replace(/\s/gi, ' ')
-        obj.value.not = trim(state.keywordNot)
-        const arr = state.keywordNot.split(' ')
-        arr.forEach((item, index) => {
-          if (item !== '') {
-            if (index === 0 && obj.key) {
-              obj.key += '&& -' + item
-            } else {
-              obj.key += '-' + item
-            }
-          }
-        })
-      }
+    function onChangeKeyWord(obj) {
       state.keyword = obj
       onChangeDetailState()
     }
@@ -658,12 +597,27 @@ export default {
         state.differ_price = props.condition.differ_price
         state.other_price = props.condition.other_price
         state.is_include_others = props.condition.is_include_others
-        state.sort_type = props.condition.sort_type
+        state.sort_type =
+          typeof props.condition.sort_type === 'string' &&
+          props.condition.sort_type.trim() !== ''
+            ? props.condition.sort_type
+            : 'total'
         state.keyword = props.condition.keyword
+          ? props.condition.keyword
+          : state.keyword || {
+              key: '',
+              value: {
+                have: '',
+                all: '',
+                or: '',
+                not: ''
+              }
+            }
         state.keywordLike = props.condition.keyword?.value.have || ''
         state.keywordOr = props.condition.keyword?.value.or || ''
         state.keywordAll = props.condition.keyword?.value.all || ''
         state.keywordNot = props.condition.keyword?.value.not || ''
+        dateType.value = props.condition.date_type || ''
       }
     )
 
@@ -674,25 +628,34 @@ export default {
       }
     )
 
-    function handleClickKeywordHistory(param) {
-      state.keywordLike = param.value.have
-      state.keywordOr = param.value.or
-      state.keywordAll = param.value.all
-      state.keywordNot = param.value.not
-      onChangeKeyWord()
-    }
-
-    function handleDeleteKeywordHistory(index) {
-      const keywordList = cloneDeep(props.keywordList)
-      keywordList.splice(index, 1)
-      keywordList.forEach((item, index) => {
-        if (item === '') {
-          keywordList.splice(index, 1)
-        }
-      })
+    function handleDeleteKeywordHistory(keywordList) {
       localStorage.setItem('keyWordList', JSON.stringify(keywordList))
       emit('onChangeKeywordList', keywordList)
     }
+
+    const placeholderValue = computed(() => {
+      let str = ''
+      if (props.tab === StatType.HOT_ITEM) {
+        if (
+          props.condition.market !== 'amazon' &&
+          props.condition.market !== 'amazontree'
+        ) {
+          str = $t('$stat_placholder_item')
+        } else {
+          str = $t('$stat_key_placholder1')
+        }
+      } else if (props.tab === StatType.JAN_ASIN_HOT_ITEM) {
+        if (
+          props.condition.market !== 'amazon' &&
+          props.condition.market !== 'amazontree'
+        ) {
+          str = $t('$stat_placholder_jan')
+        } else {
+          str = $t('$stat_key_placholder')
+        }
+      }
+      return str
+    })
 
     return {
       ...toRefs(state),
@@ -701,8 +664,10 @@ export default {
       changePriceMax,
       onChangeDetailState,
       onChangeKeyWord,
-      handleClickKeywordHistory,
-      handleDeleteKeywordHistory
+      handleDeleteKeywordHistory,
+      placeholderValue,
+      sortList,
+      StatType
     }
   }
 }
@@ -722,15 +687,16 @@ export default {
 .grid-item {
   text-align: center;
 }
+
 .grid-item-flex {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
   align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
 }
 
 .keyword-input {
-  width: 220px;
+  width: 100%;
 }
 
 .grid-item-flex label {
@@ -746,42 +712,30 @@ export default {
 .grid-item-column-1-vertical-center {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
   text-align: center;
-}
-
-.grid-container-2column {
-  display: grid;
-  grid-template-columns: 350px auto;
-  gap: 20px;
-  row-gap: 20px; /* 縦方向の間隔を20pxに */
 }
 
 .grid-container-5column {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
+  grid-template-columns: repeat(5, 1fr);
   justify-items: start;
 }
 
 .partial-border-container {
-  position: relative;
   display: flex;
-
   gap: 40px;
+  position: relative;
 }
 
 .partial-border-container::before {
+  border-top: 1px solid #dcdfe6;
   content: '';
+  left: 0;
   position: absolute;
   top: 0;
-  left: 0;
   width: 40%; /* 左側 30% のみ */
-  border-top: 1px solid #dcdfe6;
-}
-
-.ent-search-condition-detail label {
-  font-size: 12px;
 }
 
 .bold {
@@ -789,32 +743,24 @@ export default {
 }
 
 .keyword-option-container {
-  display: flex;
-  gap: 20px;
+  width: 600px;
 }
 
-.key-content {
-  align-items: center;
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: flex-start;
-  width: 100%;
-}
-
-.keyList {
-  background: #e6e6e6;
-  border-radius: 6px;
+.keyword-option-button {
+  background: #f0f0f0;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
   cursor: pointer;
-  display: block;
-  line-height: 26px;
-  margin-bottom: 6px;
-  margin-right: 6px;
-  min-height: 26px;
-  padding: 0 10px 0 15px;
-
-  i {
-    font-size: 12px;
-    margin-left: 15px;
-  }
+  display: inline-block;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1.428;
+  padding: 6px 12px 7px;
+  padding: 6px 12px;
+  text-align: center;
+  touch-action: manipulation;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 </style>

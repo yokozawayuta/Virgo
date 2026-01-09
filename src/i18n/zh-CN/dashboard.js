@@ -248,7 +248,8 @@ export default {
   $priceChange: '价格变动',
   $pointMultiplier: '积分倍增',
   $rename: '改名',
-  $noRegisteredShop: '没有注册的自营店铺',
+  $noRegisteredShop: '没有注册的自营店铺。',
+  $reset: '重置',
   $changeRequest: '变更申请',
   $previousMonth: '上个月',
   $advice:

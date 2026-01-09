@@ -647,9 +647,9 @@ export default {
       if (state.market === 'yahoo') {
         state.tableName.splice(2, 1)
         state.tableName.splice(6, 1)
-        state.tableName.splice(9, 2)
+        state.tableName.splice(9, 3)
       }
-      if (state.market === 'amazon') {
+      if (state.market === 'amazon' || state.market === 'amazontree') {
         state.tableName.splice(6, 3)
         state.tableName.splice(11, 1)
       }

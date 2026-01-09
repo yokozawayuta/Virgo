@@ -27,6 +27,7 @@ import { QIcon } from 'quasar'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import NTable from '@/components/NTable'
+import { formatHeaderLabel } from '@/util/date'
 import {
   numFormat,
   getXox,
@@ -136,7 +137,9 @@ export default {
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] =
             getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
-            geneDate.push(trendData.date)
+            const raw = String(trendData.date) // "202519" など
+            const label = formatHeaderLabel(raw)
+            geneDate.push({ raw, label })
           }
         })
 
@@ -155,75 +158,62 @@ export default {
     }
 
     function geneHeader() {
-      const label =
+      const totalLabel =
         props.showType === 'sales'
           ? $t('$trend_table4')
           : props.showType === 's_item_count'
           ? $t('$sku') + '(' + $t('$sku_unit') + ')'
           : $t('$trend_table5')
-      geneDate.forEach((date, index) => {
-        let header = ''
-        if (props.showType === 's_item_count') {
-          header = {
-            label: date,
-            children: [
-              {
-                label,
-                width: 130,
-                align: 'right',
-                prop: date + '_' + props.showType,
-                fitColumn: true
-              }
-            ]
-          }
-        } else {
-          header = {
-            label: date,
-            children: [
-              {
-                label,
-                width: 130,
-                align: 'right',
-                prop: date + '_' + props.showType,
-                fitColumn: true
-              },
-              {
-                label: $t('$trend_table3'),
-                minWidth: 140,
-                align: 'right',
-                fitColumn: true,
-                render(h, row) {
-                  if (index > 0) {
-                    return (
-                      <div style="display:flex; justify-content: flex-end">
-                        {row[date + '_' + props.showType + '_share']}
-                        <span
-                          class={row[date + '_' + props.showType + '_dod_sign']}
-                          style="margin-left: 10px; white-space: nowrap;"
-                        >
-                          <QIcon
-                            name={
-                              'fas fa-arrow-' +
-                              row[date + '_' + props.showType + '_dod_sign']
-                            }
-                          ></QIcon>
-                          {row[date + '_' + props.showType + '_dod']}
-                        </span>
-                      </div>
-                    )
-                  } else {
-                    return (
-                      <div style="display:flex; justify-content: flex-end">
-                        {row[date + '_' + props.showType + '_share']}
-                      </div>
-                    )
-                  }
-                }
-              }
-            ]
+
+      tableName2.length = 0
+
+      geneDate.forEach(({ raw, label }, index) => {
+        const colValue = {
+          label: totalLabel,
+          width: 130,
+          align: 'right',
+          prop: `${raw}_${props.showType}`,
+          fitColumn: true
+        }
+        const colShareOrDod = {
+          label: $t('$trend_table3'),
+          minWidth: 140,
+          align: 'right',
+          fitColumn: true,
+          render(h, row) {
+            const share = row[`${raw}_${props.showType}_share`]
+            const dod = row[`${raw}_${props.showType}_dod`]
+            const sign = row[`${raw}_${props.showType}_dod_sign`]
+            if (index > 0) {
+              return (
+                <div style="display:flex; justify-content: flex-end">
+                  {share}
+                  <span
+                    class={sign}
+                    style="margin-left: 10px; white-space: nowrap;"
+                  >
+                    <QIcon name={'fas fa-arrow-' + sign}></QIcon>
+                    {dod}
+                  </span>
+                </div>
+              )
+            } else {
+              return (
+                <div style="display:flex; justify-content: flex-end">
+                  {share}
+                </div>
+              )
+            }
           }
         }
 
+        const header = {
+          label,
+          children:
+            props.showType === 's_item_count'
+              ? [colValue]
+              : [colValue, colShareOrDod]
+        }
         tableName2.push(header)
       })
       if (props.showType === 's_item_count') {

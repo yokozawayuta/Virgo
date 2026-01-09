@@ -34,6 +34,7 @@ import { QIcon } from 'quasar'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import NTable from '@/components/NTable'
+import { formatHeaderLabel } from '@/util/date'
 import {
   numFormat,
   getXox,
@@ -146,7 +147,9 @@ export default {
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] =
             getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
-            geneDate.push(trendData.date)
+            const date = String(trendData.date) // "202519" など
+            const dateLabel = formatHeaderLabel(date)
+            geneDate.push({ date, dateLabel })
           }
         })
 
@@ -182,11 +185,11 @@ export default {
           ? $t('$trend_table11')
           : $t('$trend_table8')
 
-      geneDate.forEach((date, index) => {
+      geneDate.forEach(({ date, dateLabel }, index) => {
         let header = {}
 
         header = {
-          label: date,
+          label: dateLabel,
           children: [
             {
               label,
