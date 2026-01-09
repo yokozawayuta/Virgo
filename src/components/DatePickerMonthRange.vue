@@ -266,7 +266,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-::v-deep .el-date-editor {
+:deep(.el-date-editor) {
   --el-date-editor-monthrange-width: 180px;
 }
 </style>
