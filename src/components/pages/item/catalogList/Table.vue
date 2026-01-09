@@ -579,7 +579,6 @@ export default defineComponent({
       }
     }
     const openDialog = () => {
-      console.log(state.checked.length)
       if (state.checked.length === totalNum.value) {
         ElMessage.error($t('$allFoldersAreSelected'))
       } else if (state.checked.length === 0) {

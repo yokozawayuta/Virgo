@@ -65,14 +65,14 @@
           <div>
             <template v-if="isTagGroup">
               <MakerScale
-                v-if="tab === '1' && !isTag"
+                v-if="tab === StatType.SCALE && !isTag"
                 :condition="condition"
                 @research="handleResearch"
                 ref="scaleRef"
                 :isSimple="isSimple"
               ></MakerScale>
               <MakerTrend
-                v-if="tab === '2' && !isTag"
+                v-if="tab === StatType.TREND && !isTag"
                 :condition="condition"
                 :isSimple="isSimple"
                 ref="trendRef"
@@ -80,28 +80,28 @@
             </template>
             <template v-else>
               <Scale
-                v-if="tab === '1' && !isTag && !isSimple"
+                v-if="tab === StatType.SCALE && !isTag && !isSimple"
                 :condition="condition"
                 @research="handleResearch"
                 ref="scaleRef"
                 :isSimple="isSimple"
               ></Scale>
               <Trend
-                v-if="tab === '2' && !isTag"
+                v-if="tab === StatType.TREND && !isTag"
                 :condition="condition"
                 :isSimple="isSimple"
                 ref="trendRef"
               ></Trend>
             </template>
             <HotShop
-              v-if="tab === '4'"
+              v-if="tab === StatType.SHOP"
               :condition="condition"
               :isTag="isTag"
               :isSimple="isSimple"
               ref="hotShopRef"
             ></HotShop>
             <SimpleHotItem
-              v-if="tab === '5'"
+              v-if="tab === StatType.HOT_ITEM"
               :condition="condition"
               system="pro"
               ref="hotItemRef"
@@ -109,6 +109,15 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- PDFエクスポートボタン -->
+    <div class="pdf-export-container">
+      <PdfExportButton
+        target-selector=".main-content"
+        :filename="pdfFilename"
+        :include-csv="true"
+      />
     </div>
   </div>
 </template>
@@ -124,12 +133,14 @@ import SelectedModeRadio, {
   RADIO_PLAN_MAP
 } from '../component/SelectedModeRadio.vue'
 import SimpleHotItem from '../simpleHotItem.vue'
+import { StatType } from '../statType'
 import Scale from './scale/ScaleIndex'
 import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
 
 import { getDateRange as getDateRangeApi } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
 import MakerTrend from '@/components/pages/stat/trend/MakerTrendIndex'
@@ -147,7 +158,8 @@ export default {
     MakerScale,
     MakerTrend,
     SimpleHotItem,
-    SelectedModeRadio
+    SelectedModeRadio,
+    PdfExportButton
   },
   setup() {
     const router = useRouter()
@@ -160,17 +172,49 @@ export default {
       trendRef: null,
       breadCrumb: [],
       market: router.currentRoute.value.query?.Cpage || 'rakuten',
-      tab: router.currentRoute.value.query?.type || '1',
+      tab: router.currentRoute.value.query?.type || StatType.SCALE,
       tabList: [],
       condition: {
         show_type: 'sales',
-        cid_path: ''
+        cid_path: '',
+        algorithm: '',
+        keyword: {
+          key: '',
+          value: {
+            alert: '',
+            or: '',
+            not: '',
+            have: ''
+          }
+        }
       },
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
       genreMenuData: [],
       categoryArr: []
     })
+
+    // アルゴリズム値を初期化
+    const currentMarket =
+      state.market === 'amazontree' ? 'amazon' : state.market
+    let currentAlgorithm = store.state.example.calculation[currentMarket] || ''
+
+    // storeに値がない場合、localStorageから取得を試行
+    if (!currentAlgorithm) {
+      const keyMap = {
+        rakuten: 'rCalculation',
+        yahoo: 'yCalculation',
+        amazon: 'aCalculation',
+        amazontree: 'aCalculation',
+        amazonNet: 'aCalculation'
+      }
+      const localStorageKey = keyMap[currentMarket]
+      if (localStorageKey) {
+        currentAlgorithm = localStorage.getItem(localStorageKey) || ''
+      }
+    }
+
+    state.condition.algorithm = currentAlgorithm
 
     watch(
       () => state.tab,
@@ -188,6 +232,10 @@ export default {
       : []
     if (list.length > 0) {
       state.condition = list[list.length - 1]
+      // アルゴリズム値が存在することを確認
+      if (!state.condition.algorithm) {
+        state.condition.algorithm = currentAlgorithm
+      }
     }
     if (router.currentRoute.value.query?.date_start) {
       state.condition.date_start = cloneDeep(
@@ -219,6 +267,21 @@ export default {
       state.condition.cid_path = params.genreData?.value ?? ''
       state.categoryArr = params.genreArr
       state.condition.show_type = params.show_type
+
+      // ソート順
+      if (params.sort_type) {
+        state.condition.sort_type = params.sort_type
+      }
+
+      // アルゴリズムパラメータを処理
+      if (params.algorithm) {
+        state.condition.algorithm = params.algorithm
+      }
+
+      // 検索オプション
+      if (params.keyword) {
+        state.condition.keyword = params.keyword
+      }
 
       // タグの処理
       state.condition.tag_group_id = null
@@ -312,8 +375,8 @@ export default {
           }
         })
       } else if (isTag.value) {
-        if (state.tab !== '4' && state.tab !== '5') {
-          state.tab = '5'
+        if (state.tab !== StatType.SHOP && state.tab !== StatType.HOT_ITEM) {
+          state.tab = StatType.HOT_ITEM
         }
         router.push({
           name: 'stat',
@@ -330,7 +393,6 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
-      console.log(categoryArr)
       const conditionList = localStorage.getItem(
         state.market + 'proSearchCondition'
       )
@@ -364,68 +426,62 @@ export default {
       if (isTagGroup.value) {
         state.tabList = [
           {
-            type: '1',
+            type: StatType.SCALE,
             name: $t('$maker6'),
             icon: 'fas fa-chart-bar'
           },
           {
-            type: '2',
+            type: StatType.TREND,
             name: $t('$maker7'),
             icon: 'fas fa-chart-line'
-          },
-          {
-            type: '5',
-            name: $t('$stat_hotItem'),
-            icon: 'fas fa-shopping-cart'
-          },
-          {
-            type: '4',
-            name: $t('$stat_hotShop'),
-            icon: 'fas fa-store'
           }
         ]
       } else if (isTag.value) {
         state.tabList = [
           {
-            type: '5',
-            name: $t('$stat_hotItem'),
-            icon: 'fas fa-shopping-cart',
-            tooltip: true,
-            msg: $t('$stat_hotItem_tooltip')
+            type: StatType.SCALE,
+            label: $t('$trend_index12')
           },
           {
-            type: '4',
-            name: $t('$stat_hotShop'),
-            icon: 'fas fa-store'
+            type: StatType.TREND,
+            label: $t('$trend_index13')
+          },
+          {
+            type: StatType.HOT_ITEM,
+            label: $t('$trend_index15')
+          },
+          {
+            type: StatType.SHOP,
+            label: $t('$trend_index14')
           }
         ]
       } else {
         state.tabList = [
           {
-            type: '1',
+            type: StatType.SCALE,
             name: $t('$stat_shopScale'),
             icon: 'fas fa-chart-bar'
           },
           {
-            type: '2',
+            type: StatType.TREND,
             name: $t('$stat_shopSituation'),
             icon: 'fas fa-chart-line'
           },
           {
-            type: '5',
+            type: StatType.HOT_ITEM,
             name: $t('$stat_hotItem'),
             icon: 'fas fa-shopping-cart'
           },
           {
-            type: '4',
+            type: StatType.SHOP,
             name: $t('$stat_hotShop'),
             icon: 'fas fa-store'
           }
         ]
         if (isSimple) {
           state.tabList.splice(0, 1)
-          if (state.tab === '1') {
-            state.tab = '2'
+          if (state.tab === StatType.SCALE) {
+            state.tab = StatType.TREND
           }
           router.push({
             name: 'stat',
@@ -469,15 +525,15 @@ export default {
         ]
         addTagBreadcrumb(breadCrumbParams)
       }
-      if (state.tab === '5') {
+      if (state.tab === StatType.HOT_ITEM) {
         nextTick(() => {
           state.hotItemRef.getDate('')
         })
-      } else if (state.tab === '1') {
+      } else if (state.tab === StatType.SCALE) {
         nextTick(() => {
           state.scaleRef.getData()
         })
-      } else if (state.tab === '2') {
+      } else if (state.tab === StatType.TREND) {
         nextTick(async () => {
           if (state.trendRef?.conditionFinish) {
             state.trendRef.getData()
@@ -485,7 +541,7 @@ export default {
             state.trendRef.getData()
           }
         })
-      } else if (state.tab === '4') {
+      } else if (state.tab === StatType.SHOP) {
         nextTick(async () => {
           if (state.hotShopRef?.conditionFinish) {
             state.hotShopRef.getData()
@@ -510,9 +566,9 @@ export default {
 
       if (!param.unique_key) {
         state.conditionRef.clickAll()
-        state.tab = '1'
+        state.tab = StatType.SCALE
         if (isSimple) {
-          state.tab = '2'
+          state.tab = StatType.TREND
         }
         router.push({
           name: 'stat',
@@ -659,6 +715,17 @@ export default {
       }
     }
 
+    // PDF文件名生成
+    const pdfFilename = computed(() => {
+      const mallName =
+        state.market.charAt(0).toUpperCase() + state.market.slice(1)
+      const functionName = '業種分析(Pro)'
+      const currentTab = state.tabList.find((tab) => tab.type === state.tab)
+      const tabName = currentTab ? currentTab.name : 'Unknown'
+      const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '')
+      return `${mallName}_${functionName}_${tabName}_${dateStr}`
+    })
+
     return {
       ...toRefs(state),
       switchTab,
@@ -677,7 +744,9 @@ export default {
       initializeMenuData,
       handleUpdateCategoryArr,
       getInitialGenreData,
-      getInitialTagData
+      getInitialTagData,
+      pdfFilename,
+      StatType
     }
   }
 }
@@ -703,6 +772,10 @@ export default {
   padding: 20px;
 }
 
+.stat-tab-content {
+  line-height: 44px;
+}
+
 .blue {
   color: #337ab7;
   text-decoration: none;
@@ -724,5 +797,12 @@ export default {
 
 .el-col {
   padding: 0 15px;
+}
+
+.pdf-export-container {
+  position: fixed;
+  right: 20px;
+  top: 110px;
+  z-index: 1000;
 }
 </style>

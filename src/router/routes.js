@@ -643,7 +643,14 @@ const routes = [
         name: 'rankDetail',
         component: () => import('pages/rank/detail/Index.vue')
       },
-
+      {
+        path: '/agreement-success',
+        meta: {
+          title: $t('$agreementSuccess')
+        },
+        name: 'agreementSuccess',
+        component: () => import('pages/agreementSuccess/index.vue')
+      },
       {
         path: 'error',
         beforeEnter: (to, from, next) => {
@@ -652,6 +659,24 @@ const routes = [
           // ...
         },
         component: () => import('pages/BlankPage.vue')
+      }
+    ]
+  },
+  {
+    path: '/report',
+    name: 'report',
+    component: () => import('layouts/ReportLayout.vue'),
+    redirect: { name: 'shopItems' },
+    children: [
+      {
+        path: 'index',
+        name: 'reportIndex',
+        component: () => import('pages/report/Index.vue')
+      },
+      {
+        path: 'info',
+        name: 'reportInfo',
+        component: () => import('pages/report/Info.vue')
       }
     ]
   },
@@ -680,6 +705,15 @@ const routes = [
       }
     ]
   },
+  {
+    path: '/agreement',
+    meta: {
+      title: $t('$agreement')
+    },
+    name: 'agreement',
+    component: () => import('pages/agreement/index.vue')
+  },
+
   // Always leave this as last one,
   // but you can also remove it
   {

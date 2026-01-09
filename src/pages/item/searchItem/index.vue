@@ -52,6 +52,15 @@
       :categoryTitles="categoryTitles"
     />
   </div>
+  
+  <!-- PDFエクスポートボタン - 商品検索タブのみ -->
+  <div class="pdf-export-container">
+    <PdfExportButton 
+      target-selector=".main-box"
+      :filename="`${market.charAt(0).toUpperCase() + market.slice(1)}_商品分析_商品検索_${new Date().toISOString().split('T')[0].replace(/-/g, '')}`"
+      :include-csv="true"
+    />
+  </div>
 </template>
 
 <script>
@@ -68,6 +77,7 @@ import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from '@/boot/i18n'
 import Calculation from '@/components/Calculation'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import Condition from '@/components/pages/item/searchItem/Condition.vue'
 import ConditionAmazon from '@/components/pages/item/searchItem/ConditionAmazon.vue'
@@ -82,7 +92,8 @@ export default defineComponent({
     ConditionAmazon,
     ResultTable,
     ResultTableAmazon,
-    Calculation
+    Calculation,
+    PdfExportButton
   },
   provides: [
     'showDialog',
@@ -234,5 +245,12 @@ export default defineComponent({
       background: #fff;
     }
   }
+}
+
+.pdf-export-container {
+  position: fixed;
+  top: 110px;
+  right: 20px;
+  z-index: 1000;
 }
 </style>

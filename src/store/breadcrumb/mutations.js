@@ -3,7 +3,7 @@ import { cloneDeep } from 'lodash'
 import router from '@/router/index.js'
 
 export const handleError = (state, err) => {
-  console.log(err)
+  console.error(err)
 }
 
 export const setBcParamsByKey = (state, payload) => {

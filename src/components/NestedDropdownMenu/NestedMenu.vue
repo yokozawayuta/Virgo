@@ -178,6 +178,7 @@ export default defineComponent({
   cursor: pointer;
   display: flex;
   justify-content: space-between;
+  line-height: 100%;
   padding: 2px 0;
   white-space: normal;
   word-wrap: break-word;
@@ -200,14 +201,14 @@ export default defineComponent({
 }
 
 .nested-icon {
-  border-radius: 3px;
+  border-radius: 0 3px 3px 0;
   margin-left: auto;
   padding: 10px 14px 10px 10px;
   width: 18px;
 }
 
 .caret {
-  border-left: 1px solid #bebebe;
+  border-left: 1px solid #e8e8e8;
 }
 
 .caret:hover {

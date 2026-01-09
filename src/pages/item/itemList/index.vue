@@ -55,6 +55,15 @@
       />
       <ResultTableAmazon v-else ref="child" />
     </div>
+    
+    <!-- PDFエクスポートボタン - 商品一覧タブのみ -->
+    <div class="pdf-export-container">
+      <PdfExportButton 
+        target-selector=".main-box"
+        :filename="`${market.charAt(0).toUpperCase() + market.slice(1)}_商品分析_商品一覧_${new Date().toISOString().split('T')[0].replace(/-/g, '')}`"
+        :include-csv="true"
+      />
+    </div>
   </div>
 </template>
 
@@ -72,6 +81,7 @@ import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from '@/boot/i18n'
 import Calculation from '@/components/Calculation'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import Condition from '@/components/pages/item/itemList/Condition.vue'
 import ResultTable from '@/components/pages/item/itemList/Table.vue'
@@ -81,6 +91,7 @@ export default defineComponent({
   components: {
     ItemBreadCrumb,
     Condition,
+    PdfExportButton,
     ResultTable,
     ResultTableAmazon,
     Calculation
@@ -239,5 +250,12 @@ export default defineComponent({
       background: #fff;
     }
   }
+}
+
+.pdf-export-container {
+  position: fixed;
+  top: 110px;
+  right: 20px;
+  z-index: 1000;
 }
 </style>

@@ -318,7 +318,7 @@ export default defineComponent({
         const { data } = await getCatalogTrend(params)
         resultState.value = formatter(data.data.list).reverse()
       } catch (e) {
-        console.log(e)
+        console.error(e.message)
       }
       isLoading.value = false
     }

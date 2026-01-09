@@ -5,6 +5,7 @@
   >
     <div class="search-container">
       <input
+        class="el-input__inner"
         type="text"
         @focus="toggleOpen"
         :placeholder="placeholder"
@@ -154,13 +155,14 @@ export default defineComponent({
   border-radius: 5px;
   display: flex;
   overflow: hidden;
+  box-sizing: border-box;
+  padding: 1px 0px 1px 11px;
 }
 
 .search-container input {
   border: none;
   flex: 1;
   outline: none;
-  padding: 5px 10px;
   width: 100%;
 }
 
