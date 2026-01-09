@@ -126,7 +126,7 @@ const getQueryParams = () => {
   const params = {}
   const queryString = window.location.search.substring(1)
   const pairs = queryString.split('&')
-  pairs.forEach(pair => {
+  pairs.forEach((pair) => {
     const [key, value] = pair.split('=').map(decodeURIComponent)
     if (key && value !== undefined) {
       params[key] = value
@@ -138,10 +138,10 @@ const queryParams = getQueryParams()
 const reloadWithoutLoop = () => {
   const loopCount = parseInt(queryParams.loopCount, 10) || 0
   if (loopCount >= 3) {
-    console.error('最大ループ回数に達しました。APIレスポンスを確認して下さい');
+    console.error('最大ループ回数に達しました。APIレスポンスを確認して下さい')
     ElMessage.error('サービスに障害が発生しています。')
   } else {
-    const currentUrl = new URL(window.location.href);
+    const currentUrl = new URL(window.location.href)
     currentUrl.searchParams.set('loopCount', loopCount + 1)
     window.location.href = currentUrl.toString()
   }
@@ -150,7 +150,7 @@ let authAlertCount = 0
 
 api.interceptors.response.use(
   (response) => {
-    const excludeApi = [BASE_URL.GETALLAUTH]
+    const excludeApi = [BASE_URL.GETALLAUTH, BASE_URL.GET_ACTIVE_BANNER]
     if (
       response.data.authVersion !== localStorage.getItem('-version') * 1 &&
       !authAlertCount &&
@@ -172,7 +172,7 @@ api.interceptors.response.use(
           JSON.parse(enc.decode(new Uint8Array(err.response.data))) || {}
       }
 
-      const excludeApi = [BASE_URL.GETALLAUTH]
+      const excludeApi = [BASE_URL.GETALLAUTH, BASE_URL.GET_ACTIVE_BANNER]
       if (
         err.response.data &&
         err.response.data.authVersion &&
@@ -254,15 +254,27 @@ api.interceptors.request.use(
     // add lang
     config.headers.Lang = store.state.lang.language || 'ja'
 
+    // add calculation header
     const queryData = config.data
     if (queryData.market) {
       let market = queryData.market
-      if (market === 'amazontree') {
+      if (
+        market === 'amazontree' &&
+        !store.state.example.calculation.amazontree &&
+        store.state.example.calculation.amazon
+      ) {
         market = 'amazon'
       }
-
       config.headers.Calculation = store.state.example.calculation[market] || ''
+    } else {
+      // 如果没有 market 字段，尝试从 URL 或 store 中获取当前 market
+      const urlParams = new URLSearchParams(window.location.search)
+      const currentMarket =
+        urlParams.get('Cpage') || store.state.example.currentMarket || 'rakuten'
+      config.headers.Calculation =
+        store.state.example.calculation[currentMarket] || ''
     }
+
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
     // 在发送请求之前做些什么
     return config

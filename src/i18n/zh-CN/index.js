@@ -1,3 +1,4 @@
+import agreement from './agreement.js'
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
@@ -18,6 +19,7 @@ export default {
   ...layout,
   ...personal,
   ...plan,
+  ...agreement,
   $permissionDenied: '没有权限',
   $condition: '详细显示条件',
   $result: '结果',
@@ -50,6 +52,7 @@ export default {
   $add: '添加',
   $added: '已添加至',
   $added2: '已添加',
+  $added3: '文件夹已添加',
   $hasNoticed: '已添加：',
   $resultMakerName: '搜索结果（制造商名称）',
   $choose: '选择',

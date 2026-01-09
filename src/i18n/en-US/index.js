@@ -1,3 +1,4 @@
+import agreement from './agreement.js'
 import dashboard from './dashboard.js'
 import item from './item.js'
 import layout from './layout.js'
@@ -18,6 +19,7 @@ export default {
   ...personal,
   ...plan,
   ...numUnit,
+  ...agreement,
   // Error messageπ
   $permissionDenied: 'Permission Denied',
   //
@@ -53,6 +55,7 @@ export default {
   $add: 'Add',
   $added: 'Added to',
   $added2: 'Added',
+  $added3: 'folder has been added.',
   $hasNoticed: 'Already Added:',
   $resultMakerName: 'Search Results (Manufacturer Name)',
   $choose: 'Select',
@@ -202,7 +205,7 @@ export default {
   $freePostage: 'Shipping',
   $inventory: 'Inventory',
   $point: 'Points',
-  $lastSaleAll30: 'Last 30 Days Sales Index (Thousand Yen)',
+  $lastSaleAll30: '30-Day Sales Index (¥1k)',
   $lastSaleAll: 'Recent Sales Index (Thousand Yen) / Sales Volume (Items)',
   $sales7: '7-Day Sales',
   $sales14: '14-Day Sales',
@@ -278,7 +281,7 @@ export default {
   $savedSearchCondition: 'Saved Search Conditions',
   $load: 'Load',
   $moreEdit: 'View More / Edit',
-  $publishSharedUrl: 'Generate Shared URL',
+  $publishSharedUrl: 'Share via URL',
   $copiedUrlToClipboard: 'URL copied to clipboard.',
   $failedToCopyUrl: 'Failed to retrieve shared URL.',
   $saveSearchCondition: 'Saved search condition as "{name}".',

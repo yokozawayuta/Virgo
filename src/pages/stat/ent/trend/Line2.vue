@@ -34,12 +34,7 @@ import { symbolList } from '../../component/lineSymbol.js'
 import { $t } from '@/boot/i18n'
 import ChartFrame from '@/components/ChartFrame'
 import { useChart } from '@/util/chart.js'
-import {
-  numFormat,
-  getXox,
-  addPercent,
-  getUpOrDown
-} from '@/util/numFormat.js'
+import { numFormat, getXox, addPercent, getUpOrDown } from '@/util/numFormat.js'
 
 export default {
   name: 'Line2',
@@ -253,7 +248,8 @@ export default {
       const mergedOption = getOption()
 
       mergedOption.series[option.series.length - 1].itemStyle = {
-        normal: { color: '#000', lineStyle: { type: 'dotted', width: 4 } }
+        color: '#000',
+        lineStyle: { type: 'dotted', width: 4 }
       }
 
       mergedOption.yAxis.axisLabel.formatter = function (item) {

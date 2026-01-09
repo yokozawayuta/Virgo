@@ -351,7 +351,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://helpcenter.nint.jp/"
+          href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
           target="_blank"
         >
           {{ $t('$layouts_help_center') }}
@@ -450,7 +450,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://helpcenter.nint.jp/"
+          href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
           target="_blank"
         >
           {{ $t('$layouts_help_center') }}
@@ -551,7 +551,7 @@
         </a>
         <a
           :class="['navItem']"
-          href="https://helpcenter.nint.jp/"
+          href="https://nint.notion.site/Nint-ECommerce-1c2173b00878805e9a7cdcde8af945c3"
           target="_blank"
         >
           {{ $t('$layouts_help_center') }}
@@ -595,7 +595,10 @@
       </q-page>
     </q-page-container>
 
-    <q-page-container :class="['container', 'mbgWhite']" v-else>
+    <q-page-container
+      :class="['container', 'mbgWhite', 'main-container']"
+      v-else
+    >
       <q-page class="page-padding">
         <router-view
           v-if="
@@ -609,15 +612,6 @@
     </q-page-container>
     <!-- footer -->
     <q-footer class="footer row items-center">
-      <div class="col-3 vertical-center">
-        <img
-          class="logo b-pointer"
-          src="~assets/img/logoEC_white_landscape.png"
-          alt="Logo"
-          @click="scrollToTop"
-        />
-      </div>
-      <q-space />
       <a
         flat
         class="footer-btn"
@@ -677,19 +671,21 @@
       </q-card-actions>
     </q-card>
   </q-dialog>
-
-  <form :action="url.url31" style="display: none" ref="form"></form>
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
+import {
+  getAllAuth as getAllAuthApi,
+  getNotices,
+  logout as logoutApi
+} from '@/api/base.js'
 import { getDateRange } from '@/api/shop/shop.js'
 import Error from '@/pages/Error'
 import ErrorExpired from '@/pages/ErrorExpired'
@@ -698,6 +694,7 @@ import router from '@/router/index.js'
 import store from '@/store/index.js'
 import { initVuexCalculation } from '@/util/calculation.js'
 import { clearLocalStorageExceptReadItem } from '@/util/localstorage.js'
+import { initPdfButtonPositionManager } from '@/util/pdfButtonPositionManager'
 
 export default {
   name: 'MainLayout',
@@ -712,7 +709,6 @@ export default {
     const tab = ref('analysis')
 
     const alert = ref(false)
-    const form = ref(null)
     const market = ref(route.query.Cpage || 'rakuten')
 
     const { locale } = useI18n()
@@ -720,7 +716,9 @@ export default {
     const setLanguage = (language) => {
       langStore.commit('lang/setLanguage', language)
     }
-    locale.value = langStore.state.lang.language ? langStore.state.lang.language : locale.value
+    locale.value = langStore.state.lang.language
+      ? langStore.state.lang.language
+      : locale.value
 
     const lang = ref(locale.value)
     const langDisplayMap = {
@@ -736,6 +734,14 @@ export default {
       router.push({ name: '404' })
     }
     initVuexCalculation(market.value, route)
+
+    // 初始化PDF按钮位置管理器
+    onMounted(() => {
+      // 延迟初始化，确保DOM完全加载
+      setTimeout(() => {
+        initPdfButtonPositionManager()
+      }, 500)
+    })
 
     const url = computed(() => {
       return {
@@ -753,14 +759,12 @@ export default {
         url13: `${process.env.BASEURL}/personal`,
 
         url24: `${process.env.BASEURL}/v/attributeAll`,
-        url25: `${process.env.BASEURL}/statPro/report/index`,
+        url25: `${process.env.BASEURL}/v/report/index`,
 
         url27: `${process.env.BASEURL}/v/personal/priceSimulation`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
         url29: `https://www.nint.jp/ec/customers/`,
         url30: `${process.env.BASEURL}/v/news/notice?Cpage=${market.value}`,
-
-        url31: `${process.env.BASEURL}/site/logout`,
 
         url32: `${process.env.BASEURL}/v/growth/maker?Cpage=${market.value}`,
         url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
@@ -776,13 +780,20 @@ export default {
         url40: `${process.env.BASEURL}/v/plan?Cpage=${market.value}`,
 
         url50: `${process.env.BASEURL}/v/purchase?Cpage=${market.value}`,
-        url_chat: 'https://chat.nint.jp/',
+        url_chat: 'https://chat.nint.jp/'
       }
     })
 
-    function logout() {
-      clearLocalStorageExceptReadItem()
-      form.value.submit()
+    async function logout() {
+      try {
+        await logoutApi()
+        clearLocalStorageExceptReadItem()
+        window.location.href = `${process.env.BASEURL}/`
+      } catch (error) {
+        console.error('Logout failed:', error)
+        clearLocalStorageExceptReadItem()
+        window.location.href = `${process.env.BASEURL}/`
+      }
     }
 
     const serviceTime = ref('')
@@ -900,6 +911,12 @@ export default {
         handleAuth(resData)
         handleVersion(authRes.data.authVersion)
 
+        // ログイン成功時に userInfo として保存する
+        localStorage.setItem('userInfo', JSON.stringify(resData.info))
+        // ログイン時間を記録
+        localStorage.setItem('lastLoginTime', new Date().toISOString())
+        window.dispatchEvent(new Event('authTokenSet'))
+
         if (checkSimpleExpired()) {
           const res = await getNotices()
 
@@ -938,6 +955,28 @@ export default {
       allAuthLoaded.value = true
     }
 
+    // ログイン時間が前月かどうかをチェックする関数
+    function isLoginTimePreviousMonth() {
+      const lastLoginTime = localStorage.getItem('lastLoginTime')
+      if (!lastLoginTime) {
+        return false
+      }
+
+      const lastLogin = new Date(lastLoginTime)
+      const now = new Date()
+
+      // 年が異なる、または同じ年で月が異なる場合は前月とみなす
+      if (
+        lastLogin.getFullYear() < now.getFullYear() ||
+        (lastLogin.getFullYear() === now.getFullYear() &&
+          lastLogin.getMonth() < now.getMonth())
+      ) {
+        return true
+      }
+
+      return false
+    }
+
     async function getBaseAuth() {
       if (localStorage.getItem('-htuaV2') != null) {
         const localStorageAuth = decodeURIComponent(
@@ -945,7 +984,14 @@ export default {
         )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
-        if (!localStorage.getItem(market.value + 'shop-dateRange')) {
+
+        // ログイン時間が前月の場合、shop-dateRangeを自動更新
+        const shouldUpdateDateRange = isLoginTimePreviousMonth()
+
+        if (
+          !localStorage.getItem(market.value + 'shop-dateRange') ||
+          shouldUpdateDateRange
+        ) {
           const dateRes = await getDateRange({
             market: market.value || 'rakuten'
           })
@@ -961,9 +1007,15 @@ export default {
               }
             })
             localStorage.setItem(market.value + 'shop-dateRange', params)
+
+            // 日付範囲を更新した場合、ログイン時間も更新
+            if (shouldUpdateDateRange) {
+              localStorage.setItem('lastLoginTime', new Date().toISOString())
+            }
           }
         }
         allAuthLoaded.value = true
+        window.dispatchEvent(new Event('authTokenSet'))
       } else {
         clearLocalStorageExceptReadItem()
         await initAuth()
@@ -1323,6 +1375,8 @@ export default {
         authVisibleMap.value[newMarket].person
       ) {
         return true
+      } else if (route.path.indexOf('/agreement-success') > -1) {
+        return true
       } else {
         return false
       }
@@ -1488,7 +1542,6 @@ export default {
       tab,
       market,
       alert,
-      form,
       logout,
 
       route,
@@ -1742,5 +1795,15 @@ export default {
   margin-left: 10px;
   margin-right: 10px;
   width: 1px;
+}
+
+.main-container {
+  position: relative;
+}
+
+.banner {
+  position: absolute;
+  right: 10px;
+  top: 10px;
 }
 </style>

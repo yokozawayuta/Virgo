@@ -7,7 +7,7 @@
       <div class="grid-container-2column">
         <div>
           <div v-if="authVisibleMap.get('maker').value">
-            <div class="grid-item-flex b-align-center">
+            <div class="grid-item-flex b-align-center standard-margin-bottom">
               <label for="maker">{{ $t('$condition10') }}</label>
               <el-select
                 v-model="maker_title"
@@ -41,7 +41,7 @@
             </div>
           </div>
           <div v-if="authVisibleMap.get('brand').value" class="brand-container">
-            <div class="grid-item-flex b-align-center">
+            <div class="grid-item-flex b-align-center standard-margin-bottom">
               <label for="brand">{{ $t('$condition39') }}</label>
               <el-select
                 v-model="brand_title"
@@ -112,7 +112,7 @@
         </div>
 
         <div v-if="authVisibleMap.get('price').value">
-          <div class="grid-item-flex b-align-center">
+          <div class="grid-item-flex b-align-center standard-margin-bottom">
             <label for="price_start">{{ $t('$minPrice_filter') }}</label>
             <el-input
               v-model="price_start"
@@ -121,7 +121,7 @@
               placeholder="0"
             ></el-input>
           </div>
-          <div class="grid-item-flex b-align-center">
+          <div class="grid-item-flex b-align-center standard-margin-bottom">
             <label for="price_end">{{ $t('$maxPrice_filter') }}</label>
             <el-input
               v-model="price_end"
@@ -199,7 +199,7 @@ export default {
       unique_shop_code: props.condition.unique_shop_code,
       brand_title: props.condition.brand_title,
       brand_id: props.condition.brand_id,
-      price_start: props.condition.price_start || '0',
+      price_start: props.condition.price_start || '',
       price_end:
         props.condition.price_end || props.entConditionPanelPriceEnd || '',
       gender: props.condition.gender,
@@ -393,10 +393,13 @@ export default {
     })
 
     function updatePrice(key) {
-      if (state[key].trim() === '') {
+      const value = state[key]
+      if (value === '0') {
+        state[key] = '0'
+      } else if (value.trim() === '') {
         state[key] = ''
       } else {
-        state[key] = state[key].replace(/^(0+)|[^\d]+/g, '')
+        state[key] = value.replace(/^(0+)|[^\d]+/g, '')
       }
       onChangeFilterState()
     }
@@ -429,6 +432,14 @@ export default {
       initEntPanelCondition()
     })
 
+    // タブ切り替え後、検索が走る前に、親側のstateを更新する
+    watch(
+      () => props.tab,
+      () => {
+        emit('onChangeFilterState', state)
+      }
+    )
+
     watch(
       () => props.priceMaxDisabled,
       (newVal) => {
@@ -450,9 +461,38 @@ export default {
         state.maker_title = props.condition.maker_title
         state.shop_title = props.condition.shop_title
         state.brand_title = props.condition.brand_title
-        state.price_start = props.condition.priceStart
-        state.price_end = props.condition.priceEnd
+        state.price_start = props.condition.price_start
+        state.price_end = props.condition.price_end
         state.gender = props.condition.gender
+      }
+      // { deep: true }  // 添加深度监听
+    )
+    
+    // 特定属性の変化を監視し、深層属性の更新を確実に検出する
+    watch(
+      () => props.condition.maker_title,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.maker_title = newVal
+        }
+      }
+    )
+    
+    watch(
+      () => props.condition.brand_title,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.brand_title = newVal
+        }
+      }
+    )
+    
+    watch(
+      () => props.condition.brand_id,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.brand_id = newVal
+        }
       }
     )
 
@@ -481,26 +521,32 @@ export default {
 <style scoped>
 .grid-container-2column {
   display: flex;
-  gap: 20px;
   flex-wrap: wrap;
+  gap: 20px;
 }
+
 .grid-item {
   text-align: center;
 }
+
 .grid-item-flex {
+  align-items: center;
   display: flex;
   gap: 10px;
-  align-items: center;
 }
 
 .grid-item-flex label {
-  white-space: nowrap; /* テキストの折り返しを防止 */
   font-size: 12px;
   font-weight: bold;
+  white-space: nowrap; /* テキストの折り返しを防止 */
 }
 
 .price-error {
   color: red;
   font-size: 14px;
+}
+
+.standard-margin-bottom {
+  margin-bottom: 10px;
 }
 </style>

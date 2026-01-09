@@ -163,7 +163,7 @@
           <el-col :span="21" :offset="3" class="text-left">
             ※プレミアムショップについては
             <a
-              href="https://helpcenter.nint.jp/faq/show/4/"
+              href="https://nint.notion.site/1bb173b0087881d38e05e0964325f6ca"
               target="_blank"
             >
               こちら
@@ -353,7 +353,7 @@
           <el-col :span="21" :offset="3" class="text-left">
             ※プレミアムショップについては
             <a
-              href="https://helpcenter.nint.jp/faq/show/4/"
+              href="https://nint.notion.site/1bb173b0087881d38e05e0964325f6ca"
               target="_blank"
             >
               こちら
@@ -543,7 +543,7 @@
           <el-col :span="21" :offset="3" class="text-left">
             ※プレミアムショップについては
             <a
-              href="https://helpcenter.nint.jp/faq/show/4/"
+              href="https://nint.notion.site/1bb173b0087881d38e05e0964325f6ca"
               target="_blank"
             >
               こちら

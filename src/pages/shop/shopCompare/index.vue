@@ -55,6 +55,15 @@
         ></CategoryCompare>
       </div>
     </div>
+    
+    <!-- PDFエクスポートボタン -->
+    <div class="pdf-export-container">
+      <PdfExportButton 
+        target-selector=".shop-content"
+        :filename="`${market.charAt(0).toUpperCase() + market.slice(1)}_ショップ分析_ショップ比較_${new Date().toISOString().split('T')[0].replace(/-/g, '')}`"
+        :include-csv="true"
+      />
+    </div>
   </div>
 </template>
 <script>
@@ -70,6 +79,7 @@ import StrategyCompare from './strategyCompare/Index'
 
 import { $t } from '@/boot/i18n.js'
 import Calculation from '@/components/Calculation'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import router from '@/router/index.js'
 import { filterParams } from '@/util/diff'
 
@@ -79,7 +89,8 @@ export default {
     ShopTrend,
     StrategyCompare,
     CategoryCompare,
-    Calculation
+    Calculation,
+    PdfExportButton
   },
   name: 'shopCompare',
   setup() {
@@ -297,5 +308,12 @@ export default {
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   padding: 20px 10px 60px;
+}
+
+.pdf-export-container {
+  position: fixed;
+  top: 110px;
+  right: 20px;
+  z-index: 1000;
 }
 </style>

@@ -320,8 +320,6 @@
       </q-card-actions>
     </q-card>
   </q-dialog>
-
-  <form :action="url.url31" style="display: none" ref="form"></form>
 </template>
 
 <script>
@@ -330,7 +328,11 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 
-import { getAllAuth as getAllAuthApi, getNotices } from '@/api/base.js'
+import {
+  getAllAuth as getAllAuthApi,
+  getNotices,
+  logout as logoutApi
+} from '@/api/base.js'
 import Error from '@/pages/Error'
 import ErrorExpired from '@/pages/ErrorExpired'
 import ErrorNoAuth from '@/pages/ErrorNoAuth'
@@ -350,14 +352,15 @@ export default {
     const tab = ref('allPlatform')
 
     const alert = ref(false)
-    const form = ref(null)
 
     const { locale } = useI18n()
     const langStore = useStore()
     const setLanguage = (language) => {
       langStore.commit('lang/setLanguage', language)
     }
-    locale.value = langStore.state.lang.language ? langStore.state.lang.language : locale.value
+    locale.value = langStore.state.lang.language
+      ? langStore.state.lang.language
+      : locale.value
 
     const lang = ref(locale.value)
     const langDisplayMap = {
@@ -377,23 +380,28 @@ export default {
 
         url23: `${process.env.BASEURL}/v/attributeAll/top`,
         url24: `${process.env.BASEURL}/v/attributeAll/index`,
-        url25: `${process.env.BASEURL}/statPro/report/index`,
+        url25: `${process.env.BASEURL}/v/report/index`,
         url26: `${process.env.BASEURL}/personal/recommand?Cpage=`,
         url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=`,
         url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=`,
         url29: `${process.env.BASEURL}/site/casestudy?Cpage=`,
         url30: `${process.env.BASEURL}/news/notice?Cpage=`,
 
-        url31: `${process.env.BASEURL}/site/logout`,
-
         url100: `${process.env.BASEURL}/v/statPro?Cpage=rakuten`,
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=rakuten`
       }
     })
 
-    function logout() {
-      clearLocalStorageExceptReadItem()
-      form.value.submit()
+    async function logout() {
+      try {
+        await logoutApi()
+        clearLocalStorageExceptReadItem()
+        window.location.href = `${process.env.BASEURL}/`
+      } catch (error) {
+        console.error('Logout failed:', error)
+        clearLocalStorageExceptReadItem()
+        window.location.href = `${process.env.BASEURL}/`
+      }
     }
 
     const serviceTime = ref('')
@@ -774,7 +782,6 @@ export default {
       tab,
 
       alert,
-      form,
       logout,
 
       route,

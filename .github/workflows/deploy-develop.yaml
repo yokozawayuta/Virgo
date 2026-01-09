@@ -35,6 +35,10 @@ jobs:
             git checkout develop
             git reset --hard origin/develop
             GIT_PAGER=cat git branch
+
+            echo 'Installing dependencies'
+            npm install
+
             echo "Running build command: build:testb"
             npm run build:testb
             exit

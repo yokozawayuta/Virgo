@@ -1,5 +1,13 @@
 <script setup>
-import { ref, inject, reactive, computed, onMounted, watchEffect, nextTick } from 'vue'
+import {
+  ref,
+  inject,
+  reactive,
+  computed,
+  onMounted,
+  watchEffect,
+  nextTick
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { debounce } from 'lodash'
@@ -15,7 +23,7 @@ import { getLocal } from '@/pages/shop/list/compare/compare'
 import store from '@/store/index.js'
 import { loadSearchItemFromLocalStorage } from '@/util/'
 
-const emit = defineEmits( ['searchAmazon'])
+const emit = defineEmits(['searchAmazon'])
 
 const route = useRoute()
 const router = useRouter()
@@ -52,7 +60,7 @@ const state = reactive({
   excludeAmazonRetailList: [
     { label: $t('$uiTextNone'), value: '' },
     { label: $t('$onlyAmazonRetail'), value: 1 },
-    { label: $t('$notAmazonRetail' ), value: 0 }
+    { label: $t('$notAmazonRetail'), value: 0 }
   ],
   ruleForm: {
     price_start: '',
@@ -76,13 +84,17 @@ const params = computed(() => ({
   cid_path: state.cidPath,
   jan: state.jancode,
   asin: state.asin,
-  brand: state.brand,
+  tag_keyword_like: state.brand,
   item_keyword_like: state.itemIncludeKeyword,
   item_keyword_cut: state.itemExcludeKeyword,
   price_start: state.price_start,
   price_end: state.price_end,
-  last_30_sales_start: state.last_30_sales_start,
-  last_30_sales_end: state.last_30_sales_end,
+  last_30_sales_start: state.last_30_sales_start
+    ? state.last_30_sales_start * 1000
+    : '',
+  last_30_sales_end: state.last_30_sales_end
+    ? state.last_30_sales_end * 1000
+    : '',
   review_num_start: state.review_start,
   review_num_end: state.review_end,
   review_rate_start: state.reviewRate_start,
@@ -102,8 +114,8 @@ watchEffect(() => {
 
 const geneValidatePass = (type) => {
   return (rule, value, callback) => {
-    const start = state.ruleForm[`${type}_start`]
-    const end = state.ruleForm[`${type}_end`]
+    const start = state[`${type}_start`]
+    const end = state[`${type}_end`]
     if (start !== '' && end !== '') {
       if (Number(start) > Number(end)) {
         callback(new Error($t('$shop_search_24')))
@@ -119,7 +131,9 @@ const rules = computed(() => ({
   review: [{ validator: geneValidatePass('review'), trigger: 'blur' }],
   reviewRate: [{ validator: geneValidatePass('reviewRate'), trigger: 'blur' }],
   shopCount: [{ validator: geneValidatePass('shopCount'), trigger: 'blur' }],
-  shopFbaCount: [{ validator: geneValidatePass('shopFbaCount'), trigger: 'blur' }]
+  shopFbaCount: [
+    { validator: geneValidatePass('shopFbaCount'), trigger: 'blur' }
+  ]
 }))
 
 // 二重送信を防止したsubmit
@@ -191,12 +205,12 @@ const hasJANController = computed(() => {
 })
 
 // cidPathが正しいかどうか判定する
-async function checkCidPath(params,cidPath)  {
+async function checkCidPath(params, cidPath) {
   try {
     const res = await getChildrenList(params)
     if (res.data.code === 20000) {
       const result = res.data.data.children.filter((item) => {
-        return (item.status.type === 0) && (cidPath.indexOf(item.cid_path) > -1)
+        return item.status.type === 0 && cidPath.indexOf(item.cid_path) > -1
       })
       return result.length > 0
     } else {
@@ -215,7 +229,9 @@ const formatterNum = (value) => (value ? value.replace(/\D/g, '') : '')
 const formatterRate = (value) => {
   if (value === '') return ''
   const parsed = parseFloat(value)
-  return (!isNaN(parsed) && parsed >= 0.0 && parsed <= 5.0) ? parsed.toFixed(1) : ''
+  return !isNaN(parsed) && parsed >= 0.0 && parsed <= 5.0
+    ? parsed.toFixed(1)
+    : ''
 }
 
 // life cycle
@@ -233,8 +249,8 @@ onMounted(() => {
  * @function
  * @returns {Promise<void>} なし
  */
- const checkAndSetInitialData = async () => {
-  try{
+const checkAndSetInitialData = async () => {
+  try {
     const params = {
       product_type: 'all',
       cid_path: '',
@@ -246,7 +262,7 @@ onMounted(() => {
       await initializeStateFromLocalStorage(params)
     }
     state.showCategory = true
-  } catch (error){
+  } catch (error) {
     console.error('初期データのエラー:', error)
   }
 }
@@ -262,13 +278,15 @@ onMounted(() => {
  * @param {string} params.market - 現在の市場の名称
  * @returns {Promise<void>} なし
  */
- const initializeStateFromQuery = async (params) => {
+const initializeStateFromQuery = async (params) => {
   try {
     const cidPath = decodeURIComponent(route.query.cid_path)
     const res = await checkCidPath(params, cidPath)
     if (res) {
       state.cidPath = cidPath
-      state.itemIncludeKeyword = decodeURIComponent(route?.query?.item_keyword_like || '')
+      state.itemIncludeKeyword = decodeURIComponent(
+        route?.query?.item_keyword_like || ''
+      )
       state.shopName = decodeURIComponent(route?.query?.shop_title || '')
       const obj = {
         item_keyword_like: state.itemIncludeKeyword,
@@ -276,12 +294,15 @@ onMounted(() => {
         shop_keyword_like: state.shopName,
         curPage: 1
       }
-      localStorage.setItem(state.market + 'itemSearchCondition', JSON.stringify(obj))
+      localStorage.setItem(
+        state.market + 'itemSearchCondition',
+        JSON.stringify(obj)
+      )
       router.push({ name: 'searchItem', query: { Cpage: state.market } })
     } else {
       reset()
     }
-  }catch (error) {
+  } catch (error) {
     console.error('クエリパラメータからの状態初期化時のエラー:', error)
   }
 }
@@ -296,22 +317,26 @@ onMounted(() => {
  * @param {string} params.market - 現在の市場の名称
  * @returns {Promise<void>} なし
  */
- const initializeStateFromLocalStorage = async (params) => {
+const initializeStateFromLocalStorage = async (params) => {
   try {
     if (getLocal(state.market + 'itemSearchCondition')) {
       const obj = getLocal(state.market + 'itemSearchCondition')
-      if (obj.cid_path !== ''){
+      if (obj.cid_path !== '') {
         const res = await checkCidPath(params, obj.cid_path)
         if (res) {
           Object.assign(state, {
             cidPath: obj.cid_path || '',
-            brand: obj.brand || '',
+            brand: obj.tag_keyword_like || '',
             itemIncludeKeyword: obj.item_keyword_like || '',
             itemExcludeKeyword: obj.item_keyword_cut || '',
             price_start: obj.price_start || '',
             price_end: obj.price_end || '',
-            last_30_sales_start: obj.last_30_sales_start || '',
-            last_30_sales_end: obj.last_30_sales_end || '',
+            last_30_sales_start: obj.last_30_sales_start
+              ? (obj.last_30_sales_start / 1000).toString()
+              : '',
+            last_30_sales_end: obj.last_30_sales_end
+              ? (obj.last_30_sales_end / 1000).toString()
+              : '',
             review_start: obj.review_num_start || '',
             review_end: obj.review_num_end || '',
             inventory: obj.has_inventory || '',
@@ -390,20 +415,12 @@ defineExpose({
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="14">
             <el-form-item :label="$t('$asin')">
-              <NInput
-                v-model="state.asin"
-                class="userInput"
-                name="asin"
-              />
+              <NInput v-model="state.asin" class="userInput" name="asin" />
             </el-form-item>
           </el-col>
           <el-col :span="10">
             <el-form-item :label="$t('$brand')">
-              <NInput
-                v-model="state.brand"
-                class="userInput"
-                name="brand"
-              />
+              <NInput v-model="state.brand" class="userInput" name="brand" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -453,14 +470,22 @@ defineExpose({
               <NInput
                 v-model="state.last_30_sales_start"
                 class="userInput"
-                @input="state.last_30_sales_start = formatterNum(state.last_30_sales_start)"
+                @input="
+                  state.last_30_sales_start = formatterNum(
+                    state.last_30_sales_start
+                  )
+                "
                 name="last_30_sales_start"
               />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
                 v-model="state.last_30_sales_end"
                 class="userInput"
-                @input="state.last_30_sales_end = formatterNum(state.last_30_sales_end)"
+                @input="
+                  state.last_30_sales_end = formatterNum(
+                    state.last_30_sales_end
+                  )
+                "
                 name="last_30_sales_end"
               />
             </el-form-item>
@@ -492,14 +517,18 @@ defineExpose({
             <el-form-item :label="$t('$evaluation')" prop="reviewRate">
               <NInput
                 v-model="state.reviewRate_start"
-                @change="state.reviewRate_start = formatterRate(state.reviewRate_start)"
+                @change="
+                  state.reviewRate_start = formatterRate(state.reviewRate_start)
+                "
                 class="userInput"
                 name="reviewRate_start"
               ></NInput>
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
                 v-model="state.reviewRate_end"
-                @change="state.reviewRate_end = formatterRate(state.reviewRate_end)"
+                @change="
+                  state.reviewRate_end = formatterRate(state.reviewRate_end)
+                "
                 class="userInput"
                 name="reviewRate_end"
               />
@@ -513,7 +542,9 @@ defineExpose({
               <NInput
                 v-model="state.shopCount_start"
                 class="userInput"
-                @input="state.shopCount_start = formatterNum(state.shopCount_start)"
+                @input="
+                  state.shopCount_start = formatterNum(state.shopCount_start)
+                "
                 name="shopCount_start"
               />
               <span class="q-ml-xs q-mr-xs">〜</span>
@@ -536,14 +567,20 @@ defineExpose({
               <NInput
                 v-model="state.shopFbaCount_start"
                 class="userInput"
-                @input="state.shopFbaCount_start = formatterNum(state.shopFbaCount_start)"
+                @input="
+                  state.shopFbaCount_start = formatterNum(
+                    state.shopFbaCount_start
+                  )
+                "
                 name="shopFbaCount_start"
               />
               <span class="q-ml-xs q-mr-xs">〜</span>
               <NInput
                 v-model="state.shopFbaCount_end"
                 class="userInput"
-                @input="state.shopFbaCount_end = formatterNum(state.shopFbaCount_end)"
+                @input="
+                  state.shopFbaCount_end = formatterNum(state.shopFbaCount_end)
+                "
                 name="shopFbaCount_end"
               />
             </el-form-item>
@@ -588,7 +625,6 @@ defineExpose({
     </div>
   </ConditionFrame>
 </template>
-
 
 <style scoped lang="scss">
 :deep(.el-input) {
