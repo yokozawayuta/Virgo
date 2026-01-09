@@ -7,7 +7,11 @@
       <template #content>
         <!-- JAN別人気商品・人気商品・人気ショップタブ -->
         <div
-          v-if="tab === '3' || tab === '4' || tab === '5'"
+          v-if="
+            tab === StatType.JAN_ASIN_HOT_ITEM ||
+            tab === StatType.SHOP ||
+            tab === StatType.HOT_ITEM
+          "
           class="popular-container-flex"
         >
           <div class="grid-item-column-1-vertical-center">
@@ -21,7 +25,9 @@
           </div>
           <!-- JAN別人気商品・人気商品タブのみキーワード検索を表示 -->
           <div
-            v-if="tab === '3' || tab === '5'"
+            v-if="
+              tab === StatType.JAN_ASIN_HOT_ITEM || tab === StatType.HOT_ITEM
+            "
             class="keyword-option-container"
           >
             <div>
@@ -52,7 +58,10 @@
           </div>
         </div>
         <!-- ジャンル価格分布タブ -->
-        <div v-if="tab === '7'" class="grid-container-5column">
+        <div
+          v-if="tab === StatType.CATEGORY_PRICE"
+          class="grid-container-5column"
+        >
           <div class="grid-item">
             <label class="bold">
               {{
@@ -130,7 +139,8 @@
         </div>
         <div
           :class="{
-            'partial-border-container': tab !== '1' && tab !== '2'
+            'partial-border-container':
+              tab !== StatType.SCALE && tab !== StatType.TREND
           }"
         >
           <SelectAlgorithmsRadio :market="market" v-model="algorithm" />
@@ -154,6 +164,7 @@ import { cloneDeep } from 'lodash'
 import Toggle from 'src/components/Toggle.vue'
 
 import SelectAlgorithmsRadio from '../component/SelectAlgorithmsRadio.vue'
+import { StatType } from '../statType'
 import KeywordOptionDialog from './KeywordOptionDialog.vue'
 
 import { $t } from '@/boot/i18n'
@@ -637,7 +648,7 @@ export default {
 
     const placeholderValue = computed(() => {
       let str = ''
-      if (props.tab === '5') {
+      if (props.tab === StatType.HOT_ITEM) {
         if (
           props.condition.market !== 'amazon' &&
           props.condition.market !== 'amazontree'
@@ -646,7 +657,7 @@ export default {
         } else {
           str = $t('$stat_key_placholder1')
         }
-      } else if (props.tab === '3') {
+      } else if (props.tab === StatType.JAN_ASIN_HOT_ITEM) {
         if (
           props.condition.market !== 'amazon' &&
           props.condition.market !== 'amazontree'
@@ -668,7 +679,8 @@ export default {
       onChangeKeyWord,
       handleDeleteKeywordHistory,
       placeholderValue,
-      sortList
+      sortList,
+      StatType
     }
   }
 }

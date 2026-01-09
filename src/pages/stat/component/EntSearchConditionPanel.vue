@@ -65,6 +65,7 @@ import EntSearchConditionBasic from '../component/EntSearchConditionBasic.vue'
 import EntSearchConditionDetail from '../component/EntSearchConditionDetail.vue'
 import EntSearchConditionFilter from '../component/EntSearchConditionFilter.vue'
 import SearchConditonFrame from '../component/SearchConditonFrame.vue'
+import { StatType } from '../statType'
 
 import { getDefaultMaxPrice } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
@@ -91,7 +92,7 @@ export default {
   props: {
     tab: {
       type: String,
-      default: () => '1'
+      default: () => StatType.CATEGORY_PRICE
     },
     condition: {
       type: Object,
@@ -160,7 +161,7 @@ export default {
         // 对于 amazon 市场，统一使用 amazontree 作为 store 键
         const market = props.market === 'amazon' ? 'amazontree' : props.market
         currentAlgorithm = store.state.example.calculation[market] || ''
-        
+
         // store に値がない場合、localStorage から取得を試行
         if (!currentAlgorithm) {
           const keyMap = {
@@ -312,12 +313,16 @@ export default {
     }
 
     function handleChangeDetailState(val) {
-      if (props.tab === '3' || props.tab === '4' || props.tab === '5') {
+      if (
+        props.tab === StatType.JAN_ASIN_HOT_ITEM ||
+        props.tab === StatType.SHOP ||
+        props.tab === StatType.HOT_ITEM
+      ) {
         state.sort_type = val.sort_type
         state.keyword = val.keyword
       }
 
-      if (props.tab === '7') {
+      if (props.tab === StatType.CATEGORY_PRICE) {
         state.show_num = val.show_num
         state.cutType = val.cutType
         state.differ_num = val.differ_num
@@ -412,7 +417,10 @@ export default {
     }
 
     function saveKeywordListToLocalStorage() {
-      if (props.tab === '3' || props.tab === '5') {
+      if (
+        props.tab === StatType.JAN_ASIN_HOT_ITEM ||
+        props.tab === StatType.HOT_ITEM
+      ) {
         if (state.keyword && state.keyword.key !== '') {
           const keywordList =
             JSON.parse(localStorage.getItem('keyWordList')) || []
@@ -622,10 +630,10 @@ export default {
     watch(
       () => props.tab,
       async (newVal, oldVal) => {
-        if (newVal === '7') {
+        if (newVal === StatType.CATEGORY_PRICE) {
           await getDefaultPrice()
         }
-        if (oldVal === '7') {
+        if (oldVal === StatType.CATEGORY_PRICE) {
           state.price_start = 0
           state.price_end = ''
         }
@@ -781,7 +789,7 @@ export default {
       state.algorithm = getDefaultCalculation(props.market)
 
       // max_price, differ_priceを初期化
-      if (props.tab === '7') {
+      if (props.tab === StatType.CATEGORY_PRICE) {
         await getDefaultPrice(true)
       }
 

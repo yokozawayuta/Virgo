@@ -15,6 +15,12 @@
         :label="item.label"
         :value="item"
       ></el-option>
+      <!-- footerに重ならないようにするためのダミーの余白として機能 -->
+      <el-option
+        disabled
+        value="spacer"
+        style="height: 36px; cursor: default"
+      ></el-option>
       <div class="custom-footer" @click="handleCreateNew">
         + フォルダを新規作成
       </div>
