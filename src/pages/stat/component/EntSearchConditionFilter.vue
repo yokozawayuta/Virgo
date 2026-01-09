@@ -474,8 +474,8 @@ export default {
           state.price_end = props.condition.price_end
         }
         state.gender = props.condition.gender
-      },
-      { deep: true }  // 深度监听を有効化
+      }
+      // { deep: true }  // 深度监听を有効化
     )
     
     // 特定属性の変化を監視し、深層属性の更新を確実に検出する
