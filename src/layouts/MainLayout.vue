@@ -608,8 +608,6 @@
           "
         />
         <router-view v-else :key="$route.fullPath" />
-
-        <BottomLeftPromo storageKey="promo_banner" />
       </q-page>
     </q-page-container>
     <!-- footer -->
@@ -689,7 +687,6 @@ import {
   logout as logoutApi
 } from '@/api/base.js'
 import { getDateRange } from '@/api/shop/shop.js'
-import BottomLeftPromo from '@/components/BottomLeftPromo.vue'
 import Error from '@/pages/Error'
 import ErrorExpired from '@/pages/ErrorExpired'
 import ErrorNoAuth from '@/pages/ErrorNoAuth'
@@ -704,8 +701,7 @@ export default {
   components: {
     ErrorExpired,
     Error,
-    ErrorNoAuth,
-    BottomLeftPromo
+    ErrorNoAuth
   },
   setup() {
     // const store = useStore()
