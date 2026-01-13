@@ -31,6 +31,7 @@
           :cidPath="cidPath"
           @callback="getCategory"
           v-if="showCategory"
+          @getCategoryTitles="getCategoryTitles"
         ></CategoryCascade>
       </el-form-item>
       <span @click="submitForm" class="shop-search">
@@ -137,7 +138,8 @@ export default {
         : '',
       adType: '',
       conditionLoading: false,
-      adType1: ''
+      adType1: '',
+      categoryTitles: ''
     })
     state.adsList1 = computed(() => {
       const arr = getAdTypeList(state.market, state.adType)
@@ -502,6 +504,9 @@ export default {
     const submitForm = debounce(async () => {
       getData('search', '')
     }, 500)
+    const getCategoryTitles = (string) => {
+      state.categoryTitles = string
+    }
     return {
       ...toRefs(state),
       loading,
@@ -514,7 +519,8 @@ export default {
       getCategory,
       headerMethod,
       getData,
-      submitForm
+      submitForm,
+      getCategoryTitles
     }
   }
 }

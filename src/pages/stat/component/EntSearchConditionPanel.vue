@@ -181,7 +181,8 @@ export default {
       return {
         // ent/indexのパラメータ
         market: props.market,
-        group_type: cloneDeep(props.groupType) || 'maker',
+        // condition.group_type を優先し、なければ groupType prop を使用
+        group_type: cloneDeep(props.condition.group_type) || cloneDeep(props.groupType) || 'maker',
 
         // 基本項目のパラメータ
         date_type: props.condition.date_type,
@@ -202,7 +203,11 @@ export default {
         unique_shop_code: cloneDeep(props.condition.unique_shop_code),
         brand_title: cloneDeep(props.condition.brand_title),
         brand_id: cloneDeep(props.condition.brand_id),
-        price_start: cloneDeep(props.condition.price_start) || 0,
+        // price_start と price_end は condition から読み込む
+        // price_start が 0 の場合は 0 を保持し、undefined/null の場合のみデフォルト値 0 を使用
+        price_start: props.condition.price_start !== undefined && props.condition.price_start !== null 
+          ? cloneDeep(props.condition.price_start) 
+          : 0,
         price_end: cloneDeep(props.condition.price_end),
         gender: cloneDeep(props.condition.gender),
         priceMaxDisabled: false,
@@ -212,9 +217,15 @@ export default {
         cutType: cloneDeep(props.condition.cutType) || '0',
         differ_num: cloneDeep(props.condition.differ_num) || 10,
         differ_price: cloneDeep(props.condition.differ_price),
-        other_price:
-          cloneDeep(props.condition.include_threshold_statistics) || 1,
-        is_include_others: cloneDeep(props.condition.is_include_others) || 1,
+        // other_price は other_price または include_threshold_statistics から読み込む（互換性のため）
+        other_price: props.condition.other_price !== undefined && props.condition.other_price !== null
+          ? cloneDeep(props.condition.other_price)
+          : (props.condition.include_threshold_statistics !== undefined && props.condition.include_threshold_statistics !== null
+            ? cloneDeep(props.condition.include_threshold_statistics)
+            : 1),
+        is_include_others: props.condition.is_include_others !== undefined && props.condition.is_include_others !== null
+          ? cloneDeep(props.condition.is_include_others)
+          : 1,
         algorithm: currentAlgorithm,
         keywordList: [],
 
@@ -597,10 +608,17 @@ export default {
 
     //  初期検索時にconditonをent/indexへ送る
     onMounted(async () => {
-      saveDatas.value = loadLocalStorage(state.market) ?? []
-      if (props.tab === StatType.CATEGORY_PRICE) {
-        await getDefaultPrice()
+      if (props.tab === '7') {
+        // tab复制时，如果已经有价格值，则不重置
+        // price_end 有值说明已经设置过价格，不应该重置
+        const hasExistingPrice = props.condition.price_end !== undefined && 
+                                 props.condition.price_end !== null && 
+                                 props.condition.price_end !== ''
+        if (!hasExistingPrice) {
+          await getDefaultPrice()
+        }
       }
+      saveDatas.value = loadLocalStorage(state.market) ?? []
       initConditionBeforeSearch()
 
       handleChangeKeywordList(
@@ -662,6 +680,64 @@ export default {
       ([newMakerTitle]) => {
         if (newMakerTitle !== undefined) {
           state.maker_title = newMakerTitle
+        }
+      }
+    )
+
+    watch(
+      () => props.condition.group_type,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.group_type = newVal
+        }
+      }
+    )
+
+    watch(
+      () => props.condition.price_start,
+      (newVal) => {
+        if (newVal !== undefined && newVal !== null) {
+          state.price_start = newVal
+        } else if (newVal === null || newVal === undefined) {
+          // null または undefined の場合は 0 に設定
+          state.price_start = 0
+        }
+      }
+    )
+
+    watch(
+      () => props.condition.price_end,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.price_end = newVal
+        }
+      }
+    )
+
+    watch(
+      () => props.condition.other_price,
+      (newVal) => {
+        if (newVal !== undefined && newVal !== null) {
+          state.other_price = newVal
+        }
+      }
+    )
+
+    watch(
+      () => props.condition.include_threshold_statistics,
+      (newVal) => {
+        // 互換性のため、include_threshold_statistics も監視
+        if (newVal !== undefined && newVal !== null && state.other_price === 1) {
+          state.other_price = newVal
+        }
+      }
+    )
+
+    watch(
+      () => props.condition.is_include_others,
+      (newVal) => {
+        if (newVal !== undefined && newVal !== null) {
+          state.is_include_others = newVal
         }
       }
     )

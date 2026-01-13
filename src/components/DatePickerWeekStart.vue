@@ -35,7 +35,7 @@ export default {
   emits: ['update:startDate', 'update:dateType'],
   setup(props, { emit, expose }) {
     // const route = useRoute()
-    
+
     dayjs.en.weekStart = props.periodType || 1
     dayjs.extend(isoWeek)
 
@@ -67,7 +67,7 @@ export default {
       const firstOfMonth = dayjs(props.monthList[0], 'YYYY-MM').startOf('month')
       const offset = (1 - firstOfMonth.day() + 7) % 7
       startMonday = firstOfMonth.add(offset, 'day').startOf('isoWeek')
-      
+
       // 初期値がある場合は、それを使用する
       if (props.startDate) {
         console.log('props.startDate', props.startDate)
@@ -96,7 +96,7 @@ export default {
       if (props.startDate) {
         return
       }
-      
+
       const daysBefore = props.market === 'amazon' ? 5 : 3
       const recencyMaxMonday = dayjs()
         .subtract(daysBefore, 'day')
@@ -171,16 +171,20 @@ export default {
       },
       { immediate: true }
     )
-    
+
     // 监听 startDate 的变化
-    watch(() => props.startDate, (newStartDate) => {
-      if (newStartDate) {
-        state.selectDate = newStartDate
-      } else {
-        // 如果 startDate 被清空，也清空组件的内部状态
-        state.selectDate = ''
-      }
-    }, { immediate: true })
+    watch(
+      () => props.startDate,
+      (newStartDate) => {
+        if (newStartDate) {
+          state.selectDate = newStartDate
+        } else {
+          // 如果 startDate 被清空，也清空组件的内部状态
+          state.selectDate = ''
+        }
+      },
+      { immediate: true }
+    )
 
     return {
       ...toRefs(state),
@@ -195,7 +199,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-::v-deep .el-date-editor {
+:deep(.el-date-editor) {
   --el-date-editor-width: 180px;
 }
 </style>

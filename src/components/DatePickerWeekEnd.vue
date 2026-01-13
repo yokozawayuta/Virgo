@@ -36,7 +36,7 @@ export default {
   emits: ['update:endDate', 'update:dateType'],
   setup(props, { emit, expose }) {
     // const route = useRoute()
-    
+
     dayjs.en.weekStart = props.periodType || 1
     dayjs.extend(isoWeek)
 
@@ -79,7 +79,7 @@ export default {
       } else {
         validDate.limitMonday = dayjs().add(100, 'year')
       }
-      
+
       // 初期値がある場合は、それを使用する
       if (props.endDate) {
         // endDateは終了日なので、対応する週の開始日を見つける必要がある
@@ -87,7 +87,7 @@ export default {
         const endDate = dayjs(props.endDate, 'YYYY-MM-DD')
         const startOfWeek = endDate.subtract(6, 'day').startOf('isoWeek')
         state.selectDate = startOfWeek.format('YYYY-MM-DD')
-      } else  {
+      } else {
         // 初期値がなく、デフォルト日付を表示できる場合は、initDefaultDateを呼び出す
         initDefaultDate()
       }
@@ -119,7 +119,7 @@ export default {
       if (props.endDate) {
         return
       }
-      
+
       if (startLocal.value) {
         const start = dayjs(startLocal.value, 'YYYY-MM-DD').startOf('isoWeek')
         const end = start.add(6, 'day')
@@ -186,13 +186,17 @@ export default {
     }
 
     // 监听 startDate 的变化，确保 startLocal 同步
-    watch(() => props.startDate, (newStartDate) => {
-      if (newStartDate) {
-        startLocal.value = newStartDate
-      } else {
-        startLocal.value = ''
-      }
-    }, { immediate: true })
+    watch(
+      () => props.startDate,
+      (newStartDate) => {
+        if (newStartDate) {
+          startLocal.value = newStartDate
+        } else {
+          startLocal.value = ''
+        }
+      },
+      { immediate: true }
+    )
 
     watch(
       () => props.startDate,
@@ -292,7 +296,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-::v-deep .el-date-editor {
+:deep(.el-date-editor) {
   --el-date-editor-width: 180px;
 }
 </style>

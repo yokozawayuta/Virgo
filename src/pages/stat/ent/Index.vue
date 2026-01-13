@@ -342,6 +342,71 @@ export default {
       icon: 'fas fa-store'
     })
 
+    function capitalize(str = '') {
+      return str.charAt(0).toUpperCase() + str.slice(1)
+    }
+    /**
+     * LocalStorage に保存される条件名（履歴用）
+     */
+    const key = computed(
+      () =>
+        state.market +
+        capitalize(state.condition.date_type) +
+        'EntSearchCondition'
+    )
+    /**
+     * 現在のセッションの検索条件を保存するための固定キー
+     * タブ複製時に最新の条件を読み込むために使用
+     */
+    const currentSessionKey = computed(
+      () => `${state.market}_ent_current_session_${state.tab}`
+    )
+    const currentSessionCategoryArrKey = computed(
+      () => `${state.market}_ent_current_session_categoryArr_${state.tab}`
+    )
+    
+    // まず、現在のセッションから条件を読み込む（タブ複製時の最新条件）
+    const currentSessionCondition = localStorage.getItem(currentSessionKey.value)
+    let loadedCondition = {}
+    if (currentSessionCondition) {
+      try {
+        const parsed = JSON.parse(currentSessionCondition)
+        if (isValidPersistedData(parsed)) {
+          loadedCondition = parsed
+        }
+      } catch (e) {
+        console.warn('Failed to parse current session condition', e)
+      }
+    }
+    
+    // セッションからcategoryArrも読み込む
+    const currentSessionCategoryArr = localStorage.getItem(currentSessionCategoryArrKey.value)
+    if (currentSessionCategoryArr) {
+      try {
+        state.categoryArr = JSON.parse(currentSessionCategoryArr)
+      } catch (e) {
+        console.warn('Failed to parse current session categoryArr', e)
+      }
+    }
+    
+    // 次に、履歴から条件を読み込む（セッション条件がない場合）
+    const persistReloadRef = ref(
+      isSet(key.value) ? loadPrevious(key.value) : []
+    )
+    if (persistReloadRef.value.length > 0 && !currentSessionCondition) {
+      const last = persistReloadRef.value[persistReloadRef.value.length - 1]
+      if (isValidPersistedData(last)) {
+        loadedCondition = last
+      } else {
+        console.warn('invalid persisted condition, ignoring', last)
+        localStorage.removeItem(key.value)
+      }
+    }
+    
+    // 読み込んだ条件をベースに設定
+    state.condition = { ...loadedCondition }
+    
+    // URLパラメータで上書き（URLパラメータが存在する場合のみ）
     if (route.query?.reset) {
       state.condition = {}
     }
@@ -360,16 +425,37 @@ export default {
 
     if (route.query?.date_type && route.query.date_type !== '') {
       state.condition.date_type = route.query.date_type
-    } else {
+    } else if (!state.condition.date_type) {
       state.condition.date_type = DATE.MONTH
     }
 
-    if (route.query?.price_start && route.query.price_start !== '') {
-      state.condition.price_start = route.query.price_start
+    // price_start と price_end はURLパラメータが存在する場合のみ上書き
+    // URLに存在しない場合は、localStorageから読み込んだ値を保持
+    if (route.query?.price_start !== undefined) {
+      if (route.query.price_start !== '') {
+        state.condition.price_start = route.query.price_start
+      } else {
+        // URLで空文字が指定された場合は削除
+        delete state.condition.price_start
+      }
+    }
+    // price_end も同様に処理
+    if (route.query?.price_end !== undefined) {
+      if (route.query.price_end !== '') {
+        state.condition.price_end = route.query.price_end
+      } else {
+        // URLで空文字が指定された場合は削除
+        delete state.condition.price_end
+      }
     }
 
-    if ('price_end' in route.query) {
-      state.condition.price_end = route.query.price_end
+    // show_type と group_type もURLパラメータが存在する場合のみ上書き
+    // URLに存在しない場合は、localStorageから読み込んだ値を保持
+    if (route.query?.show_type !== undefined) {
+      state.condition.show_type = route.query.show_type
+    }
+    if (route.query?.group_type !== undefined) {
+      state.condition.group_type = route.query.group_type
     }
 
     if (route.query?.unique_shop_code) {
@@ -398,31 +484,20 @@ export default {
     }
 
     state.condition.product_type = 'ent'
-
-    function capitalize(str = '') {
-      return str.charAt(0).toUpperCase() + str.slice(1)
-    }
-    /**
-     * LocalStorage に保存される条件名
-     */
-    const key = computed(
-      () =>
-        state.market +
-        capitalize(state.condition.date_type) +
-        'EntSearchCondition'
-    )
-    const persistReloadRef = ref(
-      isSet(key.value) ? loadPrevious(key.value) : []
-    )
-    if (persistReloadRef.value.length > 0) {
-      const last = persistReloadRef.value[persistReloadRef.value.length - 1]
-      if (isValidPersistedData(last)) {
-        state.condition = { ...last, ...state.condition }
+    
+    // other_price と is_include_others のデフォルト値を設定（localStorageから読み込んだ値がない場合）
+    if (state.condition.other_price === undefined || state.condition.other_price === null) {
+      // include_threshold_statistics もチェック（互換性のため）
+      if (state.condition.include_threshold_statistics !== undefined && state.condition.include_threshold_statistics !== null) {
+        state.condition.other_price = state.condition.include_threshold_statistics
       } else {
-        console.warn('invalid persisted condition, ignoring', last)
-        localStorage.removeItem(key.value)
+        state.condition.other_price = 1
       }
     }
+    if (state.condition.is_include_others === undefined || state.condition.is_include_others === null) {
+      state.condition.is_include_others = 1
+    }
+
 
     function initializeMenuData(data) {
       state.genreMenuData = data
@@ -482,7 +557,11 @@ export default {
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
             if (state.tab === StatType.JAN_ASIN_HOT_ITEM) {
-              state.breadCrumb.push({ title: $t('$stat_asinHotItem') })
+              if (state.market === 'amazon') {
+                state.breadCrumb.push({ title: $t('$stat_asinHotItem') })
+              } else {
+                state.breadCrumb.push({ title: $t('$stat_janHotItem') })
+              }
             } else {
               state.breadCrumb.push({ title: item.name })
             }
@@ -498,7 +577,9 @@ export default {
           if (item.type === state.tab) {
             if (state.tab === StatType.JAN_ASIN_HOT_ITEM) {
               state.breadCrumb[state.breadCrumb.length - 1].title =
-                $t('$stat_asinHotItem')
+                state.market === 'amazon'
+                  ? $t('$stat_asinHotItem')
+                  : $t('$stat_janHotItem')
             } else {
               state.breadCrumb[state.breadCrumb.length - 1].title = item.name
             }
@@ -567,6 +648,24 @@ export default {
           tgId: params.tagData.tagGroupId,
           tgLabel: params.tagData.tagGroupLabel
         }
+      }
+      
+      // 条件が変更されたら、現在のセッション条件も更新
+      try {
+        localStorage.setItem(
+          currentSessionKey.value,
+          JSON.stringify(state.condition)
+        )
+        // categoryArrも保存（params.genreArrまたはstate.categoryArrから）
+        const categoryArrToSave = params.genreArr || state.categoryArr
+        if (categoryArrToSave && categoryArrToSave.length > 0) {
+          localStorage.setItem(
+            currentSessionCategoryArrKey.value,
+            JSON.stringify(categoryArrToSave)
+          )
+        }
+      } catch (e) {
+        console.warn('Failed to save current session condition', e)
       }
     }
     const isDoneSetPanelCondition = ref(false)
@@ -907,6 +1006,27 @@ export default {
     function searchData(categoryArr) {
       switchTabForTagSearch()
       saveConditionList(state.condition, key.value)
+      // 現在のセッション条件も保存（タブ複製時に使用）
+      try {
+        localStorage.setItem(
+          currentSessionKey.value,
+          JSON.stringify(state.condition)
+        )
+        // categoryArrも保存
+        if (categoryArr && categoryArr.length > 0) {
+          localStorage.setItem(
+            currentSessionCategoryArrKey.value,
+            JSON.stringify(categoryArr)
+          )
+        } else if (state.categoryArr && state.categoryArr.length > 0) {
+          localStorage.setItem(
+            currentSessionCategoryArrKey.value,
+            JSON.stringify(state.categoryArr)
+          )
+        }
+      } catch (e) {
+        console.warn('Failed to save current session condition', e)
+      }
       getTabName()
       getCategoryListArr(categoryArr)
       getTagBreadcrumb()
