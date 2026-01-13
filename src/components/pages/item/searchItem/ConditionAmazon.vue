@@ -17,6 +17,7 @@
                 :cidPath="cidPath"
                 type="all"
                 @callback="getCategory"
+                @getCategoryTitles="getCategoryTitles"
               ></CategoryCascade>
             </el-form-item>
           </el-col>
@@ -314,7 +315,8 @@ export default defineComponent({
         ? decodeURIComponent(route.query.cid_path)
         : '',
       conditionLoading: false,
-      curPage: 1
+      curPage: 1,
+      categoryTitles: ''
     })
 
     const params = computed(() => {
@@ -523,6 +525,9 @@ export default defineComponent({
     function formatterNum(key) {
       state[key] = (state[key] + '').replace(/\D/g, '')
     }
+    const getCategoryTitles = (string) => {
+      state.categoryTitles = string
+    }
     return {
       getCategory,
       rules,
@@ -531,7 +536,8 @@ export default defineComponent({
       hasJANController,
       formatterNum,
       ...toRefs(state),
-      reset
+      reset,
+      getCategoryTitles
     }
   }
 })
