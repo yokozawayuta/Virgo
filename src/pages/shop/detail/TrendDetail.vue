@@ -30,6 +30,7 @@
             :cidPath="cidPath"
             @callback="getCategory"
             v-if="showCategory"
+            @getCategoryTitles="getCategoryTitles"
           ></CategoryCascade>
         </el-form-item>
         <el-row>
@@ -183,7 +184,8 @@ export default {
       conditionLoading: false,
       tableData: [],
       breadCrumb: [],
-      compareRef: null
+      compareRef: null,
+      categoryTitles: '',
     })
     function getShopInfo() {
       const params = {
@@ -883,6 +885,9 @@ export default {
         }
       })
     }
+    const getCategoryTitles = (string) => {
+      state.categoryTitles = string
+    }
     return {
       ...toRefs(state),
       getAllAuth,
@@ -900,7 +905,8 @@ export default {
       getCategory,
       submitForm,
       addItem,
-      goToCompare
+      goToCompare,
+      getCategoryTitles
     }
   }
 }

@@ -234,6 +234,10 @@ const formatterRate = (value) => {
     : ''
 }
 
+const getCategoryTitles = (string) => {
+  state.categoryTitles = string
+}
+
 // life cycle
 onMounted(() => {
   checkAndSetInitialData().then(() => {
@@ -392,6 +396,7 @@ defineExpose({
                 type="all"
                 @callback="getCategory"
                 ref="categoryCascadeRef"
+                @getCategoryTitles="getCategoryTitles"
               />
             </el-form-item>
           </el-col>

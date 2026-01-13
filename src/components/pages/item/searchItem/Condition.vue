@@ -58,6 +58,7 @@ const state = reactive({
   curPage: 1,
   isSearchItem: route.path.includes('/item/search'),
   saveDatas: [],
+  categoryTitles: ''
 })
 
 const formRef = ref(null)
@@ -76,12 +77,12 @@ const geneValidatePass = (type) => {
 }
 
 const rules = computed(() => ({
-  last_30_sales: [{ validator: geneValidatePass('last_30_sales'), trigger: 'blur' }],
+  last_30_sales: [
+    { validator: geneValidatePass('last_30_sales'), trigger: 'blur' }
+  ],
   price: [{ validator: geneValidatePass('price'), trigger: 'blur' }],
   review: [{ validator: geneValidatePass('review'), trigger: 'blur' }]
 }))
-
-
 
 // ローカルストレージに保存される名前
 const localStorageKey = state.market + 'ItemSearchCondition'
@@ -153,7 +154,7 @@ const submitForm = async (Page) => {
       state.injectSearchParams = params.value
       emit('search')
     } catch (error) {
-      console.error("フォームバリデーションエラー:", error)
+      console.error('フォームバリデーションエラー:', error)
     }
   }
 }
@@ -168,12 +169,12 @@ const statSimple = computed(() =>
 const checkCidPath = async (params, cidPath) => {
   try {
     if (!cidPath || cidPath === '') {
-      return true;
+      return true
     }
     const res = await getChildrenList(params)
     if (res.data.code === 20000) {
-      const result = res.data.data.children.filter((item) =>
-        item.status.type === 0 && cidPath.indexOf(item.cid_path) > -1
+      const result = res.data.data.children.filter(
+        (item) => item.status.type === 0 && cidPath.indexOf(item.cid_path) > -1
       )
       return result.length > 0
     } else {
@@ -188,9 +189,7 @@ const checkCidPath = async (params, cidPath) => {
 // life cycle
 onMounted(async () => {
   await checkAndSetInitialData()
-  state.breadCrumb = [
-    {title: $t('$searchItem')}
-  ]
+  state.breadCrumb = [{ title: $t('$searchItem') }]
 })
 
 // 初期データのセットアップと cidPath チェック
@@ -219,15 +218,17 @@ async function checkAndSetInitialData() {
 
     state.showCategory = true
     debouncedSubmitForm(state.curPage)
-  }catch (error) {
+  } catch (error) {
     console.error('初期データチェックエラー:', error)
   }
 }
 
 // ルートクエリからのデータで state を設定
 function setupStateWithRouteQuery(cidPath) {
-  state.cidPath = cidPath;
-  state.itemIncludeKeyword = decodeURIComponent(route?.query?.item_keyword_like || '')
+  state.cidPath = cidPath
+  state.itemIncludeKeyword = decodeURIComponent(
+    route?.query?.item_keyword_like || ''
+  )
   state.shopName = decodeURIComponent(route?.query?.shop_title || '')
 
   const params = {
@@ -247,7 +248,7 @@ async function initializeWithLocalStorage(paramsForCheck) {
     if (obj) {
       const res = await checkCidPath(paramsForCheck, obj.cid_path)
       if (res) {
-        initializeStateData(obj);
+        initializeStateData(obj)
       } else {
         state.cidPath = ''
         state.curPage = 1
@@ -262,7 +263,7 @@ async function initializeWithLocalStorage(paramsForCheck) {
 function initializeStateData(obj) {
   state.cidPath = obj.cid_path || ''
   state.shopName = obj.shop_keyword_like || ''
-  state.shopNameExcludeKeyword = obj.shop_keyword_cut|| ''
+  state.shopNameExcludeKeyword = obj.shop_keyword_cut || ''
   state.itemIncludeKeyword = obj.item_keyword_like || ''
   state.itemExcludeKeyword = obj.item_keyword_cut || ''
   state.price_start = obj.price_start || ''
@@ -296,6 +297,10 @@ const formatterNum = (key) => {
   state[key] = (state[key] + '').replace(/\D/g, '')
 }
 
+const getCategoryTitles = (string) => {
+  state.categoryTitles = string
+}
+
 defineExpose({
   submitForm
 })
@@ -319,15 +324,13 @@ defineExpose({
                 :cidPath="state.cidPath"
                 type="all"
                 @callback="getCategory"
+                @getCategoryTitles="getCategoryTitles"
               />
             </el-form-item>
           </el-col>
           <el-col :span="10" v-if="hasJANController">
             <el-form-item :label="$t('$jancode')">
-              <NInput
-                v-model="state.jancode"
-                name="jancode"
-              />
+              <NInput v-model="state.jancode" name="jancode" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -335,10 +338,7 @@ defineExpose({
         <el-row :gutter="0" class="q-mb-sm items-center">
           <el-col :span="14">
             <el-form-item :label="$t('$shopName')">
-              <el-input
-                v-model="state.shopName"
-                name="shopName"
-              ></el-input>
+              <el-input v-model="state.shopName" name="shopName"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="10">
@@ -421,10 +421,7 @@ defineExpose({
                 {{ $t('$tag') }}
                 <Tooltip :msg="$t('$tagDescription')" />
               </template>
-              <NInput
-                v-model="state.tag"
-                name="tag"
-              />
+              <NInput v-model="state.tag" name="tag" />
             </el-form-item>
 
             <el-form-item v-if="statSimple">
@@ -463,7 +460,7 @@ defineExpose({
                 type="default"
                 class="row justify-center"
                 colorType="green"
-                @click.stop="(debouncedSubmitForm(1))"
+                @click.stop="debouncedSubmitForm(1)"
               >
                 <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
                 {{ $t('$searchItem') }}
