@@ -11,6 +11,7 @@
           :cidPath="cidPath"
           @callback="getCategory"
           v-if="showCategory"
+          @getCategoryTitles="getCategoryTitles"
         ></CategoryCascade>
       </el-form-item>
       <el-form-item
@@ -181,7 +182,8 @@ export default {
         ? decodeURIComponent(route.query.item_title)
         : '',
       showCategory: true,
-      screenWidth: window.innerWidth / 1218
+      screenWidth: window.innerWidth / 1218,
+      categoryTitles: ''
     })
     const params = reactive({
       cid_path: state.cidPath,
@@ -818,7 +820,9 @@ export default {
     const submit = debounce(function () {
       getData('search', '')
     }, 500)
-
+    const getCategoryTitles = (string) => {
+      state.categoryTitles = string
+    }
     const langStore = useStore()
     watch(
       () => langStore.state.lang.language,
@@ -841,7 +845,8 @@ export default {
       headerMethod,
       goToCompare,
       handleCurrentChange,
-      submit
+      submit,
+      getCategoryTitles
     }
   }
 }
