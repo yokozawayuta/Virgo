@@ -128,7 +128,7 @@ import {
 import { getLocal } from '@/pages/shop/list/compare/compare'
 import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
 import store from '@/store/index.js'
-import { NDownLoad, validateFileName} from '@/util/download'
+import { NDownLoad } from '@/util/download'
 import { getSmallImg } from '@/util/getSmallImg.js'
 import { useMixPagination } from '@/util/mixPagination.js'
 import { numFormat } from '@/util/numFormat'
@@ -157,7 +157,7 @@ export default defineComponent({
     'showDialog',
     'formSize'
   ],
-  props:  {
+  props: {
     categoryTitles: {}
   },
   emits: ['download'],
@@ -836,33 +836,33 @@ export default defineComponent({
      * state.categoryTitles のサンプル: "家電&カメラ>カメラ>デジタルカメラ"
      * @returns {string} 安全なファイル名
      */
-    const getFileName = () => {
-      try {
-        // ジャンル
-        const category = props.categoryTitles ? `${String(props.categoryTitles)}_` : ''
-        const safeCategory = category.replace(/>/g, '-')
-        // 入力値
-        const jan = state.params.jan ? `${String(state.params.jan)}_` : ''
-        const item = state.params.item_keyword_like ? `${String(state.params.item_keyword_like)}_` : ''
-        const shop = state.params.shop_keyword_like ? `${String(state.params.shop_keyword_like)}_` : ''
-        // 日付
-        const now = new Date()
-        if (isNaN(now.getTime())) { throw new Error("Invalid Date detected") }
-        const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
-        // 結合
-        let fileName = `${safeCategory}${jan}${item}${shop}${date}`
-        // OSが利用できない記号を省く
-        fileName = validateFileName(fileName)
-        // ファイル名が長すぎる場合の制限（255文字以内）
-        if (fileName.length > 255) {
-          fileName = fileName.substring(0, 255)
-        }
-        return fileName
-      } catch (error) {
-        console.error("getFileName() Error:", error)
-        return ''
-      }
-    }
+    // const getFileName = () => {
+    //   try {
+    //     // ジャンル
+    //     const category = props.categoryTitles ? `${String(props.categoryTitles)}_` : ''
+    //     const safeCategory = category.replace(/>/g, '-')
+    //     // 入力値
+    //     const jan = state.params.jan ? `${String(state.params.jan)}_` : ''
+    //     const item = state.params.item_keyword_like ? `${String(state.params.item_keyword_like)}_` : ''
+    //     const shop = state.params.shop_keyword_like ? `${String(state.params.shop_keyword_like)}_` : ''
+    //     // 日付
+    //     const now = new Date()
+    //     if (isNaN(now.getTime())) { throw new Error("Invalid Date detected") }
+    //     const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
+    //     // 結合
+    //     let fileName = `${safeCategory}${jan}${item}${shop}${date}`
+    //     // OSが利用できない記号を省く
+    //     fileName = validateFileName(fileName)
+    //     // ファイル名が長すぎる場合の制限（255文字以内）
+    //     if (fileName.length > 255) {
+    //       fileName = fileName.substring(0, 255)
+    //     }
+    //     return fileName
+    //   } catch (error) {
+    //     console.error("getFileName() Error:", error)
+    //     return ''
+    //   }
+    // }
 
     const fetchItemData = async (type, info) => {
       if (type === 'order') {
@@ -875,7 +875,7 @@ export default defineComponent({
         queryData(1, true)
         clearAllCheckbox()
       } else if (type === 'download') {
-        NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info, getFileName())
+        NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info) // getFileNameはPDFエクスポートに影響するため削除
       } else if (type === 'search') {
         state.params.sort_type = defaultSort.value.prop
         state.params.order_type =
