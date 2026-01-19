@@ -47,13 +47,26 @@ function clearLocalStorageExceptReadItem() {
 function clearLocalStorageExceptAdmin() {
   const adminAuth = localStorage.getItem('-htua-nimda')
   const adminVersion = localStorage.getItem('-adminauthVersion')
+
+  const bannerClosedItems = {}
+  Object.keys(localStorage).forEach((key) => {
+    if (key.indexOf('nint_banner_closed_') === 0) {
+      bannerClosedItems[key] = localStorage.getItem(key)
+    }
+  })
+
   localStorage.clear()
+
   if (adminAuth) {
     localStorage.setItem('-htua-nimda', adminAuth)
   }
   if (adminVersion) {
     localStorage.setItem('-adminauthVersion', adminVersion)
   }
+
+  Object.keys(bannerClosedItems).forEach((key) => {
+    localStorage.setItem(key, bannerClosedItems[key])
+  })
 }
 
 export { clearNintLocalStorage, clearLocalStorageExceptReadItem }
