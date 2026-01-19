@@ -226,7 +226,8 @@ function getCalculationName(market, cal) {
       v3: $t('$yahooV3'),
     },
     rakuten: {
-      v2: $t('$rakutenV2')
+      v2: $t('$rakutenV2'),
+      v3: $t('$rakutenV3'),
     }
   }
 
