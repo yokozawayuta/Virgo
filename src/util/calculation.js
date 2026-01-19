@@ -92,17 +92,17 @@ function useCalculation() {
       ]
     ])
   }
+
   function getRDefaultCalculation() {
     const value = localStorage.getItem('rCalculation')
     const arr = []
-
-    if (getAllAuth('RakutenCalculationV2')) {
-      arr.push('v2')
-    }
     // FIXME: Fix after auth being set
     // eslint-disable-next-line no-constant-condition
     if (true || getAllAuth('RakutenCalculationV3')) {
       arr.push('v3')
+    }
+    if (getAllAuth('RakutenCalculationV2')) {
+      arr.push('v2')
     }
     if (arr.length > 0) {
       if (arr.includes(value)) {
@@ -116,11 +116,11 @@ function useCalculation() {
   function getYDefaultCalculation() {
     const value = localStorage.getItem('yCalculation')
     const arr = []
-    if (getAllAuth('YahooCalculationV2')) {
-      arr.push('v2')
-    }
     if (getAllAuth('YahooCalculationV3')) {
       arr.push('v3')
+    }
+    if (getAllAuth('YahooCalculationV2')) {
+      arr.push('v2')
     }
     if (arr.length > 0) {
       if (arr.includes(value)) {
@@ -134,18 +134,16 @@ function useCalculation() {
   function getADefaultCalculation() {
     const value = localStorage.getItem('aCalculation')
     const arr = []
-
+    if (getAllAuth('AmazonCalculationV5')) {
+      arr.push('v5')
+    }
     if (getAllAuth('AmazonCalculationV4')) {
       arr.push('v4')
     }
-
     if (getAllAuth('AmazonCalculationV3')) {
       arr.push('v3')
     }
 
-    if (getAllAuth('AmazonCalculationV5')) {
-      arr.push('v5')
-    }
     if (arr.length > 0) {
       if (arr.includes(value)) {
         return value
@@ -237,10 +235,10 @@ function getCalculationName(market, cal) {
 
 function getDashboardDefaultValue(market) {
   const calMap = {
-    rakuten: 'v2',
-    yahoo: 'v2',
-    amazon: 'v4',
-    amazontree: 'v4',
+    rakuten: 'v3',
+    yahoo: 'v3',
+    amazon: 'v5',
+    amazontree: 'v5',
     amazonNet: 'v3'
   }
   return calMap[market]

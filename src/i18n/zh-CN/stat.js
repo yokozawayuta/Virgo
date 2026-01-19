@@ -221,16 +221,16 @@ const condition = {
     '每周A采用ISO标准的52周格式。可以任意7天为单位选择每周B。每月显示一个月。',
 
   // Algo
-  $condition37: '※ver2018计划于2024/11/15废止',
-  $rakutenV1: 'ver2018',
+  // $condition37: '※ver2018计划于2024/11/15废止',
+  // $rakutenV1: 'ver2018',
   $rakutenV2: 'ver2023',
-  $rakutenV3: 'ver2024(β版)',
+  $rakutenV3: 'ver2024',
   $yahooV1: 'ver2014',
   $yahooV2: 'ver2023',
-  $yahooV3: 'ver2024(β版)',
+  $yahooV3: 'ver2024',
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024',
-  $amazonV5: 'ver2025(β版)',
+  $amazonV5: 'ver2025',
 
   $mode: '模式',
   $search_startDate: '开始日期',
