@@ -908,6 +908,9 @@ function extractPageText(element) {
   const total = Array.from(element.querySelectorAll('.total')).map(el => el.textContent?.trim()).filter(Boolean)
   const market = detectMarket(breadcrumbs)
   
+  // 从DOM中提取日期范围（与market、categoryPath同样的方式）
+  const dateRange = extractDateRangeFromDOM(element)
+  
   return {
     title,
     breadcrumbs,
@@ -915,6 +918,7 @@ function extractPageText(element) {
     activeNav,
     total,
     market,
+    dateRange,
     timestamp: new Date().toISOString(),
     url: window.location.href
   }
@@ -953,6 +957,11 @@ function enrichPageText(base, csvList, mappings) {
     out.activeNavLabel = Array.isArray(base.activeNav) ? base.activeNav.join(' / ')
                                                        : String(base.activeNav || '')
 
+    // 優先使用從DOM提取的dateRange（與market、categoryPath同樣的方式）
+    if (base.dateRange && (base.dateRange.start || base.dateRange.end)) {
+      out.dateRange = base.dateRange
+    }
+
     // CSV軽解析（単位・期間）
     try {
       if (Array.isArray(csvList) && csvList.length) {
@@ -967,11 +976,14 @@ function enrichPageText(base, csvList, mappings) {
           out.csvHeader = header.map(h => h.trim())
           out.csvShape  = { rows: Math.max(0, lines.length - 1), cols: header.length }
 
-          const idxStart = header.findIndex(h => /^(start|開始|期間開始)$/i.test(h.trim()))
-          const idxEnd   = header.findIndex(h => /^(end|終了|期間終了)$/i.test(h.trim()))
-          if (idxStart >= 0 && idxEnd >= 0 && lines.length > 1) {
-            const first = lines[1].split(',')
-            out.dateRange = { start: (first[idxStart]||'').trim(), end: (first[idxEnd]||'').trim() }
+          // 如果DOM中沒有提取到dateRange，才從CSV中解析
+          if (!out.dateRange || (!out.dateRange.start && !out.dateRange.end)) {
+            const idxStart = header.findIndex(h => /^(start|開始|期間開始)$/i.test(h.trim()))
+            const idxEnd   = header.findIndex(h => /^(end|終了|期間終了)$/i.test(h.trim()))
+            if (idxStart >= 0 && idxEnd >= 0 && lines.length > 1) {
+              const first = lines[1].split(',')
+              out.dateRange = { start: (first[idxStart]||'').trim(), end: (first[idxEnd]||'').trim() }
+            }
           }
 
           let unit = ''
@@ -1099,6 +1111,100 @@ function extractMiddleCategoryPath(breadcrumbs) {
   
   // Join with ' > ' separator
   return middleParts.join(' > ')
+}
+
+/**
+ * Extract date range from DOM elements (similar to how market and categoryPath are extracted)
+ * @param {HTMLElement} element - DOM element
+ * @returns {Object} Date range with start and end
+ */
+function extractDateRangeFromDOM(element) {
+  try {
+    // 方法1: 查找 el-select 元素，通过相邻的 label 文本识别日期选择器
+    const selects = Array.from(element.querySelectorAll('el-select, .el-select'))
+    let dateStart = ''
+    let dateEnd = ''
+    
+    for (const select of selects) {
+      // 查找相邻的 label 或父元素中的 label
+      const label = select.closest('.field-wrapper')?.querySelector('label')?.textContent || ''
+      const labelText = label.toLowerCase().trim()
+      
+      // 查找开始日期选择器
+      if ((labelText.includes('開始') || labelText.includes('start') || labelText.includes('開始日')) && !dateStart) {
+        const input = select.querySelector('input') || select.querySelector('.el-input__inner')
+        if (input) {
+          dateStart = input.value || input.getAttribute('value') || ''
+        }
+        // 如果没有 input，尝试从 el-select 的选中项获取
+        if (!dateStart) {
+          const selectedOption = select.querySelector('.el-select-dropdown__item.selected, .el-select-dropdown__item.is-selected')
+          if (selectedOption) {
+            dateStart = selectedOption.textContent?.trim() || ''
+          }
+        }
+      }
+      
+      // 查找结束日期选择器
+      if ((labelText.includes('終了') || labelText.includes('end') || labelText.includes('終了日')) && !dateEnd) {
+        const input = select.querySelector('input') || select.querySelector('.el-input__inner')
+        if (input) {
+          dateEnd = input.value || input.getAttribute('value') || ''
+        }
+        // 如果没有 input，尝试从 el-select 的选中项获取
+        if (!dateEnd) {
+          const selectedOption = select.querySelector('.el-select-dropdown__item.selected, .el-select-dropdown__item.is-selected')
+          if (selectedOption) {
+            dateEnd = selectedOption.textContent?.trim() || ''
+          }
+        }
+      }
+    }
+    
+    // 方法2: 如果方法1没找到，尝试查找包含日期格式的输入框（YYYY-MM 或 YYYY-MM-DD）
+    if ((!dateStart || !dateEnd)) {
+      const datePattern = /^\d{4}-\d{2}(-\d{2})?$/
+      const inputs = Array.from(element.querySelectorAll('input[type="text"], input:not([type])'))
+      
+      for (const input of inputs) {
+        const value = input.value || input.getAttribute('value') || ''
+        if (datePattern.test(value)) {
+          const label = input.closest('.field-wrapper')?.querySelector('label')?.textContent?.toLowerCase() || ''
+          if ((label.includes('開始') || label.includes('start')) && !dateStart) {
+            dateStart = value
+          } else if ((label.includes('終了') || label.includes('end')) && !dateEnd) {
+            dateEnd = value
+          }
+        }
+      }
+    }
+    
+    // 方法3: 如果还是没找到，尝试从 Vue 组件实例中获取（通过 __vueParentComponent 或 __vue_app__）
+    if ((!dateStart || !dateEnd)) {
+      try {
+        // 查找可能包含日期数据的 Vue 组件
+        const vueElements = Array.from(element.querySelectorAll('[data-v-], [class*="vue"]'))
+        for (const vueEl of vueElements) {
+          // 尝试访问 Vue 实例（如果存在）
+          const vueInstance = vueEl.__vueParentComponent || vueEl.__vue_app__
+          if (vueInstance) {
+            const props = vueInstance.props || {}
+            const setupState = vueInstance.setupState || {}
+            if (props.startMonth && !dateStart) dateStart = props.startMonth
+            if (props.endMonth && !dateEnd) dateEnd = props.endMonth
+            if (setupState.date_start && !dateStart) dateStart = setupState.date_start
+            if (setupState.date_end && !dateEnd) dateEnd = setupState.date_end
+          }
+        }
+      } catch {}
+    }
+    
+    if (dateStart || dateEnd) {
+      return { start: dateStart || '', end: dateEnd || '' }
+    }
+  } catch {}
+  
+  return null
 }
 
 /**
