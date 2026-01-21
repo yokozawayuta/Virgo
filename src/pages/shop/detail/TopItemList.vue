@@ -11,7 +11,6 @@
           :cidPath="cidPath"
           @callback="getCategory"
           v-if="showCategory"
-          @getCategoryTitles="getCategoryTitles"
         ></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
@@ -176,8 +175,7 @@ export default {
         ? decodeURIComponent(route.query.cid_path)
         : '',
       showCategory: true,
-      screenWidth: window.innerWidth / 1218,
-      categoryTitles: ''
+      screenWidth: window.innerWidth / 1218
     })
 
     if (route.query.ad_type) {
@@ -192,7 +190,7 @@ export default {
       state.monthList.push({ value: item, label: item })
     })
     state.monthList.unshift({ value: '', label: $t('$shop_last_month') })
-
+    
     // 初始化params对象
     const params = reactive({
       cid_path: '',
@@ -211,12 +209,9 @@ export default {
       params.cid_path = state.cidPath
       params.date = state.date
       params.item_keyword_like = state.item_title
-      params.platform_shop_codes = state.platform_shop_code
-        ? [state.platform_shop_code]
-        : []
-      params.ad_type =
-        state.adType === '' ? '' : state.adType + '-' + state.adType1
-
+      params.platform_shop_codes = state.platform_shop_code ? [state.platform_shop_code] : []
+      params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
+      
       window.onresize = () => {
         return (() => {
           state.screenWidth =
@@ -230,28 +225,12 @@ export default {
 
     // 添加watch来同步状态变化到params
     watch(
-      () => [
-        state.cidPath,
-        state.date,
-        state.item_title,
-        state.adType,
-        state.adType1,
-        state.platform_shop_code
-      ],
-      ([
-        newCidPath,
-        newDate,
-        newItemTitle,
-        newAdType,
-        newAdType1,
-        newPlatformShopCode
-      ]) => {
+      () => [state.cidPath, state.date, state.item_title, state.adType, state.adType1, state.platform_shop_code],
+      ([newCidPath, newDate, newItemTitle, newAdType, newAdType1, newPlatformShopCode]) => {
         params.cid_path = newCidPath
         params.date = newDate
         params.item_keyword_like = newItemTitle
-        params.platform_shop_codes = newPlatformShopCode
-          ? [newPlatformShopCode]
-          : []
+        params.platform_shop_codes = newPlatformShopCode ? [newPlatformShopCode] : []
         params.ad_type = newAdType === '' ? '' : newAdType + '-' + newAdType1
       },
       { deep: true }
@@ -580,20 +559,10 @@ export default {
 
     // 监听params初始化完成，触发第一次查询
     watch(
-      () => [
-        params.cid_path,
-        params.date,
-        params.item_keyword_like,
-        params.ad_type,
-        params.platform_shop_codes
-      ],
+      () => [params.cid_path, params.date, params.item_keyword_like, params.ad_type, params.platform_shop_codes],
       (newValues) => {
         // 确保有必要的参数（platform_shop_codes 或其他参数）
-        if (
-          newValues.some(
-            (val) => val !== undefined && val !== '' && val !== null
-          )
-        ) {
+        if (newValues.some(val => val !== undefined && val !== '' && val !== null)) {
           // 延迟执行，确保组件完全初始化
           nextTick(() => {
             queryData(1, true)
@@ -681,7 +650,7 @@ export default {
         // itemAds 在新的tab中打开
         setShopSession(code.unique_item_code, code.item_title)
         let queryParams = {}
-
+        
         if (state.date && state.date.length === 7) {
           const startDate = state.date || ''
           queryParams = filterParams({
@@ -699,16 +668,19 @@ export default {
             ad_type: adType || ''
           })
         }
-
+        
         // 构建完整的URL并在新tab中打开
         const baseUrl = window.location.origin
         const queryString = Object.keys(queryParams)
-          .map((key) => `${key}=${queryParams[key]}`)
+          .map(key => `${key}=${queryParams[key]}`)
           .join('&')
         const fullUrl = `${baseUrl}/v/marketing/item/adList?${queryString}`
-
+        
         window.open(fullUrl, '_blank')
-      } else if (type === 'itemAdd' || type === 'adsAnalysis') {
+      } else if (
+        type === 'itemAdd' ||
+        type === 'adsAnalysis'
+      ) {
         setShopSession(code.unique_item_code, code.item_title)
         // dateのstateが年月のみの場合であるかどうか
         if (state.date && state.date.length === 7) {
@@ -768,13 +740,13 @@ export default {
       state.adType1 = ''
       state.date = ''
       state.cidPath = ''
-
+      
       // 先隐藏CategoryCascade组件，然后重新显示，强制重新渲染
       state.showCategory = false
       nextTick(() => {
         state.showCategory = true
       })
-
+      
       params.cid_path = ''
       params.date = ''
       params.item_keyword_like = ''
@@ -786,9 +758,7 @@ export default {
       // 直接进行搜索即可
       getData('search', '')
     }, 500)
-    const getCategoryTitles = (string) => {
-      state.categoryTitles = string
-    }
+
     const langStore = useStore()
     watch(
       () => langStore.state.lang.language,
@@ -813,7 +783,6 @@ export default {
       startMove,
       goToCompare,
       submit,
-      getCategoryTitles,
       resetForm
     }
   }
@@ -826,21 +795,21 @@ export default {
 }
 
 .shop-reset {
-  background-color: #f5f5f5;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  color: #666;
-  cursor: pointer;
   display: inline-block;
-  font-size: 14px;
   margin-left: 10px;
   padding: 8px 16px;
+  background-color: #f5f5f5;
+  color: #666;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
   transition: all 0.3s ease;
 
   &:hover {
     background-color: #e8e8e8;
-    border-color: #ccc;
     color: #333;
+    border-color: #ccc;
   }
 
   &:active {
