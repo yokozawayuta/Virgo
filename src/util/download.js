@@ -34,7 +34,7 @@ export function isSupported(responseType) {
   }
 }
 
-function NDownLoad(params, url, type, customFileName = '') {
+function NDownLoad(params, url, type) {
   open()
   if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
     let query = ''
@@ -50,21 +50,29 @@ function NDownLoad(params, url, type, customFileName = '') {
       timeout: 180000
     })
       .then((resp) => {
-        let fileName = customFileName
-        const filenameMatchArr = (resp.headers['content-disposition'] || '')?.match(/filename=(.+)/g)
-        if (!fileName && filenameMatchArr?.length > 0) {
+        let fileName = ''
+        const filenameMatchArr =
+          // eslint-disable-next-line no-useless-escape
+          (resp.headers['content-disposition'] || '')?.match(/filename=(.+)/g)
+        if (filenameMatchArr?.length > 0) {
           const tmp = filenameMatchArr[0].replace('filename=', '')
           fileName = decodeURIComponent(tmp)
         }
-        if (!fileName) {
-          fileName = new Date().getTime() + (type === 'csv' ? '.csv' : '.xlsx')
-        }
         try {
+          let data = {}
+          const res = resp.data
           const enc = new TextDecoder('utf-8')
-          const data = JSON.parse(enc.decode(new Uint8Array(resp.data))) || {}
+          data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
           if (data?.code) {
-            if (data.code === 20001) { return 20001 }
-            if ([CODE.DATE_NO_AUTH, CODE.CID_NO_AUTH, CODE.PARAMSERROR].includes(data.code)) {
+            if (data.code === 20001) {
+              return 20001
+            }
+
+            if (
+              data.code === CODE.DATE_NO_AUTH ||
+              data.code === CODE.CID_NO_AUTH ||
+              data.code === CODE.PARAMSERROR
+            ) {
               store.commit('example/setError', $t('$paramsInValid'))
             } else if (data.code === CODE.DL_NO_AUTH) {
               store.commit('example/setError', data.message)
@@ -72,8 +80,31 @@ function NDownLoad(params, url, type, customFileName = '') {
           }
         } catch {
           const arrayBufferView = new Uint8Array(resp.data)
-          const mimeType = type === 'csv' ? 'text/csv;charset=utf-8' : 'application/vnd.ms-excel;charset=utf-8'
-          download(new Blob([arrayBufferView], { type: mimeType }), fileName)
+          if (type === 'csv') {
+            if (!fileName) {
+              fileName = new Date().getTime() + '.csv'
+            }
+            download(
+              new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
+              fileName
+            )
+          } else if (type === 'xls') {
+            if (!fileName) {
+              fileName = new Date().getTime() + '.xlsx'
+            }
+            const result = new Blob([arrayBufferView], {
+              type: 'application/vnd.ms-excel;charset=utf-8'
+            })
+            download(result, fileName)
+          } else if (type === 'xls_all') {
+            if (!fileName) {
+              fileName = new Date().getTime() + '.xlsx'
+            }
+            const result = new Blob([arrayBufferView], {
+              type: 'application/vnd.ms-excel;charset=utf-8'
+            })
+            download(result, fileName)
+          }
         }
       })
       .finally(() => {
@@ -133,12 +164,6 @@ function downloadCsv(oriData, fileName) {
   // 移除链接释放资源
   urlObject.revokeObjectURL(url)
 }
-
-function validateFileName(string) {
-  // Windows, macOS, Linux でファイル名に使えない文字をアンダースコアに置換
-  return string.replace(/[\\/:*?"<>|]/g, '_')
-}
-
 export { downloadExcel, downloadCsv }
 
-export { NDownLoad , validateFileName}
+export { NDownLoad }

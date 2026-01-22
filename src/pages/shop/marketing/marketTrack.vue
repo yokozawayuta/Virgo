@@ -14,7 +14,6 @@
           :platform_shop_codes="[platform_shop_code]"
           @callback="getCategory"
           v-if="showCategory"
-          @getCategoryTitles="getCategoryTitles"
         ></CategoryCascadeSales>
       </el-form-item>
       <el-form-item :label="$t('$trackType')">
@@ -168,8 +167,7 @@ export default {
         dateStart: '',
         dateEnd: ''
       },
-      formRef: null,
-      categoryTitles: '',
+      formRef: null
     })
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
@@ -826,9 +824,6 @@ export default {
         }
       })
     }
-    const getCategoryTitles = (string) => {
-      state.categoryTitles = string
-    }
     return {
       ...toRefs(state),
       getAllAuth,
@@ -845,8 +840,7 @@ export default {
       defaultSort,
       rules,
       submitForm,
-      goToCompare,
-      getCategoryTitles
+      goToCompare
     }
   }
 }
