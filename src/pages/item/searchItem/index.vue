@@ -43,14 +43,8 @@
       v-if="market === 'rakuten' || market === 'yahoo'"
       :params="params"
       ref="child"
-      :categoryTitles="categoryTitles"
     />
-    <ResultTableAmazon
-      v-else
-      :params="params"
-      ref="childAmazon"
-      :categoryTitles="categoryTitles"
-    />
+    <ResultTableAmazon v-else :params="params" ref="childAmazon" />
   </div>
   
   <!-- PDFエクスポートボタン - 商品検索タブのみ -->
@@ -148,8 +142,7 @@ export default defineComponent({
         : 'ALL',
       params: {},
       url1: '',
-      url2: '',
-      categoryTitles: ''
+      url2: ''
     })
     state.url1 = `${process.env.BASEURL}/v/item/catalogList?Cpage=${
       state.market
