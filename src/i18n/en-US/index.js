@@ -315,7 +315,5 @@ export default {
   $aggregationPeriod: 'Aggregation Period',
   $clearSearchCriteria: 'Clear',
   $edit: 'Edit',
-  $comment: 'Comment',
-  $onlyAmazonRetail: 'Official Store Only',
-  $notAmazonRetail: 'Third-Party Sellers Only'
+  $comment: 'Comment'
 }

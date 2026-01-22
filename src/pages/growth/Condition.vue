@@ -70,7 +70,6 @@
               :getCategoryApi="getChildCategories"
               v-model="category"
               ref="categoryRef"
-              @updateCategoryTitles="updateCategoryTitles"
             />
 
             <Calculation
@@ -212,7 +211,7 @@ export default defineComponent({
     AddMaker,
     Calculation
   },
-  emits: ['search', 'updateCategoryTitles', 'updateLabel'],
+  emits: ['search'],
   props: {
     tab: {}
   },
@@ -280,12 +279,8 @@ export default defineComponent({
       managerAuth: '',
       limit: 0,
       auth: {},
-      key: 0,
+      key: 0
     })
-    function updateCategoryTitles(value) {
-      emit('updateCategoryTitles', value)
-    }
-
     function addNotice() {
       state.dialogVisible = true
       state.key++
@@ -376,8 +371,6 @@ export default defineComponent({
 
         condition.noticeId = value
         condition.noticeName = label
-        // ダウンロードファイルの名前をindexに伝える
-        emit('updateLabel', options.noticeOption[0].label)
       } else {
         condition.noticeId = ''
         condition.noticeName = ''
@@ -571,8 +564,6 @@ export default defineComponent({
 
     function handleClick(name) {
       condition.noticeName = name
-      // ダウンロードファイルの名前をindexに伝える
-      emit('updateLabel', condition.noticeName)
     }
 
     watch(() => condition, handleValidate, {
@@ -625,8 +616,7 @@ export default defineComponent({
       marketMap,
       clickMarket,
       clickAmazontreeShow,
-      calculationMarket,
-      updateCategoryTitles
+      calculationMarket
     }
   }
 })

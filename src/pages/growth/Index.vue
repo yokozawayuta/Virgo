@@ -29,8 +29,6 @@
       ref="conditionRef"
       :tab="tab"
       @clearResult="clearResult"
-      @updateCategoryTitles="updateCategoryTitles"
-      @updateLabel="updateLabel"
     ></Condition>
     <Result
       :categoryColumns="categoryColumns"
@@ -43,33 +41,19 @@
       :tab="tab"
     ></Result>
   </div>
-
+  
   <!-- PDFエクスポートボタン -->
   <div class="pdf-export-container">
-    <PdfExportButton
+    <PdfExportButton 
       target-selector=".tab-contents"
-      :filename="`${
-        (condition?.market || 'rakuten').charAt(0).toUpperCase() +
-        (condition?.market || 'rakuten').slice(1)
-      }_成長分析_成長分析_${new Date()
-        .toISOString()
-        .split('T')[0]
-        .replace(/-/g, '')}`"
+      :filename="`${(condition?.market || 'rakuten').charAt(0).toUpperCase() + (condition?.market || 'rakuten').slice(1)}_成長分析_成長分析_${new Date().toISOString().split('T')[0].replace(/-/g, '')}`"
       :include-csv="true"
     />
   </div>
 </template>
 
 <script>
-import {
-  defineComponent,
-  reactive,
-  toRefs,
-  computed,
-  nextTick,
-  watch,
-  onMounted
-} from 'vue'
+import { defineComponent, reactive, toRefs, computed, nextTick, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 
@@ -110,14 +94,8 @@ export default defineComponent({
       conditionRef: null,
       categoryColumns: [],
       loading: false,
-      tab: route.currentRoute.value.name === 'shopGrowth' ? 'shop' : 'maker',
-      categoryTitles: '',
-      label: ''
+      tab: route.currentRoute.value.name === 'shopGrowth' ? 'shop' : 'maker'
     })
-
-    const updateCategoryTitles = (value) => {
-      state.categoryTitles = value
-    }
 
     function reGenMarketValue(params) {
       if (params.market === 'amazon' && params.amazontree === 1) {
@@ -128,11 +106,7 @@ export default defineComponent({
     }
 
     function initBreadCrumb() {
-      state.breadCrumb = [
-        'Rakuten',
-        $t('$growthAnalysis'),
-        $t('$makerGrowthLoss')
-      ]
+      state.breadCrumb = ['Rakuten', $t('$growthAnalysis'), $t('$makerGrowthLoss')]
     }
     function handleSearch(condition, level, snapShot) {
       state.loading = true
@@ -309,44 +283,9 @@ export default defineComponent({
       })
     }
 
-    const updateLabel = (value) => {
-      state.label = value
-    }
-
-    /**
-     * ファイル名を生成する関数
-     * state.categoryTitles のサンプル: "家電&カメラ>カメラ>デジタルカメラ"
-     * @returns {string} 安全なファイル名
-     */
-    // const getFileName = () => {
-    //   try {
-    //     // メーカー・ショップ
-    //     const label = state.label ? `${String(state.label)}_` : ''
-    //     // ジャンル
-    //     const category = state.categoryTitles ? `${String(state.categoryTitles)}_` : ''
-    //     const safeCategory = category.replace(/>/g, '-')
-    //     // 日付
-    //     const now = new Date()
-    //     if (isNaN(now.getTime())) { throw new Error("Invalid Date detected") }
-    //     const date = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
-    //     // 結合
-    //     let fileName = `${label}${safeCategory}${date}`
-    //     // OSが利用できない記号を省く
-    //     fileName = validateFileName(fileName)
-    //     // ファイル名が長すぎる場合の制限（255文字以内）
-    //     if (fileName.length > 255) {
-    //       fileName = fileName.substring(0, 255)
-    //     }
-    //     return fileName
-    //   } catch (error) {
-    //     console.error("getFileName() Error:", error)
-    //     return ''
-    //   }
-    // }
-
     function handleDownload(type) {
       const params = { ...state.condition, dl_type: type }
-      NDownLoad(reGenMarketValue(params), MAKERGROWTH_URL.GETDATA, type) // getFilename()は一旦削除
+      NDownLoad(reGenMarketValue(params), MAKERGROWTH_URL.GETDATA, type)
     }
 
     function getCalculation(market) {
@@ -468,9 +407,7 @@ export default defineComponent({
       handleChartSearchNext,
       switchTab,
       shopAnalysisVisible,
-      clearResult,
-      updateCategoryTitles,
-      updateLabel
+      clearResult
     }
   }
 })
