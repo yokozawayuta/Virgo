@@ -75,6 +75,7 @@ const trend = {
 const hotShop = {
   $hotShop_index1: '指定条件累計(千円)',
   $hotShop_index2: '検索オプションで指定したキーワードは、集計結果の算出条件には含まれません。',
+  $hotShop_index2_old: '商品検索キーワードは指定条件に含まない。',
   $hotShop_index3: 'ショップ(Top200)累計(千円)',
   $hotShop_index4: '占有率',
   $hotShop_index5: 'ショップ数',

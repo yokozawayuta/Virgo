@@ -75,6 +75,7 @@ const trend = {
 const hotShop = {
   $hotShop_index1: 'Total Under Specified Conditions (Thousand Yen)',
   $hotShop_index2: 'Search keywords are not included in specified conditions.',
+  $hotShop_index2_old: 'Search keywords are not included in specified conditions.',
   $hotShop_index3: 'Total for Shop (Top 200) (Thousand Yen)',
   $hotShop_index4: 'Occupancy Rate',
   $hotShop_index5: 'Number of Shops',

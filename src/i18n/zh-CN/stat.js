@@ -74,6 +74,7 @@ const trend = {
 const hotShop = {
   $hotShop_index1: '指定条件累计（千日元）',
   $hotShop_index2: '商品搜索关键词不包含在指定条件中。',
+  $hotShop_index2_old: '商品搜索关键词不包含在指定条件中。',
   $hotShop_index3: '店铺（前200名）累计（千日元）',
   $hotShop_index4: '占有率',
   $hotShop_index5: '店铺数',
