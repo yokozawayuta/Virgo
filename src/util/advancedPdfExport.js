@@ -908,7 +908,7 @@ function extractPageText(element) {
   const total = Array.from(element.querySelectorAll('.total')).map(el => el.textContent?.trim()).filter(Boolean)
   const market = detectMarket(breadcrumbs)
   
-  // 从DOM中提取日期范围（与market、categoryPath同样的方式）
+  // Extract date range from DOM (same way as market and categoryPath)
   const dateRange = extractDateRangeFromDOM(element)
   
   return {
@@ -957,7 +957,7 @@ function enrichPageText(base, csvList, mappings) {
     out.activeNavLabel = Array.isArray(base.activeNav) ? base.activeNav.join(' / ')
                                                        : String(base.activeNav || '')
 
-    // 優先使用從DOM提取的dateRange（與market、categoryPath同樣的方式）
+    // Prefer dateRange extracted from DOM
     if (base.dateRange && (base.dateRange.start || base.dateRange.end)) {
       out.dateRange = base.dateRange
     }
@@ -976,7 +976,7 @@ function enrichPageText(base, csvList, mappings) {
           out.csvHeader = header.map(h => h.trim())
           out.csvShape  = { rows: Math.max(0, lines.length - 1), cols: header.length }
 
-          // 如果DOM中沒有提取到dateRange，才從CSV中解析
+          // Only parse from CSV if dateRange was not extracted from DOM
           if (!out.dateRange || (!out.dateRange.start && !out.dateRange.end)) {
             const idxStart = header.findIndex(h => /^(start|開始|期間開始)$/i.test(h.trim()))
             const idxEnd   = header.findIndex(h => /^(end|終了|期間終了)$/i.test(h.trim()))
@@ -1120,23 +1120,23 @@ function extractMiddleCategoryPath(breadcrumbs) {
  */
 function extractDateRangeFromDOM(element) {
   try {
-    // 方法1: 查找 el-select 元素，通过相邻的 label 文本识别日期选择器
+    // Method 1: Find el-select elements and identify date pickers via adjacent label text
     const selects = Array.from(element.querySelectorAll('el-select, .el-select'))
     let dateStart = ''
     let dateEnd = ''
     
     for (const select of selects) {
-      // 查找相邻的 label 或父元素中的 label
+      // Find adjacent label or label in parent element
       const label = select.closest('.field-wrapper')?.querySelector('label')?.textContent || ''
       const labelText = label.toLowerCase().trim()
       
-      // 查找开始日期选择器
+      // Find start date picker
       if ((labelText.includes('開始') || labelText.includes('start') || labelText.includes('開始日')) && !dateStart) {
         const input = select.querySelector('input') || select.querySelector('.el-input__inner')
         if (input) {
           dateStart = input.value || input.getAttribute('value') || ''
         }
-        // 如果没有 input，尝试从 el-select 的选中项获取
+        // If no input, try to get from the selected item of el-select
         if (!dateStart) {
           const selectedOption = select.querySelector('.el-select-dropdown__item.selected, .el-select-dropdown__item.is-selected')
           if (selectedOption) {
@@ -1145,13 +1145,13 @@ function extractDateRangeFromDOM(element) {
         }
       }
       
-      // 查找结束日期选择器
+      // Find end date picker
       if ((labelText.includes('終了') || labelText.includes('end') || labelText.includes('終了日')) && !dateEnd) {
         const input = select.querySelector('input') || select.querySelector('.el-input__inner')
         if (input) {
           dateEnd = input.value || input.getAttribute('value') || ''
         }
-        // 如果没有 input，尝试从 el-select 的选中项获取
+        // If no input, try to get from the selected item of el-select
         if (!dateEnd) {
           const selectedOption = select.querySelector('.el-select-dropdown__item.selected, .el-select-dropdown__item.is-selected')
           if (selectedOption) {
@@ -1161,7 +1161,7 @@ function extractDateRangeFromDOM(element) {
       }
     }
     
-    // 方法2: 如果方法1没找到，尝试查找包含日期格式的输入框（YYYY-MM 或 YYYY-MM-DD）
+    // Method 2: If Method 1 fails, try looking for input boxes containing date formats (YYYY-MM or YYYY-MM-DD)
     if ((!dateStart || !dateEnd)) {
       const datePattern = /^\d{4}-\d{2}(-\d{2})?$/
       const inputs = Array.from(element.querySelectorAll('input[type="text"], input:not([type])'))
@@ -1179,13 +1179,13 @@ function extractDateRangeFromDOM(element) {
       }
     }
     
-    // 方法3: 如果还是没找到，尝试从 Vue 组件实例中获取（通过 __vueParentComponent 或 __vue_app__）
+    // Method 3: If still not found, try to get from Vue component instances (via __vueParentComponent or __vue_app__)
     if ((!dateStart || !dateEnd)) {
       try {
-        // 查找可能包含日期数据的 Vue 组件
+        // Look for Vue components that might contain date data
         const vueElements = Array.from(element.querySelectorAll('[data-v-], [class*="vue"]'))
         for (const vueEl of vueElements) {
-          // 尝试访问 Vue 实例（如果存在）
+          // Try to access the Vue instance (if it exists)
           const vueInstance = vueEl.__vueParentComponent || vueEl.__vue_app__
           if (vueInstance) {
             const props = vueInstance.props || {}
