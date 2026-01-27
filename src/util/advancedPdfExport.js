@@ -908,6 +908,9 @@ function extractPageText(element) {
   const total = Array.from(element.querySelectorAll('.total')).map(el => el.textContent?.trim()).filter(Boolean)
   const market = detectMarket(breadcrumbs)
   
+  // Extract date range from DOM (same way as market and categoryPath)
+  const dateRange = extractDateRangeFromDOM(element)
+  
   return {
     title,
     breadcrumbs,
@@ -915,6 +918,7 @@ function extractPageText(element) {
     activeNav,
     total,
     market,
+    dateRange,
     timestamp: new Date().toISOString(),
     url: window.location.href
   }
@@ -953,6 +957,11 @@ function enrichPageText(base, csvList, mappings) {
     out.activeNavLabel = Array.isArray(base.activeNav) ? base.activeNav.join(' / ')
                                                        : String(base.activeNav || '')
 
+    // Prefer dateRange extracted from DOM
+    if (base.dateRange && (base.dateRange.start || base.dateRange.end)) {
+      out.dateRange = base.dateRange
+    }
+
     // CSV軽解析（単位・期間）
     try {
       if (Array.isArray(csvList) && csvList.length) {
@@ -967,11 +976,14 @@ function enrichPageText(base, csvList, mappings) {
           out.csvHeader = header.map(h => h.trim())
           out.csvShape  = { rows: Math.max(0, lines.length - 1), cols: header.length }
 
-          const idxStart = header.findIndex(h => /^(start|開始|期間開始)$/i.test(h.trim()))
-          const idxEnd   = header.findIndex(h => /^(end|終了|期間終了)$/i.test(h.trim()))
-          if (idxStart >= 0 && idxEnd >= 0 && lines.length > 1) {
-            const first = lines[1].split(',')
-            out.dateRange = { start: (first[idxStart]||'').trim(), end: (first[idxEnd]||'').trim() }
+          // Only parse from CSV if dateRange was not extracted from DOM
+          if (!out.dateRange || (!out.dateRange.start && !out.dateRange.end)) {
+            const idxStart = header.findIndex(h => /^(start|開始|期間開始)$/i.test(h.trim()))
+            const idxEnd   = header.findIndex(h => /^(end|終了|期間終了)$/i.test(h.trim()))
+            if (idxStart >= 0 && idxEnd >= 0 && lines.length > 1) {
+              const first = lines[1].split(',')
+              out.dateRange = { start: (first[idxStart]||'').trim(), end: (first[idxEnd]||'').trim() }
+            }
           }
 
           let unit = ''
@@ -1099,6 +1111,100 @@ function extractMiddleCategoryPath(breadcrumbs) {
   
   // Join with ' > ' separator
   return middleParts.join(' > ')
+}
+
+/**
+ * Extract date range from DOM elements (similar to how market and categoryPath are extracted)
+ * @param {HTMLElement} element - DOM element
+ * @returns {Object} Date range with start and end
+ */
+function extractDateRangeFromDOM(element) {
+  try {
+    // Method 1: Find el-select elements and identify date pickers via adjacent label text
+    const selects = Array.from(element.querySelectorAll('el-select, .el-select'))
+    let dateStart = ''
+    let dateEnd = ''
+    
+    for (const select of selects) {
+      // Find adjacent label or label in parent element
+      const label = select.closest('.field-wrapper')?.querySelector('label')?.textContent || ''
+      const labelText = label.toLowerCase().trim()
+      
+      // Find start date picker
+      if ((labelText.includes('開始') || labelText.includes('start') || labelText.includes('開始日')) && !dateStart) {
+        const input = select.querySelector('input') || select.querySelector('.el-input__inner')
+        if (input) {
+          dateStart = input.value || input.getAttribute('value') || ''
+        }
+        // If no input, try to get from the selected item of el-select
+        if (!dateStart) {
+          const selectedOption = select.querySelector('.el-select-dropdown__item.selected, .el-select-dropdown__item.is-selected')
+          if (selectedOption) {
+            dateStart = selectedOption.textContent?.trim() || ''
+          }
+        }
+      }
+      
+      // Find end date picker
+      if ((labelText.includes('終了') || labelText.includes('end') || labelText.includes('終了日')) && !dateEnd) {
+        const input = select.querySelector('input') || select.querySelector('.el-input__inner')
+        if (input) {
+          dateEnd = input.value || input.getAttribute('value') || ''
+        }
+        // If no input, try to get from the selected item of el-select
+        if (!dateEnd) {
+          const selectedOption = select.querySelector('.el-select-dropdown__item.selected, .el-select-dropdown__item.is-selected')
+          if (selectedOption) {
+            dateEnd = selectedOption.textContent?.trim() || ''
+          }
+        }
+      }
+    }
+    
+    // Method 2: If Method 1 fails, try looking for input boxes containing date formats (YYYY-MM or YYYY-MM-DD)
+    if ((!dateStart || !dateEnd)) {
+      const datePattern = /^\d{4}-\d{2}(-\d{2})?$/
+      const inputs = Array.from(element.querySelectorAll('input[type="text"], input:not([type])'))
+      
+      for (const input of inputs) {
+        const value = input.value || input.getAttribute('value') || ''
+        if (datePattern.test(value)) {
+          const label = input.closest('.field-wrapper')?.querySelector('label')?.textContent?.toLowerCase() || ''
+          if ((label.includes('開始') || label.includes('start')) && !dateStart) {
+            dateStart = value
+          } else if ((label.includes('終了') || label.includes('end')) && !dateEnd) {
+            dateEnd = value
+          }
+        }
+      }
+    }
+    
+    // Method 3: If still not found, try to get from Vue component instances (via __vueParentComponent or __vue_app__)
+    if ((!dateStart || !dateEnd)) {
+      try {
+        // Look for Vue components that might contain date data
+        const vueElements = Array.from(element.querySelectorAll('[data-v-], [class*="vue"]'))
+        for (const vueEl of vueElements) {
+          // Try to access the Vue instance (if it exists)
+          const vueInstance = vueEl.__vueParentComponent || vueEl.__vue_app__
+          if (vueInstance) {
+            const props = vueInstance.props || {}
+            const setupState = vueInstance.setupState || {}
+            if (props.startMonth && !dateStart) dateStart = props.startMonth
+            if (props.endMonth && !dateEnd) dateEnd = props.endMonth
+            if (setupState.date_start && !dateStart) dateStart = setupState.date_start
+            if (setupState.date_end && !dateEnd) dateEnd = setupState.date_end
+          }
+        }
+      } catch {}
+    }
+    
+    if (dateStart || dateEnd) {
+      return { start: dateStart || '', end: dateEnd || '' }
+    }
+  } catch {}
+  
+  return null
 }
 
 /**
