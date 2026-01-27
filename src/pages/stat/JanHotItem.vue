@@ -128,9 +128,9 @@ export default {
           span: 4
         },
         { title: $t('$stat_share'), value: '-', span: 4 },
-        { title: $t('$stat_shop_num'), value: '-', span: 4 },
-        { title: $t('$stat_item_num'), value: '-', span: 4 },
-        { title: $t('$stat_avg_price'), value: '-', span: 4 }
+        { title: $t('$stat_shop_num'), value: '-', span: 4, msg: $t('$hotShop_index2')},
+        { title: $t('$stat_item_num'), value: '-', span: 4, msg: $t('$hotShop_index2')},
+        { title: $t('$stat_avg_price'), value: '-', span: 4, msg: $t('$hotShop_index2')}
       ]
     }
     function getData(downloadType) {

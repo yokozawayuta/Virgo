@@ -151,9 +151,9 @@ export default {
                 span: 5
               },
               { title: $t('$stat_share'), value: 0, span: 3 },
-              { title: $t('$stat_shop_num'), value: 0, span: 3 },
-              { title: $t('$stat_item_num'), value: 0, span: 4 },
-              { title: $t('$stat_avg_price'), value: 0, span: 4 }
+              { title: $t('$stat_shop_num'), value: 0, span: 3, msg: $t('$hotShop_index2')},
+              { title: $t('$stat_item_num'), value: 0, span: 4, msg: $t('$hotShop_index2')},
+              { title: $t('$stat_avg_price'), value: 0, span: 4, msg: $t('$hotShop_index2')}
             ]
             state.resultList[0].value =
               prop.condition.show_type === 'sales'
