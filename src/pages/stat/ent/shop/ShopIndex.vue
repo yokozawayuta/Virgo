@@ -18,7 +18,6 @@
                 )
               : numFormat(data?.summary?.condition_total)
           "
-          :msg="$t('$hotShop_index2_old')"
         ></Total>
       </el-col>
 
