@@ -120,10 +120,12 @@ module.exports = configure(function (ctx) {
           .plugin('eslint-webpack-plugin')
           .use(ESLintPlugin, [{ extensions: ['js', 'vue'] }])
 
-        chain.plugin('mini-css-extract').tap((options) => {
-          options[0].ignoreOrder = true
-          return options
-        })
+        if (chain.plugins.has('mini-css-extract')) {
+          chain.plugin('mini-css-extract').tap((options) => {
+            options[0].ignoreOrder = true
+            return options
+          })
+        }
         // chain.externals({
         //   './cptable': 'var cptable'
         // })
