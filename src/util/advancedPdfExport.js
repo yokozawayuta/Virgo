@@ -159,7 +159,7 @@ async function collectFromNButtonStyle(element) {
 function installGlobalCSVDownloadBlocker() {
   const originalCreateElement = document.createElement
   const originalRevokeObjectURL = URL.revokeObjectURL 
-  const preservedBlobUrls = []
+  const preservedBlobUrls = new Set()
   let isBlocking = true
   const blockedDownloads = []
   let firstCsvData = null
@@ -259,7 +259,7 @@ function installGlobalCSVDownloadBlocker() {
   // Intercept revokeObjectURL to prevent early cleanup by application 
   URL.revokeObjectURL = function (url) { 
     if (isBlocking && url && url.startsWith("blob:")) { 
-      preservedBlobUrls.push(url) 
+      preservedBlobUrls.add(url) 
       return 
     } 
     return originalRevokeObjectURL.apply(URL, arguments) 
@@ -311,9 +311,9 @@ function installGlobalCSVDownloadBlocker() {
     HTMLAnchorElement.prototype.click = originalAnchorClick
     URL.revokeObjectURL = originalRevokeObjectURL 
     // Release all preserved blob URLs 
-    preservedBlobUrls.forEach((url) => { 
+    for (const url of preservedBlobUrls) { 
       try { originalRevokeObjectURL.call(URL, url) } catch (e) {} 
-    })
+    }
     if (observer) observer.disconnect()
     if (checkInterval) clearInterval(checkInterval)
     // eslint-disable-next-line no-console
