@@ -257,13 +257,7 @@ function installGlobalCSVDownloadBlocker() {
   }
 
   // Intercept revokeObjectURL to prevent early cleanup by application 
-  URL.revokeObjectURL = function (url) { 
-    if (isBlocking && url && url.startsWith("blob:")) { 
-      preservedBlobUrls.add(url) 
-      return 
-    } 
-    return originalRevokeObjectURL.apply(URL, arguments) 
-  } 
+  URL.revokeObjectURL = createRevokeInterceptor(() => isBlocking, preservedBlobUrls, originalRevokeObjectURL)
 
   
   // Override createElement to track new anchors (prototype.click already handles blocking)
@@ -312,7 +306,12 @@ function installGlobalCSVDownloadBlocker() {
     URL.revokeObjectURL = originalRevokeObjectURL 
     // Release all preserved blob URLs 
     for (const url of preservedBlobUrls) { 
-      try { originalRevokeObjectURL.call(URL, url) } catch (e) {} 
+      try {
+        originalRevokeObjectURL.call(URL, url)
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.warn("Failed to revoke blob URL:", url, e)
+      }
     }
     if (observer) observer.disconnect()
     if (checkInterval) clearInterval(checkInterval)
@@ -2259,5 +2258,21 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
       // eslint-disable-next-line no-console
       console.warn('Failed to cleanup loading element:', cleanupError)
     }
+  }
+}
+/**
+ * Create interceptor for revocation
+ * @param {Function} checkBlocking - Function to check blocking state
+ * @param {Set} preservedSet - Set to store preserved URLs
+ * @param {Function} originalRevoke - Original revoke function
+ * @returns {Function} Interceptor function
+ */
+function createRevokeInterceptor(checkBlocking, preservedSet, originalRevoke) {
+  return function (url) {
+    if (checkBlocking() && url && url.startsWith('blob:')) {
+      preservedSet.add(url)
+      return
+    }
+    return originalRevoke.apply(URL, arguments)
   }
 }
