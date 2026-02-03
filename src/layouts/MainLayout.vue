@@ -293,6 +293,7 @@
         <a
           :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
           :href="url.url50"
+          v-if="authVisibleMap.rakuten.purchase"
         >
           {{ $t('$layouts_purchase') }}
         </a>
@@ -424,6 +425,7 @@
         <a
           :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
           :href="url.url50"
+          v-if="authVisibleMap.yahoo.purchase"
         >
           {{ $t('$layouts_purchase') }}
         </a>
@@ -525,6 +527,7 @@
         <a
           :class="['navItem', tab === 'purchase' ? 'navItemActive' : '']"
           :href="url.url50"
+          v-if="authVisibleMap.amazon.purchase"
         >
           {{ $t('$layouts_purchase') }}
         </a>
@@ -855,6 +858,7 @@ export default {
           ent: getAllAuth('RakutenStatEntController'),
           shop: getAllAuth('RakutenShopController'),
           item: getAllAuth('RakutenItemController'),
+          purchase: getAllAuth('ECPurchaseController'),
           person: getAllAuth('AccountController'),
           share: getAllAuth('RankController'),
           analysis:
@@ -870,6 +874,7 @@ export default {
           shop: getAllAuth('YahooShopController'),
 
           item: getAllAuth('YahooItemController'),
+          purchase: getAllAuth('ECPurchaseController'),
           person: getAllAuth('AccountController'),
           share: getAllAuth('RankController'),
           analysis:
@@ -884,6 +889,7 @@ export default {
           ent: getAllAuth('AmazonStatEntController'),
           shop: getAllAuth('AmazonShopController'),
           item: getAllAuth('AmazonItemController'),
+          purchase: getAllAuth('ECPurchaseController'),
           person: getAllAuth('AccountController'),
           share: getAllAuth('RankController'),
           analysis:
@@ -1368,7 +1374,10 @@ export default {
         getAllAuth('NewsController')
       ) {
         return true
-      } else if (route.path.indexOf('/purchase') > -1) {
+      } else if (
+        route.path.indexOf('/purchase') > -1 &&
+        authVisibleMap.value[newMarket].purchase
+      ) {
         return true
       } else if (
         route.path.indexOf('/personal') > -1 &&
