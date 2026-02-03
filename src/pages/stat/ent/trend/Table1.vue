@@ -172,22 +172,15 @@ export default {
           label: totalLabel,
           width: 130,
           align: 'right',
-          prop: `${raw}_${props.showType}`,
-          fitColumn: true
-        }
-        const colShareOrDod = {
-          label: $t('$trend_table3'),
-          minWidth: 140,
-          align: 'right',
           fitColumn: true,
           render(h, row) {
-            const share = row[`${raw}_${props.showType}_share`]
+            const value = row[`${raw}_${props.showType}`]
             const dod = row[`${raw}_${props.showType}_dod`]
             const sign = row[`${raw}_${props.showType}_dod_sign`]
             if (index > 0) {
               return (
                 <div style="display:flex; justify-content: flex-end">
-                  {share}
+                  {value}
                   <span
                     class={sign}
                     style="margin-left: 10px; white-space: nowrap;"
@@ -200,10 +193,24 @@ export default {
             } else {
               return (
                 <div style="display:flex; justify-content: flex-end">
-                  {share}
+                  {value}
                 </div>
               )
             }
+          }
+        }
+        const colShareOrDod = {
+          label: $t('$trend_table3'),
+          minWidth: 140,
+          align: 'right',
+          fitColumn: true,
+          render(h, row) {
+            const share = row[`${raw}_${props.showType}_share`]
+            return (
+              <div style="display:flex; justify-content: flex-end">
+                {share}
+              </div>
+            )
           }
         }
 

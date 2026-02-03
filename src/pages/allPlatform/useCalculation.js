@@ -17,7 +17,7 @@ function useCalculation(condition) {
 
     if (getAllAuth('AmazonCalculationV3')) {
       alist.push({ label: $t('$amazonV3'), value: 'v3' })
-      aDefault = 'v4'
+      aDefault = 'v3'
     }
 
     if (getAllAuth('AmazonCalculationV4')) {
@@ -27,7 +27,7 @@ function useCalculation(condition) {
 
     if (getAllAuth('AmazonCalculationV5')) {
       alist.push({ label: $t('$amazonV5'), value: 'v5' })
-      aDefault = 'v4'
+      aDefault = 'v5'
     }
 
     const rlist = []
@@ -40,7 +40,7 @@ function useCalculation(condition) {
     // eslint-disable-next-line no-constant-condition
     if (true || getAllAuth('RakutenCalculationV3')) {
       rlist.push({ label: $t('$rakutenV3'), value: 'v3' })
-      rDefault = 'v2'
+      rDefault = 'v3'
     }
 
     const ylist = []
@@ -53,7 +53,7 @@ function useCalculation(condition) {
 
     if (getAllAuth('YahooCalculationV3')) {
       ylist.push({ label: $t('$yahooV3'), value: 'v3' })
-      yDefault = 'v2'
+      yDefault = 'v3'
     }
 
     calculationMap = new Map([
