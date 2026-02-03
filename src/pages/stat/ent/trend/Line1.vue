@@ -335,7 +335,7 @@ export default {
     }
 
     function getComparisonChartData() {
-      emit('getData')
+      emit('getData', state.selectedComparisonOption)
     }
     function getLegendHeight(chartInstance) {
       const { getMyChart } = chartInstance
@@ -536,7 +536,15 @@ export default {
       }
     })
 
-    // when check box is checked, fetch comparison data
+    // fetchedComparisonOption プロップの変更を監視し、selectedComparisonOption を同期する
+    watch(
+      () => props.fetchedComparisonOption,
+      (newValue) => {
+        state.selectedComparisonOption = newValue
+      }
+    )
+
+    // チェックボックスがチェックされたときに比較データを取得する
     watch(
       () => props.isComparisonActive,
       (updatedValue) => {
