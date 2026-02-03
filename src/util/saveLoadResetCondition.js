@@ -36,8 +36,8 @@ const UI_TEXT = {
   RakutenV3: $t('$rakutenV3'),
   YahooV2: $t('$yahooV2'),
   YahooV3: $t('$yahooV3'),
-  AmazonV1: $t('$uiTextAmazonV1'),
-  AmazonV2: $t('$uiTextAmazonV2'),
+  // AmazonV1: $t('$uiTextAmazonV1'),
+  // AmazonV2: $t('$uiTextAmazonV2'),
   AmazonV3: $t('$amazonV3'),
   AmazonV4: $t('$amazonV4'),
   AmazonV5: $t('$amazonV5'),
@@ -52,11 +52,12 @@ const CONDITION = {
 const CID_PATTERN = /^[1-3].*@$/
 const SHOP_CODE_PATTERN = /^[1-3]#:@/
 
+// TODO: Move this function to src/util/calculation.js
 export const getDefaultCalculation = (market) => {
-  if (market === MALL.Amazon || market === 'amazon') {
-    return 'v3'
+  if (market === MALL.Amazon || market === MALL.AmazonTree) {
+    return 'v5'
   }
-  return 'v2'
+  return 'v3'
 }
 
 /**
@@ -931,11 +932,7 @@ const getStoreCalc = (market, calculation) => {
         return `${UI_TEXT.Algorism}(${storeCalculation})`
       }
     } else if (cPage === 'amazon') {
-      if (storeCalculation === 'v1') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV1}`
-      } else if (storeCalculation === 'v2') {
-        return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV2}`
-      } else if (storeCalculation === 'v3') {
+      if (storeCalculation === 'v3') {
         return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV3}`
       } else if (storeCalculation === 'v4') {
         return `${UI_TEXT.Algorism}${UI_TEXT.AmazonV4}`

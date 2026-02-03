@@ -227,16 +227,16 @@ const condition = {
     'Weekly "A" displays the date in 52 weeks based on the ISO standard. Weekly "B" can be selected in any 7-day unit. Monthly displays the date in monthly increments.',
 
   // Algo
-  $condition37: '*ver2018 is scheduled for deprecation on November 15, 2024',
-  $rakutenV1: 'ver2018',
+  // $condition37: '*ver2018 is scheduled for deprecation on November 15, 2024',
+  // $rakutenV1: 'ver2018',
   $rakutenV2: 'ver2023',
-  $rakutenV3: 'ver2024 (Beta)',
+  $rakutenV3: 'ver2024',
   $yahooV1: 'ver2014',
   $yahooV2: 'ver2023',
-  $yahooV3: 'ver2024 (Beta)',
+  $yahooV3: 'ver2024',
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024',
-  $amazonV5: 'ver2025 (Beta)',
+  $amazonV5: 'ver2025',
 
   $mode: 'Mode',
   $search_startDate: 'Start Date',
