@@ -12,6 +12,7 @@ export default {
   $itemListTrackAll: '商品全閲覧',
   $itemListTrackPrice: '価格追跡中リスト',
   $itemListTrackTitle: '改名追跡中リスト',
+  $itemListTrackKeyword: '検索順位モニタリングリスト',
   $allFolders: 'フォルダ一覧',
   $addFolder: 'フォルダを追加',
   $searchFolder: 'フォルダを検索',
@@ -157,6 +158,8 @@ export default {
   $gotoItemInCatalog: '商品一覧',
   $gotoItemTrend: '商品情勢',
   $gotoItemTrack: '商品追跡',
+  $gotoKeywordRecommend: '検索順位モニタリング',
+  $gotoKeywordApearTrack: 'キーワード露出追跡',
   $renameCatalog: '名称を変更する',
   $hint: 'ヒント',
   $hintDescription:
