@@ -227,12 +227,12 @@ const condition = {
 
   // Algo
   $rakutenV2: 'ver2023',
-  $rakutenV3: 'ver2024(β版)',
+  $rakutenV3: 'ver2024',
   $yahooV2: 'ver2023',
-  $yahooV3: 'ver2024(β版)',
+  $yahooV3: 'ver2024',
   $amazonV3: 'ver2023',
   $amazonV4: 'ver2024',
-  $amazonV5: 'ver2025(β版)',
+  $amazonV5: 'ver2025',
 
   $mode: 'モード',
   $search_startDate: '開始期間',

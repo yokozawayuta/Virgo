@@ -158,6 +158,8 @@ async function collectFromNButtonStyle(element) {
  */
 function installGlobalCSVDownloadBlocker() {
   const originalCreateElement = document.createElement
+  const originalRevokeObjectURL = URL.revokeObjectURL 
+  const preservedBlobUrls = new Set()
   let isBlocking = true
   const blockedDownloads = []
   let firstCsvData = null
@@ -253,6 +255,10 @@ function installGlobalCSVDownloadBlocker() {
     
     return originalAnchorClick.apply(this, args)
   }
+
+  // Intercept revokeObjectURL to prevent early cleanup by application 
+  URL.revokeObjectURL = createRevokeInterceptor(() => isBlocking, preservedBlobUrls, originalRevokeObjectURL)
+
   
   // Override createElement to track new anchors (prototype.click already handles blocking)
   document.createElement = function (tagName) {
@@ -297,6 +303,16 @@ function installGlobalCSVDownloadBlocker() {
     document.createElement = originalCreateElement
     document.removeEventListener('click', globalClickHandler, true)
     HTMLAnchorElement.prototype.click = originalAnchorClick
+    URL.revokeObjectURL = originalRevokeObjectURL 
+    // Release all preserved blob URLs 
+    for (const url of preservedBlobUrls) { 
+      try {
+        originalRevokeObjectURL.call(URL, url)
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.warn("Failed to revoke blob URL:", url, e)
+      }
+    }
     if (observer) observer.disconnect()
     if (checkInterval) clearInterval(checkInterval)
     // eslint-disable-next-line no-console
@@ -780,6 +796,7 @@ function installCSVInterceptor() {
     deactivate: () => { 
       isActive = false
       // Remove global click handler when deactivated
+      capturedCSVs = []
       document.removeEventListener('click', globalClickHandler, true)
     },
     getCapturedCSVs: () => capturedCSVs.slice(), // Return copy
@@ -2241,5 +2258,21 @@ export async function exportToAdvancedPDF(element, filename = 'export', options 
       // eslint-disable-next-line no-console
       console.warn('Failed to cleanup loading element:', cleanupError)
     }
+  }
+}
+/**
+ * Create interceptor for revocation
+ * @param {Function} checkBlocking - Function to check blocking state
+ * @param {Set} preservedSet - Set to store preserved URLs
+ * @param {Function} originalRevoke - Original revoke function
+ * @returns {Function} Interceptor function
+ */
+function createRevokeInterceptor(checkBlocking, preservedSet, originalRevoke) {
+  return function (url) {
+    if (checkBlocking() && url && url.startsWith('blob:')) {
+      preservedSet.add(url)
+      return
+    }
+    return originalRevoke.apply(URL, arguments)
   }
 }
