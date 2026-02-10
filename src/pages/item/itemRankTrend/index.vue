@@ -45,7 +45,7 @@
       >
         <span>
           <font-awesome-icon :icon="['fas', 'chart-line']" />
-          キーワード追跡
+          {{ $t('$keywordTracking') }}
           <span class="new-badge">New!</span>
         </span>
       </a>
