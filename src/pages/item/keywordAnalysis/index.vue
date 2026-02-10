@@ -43,7 +43,7 @@
       <a class="stat-tab stat-tab-active" :href="url5" @click.prevent>
         <span>
           <font-awesome-icon :icon="['fas', 'chart-line']" />
-          キーワード追跡
+          {{ $t('$keywordTracking') }}
           <span class="new-badge">New!</span>
         </span>
       </a>
@@ -55,7 +55,7 @@
         v-model="activeTab"
       >
         <!-- 露出追跡タブ -->
-        <el-tab-pane label="検索順位モニタリング" name="track">
+        <el-tab-pane :label="$t('$gotoKeywordRecommend')" name="track">
           <el-row :gutter="20">
             <el-col :span="3" class="thumb-col">
               <div class="thumb-box">
@@ -64,7 +64,7 @@
               </div>
             </el-col>
             <el-col :span="21">
-              <ConditionFrame title="詳細表示条件" icon="fas fa-sliders-h">
+              <ConditionFrame :title="$t('$keywordAnalysisDetailConditions')" icon="fas fa-sliders-h">
                 <div class="item-meta item-meta--inline q-mb-sm">
                   <div class="item-title" :title="itemTitle">{{ itemTitle }}</div>
                   <div class="item-shop" :title="shopTitle">{{ shopTitle }}</div>
@@ -72,7 +72,7 @@
                 <el-form label-width="120px" label-position="left" class="kw-form compact-form" @submit.prevent>
                   <el-row :gutter="10">
                     <el-col :span="24">
-                      <el-form-item label="ジャンル">
+                      <el-form-item :label="$t('$keywordAnalysisGenre')">
                         <div class="table-category genre compact-genre">
                           <template v-if="genrePath.length > 0">
                             <span v-for="(part, idx) in genrePath" :key="idx">
@@ -84,28 +84,28 @@
                       </el-form-item>
                     </el-col>
                     <el-col :span="24">
-                      <el-form-item label="追跡キーワード">
+                      <el-form-item :label="$t('$keywordAnalysisTrackKeyword')">
                         <div class="track-input-row">
                           <el-input
                             v-model="trackKeyword"
-                            placeholder="キーワードを入力"
+                            :placeholder="$t('$keywordAnalysisInputKeyword')"
                             class="kw-input"
                             clearable
                             @keydown.enter.prevent
                           />
                           <NButton colorType="green" @click="onAddCombined" class="track-add-btn">
-                            追加
+                            {{ $t('$add') }}
                           </NButton>
                           <NButton colorType="blue" @click="goToRecommendTab" class="track-recommend-btn">
-                            ジャンル頻出ワードからキーワードを探す
+                            {{ $t('$keywordAnalysisFindKeywordFromGenre') }}
                           </NButton>
                         </div>
                       </el-form-item>
                       <div class="keyword-desc q-mt-sm text-grey-8" style="font-size: 12px; line-height: 1.5; margin-left: 120px;">
-                        <div>任意のキーワードにて、非ログイン状態でPCからモール内検索を行った際の、当該商品の表示順位が表現されます。</div>
-                        <div>各モール1ページ目のみ対象となり、2ページ目以降に当該ページが存在していた場合は圏外となります。</div>
-                        <div>登録後、翌日分から反映されます。</div>
-                        <div>枠数に限りがあるため、不要なキーワードは削除頂くことをお勧めします。</div>
+                        <div>{{ $t('$keywordAnalysisTrackDesc1') }}</div>
+                        <div>{{ $t('$keywordAnalysisTrackDesc2') }}</div>
+                        <div>{{ $t('$keywordAnalysisTrackDesc3') }}</div>
+                        <div>{{ $t('$keywordAnalysisTrackDesc4') }}</div>
                       </div>
                     </el-col>
                   </el-row>
@@ -122,16 +122,16 @@
               class="all-keywords-btn" 
               @click="openAllKeywordsList"
             >
-              すべてのキーワード一覧
+              {{ $t('$keywordAnalysisAllKeywordList') }}
             </NButton>
           </div>
           <div class="result-main">
             <ChartFrame>
               <template #title>
                 <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-                追跡キーワード一覧
+                {{ $t('$keywordAnalysisTrackedKeywordList') }}
                 <div class="title-stats-inline">
-                  <div>キーワード追跡枠数({{ keywordCount }}/{{ keywordLimit }})</div>
+                  <div>{{ $t('$keywordAnalysisKeywordTrackSlot', { count: keywordCount, limit: keywordLimit }) }}</div>
                 </div>
               </template>
               <template #btns>
@@ -151,7 +151,7 @@
               <template #dl-info>
                 <div class="title-header-actions">
                   <NButton colorType="red" @click="onDeleteSelected" class="delete-btn">
-                    選択したキーワードを削除
+                    {{ $t('$keywordAnalysisDeleteSelectedKeywords') }}
                   </NButton>
                 </div>
               </template>
@@ -172,7 +172,7 @@
         </el-tab-pane>
 
         <!-- レコメンド検索タブ -->
-        <el-tab-pane label="ジャンル頻出ワード" name="recommend">
+        <el-tab-pane :label="$t('$keywordAnalysisGenreFrequentWord')" name="recommend">
           <el-row :gutter="20">
             <el-col :span="3" class="thumb-col">
               <div class="thumb-box">
@@ -181,7 +181,7 @@
               </div>
             </el-col>
             <el-col :span="21">
-              <ConditionFrame title="検索" icon="fas fa-sliders-h">
+              <ConditionFrame :title="$t('$search')" icon="fas fa-sliders-h">
                 <div class="item-meta item-meta--inline q-mb-sm">
                   <div class="item-title" :title="itemTitle">{{ itemTitle }}</div>
                   <div class="item-shop" :title="shopTitle">{{ shopTitle }}</div>
@@ -189,7 +189,7 @@
                 <el-form label-width="120px" label-position="left" class="kw-form compact-form">
                   <el-row :gutter="10">
                     <el-col :span="24">
-                      <el-form-item label="ジャンル">
+                      <el-form-item :label="$t('$keywordAnalysisGenre')">
                         <div class="table-category genre compact-genre">
                           <template v-if="genrePath.length > 0">
                             <span v-for="(part, idx) in genrePath" :key="idx">
@@ -203,10 +203,10 @@
                   </el-row>
                   <el-row :gutter="10">
                     <el-col :span="12">
-                      <el-form-item label="キーワード検索" :label-width="120" class="inline-compact">
+                      <el-form-item :label="$t('$keywordAnalysisKeywordSearch')" :label-width="120" class="inline-compact">
                         <el-input
                           v-model="recommendKeyword"
-                          placeholder="キーワードを入力"
+                          :placeholder="$t('$keywordAnalysisInputKeyword')"
                           class="kw-input"
                           clearable
                           @keydown.enter.prevent
@@ -214,7 +214,7 @@
                       </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                      <el-form-item label="単語の数" :label-width="80" class="inline-compact">
+                      <el-form-item :label="$t('$keywordAnalysisWordCount')" :label-width="80" class="inline-compact">
                         <div class="recommend-inline-row">
                           <el-input
                             v-model.number="minWords"
@@ -222,7 +222,7 @@
                             :min="1"
                             :max="10"
                             class="q-mr-sm num-input--compact"
-                            placeholder="最小"
+                            :placeholder="$t('$keywordAnalysisMin')"
                           />
                           <span class="q-mx-sm">〜</span>
                           <el-input
@@ -231,7 +231,7 @@
                             :min="1"
                             :max="20"
                             class="q-mr-sm num-input--compact"
-                            placeholder="最大"
+                            :placeholder="$t('$keywordAnalysisMax')"
                           />
                           <NButton colorType="blue" @click="onSearchRecommend" class="recommend-search-btn">
                             {{ $t('$search') }}
@@ -241,8 +241,8 @@
                     </el-col>
                   </el-row>
                   <div class="keyword-desc q-mt-sm text-grey-8" style="font-size: 12px; line-height: 1.5;">
-                    <div>当該アイテムが所属するジャンルで前月売上Top300アイテムの”商品名”を分解し頻出のワードを表示しています。</div>
-                    <div>キーワード検索欄に文字列を入力すると、当該の文字列を含むキーワードが表示されます。</div>
+                    <div>{{ $t('$keywordAnalysisRecommendDesc1') }}</div>
+                    <div>{{ $t('$keywordAnalysisRecommendDesc2') }}</div>
                   </div>
                 </el-form>
               </ConditionFrame>
@@ -253,9 +253,9 @@
             <ChartFrame>
               <template #title>
                 <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-                キーワード一覧
+                {{ $t('$keywordAnalysisKeywordList') }}
                 <div class="title-stats-inline">
-                  <div>キーワード追跡枠数({{ keywordCount }}/{{ keywordLimit }})</div>
+                  <div>{{ $t('$keywordAnalysisKeywordTrackSlot', { count: keywordCount, limit: keywordLimit }) }}</div>
                 </div>
               </template>
               <template #btns>
@@ -275,7 +275,7 @@
               <template #dl-info>
                 <div class="title-header-actions">
                   <NButton colorType="green" @click="onAddToFolder" class="add-keyword-btn">
-                    チェックしたキーワードを商品に追加
+                    {{ $t('$keywordAnalysisAddCheckedKeywordToItem') }}
                   </NButton>
                 </div>
               </template>
@@ -435,7 +435,7 @@ export default defineComponent({
       trackTableData: [],
       trackSampleRow: {
         __sample: true,
-        keyword: 'サンプルキーワード',
+        keyword: $t('$keywordAnalysisSampleKeyword'),
         words_count: 1,
         last_spider_time: '2024-01-01 00:00:00',
         rank_ads: '-',
@@ -519,9 +519,9 @@ export default defineComponent({
     const buildRecommendTable = () => {
       ui.recommendTableName = [
         { type: 'selection', width: 60, fixed: 'left', selectable: isRecommendRowSelectable },
-        { label: 'キーワード', prop: 'keyword', minWidth: 140, align: 'left', fixed: 'left' },
+        { label: $t('$keywordAnalysisKeyword'), prop: 'keyword', minWidth: 140, align: 'left', fixed: 'left' },
         {
-          label: '検索トレンド',
+          label: $t('$keywordAnalysisSearchTrend'),
           prop: 'trend',
           minWidth: 160,
           align: 'left',
@@ -535,40 +535,40 @@ export default defineComponent({
                 colorType="white"
                 size="small"
                 onClick={() => window.open(url, '_blank')}
-                title="Google Trends で見る"
+                title={$t('$keywordAnalysisOpenGoogleTrends')}
               >
                 Google Trends
               </NButton>
             )
           }
         },
-        { label: '商品数', prop: 'item_count', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.item_count) },
+        { label: $t('$amountItem'), prop: 'item_count', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.item_count) },
         {
           label: $t('$lastSaleAll2'),
           minWidth: 480,
           children: [
             {
-              label: '直近7日',
+              label: $t('$keywordAnalysisRecent7Days'),
               minWidth: 160,
               children: [
-                { label: '売上', prop: 'last7_sales', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(Math.round(scope.last7_sales / 1000)) },
-                { label: '販売量', prop: 'last7_num', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.last7_num) }
+                { label: $t('$sales'), prop: 'last7_sales', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(Math.round(scope.last7_sales / 1000)) },
+                { label: $t('$quantity'), prop: 'last7_num', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.last7_num) }
               ]
             },
             {
-              label: '直近14日',
+              label: $t('$keywordAnalysisRecent14Days'),
               minWidth: 160,
               children: [
-                { label: '売上', prop: 'last14_sales', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(Math.round(scope.last14_sales / 1000)) },
-                { label: '販売量', prop: 'last14_num', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.last14_num) }
+                { label: $t('$sales'), prop: 'last14_sales', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(Math.round(scope.last14_sales / 1000)) },
+                { label: $t('$quantity'), prop: 'last14_num', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.last14_num) }
               ]
             },
             {
-              label: '直近30日',
+              label: $t('$keywordAnalysisRecent30Days'),
               minWidth: 160,
               children: [
-                { label: '売上', prop: 'last30_sales', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(Math.round(scope.last30_sales / 1000)) },
-                { label: '販売量', prop: 'last30_num', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.last30_num) }
+                { label: $t('$sales'), prop: 'last30_sales', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(Math.round(scope.last30_sales / 1000)) },
+                { label: $t('$quantity'), prop: 'last30_num', minWidth: 80, align: 'right', render: (_h, scope) => numFormat(scope.last30_num) }
               ]
             }
           ]
@@ -579,50 +579,50 @@ export default defineComponent({
     const buildTrackTable = () => {
       ui.trackTableName = [
         { type: 'selection', width: 60, fixed: 'left' },
-        { label: 'キーワード', prop: 'keyword', minWidth: 140, align: 'left', fixed: 'left' },
+        { label: $t('$keywordAnalysisKeyword'), prop: 'keyword', minWidth: 140, align: 'left', fixed: 'left' },
         {
-          label: '単語の数',
+          label: $t('$keywordAnalysisWordCount'),
           prop: 'words_count',
           minWidth: 100,
           align: 'right'
         },
         {
-          label: '最新取得日時',
+          label: $t('$keywordAnalysisLatestAcquiredAt'),
           prop: 'last_spider_time',
           minWidth: 150,
           align: 'left',
           render: (h, scope) => {
-            return scope.last_spider_time || '取得中'
+            return scope.last_spider_time || $t('$keywordAnalysisAcquiring')
           }
         },
         {
-          label: '<PR>サーチ広告表示順位(PC)',
+          label: $t('$keywordAnalysisPrSearchRankPc'),
           prop: 'rank_ads',
           minWidth: 170,
           align: 'right',
           render: (h, scope) => {
             const val = scope.rank_ads
             if (val === null || val === undefined || val === '' || val === '0' || val === 0 || val === '-') {
-              return '圏外(2ページ目以降)'
+              return $t('$keywordAnalysisOutOfRangeAfterPage2')
             }
             return val
           }
         },
         {
-          label: '<organic>直近表示順位',
+          label: $t('$keywordAnalysisOrganicRecentRank'),
           prop: 'rank_normal',
           minWidth: 150,
           align: 'right',
           render: (h, scope) => {
             const val = scope.rank_normal
             if (val === null || val === undefined || val === '' || val === '0' || val === 0 || val === '-') {
-              return '圏外(2ページ目以降)'
+              return $t('$keywordAnalysisOutOfRangeAfterPage2')
             }
             return val
           }
         },
         {
-          label: '操作',
+          label: $t('$operate'),
           width: 80,
           render(h, scope) {
             return h(() => [
@@ -633,7 +633,7 @@ export default defineComponent({
                   href: `${process.env.BASEURL}/v/item/keywordApearDetail?Cpage=${state.market}`,
                   onClick: (e) => handleDetail(scope.keyword, e)
                 },
-                '詳細'
+                $t('$detail')
               )
             ])
           }
@@ -895,15 +895,15 @@ export default defineComponent({
 
     const onDownloadRecommend = (type) => {
       const header = [
-        'キーワード',
+        $t('$keywordAnalysisKeyword'),
         'item_code',
-        '商品数',
-        '最近7日売上指数（千円）',
-        '最近7日販売数量（個数）',
-        '最近14日売上指数（千円）',
-        '最近14日販売数量（個数）',
-        '最近30日売上指数（千円）',
-        '最近30日販売数量（個数）'
+        $t('$amountItem'),
+        $t('$keywordAnalysisRecent7DaysSalesIndex'),
+        $t('$keywordAnalysisRecent7DaysQuantity'),
+        $t('$keywordAnalysisRecent14DaysSalesIndex'),
+        $t('$keywordAnalysisRecent14DaysQuantity'),
+        $t('$keywordAnalysisRecent30DaysSalesIndex'),
+        $t('$keywordAnalysisRecent30DaysQuantity')
       ]
       const rows = ui.recommendTableData.map((r) => [
         r.keyword,
@@ -922,17 +922,17 @@ export default defineComponent({
 
     const onDownloadTrack = (type) => {
       const header = [
-        'キーワード',
+        $t('$keywordAnalysisKeyword'),
         'item_code',
-        '単語の数',
-        '最新取得日時',
-        '<PR>サーチ広告表示順位(PC)',
-        '<organic>直近表示順位'
+        $t('$keywordAnalysisWordCount'),
+        $t('$keywordAnalysisLatestAcquiredAt'),
+        $t('$keywordAnalysisPrSearchRankPc'),
+        $t('$keywordAnalysisOrganicRecentRank')
       ]
       
       const formatRank = (val) => {
         if (val === null || val === undefined || val === '' || val === '0' || val === 0 || val === '-') {
-          return '圏外(2ページ目以降)'
+          return $t('$keywordAnalysisOutOfRangeAfterPage2')
         }
         return val
       }
@@ -941,7 +941,7 @@ export default defineComponent({
         r.keyword,
         (decodeURIComponent(currentCode || '')).split('@').pop(),
         r.words_count,
-        r.last_spider_time || '取得中',
+        r.last_spider_time || $t('$keywordAnalysisAcquiring'),
         formatRank(r.rank_ads),
         formatRank(r.rank_normal)
       ])
@@ -967,15 +967,15 @@ export default defineComponent({
         console.info('[DEBUG] Keywords to add:', keywords)
         
         if (!ui.selectedFolder) {
-          ElMessage.warning('フォルダを選択してください')
+          ElMessage.warning($t('$keywordAnalysisSelectFolder'))
           return
         }
         if (!ui.itemTrackedInFolder && !ui.itemTrackedInAnyFolder) {
-          ElMessage.warning('先に商品をフォルダに追加してください')
+          ElMessage.warning($t('$keywordAnalysisAddItemFirst'))
           return
         }
         if (keywords.length === 0) {
-          ElMessage.warning('追加するキーワードを選択してください')
+          ElMessage.warning($t('$keywordAnalysisSelectKeywordToAdd'))
           return
         }
         
@@ -995,8 +995,8 @@ export default defineComponent({
           const addedCount = Array.isArray(registered) ? registered.length : keywords.length
           const skippedCount = Array.isArray(skipped) ? skipped.length : 0
           const message = skippedCount > 0
-            ? `${addedCount}件のキーワードを追加しました（既に登録済み: ${skippedCount}件）`
-            : `${addedCount}件のキーワードを追加しました`
+            ? $t('$keywordAnalysisAddedKeywordsWithSkipped', { addedCount, skippedCount })
+            : $t('$keywordAnalysisAddedKeywords', { addedCount })
           ElMessage.success(message)
           // Clear selection
           recommendTableRef?.value?.clearSelection?.()
@@ -1005,11 +1005,11 @@ export default defineComponent({
             setActiveTab('track')
           }
         } else {
-          ElMessage.error(res?.message || '追加に失敗しました')
+          ElMessage.error(res?.message || $t('$keywordAnalysisAddFailed'))
         }
       } catch (e) {
         console.error('[ERROR] Failed to add keywords:', e)
-        ElMessage.error('追加に失敗しました')
+        ElMessage.error($t('$keywordAnalysisAddFailed'))
       }
     }
     const onAddItemToFolder = async () => {
@@ -1017,7 +1017,7 @@ export default defineComponent({
         console.info('[DEBUG] onAddItemToFolder called')
         console.info('[DEBUG] selectedFolder:', ui.selectedFolder)
         if (!ui.selectedFolder) {
-          ElMessage.warning('フォルダを選択してください')
+          ElMessage.warning($t('$keywordAnalysisSelectFolder'))
           return
         }
         const uniqueItemCode = decodeURIComponent(currentCode || '')
@@ -1031,20 +1031,20 @@ export default defineComponent({
         const { data: res } = await noticeItems(payload)
         console.info('[DEBUG] RESP /api/item/notice-items:', res)
         if (res?.data?.success > 0) {
-          ElMessage.success('商品をフォルダに追加しました')
+          ElMessage.success($t('$keywordAnalysisAddedItemToFolder'))
           ui.itemTrackedInFolder = true
           // Re-check folder contents to keep state in sync
           fetchItemsInFolder()
         } else if (res?.code === RESPONSE_CODE_SUCCESS && res?.data?.success === 0) {
-          ElMessage.warning('この商品は既にフォルダに追加されています')
+          ElMessage.warning($t('$keywordAnalysisItemAlreadyInFolder'))
           ui.itemTrackedInFolder = true
           fetchItemsInFolder()
         } else {
-          ElMessage.error(res?.message || '商品の追加に失敗しました')
+          ElMessage.error(res?.message || $t('$keywordAnalysisAddItemFailed'))
         }
       } catch (e) {
         console.error('[ERROR] Failed to add item to folder:', e)
-        ElMessage.error('商品の追加に失敗しました')
+        ElMessage.error($t('$keywordAnalysisAddItemFailed'))
       }
     }
 
@@ -1066,11 +1066,11 @@ export default defineComponent({
         if (extra) keywords = Array.from(new Set([extra, ...keywords]))
         
         if (!ui.trackSelectedFolder) {
-          ElMessage.warning('フォルダを選択してください')
+          ElMessage.warning($t('$keywordAnalysisSelectFolder'))
           return
         }
         if (keywords.length === 0) {
-          ElMessage.warning('追跡キーワードを入力するか、一覧から選択してください')
+          ElMessage.warning($t('$keywordAnalysisInputOrSelectKeyword'))
           return
         }
         // resolve unique item code
@@ -1090,7 +1090,7 @@ export default defineComponent({
         const { data: res } = await setKeywordTrack(payload)
         console.info('[DEBUG] RESP /api/item/set-keyword-track:', res)
         if (res?.code === RESPONSE_CODE_SUCCESS) {
-          ElMessage.success('キーワードを追加しました')
+          ElMessage.success($t('$keywordAnalysisKeywordAdded'))
            ui.trackKeyword = ''
 
           // If on recommend tab, switch to track tab
@@ -1104,10 +1104,10 @@ export default defineComponent({
              await fetchTrackKeywords()
           }
         } else {
-          ElMessage.error(res?.message || '追加に失敗しました')
+          ElMessage.error(res?.message || $t('$keywordAnalysisAddFailed'))
         }
       } catch (e) {
-        ElMessage.error('追加に失敗しました')
+        ElMessage.error($t('$keywordAnalysisAddFailed'))
       }
     }
 
@@ -1119,7 +1119,7 @@ export default defineComponent({
         const keywords = rows.map((r) => r.keyword).filter(Boolean)
         
         if (keywords.length === 0) {
-          ElMessage.warning('削除するキーワードを選択してください')
+          ElMessage.warning($t('$keywordAnalysisSelectKeywordToDelete'))
           return
         }
         
@@ -1136,13 +1136,13 @@ export default defineComponent({
         if (res?.code === RESPONSE_CODE_SUCCESS) {
           // Refresh the track keywords list
           await fetchTrackKeywords()
-          ElMessage.success(`${keywords.length}件のキーワードを削除しました`)
+          ElMessage.success($t('$keywordAnalysisDeletedKeywords', { count: keywords.length }))
         } else {
-          ElMessage.error(res?.message || '削除に失敗しました')
+          ElMessage.error(res?.message || $t('$keywordAnalysisDeleteFailed'))
         }
       } catch (e) {
         console.error('[ERROR] Failed to delete keywords:', e)
-        ElMessage.error('削除に失敗しました')
+        ElMessage.error($t('$keywordAnalysisDeleteFailed'))
       }
     }
 
@@ -1179,7 +1179,7 @@ export default defineComponent({
         const { data: res } = await addCatalog(payload)
         console.info('[DEBUG] RESP /api/item/add-catalog:', res)
         if (res?.code === RESPONSE_CODE_SUCCESS) {
-          ElMessage.success(`フォルダ「${folderName}」を作成しました`)
+          ElMessage.success($t('$keywordAnalysisCreatedFolder', { folderName }))
           // Refresh folder list
           await fetchFolders()
           // Select the newly created folder
@@ -1189,11 +1189,11 @@ export default defineComponent({
             ui.trackSelectedFolder = newFolder.value
           }
         } else {
-          ElMessage.error(res?.message || 'フォルダの作成に失敗しました')
+          ElMessage.error(res?.message || $t('$keywordAnalysisCreateFolderFailed'))
         }
       } catch (e) {
         console.error('[ERROR] Failed to create folder:', e)
-        ElMessage.error('フォルダの作成に失敗しました')
+        ElMessage.error($t('$keywordAnalysisCreateFolderFailed'))
       }
     }
 
