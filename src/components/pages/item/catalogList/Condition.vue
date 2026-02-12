@@ -51,6 +51,16 @@
         >
           {{ $t('$itemListTrackTitle') }}
         </NButton>
+        <NButton
+          v-if="market !== 'amazon'"
+          id="keyword-track-btn"
+          type="default"
+          class="link-btn"
+          colorType="blue"
+          @click="linkTo('itemListTracks', { catalogId: 0, type: 'keyword' })"
+        >
+          {{ $t('$itemListTrackKeyword') }}
+        </NButton>
       </el-col>
     </el-row>
   </ConditionFrame>
