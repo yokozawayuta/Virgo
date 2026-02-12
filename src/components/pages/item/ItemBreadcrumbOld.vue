@@ -388,7 +388,142 @@ export default defineComponent({
             }
           )
           break
-      }
+
+        case '/item/searchKeyword':
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$allFolders')
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: props.catalogTitle
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'itemListItem',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$itemAll')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$searchKeyword')
+            }
+          )
+          break
+
+        case '/item/keywordAnalysis':
+          state.data.push({
+            style: { cursor: 'pointer', color: '#337ab7' },
+            linkName: 'catalogList',
+            linkParam: { catalogId: props.catalogId },
+            title: $t('$allFolders')
+          })
+          if (props.catalogTitle !== 'ALL') {
+            state.data.push({
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogName: props.catalogTitle },
+              title: props.catalogTitle
+            })
+          } else {
+            state.data.push({
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
+              title: 'ALL'
+            })
+          }
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'itemListItem',
+              linkParam: {
+                catalogId: route.query?.catalogId
+                  ? route.query?.catalogId
+                  : historyCatalogId,
+                catalogTitle: historyCatalogTitle
+              },
+              title: $t('$itemAll')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
+              title: props.itemTitle
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
+              title: 'キーワード追跡'
+            }
+          )
+          break
+
+        case '/item/keywordApearDetail':
+          state.data.push({
+            style: { cursor: 'pointer', color: '#337ab7' },
+            linkName: 'catalogList',
+            linkParam: { catalogId: props.catalogId },
+            title: $t('$allFolders')
+          })
+          if (props.catalogTitle !== 'ALL') {
+            state.data.push({
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogName: props.catalogTitle },
+              title: props.catalogTitle
+            })
+          } else {
+            state.data.push({
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
+              title: 'ALL'
+            })
+          }
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'itemListItem',
+              linkParam: {
+                catalogId: route.query?.catalogId
+                  ? route.query?.catalogId
+                  : historyCatalogId,
+                catalogTitle: historyCatalogTitle
+              },
+              title: $t('$itemAll')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
+              title: props.itemTitle
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'itemKeywordAnalysis',
+              linkParam: {
+                catalogId: props.catalogId,
+                unique_item_code: route.query?.unique_item_code
+              },
+              title: 'キーワード追跡'
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
+              title: 'キーワード詳細'
+            }
+          )
+          break      }
     }
     init()
 

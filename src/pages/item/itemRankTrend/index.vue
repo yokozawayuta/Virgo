@@ -37,6 +37,18 @@
           {{ $t('$trackItem') }}
         </span>
       </a>
+      <a
+        v-if="isItemInAnyFolder"
+        class="stat-tab link"
+        @click.prevent="linkTo('itemKeywordAnalysis', $event)"
+        :href="url5"
+      >
+        <span>
+          <font-awesome-icon :icon="['fas', 'chart-line']" />
+          {{ $t('$keywordTracking') }}
+          <span class="new-badge">New!</span>
+        </span>
+      </a>
     </div>
     <div class="main-box item">
       <Monthly :parentState="stateRef" ref="monthRef" />
@@ -58,7 +70,7 @@
 import { defineComponent, toRefs, reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { getItemInfo, getCatalogs } from '@/api/item'
+import { getItemInfo, getCatalogs, getItemList } from '@/api/item'
 import Calculation from '@/components/Calculation'
 import PdfExportButton from '@/components/PdfExportButton.vue'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
@@ -91,7 +103,9 @@ export default defineComponent({
       url1: '',
       url2: '',
       url3: '',
-      url4: ''
+      url4: '',
+      url5: '',
+      isItemInAnyFolder: false
     })
 
     const checkEncoded = (code) => {
@@ -164,7 +178,42 @@ export default defineComponent({
         state.itemTitle = '(not set)'
       }
     }
+
+    // Check if item is in any tracking folder
+    const checkItemInFolders = async () => {
+      try {
+        const currentCode = route.query?.unique_item_code
+        if (!currentCode) return
+
+        // Get all folders
+        const foldersRes = await getCatalogs({
+          market: state.market || 'rakuten',
+          need_count: 0
+        })
+        const folders = foldersRes?.data?.data?.list || []
+
+        // Check each folder for this item
+        for (const folder of folders) {
+          const itemsRes = await getItemList({
+            market: state.market || 'rakuten',
+            catalog_id: folder.catalog_id,
+            page: 1,
+            page_size: 1000
+          })
+          const items = itemsRes?.data?.data?.list || []
+          const decodedCode = decodeURIComponent(currentCode)
+          if (items.some(item => item.unique_item_code === decodedCode)) {
+            state.isItemInAnyFolder = true
+            return
+          }
+        }
+      } catch (e) {
+        console.error('[ERROR] Failed to check item in folders:', e)
+      }
+    }
+
     checkParams()
+    checkItemInFolders()
     const stateRef = toRefs(state)
     state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${
       state.market
@@ -194,6 +243,11 @@ export default defineComponent({
     )}&item_code=${route.query.item_code}&type_local=${
       route.query?.type_local || ''
     }`
+    state.url5 = `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${
+      state.market
+    }&catalogId=${
+      route.query?.catalogId || ''
+    }&unique_item_code=${encodeURIComponent(route.query.unique_item_code)}`
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(
@@ -237,6 +291,7 @@ export default defineComponent({
       stateRef,
       linkTo,
       checkParams,
+      checkItemInFolders,
       ...toRefs(state),
       monthRef,
       dayRef,
@@ -266,6 +321,19 @@ export default defineComponent({
       background: #fff;
     }
   }
+}
+
+.new-badge {
+  display: inline-block;
+  background-color: #f56c6c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+  line-height: 1.2;
 }
 
 .pdf-export-container {
