@@ -27,6 +27,18 @@
         {{ $t('$trackItem') }}
       </span>
     </a>
+    <a
+      v-if="state.isItemInAnyFolder"
+      class="stat-tab link"
+      @click.prevent="linkTo('itemKeywordAnalysis', $event)"
+      :href="state.url5"
+    >
+      <span>
+        <font-awesome-icon :icon="['fas', 'chart-line']" />
+        キーワード追跡
+        <span class="new-badge">New!</span>
+      </span>
+    </a>
   </div>
   <item-list-tab :selected-tab="selectedTab">
     <item-track-search @change-bread-crumb="changeBreadCrumb" />
@@ -38,6 +50,7 @@ import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from '@/boot/i18n'
+import { getCatalogs, getItemList } from '@/api/item'
 import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import ItemListTab from '@/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from '@/components/pages/item/trackFromItemList/Search.vue'
@@ -74,12 +87,18 @@ const state = reactive({
   url1: '',
   url2: '',
   url3: '',
-  url4: ''
+  url4: '',
+  url5: '',
+  isItemInAnyFolder: false
 })
 const checkParams = async () => {
   const query = route.query
-  if (query?.unique_item_code !== '') {
-    state.unique_item_codes = [query?.unique_item_code]
+  const codeSingle = query?.unique_item_code
+  const codesMulti = query?.unique_item_codes
+  if (codesMulti && codesMulti !== '') {
+    state.unique_item_codes = Array.isArray(codesMulti) ? codesMulti : [codesMulti]
+  } else if (codeSingle && codeSingle !== '') {
+    state.unique_item_codes = [codeSingle]
   }
   if (query?.catalogId !== '' && query?.catalogId !== undefined) {
     state.catalogTitle = query?.catalogTitle
@@ -113,6 +132,11 @@ state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
     from=true&platform_shop_code=${encodeURIComponent(
       route.query.platform_shop_code
     )}&item_code=${route.query.item_code}`
+state.url5 = `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${
+  state.market
+}&catalogId=${
+  route.query.catalogId || ''
+}&unique_item_code=${encodeURIComponent(route.query.unique_item_codes)}`
 const linkTo = (name, $event) => {
   if ($event.ctrlKey || $event.metaKey) {
     let URL = ''
@@ -128,7 +152,7 @@ const linkTo = (name, $event) => {
     window.open(URL)
   } else {
     if (name !== '') {
-      if (route.path.indexOf('/shop') > -1) {
+      if (route.path.indexOf('/shop') > -1 && name === 'itemRankTrend') {
         router.push({
           name: 'shopItemDetail',
           query: {
@@ -141,12 +165,16 @@ const linkTo = (name, $event) => {
         })
         return
       }
-      // first aid
+      // normalize unique_item_codes from either unique_item_codes or unique_item_code
+      const currentCode =
+        route.query.unique_item_codes || route.query.unique_item_code
       if (state.unique_item_codes[0] === undefined) {
-        state.unique_item_codes[0] = route.query.unique_item_codes[0]
+        state.unique_item_codes[0] = Array.isArray(currentCode)
+          ? currentCode[0]
+          : currentCode
       }
-      if (state.unique_item_codes[0]?.length < 3) {
-        state.unique_item_codes[0] = route.query.unique_item_codes
+      if (!state.unique_item_codes[0] || state.unique_item_codes[0]?.length < 3) {
+        state.unique_item_codes[0] = currentCode
       }
       router.push({
         name,
@@ -162,9 +190,56 @@ const linkTo = (name, $event) => {
   }
 }
 
-defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams'])
+// Check if item is in any tracking folder
+const checkItemInFolders = async () => {
+  try {
+    const currentCode = route.query?.unique_item_codes || route.query?.unique_item_code
+    if (!currentCode) return
+
+    // Get all folders
+    const foldersRes = await getCatalogs({
+      market: state.market || 'rakuten',
+      need_count: 0
+    })
+    const folders = foldersRes?.data?.data?.list || []
+
+    // Check each folder for this item
+    for (const folder of folders) {
+      const itemsRes = await getItemList({
+        market: state.market || 'rakuten',
+        catalog_id: folder.catalog_id,
+        page: 1,
+        page_size: 1000
+      })
+      const items = itemsRes?.data?.data?.list || []
+      const decodedCode = decodeURIComponent(currentCode)
+      if (items.some(item => item.unique_item_code === decodedCode)) {
+        state.isItemInAnyFolder = true
+        return
+      }
+    }
+  } catch (e) {
+    console.error('[ERROR] Failed to check item in folders:', e)
+  }
+}
+checkItemInFolders()
+
+defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams', 'checkItemInFolders'])
 </script>
 <style lang="scss" scoped>
+.new-badge {
+  display: inline-block;
+  background-color: #f56c6c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
 .tab2 {
   &.active2 {
     background: #fff;

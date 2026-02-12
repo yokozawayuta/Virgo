@@ -1115,7 +1115,29 @@ export default defineComponent({
                 bool: scope.status?.price_track,
                 type: $t('$priceOmit'),
                 key: scope
-              })
+              }),
+              h(
+                'a',
+                {
+                  class: 'search-rank-btn',
+                  href: `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${state.market}&catalogId=${state.catalogId}&unique_item_code=${encodeURIComponent(scope.unique_item_code)}&tab=track`,
+                  onClick: (e) => {
+                    if (!e.ctrlKey && !e.metaKey) {
+                      e.preventDefault()
+                      router.push({
+                        name: 'itemKeywordAnalysis',
+                        query: {
+                          Cpage: state.market,
+                          catalogId: state.catalogId,
+                          unique_item_code: scope.unique_item_code,
+                          tab: 'track'
+                        }
+                      })
+                    }
+                  }
+                },
+                '検索順位'
+              )
             ])
           }
         },
@@ -1396,5 +1418,27 @@ export default defineComponent({
 .button-new-tag {
   height: 28px !important;
   padding: 7px !important;
+}
+
+:deep(.search-rank-btn) {
+  display: block;
+  background-color: #ffa042 !important;
+  color: #fff !important;
+  text-align: center;
+  border-radius: 5px;
+  padding: 4px 8px;
+  margin: 7px auto;
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none !important;
+  cursor: pointer;
+  box-shadow: 0 2px 2px rgb(0 0 0 / 40%);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 50%);
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #e8922e !important;
+    color: #fff !important;
+  }
 }
 </style>
