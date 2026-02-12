@@ -6,27 +6,58 @@
 import { defineComponent, onMounted } from 'vue'
 
 import { ElMessage } from 'element-plus'
+
+const RELOAD_GUARD_KEY = '__asset_reload_guard__'
+const RELOAD_GUARD_TTL_MS = 30 * 1000
+let isReloadScheduled = false
+
+function withCacheBust(url) {
+  const parsed = new URL(url, window.location.origin)
+  parsed.searchParams.set('__cb', `${Date.now()}`)
+  return parsed.toString()
+}
+
+function shouldAttemptReload(src) {
+  const now = Date.now()
+  try {
+    const raw = sessionStorage.getItem(RELOAD_GUARD_KEY)
+    if (!raw) {
+      sessionStorage.setItem(RELOAD_GUARD_KEY, JSON.stringify({ src, at: now }))
+      return true
+    }
+
+    const prev = JSON.parse(raw)
+    if (prev?.src === src && now - prev.at < RELOAD_GUARD_TTL_MS) {
+      return false
+    }
+
+    sessionStorage.setItem(RELOAD_GUARD_KEY, JSON.stringify({ src, at: now }))
+    return true
+  } catch {
+    return true
+  }
+}
+
+function reloadWithoutCache() {
+  const next = new URL(window.location.href)
+  next.searchParams.set('__reload_ts', `${Date.now()}`)
+  window.location.replace(next.toString())
+}
 /**
  * 判断js资源是否返回404状态码
  * @param url
  * @return {Promise<any>}
  */
-function isScript404(url) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('HEAD', url, false)
-
-    xhr.onreadystatechange = function () {
-      if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 404) {
-        resolve(true)
-        return
-      }
-
-      resolve(false)
-    }
-
-    xhr.send()
-  })
+async function isScript404(url) {
+  try {
+    const response = await fetch(withCacheBust(url), {
+      method: 'HEAD',
+      cache: 'no-store'
+    })
+    return response.status === 404
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -34,29 +65,36 @@ function isScript404(url) {
  * @param e
  */
 async function handleError(e) {
-  console.error('script resource load error....')
-
   const script = e.target
-  const SCRIPT = 'SCRIPT'
-  const tagName = script.tagName
-  const src = script.src
+  if (!(script instanceof HTMLScriptElement)) {
+    return
+  }
+
+  const src = script.src || ''
+  if (!src) {
+    return
+  }
+
+  const scriptUrl = new URL(src, window.location.origin)
+  const isSameOrigin = scriptUrl.origin === window.location.origin
+  const isAppAsset = scriptUrl.pathname.startsWith(process.env.BASEURL || '/')
+  if (!isSameOrigin || !isAppAsset || isReloadScheduled) {
+    return
+  }
 
   // js资源网络请求失败
-  if (SCRIPT === tagName && script.src.includes(`${process.env.BASEURL}`)) {
-    const bool = await isScript404(src)
-    if (!bool) {
-      return
-    }
-
-    ElMessage({
-      message: '新しいバージョンが見つかりました。アップグレード中....',
-      duration: 3000,
-      type: 'warning',
-      onClose: () => {
-        window.location.reload(true)
-      }
-    })
+  const isNotFound = await isScript404(src)
+  if (!isNotFound || !shouldAttemptReload(src)) {
+    return
   }
+
+  isReloadScheduled = true
+  ElMessage({
+    message: '新しいバージョンが見つかりました。アップグレード中....',
+    duration: 3000,
+    type: 'warning',
+    onClose: reloadWithoutCache
+  })
 }
 
 // 绑定事件
