@@ -96,7 +96,10 @@ function createAppAssetScriptErrorHandler(options = {}) {
       isReloadScheduled = true
       onUpgradeDetected({ reload: reloadWithoutCache, src })
     } catch (error) {
-      console.error('[app-asset-recovery] failed to process script load error', error)
+      console.error(
+        '[app-asset-recovery] failed to process script load error',
+        error
+      )
     }
   }
 
