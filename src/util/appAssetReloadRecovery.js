@@ -1,0 +1,109 @@
+const RELOAD_GUARD_KEY = '__asset_reload_guard__'
+const RELOAD_GUARD_TTL_MS = 30 * 1000
+
+function withCacheBust(url) {
+  const parsed = new URL(url, window.location.origin)
+  parsed.searchParams.set('__cb', `${Date.now()}`)
+  return parsed.toString()
+}
+
+function shouldAttemptReload(src) {
+  const now = Date.now()
+  try {
+    const raw = sessionStorage.getItem(RELOAD_GUARD_KEY)
+    if (!raw) {
+      sessionStorage.setItem(RELOAD_GUARD_KEY, JSON.stringify({ src, at: now }))
+      return true
+    }
+
+    const prev = JSON.parse(raw)
+    if (prev?.src === src && now - prev.at < RELOAD_GUARD_TTL_MS) {
+      return false
+    }
+
+    sessionStorage.setItem(RELOAD_GUARD_KEY, JSON.stringify({ src, at: now }))
+    return true
+  } catch {
+    return true
+  }
+}
+
+function reloadWithoutCache() {
+  const next = new URL(window.location.href)
+  next.searchParams.set('__reload_ts', `${Date.now()}`)
+  window.location.replace(next.toString())
+}
+
+async function isScript404(url) {
+  try {
+    const response = await fetch(withCacheBust(url), {
+      method: 'HEAD',
+      cache: 'no-store'
+    })
+    return response.status === 404
+  } catch {
+    return false
+  }
+}
+
+function isAppAssetScript(script, baseUrl) {
+  if (!(script instanceof HTMLScriptElement)) {
+    return false
+  }
+
+  const src = script.src || ''
+  if (!src) {
+    return false
+  }
+
+  const scriptUrl = new URL(src, window.location.origin)
+  const isSameOrigin = scriptUrl.origin === window.location.origin
+  const isAppAsset = scriptUrl.pathname.startsWith(baseUrl || '/')
+  return isSameOrigin && isAppAsset
+}
+
+/**
+ * App本体アセット(script)の読込失敗時に、404なら1回だけリロード復旧するハンドラを作成
+ * / 为 App 资源(script)加载失败创建处理器：若 404 则仅触发一次刷新恢复
+ * @param {{ baseUrl?: string, onUpgradeDetected?: ({ reload: () => void, src: string }) => void }} options
+ * @returns {(event: ErrorEvent) => void}
+ */
+function createAppAssetScriptErrorHandler(options = {}) {
+  const baseUrl = options.baseUrl || '/'
+  const onUpgradeDetected =
+    typeof options.onUpgradeDetected === 'function'
+      ? options.onUpgradeDetected
+      : ({ reload }) => reload()
+  let isReloadScheduled = false
+
+  async function processError(event) {
+    try {
+      if (isReloadScheduled) {
+        return
+      }
+
+      const script = event.target
+      if (!isAppAssetScript(script, baseUrl)) {
+        return
+      }
+
+      const src = script.src
+      const isNotFound = await isScript404(src)
+      if (!isNotFound || !shouldAttemptReload(src)) {
+        return
+      }
+
+      isReloadScheduled = true
+      onUpgradeDetected({ reload: reloadWithoutCache, src })
+    } catch (error) {
+      console.error('[app-asset-recovery] failed to process script load error', error)
+    }
+  }
+
+  return function handleAppAssetScriptError(event) {
+    // Keep handler signature void; errors are intentionally swallowed in processError.
+    void processError(event)
+  }
+}
+
+export { createAppAssetScriptErrorHandler }
