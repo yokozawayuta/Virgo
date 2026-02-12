@@ -6,6 +6,7 @@
 import { defineComponent, onMounted } from 'vue'
 
 import { ElMessage } from 'element-plus'
+import { $t } from '@/boot/i18n'
 
 const RELOAD_GUARD_KEY = '__asset_reload_guard__'
 const RELOAD_GUARD_TTL_MS = 30 * 1000
@@ -91,7 +92,7 @@ async function handleError(e) {
 
   isReloadScheduled = true
   ElMessage({
-    message: '新しいバージョンが見つかりました。アップグレード中....',
+    message: $t('$assetUpgradeInProgress'),
     duration: 3000,
     type: 'warning',
     onClose: reloadWithoutCache

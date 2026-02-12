@@ -21,6 +21,7 @@ export default {
   ...plan,
   ...agreement,
   $permissionDenied: '没有权限',
+  $assetUpgradeInProgress: '检测到新版本，正在升级中....',
   $condition: '详细显示条件',
   $result: '结果',
   $market: '市场',

@@ -22,6 +22,7 @@ export default {
   ...agreement,
   // 报错msg
   $permissionDenied: '権限がありません',
+  $assetUpgradeInProgress: '新しいバージョンが見つかりました。アップグレード中....',
   //
   $condition: '詳細表示条件',
   $result: '結果',
