@@ -44,9 +44,9 @@ function reloadWithoutCache() {
   window.location.replace(next.toString())
 }
 /**
- * 判断js资源是否返回404状态码
- * @param url
- * @return {Promise<any>}
+ * JSリソースが 404 を返したか判定する / 判断 JS 资源是否返回 404 状态码
+ * @param {string} url
+ * @returns {Promise<boolean>} 判定結果(Boolean) / 判断结果(Boolean)
  */
 async function isScript404(url) {
   try {
@@ -61,8 +61,9 @@ async function isScript404(url) {
 }
 
 /**
- * 处理错误函数
- * @param e
+ * エラー処理関数 / 错误处理函数
+ * @param {ErrorEvent} e
+ * @returns {Promise<void>}
  */
 async function handleError(e) {
   const script = e.target
@@ -82,7 +83,7 @@ async function handleError(e) {
     return
   }
 
-  // js资源网络请求失败
+  // JSリソースのネットワーク要求失敗 / JS 资源网络请求失败
   const isNotFound = await isScript404(src)
   if (!isNotFound || !shouldAttemptReload(src)) {
     return
@@ -97,7 +98,7 @@ async function handleError(e) {
   })
 }
 
-// 绑定事件
+// イベントを登録 / 绑定事件
 window.addEventListener('error', handleError, true)
 
 export default defineComponent({
