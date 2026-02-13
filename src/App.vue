@@ -22,6 +22,13 @@ export default defineComponent({
           type: 'warning',
           onClose: reload
         })
+      },
+      onUpgradeFailed: () => {
+        ElMessage({
+          message: $t('$assetUpgradeFailed'),
+          duration: 4000,
+          type: 'error'
+        })
       }
     })
 

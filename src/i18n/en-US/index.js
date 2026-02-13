@@ -23,6 +23,7 @@ export default {
   // Error messageπ
   $permissionDenied: 'Permission Denied',
   $assetUpgradeInProgress: 'A new version was found. Upgrading...',
+  $assetUpgradeFailed: 'Update failed',
   //
   $condition: 'Display Option',
   $result: 'Result',

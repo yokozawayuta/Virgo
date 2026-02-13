@@ -22,6 +22,7 @@ export default {
   ...agreement,
   $permissionDenied: '没有权限',
   $assetUpgradeInProgress: '检测到新版本，正在升级中....',
+  $assetUpgradeFailed: '更新失败',
   $condition: '详细显示条件',
   $result: '结果',
   $market: '市场',

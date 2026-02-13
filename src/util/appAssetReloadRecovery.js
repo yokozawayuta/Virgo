@@ -59,6 +59,24 @@ function shouldRetryMissingAssetReload(src, now) {
   }
 }
 
+function hasReachedReloadAttemptLimit(src, now) {
+  try {
+    const raw = sessionStorage.getItem(RELOAD_ATTEMPT_KEY)
+    const attempts = raw ? JSON.parse(raw) : {}
+    const current = attempts[src]
+    const firstAt = Number(current?.firstAt || 0)
+    const count = Number(current?.count || 0)
+
+    if (!firstAt || now - firstAt > RELOAD_ATTEMPT_WINDOW_MS) {
+      return false
+    }
+
+    return count >= MAX_RELOAD_ATTEMPTS_PER_SRC
+  } catch {
+    return false
+  }
+}
+
 function reloadWithoutCache() {
   const next = new URL(window.location.href)
   next.searchParams.set(RELOAD_TS_PARAM, `${Date.now()}`)
@@ -120,7 +138,7 @@ function isAppAssetScript(script, baseUrl) {
 /**
  * App本体アセット(script)の読込失敗時に、404なら1回だけリロード復旧するハンドラを作成
  * / 为 App 资源(script)加载失败创建处理器：若 404 则仅触发一次刷新恢复
- * @param {{ baseUrl?: string, onUpgradeDetected?: ({ reload: () => void, src: string }) => void }} options
+ * @param {{ baseUrl?: string, onUpgradeDetected?: ({ reload: () => void, src: string }) => void, onUpgradeFailed?: ({ src: string }) => void }} options
  * baseUrl supports absolute URL (e.g. https://ec.nint.jp) and path prefix (e.g. /v).
  * @returns {(event: ErrorEvent) => void}
  */
@@ -130,7 +148,12 @@ function createAppAssetScriptErrorHandler(options = {}) {
     typeof options.onUpgradeDetected === 'function'
       ? options.onUpgradeDetected
       : ({ reload }) => reload()
+  const onUpgradeFailed =
+    typeof options.onUpgradeFailed === 'function'
+      ? options.onUpgradeFailed
+      : () => {}
   let isReloadScheduled = false
+  const failedNotifiedSrcSet = new Set()
 
   async function processError(event) {
     try {
@@ -145,7 +168,19 @@ function createAppAssetScriptErrorHandler(options = {}) {
 
       const src = script.src
       const isNotFound = await isScript404(src)
-      if (!isNotFound || !shouldAttemptReload(src)) {
+      if (!isNotFound) {
+        return
+      }
+
+      const canReload = shouldAttemptReload(src)
+      if (!canReload) {
+        if (
+          hasReachedReloadAttemptLimit(src, Date.now()) &&
+          !failedNotifiedSrcSet.has(src)
+        ) {
+          failedNotifiedSrcSet.add(src)
+          onUpgradeFailed({ src })
+        }
         return
       }
 

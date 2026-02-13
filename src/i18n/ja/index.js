@@ -23,6 +23,7 @@ export default {
   // 报错msg
   $permissionDenied: '権限がありません',
   $assetUpgradeInProgress: '新しいバージョンが見つかりました。アップグレード中....',
+  $assetUpgradeFailed: '更新失敗しています',
   //
   $condition: '詳細表示条件',
   $result: '結果',
