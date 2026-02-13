@@ -36,6 +36,7 @@
                   {{ $t('$stat_search_btn') }}
                 </label>
               </div>
+              <p class="search-option-warning">{{ $t('$stat_search_option_warning') }}</p>
 
               <div class="grid-item-flex">
                 <el-input
@@ -757,6 +758,12 @@ export default {
 
 .keyword-option-container {
   width: 600px;
+}
+
+.search-option-warning {
+  color: red;
+  font-size: 12px;
+  margin: 5px 0;
 }
 
 .keyword-option-button {
