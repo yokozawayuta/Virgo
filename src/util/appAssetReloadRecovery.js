@@ -46,6 +46,19 @@ async function isScript404(url) {
   }
 }
 
+function normalizeBasePath(baseUrl) {
+  try {
+    const resolved = new URL(baseUrl || '/', window.location.origin)
+    const pathname = resolved.pathname || '/'
+    if (pathname === '/') {
+      return pathname
+    }
+    return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
+  } catch {
+    return '/'
+  }
+}
+
 function isAppAssetScript(script, baseUrl) {
   if (!(script instanceof HTMLScriptElement)) {
     return false
@@ -58,7 +71,8 @@ function isAppAssetScript(script, baseUrl) {
 
   const scriptUrl = new URL(src, window.location.origin)
   const isSameOrigin = scriptUrl.origin === window.location.origin
-  const isAppAsset = scriptUrl.pathname.startsWith(baseUrl || '/')
+  const normalizedBasePath = normalizeBasePath(baseUrl)
+  const isAppAsset = scriptUrl.pathname.startsWith(normalizedBasePath)
   return isSameOrigin && isAppAsset
 }
 
@@ -66,6 +80,7 @@ function isAppAssetScript(script, baseUrl) {
  * App本体アセット(script)の読込失敗時に、404なら1回だけリロード復旧するハンドラを作成
  * / 为 App 资源(script)加载失败创建处理器：若 404 则仅触发一次刷新恢复
  * @param {{ baseUrl?: string, onUpgradeDetected?: ({ reload: () => void, src: string }) => void }} options
+ * baseUrl supports absolute URL (e.g. https://ec.nint.jp) and path prefix (e.g. /v).
  * @returns {(event: ErrorEvent) => void}
  */
 function createAppAssetScriptErrorHandler(options = {}) {
