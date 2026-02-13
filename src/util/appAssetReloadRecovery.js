@@ -1,5 +1,8 @@
 const RELOAD_GUARD_KEY = '__asset_reload_guard__'
+const RELOAD_ATTEMPT_KEY = '__asset_reload_attempt__'
 const RELOAD_GUARD_TTL_MS = 30 * 1000
+const RELOAD_ATTEMPT_WINDOW_MS = 10 * 60 * 1000
+const MAX_RELOAD_ATTEMPTS_PER_SRC = 2
 const RELOAD_TS_PARAM = '__reload_ts'
 
 function withCacheBust(url) {
@@ -14,7 +17,7 @@ function shouldAttemptReload(src) {
     const raw = sessionStorage.getItem(RELOAD_GUARD_KEY)
     if (!raw) {
       sessionStorage.setItem(RELOAD_GUARD_KEY, JSON.stringify({ src, at: now }))
-      return true
+      return shouldRetryMissingAssetReload(src, now)
     }
 
     const prev = JSON.parse(raw)
@@ -23,9 +26,36 @@ function shouldAttemptReload(src) {
     }
 
     sessionStorage.setItem(RELOAD_GUARD_KEY, JSON.stringify({ src, at: now }))
-    return true
+    return shouldRetryMissingAssetReload(src, now)
   } catch {
     return !isRecentReloadAttempt(now)
+  }
+}
+
+function shouldRetryMissingAssetReload(src, now) {
+  try {
+    const raw = sessionStorage.getItem(RELOAD_ATTEMPT_KEY)
+    const attempts = raw ? JSON.parse(raw) : {}
+
+    Object.keys(attempts).forEach((key) => {
+      const firstAt = Number(attempts[key]?.firstAt || 0)
+      if (!firstAt || now - firstAt > RELOAD_ATTEMPT_WINDOW_MS) {
+        delete attempts[key]
+      }
+    })
+
+    const current = attempts[src]
+    const count = Number(current?.count || 0)
+    if (count >= MAX_RELOAD_ATTEMPTS_PER_SRC) {
+      return false
+    }
+
+    const firstAt = Number(current?.firstAt || now)
+    attempts[src] = { count: count + 1, firstAt }
+    sessionStorage.setItem(RELOAD_ATTEMPT_KEY, JSON.stringify(attempts))
+    return true
+  } catch {
+    return true
   }
 }
 
