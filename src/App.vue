@@ -43,8 +43,9 @@ export default defineComponent({
       document.body.appendChild(script)
     }
 
+    window.addEventListener('error', handleAppAssetScriptError, true)
+
     onMounted(() => {
-      window.addEventListener('error', handleAppAssetScriptError, true)
       loadChatbotScript()
     })
 
