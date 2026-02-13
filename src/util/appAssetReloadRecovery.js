@@ -1,5 +1,6 @@
 const RELOAD_GUARD_KEY = '__asset_reload_guard__'
 const RELOAD_GUARD_TTL_MS = 30 * 1000
+const RELOAD_TS_PARAM = '__reload_ts'
 
 function withCacheBust(url) {
   const parsed = new URL(url, window.location.origin)
@@ -24,14 +25,24 @@ function shouldAttemptReload(src) {
     sessionStorage.setItem(RELOAD_GUARD_KEY, JSON.stringify({ src, at: now }))
     return true
   } catch {
-    return true
+    return !isRecentReloadAttempt(now)
   }
 }
 
 function reloadWithoutCache() {
   const next = new URL(window.location.href)
-  next.searchParams.set('__reload_ts', `${Date.now()}`)
+  next.searchParams.set(RELOAD_TS_PARAM, `${Date.now()}`)
   window.location.replace(next.toString())
+}
+
+function isRecentReloadAttempt(now) {
+  try {
+    const current = new URL(window.location.href)
+    const lastReloadAt = Number(current.searchParams.get(RELOAD_TS_PARAM) || 0)
+    return lastReloadAt > 0 && now - lastReloadAt < RELOAD_GUARD_TTL_MS
+  } catch {
+    return false
+  }
 }
 
 async function isScript404(url) {

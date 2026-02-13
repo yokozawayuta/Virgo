@@ -12,7 +12,7 @@ import { createAppAssetScriptErrorHandler } from '@/util/appAssetReloadRecovery'
 
 export default defineComponent({
   name: 'App',
-  setup(prop, { emit }) {
+  setup() {
     const handleAppAssetScriptError = createAppAssetScriptErrorHandler({
       baseUrl: process.env.BASEURL || '/',
       onUpgradeDetected: ({ reload }) => {
