@@ -63,7 +63,6 @@
     >
       <div class="search-condition">
         <span class="title">{{ $t('$stat_search_key') }}</span>
-        <p class="search-option-warning">{{ $t('$stat_search_option_warning') }}</p>
         <div class="keyWord">
           <el-input
             v-model="keyword.key"
@@ -1019,12 +1018,6 @@ export default {
   vertical-align: middle;
   white-space: nowrap;
   width: 120px;
-}
-
-.search-option-warning {
-  color: red;
-  font-size: 12px;
-  margin: 5px 0;
 }
 
 .keyWord {
