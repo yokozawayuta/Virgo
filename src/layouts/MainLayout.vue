@@ -745,6 +745,8 @@ export default {
         initPdfButtonPositionManager()
       }, 500)
     })
+    const USER_INFO_REFRESH_MS = 30 * 60 * 1000
+    const USER_INFO_FETCHED_AT_KEY = 'userInfoFetchedAt'
 
     const url = computed(() => {
       return {
@@ -919,6 +921,7 @@ export default {
 
         // ログイン成功時に userInfo として保存する
         localStorage.setItem('userInfo', JSON.stringify(resData.info))
+        localStorage.setItem(USER_INFO_FETCHED_AT_KEY, String(Date.now()))
         // ログイン時間を記録
         localStorage.setItem('lastLoginTime', new Date().toISOString())
         window.dispatchEvent(new Event('authTokenSet'))
@@ -988,8 +991,36 @@ export default {
         const localStorageAuth = decodeURIComponent(
           escape(atob(localStorage.getItem('-htuaV2')))
         )
-        noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
-        handleAuth(JSON.parse(localStorageAuth).authData)
+        const parsedLocalStorageAuth = JSON.parse(localStorageAuth)
+        noticeMessage.value = parsedLocalStorageAuth.noticeMessage
+        handleAuth(parsedLocalStorageAuth.authData)
+
+        const userInfoFetchedAt = Number(
+          localStorage.getItem(USER_INFO_FETCHED_AT_KEY) || 0
+        )
+        const shouldRefreshUserInfo =
+          !localStorage.getItem('userInfo') ||
+          !Number.isFinite(userInfoFetchedAt) ||
+          Date.now() - userInfoFetchedAt >= USER_INFO_REFRESH_MS
+
+        if (shouldRefreshUserInfo) {
+          const userInfoAuthRes = await getAllAuthApi()
+          if (userInfoAuthRes?.data?.code === 20000) {
+            localStorage.setItem(
+              'userInfo',
+              JSON.stringify(userInfoAuthRes.data.data.info)
+            )
+            localStorage.setItem(USER_INFO_FETCHED_AT_KEY, String(Date.now()))
+          } else if (
+            !localStorage.getItem('userInfo') &&
+            parsedLocalStorageAuth?.authData?.info
+          ) {
+            localStorage.setItem(
+              'userInfo',
+              JSON.stringify(parsedLocalStorageAuth.authData.info)
+            )
+          }
+        }
 
         // ログイン時間が前月の場合、shop-dateRangeを自動更新
         const shouldUpdateDateRange = isLoginTimePreviousMonth()
