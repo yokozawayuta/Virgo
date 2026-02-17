@@ -7,6 +7,7 @@ import {
 
 import routes from './routes'
 
+import { getCatalogs, getItemList } from '@/api/item'
 import store from '@/store/index.js'
 
 // import { open, close } from '@/util/loading.js'
@@ -25,6 +26,78 @@ const createHistory = process.env.SERVER
   ? createWebHistory
   : createWebHashHistory
 
+const KEYWORD_ACCESS_CHECK_PAGE_SIZE = 1000
+
+const normalizeQueryValue = (value) => (Array.isArray(value) ? value[0] : value)
+
+const decodeQueryValue = (value) => {
+  const normalizedValue = normalizeQueryValue(value)
+  if (!normalizedValue) return ''
+  try {
+    return decodeURIComponent(normalizedValue)
+  } catch (e) {
+    return normalizedValue
+  }
+}
+
+const buildKeywordAnalysisFallbackQuery = (query = {}) =>
+  Object.fromEntries(
+    Object.entries({
+      Cpage: normalizeQueryValue(query.Cpage),
+      catalogId: normalizeQueryValue(query.catalogId),
+      unique_item_code:
+        normalizeQueryValue(query.unique_item_code) ||
+        normalizeQueryValue(query.unique_item_codes),
+      platform_shop_code: normalizeQueryValue(query.platform_shop_code),
+      item_code: normalizeQueryValue(query.item_code),
+      type_local: normalizeQueryValue(query.type_local)
+    }).filter(([, value]) => value !== undefined && value !== null && value !== '')
+  )
+
+const canAccessKeywordAnalysis = async (query = {}) => {
+  const market = normalizeQueryValue(query.Cpage) || 'rakuten'
+  const uniqueItemCode = decodeQueryValue(
+    normalizeQueryValue(query.unique_item_code) ||
+      normalizeQueryValue(query.unique_item_codes)
+  )
+  if (!uniqueItemCode) return false
+
+  const { data: folderRes } = await getCatalogs({
+    market,
+    need_count: 0
+  })
+  const folders = folderRes?.data?.list || []
+  if (!folders.length) return false
+
+  const routeCatalogId = normalizeQueryValue(query.catalogId)
+  const targetCatalogId =
+    routeCatalogId === undefined || routeCatalogId === null || routeCatalogId === ''
+      ? '0'
+      : String(routeCatalogId)
+
+  const targetFolders =
+    targetCatalogId !== '0'
+      ? folders.filter((folder) => String(folder.catalog_id) === targetCatalogId)
+      : folders
+
+  if (!targetFolders.length) return false
+
+  for (const folder of targetFolders) {
+    const { data: itemRes } = await getItemList({
+      market,
+      catalog_id: folder.catalog_id,
+      page: 1,
+      page_size: KEYWORD_ACCESS_CHECK_PAGE_SIZE
+    })
+    const items = itemRes?.data?.list || []
+    if (Array.isArray(items) && items.some((item) => item.unique_item_code === uniqueItemCode)) {
+      return true
+    }
+  }
+
+  return false
+}
+
 const Router = createRouter({
   scrollBehavior: () => ({ left: 0, top: 0 }),
   routes,
@@ -37,7 +110,7 @@ const Router = createRouter({
   )
 })
 // 路由守卫
-Router.beforeEach((to, from, next) => {
+Router.beforeEach(async (to, from, next) => {
   // open()
   if (to.meta.title) {
     document.title = to.meta.title + '- Nint'
@@ -47,7 +120,29 @@ Router.beforeEach((to, from, next) => {
   if (to.query.Cpage && !market.includes(to.query.Cpage)) {
     // close()
     next({ name: '404' })
+    return
   }
+
+  if (to.name === 'itemKeywordAnalysis') {
+    try {
+      const hasAccess = await canAccessKeywordAnalysis(to.query)
+      if (!hasAccess) {
+        next({
+          name: 'itemRankTrend',
+          query: buildKeywordAnalysisFallbackQuery(to.query)
+        })
+        return
+      }
+    } catch (e) {
+      console.error('[ERROR] keywordAnalysis access check failed:', e)
+      next({
+        name: 'itemRankTrend',
+        query: buildKeywordAnalysisFallbackQuery(to.query)
+      })
+      return
+    }
+  }
+
   next()
 })
 

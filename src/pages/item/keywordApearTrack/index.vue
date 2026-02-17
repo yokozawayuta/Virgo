@@ -277,7 +277,7 @@ export default defineComponent({
         }
         const { data: res } = await setKeywordTrack(payload)
         if (res?.code === RESPONSE_CODE_SUCCESS) {
-          ElMessage.success('キーワードを追加しました')
+          ElMessage.success('キーワードを追加しました。結果の反映まで1時間程度お待ちください。')
           ui.trackKeyword = ''
         } else {
           ElMessage.error(res?.message || '追加に失敗しました')

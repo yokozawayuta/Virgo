@@ -103,9 +103,7 @@
                       </el-form-item>
                       <div class="keyword-desc q-mt-sm text-grey-8" style="font-size: 12px; line-height: 1.5; margin-left: 120px;">
                         <div>{{ $t('$keywordAnalysisTrackDesc1') }}</div>
-                        <div>{{ $t('$keywordAnalysisTrackDesc2') }}</div>
                         <div>{{ $t('$keywordAnalysisTrackDesc3') }}</div>
-                        <div>{{ $t('$keywordAnalysisTrackDesc4') }}</div>
                       </div>
                     </el-col>
                   </el-row>
@@ -453,8 +451,11 @@ export default defineComponent({
       itemCount: 0,
       itemLimit: 500
     })
+    const TRACK_KEYWORD_MAX_LENGTH = 100
     const recommendTableRef = ref(null)
     const trackTableRef = ref(null)
+    const accessValidated = ref(false)
+    const accessDenied = ref(false)
 
     const splitGenre = (text) => {
       if (!text || typeof text !== 'string') return []
@@ -487,6 +488,7 @@ export default defineComponent({
         const query = { ...route.query, tab: tabName }
         router.replace({ query })
       }
+      if (!accessValidated.value || accessDenied.value) return
       if (tabName === 'track') {
         fetchTrackKeywords()
       } else if (tabName === 'recommend') {
@@ -502,6 +504,7 @@ export default defineComponent({
 
     // Watch for folder changes in track tab
     watch(() => ui.trackSelectedFolder, () => {
+      if (!accessValidated.value || accessDenied.value) return
       if (ui.activeTab === 'track') {
         fetchTrackKeywords()
       }
@@ -700,12 +703,6 @@ export default defineComponent({
         if (matchedFolder) {
           ui.selectedFolder = matchedFolder.value
           ui.trackSelectedFolder = matchedFolder.value
-        } else if (ui.folderOptions.length) {
-          ui.selectedFolder = ui.folderOptions[0].value
-          ui.trackSelectedFolder = ui.folderOptions[0].value
-        }
-        if (!matchedFolder && String(catalogIdFromRoute || '0') === '0') {
-          await checkItemInAnyFolder()
         }
       } catch (e) {
         // ignore
@@ -776,12 +773,56 @@ export default defineComponent({
       }
     }
 
+    const buildRedirectQuery = () =>
+      Object.fromEntries(
+        Object.entries({
+          Cpage: state.market,
+          catalogId: route.query?.catalogId,
+          unique_item_code: currentCode,
+          platform_shop_code: route.query?.platform_shop_code,
+          item_code: route.query?.item_code,
+          type_local: route.query?.type_local
+        }).filter(([, value]) => value !== undefined && value !== null && value !== '')
+      )
+
+    const redirectWhenItemNotTracked = () => {
+      accessDenied.value = true
+      ElMessage.warning($t('$keywordAnalysisAddItemFirst'))
+      router.replace({
+        name: state.form ? 'shopItemDetail' : 'itemRankTrend',
+        query: buildRedirectQuery()
+      })
+    }
+
+    const ensureTrackedItemAccess = async () => {
+      if (!decodeURIComponent(currentCode || '')) return false
+      if (!ui.folderOptions.length) return false
+
+      const catalogIdFromRoute = String(route.query?.catalogId || '0')
+      if (catalogIdFromRoute !== '0') {
+        const matchedFolder = ui.folderOptions.find(
+          (folder) => String(folder.value) === catalogIdFromRoute
+        )
+        if (!matchedFolder) return false
+
+        ui.selectedFolder = matchedFolder.value
+        ui.trackSelectedFolder = matchedFolder.value
+        await fetchItemsInFolder()
+        return ui.itemTrackedInFolder
+      }
+
+      await checkItemInAnyFolder()
+      return ui.itemTrackedInAnyFolder
+    }
+
     // Watch for folder changes
     watch(() => ui.selectedFolder, () => {
+      if (!accessValidated.value || accessDenied.value) return
       fetchItemsInFolder()
     })
 
     const fetchTrackKeywords = async () => {
+      if (!accessValidated.value || accessDenied.value) return
       if (!ui.trackSelectedFolder) return
       
       ui.trackLoading = true
@@ -817,6 +858,7 @@ export default defineComponent({
 
 
     const onSearchRecommend = async () => {
+      if (!accessValidated.value || accessDenied.value) return
       ui.recommendLoading = true
       try {
         // Ensure track keywords are loaded for checking is_traced
@@ -1062,6 +1104,12 @@ export default defineComponent({
 
         let keywords = rows.map((r) => r.keyword).filter(Boolean)
         const extra = (ui.trackKeyword || '').trim()
+        if (extra.length >= TRACK_KEYWORD_MAX_LENGTH) {
+          ElMessage.error(
+            $t('$keywordAnalysisKeywordTooLong', { max: TRACK_KEYWORD_MAX_LENGTH })
+          )
+          return
+        }
         if (extra) keywords = Array.from(new Set([extra, ...keywords]))
         
         if (!ui.trackSelectedFolder) {
@@ -1198,19 +1246,28 @@ export default defineComponent({
 
 
 
-    onMounted(() => {
+    onMounted(async () => {
       buildRecommendTable()
       buildTrackTable()
-      fetchItem()
-      fetchFolders().then(async () => {
-        // Run initial recommend search with empty keyword only if tab is recommend
-        if (ui.activeTab === 'recommend') {
-          onSearchRecommend()
-        }
-      })
+      await fetchFolders()
+
+      const hasAccess = await ensureTrackedItemAccess()
+      if (!hasAccess) {
+        redirectWhenItemNotTracked()
+        return
+      }
+
+      accessValidated.value = true
+      await fetchItem()
+      if (ui.activeTab === 'recommend') {
+        await onSearchRecommend()
+      } else if (ui.activeTab === 'track') {
+        await fetchTrackKeywords()
+      }
     })
 
     const windowReload = () => {
+      if (!accessValidated.value || accessDenied.value) return
       if (ui.activeTab === 'recommend') {
         onSearchRecommend()
       } else if (ui.activeTab === 'track') {
