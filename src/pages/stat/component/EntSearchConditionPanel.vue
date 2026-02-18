@@ -204,10 +204,10 @@ export default {
         brand_title: cloneDeep(props.condition.brand_title),
         brand_id: cloneDeep(props.condition.brand_id),
         // price_start と price_end は condition から読み込む
-        // price_start が 0 の場合は 0 を保持し、undefined/null の場合のみデフォルト値 0 を使用
+        // price_start が 0 の場合は 0 を保持し、undefined/null の場合のみ空文字を使用
         price_start: props.condition.price_start !== undefined && props.condition.price_start !== null 
           ? cloneDeep(props.condition.price_start) 
-          : 0,
+          : '',
         price_end: cloneDeep(props.condition.price_end),
         gender: cloneDeep(props.condition.gender),
         priceMaxDisabled: false,
@@ -591,7 +591,7 @@ export default {
         const res = await getDefaultMaxPrice(params)
 
         if (res.data.code === 20000) {
-          state.price_start = 0
+          state.price_start = ''
           state.price_end = Number(res.data.data.max_price)
           const computedPrice = Math.floor((state.price_end || 0) / 1000) * 100
           state.differ_price = computedPrice > 100 ? computedPrice : 100
@@ -634,7 +634,7 @@ export default {
           await getDefaultPrice()
         }
         if (oldVal === StatType.CATEGORY_PRICE) {
-          state.price_start = 0
+          state.price_start = ''
           state.price_end = ''
         }
         initConditionBeforeSearch()
@@ -699,8 +699,8 @@ export default {
         if (newVal !== undefined && newVal !== null) {
           state.price_start = newVal
         } else if (newVal === null || newVal === undefined) {
-          // null または undefined の場合は 0 に設定
-          state.price_start = 0
+          // null または undefined の場合は空文字に設定
+          state.price_start = ''
         }
       }
     )
