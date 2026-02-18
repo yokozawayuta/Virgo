@@ -42,7 +42,6 @@ const UI_TEXT = {
   AmazonV4: $t('$amazonV4'),
   AmazonV5: $t('$amazonV5'),
   UnKnownAlgorism: $t('$uiTextUnKnownAlgorism')
-
 }
 
 const CONDITION = {
