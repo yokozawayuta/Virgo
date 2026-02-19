@@ -268,6 +268,16 @@ export default {
       }
     }
 
+    /**
+     * ジャンル価格分布(type=7)では 最小価格 の空値を許容しない
+     * @return {void}
+     */
+    const normalizeCategoryPriceStart = () => {
+      if (state.tab !== StatType.CATEGORY_PRICE) return
+      const normalized = Number(state.condition.price_start)
+      state.condition.price_start = Number.isFinite(normalized) ? normalized : 0
+    }
+
     const isTag = computed(() => {
       return state.condition.tag_id
     })
@@ -482,6 +492,9 @@ export default {
         ...JSON.parse(decodeURIComponent(route.query.condition))
       }
     }
+
+    // 画面初期化処理中：最小価格を補正
+    normalizeCategoryPriceStart()
 
     state.condition.product_type = 'ent'
     
@@ -1005,6 +1018,7 @@ export default {
 
     function searchData(categoryArr) {
       switchTabForTagSearch()
+      normalizeCategoryPriceStart()
       saveConditionList(state.condition, key.value)
       // 現在のセッション条件も保存（タブ複製時に使用）
       try {

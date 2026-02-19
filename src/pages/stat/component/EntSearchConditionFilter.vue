@@ -506,6 +506,18 @@ export default {
       }
     )
 
+    // 渡ってきた 0 を確実に表示
+    watch(
+      () => props.condition.price_start,
+      (newVal) => {
+        if (newVal !== undefined && newVal !== null) {
+          state.price_start = newVal
+        } else {
+          state.price_start = ''
+        }
+      }
+    )
+
     return {
       ...toRefs(state),
       remoteMaker,
