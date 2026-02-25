@@ -375,8 +375,13 @@ export default {
       () => `${state.market}_ent_current_session_categoryArr_${state.tab}`
     )
     
+    // URL に date_start が含まれる場合は session を読まない（URL を唯一のソースにする）
+    const hasFullConditionInUrl = !!(route.query?.date_start)
+    
     // まず、現在のセッションから条件を読み込む（タブ複製時の最新条件）
-    const currentSessionCondition = localStorage.getItem(currentSessionKey.value)
+    const currentSessionCondition = hasFullConditionInUrl
+      ? null
+      : localStorage.getItem(currentSessionKey.value)
     let loadedCondition = {}
     if (currentSessionCondition) {
       try {
@@ -389,13 +394,15 @@ export default {
       }
     }
     
-    // セッションからcategoryArrも読み込む
-    const currentSessionCategoryArr = localStorage.getItem(currentSessionCategoryArrKey.value)
-    if (currentSessionCategoryArr) {
-      try {
-        state.categoryArr = JSON.parse(currentSessionCategoryArr)
-      } catch (e) {
-        console.warn('Failed to parse current session categoryArr', e)
+    // セッションからcategoryArrも読み込む（URL に十分な条件がある場合は読まない）
+    if (!hasFullConditionInUrl) {
+      const currentSessionCategoryArr = localStorage.getItem(currentSessionCategoryArrKey.value)
+      if (currentSessionCategoryArr) {
+        try {
+          state.categoryArr = JSON.parse(currentSessionCategoryArr)
+        } catch (e) {
+          console.warn('Failed to parse current session categoryArr', e)
+        }
       }
     }
     
