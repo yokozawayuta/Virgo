@@ -501,7 +501,7 @@ export default {
 }
 
 .search-option-warning {
-  color: red;
+  color: #616161;
   font-size: 12px;
   margin: 5px 0;
 }
