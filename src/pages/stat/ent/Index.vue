@@ -614,6 +614,7 @@ export default {
         isComparisonActive: params.isComparisonActive,
 
         maker_title: params.maker_title,
+        maker_id: params.maker_id,
         shop_title: params.shop_title,
         unique_shop_code: params.unique_shop_code,
         brand_title: params.brand_title,

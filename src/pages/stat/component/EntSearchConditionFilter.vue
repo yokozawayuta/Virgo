@@ -195,6 +195,7 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       maker_title: props.condition.maker_title,
+      maker_id: props.condition.maker_id,
       shop_title: props.condition.shop_title,
       unique_shop_code: props.condition.unique_shop_code,
       brand_title: props.condition.brand_title,
@@ -239,7 +240,8 @@ export default {
       state.makerLoading = true
       const params = {
         keyword: value.trim(),
-        market: props.market === 'amazon' ? 'amazontree' : props.market
+        market: props.market === 'amazon' ? 'amazontree' : props.market,
+        need_id: 1
       }
       state.makerOptions = []
       searchMaker(params)
@@ -248,9 +250,10 @@ export default {
             const list = res.data.data.list
             list.forEach((item) => {
               state.makerOptions.push({
-                label: item,
-                value: item,
-                inner: setHightLight(item, value.trim())
+                label: item.maker_title,
+                value: item.maker_title,
+                id: item.maker_id,
+                inner: setHightLight(item.maker_title, value.trim())
               })
             })
           }
@@ -262,6 +265,7 @@ export default {
 
     function clearMakerValue() {
       state.maker_title = ''
+      state.maker_id = ''
     }
 
     // shop search
@@ -314,6 +318,8 @@ export default {
     }
 
     function updateMakerValue(val) {
+      const target = state.makerOptions.find((item) => item.value === val)
+      state.maker_id = target ? target.id : ''
       onChangeFilterState()
     }
 
@@ -464,6 +470,7 @@ export default {
       () => props.condition,
       () => {
         state.maker_title = props.condition.maker_title
+        state.maker_id = props.condition.maker_id
         state.shop_title = props.condition.shop_title
         state.brand_title = props.condition.brand_title
         // price_start と price_end を正しく更新
@@ -484,6 +491,15 @@ export default {
       (newVal) => {
         if (newVal !== undefined) {
           state.maker_title = newVal
+        }
+      }
+    )
+
+    watch(
+      () => props.condition.maker_id,
+      (newVal) => {
+        if (newVal !== undefined) {
+          state.maker_id = newVal
         }
       }
     )

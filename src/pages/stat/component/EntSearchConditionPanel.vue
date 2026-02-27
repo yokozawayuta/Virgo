@@ -199,6 +199,7 @@ export default {
 
         // フィルタのパラメータ
         maker_title: cloneDeep(props.condition.maker_title),
+        maker_id: cloneDeep(props.condition.maker_id),
         shop_title: cloneDeep(props.condition.shop_title),
         unique_shop_code: cloneDeep(props.condition.unique_shop_code),
         brand_title: cloneDeep(props.condition.brand_title),
@@ -303,6 +304,7 @@ export default {
 
     function handleChangeFilterState(val) {
       state.maker_title = val.maker_title
+      state.maker_id = val.maker_id
       state.shop_title = val.shop_title
       state.unique_shop_code = val.unique_shop_code
       state.brand_title = val.brand_title
@@ -761,6 +763,7 @@ export default {
 
       // フィルタのパラメータをクリア
       state.maker_title = ''
+      state.maker_id = ''
       state.shop_title = ''
       state.unique_shop_code = ''
       state.brand_title = ''
