@@ -67,6 +67,7 @@
                     {{ $t('$stat_search_btn') }}
                   </label>
                 </div>
+                <p class="search-option-warning">{{ $t('$stat_search_option_warning') }}</p>
 
                 <div class="grid-item-flex">
                   <el-input
@@ -497,6 +498,12 @@ export default {
   touch-action: manipulation;
   vertical-align: middle;
   white-space: nowrap;
+}
+
+.search-option-warning {
+  color: #616161;
+  font-size: 12px;
+  margin: 5px 0;
 }
 
 .bold {

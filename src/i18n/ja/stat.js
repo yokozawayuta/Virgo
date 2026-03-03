@@ -324,6 +324,7 @@ export default {
     '特定製品を表示したい場合、キーワード・JANを入力ください',
   $stat_placholder_item: '特定商品を表示したい場合、キーワードを入力ください',
   $stat_search_btn: '検索オプション',
+  $stat_search_option_warning: '検索オプションを含む検索では、月初7日までは当月のデータが集計・表示対象に含まれません。',
   $stat_search: '検索',
   $stat_key_like: '全部キーワードを含む',
   $stat_key_placholder: '製品名、ブランド名、JAN、ASIN',
