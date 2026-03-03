@@ -329,6 +329,7 @@ export default {
     'Enter keywords or JAN code to display specific products.',
   $stat_placholder_item: 'Enter keywords to display specific items.',
   $stat_search_btn: 'Search Options',
+  $stat_search_option_warning: 'When searching with search options, data for the current month will not be included in the aggregation or display until after the 7th of the month.',
   $stat_search: 'Search',
   $stat_key_like: 'Include All Keywords',
   $stat_key_placholder: 'Product Name, Brand Name, JAN, ASIN',
