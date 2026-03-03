@@ -695,7 +695,7 @@ export default {
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称
-        maker_id: prop.condition?.maker_id, // maker ID from search-maker
+        maker_id: prop.condition?.maker_id, // makerID
         price_start: prop.condition?.price_start,
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
