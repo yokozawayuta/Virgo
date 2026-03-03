@@ -321,6 +321,7 @@ export default {
   $stat_placholder_jan: '如要显示特定产品，请输入关键词或JAN',
   $stat_placholder_item: '如要显示特定商品，请输入关键词',
   $stat_search_btn: '搜索选项',
+  $stat_search_option_warning: '使用搜索选项进行搜索时，每月7日之前当月数据不会被纳入汇总和显示范围。',
   $stat_search: '搜索',
   $stat_key_like: '包含所有关键词',
   $stat_key_placholder: '产品名、品牌名、JAN、ASIN',
