@@ -3,7 +3,7 @@
     ref="panelRef"
     class="ai-assistant"
     aria-label="AIアシスタント"
-    :style="{ width: widthStyle }"
+    :style="{ width: widthStyle, height: panelHeightStyle }"
     :class="{ 'is-hover': isHover }"
   >
     <div
@@ -114,6 +114,10 @@ const lineTop = ref(0)
 const lineTopStyle = computed(() => `${lineTop.value}px`)
 const lineHeight = ref(0)
 const lineHeightStyle = computed(() => `${lineHeight.value}px`)
+const panelHeight = ref(null)
+const panelHeightStyle = computed(() =>
+  panelHeight.value ? `${panelHeight.value}px` : null
+)
 const bodyRef = ref(null)
 const inputText = ref('')
 const messages = ref([
@@ -181,6 +185,12 @@ const getHeaderFooterHeights = () => {
   }
 }
 
+const getPanelBottomOffset = (panel) => {
+  const rawOffset = getComputedStyle(panel).getPropertyValue('--ai-panel-bottom-offset')
+  const parsedOffset = Number.parseFloat(rawOffset)
+  return Number.isFinite(parsedOffset) ? parsedOffset : 0
+}
+
 const updateLineMetrics = () => {
   const panel = panelRef.value
   if (!panel) return
@@ -189,9 +199,19 @@ const updateLineMetrics = () => {
   const rawLeft = Math.round(rect.left - RESIZE_LINE_OFFSET)
   const maxLeft = Math.max(0, window.innerWidth - RESIZE_LINE_WIDTH)
   lineLeft.value = Math.min(maxLeft, Math.max(0, rawLeft))
-  const maxHeight = Math.max(0, window.innerHeight - headerHeight - footerHeight)
+  const maxHeight = Math.max(0, window.innerHeight - headerHeight)
   lineTop.value = Math.max(0, Math.round(headerHeight))
   lineHeight.value = Math.round(maxHeight)
+  if (window.matchMedia(`(max-width: ${RESIZE_DISABLE_WIDTH}px)`).matches) {
+    panelHeight.value = null
+    return
+  }
+  const panelTop = Math.max(0, Math.round(rect.top))
+  const panelBottomOffset = getPanelBottomOffset(panel)
+  panelHeight.value = Math.max(
+    0,
+    Math.round(window.innerHeight - panelTop - footerHeight - panelBottomOffset)
+  )
 }
 
 const startResize = () => {
@@ -266,6 +286,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .ai-assistant {
+  --ai-panel-bottom-offset: 56px;
   align-self: flex-start;
   background: #f6f8fc;
   border: 1px solid #e2e7f0;
@@ -301,7 +322,7 @@ onBeforeUnmount(() => {
   left: 0;
   position: fixed;
   top: 0;
-  width: 14px;
+  width: 8px;
   z-index: 3;
 }
 
@@ -351,7 +372,8 @@ onBeforeUnmount(() => {
   background: linear-gradient(180deg, #f6f8fc 0%, #eef2f9 100%);
   border: 1px solid #e6ebf5;
   border-radius: 12px;
-  min-height: 320px;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   padding: 14px 12px;
 }
@@ -546,6 +568,7 @@ onBeforeUnmount(() => {
     min-width: 0;
     position: static;
     width: 100% !important;
+    height: auto !important;
   }
 
   .ai-resize-handle {
