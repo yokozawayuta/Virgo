@@ -15,124 +15,127 @@
       @initializeMonthOption="initializeMonthOption"
     />
     <div class="right-content">
-      <div class="stat-breadCrumb">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="
-              index > allCategoryClickAble && index < breadCrumb.length - 2
-                ? 'blue'
-                : ''
-            "
-            @click="
-              index > allCategoryClickAble && index < breadCrumb.length - 2
-                ? clickBreadcrumb(item)
-                : ''
-            "
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
-      <div class="b-flex-between stat-tab-content">
-        <div class="b-flex">
-          <div
-            v-for="item in tabList"
-            :key="item.type"
-            :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-            @click="switchTab1(item.type, $event)"
-          >
-            <i :class="item.icon" class="b-mr-5"></i>
-            {{ item.name }}
-            <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
-          </div>
-        </div>
-        <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
-      </div>
-      <div class="tab-content" v-if="tabList.length > 0">
-        <div class="mainBox">
-          <EntSearchConditionPanel
-            v-if="isFinished"
-            ref="entSearchConditionPanelRef"
-            :tab="tab"
-            :condition="condition"
-            :market="market"
-            :genreMenuData="genreMenuData"
-            :initialGenreData="getInitialGenreData()"
-            :initialTagData="getInitialTagData()"
-            :monthList="monthOption"
-            :authVisibleMap="conditionRef.authVisibleMap"
-            :breadCrumb="breadCrumb"
-            @changeCondition="changeCondition('getData', $event)"
-            @comparisonActivated="handleComparisonActivated"
-            @setCondition="setCondition($event)"
-            @setPanelConditionBeforeSearch="handleisSetPanelCondition"
-            @updateAlgorithm="updateAlgorithm"
-          />
-          <div>
-            <ScaleIndex
-              v-if="tab === StatType.SCALE"
-              :condition="condition"
-              @research="handleResearch"
-              ref="scaleRef"
-            ></ScaleIndex>
-            <Trend
-              v-if="tab === StatType.TREND"
-              :condition="condition"
-              ref="trendRef"
-            ></Trend>
-            <HotShop
-              v-if="tab === StatType.SHOP"
-              :condition="condition"
-              ref="hotShopRef"
-              @switchTab="changeTabFromShopToScale"
-            ></HotShop>
-            <CategoryPrice
-              v-if="tab === StatType.CATEGORY_PRICE"
-              :condition="condition"
-              ref="priceRef"
-            ></CategoryPrice>
-            <JanHotItem
-              v-if="
-                tab === StatType.JAN_ASIN_HOT_ITEM &&
-                (market === 'rakuten' || market === 'yahoo')
+      <div class="stat-main">
+        <div class="stat-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="
+                index > allCategoryClickAble && index < breadCrumb.length - 2
+                  ? 'blue'
+                  : ''
               "
+              @click="
+                index > allCategoryClickAble && index < breadCrumb.length - 2
+                  ? clickBreadcrumb(item)
+                  : ''
+              "
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+        <div class="b-flex-between stat-tab-content">
+          <div class="b-flex">
+            <div
+              v-for="item in tabList"
+              :key="item.type"
+              :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+              @click="switchTab1(item.type, $event)"
+            >
+              <i :class="item.icon" class="b-mr-5"></i>
+              {{ item.name }}
+              <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+            </div>
+          </div>
+          <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
+        </div>
+        <div class="tab-content" v-if="tabList.length > 0">
+          <div class="mainBox">
+            <EntSearchConditionPanel
+              v-if="isFinished"
+              ref="entSearchConditionPanelRef"
+              :tab="tab"
               :condition="condition"
-              ref="janItemRef"
-              @refresh="refresh($event)"
-            ></JanHotItem>
-            <AsinHotItem
-              v-if="tab === StatType.JAN_ASIN_HOT_ITEM && market === 'amazon'"
-              :condition="condition"
-              ref="asinItemRef"
-              @refresh="refresh($event)"
-            ></AsinHotItem>
-            <HotItem
-              v-if="tab === StatType.HOT_ITEM"
-              :condition="condition"
-              system="ent"
-              ref="hotItemRef"
-              @callback="switchTab(StatType.SCALE, $event)"
-              @refresh="refresh($event)"
-            ></HotItem>
-            <template v-if="isTagGroup">
-              <MakerScale
-                v-if="tab === StatType.MAKER_SCALE && !isTag"
+              :market="market"
+              :genreMenuData="genreMenuData"
+              :initialGenreData="getInitialGenreData()"
+              :initialTagData="getInitialTagData()"
+              :monthList="monthOption"
+              :authVisibleMap="conditionRef.authVisibleMap"
+              :breadCrumb="breadCrumb"
+              @changeCondition="changeCondition('getData', $event)"
+              @comparisonActivated="handleComparisonActivated"
+              @setCondition="setCondition($event)"
+              @setPanelConditionBeforeSearch="handleisSetPanelCondition"
+              @updateAlgorithm="updateAlgorithm"
+            />
+            <div>
+              <ScaleIndex
+                v-if="tab === StatType.SCALE"
                 :condition="condition"
-                :isEnt="true"
                 @research="handleResearch"
-                ref="makerScaleRef"
-              ></MakerScale>
-              <MakerTrend
-                v-if="tab === StatType.MAKER_TREND && !isTag"
+                ref="scaleRef"
+              ></ScaleIndex>
+              <Trend
+                v-if="tab === StatType.TREND"
                 :condition="condition"
-                :isEnt="true"
-                ref="makerTrendRef"
-              ></MakerTrend>
-            </template>
+                ref="trendRef"
+              ></Trend>
+              <HotShop
+                v-if="tab === StatType.SHOP"
+                :condition="condition"
+                ref="hotShopRef"
+                @switchTab="changeTabFromShopToScale"
+              ></HotShop>
+              <CategoryPrice
+                v-if="tab === StatType.CATEGORY_PRICE"
+                :condition="condition"
+                ref="priceRef"
+              ></CategoryPrice>
+              <JanHotItem
+                v-if="
+                  tab === StatType.JAN_ASIN_HOT_ITEM &&
+                  (market === 'rakuten' || market === 'yahoo')
+                "
+                :condition="condition"
+                ref="janItemRef"
+                @refresh="refresh($event)"
+              ></JanHotItem>
+              <AsinHotItem
+                v-if="tab === StatType.JAN_ASIN_HOT_ITEM && market === 'amazon'"
+                :condition="condition"
+                ref="asinItemRef"
+                @refresh="refresh($event)"
+              ></AsinHotItem>
+              <HotItem
+                v-if="tab === StatType.HOT_ITEM"
+                :condition="condition"
+                system="ent"
+                ref="hotItemRef"
+                @callback="switchTab(StatType.SCALE, $event)"
+                @refresh="refresh($event)"
+              ></HotItem>
+              <template v-if="isTagGroup">
+                <MakerScale
+                  v-if="tab === StatType.MAKER_SCALE && !isTag"
+                  :condition="condition"
+                  :isEnt="true"
+                  @research="handleResearch"
+                  ref="makerScaleRef"
+                ></MakerScale>
+                <MakerTrend
+                  v-if="tab === StatType.MAKER_TREND && !isTag"
+                  :condition="condition"
+                  :isEnt="true"
+                  ref="makerTrendRef"
+                ></MakerTrend>
+              </template>
+            </div>
           </div>
         </div>
       </div>
+      <AiAssistantPanel />
     </div>
     <BrandAnalysisDialog ref="dialogRef" />
   </div>
@@ -168,6 +171,7 @@ import Trend from './trend/TrendIndex'
 
 import { $t } from '@/boot/i18n'
 import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
+import AiAssistantPanel from '@/components/AiAssistantPanel.vue'
 import PdfExportButton from '@/components/PdfExportButton.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
@@ -191,6 +195,7 @@ export default {
     MakerScale,
     MakerTrend,
     BrandAnalysisDialog,
+    AiAssistantPanel,
     SelectedModeRadio,
     ConditionInitializer,
     EntSearchConditionPanel,
@@ -1299,6 +1304,23 @@ export default {
 
 .stat-tab-content {
   line-height: 44px;
+}
+
+.right-content {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+}
+
+.stat-main {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (width <= 1100px) {
+  .right-content {
+    flex-direction: column;
+  }
 }
 
 @media (width >= 1px) {
