@@ -309,16 +309,15 @@ import { defineComponent, toRefs, reactive, onMounted, computed, ref, watch, nex
 import { useRouter, useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
-import { getItemInfo, getCatalogs, getItemList, getItemTrendDetail, getKeywordRecommend, setKeywordTrack, getItemKeywordTrackList, delKeywordTrack, addCatalog, RESPONSE_CODE_SUCCESS, noticeItems } from '@/api/item'
-import { getAllParentTitle } from '@/api/genre'
-import { ConditionFrame, NButton, ChartFrame, ResultFrame, NTable } from '@/components/'
 
+import { getAllParentTitle } from '@/api/genre'
+import { getItemInfo, getCatalogs, getItemList, getItemTrendDetail, getKeywordRecommend, setKeywordTrack, getItemKeywordTrackList, delKeywordTrack, addCatalog, RESPONSE_CODE_SUCCESS, noticeItems } from '@/api/item'
+import { $t } from '@/boot/i18n'
+import { ConditionFrame, NButton, ChartFrame, ResultFrame, NTable } from '@/components/'
+import Calculation from '@/components/Calculation'
 import CreateFolderModal from '@/components/form/CreateFolderModal.vue'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
-import Calculation from '@/components/Calculation'
 import { initDate } from '@/pages/shop/commonJs/date.js'
-
-import { $t } from '@/boot/i18n'
 import { numFormat, downloadCsv, downloadExcel } from '@/util/'
 
 export default defineComponent({
@@ -858,7 +857,7 @@ export default defineComponent({
               const isTraced = (it.is_traced ?? false) || trackedKeywords.has(keyword)
 
               return {
-                keyword: keyword,
+                keyword,
                 trend: '',
                 last30_sales: pick('last_30_days_sales', 'last30_days_sales', 'last_30_sales'),
                 last30_num: pick('last_30_days_num', 'last30_days_num', 'last_30_num'),

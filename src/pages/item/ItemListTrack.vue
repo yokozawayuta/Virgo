@@ -200,10 +200,10 @@ import { useRouter, useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 
 import dayjs from 'dayjs'
+import { ElMessage } from 'element-plus'
 
 import { getItemList, getKeywordTrackList, delKeywordTrack, RESPONSE_CODE_SUCCESS } from '@/api/item'
 import { $t } from '@/boot/i18n'
-import { ElMessage } from 'element-plus'
 import {
   ChartFrame,
   NTable,
