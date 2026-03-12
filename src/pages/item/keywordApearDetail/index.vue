@@ -114,13 +114,13 @@
 <script>
 import { defineComponent, reactive, toRefs, onMounted, ref, computed, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
+
 import * as echarts from 'echarts'
 
 import { getItemInfo, getItemTrendDetail, getItemKeywordTrackList, getKeywordTrackMetrics } from '@/api/item'
 import { ConditionFrame, ChartFrame, ResultFrame, NButton } from '@/components/'
-import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import Calculation from '@/components/Calculation'
-
+import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import { initDate } from '@/pages/shop/commonJs/date.js'
 import { downloadCsv, downloadExcel } from '@/util/'
 

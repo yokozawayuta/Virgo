@@ -49,8 +49,8 @@
 import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { $t } from '@/boot/i18n'
 import { getCatalogs, getItemList } from '@/api/item'
+import { $t } from '@/boot/i18n'
 import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import ItemListTab from '@/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from '@/components/pages/item/trackFromItemList/Search.vue'
