@@ -37,13 +37,21 @@ export default defineComponent({
       console.error(`[chatbot-element] script load failed: ${src}`)
     }
 
+    function getCacheVersion() {
+      const now = new Date()
+      return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`
+    }
+
     function loadChatbotScript() {
       const script = document.createElement('script')
       script.type = 'module'
+
+      const version = getCacheVersion();
+
       if (process.env.ENV === 'prod' || process.env.ENV === 'pre') {
-        script.src = 'https://d14ifumrc50y8y.cloudfront.net/chatbot-element.js'
+        script.src = `https://d14ifumrc50y8y.cloudfront.net/chatbot-element.js?v=${version}`
       } else {
-        script.src = 'https://di8go1g6kfsza.cloudfront.net/chatbot-element.js'
+        script.src = `https://di8go1g6kfsza.cloudfront.net/chatbot-element.js?v=${version}`
       }
       // chatbot scriptのエラーはアセット復旧処理と分離する
       script.onerror = handleChatbotScriptError
