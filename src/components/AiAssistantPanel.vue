@@ -3,7 +3,7 @@
     ref="panelRef"
     class="ai-assistant"
     aria-label="AIアシスタント"
-    :style="{ width: widthStyle, height: panelHeightStyle }"
+    :style="{ width: widthStyle, height: panelHeightStyle, top: panelTopOffsetStyle }"
     :class="{ 'is-hover': isHover }"
   >
     <div
@@ -21,71 +21,100 @@
       @pointerenter="isHover = true"
       @pointerleave="isHover = false"
     ></div>
-    <div class="ai-assistant__header">
-      <div class="ai-assistant__title">
-        <span class="ai-dot"></span>
-        <span>チャット</span>
+    <header class="ai-chat-header">
+      <div class="ai-chat-title">
+        <q-icon name="fas fa-robot" size="14px" aria-hidden="true" />
+        <span>AIアシスタント</span>
       </div>
-    </div>
-    <div ref="bodyRef" class="ai-body">
-      <div class="ai-chat">
-        <div
-          v-for="message in messages"
-          :key="message.id"
-          class="ai-message"
-          :class="message.role === 'user' ? 'is-user' : 'is-ai'"
-        >
-          <div v-if="message.role === 'ai'" class="ai-message__avatar">AI</div>
-          <div class="ai-message__bubble" :class="{ 'is-typing': message.typing }">
-            <template v-if="message.typing">
-              <span></span>
-              <span></span>
-              <span></span>
-            </template>
-            <template v-else>
-              <div class="ai-message__meta">
-                {{ message.role === 'user' ? 'あなた' : 'AIアシスタント' }}
-              </div>
-              <p v-for="(line, index) in message.text" :key="index">{{ line }}</p>
-              <div v-if="message.card" class="ai-message__card">
-                <div class="ai-message__title">{{ message.card.title }}</div>
-                <ul class="ai-bullets">
-                  <li v-for="(bullet, index) in message.card.bullets" :key="index">
-                    {{ bullet }}
-                  </li>
-                </ul>
-              </div>
-              <div v-if="message.grid" class="ai-message__grid">
-                <template v-for="(row, index) in message.grid" :key="index">
-                  <div>{{ row[0] }}</div>
-                  <div>{{ row[1] }}</div>
-                </template>
-              </div>
-            </template>
-          </div>
+      <button type="button" class="ai-header-action">
+        <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
+        <span>AIでデータを要約する</span>
+        <q-tooltip>
+          このページ上のグラフや表のデータについて、AIで要約を行います。
+        </q-tooltip>
+      </button>
+    </header>
+
+    <div ref="bodyRef" class="ai-messages">
+      <div
+        v-for="message in messages"
+        :key="message.id"
+        class="ai-message"
+        :class="message.role === 'user' ? 'is-user' : 'is-ai'"
+      >
+        <div class="ai-message__bubble" :class="{ 'is-typing': message.typing }">
+          <template v-if="message.typing">
+            <span></span>
+            <span></span>
+            <span></span>
+          </template>
+          <template v-else>
+            <p v-for="(line, index) in message.text" :key="index">{{ line }}</p>
+            <div v-if="message.card" class="ai-message__card">
+              <div class="ai-message__title">{{ message.card.title }}</div>
+              <ul class="ai-bullets">
+                <li v-for="(bullet, index) in message.card.bullets" :key="index">
+                  {{ bullet }}
+                </li>
+              </ul>
+            </div>
+            <div v-if="message.grid" class="ai-message__grid">
+              <template v-for="(row, index) in message.grid" :key="index">
+                <div>{{ row[0] }}</div>
+                <div>{{ row[1] }}</div>
+              </template>
+            </div>
+          </template>
         </div>
       </div>
     </div>
-    <div class="ai-suggestions">
-      <button type="button" class="ai-chip" @click="sendMessage('価格帯別売上構成を詳しく')">
-        価格帯別売上構成を詳しく
-      </button>
-      <button type="button" class="ai-chip" @click="sendMessage('ヒートマップで可視化して')">
-        ヒートマップで可視化して
-      </button>
-      <button type="button" class="ai-chip" @click="sendMessage('低価格帯減少の原因分析')">
-        低価格帯減少の原因分析
-      </button>
-    </div>
-    <div class="ai-input">
-      <input
-        v-model="inputText"
-        type="text"
-        placeholder="AIアシスタントへメッセージを送る"
-        @keydown.enter.prevent="sendMessage()"
-      />
-      <button type="button" class="ai-send" @click="sendMessage()">送信</button>
-    </div>
+    <footer class="ai-footer">
+      <div class="ai-input">
+        <textarea
+          ref="inputRef"
+          v-model="inputText"
+          placeholder="このページのデータについて質問する"
+          rows="1"
+          @input="resizeInput"
+          @keydown.meta.enter.prevent="sendMessage()"
+          @keydown.ctrl.enter.prevent="sendMessage()"
+        ></textarea>
+        <button type="button" class="ai-send" aria-label="送信" @click="sendMessage()">
+          <q-icon name="fas fa-paper-plane" size="12px" aria-hidden="true" />
+        </button>
+      </div>
+      <div class="ai-suggestions-wrap">
+        <button
+          type="button"
+          class="ai-suggestions-nav is-left"
+          :disabled="!canScrollSuggestionsLeft"
+          aria-label="候補を左へ"
+          @click="scrollSuggestions(-1)"
+        >
+          <q-icon name="fas fa-chevron-left" size="10px" aria-hidden="true" />
+        </button>
+        <div ref="suggestionsRef" class="ai-suggestions" @scroll="updateSuggestionScrollState">
+          <button type="button" class="ai-chip" @click="sendMessage('価格帯別売上構成を詳しく')">
+            価格帯別売上構成を詳しく
+          </button>
+          <button type="button" class="ai-chip" @click="sendMessage('ヒートマップで可視化して')">
+            ヒートマップで可視化して
+          </button>
+          <button type="button" class="ai-chip" @click="sendMessage('低価格帯減少の原因分析')">
+            低価格帯減少の原因分析
+          </button>
+        </div>
+        <button
+          type="button"
+          class="ai-suggestions-nav is-right"
+          :disabled="!canScrollSuggestionsRight"
+          aria-label="候補を右へ"
+          @click="scrollSuggestions(1)"
+        >
+          <q-icon name="fas fa-chevron-right" size="10px" aria-hidden="true" />
+        </button>
+      </div>
+    </footer>
   </aside>
 </template>
 
@@ -93,7 +122,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const PANEL_DEFAULT_WIDTH = 380
-const PANEL_MIN_WIDTH = 300
+const PANEL_MIN_WIDTH = 340
+const PANEL_MAX_WIDTH = 560
 const PANEL_MAX_RATIO = 0.6
 const RESIZE_DISABLE_WIDTH = 1100
 const RESIZE_LINE_OFFSET = 6
@@ -103,6 +133,9 @@ const FOOTER_SELECTOR = '.footer, q-footer, [role="contentinfo"]'
 const NOT_FOUND_INDEX = -1
 const INSERT_ONLY = 0
 const MESSAGE_ID_STEP = 1
+const SUGGESTION_SCROLL_RATIO = 0.65
+const SUGGESTION_SCROLL_MIN_STEP = 120
+const INPUT_MAX_HEIGHT = 90
 
 const panelRef = ref(null)
 const isHover = ref(false)
@@ -118,7 +151,13 @@ const panelHeight = ref(null)
 const panelHeightStyle = computed(() =>
   panelHeight.value ? `${panelHeight.value}px` : null
 )
+const panelTopOffset = ref(0)
+const panelTopOffsetStyle = computed(() => `${panelTopOffset.value}px`)
 const bodyRef = ref(null)
+const inputRef = ref(null)
+const suggestionsRef = ref(null)
+const canScrollSuggestionsLeft = ref(false)
+const canScrollSuggestionsRight = ref(false)
 const inputText = ref('')
 const messages = ref([
   {
@@ -177,10 +216,15 @@ let cleanup = null
 const getHeaderFooterHeights = () => {
   const header = document.querySelector(HEADER_SELECTOR)
   const footer = document.querySelector(FOOTER_SELECTOR)
-  const headerHeight = header ? header.getBoundingClientRect().height : 0
+  const headerRect = header ? header.getBoundingClientRect() : null
+  const headerHeight = headerRect ? headerRect.height : 0
+  const headerVisibleHeight = headerRect
+    ? Math.max(0, Math.min(window.innerHeight, headerRect.bottom) - Math.max(0, headerRect.top))
+    : 0
   const footerHeight = footer ? footer.getBoundingClientRect().height : 0
   return {
     headerHeight,
+    headerVisibleHeight,
     footerHeight
   }
 }
@@ -195,22 +239,22 @@ const updateLineMetrics = () => {
   const panel = panelRef.value
   if (!panel) return
   const rect = panel.getBoundingClientRect()
-  const { headerHeight, footerHeight } = getHeaderFooterHeights()
+  const { headerVisibleHeight, footerHeight } = getHeaderFooterHeights()
+  panelTopOffset.value = Math.max(0, Math.round(headerVisibleHeight))
   const rawLeft = Math.round(rect.left - RESIZE_LINE_OFFSET)
   const maxLeft = Math.max(0, window.innerWidth - RESIZE_LINE_WIDTH)
   lineLeft.value = Math.min(maxLeft, Math.max(0, rawLeft))
-  const maxHeight = Math.max(0, window.innerHeight - headerHeight)
-  lineTop.value = Math.max(0, Math.round(headerHeight))
+  const maxHeight = Math.max(0, window.innerHeight - panelTopOffset.value)
+  lineTop.value = panelTopOffset.value
   lineHeight.value = Math.round(maxHeight)
   if (window.matchMedia(`(max-width: ${RESIZE_DISABLE_WIDTH}px)`).matches) {
     panelHeight.value = null
     return
   }
-  const panelTop = Math.max(0, Math.round(rect.top))
   const panelBottomOffset = getPanelBottomOffset(panel)
   panelHeight.value = Math.max(
     0,
-    Math.round(window.innerHeight - panelTop - footerHeight - panelBottomOffset)
+    Math.round(window.innerHeight - panelTopOffset.value - footerHeight - panelBottomOffset)
   )
 }
 
@@ -221,7 +265,8 @@ const startResize = () => {
 
   const parent = panel.parentElement
   const parentRect = parent.getBoundingClientRect()
-  const maxWidth = Math.max(PANEL_MIN_WIDTH, Math.floor(parentRect.width * PANEL_MAX_RATIO))
+  const ratioLimitedWidth = Math.max(PANEL_MIN_WIDTH, Math.floor(parentRect.width * PANEL_MAX_RATIO))
+  const maxWidth = Math.min(PANEL_MAX_WIDTH, ratioLimitedWidth)
 
   const onMove = (moveEvent) => {
     const nextWidth = Math.round(parentRect.right - moveEvent.clientX)
@@ -259,6 +304,39 @@ const addMessage = (message) => {
   }
 }
 
+const updateSuggestionScrollState = () => {
+  const suggestions = suggestionsRef.value
+  if (!suggestions) {
+    canScrollSuggestionsLeft.value = false
+    canScrollSuggestionsRight.value = false
+    return
+  }
+  const maxScrollLeft = suggestions.scrollWidth - suggestions.clientWidth
+  canScrollSuggestionsLeft.value = suggestions.scrollLeft > 1
+  canScrollSuggestionsRight.value = suggestions.scrollLeft < maxScrollLeft - 1
+}
+
+const scrollSuggestions = (direction) => {
+  const suggestions = suggestionsRef.value
+  if (!suggestions) return
+  const scrollStep = Math.max(
+    SUGGESTION_SCROLL_MIN_STEP,
+    Math.round(suggestions.clientWidth * SUGGESTION_SCROLL_RATIO)
+  )
+  suggestions.scrollBy({
+    left: direction * scrollStep,
+    behavior: 'smooth'
+  })
+  window.setTimeout(updateSuggestionScrollState, 220)
+}
+
+const resizeInput = () => {
+  const input = inputRef.value
+  if (!input) return
+  input.style.height = 'auto'
+  input.style.height = `${Math.min(input.scrollHeight, INPUT_MAX_HEIGHT)}px`
+}
+
 const sendMessage = (text) => {
   const content = (text ?? inputText.value).trim()
   if (!content) return
@@ -269,17 +347,24 @@ const sendMessage = (text) => {
     text: [content]
   })
   inputText.value = ''
+  resizeInput()
   scrollToBottom()
 }
 
 onMounted(() => {
   updateLineMetrics()
+  updateSuggestionScrollState()
+  resizeInput()
+  window.addEventListener('scroll', updateLineMetrics, { passive: true })
+  window.addEventListener('resize', updateSuggestionScrollState)
   window.addEventListener('resize', updateLineMetrics)
   scrollToBottom()
 })
 
 onBeforeUnmount(() => {
   if (cleanup) cleanup()
+  window.removeEventListener('scroll', updateLineMetrics)
+  window.removeEventListener('resize', updateSuggestionScrollState)
   window.removeEventListener('resize', updateLineMetrics)
 })
 </script>
@@ -287,20 +372,16 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .ai-assistant {
   --ai-panel-bottom-offset: 56px;
+  --ai-content-padding-right: 12px;
+  --ai-content-padding-left: 20px;
   align-self: flex-start;
-  background: #f6f8fc;
-  border: 1px solid #e2e7f0;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgb(18 38 63 / 10%);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 60%;
-  min-width: 300px;
+  max-width: 560px;
+  min-width: 340px;
   overflow: hidden;
-  padding: 12px 12px 12px 20px;
   position: sticky;
-  top: 90px;
 }
 
 .ai-resize-handle {
@@ -343,45 +424,58 @@ onBeforeUnmount(() => {
   background: #2f7cff;
 }
 
-.ai-assistant__header {
-  align-items: center;
+.ai-messages {
   display: flex;
-  justify-content: space-between;
-  padding: 2px 4px;
-}
-
-.ai-assistant__title {
-  align-items: center;
-  color: #1f2a44;
-  display: flex;
-  font-size: 14px;
-  font-weight: 700;
-  gap: 8px;
-}
-
-.ai-dot {
-  background: linear-gradient(135deg, #6ad7ff 0%, #5b6bff 100%);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px rgb(90 125 255 / 15%);
-  display: inline-block;
-  height: 10px;
-  width: 10px;
-}
-
-.ai-body {
-  background: linear-gradient(180deg, #f6f8fc 0%, #eef2f9 100%);
-  border: 1px solid #e6ebf5;
-  border-radius: 12px;
   flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  padding: 14px 12px;
-}
-
-.ai-chat {
-  display: flex;
   flex-direction: column;
   gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px var(--ai-content-padding-right) 0 var(--ai-content-padding-left);
+}
+
+.ai-chat-header {
+  align-items: center;
+  background: #f6f8fc;
+  border-bottom: 1px solid #e2e7f0;
+  color: #1f2a44;
+  display: flex;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  justify-content: space-between;
+  letter-spacing: 0.02em;
+  min-height: 50px;
+  padding: 0 var(--ai-content-padding-right) 0 var(--ai-content-padding-left);
+}
+
+.ai-chat-title {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.ai-header-action {
+  align-items: center;
+  background: #1f8a63;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 6px;
+  padding: 8px 12px;
+}
+
+.ai-footer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 0 var(--ai-content-padding-right) 12px var(--ai-content-padding-left);
 }
 
 .ai-message {
@@ -394,17 +488,8 @@ onBeforeUnmount(() => {
   justify-content: flex-end;
 }
 
-.ai-message__avatar {
-  align-items: center;
-  background: linear-gradient(135deg, #2f7cff 0%, #6a4dff 100%);
-  border-radius: 10px;
-  color: #fff;
-  display: flex;
-  font-size: 12px;
-  font-weight: 700;
-  height: 30px;
-  justify-content: center;
-  width: 30px;
+.ai-message.is-ai {
+  gap: 0;
 }
 
 .ai-message__bubble {
@@ -424,15 +509,12 @@ onBeforeUnmount(() => {
   max-width: 70%;
 }
 
-.ai-message__meta {
-  color: #6c7a94;
-  font-size: 10px;
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-
-.ai-message.is-user .ai-message__meta {
-  color: rgb(255 255 255 / 75%);
+.ai-message.is-ai .ai-message__bubble {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  max-width: 100%;
+  padding: 0;
 }
 
 .ai-message__bubble p {
@@ -505,10 +587,55 @@ onBeforeUnmount(() => {
   animation-delay: 0.4s;
 }
 
+.ai-suggestions-wrap {
+  position: relative;
+}
+
 .ai-suggestions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 30px;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.ai-suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.ai-suggestions-nav {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dbe3f1;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgb(28 40 64 / 12%);
+  color: #2b3b5c;
+  cursor: pointer;
+  display: inline-flex;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  z-index: 1;
+}
+
+.ai-suggestions-nav.is-left {
+  left: 0;
+}
+
+.ai-suggestions-nav.is-right {
+  right: 0;
+}
+
+.ai-suggestions-nav:disabled {
+  cursor: default;
+  opacity: 0.35;
 }
 
 .ai-chip {
@@ -517,8 +644,10 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   color: #2b3b5c;
   cursor: pointer;
-  font-size: 12px;
-  padding: 6px 10px;
+  flex: 0 0 auto;
+  font-size: 13px;
+  padding: 8px 12px;
+  white-space: nowrap;
 }
 
 .ai-input {
@@ -531,23 +660,31 @@ onBeforeUnmount(() => {
   padding: 8px;
 }
 
-.ai-input input {
+.ai-input textarea {
   border: 0;
   color: #2b3b5c;
   flex: 1;
   font-size: 12px;
+  line-height: 1.5;
+  max-height: calc(1.5em * 5);
+  min-height: 1.5em;
   outline: none;
+  overflow-y: auto;
+  resize: none;
 }
 
 .ai-send {
+  align-items: center;
   background: #2f7cff;
   border: 0;
   border-radius: 8px;
   color: #fff;
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 10px;
+  display: inline-flex;
+  height: 30px;
+  justify-content: center;
+  padding: 0;
+  width: 30px;
 }
 
 @keyframes pulse {
