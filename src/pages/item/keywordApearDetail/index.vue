@@ -339,8 +339,8 @@ export default defineComponent({
       nextTick(() => {
         try {
           if (window.trends && window.trends.embed && gtRef.value) {
-            const conf = { comparisonItem: [{ keyword: kw, geo: 'JP', time: 'now 1-d' }], category: 0, property: '' }
-            const extras = { exploreQuery: `q=${encodeURIComponent(kw)}&date=now%201-d&geo=JP&hl=ja`, guestPath: 'https://trends.google.co.jp:443/trends/embed/' }
+            const conf = { comparisonItem: [{ keyword: kw, geo: 'JP', time: 'now 1-m' }], category: 0, property: '' }
+            const extras = { exploreQuery: `q=${encodeURIComponent(kw)}&date=now%201-m&geo=JP&hl=ja`, guestPath: 'https://trends.google.co.jp:443/trends/embed/' }
             if (window.trends.embed.renderExploreWidgetTo) {
               window.trends.embed.renderExploreWidgetTo(gtRef.value, 'TIMESERIES', conf, extras)
             } else if (window.trends.embed.renderExploreWidget) {
