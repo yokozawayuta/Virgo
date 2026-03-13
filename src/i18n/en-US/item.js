@@ -217,6 +217,7 @@ export default {
   $keywordAnalysisInputOrSelectKeyword: 'Enter a tracking keyword or select from the list',
   $keywordAnalysisKeywordTooLong: 'Please enter a keyword under {max} characters',
   $keywordAnalysisKeywordAdded: 'Keyword added',
+  $keywordAnalysisKeywordAlreadyTracked: 'This keyword is already tracked',
   $keywordAnalysisSelectKeywordToDelete: 'Please select keywords to delete',
   $keywordAnalysisDeletedKeywords: 'Deleted {count} keywords',
   $keywordAnalysisDeleteFailed: 'Failed to delete',

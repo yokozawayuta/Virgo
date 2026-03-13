@@ -209,6 +209,7 @@ export default {
   $keywordAnalysisInputOrSelectKeyword: '请输入追踪关键词或从列表中选择',
   $keywordAnalysisKeywordTooLong: '请输入少于{max}个字符的关键词',
   $keywordAnalysisKeywordAdded: '关键词已添加',
+  $keywordAnalysisKeywordAlreadyTracked: '该关键词已在追踪中',
   $keywordAnalysisSelectKeywordToDelete: '请选择要删除的关键词',
   $keywordAnalysisDeletedKeywords: '已删除{count}个关键词',
   $keywordAnalysisDeleteFailed: '删除失败',

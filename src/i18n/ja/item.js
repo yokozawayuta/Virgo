@@ -221,6 +221,7 @@ export default {
   $keywordAnalysisKeywordTooLong: 'キーワードは{max}文字未満で入力してください',
   $keywordAnalysisKeywordAdded:
     'キーワードを追加しました。結果の反映まで1時間程度お待ちください。',
+  $keywordAnalysisKeywordAlreadyTracked: '追跡済みのキーワードです',
   $keywordAnalysisSelectKeywordToDelete: '削除するキーワードを選択してください',
   $keywordAnalysisDeletedKeywords: '{count}件のキーワードを削除しました',
   $keywordAnalysisDeleteFailed: '削除に失敗しました',

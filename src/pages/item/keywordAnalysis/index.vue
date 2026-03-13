@@ -476,6 +476,21 @@ export default defineComponent({
     const accessValidated = ref(false)
     const accessDenied = ref(false)
 
+    const hasKeywordTrackFailure = (failure) => {
+      if (failure === null || failure === undefined) return false
+      if (typeof failure === 'number') return failure !== 0
+      if (typeof failure === 'string') {
+        const trimmed = failure.trim()
+        if (trimmed === '' || trimmed === '0') return false
+        return true
+      }
+      if (Array.isArray(failure)) return failure.length > 0
+      if (typeof failure === 'object') {
+        return Object.keys(failure).length > 0
+      }
+      return Boolean(failure)
+    }
+
     const splitGenre = (text) => {
       if (!text || typeof text !== 'string') return []
       const parts = text
@@ -1158,7 +1173,12 @@ export default defineComponent({
         const { data: res } = await setKeywordTrack(payload)
         console.info('[DEBUG] RESP /api/item/set-keyword-track:', res)
         if (res?.code === RESPONSE_CODE_SUCCESS) {
-          ElMessage.success($t('$keywordAnalysisKeywordAdded'))
+          const failure = res?.data?.failure
+          if (hasKeywordTrackFailure(failure)) {
+            ElMessage.warning($t('$keywordAnalysisKeywordAlreadyTracked'))
+          } else {
+            ElMessage.success($t('$keywordAnalysisKeywordAdded'))
+          }
            ui.trackKeyword = ''
 
           // If on recommend tab, switch to track tab
