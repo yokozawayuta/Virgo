@@ -13,28 +13,32 @@
     @loadSaveData="loadSaveData"
   >
     <div class="condition-flex">
-      <EntSearchConditionBasic
-        :condition="state"
-        :market="market"
-        :tab="localTab"
-        :genreMenuData="genreMenuData"
-        :initialGenreData="genreData"
-        :initialTagData="tagData"
-        :monthList="monthList"
-        @onChangeBasicState="handleChangeBasicState"
-        @onMonthlyReset="handleMonthlyReset"
-        ref="basicRef"
-        @onComparisonActivated="handleComparisonActivated"
-      />
-      <EntSearchConditionFilter
-        :tab="localTab"
-        :condition="condition"
-        :priceMaxDisabled="priceMaxDisabled"
-        :entConditionPanelPriceEnd="price_end"
-        :authVisibleMap="authVisibleMap"
-        :market="market"
-        @onChangeFilterState="handleChangeFilterState"
-      />
+      <div class="condition-col">
+        <EntSearchConditionBasic
+          :condition="state"
+          :market="market"
+          :tab="localTab"
+          :genreMenuData="genreMenuData"
+          :initialGenreData="genreData"
+          :initialTagData="tagData"
+          :monthList="monthList"
+          @onChangeBasicState="handleChangeBasicState"
+          @onMonthlyReset="handleMonthlyReset"
+          ref="basicRef"
+          @onComparisonActivated="handleComparisonActivated"
+        />
+      </div>
+      <div class="condition-col">
+        <EntSearchConditionFilter
+          :tab="localTab"
+          :condition="condition"
+          :priceMaxDisabled="priceMaxDisabled"
+          :entConditionPanelPriceEnd="price_end"
+          :authVisibleMap="authVisibleMap"
+          :market="market"
+          @onChangeFilterState="handleChangeFilterState"
+        />
+      </div>
     </div>
 
     <EntSearchConditionDetail
@@ -205,8 +209,8 @@ export default {
         brand_id: cloneDeep(props.condition.brand_id),
         // price_start と price_end は condition から読み込む
         // price_start が 0 の場合は 0 を保持し、undefined/null の場合のみ空文字を使用
-        price_start: props.condition.price_start !== undefined && props.condition.price_start !== null 
-          ? cloneDeep(props.condition.price_start) 
+        price_start: props.condition.price_start !== undefined && props.condition.price_start !== null
+          ? cloneDeep(props.condition.price_start)
           : '',
         price_end: cloneDeep(props.condition.price_end),
         gender: cloneDeep(props.condition.gender),
@@ -611,8 +615,8 @@ export default {
       if (props.tab === '7') {
         // tab复制时，如果已经有价格值，则不重置
         // price_end 有值说明已经设置过价格，不应该重置
-        const hasExistingPrice = props.condition.price_end !== undefined && 
-                                 props.condition.price_end !== null && 
+        const hasExistingPrice = props.condition.price_end !== undefined &&
+                                 props.condition.price_end !== null &&
                                  props.condition.price_end !== ''
         if (!hasExistingPrice) {
           await getDefaultPrice()
@@ -826,6 +830,14 @@ export default {
 <style scoped>
 .condition-flex {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
+  min-width: 0;
+}
+
+.condition-col {
+  flex: 1 1 520px;
+  max-width: 100%;
+  min-width: 0;
 }
 </style>

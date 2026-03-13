@@ -2,7 +2,7 @@
   <SearchConditonFrame @onSearch="handleSearch" @onReset="handleClear">
     <div class="search-condition-frame">
       <div class="standard-params">
-        <Toggle>
+        <Toggle :fullWidth="true">
           <template #title>{{ $t('$standardParams') }}</template>
           <template #content>
             <div class="standard-params-content">
@@ -456,11 +456,14 @@ export default {
   display: flex;
   flex-wrap: wrap;
   gap: 50px;
+  min-width: 0;
 }
 
 .standard-params-content {
   display: flex;
+  flex-wrap: wrap;
   gap: 30px;
+  min-width: 0;
 }
 
 .keyword-option-container {
@@ -511,11 +514,15 @@ export default {
 }
 
 .form-col-lg {
-  width: 300px;
+  flex: 1 1 300px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .form-col-md {
-  width: 200px;
+  flex: 1 1 200px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .field-wrapper {

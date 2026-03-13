@@ -14,6 +14,14 @@
     />
     <div class="right-content">
       <div class="stat-main">
+        <!-- PDFエクスポートボタン -->
+        <div class="pdf-export-container">
+          <PdfExportButton
+            target-selector=".main-content"
+            :filename="pdfFilename"
+            :include-csv="true"
+          />
+        </div>
         <div class="stat-breadCrumb">
           <template v-for="(item, index) in breadCrumb" :key="index">
             <span class="split" v-if="index !== 0">></span>
@@ -112,15 +120,6 @@
         </div>
       </div>
       <AiAssistantPanel />
-    </div>
-
-    <!-- PDFエクスポートボタン -->
-    <div class="pdf-export-container">
-      <PdfExportButton
-        target-selector=".main-content"
-        :filename="pdfFilename"
-        :include-csv="true"
-      />
     </div>
   </div>
 </template>
@@ -778,7 +777,24 @@ export default {
 }
 
 .stat-tab-content {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
   line-height: 44px;
+}
+
+.stat-tab-content > .b-flex {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+.stat-tab-content > :last-child {
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .right-content {
@@ -790,6 +806,7 @@ export default {
 .stat-main {
   flex: 1;
   min-width: 0;
+  position: relative;
 }
 
 @media (width <= 1100px) {
@@ -822,9 +839,16 @@ export default {
 }
 
 .pdf-export-container {
-  position: fixed;
-  right: 20px;
+  display: flex;
+  height: 0;
+  justify-content: flex-end;
+  pointer-events: none;
+  position: sticky;
   top: 110px;
-  z-index: 1000;
+  z-index: 20;
+}
+
+.pdf-export-container :deep(.pdf-export-container-wrapper) {
+  pointer-events: auto;
 }
 </style>
