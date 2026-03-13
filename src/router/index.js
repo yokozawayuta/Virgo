@@ -9,6 +9,11 @@ import routes from './routes'
 
 import { getCatalogs, getItemList } from '@/api/item'
 import store from '@/store/index.js'
+import {
+  buildKeywordAnalysisQuery,
+  KEYWORD_ANALYSIS_TOKEN_QUERY_KEY,
+  resolveKeywordAnalysisQuery
+} from '@/util/keywordAnalysisToken'
 
 // import { open, close } from '@/util/loading.js'
 /*
@@ -40,25 +45,28 @@ const decodeQueryValue = (value) => {
   }
 }
 
-const buildKeywordAnalysisFallbackQuery = (query = {}) =>
-  Object.fromEntries(
+const buildKeywordAnalysisFallbackQuery = (query = {}) => {
+  const resolvedQuery = resolveKeywordAnalysisQuery(query)
+  return Object.fromEntries(
     Object.entries({
-      Cpage: normalizeQueryValue(query.Cpage),
-      catalogId: normalizeQueryValue(query.catalogId),
+      Cpage: normalizeQueryValue(resolvedQuery.Cpage) || normalizeQueryValue(query.Cpage),
+      catalogId: normalizeQueryValue(resolvedQuery.catalogId),
       unique_item_code:
-        normalizeQueryValue(query.unique_item_code) ||
-        normalizeQueryValue(query.unique_item_codes),
-      platform_shop_code: normalizeQueryValue(query.platform_shop_code),
-      item_code: normalizeQueryValue(query.item_code),
-      type_local: normalizeQueryValue(query.type_local)
+        normalizeQueryValue(resolvedQuery.unique_item_code) ||
+        normalizeQueryValue(resolvedQuery.unique_item_codes),
+      platform_shop_code: normalizeQueryValue(resolvedQuery.platform_shop_code),
+      item_code: normalizeQueryValue(resolvedQuery.item_code),
+      type_local: normalizeQueryValue(resolvedQuery.type_local)
     }).filter(([, value]) => value !== undefined && value !== null && value !== '')
   )
+}
 
 const canAccessKeywordAnalysis = async (query = {}) => {
-  const market = normalizeQueryValue(query.Cpage) || 'rakuten'
+  const resolvedQuery = resolveKeywordAnalysisQuery(query)
+  const market = normalizeQueryValue(resolvedQuery.Cpage) || 'rakuten'
   const uniqueItemCode = decodeQueryValue(
-    normalizeQueryValue(query.unique_item_code) ||
-      normalizeQueryValue(query.unique_item_codes)
+    normalizeQueryValue(resolvedQuery.unique_item_code) ||
+      normalizeQueryValue(resolvedQuery.unique_item_codes)
   )
   if (!uniqueItemCode) return false
 
@@ -69,7 +77,7 @@ const canAccessKeywordAnalysis = async (query = {}) => {
   const folders = folderRes?.data?.list || []
   if (!folders.length) return false
 
-  const routeCatalogId = normalizeQueryValue(query.catalogId)
+  const routeCatalogId = normalizeQueryValue(resolvedQuery.catalogId)
   const targetCatalogId =
     routeCatalogId === undefined || routeCatalogId === null || routeCatalogId === ''
       ? '0'
@@ -117,13 +125,42 @@ Router.beforeEach(async (to, from, next) => {
   }
   store.commit('example/resetError')
   const market = ['rakuten', 'yahoo', 'amazon']
-  if (to.query.Cpage && !market.includes(to.query.Cpage)) {
+  const keywordAnalysisQuery =
+    to.name === 'itemKeywordAnalysis'
+      ? resolveKeywordAnalysisQuery(to.query)
+      : null
+  const routeMarket = normalizeQueryValue(
+    keywordAnalysisQuery?.Cpage || to.query.Cpage
+  )
+  if (routeMarket && !market.includes(routeMarket)) {
     // close()
     next({ name: '404' })
     return
   }
 
   if (to.name === 'itemKeywordAnalysis') {
+    const tokenizedQuery = buildKeywordAnalysisQuery(keywordAnalysisQuery || to.query)
+    const incomingToken = normalizeQueryValue(
+      to.query?.[KEYWORD_ANALYSIS_TOKEN_QUERY_KEY]
+    )
+    const targetToken = normalizeQueryValue(
+      tokenizedQuery?.[KEYWORD_ANALYSIS_TOKEN_QUERY_KEY]
+    )
+    const hasOnlyToken = Object.keys(to.query || {}).every(
+      (key) => key === KEYWORD_ANALYSIS_TOKEN_QUERY_KEY
+    )
+    if (
+      Object.keys(tokenizedQuery).length > 0 &&
+      (!incomingToken || !hasOnlyToken || incomingToken !== targetToken)
+    ) {
+      next({
+        name: 'itemKeywordAnalysis',
+        query: tokenizedQuery,
+        replace: true
+      })
+      return
+    }
+
     try {
       const hasAccess = await canAccessKeywordAnalysis(to.query)
       if (!hasAccess) {

@@ -39,6 +39,10 @@ import { useStore } from 'vuex'
 import { $t } from '@/boot/i18n'
 import Render from '@/components/pages/item/RenderOld'
 import { toCamelize } from '@/util'
+import {
+  buildKeywordAnalysisQuery,
+  resolveKeywordAnalysisQuery
+} from '@/util/keywordAnalysisToken'
 
 export default defineComponent({
   name: 'itemBreadcrumb',
@@ -63,13 +67,37 @@ export default defineComponent({
   setup(props) {
     const router = useRouter()
     const route = useRoute()
-    const market = route.query?.Cpage || 'rakuten'
+    const market =
+      resolveKeywordAnalysisQuery(route.query).Cpage ||
+      route.query?.Cpage ||
+      'rakuten'
 
     const langStore = useStore()
 
     const linkTo = (name, param) => {
-      const market = route.query?.Cpage || 'rakuten'
+      const market =
+        resolveKeywordAnalysisQuery(route.query).Cpage ||
+        route.query?.Cpage ||
+        'rakuten'
       if (name !== '') {
+        if (name === 'itemKeywordAnalysis') {
+          let query = {}
+          if (param?.token) {
+            query = { token: param.token }
+          } else if (param?.unique_item_code || param?.unique_item_codes) {
+            query = buildKeywordAnalysisQuery({
+              Cpage: market,
+              ...param,
+              tab: param?.tab || 'track'
+            })
+          }
+          router.push({
+            name,
+            state: { ...param, Cpage: market },
+            query
+          })
+          return
+        }
         router.push({
           name,
           state: { ...param, Cpage: market },
@@ -92,6 +120,7 @@ export default defineComponent({
     }
 
     const init = () => {
+      const resolvedKeywordAnalysisQuery = resolveKeywordAnalysisQuery(route.query)
       const historyCatalogId =
         history.state?.catalogId !== 0
           ? history.state?.catalogId
@@ -367,8 +396,8 @@ export default defineComponent({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'itemListItem',
               linkParam: {
-                catalogId: route.query?.catalogId
-                  ? route.query?.catalogId
+                catalogId: resolvedKeywordAnalysisQuery?.catalogId
+                  ? resolvedKeywordAnalysisQuery?.catalogId
                   : historyCatalogId,
                 catalogTitle: historyCatalogTitle
               },
@@ -510,10 +539,17 @@ export default defineComponent({
             {
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'itemKeywordAnalysis',
-              linkParam: {
+              linkParam: buildKeywordAnalysisQuery({
+                Cpage: market,
                 catalogId: props.catalogId,
-                unique_item_code: route.query?.unique_item_code
-              },
+                unique_item_code:
+                  route.query?.unique_item_code || route.query?.unique_item_codes,
+                platform_shop_code: route.query?.platform_shop_code,
+                item_code: route.query?.item_code,
+                type_local: route.query?.type_local,
+                catalogTitle: props.catalogTitle,
+                tab: 'track'
+              }),
               title: 'キーワード追跡'
             },
             {

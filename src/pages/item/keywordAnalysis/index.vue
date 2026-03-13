@@ -317,6 +317,11 @@ import CreateFolderModal from '@/components/form/CreateFolderModal.vue'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import { initDate } from '@/pages/shop/commonJs/date.js'
 import { numFormat, downloadCsv, downloadExcel } from '@/util/'
+import {
+  buildKeywordAnalysisQueryWithTab,
+  buildKeywordAnalysisUrl,
+  resolveKeywordAnalysisQuery
+} from '@/util/keywordAnalysisToken'
 
 export default defineComponent({
   name: 'itemKeywordAnalysis',
@@ -334,12 +339,14 @@ export default defineComponent({
   setup() {
     const route = useRoute()
     const router = useRouter()
+    const getResolvedQuery = () => resolveKeywordAnalysisQuery(route.query)
+    const resolvedQuery = getResolvedQuery()
     const state = reactive({
       catalogTitle: '',
       form: route.path.indexOf('/shop') > -1,
-      market: route.query?.Cpage || 'rakuten',
+      market: resolvedQuery.Cpage || route.query?.Cpage || 'rakuten',
       platform_shop_code: '',
-      catalogId: '',
+      catalogId: resolvedQuery.catalogId || '',
       url1: '',
       url2: '',
       url3: '',
@@ -347,43 +354,55 @@ export default defineComponent({
       url5: ''
     })
 
-    state.catalogTitle = route.query?.catalogTitle || history.state?.catalogTitle
-    const currentCode = route.query.unique_item_code || route.query.unique_item_codes || ''
+    state.catalogTitle = resolvedQuery.catalogTitle || history.state?.catalogTitle
+    const currentCode =
+      resolvedQuery.unique_item_code ||
+      resolvedQuery.unique_item_codes ||
+      ''
     state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${
       state.market
     }&catalogId=${
-      route.query?.catalogId || ''
+      state.catalogId || ''
     }&unique_item_code=${encodeURIComponent(currentCode)}`
     state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
       state.market
     }&platform_shop_code=${encodeURIComponent(
-      route.query.platform_shop_code || ''
+      resolvedQuery.platform_shop_code || ''
     )}&unique_item_code=${encodeURIComponent(
       currentCode
-    )}&item_code=${route.query.item_code || ''}&from=shop&type_local=${
-      route.query?.type_local || ''
+    )}&item_code=${resolvedQuery.item_code || ''}&from=shop&type_local=${
+      resolvedQuery.type_local || ''
     }`
     state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
       state.market
     }&catalogId=${
-      route.query?.catalogId || ''
+      state.catalogId || ''
     }&unique_item_codes=${encodeURIComponent(currentCode)}`
     state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
       state.market
     }&unique_item_codes=${encodeURIComponent(
-      route.query.unique_item_code
-    )}&from=true&platform_shop_code=${encodeURIComponent(
-      route.query.platform_shop_code || ''
-    )}&item_code=${route.query.item_code || ''}&type_local=${
-      route.query?.type_local || ''
-    }`
-    state.url5 = `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${
-      state.market
-    }&catalogId=${route.query?.catalogId || ''}&unique_item_code=${encodeURIComponent(
       currentCode
-    )}`
+    )}&from=true&platform_shop_code=${encodeURIComponent(
+      resolvedQuery.platform_shop_code || ''
+    )}&item_code=${resolvedQuery.item_code || ''}&type_local=${
+      resolvedQuery.type_local || ''
+    }`
+    state.url5 = buildKeywordAnalysisUrl(
+      `${process.env.BASEURL}/v/item/keywordAnalysis`,
+      {
+        Cpage: state.market,
+        catalogId: state.catalogId || '',
+        unique_item_code: currentCode,
+        platform_shop_code: resolvedQuery.platform_shop_code,
+        item_code: resolvedQuery.item_code,
+        type_local: resolvedQuery.type_local,
+        catalogTitle: state.catalogTitle,
+        tab: resolvedQuery.tab || 'track'
+      }
+    )
 
     const linkTo = (name, $event) => {
+      const currentQuery = getResolvedQuery()
       if ($event.ctrlKey || $event.metaKey) {
         const map = {
           shopItemDetail: state.url2,
@@ -395,10 +414,10 @@ export default defineComponent({
       } else {
         const base = {
           Cpage: state.market,
-          catalogId: route.query.catalogId,
-          platform_shop_code: route.query?.platform_shop_code,
-          item_code: route.query?.item_code,
-          type_local: route.query?.type_local
+          catalogId: currentQuery.catalogId,
+          platform_shop_code: currentQuery.platform_shop_code,
+          item_code: currentQuery.item_code,
+          type_local: currentQuery.type_local
         }
         if (name === 'itemTrackFromItemList' || name === 'shopItemDetailTrack') {
           base.unique_item_codes = currentCode
@@ -416,7 +435,7 @@ export default defineComponent({
       shopTitle: '',
       genreText: '',
       cidPath: '',
-      activeTab: route.query?.tab || 'track',
+      activeTab: resolvedQuery.tab || 'track',
       // Recommend tab
       recommendKeyword: '',
       minWords: 1,
@@ -484,9 +503,10 @@ export default defineComponent({
     // Keep URL in sync and fetch tab data when activeTab changes
     watch(() => ui.activeTab, (tabName) => {
       if (!tabName) return
-      if (route.query?.tab !== tabName) {
-        const query = { ...route.query, tab: tabName }
-        router.replace({ query })
+      if (getResolvedQuery().tab !== tabName) {
+        router.replace({
+          query: buildKeywordAnalysisQueryWithTab(route.query, tabName)
+        })
       }
       if (!accessValidated.value || accessDenied.value) return
       if (tabName === 'track') {
@@ -497,7 +517,7 @@ export default defineComponent({
     })
 
     // Sync tab from URL (back/forward)
-    watch(() => route.query?.tab, (newTab) => {
+    watch(() => getResolvedQuery().tab, (newTab) => {
       if (!newTab || newTab === ui.activeTab) return
       ui.activeTab = newTab
     })
@@ -698,7 +718,7 @@ export default defineComponent({
         const { data: res } = await getCatalogs({ market: state.market, need_count: 0 }, { mock: true })
         const list = res?.data?.list || []
         ui.folderOptions = list.map((x) => ({ label: x.catalog_title, value: x.catalog_id }))
-        const catalogIdFromRoute = route.query?.catalogId
+        const catalogIdFromRoute = getResolvedQuery().catalogId
         const matchedFolder = ui.folderOptions.find((f) => String(f.value) === String(catalogIdFromRoute))
         if (matchedFolder) {
           ui.selectedFolder = matchedFolder.value
@@ -761,7 +781,8 @@ export default defineComponent({
           const list = res?.data?.list || []
           if (Array.isArray(list) && list.some((item) => item.unique_item_code === currentItem)) {
             ui.itemTrackedInAnyFolder = true
-            if (!route.query?.catalogId || String(route.query?.catalogId) === '0') {
+            const catalogIdFromQuery = getResolvedQuery().catalogId
+            if (!catalogIdFromQuery || String(catalogIdFromQuery) === '0') {
               ui.selectedFolder = folder.value
               ui.trackSelectedFolder = folder.value
             }
@@ -777,11 +798,11 @@ export default defineComponent({
       Object.fromEntries(
         Object.entries({
           Cpage: state.market,
-          catalogId: route.query?.catalogId,
+          catalogId: getResolvedQuery().catalogId,
           unique_item_code: currentCode,
-          platform_shop_code: route.query?.platform_shop_code,
-          item_code: route.query?.item_code,
-          type_local: route.query?.type_local
+          platform_shop_code: getResolvedQuery().platform_shop_code,
+          item_code: getResolvedQuery().item_code,
+          type_local: getResolvedQuery().type_local
         }).filter(([, value]) => value !== undefined && value !== null && value !== '')
       )
 
@@ -798,7 +819,7 @@ export default defineComponent({
       if (!decodeURIComponent(currentCode || '')) return false
       if (!ui.folderOptions.length) return false
 
-      const catalogIdFromRoute = String(route.query?.catalogId || '0')
+      const catalogIdFromRoute = String(getResolvedQuery().catalogId || '0')
       if (catalogIdFromRoute !== '0') {
         const matchedFolder = ui.folderOptions.find(
           (folder) => String(folder.value) === catalogIdFromRoute
@@ -1194,12 +1215,13 @@ export default defineComponent({
     }
 
     const handleDetail = (kw, evt) => {
+      const currentQuery = getResolvedQuery()
       const base = {
         Cpage: state.market,
-        catalogId: route.query.catalogId,
-        platform_shop_code: route.query?.platform_shop_code,
-        item_code: route.query?.item_code,
-        type_local: route.query?.type_local,
+        catalogId: currentQuery.catalogId,
+        platform_shop_code: currentQuery.platform_shop_code,
+        item_code: currentQuery.item_code,
+        type_local: currentQuery.type_local,
         unique_item_code: decodeURIComponent(currentCode || ''),
         kw
       }
