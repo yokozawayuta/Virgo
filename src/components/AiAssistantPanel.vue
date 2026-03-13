@@ -1,5 +1,6 @@
 <template>
   <aside
+    v-if="isOpen"
     ref="panelRef"
     class="ai-assistant"
     aria-label="AIアシスタント"
@@ -26,13 +27,19 @@
         <q-icon name="fas fa-robot" size="14px" aria-hidden="true" />
         <span>AIアシスタント</span>
       </div>
-      <button type="button" class="ai-header-action">
-        <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
-        <span>AIでデータを要約する</span>
-        <q-tooltip>
-          このページ上のグラフや表のデータについて、AIで要約を行います。
-        </q-tooltip>
-      </button>
+      <div class="ai-header-right">
+        <button type="button" class="ai-header-action">
+          <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
+          <span class="ai-header-action__label">{{ summarizeActionLabel }}</span>
+          <q-tooltip class="ai-tooltip-nowrap">
+            このページ上のグラフや表のデータについて、AIで要約を行います。
+          </q-tooltip>
+        </button>
+        <button type="button" class="ai-close-btn" aria-label="閉じる" @click="isOpen = false">
+          <q-icon name="fas fa-times" size="14px" aria-hidden="true" />
+          <q-tooltip class="ai-tooltip-nowrap">AIアシスタントを閉じる</q-tooltip>
+        </button>
+      </div>
     </header>
 
     <div ref="bodyRef" class="ai-messages">
@@ -116,13 +123,23 @@
       </div>
     </footer>
   </aside>
+  <button
+    v-else
+    type="button"
+    class="ai-open-fab"
+    aria-label="AIアシスタントを開く"
+    @click="isOpen = true"
+  >
+    <q-icon name="fas fa-robot" size="18px" aria-hidden="true" />
+    <q-tooltip class="ai-tooltip-nowrap">AIアシスタント</q-tooltip>
+  </button>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const PANEL_DEFAULT_WIDTH = 380
-const PANEL_MIN_WIDTH = 340
+const PANEL_MIN_WIDTH = 300
 const PANEL_MAX_WIDTH = 560
 const PANEL_MAX_RATIO = 0.6
 const RESIZE_DISABLE_WIDTH = 1100
@@ -136,11 +153,25 @@ const MESSAGE_ID_STEP = 1
 const SUGGESTION_SCROLL_RATIO = 0.65
 const SUGGESTION_SCROLL_MIN_STEP = 120
 const INPUT_MAX_HEIGHT = 90
+const SUMMARY_SHORT_LABEL_WIDTH = 360
+const OPEN_STATE_STORAGE_KEY = 'ai-assistant-open-state'
 
+const readInitialOpenState = () => {
+  if (typeof window === 'undefined') return true
+  const storedValue = window.localStorage.getItem(OPEN_STATE_STORAGE_KEY)
+  if (storedValue === null) return true
+  return storedValue === '1'
+}
+
+const isOpen = ref(readInitialOpenState())
 const panelRef = ref(null)
 const isHover = ref(false)
 const width = ref(PANEL_DEFAULT_WIDTH)
 const widthStyle = computed(() => `${width.value}px`)
+const panelCurrentWidth = ref(PANEL_DEFAULT_WIDTH)
+const summarizeActionLabel = computed(() =>
+  panelCurrentWidth.value <= SUMMARY_SHORT_LABEL_WIDTH ? 'AI要約' : 'AIでデータを要約する'
+)
 const lineLeft = ref(0)
 const lineLeftStyle = computed(() => `${lineLeft.value}px`)
 const lineTop = ref(0)
@@ -239,6 +270,7 @@ const updateLineMetrics = () => {
   const panel = panelRef.value
   if (!panel) return
   const rect = panel.getBoundingClientRect()
+  panelCurrentWidth.value = Math.round(rect.width)
   const { headerVisibleHeight, footerHeight } = getHeaderFooterHeights()
   panelTopOffset.value = Math.max(0, Math.round(headerVisibleHeight))
   const rawLeft = Math.round(rect.left - RESIZE_LINE_OFFSET)
@@ -367,6 +399,11 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updateSuggestionScrollState)
   window.removeEventListener('resize', updateLineMetrics)
 })
+
+watch(isOpen, (value) => {
+  if (typeof window === 'undefined') return
+  window.localStorage.setItem(OPEN_STATE_STORAGE_KEY, value ? '1' : '0')
+})
 </script>
 
 <style scoped lang="scss">
@@ -379,7 +416,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 12px;
   max-width: 560px;
-  min-width: 340px;
+  min-width: 300px;
   overflow: hidden;
   position: sticky;
 }
@@ -456,6 +493,16 @@ onBeforeUnmount(() => {
   font-size: 14px;
 }
 
+.ai-chat-title span {
+  white-space: nowrap;
+}
+
+.ai-header-right {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+
 .ai-header-action {
   align-items: center;
   background: #1f8a63;
@@ -468,6 +515,52 @@ onBeforeUnmount(() => {
   font-weight: 600;
   gap: 6px;
   padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.ai-header-action__label {
+  white-space: nowrap;
+}
+
+.ai-close-btn {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: #6b7a99;
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  width: 28px;
+}
+
+.ai-close-btn:hover {
+  background: #e2e7f0;
+  color: #1f2a44;
+}
+
+.ai-open-fab {
+  align-items: center;
+  align-self: flex-start;
+  background: #1f8a63;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgb(31 138 99 / 30%);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  height: 44px;
+  justify-content: center;
+  position: sticky;
+  top: 80px;
+  width: 44px;
+}
+
+.ai-open-fab:hover {
+  box-shadow: 0 6px 16px rgb(31 138 99 / 40%);
+  filter: brightness(1.08);
 }
 
 .ai-footer {
@@ -715,5 +808,13 @@ onBeforeUnmount(() => {
   .ai-resize-line {
     display: none;
   }
+}
+</style>
+
+<style lang="scss">
+.ai-tooltip-nowrap {
+  line-break: strict;
+  white-space: nowrap;
+  word-break: keep-all;
 }
 </style>
