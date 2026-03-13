@@ -1305,7 +1305,7 @@ export default {
 .stat-tab-content {
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: wrap-reverse;
   gap: 8px 12px;
   justify-content: space-between;
   line-height: 44px;
