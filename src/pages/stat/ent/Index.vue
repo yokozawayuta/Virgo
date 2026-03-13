@@ -16,6 +16,14 @@
     />
     <div class="right-content">
       <div class="stat-main">
+        <div class="pdf-export-container">
+          <PdfExportButton
+            target-selector=".main-content"
+            :filename="pdfFilename"
+            :include-csv="true"
+            :feature-name="pdfFeatureName"
+          />
+        </div>
         <div class="stat-breadCrumb">
           <template v-for="(item, index) in breadCrumb" :key="index">
             <span class="split" v-if="index !== 0">></span>
@@ -139,14 +147,6 @@
     </div>
     <BrandAnalysisDialog ref="dialogRef" />
   </div>
-  <div class="pdf-export-container">
-    <PdfExportButton
-      target-selector=".main-content"
-      :filename="pdfFilename"
-      :include-csv="true"
-      :feature-name="pdfFeatureName"
-    />
-  </div>
 </template>
 <script>
 import { nextTick, reactive, toRefs, ref, computed } from 'vue'
@@ -170,8 +170,8 @@ import HotShop from './shop/ShopIndex'
 import Trend from './trend/TrendIndex'
 
 import { $t } from '@/boot/i18n'
-import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
 import AiAssistantPanel from '@/components/AiAssistantPanel.vue'
+import BrandAnalysisDialog from '@/components/BrandAnalysisDialog'
 import PdfExportButton from '@/components/PdfExportButton.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
@@ -379,10 +379,10 @@ export default {
     const currentSessionCategoryArrKey = computed(
       () => `${state.market}_ent_current_session_categoryArr_${state.tab}`
     )
-    
+
     // URL に date_start が含まれる場合は session を読まない（URL を唯一のソースにする）
     const hasFullConditionInUrl = !!(route.query?.date_start)
-    
+
     // まず、現在のセッションから条件を読み込む（タブ複製時の最新条件）
     const currentSessionCondition = hasFullConditionInUrl
       ? null
@@ -398,7 +398,7 @@ export default {
         console.warn('Failed to parse current session condition', e)
       }
     }
-    
+
     // セッションからcategoryArrも読み込む（URL に十分な条件がある場合は読まない）
     if (!hasFullConditionInUrl) {
       const currentSessionCategoryArr = localStorage.getItem(currentSessionCategoryArrKey.value)
@@ -410,7 +410,7 @@ export default {
         }
       }
     }
-    
+
     // 次に、履歴から条件を読み込む（セッション条件がない場合）
     const persistReloadRef = ref(
       isSet(key.value) ? loadPrevious(key.value) : []
@@ -424,10 +424,10 @@ export default {
         localStorage.removeItem(key.value)
       }
     }
-    
+
     // 読み込んだ条件をベースに設定
     state.condition = { ...loadedCondition }
-    
+
     // URLパラメータで上書き（URLパラメータが存在する場合のみ）
     if (route.query?.reset) {
       state.condition = {}
@@ -509,7 +509,7 @@ export default {
     normalizeCategoryPriceStart()
 
     state.condition.product_type = 'ent'
-    
+
     // other_price と is_include_others のデフォルト値を設定（localStorageから読み込んだ値がない場合）
     if (state.condition.other_price === undefined || state.condition.other_price === null) {
       // include_threshold_statistics もチェック（互換性のため）
@@ -674,7 +674,7 @@ export default {
           tgLabel: params.tagData.tagGroupLabel
         }
       }
-      
+
       // 条件が変更されたら、現在のセッション条件も更新
       try {
         localStorage.setItem(
@@ -1303,7 +1303,24 @@ export default {
 }
 
 .stat-tab-content {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
   line-height: 44px;
+}
+
+.stat-tab-content > .b-flex {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+.stat-tab-content > :last-child {
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .right-content {
@@ -1315,6 +1332,7 @@ export default {
 .stat-main {
   flex: 1;
   min-width: 0;
+  position: relative;
 }
 
 @media (width <= 1100px) {
@@ -1349,9 +1367,16 @@ export default {
 }
 
 .pdf-export-container {
-  position: fixed;
-  right: 20px;
+  display: flex;
+  height: 0;
+  justify-content: flex-end;
+  pointer-events: none;
+  position: sticky;
   top: 110px;
-  z-index: 1000;
+  z-index: 20;
+}
+
+.pdf-export-container :deep(.pdf-export-container-wrapper) {
+  pointer-events: auto;
 }
 </style>
