@@ -28,7 +28,11 @@
         <span>AIアシスタント</span>
       </div>
       <div class="ai-header-right">
-        <button type="button" class="ai-header-action">
+        <button v-if="messages.length > 0" type="button" class="ai-header-action ai-header-action--secondary" aria-label="新規チャット" @click="startNewChat">
+          <q-icon name="fas fa-plus" size="12px" aria-hidden="true" />
+          <span class="ai-header-action__label">新規チャット</span>
+        </button>
+        <button v-else type="button" class="ai-header-action" @click="summarizePageData">
           <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
           <span class="ai-header-action__label">{{ summarizeActionLabel }}</span>
           <q-tooltip class="ai-tooltip-nowrap">
@@ -42,7 +46,29 @@
       </div>
     </header>
 
-    <div ref="bodyRef" class="ai-messages">
+    <div
+      ref="bodyRef"
+      class="ai-messages"
+      :class="{ 'is-history': showHistory && messages.length === 0 }"
+    >
+      <template v-if="showHistory && messages.length === 0">
+        <div v-if="sessions.length === 0" class="ai-history__empty">
+          チャット履歴はありません。新しいチャットを始めましょう。
+        </div>
+        <template v-else>
+          <div class="ai-history__label">チャット履歴</div>
+          <button
+            v-for="session in sessions"
+            :key="session.sessionId"
+            type="button"
+            class="ai-history__item"
+            @click="selectSession(session)"
+          >
+            <div class="ai-history__item-title">{{ truncateSessionTitle(session.title) }}</div>
+            <div class="ai-history__item-date">{{ formatSessionDate(session.updatedAt) }}</div>
+          </button>
+        </template>
+      </template>
       <div
         v-for="message in messages"
         :key="message.id"
@@ -76,6 +102,13 @@
       </div>
     </div>
     <footer class="ai-footer">
+      <label class="ai-screen-data-check">
+        <input type="checkbox" v-model="includeScreenData" />
+        <span>画面のデータを一緒に送る</span>
+        <q-tooltip class="ai-tooltip-nowrap">
+          このページ上のグラフや表のデータを一緒に送信します。
+        </q-tooltip>
+      </label>
       <div class="ai-input">
         <textarea
           ref="inputRef"
@@ -138,6 +171,8 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { sendAiMessage } from '@/api/aiAssistant'
+
 const PANEL_DEFAULT_WIDTH = 380
 const PANEL_MIN_WIDTH = 300
 const PANEL_MAX_WIDTH = 560
@@ -147,14 +182,20 @@ const RESIZE_LINE_OFFSET = 6
 const RESIZE_LINE_WIDTH = 14
 const HEADER_SELECTOR = '.header, q-header, [role="banner"]'
 const FOOTER_SELECTOR = '.footer, q-footer, [role="contentinfo"]'
-const NOT_FOUND_INDEX = -1
-const INSERT_ONLY = 0
 const MESSAGE_ID_STEP = 1
 const SUGGESTION_SCROLL_RATIO = 0.65
 const SUGGESTION_SCROLL_MIN_STEP = 120
 const INPUT_MAX_HEIGHT = 90
 const SUMMARY_SHORT_LABEL_WIDTH = 360
 const OPEN_STATE_STORAGE_KEY = 'ai-assistant-open-state'
+const SESSIONS_STORAGE_KEY = 'ai-assistant-sessions'
+const CURRENT_SESSION_STORAGE_KEY = 'ai-assistant-current-session-id'
+const MAX_SESSIONS = 5
+const SESSION_TITLE_MAX_LENGTH = 30
+const CONTENT_SELECTOR = '.stat-main'
+const SUMMARY_PROMPT_TEXT = 'このページのデータを要約してください'
+
+// --- localStorage helpers ---
 
 const readInitialOpenState = () => {
   if (typeof window === 'undefined') return true
@@ -162,6 +203,22 @@ const readInitialOpenState = () => {
   if (storedValue === null) return true
   return storedValue === '1'
 }
+
+const loadSessions = () => {
+  try {
+    const stored = window.localStorage.getItem(SESSIONS_STORAGE_KEY)
+    return stored ? JSON.parse(stored) : []
+  } catch {
+    return []
+  }
+}
+
+const loadCurrentSessionId = () => {
+  if (typeof window === 'undefined') return null
+  return window.localStorage.getItem(CURRENT_SESSION_STORAGE_KEY) || null
+}
+
+// --- Panel / resize state ---
 
 const isOpen = ref(readInitialOpenState())
 const panelRef = ref(null)
@@ -190,57 +247,16 @@ const suggestionsRef = ref(null)
 const canScrollSuggestionsLeft = ref(false)
 const canScrollSuggestionsRight = ref(false)
 const inputText = ref('')
-const messages = ref([
-  {
-    id: 1,
-    role: 'ai',
-    text: ['おはようございます。最新の売上グラフを読み取りました。'],
-    card: {
-      title: '主な変化点',
-      bullets: [
-        '平均価格が前年同月比で約9.3%上昇。',
-        '中〜高価格帯の比率が拡大。',
-        '低価格帯は構成比が縮小。'
-      ]
-    }
-  },
-  {
-    id: 2,
-    role: 'user',
-    text: ['価格帯別の分布変化を詳しく教えて。']
-  },
-  {
-    id: 3,
-    role: 'ai',
-    text: [
-      '6,001円以上のレンジで伸びが顕著です。特に9,001〜12,000円帯が最大の伸びでした。'
-    ],
-    grid: [
-      ['〜3,000円', '22% → 18%'],
-      ['3,001〜6,000円', '28% → 25%'],
-      ['6,001〜9,000円', '20% → 22%'],
-      ['9,001〜12,000円', '15% → 18%'],
-      ['12,001円〜', '15% → 17%']
-    ]
-  },
-  {
-    id: 4,
-    role: 'user',
-    text: ['次に取るべき施策は？']
-  },
-  {
-    id: 5,
-    role: 'ai',
-    text: ['高価格帯の訴求を強化しつつ、低価格帯では差別化キャンペーンが有効です。']
-  },
-  {
-    id: 6,
-    role: 'ai',
-    text: [],
-    typing: true
-  }
-])
-const messageId = ref(messages.value[messages.value.length - 1]?.id ?? 0)
+
+// --- Chat / session state ---
+
+const messages = ref([])
+const messageId = ref(0)
+const sessions = ref(loadSessions())
+const currentSessionId = ref(null)
+const showHistory = ref(false)
+const includeScreenData = ref(true)
+const isWaitingResponse = ref(false)
 
 let cleanup = null
 
@@ -327,13 +343,192 @@ const scrollToBottom = async () => {
   body.scrollTop = body.scrollHeight
 }
 
-const addMessage = (message) => {
-  const typingIndex = messages.value.findIndex((item) => item.typing)
-  if (typingIndex === NOT_FOUND_INDEX) {
-    messages.value.push(message)
-  } else {
-    messages.value.splice(typingIndex, INSERT_ONLY, message)
+// --- Session management ---
+
+const saveSessions = () => {
+  try {
+    window.localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(sessions.value))
+  } catch {
+    // ignore
   }
+}
+
+const truncateSessionTitle = (title = '') => {
+  const normalizedTitle = String(title)
+  if (normalizedTitle.length <= SESSION_TITLE_MAX_LENGTH) {
+    return normalizedTitle
+  }
+  return `${normalizedTitle.slice(0, SESSION_TITLE_MAX_LENGTH - 3)}...`
+}
+
+const saveCurrentSession = () => {
+  if (!currentSessionId.value) return
+  const persistMessages = messages.value.filter((m) => !m.typing)
+  if (persistMessages.length === 0) return
+  const firstUserMsg = persistMessages.find((m) => m.role === 'user')
+  const title = firstUserMsg
+    ? truncateSessionTitle(firstUserMsg.text[0])
+    : 'チャット'
+  const sessionData = {
+    sessionId: currentSessionId.value,
+    title,
+    updatedAt: Date.now(),
+    messages: persistMessages
+  }
+  const existingIndex = sessions.value.findIndex(
+    (s) => s.sessionId === currentSessionId.value
+  )
+  if (existingIndex !== -1) {
+    sessions.value[existingIndex] = sessionData
+  } else {
+    sessions.value.unshift(sessionData)
+    if (sessions.value.length > MAX_SESSIONS) {
+      sessions.value = sessions.value.slice(0, MAX_SESSIONS)
+    }
+  }
+  sessions.value.sort((a, b) => b.updatedAt - a.updatedAt)
+  saveSessions()
+}
+
+const persistCurrentSessionId = (id) => {
+  if (typeof window === 'undefined') return
+  if (id) {
+    window.localStorage.setItem(CURRENT_SESSION_STORAGE_KEY, id)
+  } else {
+    window.localStorage.removeItem(CURRENT_SESSION_STORAGE_KEY)
+  }
+}
+
+const formatSessionDate = (timestamp) => {
+  const date = new Date(timestamp)
+  const month = date.getMonth() + 1
+  const day = date.getDate()
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  return `${month}/${day} ${hours}:${minutes}`
+}
+
+const selectSession = (session) => {
+  messages.value = [...session.messages]
+  messageId.value =
+    session.messages.length > 0
+      ? Math.max(...session.messages.map((m) => m.id))
+      : 0
+  currentSessionId.value = session.sessionId
+  persistCurrentSessionId(session.sessionId)
+  includeScreenData.value = false
+  showHistory.value = false
+  nextTick(() => scrollToBottom())
+}
+
+const startNewChat = () => {
+  if (messages.value.some((m) => !m.typing)) {
+    saveCurrentSession()
+  }
+  messages.value = []
+  messageId.value = 0
+  currentSessionId.value = null
+  persistCurrentSessionId(null)
+  includeScreenData.value = true
+  showHistory.value = true
+  inputText.value = ''
+  resizeInput()
+}
+
+const initializeChat = () => {
+  sessions.value = loadSessions()
+  const lastSessionId = loadCurrentSessionId()
+  if (lastSessionId) {
+    const session = sessions.value.find((s) => s.sessionId === lastSessionId)
+    if (session) {
+      selectSession(session)
+      return
+    }
+  }
+  showHistory.value = sessions.value.length > 0
+}
+
+// --- Content extraction ---
+
+const getMainContentHtml = () => {
+  const el = document.querySelector(CONTENT_SELECTOR)
+  return el ? el.innerHTML : ''
+}
+
+// --- Send / Summarize ---
+
+const sendMessage = async (displayText, overridePrompt, options = {}) => {
+  const { keepUserMessage = true } = options
+  const content = (displayText ?? inputText.value).trim()
+  if (!content || isWaitingResponse.value) return
+  showHistory.value = false
+
+  // Build prompt
+  let prompt
+  if (overridePrompt) {
+    prompt = overridePrompt
+  } else if (includeScreenData.value) {
+    const html = getMainContentHtml()
+    prompt = html ? `${html}\n\n${content}` : content
+  } else {
+    prompt = content
+  }
+
+  // Add user message only when required by UI behavior.
+  if (keepUserMessage) {
+    messageId.value += MESSAGE_ID_STEP
+    messages.value.push({ id: messageId.value, role: 'user', text: [content] })
+  }
+
+  // Clear input
+  inputText.value = ''
+  resizeInput()
+  includeScreenData.value = false
+
+  // Show typing indicator
+  messageId.value += MESSAGE_ID_STEP
+  const typingId = messageId.value
+  messages.value.push({ id: typingId, role: 'ai', text: [], typing: true })
+  scrollToBottom()
+
+  // Call API
+  isWaitingResponse.value = true
+  try {
+    const response = await sendAiMessage({
+      prompt,
+      sessionId: currentSessionId.value || undefined
+    })
+    currentSessionId.value = response.sessionId
+    persistCurrentSessionId(response.sessionId)
+
+    // Remove typing, add response
+    const typingIndex = messages.value.findIndex((m) => m.id === typingId)
+    if (typingIndex !== -1) messages.value.splice(typingIndex, 1)
+    messageId.value += MESSAGE_ID_STEP
+    messages.value.push({ id: messageId.value, role: 'ai', text: [response.message] })
+    saveCurrentSession()
+  } catch {
+    const typingIndex = messages.value.findIndex((m) => m.id === typingId)
+    if (typingIndex !== -1) messages.value.splice(typingIndex, 1)
+    messageId.value += MESSAGE_ID_STEP
+    messages.value.push({
+      id: messageId.value,
+      role: 'ai',
+      text: ['申し訳ありません。エラーが発生しました。もう一度お試しください。']
+    })
+  } finally {
+    isWaitingResponse.value = false
+    scrollToBottom()
+  }
+}
+
+const summarizePageData = () => {
+  if (isWaitingResponse.value) return
+  const html = getMainContentHtml()
+  if (!html) return
+  sendMessage(SUMMARY_PROMPT_TEXT, `${html}\n\n${SUMMARY_PROMPT_TEXT}`, {
+    keepUserMessage: false
+  })
 }
 
 const updateSuggestionScrollState = () => {
@@ -369,21 +564,8 @@ const resizeInput = () => {
   input.style.height = `${Math.min(input.scrollHeight, INPUT_MAX_HEIGHT)}px`
 }
 
-const sendMessage = (text) => {
-  const content = (text ?? inputText.value).trim()
-  if (!content) return
-  messageId.value += MESSAGE_ID_STEP
-  addMessage({
-    id: messageId.value,
-    role: 'user',
-    text: [content]
-  })
-  inputText.value = ''
-  resizeInput()
-  scrollToBottom()
-}
-
 onMounted(() => {
+  initializeChat()
   updateLineMetrics()
   updateSuggestionScrollState()
   resizeInput()
@@ -395,6 +577,9 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (cleanup) cleanup()
+  if (messages.value.some((m) => m.role === 'user')) {
+    saveCurrentSession()
+  }
   window.removeEventListener('scroll', updateLineMetrics)
   window.removeEventListener('resize', updateSuggestionScrollState)
   window.removeEventListener('resize', updateLineMetrics)
@@ -403,6 +588,10 @@ onBeforeUnmount(() => {
 watch(isOpen, (value) => {
   if (typeof window === 'undefined') return
   window.localStorage.setItem(OPEN_STATE_STORAGE_KEY, value ? '1' : '0')
+})
+
+watch(currentSessionId, (value) => {
+  persistCurrentSessionId(value)
 })
 </script>
 
@@ -471,6 +660,11 @@ watch(isOpen, (value) => {
   padding: 4px var(--ai-content-padding-right) 0 var(--ai-content-padding-left);
 }
 
+.ai-messages.is-history {
+  gap: 0;
+  padding: 0;
+}
+
 .ai-chat-header {
   align-items: center;
   background: #f6f8fc;
@@ -518,6 +712,12 @@ watch(isOpen, (value) => {
   white-space: nowrap;
 }
 
+.ai-header-action--secondary {
+  background: #fff;
+  border: 1px solid #c5cdd8;
+  color: #3a4a5c;
+}
+
 .ai-header-action__label {
   white-space: nowrap;
 }
@@ -539,6 +739,95 @@ watch(isOpen, (value) => {
 .ai-close-btn:hover {
   background: #e2e7f0;
   color: #1f2a44;
+}
+
+.ai-icon-btn {
+  align-items: center;
+  background: transparent;
+  border: 1px solid #dbe3f1;
+  border-radius: 6px;
+  color: #2b3b5c;
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  width: 28px;
+}
+
+.ai-icon-btn:hover {
+  background: #e2e7f0;
+  color: #1f2a44;
+}
+
+.ai-history__empty {
+  color: #94a0b3;
+  font-size: 12px;
+  padding: 20px 0;
+  text-align: center;
+}
+
+.ai-history__label {
+  color: #6b7a99;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 0;
+  padding: 8px 12px 4px;
+}
+
+.ai-history__item {
+  align-items: center;
+  background: #f6f8fc;
+  border: 1px solid #e2e7f0;
+  border-left: 0;
+  border-radius: 0;
+  border-right: 0;
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 8px 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.ai-history__item:hover {
+  background: #edf1f8;
+  border-color: #ccd5e4;
+}
+
+.ai-history__item-title {
+  color: #1f2a44;
+  flex: 1 1 auto;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-history__item-date {
+  color: #94a0b3;
+  flex: 0 0 auto;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ai-screen-data-check {
+  align-items: center;
+  color: #6b7a99;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 11px;
+  gap: 4px;
+  user-select: none;
+}
+
+.ai-screen-data-check input[type='checkbox'] {
+  cursor: pointer;
+  margin: 0;
 }
 
 .ai-open-fab {
