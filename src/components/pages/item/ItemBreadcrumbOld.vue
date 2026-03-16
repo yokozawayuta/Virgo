@@ -474,8 +474,8 @@ export default defineComponent({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'itemListItem',
               linkParam: {
-                catalogId: route.query?.catalogId
-                  ? route.query?.catalogId
+                catalogId: resolvedKeywordAnalysisQuery?.catalogId
+                  ? resolvedKeywordAnalysisQuery?.catalogId
                   : historyCatalogId,
                 catalogTitle: historyCatalogTitle
               },
@@ -543,10 +543,11 @@ export default defineComponent({
                 Cpage: market,
                 catalogId: props.catalogId,
                 unique_item_code:
-                  route.query?.unique_item_code || route.query?.unique_item_codes,
-                platform_shop_code: route.query?.platform_shop_code,
-                item_code: route.query?.item_code,
-                type_local: route.query?.type_local,
+                  resolvedKeywordAnalysisQuery?.unique_item_code ||
+                  resolvedKeywordAnalysisQuery?.unique_item_codes,
+                platform_shop_code: resolvedKeywordAnalysisQuery?.platform_shop_code,
+                item_code: resolvedKeywordAnalysisQuery?.item_code,
+                type_local: resolvedKeywordAnalysisQuery?.type_local,
                 catalogTitle: props.catalogTitle,
                 tab: 'track'
               }),

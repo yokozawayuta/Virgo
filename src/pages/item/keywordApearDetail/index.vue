@@ -123,27 +123,34 @@ import Calculation from '@/components/Calculation'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import { initDate } from '@/pages/shop/commonJs/date.js'
 import { downloadCsv, downloadExcel } from '@/util/'
+import { resolveKeywordAnalysisQuery } from '@/util/keywordAnalysisToken'
 
 export default defineComponent({
   name: 'itemKeywordApearDetail',
   components: { ItemBreadcrumbOld, Calculation, ConditionFrame, ChartFrame, ResultFrame, NButton },
   setup() {
     const route = useRoute()
+    const getResolvedQuery = () => resolveKeywordAnalysisQuery(route.query)
+    const resolvedQuery = getResolvedQuery()
     const state = reactive({
-      catalogTitle: route.query?.catalogTitle || history.state?.catalogTitle || '',
+      catalogTitle: resolvedQuery.catalogTitle || history.state?.catalogTitle || '',
       form: route.path.indexOf('/shop') > -1,
-      market: route.query?.Cpage || 'rakuten',
-      platform_shop_code: route.query?.platform_shop_code || '',
-      catalogId: route.query?.catalogId || ''
+      market: resolvedQuery.Cpage || route.query?.Cpage || 'rakuten',
+      platform_shop_code:
+        resolvedQuery.platform_shop_code || route.query?.platform_shop_code || '',
+      catalogId: resolvedQuery.catalogId || route.query?.catalogId || ''
     })
 
-    const currentCode = route.query.unique_item_code || route.query.unique_item_codes || ''
+    const currentCode =
+      resolvedQuery.unique_item_code ||
+      resolvedQuery.unique_item_codes ||
+      ''
     // このページはタブ遷移を持たないため、リンク処理は不要
 
     const ui = reactive({
       itemImage: '',
       genreText: '',
-      keyword: decodeURIComponent(route.query?.kw || '') || '',
+      keyword: decodeURIComponent(resolvedQuery.kw || route.query?.kw || '') || '',
       itemTitle: '',
       shopTitle: '',
       latestFetchedAt: '',

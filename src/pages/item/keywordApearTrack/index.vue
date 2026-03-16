@@ -81,15 +81,21 @@
 <script>
 import { defineComponent, reactive, toRefs, onMounted, computed, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
-import { $t } from '@/boot/i18n'
-import { downloadCsv, downloadExcel } from '@/util/'
+
 import { getItemInfo, getCatalogs, getItemTrendDetail, getKeywordRecommend, setKeywordTrack, RESPONSE_CODE_SUCCESS } from '@/api/item'
+import { $t } from '@/boot/i18n'
 import { ConditionFrame, NButton, ChartFrame, ResultFrame, NTable } from '@/components/'
+import Calculation from '@/components/Calculation'
 import NSelectAddNewFolder from '@/components/form/NSelectAddNewFolder.vue'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
-import Calculation from '@/components/Calculation'
 import { initDate } from '@/pages/shop/commonJs/date.js'
+import { downloadCsv, downloadExcel } from '@/util/'
+import {
+  buildKeywordAnalysisQuery,
+  buildKeywordAnalysisUrl
+} from '@/util/keywordAnalysisToken'
 
 export default defineComponent({
   name: 'itemKeywordApearTrack',
@@ -218,7 +224,7 @@ export default defineComponent({
                 'a',
                 {
                   class: 'shop-operate',
-                  href: `${process.env.BASEURL}/v/item/keywordApearDetail?Cpage=${state.market}`,
+                  href: buildKeywordApearDetailUrl(scope.keyword),
                   onClick: (e) => handleDetail(scope.keyword, e)
                 },
                 $t('$shop_operate')
@@ -293,20 +299,29 @@ export default defineComponent({
     }
     const openCreate = () => {}
 
+    const buildKeywordApearDetailPayload = (kw) => ({
+      Cpage: state.market,
+      catalogId: route.query.catalogId,
+      platform_shop_code: route.query?.platform_shop_code,
+      item_code: route.query?.item_code,
+      type_local: route.query?.type_local,
+      unique_item_code: decodeURIComponent(currentCode || ''),
+      kw
+    })
+
+    const buildKeywordApearDetailUrl = (kw) =>
+      buildKeywordAnalysisUrl(
+        `${process.env.BASEURL}/v/item/keywordApearDetail`,
+        buildKeywordApearDetailPayload(kw)
+      )
+
     const handleDetail = (kw, evt) => {
-      const base = {
-        Cpage: state.market,
-        catalogId: route.query.catalogId,
-        platform_shop_code: route.query?.platform_shop_code,
-        item_code: route.query?.item_code,
-        type_local: route.query?.type_local,
-        kw
-      }
+      const base = buildKeywordApearDetailPayload(kw)
+      const tokenizedQuery = buildKeywordAnalysisQuery(base)
       if (evt && (evt.ctrlKey || evt.metaKey)) {
-        const q = new URLSearchParams(base).toString()
-        window.open(`${process.env.BASEURL}/v/item/keywordApearDetail?${q}`)
+        window.open(buildKeywordApearDetailUrl(kw))
       } else {
-        router.push({ name: 'itemKeywordApearDetail', state: {}, query: base })
+        router.push({ name: 'itemKeywordApearDetail', state: {}, query: tokenizedQuery })
       }
       if (evt) evt.preventDefault()
     }

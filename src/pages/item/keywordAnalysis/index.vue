@@ -318,6 +318,7 @@ import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import { initDate } from '@/pages/shop/commonJs/date.js'
 import { numFormat, downloadCsv, downloadExcel } from '@/util/'
 import {
+  buildKeywordAnalysisQuery,
   buildKeywordAnalysisQueryWithTab,
   buildKeywordAnalysisUrl,
   resolveKeywordAnalysisQuery
@@ -667,7 +668,7 @@ export default defineComponent({
                 'a',
                 {
                   class: 'shop-operate',
-                  href: `${process.env.BASEURL}/v/item/keywordApearDetail?Cpage=${state.market}`,
+                  href: buildKeywordApearDetailUrl(scope.keyword),
                   onClick: (e) => handleDetail(scope.keyword, e)
                 },
                 $t('$detail')
@@ -1234,9 +1235,9 @@ export default defineComponent({
       }
     }
 
-    const handleDetail = (kw, evt) => {
+    const buildKeywordApearDetailPayload = (kw) => {
       const currentQuery = getResolvedQuery()
-      const base = {
+      return {
         Cpage: state.market,
         catalogId: currentQuery.catalogId,
         platform_shop_code: currentQuery.platform_shop_code,
@@ -1245,11 +1246,21 @@ export default defineComponent({
         unique_item_code: decodeURIComponent(currentCode || ''),
         kw
       }
+    }
+
+    const buildKeywordApearDetailUrl = (kw) =>
+      buildKeywordAnalysisUrl(
+        `${process.env.BASEURL}/v/item/keywordApearDetail`,
+        buildKeywordApearDetailPayload(kw)
+      )
+
+    const handleDetail = (kw, evt) => {
+      const base = buildKeywordApearDetailPayload(kw)
+      const tokenizedQuery = buildKeywordAnalysisQuery(base)
       if (evt && (evt.ctrlKey || evt.metaKey)) {
-        const q = new URLSearchParams(base).toString()
-        window.open(`${process.env.BASEURL}/v/item/keywordApearDetail?${q}`)
+        window.open(buildKeywordApearDetailUrl(kw))
       } else {
-        router.push({ name: 'itemKeywordApearDetail', state: {}, query: base })
+        router.push({ name: 'itemKeywordApearDetail', state: {}, query: tokenizedQuery })
       }
       if (evt) evt.preventDefault()
     }

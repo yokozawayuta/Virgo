@@ -12,7 +12,8 @@ const KEYWORD_ANALYSIS_KEYS = [
   'item_code',
   'type_local',
   'catalogTitle',
-  'tab'
+  'tab',
+  'kw'
 ]
 
 const normalizeQueryValue = (value) => (Array.isArray(value) ? value[0] : value)
@@ -81,7 +82,8 @@ const pickKeywordAnalysisPayload = (source = {}) => {
     item_code: normalizeQueryValue(source.item_code),
     type_local: normalizeQueryValue(source.type_local),
     catalogTitle: normalizeQueryValue(source.catalogTitle),
-    tab: normalizeQueryValue(source.tab)
+    tab: normalizeQueryValue(source.tab),
+    kw: normalizeQueryValue(source.kw)
   }
 
   return Object.fromEntries(

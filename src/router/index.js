@@ -125,12 +125,13 @@ Router.beforeEach(async (to, from, next) => {
   }
   store.commit('example/resetError')
   const market = ['rakuten', 'yahoo', 'amazon']
-  const keywordAnalysisQuery =
-    to.name === 'itemKeywordAnalysis'
+  const tokenizedRouteQuery =
+    to.name === 'itemKeywordAnalysis' ||
+    to.name === 'itemKeywordApearDetail'
       ? resolveKeywordAnalysisQuery(to.query)
       : null
   const routeMarket = normalizeQueryValue(
-    keywordAnalysisQuery?.Cpage || to.query.Cpage
+    tokenizedRouteQuery?.Cpage || to.query.Cpage
   )
   if (routeMarket && !market.includes(routeMarket)) {
     // close()
@@ -139,7 +140,7 @@ Router.beforeEach(async (to, from, next) => {
   }
 
   if (to.name === 'itemKeywordAnalysis') {
-    const tokenizedQuery = buildKeywordAnalysisQuery(keywordAnalysisQuery || to.query)
+    const tokenizedQuery = buildKeywordAnalysisQuery(tokenizedRouteQuery || to.query)
     const incomingToken = normalizeQueryValue(
       to.query?.[KEYWORD_ANALYSIS_TOKEN_QUERY_KEY]
     )
@@ -175,6 +176,31 @@ Router.beforeEach(async (to, from, next) => {
       next({
         name: 'itemRankTrend',
         query: buildKeywordAnalysisFallbackQuery(to.query)
+      })
+      return
+    }
+  }
+
+  if (to.name === 'itemKeywordApearDetail') {
+    const tokenizedQuery = buildKeywordAnalysisQuery(tokenizedRouteQuery || to.query)
+    const incomingToken = normalizeQueryValue(
+      to.query?.[KEYWORD_ANALYSIS_TOKEN_QUERY_KEY]
+    )
+    const targetToken = normalizeQueryValue(
+      tokenizedQuery?.[KEYWORD_ANALYSIS_TOKEN_QUERY_KEY]
+    )
+    const hasOnlyToken = Object.keys(to.query || {}).every(
+      (key) => key === KEYWORD_ANALYSIS_TOKEN_QUERY_KEY
+    )
+
+    if (
+      Object.keys(tokenizedQuery).length > 0 &&
+      (!incomingToken || !hasOnlyToken || incomingToken !== targetToken)
+    ) {
+      next({
+        name: 'itemKeywordApearDetail',
+        query: tokenizedQuery,
+        replace: true
       })
       return
     }
