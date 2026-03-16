@@ -143,7 +143,10 @@
           </div>
         </div>
       </div>
-      <AiAssistantPanel />
+      <AiAssistantPanel
+        :displayContextText="aiDisplayContextText"
+        :displayContextVersion="aiDisplayContextVersion"
+      />
     </div>
     <BrandAnalysisDialog ref="dialogRef" />
   </div>
@@ -245,7 +248,9 @@ export default {
       selectedPlan: RADIO_PLAN_MAP.ent,
       categoryArr: [],
       genreMenuData: [],
-      monthOption: []
+      monthOption: [],
+      aiDisplayContextText: '',
+      aiDisplayContextVersion: 0
     })
 
     const TYPE_MAP = {
@@ -1028,6 +1033,37 @@ export default {
       }
     }
 
+    function formatAiDateRange(start, end) {
+      if (start && end) {
+        return `${start}〜${end}`
+      }
+      if (start) {
+        return `${start}〜`
+      }
+      if (end) {
+        return `〜${end}`
+      }
+      return '期間未指定'
+    }
+
+    function buildAiGenrePath(arr = []) {
+      if (!arr?.length) {
+        return '全ジャンル'
+      }
+      return arr.map((item) => item.title).join(' > ')
+    }
+
+    function updateAiDisplayContext(categoryArr) {
+      const effectiveCategoryArr = categoryArr || state.categoryArr || []
+      const genrePath = buildAiGenrePath(effectiveCategoryArr)
+      const dateRange = formatAiDateRange(
+        state.condition.date_start,
+        state.condition.date_end
+      )
+      state.aiDisplayContextText = `${genrePath} | ${dateRange}`
+      state.aiDisplayContextVersion += 1
+    }
+
     function searchData(categoryArr) {
       switchTabForTagSearch()
       normalizeCategoryPriceStart()
@@ -1056,6 +1092,7 @@ export default {
       getTabName()
       getCategoryListArr(categoryArr)
       getTagBreadcrumb()
+      updateAiDisplayContext(categoryArr)
       geTabData()
     }
 
