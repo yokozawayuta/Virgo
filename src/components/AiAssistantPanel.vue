@@ -109,18 +109,28 @@
       </div>
     </div>
     <footer class="ai-footer">
-      <label class="ai-screen-data-check">
-        <input type="checkbox" v-model="includeScreenData" />
-        <span>画面のデータを一緒に送る</span>
+      <div
+        v-if="displayContextText && !isContextChipDismissed"
+        class="ai-context-chip"
+      >
+        <button
+          type="button"
+          class="ai-context-chip__remove"
+          aria-label="画面データ付与を解除"
+          @click="dismissContextChip"
+        >
+          <q-icon name="fas fa-times" size="10px" aria-hidden="true" />
+        </button>
+        <span class="ai-context-chip__text">{{ displayContextText }}</span>
         <q-tooltip class="ai-tooltip-nowrap">
-          このページ上のグラフや表のデータを一緒に送信します。
+          現在表示中のデータを質問に添付します。
         </q-tooltip>
-      </label>
+      </div>
       <div class="ai-input">
         <textarea
           ref="inputRef"
           v-model="inputText"
-          placeholder="このページのデータについて質問する"
+          :placeholder="inputPlaceholder"
           rows="1"
           @input="resizeInput"
           @keydown.meta.enter.prevent="sendMessage()"
@@ -182,6 +192,17 @@ import DOMPurify from 'dompurify'
 import MarkdownIt from 'markdown-it'
 
 import { sendAiMessage } from '@/api/aiAssistant'
+
+const props = defineProps({
+  displayContextText: {
+    type: String,
+    default: ''
+  },
+  displayContextVersion: {
+    type: Number,
+    default: 0
+  }
+})
 
 const PANEL_DEFAULT_WIDTH = 380
 const PANEL_MIN_WIDTH = 300
@@ -290,7 +311,7 @@ const messageId = ref(0)
 const sessions = ref(loadSessions())
 const currentSessionId = ref(null)
 const showHistory = ref(false)
-const includeScreenData = ref(true)
+const isContextChipDismissed = ref(false)
 const isWaitingResponse = ref(false)
 
 let cleanup = null
@@ -450,7 +471,6 @@ const selectSession = (session) => {
       : 0
   currentSessionId.value = session.sessionId
   persistCurrentSessionId(session.sessionId)
-  includeScreenData.value = false
   showHistory.value = false
   nextTick(() => scrollToBottom())
 }
@@ -463,11 +483,24 @@ const startNewChat = () => {
   messageId.value = 0
   currentSessionId.value = null
   persistCurrentSessionId(null)
-  includeScreenData.value = true
   showHistory.value = true
   inputText.value = ''
   resizeInput()
 }
+
+const dismissContextChip = () => {
+  isContextChipDismissed.value = true
+}
+
+const shouldAttachDisplayData = computed(
+  () => Boolean(props.displayContextText) && !isContextChipDismissed.value
+)
+
+const inputPlaceholder = computed(() =>
+  shouldAttachDisplayData.value
+    ? 'このデータについて質問する'
+    : '質問する'
+)
 
 const initializeChat = () => {
   sessions.value = loadSessions()
@@ -501,7 +534,7 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
   let prompt
   if (overridePrompt) {
     prompt = overridePrompt
-  } else if (includeScreenData.value) {
+  } else if (shouldAttachDisplayData.value) {
     const html = getMainContentHtml()
     prompt = html ? `${html}\n\n${content}` : content
   } else {
@@ -517,7 +550,6 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
   // Clear input
   inputText.value = ''
   resizeInput()
-  includeScreenData.value = false
 
   // Show typing indicator
   messageId.value += MESSAGE_ID_STEP
@@ -627,6 +659,13 @@ watch(isOpen, (value) => {
 watch(currentSessionId, (value) => {
   persistCurrentSessionId(value)
 })
+
+watch(
+  () => props.displayContextVersion,
+  () => {
+    isContextChipDismissed.value = false
+  }
+)
 </script>
 
 <style scoped lang="scss">
@@ -854,19 +893,44 @@ watch(currentSessionId, (value) => {
   white-space: nowrap;
 }
 
-.ai-screen-data-check {
+.ai-context-chip {
+  align-self: flex-start;
   align-items: center;
-  color: #6b7a99;
-  cursor: pointer;
+  background: #edf1f6;
+  border: 1px solid #d7dee9;
+  border-radius: 999px;
+  color: #43526a;
   display: inline-flex;
   font-size: 11px;
-  gap: 4px;
-  user-select: none;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 10px 4px 6px;
+  width: fit-content;
 }
 
-.ai-screen-data-check input[type='checkbox'] {
+.ai-context-chip__remove {
+  align-items: center;
+  background: #d7dee9;
+  border: 0;
+  border-radius: 999px;
+  color: #3f4d63;
   cursor: pointer;
-  margin: 0;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 18px;
+  justify-content: center;
+  padding: 0;
+  width: 18px;
+}
+
+.ai-context-chip__remove:hover {
+  background: #c8d1df;
+}
+
+.ai-context-chip__text {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .ai-open-fab {
