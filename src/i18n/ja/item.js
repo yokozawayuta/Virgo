@@ -208,9 +208,9 @@ export default {
   $keywordAnalysisAddItemFirst: '先に商品をフォルダに追加してください',
   $keywordAnalysisSelectKeywordToAdd: '追加するキーワードを選択してください',
   $keywordAnalysisAddedKeywords:
-    '{addedCount}件のキーワードを追加しました。結果の反映まで1時間程度お待ちください。',
+    '{addedCount}件のキーワードを追加しました。結果が反映される翌日までお待ちください。',
   $keywordAnalysisAddedKeywordsWithSkipped:
-    '{addedCount}件のキーワードを追加しました（既に登録済み: {skippedCount}件）。結果の反映まで1時間程度お待ちください。',
+    '{addedCount}件のキーワードを追加しました（既に登録済み: {skippedCount}件）。結果が反映される翌日までお待ちください。',
   $keywordAnalysisAddFailed: '追加に失敗しました',
   $keywordAnalysisAddedItemToFolder: '商品をフォルダに追加しました',
   $keywordAnalysisItemAlreadyInFolder:

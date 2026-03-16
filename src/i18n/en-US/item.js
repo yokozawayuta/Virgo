@@ -207,9 +207,10 @@ export default {
   $keywordAnalysisSelectFolder: 'Please select a folder',
   $keywordAnalysisAddItemFirst: 'Please add the item to a folder first',
   $keywordAnalysisSelectKeywordToAdd: 'Please select keywords to add',
-  $keywordAnalysisAddedKeywords: 'Added {addedCount} keywords',
+  $keywordAnalysisAddedKeywords:
+    'Added {addedCount} keywords. Please wait until the next day for the results to be reflected.',
   $keywordAnalysisAddedKeywordsWithSkipped:
-    'Added {addedCount} keywords (already registered: {skippedCount})',
+    'Added {addedCount} keywords (already registered: {skippedCount}). Please wait until the next day for the results to be reflected.',
   $keywordAnalysisAddFailed: 'Failed to add',
   $keywordAnalysisAddedItemToFolder: 'Added item to folder',
   $keywordAnalysisItemAlreadyInFolder: 'This item is already in the folder',

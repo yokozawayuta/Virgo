@@ -199,9 +199,10 @@ export default {
   $keywordAnalysisSelectFolder: '请选择文件夹',
   $keywordAnalysisAddItemFirst: '请先将商品添加到文件夹',
   $keywordAnalysisSelectKeywordToAdd: '请选择要添加的关键词',
-  $keywordAnalysisAddedKeywords: '已添加{addedCount}个关键词',
+  $keywordAnalysisAddedKeywords:
+    '已添加{addedCount}个关键词。请等待至次日以查看结果更新。',
   $keywordAnalysisAddedKeywordsWithSkipped:
-    '已添加{addedCount}个关键词（已存在: {skippedCount}个）',
+    '已添加{addedCount}个关键词（已存在: {skippedCount}个）。请等待至次日以查看结果更新。',
   $keywordAnalysisAddFailed: '添加失败',
   $keywordAnalysisAddedItemToFolder: '已将商品添加到文件夹',
   $keywordAnalysisItemAlreadyInFolder: '该商品已在文件夹中',
