@@ -28,16 +28,16 @@
         <span>AIアシスタント</span>
       </div>
       <div class="ai-header-right">
-        <button v-if="messages.length > 0" type="button" class="ai-header-action ai-header-action--secondary" aria-label="新規チャット" @click="startNewChat">
-          <q-icon name="fas fa-plus" size="12px" aria-hidden="true" />
-          <span class="ai-header-action__label">新規チャット</span>
-        </button>
-        <button v-else type="button" class="ai-header-action" @click="summarizePageData">
+        <button type="button" class="ai-header-action" @click="summarizePageData">
           <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
-          <span class="ai-header-action__label">{{ summarizeActionLabel }}</span>
+          <span class="ai-header-action__label">AI要約</span>
           <q-tooltip class="ai-tooltip-nowrap">
             このページ上のグラフや表のデータについて、AIで要約を行います。
           </q-tooltip>
+        </button>
+        <button type="button" class="ai-header-action ai-header-action--secondary ai-header-action--icon" aria-label="新規チャット" @click="startNewChat">
+          <q-icon name="fas fa-plus" size="12px" aria-hidden="true" />
+          <q-tooltip class="ai-tooltip-nowrap">新規チャット</q-tooltip>
         </button>
         <button type="button" class="ai-close-btn" aria-label="閉じる" @click="isOpen = false">
           <q-icon name="fas fa-times" size="14px" aria-hidden="true" />
@@ -196,7 +196,6 @@ const MESSAGE_ID_STEP = 1
 const SUGGESTION_SCROLL_RATIO = 0.65
 const SUGGESTION_SCROLL_MIN_STEP = 120
 const INPUT_MAX_HEIGHT = 90
-const SUMMARY_SHORT_LABEL_WIDTH = 360
 const OPEN_STATE_STORAGE_KEY = 'ai-assistant-open-state'
 const SESSIONS_STORAGE_KEY = 'ai-assistant-sessions'
 const CURRENT_SESSION_STORAGE_KEY = 'ai-assistant-current-session-id'
@@ -265,10 +264,6 @@ const panelRef = ref(null)
 const isHover = ref(false)
 const width = ref(PANEL_DEFAULT_WIDTH)
 const widthStyle = computed(() => `${width.value}px`)
-const panelCurrentWidth = ref(PANEL_DEFAULT_WIDTH)
-const summarizeActionLabel = computed(() =>
-  panelCurrentWidth.value <= SUMMARY_SHORT_LABEL_WIDTH ? 'AI要約' : 'AIでデータを要約する'
-)
 const lineLeft = ref(0)
 const lineLeftStyle = computed(() => `${lineLeft.value}px`)
 const lineTop = ref(0)
@@ -326,7 +321,6 @@ const updateLineMetrics = () => {
   const panel = panelRef.value
   if (!panel) return
   const rect = panel.getBoundingClientRect()
-  panelCurrentWidth.value = Math.round(rect.width)
   const { headerVisibleHeight, footerHeight } = getHeaderFooterHeights()
   panelTopOffset.value = Math.max(0, Math.round(headerVisibleHeight))
   const rawLeft = Math.round(rect.left - RESIZE_LINE_OFFSET)
@@ -762,6 +756,11 @@ watch(currentSessionId, (value) => {
   white-space: nowrap;
 }
 
+.ai-header-action--icon {
+  justify-content: center;
+  padding: 8px;
+}
+
 .ai-close-btn {
   align-items: center;
   background: transparent;
@@ -893,11 +892,12 @@ watch(currentSessionId, (value) => {
 }
 
 .ai-footer {
+  border-top: 1px solid #e2e7f0;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   gap: 8px;
-  padding: 0 var(--ai-content-padding-right) 12px var(--ai-content-padding-left);
+  padding: 8px var(--ai-content-padding-right) 12px var(--ai-content-padding-left);
 }
 
 .ai-message {
