@@ -82,7 +82,14 @@
             <span></span>
           </template>
           <template v-else>
-            <p v-for="(line, index) in message.text" :key="index">{{ line }}</p>
+            <div
+              v-if="message.role === 'ai'"
+              class="ai-message__markdown"
+              v-html="renderMessageMarkdown(message)"
+            ></div>
+            <template v-else>
+              <p v-for="(line, index) in message.text" :key="index">{{ line }}</p>
+            </template>
             <div v-if="message.card" class="ai-message__card">
               <div class="ai-message__title">{{ message.card.title }}</div>
               <ul class="ai-bullets">
@@ -171,6 +178,9 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import DOMPurify from 'dompurify'
+import MarkdownIt from 'markdown-it'
+
 import { sendAiMessage } from '@/api/aiAssistant'
 
 const PANEL_DEFAULT_WIDTH = 380
@@ -194,6 +204,36 @@ const MAX_SESSIONS = 5
 const SESSION_TITLE_MAX_LENGTH = 30
 const CONTENT_SELECTOR = '.stat-main'
 const SUMMARY_PROMPT_TEXT = 'このページのデータを要約してください'
+
+const markdownRenderer = new MarkdownIt({
+  html: false,
+  linkify: true,
+  breaks: true
+})
+
+const defaultLinkOpenRenderer =
+  markdownRenderer.renderer.rules.link_open ||
+  ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
+
+markdownRenderer.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+  const token = tokens[idx]
+  token.attrSet('target', '_blank')
+  token.attrSet('rel', 'noopener noreferrer')
+  return defaultLinkOpenRenderer(tokens, idx, options, env, self)
+}
+
+const renderMarkdown = (text = '') => {
+  const rawHtml = markdownRenderer.render(String(text))
+  return DOMPurify.sanitize(rawHtml)
+}
+
+const renderMessageMarkdown = (message) => {
+  if (!message?.text) return ''
+  const text = Array.isArray(message.text)
+    ? message.text.join('\n')
+    : String(message.text)
+  return renderMarkdown(text)
+}
 
 // --- localStorage helpers ---
 
@@ -907,6 +947,75 @@ watch(currentSessionId, (value) => {
 
 .ai-message__bubble p:last-child {
   margin-bottom: 0;
+}
+
+.ai-message__markdown {
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+:deep(.ai-message__markdown > :first-child) {
+  margin-top: 0;
+}
+
+:deep(.ai-message__markdown > :last-child) {
+  margin-bottom: 0;
+}
+
+:deep(.ai-message__markdown p) {
+  margin: 0 0 6px;
+  word-break: break-word;
+}
+
+:deep(.ai-message__markdown ul),
+:deep(.ai-message__markdown ol) {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+
+:deep(.ai-message__markdown li) {
+  margin: 2px 0;
+}
+
+:deep(.ai-message__markdown h1),
+:deep(.ai-message__markdown h2),
+:deep(.ai-message__markdown h3),
+:deep(.ai-message__markdown h4) {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+
+:deep(.ai-message__markdown a) {
+  color: #2f7cff;
+  text-decoration: underline;
+}
+
+:deep(.ai-message__markdown code) {
+  background: rgb(255 255 255 / 18%);
+  border-radius: 4px;
+  font-family: ui-monospace, sfmono-regular, menlo, monospace;
+  font-size: 11px;
+  padding: 1px 4px;
+}
+
+:deep(.ai-message__markdown pre) {
+  background: rgb(255 255 255 / 12%);
+  border-radius: 8px;
+  margin: 0 0 6px;
+  overflow-x: auto;
+  padding: 10px;
+}
+
+:deep(.ai-message__markdown pre code) {
+  background: transparent;
+  padding: 0;
+}
+
+:deep(.ai-message__markdown blockquote) {
+  border-left: 3px solid rgb(255 255 255 / 45%);
+  margin: 0 0 6px;
+  padding-left: 10px;
 }
 
 .ai-message__card {
