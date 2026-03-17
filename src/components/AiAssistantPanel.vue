@@ -36,7 +36,7 @@
           </q-tooltip>
         </button>
         <button type="button" class="ai-header-action ai-header-action--secondary ai-header-action--icon" aria-label="新規チャット" @click="startNewChat">
-          <q-icon name="fas fa-plus" size="12px" aria-hidden="true" />
+          <q-icon name="far fa-edit" size="12px" aria-hidden="true" />
           <q-tooltip class="ai-tooltip-nowrap">新規チャット</q-tooltip>
         </button>
         <button type="button" class="ai-close-btn" aria-label="閉じる" @click="isOpen = false">
@@ -82,6 +82,12 @@
             <span></span>
           </template>
           <template v-else>
+            <div
+              v-if="message.role === 'user' && message.displayContextText"
+              class="ai-message__context-note"
+            >
+              {{ message.displayContextText }}
+            </div>
             <div
               v-if="message.role === 'ai'"
               class="ai-message__markdown"
@@ -550,7 +556,15 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
   // Add user message only when required by UI behavior.
   if (keepUserMessage) {
     messageId.value += MESSAGE_ID_STEP
-    messages.value.push({ id: messageId.value, role: 'user', text: [content] })
+    const displayContextText = shouldAttachDisplayData.value
+      ? props.displayContextText
+      : ''
+    messages.value.push({
+      id: messageId.value,
+      role: 'user',
+      text: [content],
+      displayContextText
+    })
   }
 
   // Clear input
@@ -1017,6 +1031,21 @@ watch(
 
 .ai-message__bubble p:last-child {
   margin-bottom: 0;
+}
+
+.ai-message__context-note {
+  background: #edf1f6;
+  border: 1px solid #d7dee9;
+  border-radius: 999px;
+  color: #43526a;
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  max-width: 100%;
+  padding: 4px 10px;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .ai-message__markdown {
