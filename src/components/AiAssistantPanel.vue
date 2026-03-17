@@ -88,9 +88,12 @@
         </div>
         <div v-else class="ai-message__bubble" :class="{ 'is-typing': message.typing }">
           <template v-if="message.typing">
-            <span></span>
-            <span></span>
-            <span></span>
+            <div class="ai-typing__dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <p class="ai-typing__hint">分析中。最大で30秒程度かかる場合があります。</p>
           </template>
           <template v-else>
             <div
@@ -1263,13 +1266,20 @@ watch(
 }
 
 .ai-message__bubble.is-typing {
-  align-items: center;
-  display: inline-flex;
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
+  margin-bottom: 10px;
   padding: 10px 14px;
 }
 
-.ai-message__bubble.is-typing span {
+.ai-typing__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.ai-typing__dots span {
   animation: pulse 1.2s infinite ease-in-out;
   background: #9aa6bd;
   border-radius: 50%;
@@ -1278,12 +1288,19 @@ watch(
   width: 6px;
 }
 
-.ai-message__bubble.is-typing span:nth-child(2) {
+.ai-typing__dots span:nth-child(2) {
   animation-delay: 0.2s;
 }
 
-.ai-message__bubble.is-typing span:nth-child(3) {
+.ai-typing__dots span:nth-child(3) {
   animation-delay: 0.4s;
+}
+
+.ai-typing__hint {
+  color: #6b7485;
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
 }
 
 .ai-suggestions-wrap {
