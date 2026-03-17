@@ -534,6 +534,54 @@ const getMainContentHtml = () => {
   return el ? el.innerHTML : ''
 }
 
+const getMessagePlainText = (message) => {
+  if (!message?.text) return ''
+  if (Array.isArray(message.text)) {
+    return message.text.join('\n').trim()
+  }
+  return String(message.text).trim()
+}
+
+const buildConversationHistoryPrompt = () => {
+  const historyMessages = messages.value.filter(
+    (message) =>
+      !message?.typing && ['user', 'ai'].includes(message?.role)
+  )
+
+  const lines = []
+  historyMessages.forEach((message) => {
+    const messageText = getMessagePlainText(message)
+    if (!messageText) return
+
+    if (message.role === 'user' && message.displayContextText) {
+      lines.push(`UserContext: ${message.displayContextText}`)
+    }
+
+    const roleLabel = message.role === 'user' ? 'User' : 'Assistant'
+    lines.push(`${roleLabel}: ${messageText}`)
+  })
+
+  return lines.join('\n\n')
+}
+
+const buildPromptWithHistory = (currentPrompt) => {
+  const normalizedPrompt = String(currentPrompt || '').trim()
+  if (!normalizedPrompt) return ''
+
+  const historyPrompt = buildConversationHistoryPrompt()
+  if (!historyPrompt) {
+    return `User: ${normalizedPrompt}\n\nAssistant:`
+  }
+
+  return [
+    'Conversation History:',
+    historyPrompt,
+    '',
+    `User: ${normalizedPrompt}`,
+    'Assistant:'
+  ].join('\n')
+}
+
 // --- Send / Summarize ---
 
 const sendMessage = async (displayText, overridePrompt, options = {}) => {
@@ -543,15 +591,17 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
   showHistory.value = false
 
   // Build prompt
-  let prompt
+  let currentPrompt
   if (overridePrompt) {
-    prompt = overridePrompt
+    currentPrompt = overridePrompt
   } else if (shouldAttachDisplayData.value) {
     const html = getMainContentHtml()
-    prompt = html ? `${html}\n\n${content}` : content
+    currentPrompt = html ? `${html}\n\n${content}` : content
   } else {
-    prompt = content
+    currentPrompt = content
   }
+
+  const prompt = buildPromptWithHistory(currentPrompt)
 
   // Add user message only when required by UI behavior.
   if (keepUserMessage) {
