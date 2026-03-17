@@ -151,14 +151,20 @@
           <q-icon name="fas fa-chevron-left" size="10px" aria-hidden="true" />
         </button>
         <div ref="suggestionsRef" class="ai-suggestions" @scroll="updateSuggestionScrollState">
-          <button type="button" class="ai-chip" @click="sendMessage('価格帯別売上構成を詳しく')">
-            価格帯別売上構成を詳しく
+          <button type="button" class="ai-chip" @click="sendMessage('この画面で重要なポイントを3つ教えて')">
+            この画面で重要なポイントを3つ教えて
           </button>
-          <button type="button" class="ai-chip" @click="sendMessage('ヒートマップで可視化して')">
-            ヒートマップで可視化して
+          <button type="button" class="ai-chip" @click="sendMessage('前期間と比べて大きく変化した点を教えて')">
+            前期間と比べて大きく変化した点を教えて
           </button>
-          <button type="button" class="ai-chip" @click="sendMessage('低価格帯減少の原因分析')">
-            低価格帯減少の原因分析
+          <button type="button" class="ai-chip" @click="sendMessage('増加要素と減少要素を整理して')">
+            増加要素と減少要素を整理して
+          </button>
+          <button type="button" class="ai-chip" @click="sendMessage('異常値の可能性がある箇所を指摘して')">
+            異常値の可能性がある箇所を指摘して
+          </button>
+          <button type="button" class="ai-chip" @click="sendMessage('次に確認すべき切り口を3つ提案して')">
+            次に確認すべき切り口を3つ提案して
           </button>
         </div>
         <button
