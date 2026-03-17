@@ -1429,5 +1429,8 @@ export default {
 
 .pdf-export-container :deep(.pdf-export-container-wrapper) {
   pointer-events: auto;
+  transform: translateY(-20px);
+
+  --pdf-tooltip-offset-y: 20px;
 }
 </style>
