@@ -1043,16 +1043,24 @@ watch(
   color: #fff;
   cursor: pointer;
   display: inline-flex;
-  height: 44px;
+  height: 50px;
   justify-content: center;
   position: sticky;
-  top: 80px;
-  width: 44px;
+  top: 110px;
+  transform: translateY(-20px);
+  width: 50px;
 }
 
 .ai-open-fab:hover {
   box-shadow: 0 6px 16px rgb(31 138 99 / 40%);
   filter: brightness(1.08);
+}
+
+@media (width <= 768px) {
+  .ai-open-fab {
+    height: 45px;
+    width: 45px;
+  }
 }
 
 .ai-footer {
