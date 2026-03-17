@@ -151,8 +151,8 @@
           <q-icon name="fas fa-chevron-left" size="10px" aria-hidden="true" />
         </button>
         <div ref="suggestionsRef" class="ai-suggestions" @scroll="updateSuggestionScrollState">
-          <button type="button" class="ai-chip" @click="sendMessage('この画面で重要なポイントを3つ教えて')">
-            この画面で重要なポイントを3つ教えて
+          <button type="button" class="ai-chip" @click="sendMessage('このデータで重要なポイントを3つ教えて')">
+            このデータで重要なポイントを3つ教えて
           </button>
           <button type="button" class="ai-chip" @click="sendMessage('前期間と比べて大きく変化した点を教えて')">
             前期間と比べて大きく変化した点を教えて
