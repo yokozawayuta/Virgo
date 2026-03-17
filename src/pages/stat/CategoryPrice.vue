@@ -1132,6 +1132,11 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+#category-price {
+  min-width: 0;
+  width: 100%;
+}
+
 .title {
   align-items: center;
   display: flex;
@@ -1156,6 +1161,8 @@ export default {
 
 .chart-content {
   height: 700px;
+  max-width: 100%;
+  width: 100%;
 }
 
 .mainBox {
