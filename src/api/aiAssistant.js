@@ -7,15 +7,22 @@ const generateSessionId = () =>
 
 /**
  * AIアシスタントAPIへメッセージを送信する
- * @param {{ prompt: string, sessionId?: string }} params
+ * @param {{ prompt: string, sessionId?: string, tab?: string, requestType?: 'summary' | 'chat' }} params
  * @returns {Promise<{ message: string, sessionId: string }>}
  */
-export const sendAiMessage = async ({ prompt, sessionId }) => {
+export const sendAiMessage = async ({ prompt, sessionId, tab = 'stat', requestType = 'chat' }) => {
   const response = await axios.post(
     AI_ASSISTANT_ENDPOINT,
     {
       input: {
         prompt
+      },
+      metadata: {
+        caller: {
+          service: 'nint-ec',
+          tab,
+          requestType
+        }
       }
     },
     {

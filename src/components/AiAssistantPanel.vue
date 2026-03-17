@@ -251,6 +251,7 @@ const SESSION_TITLE_MAX_LENGTH = 30
 const CONTENT_SELECTOR = '.stat-main'
 const SUMMARY_PROMPT_TEXT = 'このページのデータを要約してください'
 const SUMMARY_TRIGGER_LABEL = 'AIによる要約'
+const AI_CALLER_TAB = 'stat'
 
 const markdownRenderer = new MarkdownIt({
   html: false,
@@ -653,9 +654,12 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
   // Call API
   isWaitingResponse.value = true
   try {
+    const requestType = userMessageType === 'summary' ? 'summary' : 'chat'
     const response = await sendAiMessage({
       prompt,
-      sessionId: currentSessionId.value || undefined
+      sessionId: currentSessionId.value || undefined,
+      tab: AI_CALLER_TAB,
+      requestType
     })
     currentSessionId.value = response.sessionId
     persistCurrentSessionId(response.sessionId)
