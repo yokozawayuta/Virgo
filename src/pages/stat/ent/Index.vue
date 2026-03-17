@@ -1050,7 +1050,21 @@ export default {
       if (!arr?.length) {
         return '全ジャンル'
       }
-      return arr.map((item) => item.title).join(' > ')
+      const titles = arr
+        .map((item) => item?.title)
+        .filter((title) => Boolean(title))
+
+      if (!titles.length) {
+        return '全ジャンル'
+      }
+
+      const isAllGenreLabel = /^(すべてのジャンル|全てのジャンル|全ジャンル)$/
+      const displayTitles =
+        titles.length > 1 && isAllGenreLabel.test(titles[0])
+          ? titles.slice(1)
+          : titles
+
+      return displayTitles.join(' > ')
     }
 
     function updateAiDisplayContext(categoryArr) {
