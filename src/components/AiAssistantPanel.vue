@@ -30,7 +30,7 @@
       <div class="ai-header-right">
         <button type="button" class="ai-header-action" @click="summarizePageData">
           <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
-          <span class="ai-header-action__label">AI要約</span>
+          <span class="ai-header-action__label">AIでページ要約</span>
           <q-tooltip class="ai-tooltip-nowrap">
             このページ上のグラフや表のデータについて、AIで要約を行います。
           </q-tooltip>
@@ -73,9 +73,20 @@
         v-for="message in messages"
         :key="message.id"
         class="ai-message"
-        :class="message.role === 'user' ? 'is-user' : 'is-ai'"
+        :class="{
+          'is-user': message.role === 'user',
+          'is-ai': message.role === 'ai',
+          'is-summary-user':
+            message.role === 'user' && message.userMessageType === 'summary'
+        }"
       >
-        <div class="ai-message__bubble" :class="{ 'is-typing': message.typing }">
+        <div
+          v-if="message.role === 'user' && message.userMessageType === 'summary'"
+          class="ai-summary-separator"
+        >
+          <span class="ai-summary-separator__label">{{ message.text?.[0] }}</span>
+        </div>
+        <div v-else class="ai-message__bubble" :class="{ 'is-typing': message.typing }">
           <template v-if="message.typing">
             <span></span>
             <span></span>
@@ -236,6 +247,7 @@ const MAX_SESSIONS = 5
 const SESSION_TITLE_MAX_LENGTH = 30
 const CONTENT_SELECTOR = '.stat-main'
 const SUMMARY_PROMPT_TEXT = 'このページのデータを要約してください'
+const SUMMARY_TRIGGER_LABEL = 'AIによる要約'
 
 const markdownRenderer = new MarkdownIt({
   html: false,
@@ -585,7 +597,11 @@ const buildPromptWithHistory = (currentPrompt) => {
 // --- Send / Summarize ---
 
 const sendMessage = async (displayText, overridePrompt, options = {}) => {
-  const { keepUserMessage = true } = options
+  const {
+    keepUserMessage = true,
+    userMessageType = 'normal',
+    userMessageLabel = null
+  } = options
   const content = (displayText ?? inputText.value).trim()
   if (!content || isWaitingResponse.value) return
   showHistory.value = false
@@ -606,14 +622,18 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
   // Add user message only when required by UI behavior.
   if (keepUserMessage) {
     messageId.value += MESSAGE_ID_STEP
-    const displayContextText = shouldAttachDisplayData.value
-      ? props.displayContextText
-      : ''
+    const displayContextText =
+      userMessageType === 'summary'
+        ? ''
+        : shouldAttachDisplayData.value
+          ? props.displayContextText
+          : ''
     messages.value.push({
       id: messageId.value,
       role: 'user',
-      text: [content],
-      displayContextText
+      text: [userMessageLabel || content],
+      displayContextText,
+      userMessageType
     })
   }
 
@@ -663,7 +683,9 @@ const summarizePageData = () => {
   const html = getMainContentHtml()
   if (!html) return
   sendMessage(SUMMARY_PROMPT_TEXT, `${html}\n\n${SUMMARY_PROMPT_TEXT}`, {
-    keepUserMessage: false
+    keepUserMessage: true,
+    userMessageType: 'summary',
+    userMessageLabel: SUMMARY_TRIGGER_LABEL
   })
 }
 
@@ -744,6 +766,7 @@ watch(
   --ai-content-padding-right: 12px;
   --ai-content-padding-left: 20px;
   align-self: flex-start;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1044,6 +1067,11 @@ watch(
   justify-content: flex-end;
 }
 
+.ai-message.is-summary-user {
+  margin-top: 8px;
+  width: 100%;
+}
+
 .ai-message.is-ai {
   gap: 0;
 }
@@ -1063,6 +1091,37 @@ watch(
   border-color: #2f7cff;
   color: #fff;
   max-width: 70%;
+}
+
+.ai-summary-separator {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+.ai-summary-separator::before {
+  border-top: 1px solid #c9ced6;
+  content: '';
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ai-summary-separator__label {
+  background: #fff;
+  border: 1px solid #b6bdc8;
+  border-radius: 999px;
+  color: #3f4753;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 6px 12px;
+  position: relative;
+  z-index: 1;
 }
 
 .ai-message.is-ai .ai-message__bubble {
@@ -1354,6 +1413,16 @@ watch(
 
   .ai-resize-line {
     display: none;
+  }
+}
+
+@container (max-width: 360px) {
+  .ai-header-action__label {
+    display: none;
+  }
+
+  .ai-header-action {
+    padding: 8px;
   }
 }
 </style>
