@@ -93,7 +93,7 @@
               <span></span>
               <span></span>
             </div>
-            <p class="ai-typing__hint">分析中。最大で30秒程度かかる場合があります。</p>
+            <p class="ai-typing__hint">分析中。最大60秒程度かかる場合があります。</p>
           </template>
           <template v-else>
             <div
