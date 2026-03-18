@@ -1438,11 +1438,7 @@ watch(
 
 @media (width <= 1100px) {
   .ai-assistant {
-    max-width: 100%;
-    min-width: 0;
-    position: static;
-    width: 100% !important;
-    height: auto !important;
+    display: none;
   }
 
   .ai-resize-handle {
@@ -1450,6 +1446,10 @@ watch(
   }
 
   .ai-resize-line {
+    display: none;
+  }
+
+  .ai-open-fab {
     display: none;
   }
 }
