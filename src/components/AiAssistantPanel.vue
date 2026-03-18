@@ -670,14 +670,18 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
     messageId.value += MESSAGE_ID_STEP
     messages.value.push({ id: messageId.value, role: 'ai', text: [response.message] })
     saveCurrentSession()
-  } catch {
+  } catch (error) {
+    const status = error?.response?.status
+    const errorMessage = status === 504
+      ? 'エラーが発生しました。データ量が多いため、処理できない可能性があります。条件を調整して再度お試しください。'
+      : '申し訳ありません。エラーが発生しました。もう一度お試しください。'
     const typingIndex = messages.value.findIndex((m) => m.id === typingId)
     if (typingIndex !== -1) messages.value.splice(typingIndex, 1)
     messageId.value += MESSAGE_ID_STEP
     messages.value.push({
       id: messageId.value,
       role: 'ai',
-      text: ['申し訳ありません。エラーが発生しました。もう一度お試しください。']
+      text: [errorMessage]
     })
   } finally {
     isWaitingResponse.value = false
