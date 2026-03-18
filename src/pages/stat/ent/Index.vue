@@ -1388,7 +1388,12 @@ export default {
 
 @media (width <= 1100px) {
   .right-content {
+    align-items: stretch;
     flex-direction: column;
+  }
+
+  .stat-main {
+    width: 100%;
   }
 }
 

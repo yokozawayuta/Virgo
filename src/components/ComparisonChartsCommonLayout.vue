@@ -25,13 +25,19 @@ export default defineComponent({
 .charts-container {
   display: flex;
   gap: 20px;
+  min-width: 0;
+  width: 100%;
 }
 
 .full-width {
+  flex: 1 1 100%;
+  min-width: 0;
   width: 100%;
 }
 
 .half-width {
-  width: 50%;
+  flex: 0 0 calc((100% - 20px) / 2);
+  min-width: 0;
+  width: calc((100% - 20px) / 2);
 }
 </style>
