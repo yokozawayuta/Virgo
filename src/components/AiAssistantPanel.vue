@@ -160,7 +160,7 @@
           <q-icon name="fas fa-paper-plane" size="12px" aria-hidden="true" />
         </button>
       </div>
-      <div class="ai-suggestions-wrap">
+      <div v-if="shouldAttachDisplayData" class="ai-suggestions-wrap">
         <button
           type="button"
           class="ai-suggestions-nav is-left"
