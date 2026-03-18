@@ -750,9 +750,14 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updateLineMetrics)
 })
 
-watch(isOpen, (value) => {
+watch(isOpen, async (value) => {
   if (typeof window === 'undefined') return
   window.localStorage.setItem(OPEN_STATE_STORAGE_KEY, value ? '1' : '0')
+
+  if (!value) return
+
+  await nextTick()
+  updateLineMetrics()
 })
 
 watch(currentSessionId, (value) => {
