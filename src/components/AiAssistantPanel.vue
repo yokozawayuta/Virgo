@@ -59,7 +59,7 @@
           <div class="ai-history__label">チャット履歴</div>
           <button
             v-for="session in sessions"
-            :key="session.sessionId"
+            :key="session.conversationId"
             type="button"
             class="ai-history__item"
             @click="selectSession(session)"
@@ -245,7 +245,7 @@ const SUGGESTION_SCROLL_MIN_STEP = 120
 const INPUT_MAX_HEIGHT = 90
 const OPEN_STATE_STORAGE_KEY = 'ai-assistant-open-state'
 const SESSIONS_STORAGE_KEY = 'ai-assistant-sessions'
-const CURRENT_SESSION_STORAGE_KEY = 'ai-assistant-current-session-id'
+const CURRENT_CONVERSATION_STORAGE_KEY = 'ai-assistant-current-conversation-id'
 const MAX_SESSIONS = 5
 const SESSION_TITLE_MAX_LENGTH = 30
 const CONTENT_SELECTOR = '.stat-main'
@@ -301,9 +301,9 @@ const loadSessions = () => {
   }
 }
 
-const loadCurrentSessionId = () => {
+const loadCurrentConversationId = () => {
   if (typeof window === 'undefined') return null
-  return window.localStorage.getItem(CURRENT_SESSION_STORAGE_KEY) || null
+  return window.localStorage.getItem(CURRENT_CONVERSATION_STORAGE_KEY) || null
 }
 
 // --- Panel / resize state ---
@@ -337,7 +337,7 @@ const inputText = ref('')
 const messages = ref([])
 const messageId = ref(0)
 const sessions = ref(loadSessions())
-const currentSessionId = ref(null)
+const currentConversationId = ref(null)
 const showHistory = ref(false)
 const isContextChipDismissed = ref(false)
 const isWaitingResponse = ref(false)
@@ -445,7 +445,7 @@ const truncateSessionTitle = (title = '') => {
 }
 
 const saveCurrentSession = () => {
-  if (!currentSessionId.value) return
+  if (!currentConversationId.value) return
   const persistMessages = messages.value.filter((m) => !m.typing)
   if (persistMessages.length === 0) return
   const firstUserMsg = persistMessages.find((m) => m.role === 'user')
@@ -453,13 +453,13 @@ const saveCurrentSession = () => {
     ? truncateSessionTitle(firstUserMsg.text[0])
     : 'チャット'
   const sessionData = {
-    sessionId: currentSessionId.value,
+    conversationId: currentConversationId.value,
     title,
     updatedAt: Date.now(),
     messages: persistMessages
   }
   const existingIndex = sessions.value.findIndex(
-    (s) => s.sessionId === currentSessionId.value
+    (s) => s.conversationId === currentConversationId.value
   )
   if (existingIndex !== -1) {
     sessions.value[existingIndex] = sessionData
@@ -473,12 +473,12 @@ const saveCurrentSession = () => {
   saveSessions()
 }
 
-const persistCurrentSessionId = (id) => {
+const persistCurrentConversationId = (id) => {
   if (typeof window === 'undefined') return
   if (id) {
-    window.localStorage.setItem(CURRENT_SESSION_STORAGE_KEY, id)
+    window.localStorage.setItem(CURRENT_CONVERSATION_STORAGE_KEY, id)
   } else {
-    window.localStorage.removeItem(CURRENT_SESSION_STORAGE_KEY)
+    window.localStorage.removeItem(CURRENT_CONVERSATION_STORAGE_KEY)
   }
 }
 
@@ -497,8 +497,8 @@ const selectSession = (session) => {
     session.messages.length > 0
       ? Math.max(...session.messages.map((m) => m.id))
       : 0
-  currentSessionId.value = session.sessionId
-  persistCurrentSessionId(session.sessionId)
+  currentConversationId.value = session.conversationId || null
+  persistCurrentConversationId(session.conversationId || null)
   showHistory.value = false
   nextTick(() => scrollToBottom())
 }
@@ -509,8 +509,9 @@ const startNewChat = () => {
   }
   messages.value = []
   messageId.value = 0
-  currentSessionId.value = null
-  persistCurrentSessionId(null)
+  currentConversationId.value = null
+  persistCurrentConversationId(null)
+  isContextChipDismissed.value = false
   showHistory.value = true
   inputText.value = ''
   resizeInput()
@@ -532,9 +533,9 @@ const inputPlaceholder = computed(() =>
 
 const initializeChat = () => {
   sessions.value = loadSessions()
-  const lastSessionId = loadCurrentSessionId()
-  if (lastSessionId) {
-    const session = sessions.value.find((s) => s.sessionId === lastSessionId)
+  const lastConversationId = loadCurrentConversationId()
+  if (lastConversationId) {
+    const session = sessions.value.find((s) => s.conversationId === lastConversationId)
     if (session) {
       selectSession(session)
       return
@@ -550,52 +551,10 @@ const getMainContentHtml = () => {
   return el ? el.innerHTML : ''
 }
 
-const getMessagePlainText = (message) => {
-  if (!message?.text) return ''
-  if (Array.isArray(message.text)) {
-    return message.text.join('\n').trim()
-  }
-  return String(message.text).trim()
-}
-
-const buildConversationHistoryPrompt = () => {
-  const historyMessages = messages.value.filter(
-    (message) =>
-      !message?.typing && ['user', 'ai'].includes(message?.role)
-  )
-
-  const lines = []
-  historyMessages.forEach((message) => {
-    const messageText = getMessagePlainText(message)
-    if (!messageText) return
-
-    if (message.role === 'user' && message.displayContextText) {
-      lines.push(`UserContext: ${message.displayContextText}`)
-    }
-
-    const roleLabel = message.role === 'user' ? 'User' : 'Assistant'
-    lines.push(`${roleLabel}: ${messageText}`)
-  })
-
-  return lines.join('\n\n')
-}
-
-const buildPromptWithHistory = (currentPrompt) => {
+const buildPrompt = (currentPrompt) => {
   const normalizedPrompt = String(currentPrompt || '').trim()
   if (!normalizedPrompt) return ''
-
-  const historyPrompt = buildConversationHistoryPrompt()
-  if (!historyPrompt) {
-    return `User: ${normalizedPrompt}\n\nAssistant:`
-  }
-
-  return [
-    'Conversation History:',
-    historyPrompt,
-    '',
-    `User: ${normalizedPrompt}`,
-    'Assistant:'
-  ].join('\n')
+  return normalizedPrompt
 }
 
 // --- Send / Summarize ---
@@ -612,16 +571,19 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
 
   // Build prompt
   let currentPrompt
+  let didAttachDisplayData = false
   if (overridePrompt) {
+    didAttachDisplayData = userMessageType === 'summary'
     currentPrompt = overridePrompt
   } else if (shouldAttachDisplayData.value) {
     const html = getMainContentHtml()
+    didAttachDisplayData = Boolean(html)
     currentPrompt = html ? `${html}\n\n${content}` : content
   } else {
     currentPrompt = content
   }
 
-  const prompt = buildPromptWithHistory(currentPrompt)
+  const prompt = buildPrompt(currentPrompt)
 
   // Add user message only when required by UI behavior.
   if (keepUserMessage) {
@@ -657,12 +619,18 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
     const requestType = userMessageType === 'summary' ? 'summary' : 'chat'
     const response = await sendAiMessage({
       prompt,
-      sessionId: currentSessionId.value || undefined,
+      conversationId: currentConversationId.value || undefined,
       tab: AI_CALLER_TAB,
       requestType
     })
-    currentSessionId.value = response.sessionId
-    persistCurrentSessionId(response.sessionId)
+    if (response.conversationId) {
+      currentConversationId.value = response.conversationId
+      persistCurrentConversationId(response.conversationId)
+    }
+
+    if (didAttachDisplayData) {
+      isContextChipDismissed.value = true
+    }
 
     // Remove typing, add response
     const typingIndex = messages.value.findIndex((m) => m.id === typingId)
@@ -764,8 +732,8 @@ watch(isOpen, async (value) => {
   updateLineMetrics()
 })
 
-watch(currentSessionId, (value) => {
-  persistCurrentSessionId(value)
+watch(currentConversationId, (value) => {
+  persistCurrentConversationId(value)
 })
 
 watch(
