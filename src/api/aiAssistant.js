@@ -2,29 +2,32 @@ import axios from 'axios'
 
 const AI_ASSISTANT_ENDPOINT = '/api/nint-ec-api-relay/nint-ec/assistant/messages'
 
-const generateSessionId = () =>
-  `session-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-
 /**
  * AIアシスタントAPIへメッセージを送信する
- * @param {{ prompt: string, sessionId?: string, tab?: string, requestType?: 'summary' | 'chat' }} params
- * @returns {Promise<{ message: string, sessionId: string }>}
+ * @param {{ prompt: string, conversationId?: string, tab?: string, requestType?: 'summary' | 'chat' }} params
+ * @returns {Promise<{ message: string, conversationId: string | null }>}
  */
-export const sendAiMessage = async ({ prompt, sessionId, tab = 'stat', requestType = 'chat' }) => {
+export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requestType = 'chat' }) => {
+  const requestBody = {
+    input: {
+      prompt
+    },
+    metadata: {
+      caller: {
+        service: 'nint-ec',
+        tab,
+        requestType
+      }
+    }
+  }
+
+  if (conversationId) {
+    requestBody.conversationId = conversationId
+  }
+
   const response = await axios.post(
     AI_ASSISTANT_ENDPOINT,
-    {
-      input: {
-        prompt
-      },
-      metadata: {
-        caller: {
-          service: 'nint-ec',
-          tab,
-          requestType
-        }
-      }
-    },
+    requestBody,
     {
       headers: {
         'Content-Type': 'application/json',
@@ -35,10 +38,14 @@ export const sendAiMessage = async ({ prompt, sessionId, tab = 'stat', requestTy
   )
 
   const responseData = response?.data || {}
+  const responseHeaders = response?.headers || {}
   const message = responseData?.data || responseData?.message || ''
+  const nextConversationId = responseHeaders['x-nint-ai-conversation-id'] || null
+
+  console.log("nextConversationId", nextConversationId)
 
   return {
     message,
-    sessionId: sessionId || generateSessionId()
+    conversationId: nextConversationId
   }
 }
