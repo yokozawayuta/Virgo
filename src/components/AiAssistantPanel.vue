@@ -28,14 +28,14 @@
         <span>AIアシスタント</span>
       </div>
       <div class="ai-header-right">
-        <button type="button" class="ai-header-action" @click="summarizePageData">
+        <button type="button" class="ai-header-action" :disabled="isWaitingResponse" @click="summarizePageData">
           <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
           <span class="ai-header-action__label">AIでページ要約</span>
           <q-tooltip class="ai-tooltip-nowrap">
             このページ上のグラフや表のデータについて、AIで要約を行います。
           </q-tooltip>
         </button>
-        <button type="button" class="ai-header-action ai-header-action--secondary ai-header-action--icon" aria-label="新規チャット" @click="startNewChat">
+        <button type="button" class="ai-header-action ai-header-action--secondary ai-header-action--icon" :disabled="isWaitingResponse" aria-label="新規チャット" @click="startNewChat">
           <q-icon name="far fa-edit" size="12px" aria-hidden="true" />
           <q-tooltip class="ai-tooltip-nowrap">新規チャット</q-tooltip>
         </button>
@@ -62,6 +62,7 @@
             :key="session.conversationId"
             type="button"
             class="ai-history__item"
+            :disabled="isWaitingResponse"
             @click="selectSession(session)"
           >
             <div class="ai-history__item-title">{{ truncateSessionTitle(session.title) }}</div>
@@ -136,6 +137,7 @@
         <button
           type="button"
           class="ai-context-chip__remove"
+          :disabled="isWaitingResponse"
           aria-label="画面データ付与を解除"
           @click="dismissContextChip"
         >
@@ -156,7 +158,7 @@
           @keydown.meta.enter.prevent="sendMessage()"
           @keydown.ctrl.enter.prevent="sendMessage()"
         ></textarea>
-        <button type="button" class="ai-send" aria-label="送信" @click="sendMessage()">
+        <button type="button" class="ai-send" :disabled="isWaitingResponse" aria-label="送信" @click="sendMessage()">
           <q-icon name="fas fa-paper-plane" size="12px" aria-hidden="true" />
         </button>
       </div>
@@ -164,33 +166,33 @@
         <button
           type="button"
           class="ai-suggestions-nav is-left"
-          :disabled="!canScrollSuggestionsLeft"
+          :disabled="isWaitingResponse || !canScrollSuggestionsLeft"
           aria-label="候補を左へ"
           @click="scrollSuggestions(-1)"
         >
           <q-icon name="fas fa-chevron-left" size="10px" aria-hidden="true" />
         </button>
         <div ref="suggestionsRef" class="ai-suggestions" @scroll="updateSuggestionScrollState">
-          <button type="button" class="ai-chip" @click="sendMessage('このデータで重要なポイントを3つ教えて')">
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('このデータで重要なポイントを3つ教えて')">
             このデータで重要なポイントを3つ教えて
           </button>
-          <button type="button" class="ai-chip" @click="sendMessage('前期間と比べて大きく変化した点を教えて')">
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('前期間と比べて大きく変化した点を教えて')">
             前期間と比べて大きく変化した点を教えて
           </button>
-          <button type="button" class="ai-chip" @click="sendMessage('増加要素と減少要素を整理して')">
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('増加要素と減少要素を整理して')">
             増加要素と減少要素を整理して
           </button>
-          <button type="button" class="ai-chip" @click="sendMessage('異常値の可能性がある箇所を指摘して')">
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('異常値の可能性がある箇所を指摘して')">
             異常値の可能性がある箇所を指摘して
           </button>
-          <button type="button" class="ai-chip" @click="sendMessage('次に確認すべき切り口を3つ提案して')">
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('次に確認すべき切り口を3つ提案して')">
             次に確認すべき切り口を3つ提案して
           </button>
         </div>
         <button
           type="button"
           class="ai-suggestions-nav is-right"
-          :disabled="!canScrollSuggestionsRight"
+          :disabled="isWaitingResponse || !canScrollSuggestionsRight"
           aria-label="候補を右へ"
           @click="scrollSuggestions(1)"
         >
