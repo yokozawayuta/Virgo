@@ -49,9 +49,9 @@
     <div
       ref="bodyRef"
       class="ai-messages"
-      :class="{ 'is-history': showHistory && messages.length === 0 }"
+      :class="{ 'is-history': !HIDE_HISTORY && showHistory && messages.length === 0 }"
     >
-      <template v-if="showHistory && messages.length === 0">
+      <template v-if="!HIDE_HISTORY && showHistory && messages.length === 0">
         <div v-if="sessions.length === 0" class="ai-history__empty">
           チャット履歴はありません。新しいチャットを始めましょう。
         </div>
@@ -251,6 +251,7 @@ const CURRENT_CONVERSATION_STORAGE_KEY = 'ai-assistant-current-conversation-id'
 const MAX_SESSIONS = 5
 const SESSION_TITLE_MAX_LENGTH = 30
 const CONTENT_SELECTOR = '.stat-main'
+const HIDE_HISTORY = true
 const SUMMARY_PROMPT_TEXT = 'このページのデータを要約してください'
 const SUMMARY_TRIGGER_LABEL = 'AIによる要約'
 const AI_CALLER_TAB = 'stat'
