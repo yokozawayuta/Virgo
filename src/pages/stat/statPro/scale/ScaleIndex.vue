@@ -61,8 +61,9 @@ export default {
     })
 
     function getData() {
+      const { keyword, ...conditionParams } = props.condition
       const params = {
-        ...props.condition,
+        ...conditionParams,
         segment_type: 'category',
         show_type: props.condition.show_type
       }
@@ -88,8 +89,9 @@ export default {
     }
 
     function handleDownload(type) {
+      const { keyword, ...conditionParams } = props.condition
       let params = {
-        ...props.condition,
+        ...conditionParams,
         segment_type: 'category',
         show_type: props.condition.show_type,
         dl_type: type
