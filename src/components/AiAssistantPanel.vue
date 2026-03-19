@@ -861,7 +861,17 @@ watch(
   font-weight: 600;
   gap: 6px;
   padding: 8px 12px;
+  transition: background-color 0.2s ease;
   white-space: nowrap;
+}
+
+.ai-header-action:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ai-header-action:not(:disabled):hover {
+  background: #177351;
 }
 
 .ai-header-action--secondary {
@@ -1391,7 +1401,17 @@ watch(
   height: 30px;
   justify-content: center;
   padding: 0;
+  transition: background-color 0.2s ease;
   width: 30px;
+}
+
+.ai-send:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.ai-send:not(:disabled):hover {
+  background: #1f6af0;
 }
 
 @keyframes pulse {
