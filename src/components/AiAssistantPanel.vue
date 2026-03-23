@@ -1,0 +1,1465 @@
+<template>
+  <aside
+    v-if="isOpen"
+    ref="panelRef"
+    class="ai-assistant"
+    aria-label="AIアシスタント"
+    :style="{ width: widthStyle, height: panelHeightStyle, top: panelTopOffsetStyle }"
+    :class="{ 'is-hover': isHover }"
+  >
+    <div
+      class="ai-resize-handle"
+      role="separator"
+      aria-orientation="vertical"
+      @pointerdown="startResize"
+      @pointerenter="isHover = true"
+      @pointerleave="isHover = false"
+    ></div>
+    <div
+      class="ai-resize-line"
+      :style="{ left: lineLeftStyle, top: lineTopStyle, height: lineHeightStyle }"
+      @pointerdown="startResize"
+      @pointerenter="isHover = true"
+      @pointerleave="isHover = false"
+    ></div>
+    <header class="ai-chat-header">
+      <div class="ai-chat-title">
+        <q-icon name="fas fa-robot" size="14px" aria-hidden="true" />
+        <span>AIアシスタント</span>
+      </div>
+      <div class="ai-header-right">
+        <button type="button" class="ai-header-action" :disabled="isWaitingResponse" @click="summarizePageData">
+          <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
+          <span class="ai-header-action__label">AIでページ要約</span>
+          <q-tooltip class="ai-tooltip-nowrap">
+            このページ上のグラフや表のデータについて、AIで要約を行います。
+          </q-tooltip>
+        </button>
+        <button type="button" class="ai-header-action ai-header-action--secondary ai-header-action--icon" :disabled="isWaitingResponse" aria-label="新規チャット" @click="startNewChat">
+          <q-icon name="far fa-edit" size="12px" aria-hidden="true" />
+          <q-tooltip class="ai-tooltip-nowrap">新規チャット</q-tooltip>
+        </button>
+        <button type="button" class="ai-close-btn" aria-label="閉じる" @click="isOpen = false">
+          <q-icon name="fas fa-times" size="14px" aria-hidden="true" />
+          <q-tooltip class="ai-tooltip-nowrap">AIアシスタントを閉じる</q-tooltip>
+        </button>
+      </div>
+    </header>
+
+    <div
+      ref="bodyRef"
+      class="ai-messages"
+      :class="{ 'is-history': !HIDE_HISTORY && showHistory && messages.length === 0 }"
+    >
+      <template v-if="!HIDE_HISTORY && showHistory && messages.length === 0">
+        <div v-if="sessions.length === 0" class="ai-history__empty">
+          チャット履歴はありません。新しいチャットを始めましょう。
+        </div>
+        <template v-else>
+          <div class="ai-history__label">チャット履歴</div>
+          <button
+            v-for="session in sessions"
+            :key="session.conversationId"
+            type="button"
+            class="ai-history__item"
+            :disabled="isWaitingResponse"
+            @click="selectSession(session)"
+          >
+            <div class="ai-history__item-title">{{ truncateSessionTitle(session.title) }}</div>
+            <div class="ai-history__item-date">{{ formatSessionDate(session.updatedAt) }}</div>
+          </button>
+        </template>
+      </template>
+      <div
+        v-for="message in messages"
+        :key="message.id"
+        class="ai-message"
+        :class="{
+          'is-user': message.role === 'user',
+          'is-ai': message.role === 'ai',
+          'is-summary-user':
+            message.role === 'user' && message.userMessageType === 'summary'
+        }"
+      >
+        <div
+          v-if="message.role === 'user' && message.userMessageType === 'summary'"
+          class="ai-summary-separator"
+        >
+          <span class="ai-summary-separator__label">{{ message.text?.[0] }}</span>
+        </div>
+        <div v-else class="ai-message__bubble" :class="{ 'is-typing': message.typing }">
+          <template v-if="message.typing">
+            <div class="ai-typing__dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <p class="ai-typing__hint">分析中。最大60秒程度かかる場合があります。</p>
+          </template>
+          <template v-else>
+            <div
+              v-if="message.role === 'user' && message.displayContextText"
+              class="ai-message__context-note"
+            >
+              {{ message.displayContextText }}
+            </div>
+            <div
+              v-if="message.role === 'ai'"
+              class="ai-message__markdown"
+              v-html="renderMessageMarkdown(message)"
+            ></div>
+            <template v-else>
+              <p v-for="(line, index) in message.text" :key="index">{{ line }}</p>
+            </template>
+            <div v-if="message.card" class="ai-message__card">
+              <div class="ai-message__title">{{ message.card.title }}</div>
+              <ul class="ai-bullets">
+                <li v-for="(bullet, index) in message.card.bullets" :key="index">
+                  {{ bullet }}
+                </li>
+              </ul>
+            </div>
+            <div v-if="message.grid" class="ai-message__grid">
+              <template v-for="(row, index) in message.grid" :key="index">
+                <div>{{ row[0] }}</div>
+                <div>{{ row[1] }}</div>
+              </template>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+    <footer class="ai-footer">
+      <div
+        v-if="displayContextText && !isContextChipDismissed"
+        class="ai-context-chip"
+      >
+        <button
+          type="button"
+          class="ai-context-chip__remove"
+          :disabled="isWaitingResponse"
+          aria-label="画面データ付与を解除"
+          @click="dismissContextChip"
+        >
+          <q-icon name="fas fa-times" size="10px" aria-hidden="true" />
+        </button>
+        <span class="ai-context-chip__text">{{ displayContextText }}</span>
+        <q-tooltip class="ai-tooltip-nowrap">
+          現在表示中のデータを質問に添付します。
+        </q-tooltip>
+      </div>
+      <div class="ai-input">
+        <textarea
+          ref="inputRef"
+          v-model="inputText"
+          :placeholder="inputPlaceholder"
+          rows="1"
+          @input="resizeInput"
+          @keydown.meta.enter.prevent="sendMessage()"
+          @keydown.ctrl.enter.prevent="sendMessage()"
+        ></textarea>
+        <button type="button" class="ai-send" :disabled="isWaitingResponse" aria-label="送信" @click="sendMessage()">
+          <q-icon name="fas fa-paper-plane" size="12px" aria-hidden="true" />
+        </button>
+      </div>
+      <div v-if="shouldAttachDisplayData" class="ai-suggestions-wrap">
+        <button
+          type="button"
+          class="ai-suggestions-nav is-left"
+          :disabled="isWaitingResponse || !canScrollSuggestionsLeft"
+          aria-label="候補を左へ"
+          @click="scrollSuggestions(-1)"
+        >
+          <q-icon name="fas fa-chevron-left" size="10px" aria-hidden="true" />
+        </button>
+        <div ref="suggestionsRef" class="ai-suggestions" @scroll="updateSuggestionScrollState">
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('このデータで重要なポイントを3つ教えて')">
+            このデータで重要なポイントを3つ教えて
+          </button>
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('前期間と比べて大きく変化した点を教えて')">
+            前期間と比べて大きく変化した点を教えて
+          </button>
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('増加要素と減少要素を整理して')">
+            増加要素と減少要素を整理して
+          </button>
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('異常値の可能性がある箇所を指摘して')">
+            異常値の可能性がある箇所を指摘して
+          </button>
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('次に確認すべき切り口を3つ提案して')">
+            次に確認すべき切り口を3つ提案して
+          </button>
+        </div>
+        <button
+          type="button"
+          class="ai-suggestions-nav is-right"
+          :disabled="isWaitingResponse || !canScrollSuggestionsRight"
+          aria-label="候補を右へ"
+          @click="scrollSuggestions(1)"
+        >
+          <q-icon name="fas fa-chevron-right" size="10px" aria-hidden="true" />
+        </button>
+      </div>
+    </footer>
+  </aside>
+  <button
+    v-else
+    type="button"
+    class="ai-open-fab"
+    aria-label="AIアシスタントを開く"
+    @click="isOpen = true"
+  >
+    <q-icon name="fas fa-robot" size="18px" aria-hidden="true" />
+    <q-tooltip class="ai-tooltip-nowrap">AIアシスタント</q-tooltip>
+  </button>
+</template>
+
+<script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import DOMPurify from 'dompurify'
+import MarkdownIt from 'markdown-it'
+
+import { sendAiMessage } from '@/api/aiAssistant'
+
+const props = defineProps({
+  displayContextText: {
+    type: String,
+    default: ''
+  },
+  displayContextVersion: {
+    type: Number,
+    default: 0
+  }
+})
+
+const PANEL_DEFAULT_WIDTH = 380
+const PANEL_MIN_WIDTH = 300
+const PANEL_MAX_WIDTH = 560
+const PANEL_MAX_RATIO = 0.6
+const RESIZE_DISABLE_WIDTH = 1100
+const RESIZE_LINE_OFFSET = 6
+const RESIZE_LINE_WIDTH = 14
+const HEADER_SELECTOR = '.header, q-header, [role="banner"]'
+const FOOTER_SELECTOR = '.footer, q-footer, [role="contentinfo"]'
+const MESSAGE_ID_STEP = 1
+const SUGGESTION_SCROLL_RATIO = 0.65
+const SUGGESTION_SCROLL_MIN_STEP = 120
+const INPUT_MAX_HEIGHT = 90
+const OPEN_STATE_STORAGE_KEY = 'ai-assistant-open-state'
+const SESSIONS_STORAGE_KEY = 'ai-assistant-sessions'
+const CURRENT_CONVERSATION_STORAGE_KEY = 'ai-assistant-current-conversation-id'
+const MAX_SESSIONS = 5
+const SESSION_TITLE_MAX_LENGTH = 30
+const CONTENT_SELECTOR = '.stat-main'
+const HIDE_HISTORY = true
+const SUMMARY_PROMPT_TEXT = 'このページのデータを要約してください'
+const SUMMARY_TRIGGER_LABEL = 'AIによる要約'
+const AI_CALLER_TAB = 'stat'
+
+const markdownRenderer = new MarkdownIt({
+  html: false,
+  linkify: true,
+  breaks: true
+})
+
+const defaultLinkOpenRenderer =
+  markdownRenderer.renderer.rules.link_open ||
+  ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
+
+markdownRenderer.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+  const token = tokens[idx]
+  token.attrSet('target', '_blank')
+  token.attrSet('rel', 'noopener noreferrer')
+  return defaultLinkOpenRenderer(tokens, idx, options, env, self)
+}
+
+const renderMarkdown = (text = '') => {
+  const rawHtml = markdownRenderer.render(String(text))
+  return DOMPurify.sanitize(rawHtml)
+}
+
+const renderMessageMarkdown = (message) => {
+  if (!message?.text) return ''
+  const text = Array.isArray(message.text)
+    ? message.text.join('\n')
+    : String(message.text)
+  return renderMarkdown(text)
+}
+
+// --- localStorage helpers ---
+
+const readInitialOpenState = () => {
+  if (typeof window === 'undefined') return true
+  const storedValue = window.localStorage.getItem(OPEN_STATE_STORAGE_KEY)
+  if (storedValue === null) return true
+  return storedValue === '1'
+}
+
+const loadSessions = () => {
+  try {
+    const stored = window.localStorage.getItem(SESSIONS_STORAGE_KEY)
+    return stored ? JSON.parse(stored) : []
+  } catch {
+    return []
+  }
+}
+
+const loadCurrentConversationId = () => {
+  if (typeof window === 'undefined') return null
+  return window.localStorage.getItem(CURRENT_CONVERSATION_STORAGE_KEY) || null
+}
+
+// --- Panel / resize state ---
+
+const isOpen = ref(readInitialOpenState())
+const panelRef = ref(null)
+const isHover = ref(false)
+const width = ref(PANEL_DEFAULT_WIDTH)
+const widthStyle = computed(() => `${width.value}px`)
+const lineLeft = ref(0)
+const lineLeftStyle = computed(() => `${lineLeft.value}px`)
+const lineTop = ref(0)
+const lineTopStyle = computed(() => `${lineTop.value}px`)
+const lineHeight = ref(0)
+const lineHeightStyle = computed(() => `${lineHeight.value}px`)
+const panelHeight = ref(null)
+const panelHeightStyle = computed(() =>
+  panelHeight.value ? `${panelHeight.value}px` : null
+)
+const panelTopOffset = ref(0)
+const panelTopOffsetStyle = computed(() => `${panelTopOffset.value}px`)
+const bodyRef = ref(null)
+const inputRef = ref(null)
+const suggestionsRef = ref(null)
+const canScrollSuggestionsLeft = ref(false)
+const canScrollSuggestionsRight = ref(false)
+const inputText = ref('')
+
+// --- Chat / session state ---
+
+const messages = ref([])
+const messageId = ref(0)
+const sessions = ref(loadSessions())
+const currentConversationId = ref(null)
+const showHistory = ref(false)
+const isContextChipDismissed = ref(false)
+const isWaitingResponse = ref(false)
+
+let cleanup = null
+
+const getHeaderFooterHeights = () => {
+  const header = document.querySelector(HEADER_SELECTOR)
+  const footer = document.querySelector(FOOTER_SELECTOR)
+  const headerRect = header ? header.getBoundingClientRect() : null
+  const headerHeight = headerRect ? headerRect.height : 0
+  const headerVisibleHeight = headerRect
+    ? Math.max(0, Math.min(window.innerHeight, headerRect.bottom) - Math.max(0, headerRect.top))
+    : 0
+  const footerHeight = footer ? footer.getBoundingClientRect().height : 0
+  return {
+    headerHeight,
+    headerVisibleHeight,
+    footerHeight
+  }
+}
+
+const getPanelBottomOffset = (panel) => {
+  const rawOffset = getComputedStyle(panel).getPropertyValue('--ai-panel-bottom-offset')
+  const parsedOffset = Number.parseFloat(rawOffset)
+  return Number.isFinite(parsedOffset) ? parsedOffset : 0
+}
+
+const updateLineMetrics = () => {
+  const panel = panelRef.value
+  if (!panel) return
+  const rect = panel.getBoundingClientRect()
+  const { headerVisibleHeight, footerHeight } = getHeaderFooterHeights()
+  panelTopOffset.value = Math.max(0, Math.round(headerVisibleHeight))
+  const rawLeft = Math.round(rect.left - RESIZE_LINE_OFFSET)
+  const maxLeft = Math.max(0, window.innerWidth - RESIZE_LINE_WIDTH)
+  lineLeft.value = Math.min(maxLeft, Math.max(0, rawLeft))
+  const maxHeight = Math.max(0, window.innerHeight - panelTopOffset.value)
+  lineTop.value = panelTopOffset.value
+  lineHeight.value = Math.round(maxHeight)
+  if (window.matchMedia(`(max-width: ${RESIZE_DISABLE_WIDTH}px)`).matches) {
+    panelHeight.value = null
+    return
+  }
+  const panelBottomOffset = getPanelBottomOffset(panel)
+  panelHeight.value = Math.max(
+    0,
+    Math.round(window.innerHeight - panelTopOffset.value - footerHeight - panelBottomOffset)
+  )
+}
+
+const startResize = () => {
+  if (window.matchMedia(`(max-width: ${RESIZE_DISABLE_WIDTH}px)`).matches) return
+  const panel = panelRef.value
+  if (!panel || !panel.parentElement) return
+
+  const parent = panel.parentElement
+  const parentRect = parent.getBoundingClientRect()
+  const ratioLimitedWidth = Math.max(PANEL_MIN_WIDTH, Math.floor(parentRect.width * PANEL_MAX_RATIO))
+  const maxWidth = Math.min(PANEL_MAX_WIDTH, ratioLimitedWidth)
+
+  const onMove = (moveEvent) => {
+    const nextWidth = Math.round(parentRect.right - moveEvent.clientX)
+    width.value = Math.min(maxWidth, Math.max(PANEL_MIN_WIDTH, nextWidth))
+    updateLineMetrics()
+  }
+
+  const onUp = () => {
+    document.body.style.userSelect = ''
+    window.removeEventListener('pointermove', onMove)
+    window.removeEventListener('pointerup', onUp)
+    cleanup = null
+  }
+
+  document.body.style.userSelect = 'none'
+  window.addEventListener('pointermove', onMove)
+  window.addEventListener('pointerup', onUp)
+  cleanup = onUp
+  updateLineMetrics()
+}
+
+const scrollToBottom = async () => {
+  await nextTick()
+  const body = bodyRef.value
+  if (!body) return
+  body.scrollTop = body.scrollHeight
+}
+
+// --- Session management ---
+
+const saveSessions = () => {
+  try {
+    window.localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(sessions.value))
+  } catch {
+    // ignore
+  }
+}
+
+const truncateSessionTitle = (title = '') => {
+  const normalizedTitle = String(title)
+  if (normalizedTitle.length <= SESSION_TITLE_MAX_LENGTH) {
+    return normalizedTitle
+  }
+  return `${normalizedTitle.slice(0, SESSION_TITLE_MAX_LENGTH - 3)}...`
+}
+
+const saveCurrentSession = () => {
+  if (!currentConversationId.value) return
+  const persistMessages = messages.value.filter((m) => !m.typing)
+  if (persistMessages.length === 0) return
+  const firstUserMsg = persistMessages.find((m) => m.role === 'user')
+  const title = firstUserMsg
+    ? truncateSessionTitle(firstUserMsg.text[0])
+    : 'チャット'
+  const sessionData = {
+    conversationId: currentConversationId.value,
+    title,
+    updatedAt: Date.now(),
+    messages: persistMessages
+  }
+  const existingIndex = sessions.value.findIndex(
+    (s) => s.conversationId === currentConversationId.value
+  )
+  if (existingIndex !== -1) {
+    sessions.value[existingIndex] = sessionData
+  } else {
+    sessions.value.unshift(sessionData)
+    if (sessions.value.length > MAX_SESSIONS) {
+      sessions.value = sessions.value.slice(0, MAX_SESSIONS)
+    }
+  }
+  sessions.value.sort((a, b) => b.updatedAt - a.updatedAt)
+  saveSessions()
+}
+
+const persistCurrentConversationId = (id) => {
+  if (typeof window === 'undefined') return
+  if (id) {
+    window.localStorage.setItem(CURRENT_CONVERSATION_STORAGE_KEY, id)
+  } else {
+    window.localStorage.removeItem(CURRENT_CONVERSATION_STORAGE_KEY)
+  }
+}
+
+const formatSessionDate = (timestamp) => {
+  const date = new Date(timestamp)
+  const month = date.getMonth() + 1
+  const day = date.getDate()
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  return `${month}/${day} ${hours}:${minutes}`
+}
+
+const selectSession = (session) => {
+  messages.value = [...session.messages]
+  messageId.value =
+    session.messages.length > 0
+      ? Math.max(...session.messages.map((m) => m.id))
+      : 0
+  currentConversationId.value = session.conversationId || null
+  persistCurrentConversationId(session.conversationId || null)
+  showHistory.value = false
+  nextTick(() => scrollToBottom())
+}
+
+const startNewChat = () => {
+  if (messages.value.some((m) => !m.typing)) {
+    saveCurrentSession()
+  }
+  messages.value = []
+  messageId.value = 0
+  currentConversationId.value = null
+  persistCurrentConversationId(null)
+  isContextChipDismissed.value = false
+  showHistory.value = true
+  inputText.value = ''
+  resizeInput()
+}
+
+const dismissContextChip = () => {
+  isContextChipDismissed.value = true
+}
+
+const shouldAttachDisplayData = computed(
+  () => Boolean(props.displayContextText) && !isContextChipDismissed.value
+)
+
+const inputPlaceholder = computed(() =>
+  shouldAttachDisplayData.value
+    ? 'このデータについて質問する'
+    : '質問する'
+)
+
+const initializeChat = () => {
+  sessions.value = loadSessions()
+  const lastConversationId = loadCurrentConversationId()
+  if (lastConversationId) {
+    const session = sessions.value.find((s) => s.conversationId === lastConversationId)
+    if (session) {
+      selectSession(session)
+      return
+    }
+  }
+  showHistory.value = sessions.value.length > 0
+}
+
+// --- Content extraction ---
+
+const getMainContentHtml = () => {
+  const el = document.querySelector(CONTENT_SELECTOR)
+  return el ? el.innerHTML : ''
+}
+
+const buildPrompt = (currentPrompt) => {
+  const normalizedPrompt = String(currentPrompt || '').trim()
+  if (!normalizedPrompt) return ''
+  return normalizedPrompt
+}
+
+// --- Send / Summarize ---
+
+const sendMessage = async (displayText, overridePrompt, options = {}) => {
+  const {
+    keepUserMessage = true,
+    userMessageType = 'normal',
+    userMessageLabel = null
+  } = options
+  const content = (displayText ?? inputText.value).trim()
+  if (!content || isWaitingResponse.value) return
+  showHistory.value = false
+
+  // Build prompt
+  let currentPrompt
+  let didAttachDisplayData = false
+  if (overridePrompt) {
+    didAttachDisplayData = userMessageType === 'summary'
+    currentPrompt = overridePrompt
+  } else if (shouldAttachDisplayData.value) {
+    const html = getMainContentHtml()
+    didAttachDisplayData = Boolean(html)
+    currentPrompt = html ? `${html}\n\n${content}` : content
+  } else {
+    currentPrompt = content
+  }
+
+  const prompt = buildPrompt(currentPrompt)
+
+  // Add user message only when required by UI behavior.
+  if (keepUserMessage) {
+    messageId.value += MESSAGE_ID_STEP
+    const displayContextText =
+      userMessageType === 'summary'
+        ? ''
+        : shouldAttachDisplayData.value
+          ? props.displayContextText
+          : ''
+    messages.value.push({
+      id: messageId.value,
+      role: 'user',
+      text: [userMessageLabel || content],
+      displayContextText,
+      userMessageType
+    })
+  }
+
+  // Clear input
+  inputText.value = ''
+  resizeInput()
+
+  // Show typing indicator
+  messageId.value += MESSAGE_ID_STEP
+  const typingId = messageId.value
+  messages.value.push({ id: typingId, role: 'ai', text: [], typing: true })
+  scrollToBottom()
+
+  // Call API
+  isWaitingResponse.value = true
+  try {
+    const requestType = userMessageType === 'summary' ? 'summary' : 'chat'
+    const response = await sendAiMessage({
+      prompt,
+      conversationId: currentConversationId.value || undefined,
+      tab: AI_CALLER_TAB,
+      requestType
+    })
+    if (response.conversationId) {
+      currentConversationId.value = response.conversationId
+      persistCurrentConversationId(response.conversationId)
+    }
+
+    if (didAttachDisplayData) {
+      isContextChipDismissed.value = true
+    }
+
+    // Remove typing, add response
+    const typingIndex = messages.value.findIndex((m) => m.id === typingId)
+    if (typingIndex !== -1) messages.value.splice(typingIndex, 1)
+    messageId.value += MESSAGE_ID_STEP
+    messages.value.push({ id: messageId.value, role: 'ai', text: [response.message] })
+    saveCurrentSession()
+  } catch (error) {
+    const status = error?.response?.status
+    const errorMessage = status === 504
+      ? 'エラーが発生しました。データ量が多いため、処理できない可能性があります。条件を調整して再度お試しください。'
+      : '申し訳ありません。エラーが発生しました。もう一度お試しください。'
+    const typingIndex = messages.value.findIndex((m) => m.id === typingId)
+    if (typingIndex !== -1) messages.value.splice(typingIndex, 1)
+    messageId.value += MESSAGE_ID_STEP
+    messages.value.push({
+      id: messageId.value,
+      role: 'ai',
+      text: [errorMessage]
+    })
+  } finally {
+    isWaitingResponse.value = false
+    scrollToBottom()
+  }
+}
+
+const summarizePageData = () => {
+  if (isWaitingResponse.value) return
+  const html = getMainContentHtml()
+  if (!html) return
+  sendMessage(SUMMARY_PROMPT_TEXT, `${html}\n\n${SUMMARY_PROMPT_TEXT}`, {
+    keepUserMessage: true,
+    userMessageType: 'summary',
+    userMessageLabel: SUMMARY_TRIGGER_LABEL
+  })
+}
+
+const updateSuggestionScrollState = () => {
+  const suggestions = suggestionsRef.value
+  if (!suggestions) {
+    canScrollSuggestionsLeft.value = false
+    canScrollSuggestionsRight.value = false
+    return
+  }
+  const maxScrollLeft = suggestions.scrollWidth - suggestions.clientWidth
+  canScrollSuggestionsLeft.value = suggestions.scrollLeft > 1
+  canScrollSuggestionsRight.value = suggestions.scrollLeft < maxScrollLeft - 1
+}
+
+const scrollSuggestions = (direction) => {
+  const suggestions = suggestionsRef.value
+  if (!suggestions) return
+  const scrollStep = Math.max(
+    SUGGESTION_SCROLL_MIN_STEP,
+    Math.round(suggestions.clientWidth * SUGGESTION_SCROLL_RATIO)
+  )
+  suggestions.scrollBy({
+    left: direction * scrollStep,
+    behavior: 'smooth'
+  })
+  window.setTimeout(updateSuggestionScrollState, 220)
+}
+
+const resizeInput = () => {
+  const input = inputRef.value
+  if (!input) return
+  input.style.height = 'auto'
+  input.style.height = `${Math.min(input.scrollHeight, INPUT_MAX_HEIGHT)}px`
+}
+
+onMounted(() => {
+  initializeChat()
+  updateLineMetrics()
+  updateSuggestionScrollState()
+  resizeInput()
+  window.addEventListener('scroll', updateLineMetrics, { passive: true })
+  window.addEventListener('resize', updateSuggestionScrollState)
+  window.addEventListener('resize', updateLineMetrics)
+  scrollToBottom()
+})
+
+onBeforeUnmount(() => {
+  if (cleanup) cleanup()
+  if (messages.value.some((m) => m.role === 'user')) {
+    saveCurrentSession()
+  }
+  window.removeEventListener('scroll', updateLineMetrics)
+  window.removeEventListener('resize', updateSuggestionScrollState)
+  window.removeEventListener('resize', updateLineMetrics)
+})
+
+watch(isOpen, async (value) => {
+  if (typeof window === 'undefined') return
+  window.localStorage.setItem(OPEN_STATE_STORAGE_KEY, value ? '1' : '0')
+
+  if (!value) return
+
+  await nextTick()
+  updateLineMetrics()
+})
+
+watch(currentConversationId, (value) => {
+  persistCurrentConversationId(value)
+})
+
+watch(
+  () => props.displayContextVersion,
+  () => {
+    isContextChipDismissed.value = false
+  }
+)
+</script>
+
+<style scoped lang="scss">
+.ai-assistant {
+  --ai-panel-bottom-offset: 56px;
+  --ai-content-padding-right: 12px;
+  --ai-content-padding-left: 20px;
+  align-self: flex-start;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  min-width: 300px;
+  overflow: hidden;
+  position: sticky;
+}
+
+.ai-resize-handle {
+  align-items: center;
+  cursor: col-resize;
+  display: flex;
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  touch-action: none;
+  width: 12px;
+  z-index: 2;
+}
+
+.ai-resize-line {
+  cursor: col-resize;
+  height: 100vh;
+  left: 0;
+  position: fixed;
+  top: 0;
+  width: 8px;
+  z-index: 3;
+}
+
+.ai-resize-line::after {
+  background: #94a0b3;
+  border-radius: 3px;
+  content: '';
+  display: block;
+  height: 100%;
+  width: 5px;
+}
+
+.ai-assistant.is-hover .ai-resize-line {
+  background: transparent;
+}
+
+.ai-assistant.is-hover .ai-resize-line::after {
+  background: #2f7cff;
+}
+
+.ai-messages {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px var(--ai-content-padding-right) 0 var(--ai-content-padding-left);
+}
+
+.ai-messages.is-history {
+  gap: 0;
+  padding: 0;
+}
+
+.ai-chat-header {
+  align-items: center;
+  background: #f6f8fc;
+  border-bottom: 1px solid #e2e7f0;
+  color: #1f2a44;
+  display: flex;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  justify-content: space-between;
+  letter-spacing: 0.02em;
+  min-height: 50px;
+  padding: 0 var(--ai-content-padding-right) 0 var(--ai-content-padding-left);
+}
+
+.ai-chat-title {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.ai-chat-title span {
+  white-space: nowrap;
+}
+
+.ai-header-right {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.ai-header-action {
+  align-items: center;
+  background: #1f8a63;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 6px;
+  padding: 8px 12px;
+  transition: background-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.ai-header-action:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ai-header-action:not(:disabled):hover {
+  background: #177351;
+}
+
+.ai-header-action--secondary {
+  background: #fff;
+  border: 1px solid #c5cdd8;
+  color: #3a4a5c;
+}
+
+.ai-header-action__label {
+  white-space: nowrap;
+}
+
+.ai-header-action--icon {
+  justify-content: center;
+  padding: 8px;
+}
+
+.ai-close-btn {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: #6b7a99;
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  width: 28px;
+}
+
+.ai-close-btn:hover {
+  background: #e2e7f0;
+  color: #1f2a44;
+}
+
+.ai-icon-btn {
+  align-items: center;
+  background: transparent;
+  border: 1px solid #dbe3f1;
+  border-radius: 6px;
+  color: #2b3b5c;
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  width: 28px;
+}
+
+.ai-icon-btn:hover {
+  background: #e2e7f0;
+  color: #1f2a44;
+}
+
+.ai-history__empty {
+  color: #94a0b3;
+  font-size: 12px;
+  padding: 20px 0;
+  text-align: center;
+}
+
+.ai-history__label {
+  color: #6b7a99;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 0;
+  padding: 8px 12px 4px;
+}
+
+.ai-history__item {
+  align-items: center;
+  background: #f6f8fc;
+  border: 1px solid #e2e7f0;
+  border-left: 0;
+  border-radius: 0;
+  border-right: 0;
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 8px 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.ai-history__item:hover {
+  background: #edf1f8;
+  border-color: #ccd5e4;
+}
+
+.ai-history__item-title {
+  color: #1f2a44;
+  flex: 1 1 auto;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-history__item-date {
+  color: #94a0b3;
+  flex: 0 0 auto;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ai-context-chip {
+  align-self: flex-start;
+  align-items: center;
+  background: #edf1f6;
+  border: 1px solid #d7dee9;
+  border-radius: 999px;
+  color: #43526a;
+  display: inline-flex;
+  font-size: 11px;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 10px 4px 6px;
+  width: fit-content;
+}
+
+.ai-context-chip__remove {
+  align-items: center;
+  background: #d7dee9;
+  border: 0;
+  border-radius: 999px;
+  color: #3f4d63;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 18px;
+  justify-content: center;
+  padding: 0;
+  width: 18px;
+}
+
+.ai-context-chip__remove:hover {
+  background: #c8d1df;
+}
+
+.ai-context-chip__text {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.ai-open-fab {
+  align-items: center;
+  align-self: flex-start;
+  background: #1f8a63;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgb(31 138 99 / 30%);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  height: 50px;
+  justify-content: center;
+  position: sticky;
+  top: 110px;
+  transform: translateY(-20px);
+  width: 50px;
+}
+
+.ai-open-fab:hover {
+  box-shadow: 0 6px 16px rgb(31 138 99 / 40%);
+  filter: brightness(1.08);
+}
+
+@media (width <= 768px) {
+  .ai-open-fab {
+    height: 45px;
+    width: 45px;
+  }
+}
+
+.ai-footer {
+  border-top: 1px solid #e2e7f0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 8px var(--ai-content-padding-right) 12px var(--ai-content-padding-left);
+}
+
+.ai-message {
+  display: flex;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.ai-message.is-user {
+  justify-content: flex-end;
+}
+
+.ai-message.is-summary-user {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.ai-message.is-ai {
+  gap: 0;
+}
+
+.ai-message__bubble {
+  background: #fff;
+  border: 1px solid #e2e7f0;
+  border-radius: 14px;
+  box-shadow: 0 6px 14px rgb(28 40 64 / 8%);
+  color: #1f2a44;
+  max-width: 78%;
+  padding: 10px 12px;
+}
+
+.ai-message.is-user .ai-message__bubble {
+  background: #2f7cff;
+  border-color: #2f7cff;
+  color: #fff;
+  max-width: 70%;
+}
+
+.ai-summary-separator {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+.ai-summary-separator::before {
+  border-top: 1px solid #c9ced6;
+  content: '';
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ai-summary-separator__label {
+  background: #fff;
+  border: 1px solid #b6bdc8;
+  border-radius: 999px;
+  color: #3f4753;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 6px 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.ai-message.is-ai .ai-message__bubble {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  max-width: 100%;
+  padding: 0;
+}
+
+.ai-message__bubble p {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 6px;
+}
+
+.ai-message__bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.ai-message__context-note {
+  background: #edf1f6;
+  border: 1px solid #d7dee9;
+  border-radius: 999px;
+  color: #43526a;
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  max-width: 100%;
+  padding: 4px 10px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.ai-message__markdown {
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+:deep(.ai-message__markdown > :first-child) {
+  margin-top: 0;
+}
+
+:deep(.ai-message__markdown > :last-child) {
+  margin-bottom: 0;
+}
+
+:deep(.ai-message__markdown p) {
+  margin: 0 0 6px;
+  word-break: break-word;
+}
+
+:deep(.ai-message__markdown ul),
+:deep(.ai-message__markdown ol) {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+
+:deep(.ai-message__markdown li) {
+  margin: 2px 0;
+}
+
+:deep(.ai-message__markdown h1),
+:deep(.ai-message__markdown h2),
+:deep(.ai-message__markdown h3),
+:deep(.ai-message__markdown h4) {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+
+:deep(.ai-message__markdown a) {
+  color: #2f7cff;
+  text-decoration: underline;
+}
+
+:deep(.ai-message__markdown code) {
+  background: rgb(255 255 255 / 18%);
+  border-radius: 4px;
+  font-family: ui-monospace, sfmono-regular, menlo, monospace;
+  font-size: 11px;
+  padding: 1px 4px;
+}
+
+:deep(.ai-message__markdown pre) {
+  background: rgb(255 255 255 / 12%);
+  border-radius: 8px;
+  margin: 0 0 6px;
+  overflow-x: auto;
+  padding: 10px;
+}
+
+:deep(.ai-message__markdown pre code) {
+  background: transparent;
+  padding: 0;
+}
+
+:deep(.ai-message__markdown blockquote) {
+  border-left: 3px solid rgb(255 255 255 / 45%);
+  margin: 0 0 6px;
+  padding-left: 10px;
+}
+
+.ai-message__card {
+  background: #f4f7fe;
+  border: 1px solid #e1e8f8;
+  border-radius: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+}
+
+.ai-message__title {
+  color: #1f2a44;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.ai-bullets {
+  color: #2f3a52;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.ai-message__grid {
+  background: #f9fafc;
+  border: 1px solid #e2e7f0;
+  border-radius: 10px;
+  color: #3a455c;
+  display: grid;
+  font-size: 11px;
+  gap: 6px 10px;
+  grid-template-columns: 1.4fr 1fr;
+  margin-top: 8px;
+  padding: 8px 10px;
+}
+
+.ai-message__bubble.is-typing {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+}
+
+.ai-typing__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.ai-typing__dots span {
+  animation: pulse 1.2s infinite ease-in-out;
+  background: #9aa6bd;
+  border-radius: 50%;
+  display: inline-block;
+  height: 6px;
+  width: 6px;
+}
+
+.ai-typing__dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.ai-typing__dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.ai-typing__hint {
+  color: #6b7485;
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.ai-suggestions-wrap {
+  position: relative;
+}
+
+.ai-suggestions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 30px;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.ai-suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.ai-suggestions-nav {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dbe3f1;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgb(28 40 64 / 12%);
+  color: #2b3b5c;
+  cursor: pointer;
+  display: inline-flex;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  z-index: 1;
+}
+
+.ai-suggestions-nav.is-left {
+  left: 0;
+}
+
+.ai-suggestions-nav.is-right {
+  right: 0;
+}
+
+.ai-suggestions-nav:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.ai-chip {
+  background: #fff;
+  border: 1px solid #dbe3f1;
+  border-radius: 999px;
+  color: #2b3b5c;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font-size: 13px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.ai-input {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dbe3f1;
+  border-radius: 10px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+}
+
+.ai-input textarea {
+  border: 0;
+  color: #2b3b5c;
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.5;
+  max-height: calc(1.5em * 5);
+  min-height: 1.5em;
+  outline: none;
+  overflow-y: auto;
+  resize: none;
+}
+
+.ai-send {
+  align-items: center;
+  background: #2f7cff;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  height: 30px;
+  justify-content: center;
+  padding: 0;
+  transition: background-color 0.2s ease;
+  width: 30px;
+}
+
+.ai-send:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.ai-send:not(:disabled):hover {
+  background: #1f6af0;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (width <= 1100px) {
+  .ai-assistant {
+    display: none;
+  }
+
+  .ai-resize-handle {
+    display: none;
+  }
+
+  .ai-resize-line {
+    display: none;
+  }
+
+  .ai-open-fab {
+    display: none;
+  }
+}
+
+@container (max-width: 360px) {
+  .ai-header-action__label {
+    display: none;
+  }
+
+  .ai-header-action {
+    padding: 8px;
+  }
+}
+</style>
+
+<style lang="scss">
+.ai-tooltip-nowrap {
+  line-break: strict;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+</style>

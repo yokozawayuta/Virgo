@@ -1,8 +1,8 @@
 <template>
-  <Toggle>
+  <Toggle :fullWidth="true">
     <template #title>{{ $t('$standardParams') }}</template>
     <template #content>
-      <div class="standard-flex">
+      <div class="standard-flex standard-flex--outer">
         <div class="form-col-lg" :class="currentLang == 'en-us' ? 'en-us' : ''">
           <GenreSelector
             :initialMenuData="genreMenuData"
@@ -23,8 +23,8 @@
             ></NSelect>
           </div>
         </div>
-        <div>
-          <div class="standard-flex mb10">
+        <div class="standard-right-pane">
+          <div class="standard-flex standard-flex--inner mb10">
             <div
               class="form-col-md"
               :class="currentLang == 'en-us' ? 'en-us' : ''"
@@ -865,19 +865,37 @@ export default {
   gap: 24px;
 }
 
+.standard-flex--outer {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.standard-flex--inner {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.standard-right-pane {
+  min-width: 0;
+}
+
 .form-col-lg {
-  width: 300px;
+  flex: 1 1 300px;
+  max-width: 100%;
+  min-width: 0;
 
   &.en-us {
-    width: 250px;
+    flex-basis: 250px;
   }
 }
 
 .form-col-md {
-  width: 240px;
+  flex: 1 1 240px;
+  max-width: 100%;
+  min-width: 0;
 
   &.en-us {
-    width: 260px;
+    flex-basis: 260px;
   }
 }
 
@@ -988,5 +1006,11 @@ export default {
 
 .mb10 {
   margin-bottom: 10px;
+}
+
+@media (width <= 1320px) {
+  .standard-flex--inner {
+    flex-wrap: wrap;
+  }
 }
 </style>
