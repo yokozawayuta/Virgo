@@ -42,8 +42,6 @@ export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requ
   const message = responseData?.data || responseData?.message || ''
   const nextConversationId = responseHeaders['x-nint-ai-conversation-id'] || null
 
-  console.log("nextConversationId", nextConversationId)
-
   return {
     message,
     conversationId: nextConversationId
