@@ -13,110 +13,115 @@
       @initializeMenuData="initializeMenuData"
     />
     <div class="right-content">
-      <div class="stat-breadCrumb">
-        <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0">></span>
-          <span
-            :class="
-              index > 1 && index < breadCrumb.length - 1 && item.type !== 'tag'
-                ? 'blue'
-                : ''
-            "
-            @click="
-              index > 1 && index < breadCrumb.length - 1
-                ? clickBreadcrumb(item)
-                : ''
-            "
-          >
-            {{ item.title }}
-          </span>
-        </template>
-      </div>
-      <div class="b-flex-between stat-tab-content">
-        <div class="b-flex">
-          <div
-            v-for="item in tabList"
-            :key="item.type"
-            :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
-            @click="switchTab(item.type, $event)"
-          >
-            <i :class="item.icon" class="b-mr-5"></i>
-            {{ item.name }}
-            <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
-          </div>
-        </div>
-        <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
-      </div>
-      <div class="tab-content" v-if="tabList.length > 0">
-        <div class="mainBox">
-          <ProSearchConditionPanel
-            v-if="conditionFinish"
-            :condition="condition"
-            :monthOption="monthOption"
-            :genreMenuData="genreMenuData"
-            @changeCondition="changeCondition"
-            :initialGenreData="getInitialGenreData()"
-            :initialTagData="getInitialTagData()"
-            :tab="tab"
-            :isSimple="isSimple"
-            :categoryArr="categoryArr"
+      <div class="stat-main">
+        <!-- PDFエクスポートボタン -->
+        <div class="pdf-export-container">
+          <PdfExportButton
+            target-selector=".main-content"
+            :filename="pdfFilename"
+            :include-csv="true"
           />
-
-          <div>
-            <template v-if="isTagGroup">
-              <MakerScale
-                v-if="tab === StatType.SCALE && !isTag"
-                :condition="condition"
-                @research="handleResearch"
-                ref="scaleRef"
-                :isSimple="isSimple"
-              ></MakerScale>
-              <MakerTrend
-                v-if="tab === StatType.TREND && !isTag"
-                :condition="condition"
-                :isSimple="isSimple"
-                ref="trendRef"
-              ></MakerTrend>
-            </template>
-            <template v-else>
-              <Scale
-                v-if="tab === StatType.SCALE && !isTag && !isSimple"
-                :condition="condition"
-                @research="handleResearch"
-                ref="scaleRef"
-                :isSimple="isSimple"
-              ></Scale>
-              <Trend
-                v-if="tab === StatType.TREND && !isTag"
-                :condition="condition"
-                :isSimple="isSimple"
-                ref="trendRef"
-              ></Trend>
-            </template>
-            <HotShop
-              v-if="tab === StatType.SHOP"
+        </div>
+        <div class="stat-breadCrumb">
+          <template v-for="(item, index) in breadCrumb" :key="index">
+            <span class="split" v-if="index !== 0">></span>
+            <span
+              :class="
+                index > 1 && index < breadCrumb.length - 1 && item.type !== 'tag'
+                  ? 'blue'
+                  : ''
+              "
+              @click="
+                index > 1 && index < breadCrumb.length - 1
+                  ? clickBreadcrumb(item)
+                  : ''
+              "
+            >
+              {{ item.title }}
+            </span>
+          </template>
+        </div>
+        <div class="b-flex-between stat-tab-content">
+          <div class="b-flex">
+            <div
+              v-for="item in tabList"
+              :key="item.type"
+              :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+              @click="switchTab(item.type, $event)"
+            >
+              <i :class="item.icon" class="b-mr-5"></i>
+              {{ item.name }}
+              <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
+            </div>
+          </div>
+          <SelectedModeRadio :currentSelectedPlan="selectedPlan" />
+        </div>
+        <div class="tab-content" v-if="tabList.length > 0">
+          <div class="mainBox">
+            <ProSearchConditionPanel
+              v-if="conditionFinish"
               :condition="condition"
-              :isTag="isTag"
+              :monthOption="monthOption"
+              :genreMenuData="genreMenuData"
+              @changeCondition="changeCondition"
+              :initialGenreData="getInitialGenreData()"
+              :initialTagData="getInitialTagData()"
+              :tab="tab"
               :isSimple="isSimple"
-              ref="hotShopRef"
-            ></HotShop>
-            <SimpleHotItem
-              v-if="tab === StatType.HOT_ITEM"
-              :condition="condition"
-              system="pro"
-              ref="hotItemRef"
-            ></SimpleHotItem>
+              :categoryArr="categoryArr"
+            />
+
+            <div>
+              <template v-if="isTagGroup">
+                <MakerScale
+                  v-if="tab === StatType.SCALE && !isTag"
+                  :condition="condition"
+                  @research="handleResearch"
+                  ref="scaleRef"
+                  :isSimple="isSimple"
+                ></MakerScale>
+                <MakerTrend
+                  v-if="tab === StatType.TREND && !isTag"
+                  :condition="condition"
+                  :isSimple="isSimple"
+                  ref="trendRef"
+                ></MakerTrend>
+              </template>
+              <template v-else>
+                <Scale
+                  v-if="tab === StatType.SCALE && !isTag && !isSimple"
+                  :condition="condition"
+                  @research="handleResearch"
+                  ref="scaleRef"
+                  :isSimple="isSimple"
+                ></Scale>
+                <Trend
+                  v-if="tab === StatType.TREND && !isTag"
+                  :condition="condition"
+                  :isSimple="isSimple"
+                  ref="trendRef"
+                ></Trend>
+              </template>
+              <HotShop
+                v-if="tab === StatType.SHOP"
+                :condition="condition"
+                :isTag="isTag"
+                :isSimple="isSimple"
+                ref="hotShopRef"
+              ></HotShop>
+              <SimpleHotItem
+                v-if="tab === StatType.HOT_ITEM"
+                :condition="condition"
+                system="pro"
+                ref="hotItemRef"
+              ></SimpleHotItem>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- PDFエクスポートボタン -->
-    <div class="pdf-export-container">
-      <PdfExportButton
-        target-selector=".main-content"
-        :filename="pdfFilename"
-        :include-csv="true"
+      <AiAssistantPanel
+        :displayContextText="aiDisplayContextText"
+        :displayContextVersion="aiDisplayContextVersion"
       />
     </div>
   </div>
@@ -140,6 +145,7 @@ import Trend from './trend/TrendIndex'
 
 import { getDateRange as getDateRangeApi } from '@/api/stat.js'
 import { $t } from '@/boot/i18n'
+import AiAssistantPanel from '@/components/AiAssistantPanel.vue'
 import PdfExportButton from '@/components/PdfExportButton.vue'
 import Tooltip from '@/components/Tooltip.vue'
 import MakerScale from '@/components/pages/stat/scale/MakerScaleIndex'
@@ -159,6 +165,7 @@ export default {
     MakerTrend,
     SimpleHotItem,
     SelectedModeRadio,
+    AiAssistantPanel,
     PdfExportButton
   },
   setup() {
@@ -191,7 +198,9 @@ export default {
       monthOption: [],
       selectedPlan: RADIO_PLAN_MAP.pro,
       genreMenuData: [],
-      categoryArr: []
+      categoryArr: [],
+      aiDisplayContextText: '',
+      aiDisplayContextVersion: 0
     })
 
     // アルゴリズム値を初期化
@@ -550,6 +559,53 @@ export default {
           }
         })
       }
+
+      updateAiDisplayContext(categoryArr)
+    }
+
+    function formatAiDateRange(start, end) {
+      if (start && end) {
+        return `${start}〜${end}`
+      }
+      if (start) {
+        return `${start}〜`
+      }
+      if (end) {
+        return `〜${end}`
+      }
+      return '期間未指定'
+    }
+
+    function buildAiGenrePath(arr = []) {
+      if (!arr?.length) {
+        return '全ジャンル'
+      }
+      const titles = arr
+        .map((item) => item?.title)
+        .filter((title) => Boolean(title))
+
+      if (!titles.length) {
+        return '全ジャンル'
+      }
+
+      const isAllGenreLabel = /^(すべてのジャンル|全てのジャンル|全ジャンル)$/
+      const displayTitles =
+        titles.length > 1 && isAllGenreLabel.test(titles[0])
+          ? titles.slice(1)
+          : titles
+
+      return displayTitles.join(' > ')
+    }
+
+    function updateAiDisplayContext(categoryArr) {
+      const effectiveCategoryArr = categoryArr || state.categoryArr || []
+      const genrePath = buildAiGenrePath(effectiveCategoryArr)
+      const dateRange = formatAiDateRange(
+        state.condition.date_start,
+        state.condition.date_end
+      )
+      state.aiDisplayContextText = `${genrePath} | ${dateRange}`
+      state.aiDisplayContextVersion += 1
     }
     const isTag = computed(() => {
       return state.condition.tag_id
@@ -773,7 +829,47 @@ export default {
 }
 
 .stat-tab-content {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: 8px 12px;
+  justify-content: space-between;
   line-height: 44px;
+}
+
+.stat-tab-content > .b-flex {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+.stat-tab-content > :last-child {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.right-content {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+}
+
+.stat-main {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+@media (width <= 1100px) {
+  .right-content {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .stat-main {
+    width: 100%;
+  }
 }
 
 .blue {
@@ -800,9 +896,19 @@ export default {
 }
 
 .pdf-export-container {
-  position: fixed;
-  right: 20px;
+  display: flex;
+  height: 0;
+  justify-content: flex-end;
+  pointer-events: none;
+  position: sticky;
   top: 110px;
-  z-index: 1000;
+  z-index: 20;
+}
+
+.pdf-export-container :deep(.pdf-export-container-wrapper) {
+  pointer-events: auto;
+  transform: translateY(-20px);
+
+  --pdf-tooltip-offset-y: 20px;
 }
 </style>
