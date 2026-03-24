@@ -9,20 +9,22 @@ const AI_ASSISTANT_ENDPOINT = '/api/nint-ec-api-relay/nint-ec/assistant/messages
  */
 export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requestType = 'chat' }) => {
   const requestBody = {
-    input: {
-      prompt
-    },
-    metadata: {
-      caller: {
-        service: 'nint-ec',
-        tab,
-        requestType
+    data: {
+      input: {
+        prompt
+      },
+      metadata: {
+        caller: {
+          service: 'nint-ec',
+          tab,
+          requestType
+        }
       }
     }
   }
 
   if (conversationId) {
-    requestBody.conversationId = conversationId
+    requestBody.data.conversationId = conversationId
   }
 
   const response = await axios.post(
