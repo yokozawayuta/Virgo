@@ -201,16 +201,29 @@
       </div>
     </footer>
   </aside>
-  <button
-    v-else
-    type="button"
-    class="ai-open-fab"
-    aria-label="AIアシスタントを開く"
-    @click="isOpen = true"
-  >
-    <q-icon name="fas fa-robot" size="18px" aria-hidden="true" />
-    <q-tooltip class="ai-tooltip-nowrap">AIアシスタント</q-tooltip>
-  </button>
+  <template v-else>
+    <Teleport v-if="shouldUseFabTeleport" to=".pdf-export-container">
+      <button
+        type="button"
+        class="ai-open-fab ai-open-fab--inline"
+        aria-label="AIアシスタントを開く"
+        @click="isOpen = true"
+      >
+        <q-icon name="fas fa-robot" size="18px" aria-hidden="true" />
+        <q-tooltip class="ai-tooltip-nowrap">AIアシスタント</q-tooltip>
+      </button>
+    </Teleport>
+    <button
+      v-else
+      type="button"
+      class="ai-open-fab"
+      aria-label="AIアシスタントを開く"
+      @click="isOpen = true"
+    >
+      <q-icon name="fas fa-robot" size="18px" aria-hidden="true" />
+      <q-tooltip class="ai-tooltip-nowrap">AIアシスタント</q-tooltip>
+    </button>
+  </template>
 </template>
 
 <script setup>
@@ -229,6 +242,10 @@ const props = defineProps({
   displayContextVersion: {
     type: Number,
     default: 0
+  },
+  minimizeButtonInPdfContainer: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -334,6 +351,7 @@ const suggestionsRef = ref(null)
 const canScrollSuggestionsLeft = ref(false)
 const canScrollSuggestionsRight = ref(false)
 const inputText = ref('')
+const hasFabTeleportTarget = ref(false)
 
 // --- Chat / session state ---
 
@@ -534,6 +552,15 @@ const inputPlaceholder = computed(() =>
     : '質問する'
 )
 
+const shouldUseFabTeleport = computed(
+  () => props.minimizeButtonInPdfContainer && hasFabTeleportTarget.value
+)
+
+const updateFabTeleportTarget = () => {
+  if (typeof window === 'undefined') return
+  hasFabTeleportTarget.value = Boolean(document.querySelector('.pdf-export-container'))
+}
+
 const initializeChat = () => {
   sessions.value = loadSessions()
   const lastConversationId = loadCurrentConversationId()
@@ -712,10 +739,12 @@ const resizeInput = () => {
 
 onMounted(() => {
   initializeChat()
+  updateFabTeleportTarget()
   updateLineMetrics()
   resizeInput()
   syncSuggestionScrollState()
   window.addEventListener('scroll', updateLineMetrics, { passive: true })
+  window.addEventListener('resize', updateFabTeleportTarget)
   window.addEventListener('resize', updateSuggestionScrollState)
   window.addEventListener('resize', updateLineMetrics)
   scrollToBottom()
@@ -727,6 +756,7 @@ onBeforeUnmount(() => {
     saveCurrentSession()
   }
   window.removeEventListener('scroll', updateLineMetrics)
+  window.removeEventListener('resize', updateFabTeleportTarget)
   window.removeEventListener('resize', updateSuggestionScrollState)
   window.removeEventListener('resize', updateLineMetrics)
 })
@@ -735,7 +765,11 @@ watch(isOpen, async (value) => {
   if (typeof window === 'undefined') return
   window.localStorage.setItem(OPEN_STATE_STORAGE_KEY, value ? '1' : '0')
 
-  if (!value) return
+  if (!value) {
+    await nextTick()
+    updateFabTeleportTarget()
+    return
+  }
 
   await nextTick()
   updateLineMetrics()
@@ -1054,6 +1088,16 @@ watch(shouldAttachDisplayData, (value) => {
   top: 90px;
   width: 50px;
   z-index: 30;
+}
+
+.ai-open-fab--inline {
+  margin-left: 10px;
+  pointer-events: auto;
+  position: relative;
+  right: auto;
+  top: auto;
+  transform: translateY(-20px);
+  z-index: 21;
 }
 
 .ai-open-fab:hover {

@@ -122,6 +122,7 @@
       <AiAssistantPanel
         :displayContextText="aiDisplayContextText"
         :displayContextVersion="aiDisplayContextVersion"
+        :minimizeButtonInPdfContainer="true"
       />
     </div>
   </div>
