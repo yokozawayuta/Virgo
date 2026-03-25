@@ -697,6 +697,12 @@ const scrollSuggestions = (direction) => {
   window.setTimeout(updateSuggestionScrollState, 220)
 }
 
+const syncSuggestionScrollState = async () => {
+  await nextTick()
+  updateSuggestionScrollState()
+  window.requestAnimationFrame(updateSuggestionScrollState)
+}
+
 const resizeInput = () => {
   const input = inputRef.value
   if (!input) return
@@ -707,8 +713,8 @@ const resizeInput = () => {
 onMounted(() => {
   initializeChat()
   updateLineMetrics()
-  updateSuggestionScrollState()
   resizeInput()
+  syncSuggestionScrollState()
   window.addEventListener('scroll', updateLineMetrics, { passive: true })
   window.addEventListener('resize', updateSuggestionScrollState)
   window.addEventListener('resize', updateLineMetrics)
@@ -733,6 +739,7 @@ watch(isOpen, async (value) => {
 
   await nextTick()
   updateLineMetrics()
+  syncSuggestionScrollState()
 })
 
 watch(currentConversationId, (value) => {
@@ -745,6 +752,14 @@ watch(
     isContextChipDismissed.value = false
   }
 )
+
+watch(shouldAttachDisplayData, (value) => {
+  if (!value) {
+    updateSuggestionScrollState()
+    return
+  }
+  syncSuggestionScrollState()
+})
 </script>
 
 <style scoped lang="scss">
