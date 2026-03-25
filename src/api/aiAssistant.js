@@ -22,7 +22,7 @@ export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requ
   }
 
   if (conversationId) {
-    requestBody.data.conversationId = conversationId
+    requestBody.conversationId = conversationId
   }
 
   const response = await _post(
