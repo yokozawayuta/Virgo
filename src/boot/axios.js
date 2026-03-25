@@ -74,7 +74,7 @@ function strSplitByStep(str, step) {
 
 function superLongPublicKeyEncrypt(content) {
   let result = ''
-//  if (['pre', 'local', 'prod'].includes(process.env.ENV)) {
+  if (['pre', 'local', 'prod'].includes(process.env.ENV)) {
     // 前端加密
     content = JSON.stringify(content)
     content = encodeURIComponent(content)
@@ -84,9 +84,9 @@ function superLongPublicKeyEncrypt(content) {
     strArr.forEach((value) => {
       result += encrypt.encrypt(value)
     })
-//  } else {
-//    result = content
-//  }
+  } else {
+    result = content
+  }
   return result
 }
 
