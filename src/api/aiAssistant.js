@@ -1,6 +1,6 @@
 import { _post } from '@/boot/axios';
 
-const AI_ASSISTANT_ENDPOINT = '/api/nint-ec-api-relay/nint-ec/assistant/messages'
+const AI_ASSISTANT_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
 
 /**
  * AIアシスタントAPIへメッセージを送信する
