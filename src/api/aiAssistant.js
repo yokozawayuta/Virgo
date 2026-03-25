@@ -1,6 +1,6 @@
-import axios from 'axios'
+import { _post } from '@/boot/axios';
 
-const AI_ASSISTANT_ENDPOINT = '/api/nint-ec-api-relay/nint-ec/assistant/messages'
+const AI_ASSISTANT_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
 
 /**
  * AIアシスタントAPIへメッセージを送信する
@@ -9,16 +9,14 @@ const AI_ASSISTANT_ENDPOINT = '/api/nint-ec-api-relay/nint-ec/assistant/messages
  */
 export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requestType = 'chat' }) => {
   const requestBody = {
-    data: {
-      input: {
-        prompt
-      },
-      metadata: {
-        caller: {
-          service: 'nint-ec',
-          tab,
-          requestType
-        }
+    input: {
+      prompt
+    },
+    metadata: {
+      caller: {
+        service: 'nint-ec',
+        tab,
+        requestType
       }
     }
   }
@@ -27,7 +25,7 @@ export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requ
     requestBody.data.conversationId = conversationId
   }
 
-  const response = await axios.post(
+  const response = await _post(
     AI_ASSISTANT_ENDPOINT,
     requestBody,
     {
