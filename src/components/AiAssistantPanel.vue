@@ -1040,7 +1040,6 @@ watch(shouldAttachDisplayData, (value) => {
 
 .ai-open-fab {
   align-items: center;
-  align-self: flex-start;
   background: #1f8a63;
   border: 0;
   border-radius: 999px;
@@ -1050,10 +1049,11 @@ watch(shouldAttachDisplayData, (value) => {
   display: inline-flex;
   height: 50px;
   justify-content: center;
-  position: sticky;
-  top: 110px;
-  transform: translateY(-20px);
+  position: fixed;
+  right: 16px;
+  top: 90px;
   width: 50px;
+  z-index: 30;
 }
 
 .ai-open-fab:hover {
