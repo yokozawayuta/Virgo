@@ -165,18 +165,15 @@ export default {
   $keywordAnalysisGenre: 'ジャンル',
   $keywordAnalysisTrackKeyword: '追跡キーワード',
   $keywordAnalysisInputKeyword: 'キーワードを入力',
-  $keywordAnalysisFindKeywordFromGenre: 'ジャンル頻出ワードからキーワードを探す',
+  $keywordAnalysisFindKeywordFromGenre:
+    'ジャンル頻出ワードからキーワードを探す',
   $keywordAnalysisTrackDesc1:
-    '任意のキーワードにて、非ログイン状態でPCからモール内検索を行った際の、当該商品の表示順位が表現されます。',
-  $keywordAnalysisTrackDesc2:
-    '各モール1ページ目のみ対象となり、2ページ目以降に当該ページが存在していた場合は圏外となります。',
-  $keywordAnalysisTrackDesc3: '登録後、翌日分から反映されます。',
-  $keywordAnalysisTrackDesc4:
-    '枠数に限りがあるため、不要なキーワードは削除頂くことをお勧めします。',
+    'キーワードにて、非ログイン状態でPCからモール内検索を行った際の、当該商品の表示順位が表現されます。',
+  $keywordAnalysisTrackDesc3:
+    'キーワードの追加後1時間程度で初回データが反映され、その後は自動で毎日深夜にデータを取得し反映します。',
   $keywordAnalysisAllKeywordList: 'すべてのキーワード一覧',
   $keywordAnalysisTrackedKeywordList: '追跡キーワード一覧',
-  $keywordAnalysisKeywordTrackSlot:
-    'キーワード追跡枠数({count}/{limit})',
+  $keywordAnalysisKeywordTrackSlot: 'キーワード追跡枠数({count}/{limit})',
   $keywordAnalysisDeleteSelectedKeywords: '選択したキーワードを削除',
   $keywordAnalysisGenreFrequentWord: 'ジャンル頻出ワード',
   $keywordAnalysisKeywordSearch: 'キーワード検索',
@@ -188,8 +185,7 @@ export default {
   $keywordAnalysisRecommendDesc2:
     'キーワード検索欄に文字列を入力すると、当該の文字列を含むキーワードが表示されます。',
   $keywordAnalysisKeywordList: 'キーワード一覧',
-  $keywordAnalysisAddCheckedKeywordToItem:
-    'チェックしたキーワードを商品に追加',
+  $keywordAnalysisAddCheckedKeywordToItem: 'チェックしたキーワードを商品に追加',
   $keywordAnalysisSampleKeyword: 'サンプルキーワード',
   $keywordAnalysisKeyword: 'キーワード',
   $keywordAnalysisSearchTrend: '検索トレンド',
@@ -211,9 +207,10 @@ export default {
   $keywordAnalysisSelectFolder: 'フォルダを選択してください',
   $keywordAnalysisAddItemFirst: '先に商品をフォルダに追加してください',
   $keywordAnalysisSelectKeywordToAdd: '追加するキーワードを選択してください',
-  $keywordAnalysisAddedKeywords: '{addedCount}件のキーワードを追加しました',
+  $keywordAnalysisAddedKeywords:
+    '{addedCount}件のキーワードを追加しました。結果が反映される翌日までお待ちください。',
   $keywordAnalysisAddedKeywordsWithSkipped:
-    '{addedCount}件のキーワードを追加しました（既に登録済み: {skippedCount}件）',
+    '{addedCount}件のキーワードを追加しました（既に登録済み: {skippedCount}件）。結果が反映される翌日までお待ちください。',
   $keywordAnalysisAddFailed: '追加に失敗しました',
   $keywordAnalysisAddedItemToFolder: '商品をフォルダに追加しました',
   $keywordAnalysisItemAlreadyInFolder:
@@ -221,9 +218,11 @@ export default {
   $keywordAnalysisAddItemFailed: '商品の追加に失敗しました',
   $keywordAnalysisInputOrSelectKeyword:
     '追跡キーワードを入力するか、一覧から選択してください',
-  $keywordAnalysisKeywordAdded: 'キーワードを追加しました',
-  $keywordAnalysisSelectKeywordToDelete:
-    '削除するキーワードを選択してください',
+  $keywordAnalysisKeywordTooLong: 'キーワードは{max}文字未満で入力してください',
+  $keywordAnalysisKeywordAdded:
+    'キーワードを追加しました。結果の反映まで1時間程度お待ちください。',
+  $keywordAnalysisKeywordAlreadyTracked: '追跡済みのキーワードです',
+  $keywordAnalysisSelectKeywordToDelete: '削除するキーワードを選択してください',
   $keywordAnalysisDeletedKeywords: '{count}件のキーワードを削除しました',
   $keywordAnalysisDeleteFailed: '削除に失敗しました',
   $keywordAnalysisCreatedFolder: 'フォルダ「{folderName}」を作成しました',

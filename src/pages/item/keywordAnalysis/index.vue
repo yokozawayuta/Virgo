@@ -103,9 +103,7 @@
                       </el-form-item>
                       <div class="keyword-desc q-mt-sm text-grey-8" style="font-size: 12px; line-height: 1.5; margin-left: 120px;">
                         <div>{{ $t('$keywordAnalysisTrackDesc1') }}</div>
-                        <div>{{ $t('$keywordAnalysisTrackDesc2') }}</div>
                         <div>{{ $t('$keywordAnalysisTrackDesc3') }}</div>
-                        <div>{{ $t('$keywordAnalysisTrackDesc4') }}</div>
                       </div>
                     </el-col>
                   </el-row>
@@ -319,6 +317,12 @@ import CreateFolderModal from '@/components/form/CreateFolderModal.vue'
 import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import { initDate } from '@/pages/shop/commonJs/date.js'
 import { numFormat, downloadCsv, downloadExcel } from '@/util/'
+import {
+  buildKeywordAnalysisQuery,
+  buildKeywordAnalysisQueryWithTab,
+  buildKeywordAnalysisUrl,
+  resolveKeywordAnalysisQuery
+} from '@/util/keywordAnalysisToken'
 
 export default defineComponent({
   name: 'itemKeywordAnalysis',
@@ -336,12 +340,14 @@ export default defineComponent({
   setup() {
     const route = useRoute()
     const router = useRouter()
+    const getResolvedQuery = () => resolveKeywordAnalysisQuery(route.query)
+    const resolvedQuery = getResolvedQuery()
     const state = reactive({
       catalogTitle: '',
       form: route.path.indexOf('/shop') > -1,
-      market: route.query?.Cpage || 'rakuten',
+      market: resolvedQuery.Cpage || route.query?.Cpage || 'rakuten',
       platform_shop_code: '',
-      catalogId: '',
+      catalogId: resolvedQuery.catalogId || '',
       url1: '',
       url2: '',
       url3: '',
@@ -349,43 +355,55 @@ export default defineComponent({
       url5: ''
     })
 
-    state.catalogTitle = route.query?.catalogTitle || history.state?.catalogTitle
-    const currentCode = route.query.unique_item_code || route.query.unique_item_codes || ''
+    state.catalogTitle = resolvedQuery.catalogTitle || history.state?.catalogTitle
+    const currentCode =
+      resolvedQuery.unique_item_code ||
+      resolvedQuery.unique_item_codes ||
+      ''
     state.url1 = `${process.env.BASEURL}/v/item/detail?Cpage=${
       state.market
     }&catalogId=${
-      route.query?.catalogId || ''
+      state.catalogId || ''
     }&unique_item_code=${encodeURIComponent(currentCode)}`
     state.url2 = `${process.env.BASEURL}/v/shop/shopItemDetail?Cpage=${
       state.market
     }&platform_shop_code=${encodeURIComponent(
-      route.query.platform_shop_code || ''
+      resolvedQuery.platform_shop_code || ''
     )}&unique_item_code=${encodeURIComponent(
       currentCode
-    )}&item_code=${route.query.item_code || ''}&from=shop&type_local=${
-      route.query?.type_local || ''
+    )}&item_code=${resolvedQuery.item_code || ''}&from=shop&type_local=${
+      resolvedQuery.type_local || ''
     }`
     state.url3 = `${process.env.BASEURL}/v/item/trackFromDetail?Cpage=${
       state.market
     }&catalogId=${
-      route.query?.catalogId || ''
+      state.catalogId || ''
     }&unique_item_codes=${encodeURIComponent(currentCode)}`
     state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
       state.market
     }&unique_item_codes=${encodeURIComponent(
-      route.query.unique_item_code
-    )}&from=true&platform_shop_code=${encodeURIComponent(
-      route.query.platform_shop_code || ''
-    )}&item_code=${route.query.item_code || ''}&type_local=${
-      route.query?.type_local || ''
-    }`
-    state.url5 = `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${
-      state.market
-    }&catalogId=${route.query?.catalogId || ''}&unique_item_code=${encodeURIComponent(
       currentCode
-    )}`
+    )}&from=true&platform_shop_code=${encodeURIComponent(
+      resolvedQuery.platform_shop_code || ''
+    )}&item_code=${resolvedQuery.item_code || ''}&type_local=${
+      resolvedQuery.type_local || ''
+    }`
+    state.url5 = buildKeywordAnalysisUrl(
+      `${process.env.BASEURL}/v/item/keywordAnalysis`,
+      {
+        Cpage: state.market,
+        catalogId: state.catalogId || '',
+        unique_item_code: currentCode,
+        platform_shop_code: resolvedQuery.platform_shop_code,
+        item_code: resolvedQuery.item_code,
+        type_local: resolvedQuery.type_local,
+        catalogTitle: state.catalogTitle,
+        tab: resolvedQuery.tab || 'track'
+      }
+    )
 
     const linkTo = (name, $event) => {
+      const currentQuery = getResolvedQuery()
       if ($event.ctrlKey || $event.metaKey) {
         const map = {
           shopItemDetail: state.url2,
@@ -397,10 +415,10 @@ export default defineComponent({
       } else {
         const base = {
           Cpage: state.market,
-          catalogId: route.query.catalogId,
-          platform_shop_code: route.query?.platform_shop_code,
-          item_code: route.query?.item_code,
-          type_local: route.query?.type_local
+          catalogId: currentQuery.catalogId,
+          platform_shop_code: currentQuery.platform_shop_code,
+          item_code: currentQuery.item_code,
+          type_local: currentQuery.type_local
         }
         if (name === 'itemTrackFromItemList' || name === 'shopItemDetailTrack') {
           base.unique_item_codes = currentCode
@@ -418,7 +436,7 @@ export default defineComponent({
       shopTitle: '',
       genreText: '',
       cidPath: '',
-      activeTab: route.query?.tab || 'track',
+      activeTab: resolvedQuery.tab || 'track',
       // Recommend tab
       recommendKeyword: '',
       minWords: 1,
@@ -453,8 +471,26 @@ export default defineComponent({
       itemCount: 0,
       itemLimit: 500
     })
+    const TRACK_KEYWORD_MAX_LENGTH = 100
     const recommendTableRef = ref(null)
     const trackTableRef = ref(null)
+    const accessValidated = ref(false)
+    const accessDenied = ref(false)
+
+    const hasKeywordTrackFailure = (failure) => {
+      if (failure === null || failure === undefined) return false
+      if (typeof failure === 'number') return failure !== 0
+      if (typeof failure === 'string') {
+        const trimmed = failure.trim()
+        if (trimmed === '' || trimmed === '0') return false
+        return true
+      }
+      if (Array.isArray(failure)) return failure.length > 0
+      if (typeof failure === 'object') {
+        return Object.keys(failure).length > 0
+      }
+      return Boolean(failure)
+    }
 
     const splitGenre = (text) => {
       if (!text || typeof text !== 'string') return []
@@ -483,10 +519,12 @@ export default defineComponent({
     // Keep URL in sync and fetch tab data when activeTab changes
     watch(() => ui.activeTab, (tabName) => {
       if (!tabName) return
-      if (route.query?.tab !== tabName) {
-        const query = { ...route.query, tab: tabName }
-        router.replace({ query })
+      if (getResolvedQuery().tab !== tabName) {
+        router.replace({
+          query: buildKeywordAnalysisQueryWithTab(route.query, tabName)
+        })
       }
+      if (!accessValidated.value || accessDenied.value) return
       if (tabName === 'track') {
         fetchTrackKeywords()
       } else if (tabName === 'recommend') {
@@ -495,13 +533,14 @@ export default defineComponent({
     })
 
     // Sync tab from URL (back/forward)
-    watch(() => route.query?.tab, (newTab) => {
+    watch(() => getResolvedQuery().tab, (newTab) => {
       if (!newTab || newTab === ui.activeTab) return
       ui.activeTab = newTab
     })
 
     // Watch for folder changes in track tab
     watch(() => ui.trackSelectedFolder, () => {
+      if (!accessValidated.value || accessDenied.value) return
       if (ui.activeTab === 'track') {
         fetchTrackKeywords()
       }
@@ -629,7 +668,7 @@ export default defineComponent({
                 'a',
                 {
                   class: 'shop-operate',
-                  href: `${process.env.BASEURL}/v/item/keywordApearDetail?Cpage=${state.market}`,
+                  href: buildKeywordApearDetailUrl(scope.keyword),
                   onClick: (e) => handleDetail(scope.keyword, e)
                 },
                 $t('$detail')
@@ -695,17 +734,11 @@ export default defineComponent({
         const { data: res } = await getCatalogs({ market: state.market, need_count: 0 }, { mock: true })
         const list = res?.data?.list || []
         ui.folderOptions = list.map((x) => ({ label: x.catalog_title, value: x.catalog_id }))
-        const catalogIdFromRoute = route.query?.catalogId
+        const catalogIdFromRoute = getResolvedQuery().catalogId
         const matchedFolder = ui.folderOptions.find((f) => String(f.value) === String(catalogIdFromRoute))
         if (matchedFolder) {
           ui.selectedFolder = matchedFolder.value
           ui.trackSelectedFolder = matchedFolder.value
-        } else if (ui.folderOptions.length) {
-          ui.selectedFolder = ui.folderOptions[0].value
-          ui.trackSelectedFolder = ui.folderOptions[0].value
-        }
-        if (!matchedFolder && String(catalogIdFromRoute || '0') === '0') {
-          await checkItemInAnyFolder()
         }
       } catch (e) {
         // ignore
@@ -764,7 +797,8 @@ export default defineComponent({
           const list = res?.data?.list || []
           if (Array.isArray(list) && list.some((item) => item.unique_item_code === currentItem)) {
             ui.itemTrackedInAnyFolder = true
-            if (!route.query?.catalogId || String(route.query?.catalogId) === '0') {
+            const catalogIdFromQuery = getResolvedQuery().catalogId
+            if (!catalogIdFromQuery || String(catalogIdFromQuery) === '0') {
               ui.selectedFolder = folder.value
               ui.trackSelectedFolder = folder.value
             }
@@ -776,12 +810,56 @@ export default defineComponent({
       }
     }
 
+    const buildRedirectQuery = () =>
+      Object.fromEntries(
+        Object.entries({
+          Cpage: state.market,
+          catalogId: getResolvedQuery().catalogId,
+          unique_item_code: currentCode,
+          platform_shop_code: getResolvedQuery().platform_shop_code,
+          item_code: getResolvedQuery().item_code,
+          type_local: getResolvedQuery().type_local
+        }).filter(([, value]) => value !== undefined && value !== null && value !== '')
+      )
+
+    const redirectWhenItemNotTracked = () => {
+      accessDenied.value = true
+      ElMessage.warning($t('$keywordAnalysisAddItemFirst'))
+      router.replace({
+        name: state.form ? 'shopItemDetail' : 'itemRankTrend',
+        query: buildRedirectQuery()
+      })
+    }
+
+    const ensureTrackedItemAccess = async () => {
+      if (!decodeURIComponent(currentCode || '')) return false
+      if (!ui.folderOptions.length) return false
+
+      const catalogIdFromRoute = String(getResolvedQuery().catalogId || '0')
+      if (catalogIdFromRoute !== '0') {
+        const matchedFolder = ui.folderOptions.find(
+          (folder) => String(folder.value) === catalogIdFromRoute
+        )
+        if (!matchedFolder) return false
+
+        ui.selectedFolder = matchedFolder.value
+        ui.trackSelectedFolder = matchedFolder.value
+        await fetchItemsInFolder()
+        return ui.itemTrackedInFolder
+      }
+
+      await checkItemInAnyFolder()
+      return ui.itemTrackedInAnyFolder
+    }
+
     // Watch for folder changes
     watch(() => ui.selectedFolder, () => {
+      if (!accessValidated.value || accessDenied.value) return
       fetchItemsInFolder()
     })
 
     const fetchTrackKeywords = async () => {
+      if (!accessValidated.value || accessDenied.value) return
       if (!ui.trackSelectedFolder) return
       
       ui.trackLoading = true
@@ -817,6 +895,7 @@ export default defineComponent({
 
 
     const onSearchRecommend = async () => {
+      if (!accessValidated.value || accessDenied.value) return
       ui.recommendLoading = true
       try {
         // Ensure track keywords are loaded for checking is_traced
@@ -1062,6 +1141,12 @@ export default defineComponent({
 
         let keywords = rows.map((r) => r.keyword).filter(Boolean)
         const extra = (ui.trackKeyword || '').trim()
+        if (extra.length >= TRACK_KEYWORD_MAX_LENGTH) {
+          ElMessage.error(
+            $t('$keywordAnalysisKeywordTooLong', { max: TRACK_KEYWORD_MAX_LENGTH })
+          )
+          return
+        }
         if (extra) keywords = Array.from(new Set([extra, ...keywords]))
         
         if (!ui.trackSelectedFolder) {
@@ -1089,7 +1174,12 @@ export default defineComponent({
         const { data: res } = await setKeywordTrack(payload)
         console.info('[DEBUG] RESP /api/item/set-keyword-track:', res)
         if (res?.code === RESPONSE_CODE_SUCCESS) {
-          ElMessage.success($t('$keywordAnalysisKeywordAdded'))
+          const failure = res?.data?.failure
+          if (hasKeywordTrackFailure(failure)) {
+            ElMessage.warning($t('$keywordAnalysisKeywordAlreadyTracked'))
+          } else {
+            ElMessage.success($t('$keywordAnalysisKeywordAdded'))
+          }
            ui.trackKeyword = ''
 
           // If on recommend tab, switch to track tab
@@ -1145,21 +1235,32 @@ export default defineComponent({
       }
     }
 
-    const handleDetail = (kw, evt) => {
-      const base = {
+    const buildKeywordApearDetailPayload = (kw) => {
+      const currentQuery = getResolvedQuery()
+      return {
         Cpage: state.market,
-        catalogId: route.query.catalogId,
-        platform_shop_code: route.query?.platform_shop_code,
-        item_code: route.query?.item_code,
-        type_local: route.query?.type_local,
+        catalogId: currentQuery.catalogId,
+        platform_shop_code: currentQuery.platform_shop_code,
+        item_code: currentQuery.item_code,
+        type_local: currentQuery.type_local,
         unique_item_code: decodeURIComponent(currentCode || ''),
         kw
       }
+    }
+
+    const buildKeywordApearDetailUrl = (kw) =>
+      buildKeywordAnalysisUrl(
+        `${process.env.BASEURL}/v/item/keywordApearDetail`,
+        buildKeywordApearDetailPayload(kw)
+      )
+
+    const handleDetail = (kw, evt) => {
+      const base = buildKeywordApearDetailPayload(kw)
+      const tokenizedQuery = buildKeywordAnalysisQuery(base)
       if (evt && (evt.ctrlKey || evt.metaKey)) {
-        const q = new URLSearchParams(base).toString()
-        window.open(`${process.env.BASEURL}/v/item/keywordApearDetail?${q}`)
+        window.open(buildKeywordApearDetailUrl(kw))
       } else {
-        router.push({ name: 'itemKeywordApearDetail', state: {}, query: base })
+        router.push({ name: 'itemKeywordApearDetail', state: {}, query: tokenizedQuery })
       }
       if (evt) evt.preventDefault()
     }
@@ -1198,19 +1299,28 @@ export default defineComponent({
 
 
 
-    onMounted(() => {
+    onMounted(async () => {
       buildRecommendTable()
       buildTrackTable()
-      fetchItem()
-      fetchFolders().then(async () => {
-        // Run initial recommend search with empty keyword only if tab is recommend
-        if (ui.activeTab === 'recommend') {
-          onSearchRecommend()
-        }
-      })
+      await fetchFolders()
+
+      const hasAccess = await ensureTrackedItemAccess()
+      if (!hasAccess) {
+        redirectWhenItemNotTracked()
+        return
+      }
+
+      accessValidated.value = true
+      await fetchItem()
+      if (ui.activeTab === 'recommend') {
+        await onSearchRecommend()
+      } else if (ui.activeTab === 'track') {
+        await fetchTrackKeywords()
+      }
     })
 
     const windowReload = () => {
+      if (!accessValidated.value || accessDenied.value) return
       if (ui.activeTab === 'recommend') {
         onSearchRecommend()
       } else if (ui.activeTab === 'track') {
