@@ -55,6 +55,10 @@ import ItemBreadCrumb from '@/components/pages/item/breadCrumb/ItemBreadCrumb.vu
 import ItemListTab from '@/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from '@/components/pages/item/trackFromItemList/Search.vue'
 import { filterParams } from '@/util/diff'
+import {
+  buildKeywordAnalysisQuery,
+  buildKeywordAnalysisUrl
+} from '@/util/keywordAnalysisToken'
 
 const selectedTab = ''
 const currentBreadCrumb = ref([])
@@ -132,15 +136,29 @@ state.url4 = `${process.env.BASEURL}/v/shop/shopItemDetailTrack?Cpage=${
     from=true&platform_shop_code=${encodeURIComponent(
       route.query.platform_shop_code
     )}&item_code=${route.query.item_code}`
-state.url5 = `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${
-  state.market
-}&catalogId=${
-  route.query.catalogId || ''
-}&unique_item_code=${encodeURIComponent(route.query.unique_item_codes)}`
+const keywordAnalysisItemCode = Array.isArray(route.query.unique_item_codes)
+  ? route.query.unique_item_codes[0]
+  : route.query.unique_item_codes || route.query.unique_item_code
+const getKeywordAnalysisPayload = () => ({
+  Cpage: state.market,
+  catalogId: route.query.catalogId || '',
+  unique_item_code: state.unique_item_codes[0] || keywordAnalysisItemCode,
+  platform_shop_code: route.query?.platform_shop_code,
+  item_code: route.query?.item_code,
+  type_local: route.query?.type_local,
+  catalogTitle: state.catalogTitle,
+  tab: 'track'
+})
+state.url5 = buildKeywordAnalysisUrl(
+  `${process.env.BASEURL}/v/item/keywordAnalysis`,
+  getKeywordAnalysisPayload()
+)
 const linkTo = (name, $event) => {
   if ($event.ctrlKey || $event.metaKey) {
     let URL = ''
-    if (name && state.from) {
+    if (name === 'itemKeywordAnalysis') {
+      URL = state.url5
+    } else if (name && state.from) {
       URL = state.url2
     } else if (name && !state.from) {
       URL = state.url1
@@ -175,6 +193,14 @@ const linkTo = (name, $event) => {
       }
       if (!state.unique_item_codes[0] || state.unique_item_codes[0]?.length < 3) {
         state.unique_item_codes[0] = currentCode
+      }
+      if (name === 'itemKeywordAnalysis') {
+        router.push({
+          name,
+          state: {},
+          query: buildKeywordAnalysisQuery(getKeywordAnalysisPayload())
+        })
+        return
       }
       router.push({
         name,

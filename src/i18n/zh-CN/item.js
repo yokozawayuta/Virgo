@@ -162,11 +162,7 @@ export default {
   $keywordAnalysisFindKeywordFromGenre: '从类目高频词中查找关键词',
   $keywordAnalysisTrackDesc1:
     '使用任意关键词，在未登录状态下通过PC端在商城内搜索时，可显示该商品的展示排名。',
-  $keywordAnalysisTrackDesc2:
-    '仅统计各商城第一页，若该商品出现在第二页及之后则视为圈外。',
   $keywordAnalysisTrackDesc3: '注册后将从次日开始反映。',
-  $keywordAnalysisTrackDesc4:
-    '由于名额有限，建议删除不需要的关键词。',
   $keywordAnalysisAllKeywordList: '全部关键词列表',
   $keywordAnalysisTrackedKeywordList: '追踪关键词列表',
   $keywordAnalysisKeywordTrackSlot: '关键词追踪配额({count}/{limit})',
@@ -203,15 +199,18 @@ export default {
   $keywordAnalysisSelectFolder: '请选择文件夹',
   $keywordAnalysisAddItemFirst: '请先将商品添加到文件夹',
   $keywordAnalysisSelectKeywordToAdd: '请选择要添加的关键词',
-  $keywordAnalysisAddedKeywords: '已添加{addedCount}个关键词',
+  $keywordAnalysisAddedKeywords:
+    '已添加{addedCount}个关键词。请等待至次日以查看结果更新。',
   $keywordAnalysisAddedKeywordsWithSkipped:
-    '已添加{addedCount}个关键词（已存在: {skippedCount}个）',
+    '已添加{addedCount}个关键词（已存在: {skippedCount}个）。请等待至次日以查看结果更新。',
   $keywordAnalysisAddFailed: '添加失败',
   $keywordAnalysisAddedItemToFolder: '已将商品添加到文件夹',
   $keywordAnalysisItemAlreadyInFolder: '该商品已在文件夹中',
   $keywordAnalysisAddItemFailed: '添加商品失败',
   $keywordAnalysisInputOrSelectKeyword: '请输入追踪关键词或从列表中选择',
+  $keywordAnalysisKeywordTooLong: '请输入少于{max}个字符的关键词',
   $keywordAnalysisKeywordAdded: '关键词已添加',
+  $keywordAnalysisKeywordAlreadyTracked: '该关键词已在追踪中',
   $keywordAnalysisSelectKeywordToDelete: '请选择要删除的关键词',
   $keywordAnalysisDeletedKeywords: '已删除{count}个关键词',
   $keywordAnalysisDeleteFailed: '删除失败',

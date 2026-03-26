@@ -175,6 +175,10 @@ import ItemCompare from '@/pages/shop/list/compare/itemCompare.vue'
 import store from '@/store/index.js'
 import { getSmallImg, useMixPagination, numFormat } from '@/util/'
 import { NDownLoad } from '@/util/download'
+import {
+  buildKeywordAnalysisQuery,
+  buildKeywordAnalysisUrl
+} from '@/util/keywordAnalysisToken'
 
 export default defineComponent({
   name: 'ItemList',
@@ -1120,18 +1124,26 @@ export default defineComponent({
                 'a',
                 {
                   class: 'search-rank-btn',
-                  href: `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${state.market}&catalogId=${state.catalogId}&unique_item_code=${encodeURIComponent(scope.unique_item_code)}&tab=track`,
+                  href: buildKeywordAnalysisUrl(
+                    `${process.env.BASEURL}/v/item/keywordAnalysis`,
+                    {
+                      Cpage: state.market,
+                      catalogId: state.catalogId,
+                      unique_item_code: scope.unique_item_code,
+                      tab: 'track'
+                    }
+                  ),
                   onClick: (e) => {
                     if (!e.ctrlKey && !e.metaKey) {
                       e.preventDefault()
                       router.push({
                         name: 'itemKeywordAnalysis',
-                        query: {
+                        query: buildKeywordAnalysisQuery({
                           Cpage: state.market,
                           catalogId: state.catalogId,
                           unique_item_code: scope.unique_item_code,
                           tab: 'track'
-                        }
+                        })
                       })
                     }
                   }

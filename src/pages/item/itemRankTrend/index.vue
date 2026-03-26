@@ -77,6 +77,10 @@ import { ItemBreadcrumbOld } from '@/components/pages/item/'
 import Daily from '@/components/pages/item/itemRankTrend/Daily.vue'
 import Monthly from '@/components/pages/item/itemRankTrend/Monthly.vue'
 import { filterParams } from '@/util'
+import {
+  buildKeywordAnalysisQuery,
+  buildKeywordAnalysisUrl
+} from '@/util/keywordAnalysisToken'
 
 export default defineComponent({
   name: 'itemRankTrendIndex',
@@ -243,15 +247,26 @@ export default defineComponent({
     )}&item_code=${route.query.item_code}&type_local=${
       route.query?.type_local || ''
     }`
-    state.url5 = `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${
-      state.market
-    }&catalogId=${
-      route.query?.catalogId || ''
-    }&unique_item_code=${encodeURIComponent(route.query.unique_item_code)}`
+    const keywordAnalysisPayload = {
+      Cpage: state.market,
+      catalogId: route.query?.catalogId || '',
+      unique_item_code: route.query.unique_item_code,
+      platform_shop_code: route.query?.platform_shop_code,
+      item_code: route.query?.item_code,
+      type_local: route.query?.type_local,
+      catalogTitle: state.catalogTitle,
+      tab: 'track'
+    }
+    state.url5 = buildKeywordAnalysisUrl(
+      `${process.env.BASEURL}/v/item/keywordAnalysis`,
+      keywordAnalysisPayload
+    )
     const linkTo = (name, $event) => {
       if ($event.ctrlKey || $event.metaKey) {
         window.open(
-          name === 'shopItemDetailTrack'
+          name === 'itemKeywordAnalysis'
+            ? state.url5
+            : name === 'shopItemDetailTrack'
             ? state.url4
             : name === 'itemTrackFromItemList'
             ? state.url3
@@ -261,6 +276,14 @@ export default defineComponent({
         )
       } else {
         if (name !== '') {
+          if (name === 'itemKeywordAnalysis') {
+            router.push({
+              name,
+              state: {},
+              query: buildKeywordAnalysisQuery(keywordAnalysisPayload)
+            })
+            return
+          }
           const uic = checkEncoded(route.query?.unique_item_code)
           router.push({
             name,
