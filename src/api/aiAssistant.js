@@ -1,6 +1,6 @@
-import axios from 'axios'
+import { _post } from '@/boot/axios';
 
-const AI_ASSISTANT_ENDPOINT = '/api/nint-ec-api-relay/nint-ec/assistant/messages'
+const AI_ASSISTANT_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
 
 /**
  * AIアシスタントAPIへメッセージを送信する
@@ -25,7 +25,7 @@ export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requ
     requestBody.conversationId = conversationId
   }
 
-  const response = await axios.post(
+  const response = await _post(
     AI_ASSISTANT_ENDPOINT,
     requestBody,
     {
