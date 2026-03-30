@@ -112,8 +112,9 @@ export default {
         getData(state.fetchedComparisonOption)
       }
 
+      const { keyword, ...conditionParams } = props.condition
       const baseParams = {
-        ...props.condition
+        ...conditionParams
       }
       const params = buildConditions(baseParams, comparisonOption);
 
@@ -153,8 +154,9 @@ export default {
     }
 
     function handleDownload(type, comparisonOption) {
+      const { keyword, ...conditionParams } = props.condition
       const baseParams = {
-        ...props.condition,
+        ...conditionParams,
         dl_type: type
       }
       const params = buildConditions(baseParams, comparisonOption);

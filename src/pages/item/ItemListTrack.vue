@@ -228,6 +228,10 @@ import {
   downloadCsv,
   downloadExcel
 } from '@/util/'
+import {
+  buildKeywordAnalysisQuery,
+  buildKeywordAnalysisUrl
+} from '@/util/keywordAnalysisToken'
 
 export default {
   components: {
@@ -365,18 +369,26 @@ export default {
               'a',
               {
                 class: 'search-rank-btn',
-                href: `${process.env.BASEURL}/v/item/keywordAnalysis?Cpage=${state.market}&catalogId=0&unique_item_code=${encodeURIComponent(scope.unique_item_code)}&tab=track`,
+                href: buildKeywordAnalysisUrl(
+                  `${process.env.BASEURL}/v/item/keywordAnalysis`,
+                  {
+                    Cpage: state.market,
+                    catalogId: 0,
+                    unique_item_code: scope.unique_item_code,
+                    tab: 'track'
+                  }
+                ),
                 onClick: (e) => {
                   if (!e.ctrlKey && !e.metaKey) {
                     e.preventDefault()
                     router.push({
                       name: 'itemKeywordAnalysis',
-                      query: {
+                      query: buildKeywordAnalysisQuery({
                         Cpage: state.market,
                         catalogId: 0,
                         unique_item_code: scope.unique_item_code,
                         tab: 'track'
-                      }
+                      })
                     })
                   }
                 }

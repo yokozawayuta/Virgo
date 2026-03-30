@@ -88,8 +88,9 @@ export default {
     )
 
     function getData(comparisonOption) {
+      const { keyword, ...conditionParams } = props.condition
       let params = {
-        ...props.condition
+        ...conditionParams
       }
 
       // 比較チャートが表示された状態で再検索された場合、通常データに合わせて比較データも取得・更新する
@@ -143,8 +144,9 @@ export default {
     }
 
     function handleDownload(type, comparisonOption) {
+      const { keyword, ...conditionParams } = props.condition
       let params = {
-        ...props.condition,
+        ...conditionParams,
         dl_type: type
       }
 

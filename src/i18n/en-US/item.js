@@ -170,11 +170,7 @@ export default {
   $keywordAnalysisFindKeywordFromGenre: 'Find keywords from frequent genre words',
   $keywordAnalysisTrackDesc1:
     'For any keyword, this shows the display rank of the item when searching from a PC in a non-logged-in state.',
-  $keywordAnalysisTrackDesc2:
-    'Only the first page of each mall is targeted. If the item appears on page 2 or later, it is treated as out of range.',
   $keywordAnalysisTrackDesc3: 'After registration, it is reflected from the next day.',
-  $keywordAnalysisTrackDesc4:
-    'Since there is a limit on slots, we recommend deleting unnecessary keywords.',
   $keywordAnalysisAllKeywordList: 'All Keyword List',
   $keywordAnalysisTrackedKeywordList: 'Tracked Keyword List',
   $keywordAnalysisKeywordTrackSlot: 'Keyword tracking slots ({count}/{limit})',
@@ -211,15 +207,18 @@ export default {
   $keywordAnalysisSelectFolder: 'Please select a folder',
   $keywordAnalysisAddItemFirst: 'Please add the item to a folder first',
   $keywordAnalysisSelectKeywordToAdd: 'Please select keywords to add',
-  $keywordAnalysisAddedKeywords: 'Added {addedCount} keywords',
+  $keywordAnalysisAddedKeywords:
+    'Added {addedCount} keywords. Please wait until the next day for the results to be reflected.',
   $keywordAnalysisAddedKeywordsWithSkipped:
-    'Added {addedCount} keywords (already registered: {skippedCount})',
+    'Added {addedCount} keywords (already registered: {skippedCount}). Please wait until the next day for the results to be reflected.',
   $keywordAnalysisAddFailed: 'Failed to add',
   $keywordAnalysisAddedItemToFolder: 'Added item to folder',
   $keywordAnalysisItemAlreadyInFolder: 'This item is already in the folder',
   $keywordAnalysisAddItemFailed: 'Failed to add item',
   $keywordAnalysisInputOrSelectKeyword: 'Enter a tracking keyword or select from the list',
+  $keywordAnalysisKeywordTooLong: 'Please enter a keyword under {max} characters',
   $keywordAnalysisKeywordAdded: 'Keyword added',
+  $keywordAnalysisKeywordAlreadyTracked: 'This keyword is already tracked',
   $keywordAnalysisSelectKeywordToDelete: 'Please select keywords to delete',
   $keywordAnalysisDeletedKeywords: 'Deleted {count} keywords',
   $keywordAnalysisDeleteFailed: 'Failed to delete',
