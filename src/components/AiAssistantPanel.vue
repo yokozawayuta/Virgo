@@ -3,7 +3,7 @@
     v-if="isOpen"
     ref="panelRef"
     class="ai-assistant"
-    aria-label="AIアシスタント"
+    :aria-label="$t('$aiAssistantAriaLabel')"
     :style="{ width: widthStyle, height: panelHeightStyle, top: panelTopOffsetStyle }"
     :class="{ 'is-hover': isHover }"
   >
@@ -25,23 +25,23 @@
     <header class="ai-chat-header">
       <div class="ai-chat-title">
         <q-icon name="fas fa-robot" size="14px" aria-hidden="true" />
-        <span>AIアシスタント</span>
+        <span>{{ $t('$aiAssistantTitle') }}</span>
       </div>
       <div class="ai-header-right">
         <button type="button" class="ai-header-action" :disabled="isWaitingResponse" @click="summarizePageData">
           <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
-          <span class="ai-header-action__label">AIでページ要約</span>
+          <span class="ai-header-action__label">{{ $t('$aiAssistantSummarizeAction') }}</span>
           <q-tooltip class="ai-tooltip-nowrap">
-            このページ上のグラフや表のデータについて、AIで要約を行います。
+            {{ $t('$aiAssistantSummarizeTooltip') }}
           </q-tooltip>
         </button>
-        <button type="button" class="ai-header-action ai-header-action--secondary ai-header-action--icon" :disabled="isWaitingResponse" aria-label="新規チャット" @click="startNewChat">
+        <button type="button" class="ai-header-action ai-header-action--secondary ai-header-action--icon" :disabled="isWaitingResponse" :aria-label="$t('$aiAssistantNewChat')" @click="startNewChat">
           <q-icon name="far fa-edit" size="12px" aria-hidden="true" />
-          <q-tooltip class="ai-tooltip-nowrap">新規チャット</q-tooltip>
+          <q-tooltip class="ai-tooltip-nowrap">{{ $t('$aiAssistantNewChat') }}</q-tooltip>
         </button>
-        <button type="button" class="ai-close-btn" aria-label="閉じる" @click="isOpen = false">
+        <button type="button" class="ai-close-btn" :aria-label="$t('$aiAssistantClose')" @click="isOpen = false">
           <q-icon name="fas fa-times" size="14px" aria-hidden="true" />
-          <q-tooltip class="ai-tooltip-nowrap">AIアシスタントを閉じる</q-tooltip>
+          <q-tooltip class="ai-tooltip-nowrap">{{ $t('$aiAssistantCloseTooltip') }}</q-tooltip>
         </button>
       </div>
     </header>
@@ -53,10 +53,10 @@
     >
       <template v-if="!HIDE_HISTORY && showHistory && messages.length === 0">
         <div v-if="sessions.length === 0" class="ai-history__empty">
-          チャット履歴はありません。新しいチャットを始めましょう。
+          {{ $t('$aiAssistantHistoryEmpty') }}
         </div>
         <template v-else>
-          <div class="ai-history__label">チャット履歴</div>
+          <div class="ai-history__label">{{ $t('$aiAssistantHistoryLabel') }}</div>
           <button
             v-for="session in sessions"
             :key="session.conversationId"
@@ -94,7 +94,7 @@
               <span></span>
               <span></span>
             </div>
-            <p class="ai-typing__hint">分析中。最大60秒程度かかる場合があります。</p>
+            <p class="ai-typing__hint">{{ $t('$aiAssistantTypingHint') }}</p>
           </template>
           <template v-else>
             <div
@@ -138,14 +138,14 @@
           type="button"
           class="ai-context-chip__remove"
           :disabled="isWaitingResponse"
-          aria-label="画面データ付与を解除"
+          :aria-label="$t('$aiAssistantDetachContext')"
           @click="dismissContextChip"
         >
           <q-icon name="fas fa-times" size="10px" aria-hidden="true" />
         </button>
         <span class="ai-context-chip__text">{{ displayContextText }}</span>
         <q-tooltip class="ai-tooltip-nowrap">
-          現在表示中のデータを質問に添付します。
+          {{ $t('$aiAssistantAttachContextTooltip') }}
         </q-tooltip>
       </div>
       <div class="ai-input">
@@ -158,7 +158,7 @@
           @keydown.meta.enter.prevent="sendMessage()"
           @keydown.ctrl.enter.prevent="sendMessage()"
         ></textarea>
-        <button type="button" class="ai-send" :disabled="isWaitingResponse" aria-label="送信" @click="sendMessage()">
+        <button type="button" class="ai-send" :disabled="isWaitingResponse" :aria-label="$t('$aiAssistantSend')" @click="sendMessage()">
           <q-icon name="fas fa-paper-plane" size="12px" aria-hidden="true" />
         </button>
       </div>
@@ -167,33 +167,33 @@
           type="button"
           class="ai-suggestions-nav is-left"
           :disabled="isWaitingResponse || !canScrollSuggestionsLeft"
-          aria-label="候補を左へ"
+          :aria-label="$t('$aiAssistantSuggestionsScrollLeft')"
           @click="scrollSuggestions(-1)"
         >
           <q-icon name="fas fa-chevron-left" size="10px" aria-hidden="true" />
         </button>
         <div ref="suggestionsRef" class="ai-suggestions" @scroll="updateSuggestionScrollState">
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('このデータで重要なポイントを3つ教えて')">
-            このデータで重要なポイントを3つ教えて
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion1'))">
+            {{ $t('$aiAssistantSuggestion1') }}
           </button>
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('前期間と比べて大きく変化した点を教えて')">
-            前期間と比べて大きく変化した点を教えて
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion2'))">
+            {{ $t('$aiAssistantSuggestion2') }}
           </button>
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('増加要素と減少要素を整理して')">
-            増加要素と減少要素を整理して
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion3'))">
+            {{ $t('$aiAssistantSuggestion3') }}
           </button>
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('異常値の可能性がある箇所を指摘して')">
-            異常値の可能性がある箇所を指摘して
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion4'))">
+            {{ $t('$aiAssistantSuggestion4') }}
           </button>
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage('次に確認すべき切り口を3つ提案して')">
-            次に確認すべき切り口を3つ提案して
+          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion5'))">
+            {{ $t('$aiAssistantSuggestion5') }}
           </button>
         </div>
         <button
           type="button"
           class="ai-suggestions-nav is-right"
           :disabled="isWaitingResponse || !canScrollSuggestionsRight"
-          aria-label="候補を右へ"
+          :aria-label="$t('$aiAssistantSuggestionsScrollRight')"
           @click="scrollSuggestions(1)"
         >
           <q-icon name="fas fa-chevron-right" size="10px" aria-hidden="true" />
@@ -206,22 +206,22 @@
       <button
         type="button"
         class="ai-open-fab ai-open-fab--inline"
-        aria-label="AIアシスタントを開く"
+        :aria-label="$t('$aiAssistantOpen')"
         @click="isOpen = true"
       >
         <q-icon name="fas fa-robot" size="18px" aria-hidden="true" />
-        <q-tooltip class="ai-tooltip-nowrap">AIアシスタント</q-tooltip>
+        <q-tooltip class="ai-tooltip-nowrap">{{ $t('$aiAssistantTitle') }}</q-tooltip>
       </button>
     </Teleport>
     <button
       v-else
       type="button"
       class="ai-open-fab"
-      aria-label="AIアシスタントを開く"
+      :aria-label="$t('$aiAssistantOpen')"
       @click="isOpen = true"
     >
       <q-icon name="fas fa-robot" size="18px" aria-hidden="true" />
-      <q-tooltip class="ai-tooltip-nowrap">AIアシスタント</q-tooltip>
+      <q-tooltip class="ai-tooltip-nowrap">{{ $t('$aiAssistantTitle') }}</q-tooltip>
     </button>
   </template>
 </template>
@@ -233,6 +233,7 @@ import DOMPurify from 'dompurify'
 import MarkdownIt from 'markdown-it'
 
 import { sendAiMessage } from '@/api/aiAssistant'
+import { $t } from '@/boot/i18n'
 
 const props = defineProps({
   displayContextText: {
@@ -269,8 +270,6 @@ const MAX_SESSIONS = 5
 const SESSION_TITLE_MAX_LENGTH = 30
 const CONTENT_SELECTOR = '.stat-main'
 const HIDE_HISTORY = true
-const SUMMARY_PROMPT_TEXT = 'このページのデータを要約してください'
-const SUMMARY_TRIGGER_LABEL = 'AIによる要約'
 const AI_CALLER_TAB = 'stat'
 
 const markdownRenderer = new MarkdownIt({
@@ -472,7 +471,7 @@ const saveCurrentSession = () => {
   const firstUserMsg = persistMessages.find((m) => m.role === 'user')
   const title = firstUserMsg
     ? truncateSessionTitle(firstUserMsg.text[0])
-    : 'チャット'
+    : $t('$aiAssistantSessionDefaultTitle')
   const sessionData = {
     conversationId: currentConversationId.value,
     title,
@@ -548,8 +547,8 @@ const shouldAttachDisplayData = computed(
 
 const inputPlaceholder = computed(() =>
   shouldAttachDisplayData.value
-    ? 'このデータについて質問する'
-    : '質問する'
+    ? $t('$aiAssistantInputPlaceholderWithContext')
+    : $t('$aiAssistantInputPlaceholder')
 )
 
 const shouldUseFabTeleport = computed(
@@ -671,8 +670,8 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
   } catch (error) {
     const status = error?.response?.status
     const errorMessage = status === 504
-      ? 'エラーが発生しました。データ量が多いため、処理できない可能性があります。条件を調整して再度お試しください。'
-      : '申し訳ありません。エラーが発生しました。もう一度お試しください。'
+      ? $t('$aiAssistantErrorTooLargeData')
+      : $t('$aiAssistantErrorGeneric')
     const typingIndex = messages.value.findIndex((m) => m.id === typingId)
     if (typingIndex !== -1) messages.value.splice(typingIndex, 1)
     messageId.value += MESSAGE_ID_STEP
@@ -691,10 +690,11 @@ const summarizePageData = () => {
   if (isWaitingResponse.value) return
   const html = getMainContentHtml()
   if (!html) return
-  sendMessage(SUMMARY_PROMPT_TEXT, `${html}\n\n${SUMMARY_PROMPT_TEXT}`, {
+  const summaryPrompt = $t('$aiAssistantSummaryPrompt')
+  sendMessage(summaryPrompt, `${html}\n\n${summaryPrompt}`, {
     keepUserMessage: true,
     userMessageType: 'summary',
-    userMessageLabel: SUMMARY_TRIGGER_LABEL
+    userMessageLabel: $t('$aiAssistantSummaryTriggerLabel')
   })
 }
 
