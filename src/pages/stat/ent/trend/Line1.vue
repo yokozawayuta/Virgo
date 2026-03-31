@@ -107,7 +107,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted, onBeforeUnmount, watch } from 'vue'
+import { reactive, toRefs, onMounted, watch } from 'vue'
 
 import * as echarts from 'echarts'
 import { cloneDeep } from 'lodash'
@@ -167,9 +167,7 @@ export default {
       getComparisonOptions,
       colorMap: {}, // カテゴリ名と色を紐づけるマップ
       symbolMap: {}, // カテゴリ名とシンボルを紐づけるマップ
-      selectedComparisonOption: props.fetchedComparisonOption,
-      mainResizeObserver: null,
-      compResizeObserver: null
+      selectedComparisonOption: props.fetchedComparisonOption
     })
 
     function getComparisonOptions() {
@@ -346,6 +344,15 @@ export default {
       return height + 40
     }
 
+    /** ECharts getOption() の legend は配列の場合がある */
+    function getLegendSelectedFromRuntime(mychart) {
+      const opt = mychart.getOption()
+      if (!opt || !opt.legend) return null
+      const leg = Array.isArray(opt.legend) ? opt.legend[0] : opt.legend
+      if (!leg?.selected || typeof leg.selected !== 'object') return null
+      return { ...leg.selected }
+    }
+
     /**
      * Y軸の最大値を同期
      */
@@ -383,12 +390,10 @@ export default {
         }
       }
 
-      const mainOption = mainChart.getOption()
-      mainOption.yAxis[0].max = maxYAxis
-      if (interval) {
-        mainOption.yAxis[0].interval = interval
-      }
-      mainChart.setOption(mainOption)
+      // 全体 setOption は凡例の選択状態などを巻き戻すことがあるため yAxis だけ部分更新する
+      mainChart.setOption({
+        yAxis: [{ max: maxYAxis, ...(interval != null ? { interval } : {}) }]
+      })
       // baseOptionにも反映させる（リサイズ時に維持するため）
       mainChartInstance.mergeOption({
         yAxis: {
@@ -397,12 +402,9 @@ export default {
         }
       })
 
-      const compOption = compChart.getOption()
-      compOption.yAxis[0].max = maxYAxis
-      if (interval) {
-        compOption.yAxis[0].interval = interval
-      }
-      compChart.setOption(compOption)
+      compChart.setOption({
+        yAxis: [{ max: maxYAxis, ...(interval != null ? { interval } : {}) }]
+      })
       // baseOptionにも反映させる（リサイズ時に維持するため）
       comparisonChartInstance.mergeOption({
         yAxis: {
@@ -527,15 +529,6 @@ export default {
       }
     })
 
-    onBeforeUnmount(() => {
-      if (state.mainResizeObserver) {
-        state.mainResizeObserver.disconnect()
-      }
-      if (state.compResizeObserver) {
-        state.compResizeObserver.disconnect()
-      }
-    })
-
     // fetchedComparisonOption プロップの変更を監視し、selectedComparisonOption を同期する
     watch(
       () => props.fetchedComparisonOption,
@@ -550,8 +543,6 @@ export default {
       (updatedValue) => {
         if (updatedValue) {
           getComparisonChartData()
-        } else {
-          state.compResizeObserver.disconnect()
         }
       }
     )
@@ -664,22 +655,17 @@ export default {
       setOption(mergedOption)
       init()
       const mychart = getMyChart()
-      mychart.on('finished', () => {
-        adjustLegendPosition(chartInstance)
+      mychart.off('legendselectchanged')
+      mychart.on('legendselectchanged', (params) => {
+        if (params?.selected && typeof params.selected === 'object') {
+          chartInstance.mergeOption({ legend: { selected: { ...params.selected } } })
+        }
       })
-
-      // チャートのサイズ変更を検知
-      if (isCompDrawing) {
-        state.compResizeObserver = new ResizeObserver(() => {
-          adjustLegendPosition(chartInstance)
-        })
-        state.compResizeObserver.observe(element)
-      } else {
-        state.mainResizeObserver = new ResizeObserver(() => {
-          adjustLegendPosition(chartInstance)
-        })
-        state.mainResizeObserver.observe(element)
-      }
+      mychart.off('finished')
+      const chartDomId = chartId + 'line1'
+      mychart.on('finished', () => {
+        resizeLegendPosition(chartInstance, chartDomId)
+      })
     }
 
     function getTooltipText(value) {
@@ -692,11 +678,38 @@ export default {
       }
     }
 
-    function adjustLegendPosition(chartInstance) {
-      const { getOption, setOption, init } = chartInstance
+    /**
+     * Line2.vue と同様：描画完了後に凡例用の grid.bottom とチャート領域の高さを確保する。
+     * ブラウザのリサイズは ChartFrame の @resize → myChart.resize() のみ（Line2 と同じ）。
+     * init() 前に実行中の legend.selected をマージし、凡例のオン／オフを維持する。
+     */
+    const LINE1_CHART_BASE_HEIGHT_PX = 500
+
+    function resizeLegendPosition(chartInstance, chartDomId) {
+      const { getOption, setOption, init, getMyChart } = chartInstance
+      const mychart = getMyChart()
+      if (!mychart || mychart.isDisposed()) {
+        return
+      }
+      let height
+      try {
+        height = getLegendHeight(chartInstance)
+      } catch {
+        return
+      }
       const mergedOption = getOption()
-      const height = getLegendHeight(chartInstance)
       mergedOption.grid.bottom = height
+      const selected = getLegendSelectedFromRuntime(mychart)
+      if (selected) {
+        mergedOption.legend = {
+          ...mergedOption.legend,
+          selected: { ...selected }
+        }
+      }
+      const div = document.getElementById(chartDomId)
+      if (div) {
+        div.style.height = `${LINE1_CHART_BASE_HEIGHT_PX + height}px`
+      }
       setOption(mergedOption)
       init()
     }
