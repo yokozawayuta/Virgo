@@ -316,6 +316,41 @@ export default {
   $rankingSearch: 'Search',
   $aggregationPeriod: 'Aggregation Period',
   $clearSearchCriteria: 'Clear',
+  $aiAssistantAriaLabel: 'AI Assistant',
+  $aiAssistantTitle: 'AI Assistant',
+  $aiAssistantSummarizeAction: 'Summarize Page',
+  $aiAssistantSummarizeTooltip:
+    'Summarize the graphs and tables currently displayed on this page with AI.',
+  $aiAssistantNewChat: 'New Chat',
+  $aiAssistantClose: 'Close',
+  $aiAssistantCloseTooltip: 'Close AI Assistant',
+  $aiAssistantHistoryEmpty: 'No chat history yet. Start a new chat.',
+  $aiAssistantHistoryLabel: 'Chat History',
+  $aiAssistantTypingHint: 'Analyzing. It may take up to 60 seconds.',
+  $aiAssistantDetachContext: 'Remove attached screen data',
+  $aiAssistantAttachContextTooltip:
+    'Attach the currently displayed data to your question.',
+  $aiAssistantSend: 'Send',
+  $aiAssistantSuggestionsScrollLeft: 'Scroll suggestions left',
+  $aiAssistantSuggestionsScrollRight: 'Scroll suggestions right',
+  $aiAssistantOpen: 'Open AI Assistant',
+  $aiAssistantInputPlaceholderWithContext: 'Ask about this data',
+  $aiAssistantInputPlaceholder: 'Ask a question',
+  $aiAssistantSessionDefaultTitle: 'Chat',
+  $aiAssistantErrorTooLargeData:
+    'An error occurred. The data may be too large to process. Please adjust the conditions and try again.',
+  $aiAssistantErrorGeneric:
+    'Sorry, an error occurred. Please try again.',
+  $aiAssistantSummaryPrompt: 'Please summarize the data on this page',
+  $aiAssistantSummaryTriggerLabel: 'AI Summary',
+  $aiAssistantSuggestion1: 'Tell me the top 3 key points in this data',
+  $aiAssistantSuggestion2:
+    'What changed most compared to the previous period?',
+  $aiAssistantSuggestion3: 'Organize the increasing and decreasing factors',
+  $aiAssistantSuggestion4:
+    'Point out any areas that may contain anomalies',
+  $aiAssistantSuggestion5:
+    'Suggest 3 perspectives to investigate next',
   $edit: 'Edit',
   $comment: 'Comment'
 }
