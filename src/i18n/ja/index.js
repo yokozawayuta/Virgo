@@ -335,6 +335,38 @@ export default {
   $rankingSearch: 'ランキング検索',
   $aggregationPeriod: '集計期間',
   $clearSearchCriteria: '検索をクリア',
+  $aiAssistantAriaLabel: 'AIアシスタント',
+  $aiAssistantTitle: 'AIアシスタント',
+  $aiAssistantSummarizeAction: 'AIでページ要約',
+  $aiAssistantSummarizeTooltip:
+    'このページ上のグラフや表のデータについて、AIで要約を行います。',
+  $aiAssistantNewChat: '新規チャット',
+  $aiAssistantClose: '閉じる',
+  $aiAssistantCloseTooltip: 'AIアシスタントを閉じる',
+  $aiAssistantHistoryEmpty:
+    'チャット履歴はありません。新しいチャットを始めましょう。',
+  $aiAssistantHistoryLabel: 'チャット履歴',
+  $aiAssistantTypingHint: '分析中。最大60秒程度かかる場合があります。',
+  $aiAssistantDetachContext: '画面データ付与を解除',
+  $aiAssistantAttachContextTooltip: '現在表示中のデータを質問に添付します。',
+  $aiAssistantSend: '送信',
+  $aiAssistantSuggestionsScrollLeft: '候補を左へ',
+  $aiAssistantSuggestionsScrollRight: '候補を右へ',
+  $aiAssistantOpen: 'AIアシスタントを開く',
+  $aiAssistantInputPlaceholderWithContext: 'このデータについて質問する',
+  $aiAssistantInputPlaceholder: '質問する',
+  $aiAssistantSessionDefaultTitle: 'チャット',
+  $aiAssistantErrorTooLargeData:
+    'エラーが発生しました。データ量が多いため、処理できない可能性があります。条件を調整して再度お試しください。',
+  $aiAssistantErrorGeneric:
+    '申し訳ありません。エラーが発生しました。もう一度お試しください。',
+  $aiAssistantSummaryPrompt: 'このページのデータを要約してください',
+  $aiAssistantSummaryTriggerLabel: 'AIによる要約',
+  $aiAssistantSuggestion1: 'このデータで重要なポイントを3つ教えて',
+  $aiAssistantSuggestion2: '前期間と比べて大きく変化した点を教えて',
+  $aiAssistantSuggestion3: '増加要素と減少要素を整理して',
+  $aiAssistantSuggestion4: '異常値の可能性がある箇所を指摘して',
+  $aiAssistantSuggestion5: '次に確認すべき切り口を3つ提案して',
   $edit: '編集',
   $comment: 'コメント'
 }
