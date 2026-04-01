@@ -586,6 +586,12 @@ const buildPrompt = (currentPrompt) => {
   return normalizedPrompt
 }
 
+const buildHtml = (currentHtml) => {
+  const normalizedHtml = String(currentHtml || '').trim()
+  if (!normalizedHtml) return ''
+  return normalizedHtml
+}
+
 // --- Send / Summarize ---
 
 const sendMessage = async (displayText, overridePrompt, options = {}) => {
@@ -600,19 +606,24 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
 
   // Build prompt
   let currentPrompt
+  let currentHtml = ''
   let didAttachDisplayData = false
   if (overridePrompt) {
-    didAttachDisplayData = userMessageType === 'summary'
+    if (userMessageType === 'summary') {
+      currentHtml = getMainContentHtml()
+      didAttachDisplayData = Boolean(currentHtml)
+    }
     currentPrompt = overridePrompt
   } else if (shouldAttachDisplayData.value) {
-    const html = getMainContentHtml()
-    didAttachDisplayData = Boolean(html)
-    currentPrompt = html ? `${html}\n\n${content}` : content
+    currentHtml = getMainContentHtml()
+    didAttachDisplayData = Boolean(currentHtml)
+    currentPrompt = content
   } else {
     currentPrompt = content
   }
 
   const prompt = buildPrompt(currentPrompt)
+  const html = buildHtml(currentHtml)
 
   // Add user message only when required by UI behavior.
   if (keepUserMessage) {
@@ -648,6 +659,7 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
     const requestType = userMessageType === 'summary' ? 'summary' : 'chat'
     const response = await sendAiMessage({
       prompt,
+      html: html || undefined,
       conversationId: currentConversationId.value || undefined,
       tab: AI_CALLER_TAB,
       requestType
@@ -691,7 +703,7 @@ const summarizePageData = () => {
   const html = getMainContentHtml()
   if (!html) return
   const summaryPrompt = $t('$aiAssistantSummaryPrompt')
-  sendMessage(summaryPrompt, `${html}\n\n${summaryPrompt}`, {
+  sendMessage(summaryPrompt, summaryPrompt, {
     keepUserMessage: true,
     userMessageType: 'summary',
     userMessageLabel: $t('$aiAssistantSummaryTriggerLabel')
