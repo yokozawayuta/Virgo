@@ -9,9 +9,7 @@ const AI_ASSISTANT_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
  */
 export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requestType = 'chat' }) => {
   const requestBody = {
-    input: {
-      prompt
-    },
+    input: prompt,
     metadata: {
       caller: {
         service: 'nint-ec',
