@@ -7,16 +7,23 @@ const AI_ASSISTANT_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
  * @param {{ prompt: string, html?: string, conversationId?: string, tab?: string, requestType?: 'summary' | 'chat' }} params
  * @returns {Promise<{ message: string, conversationId: string | null }>}
  */
+
 export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat', requestType = 'chat' }) => {
   const requestBody = {
-    input: prompt,
+    input: {
+      content: prompt,
+      role: "user",
+      metadata: {
+        requestType
+      },
+    },
     metadata: {
       caller: {
         service: 'nint-ec',
         tab,
         requestType
       }
-    }
+    },
   }
 
   if (html) {
