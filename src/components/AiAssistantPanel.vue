@@ -28,14 +28,24 @@
         <span>{{ $t('$aiAssistantTitle') }}</span>
       </div>
       <div class="ai-header-right">
-        <button type="button" class="ai-header-action" :disabled="isWaitingResponse" @click="summarizePageData">
+        <button type="button" class="ai-header-action" :disabled="isInteractionLocked" @click="summarizePageData">
           <q-icon name="fas fa-magic" size="13px" aria-hidden="true" />
           <span class="ai-header-action__label">{{ $t('$aiAssistantSummarizeAction') }}</span>
           <q-tooltip class="ai-tooltip-nowrap">
             {{ $t('$aiAssistantSummarizeTooltip') }}
           </q-tooltip>
         </button>
-        <button type="button" class="ai-header-action ai-header-action--secondary ai-header-action--icon" :disabled="isWaitingResponse" :aria-label="$t('$aiAssistantNewChat')" @click="startNewChat">
+        <button
+          type="button"
+          class="ai-header-action ai-header-action--secondary ai-header-action--icon"
+          :disabled="isHistoryButtonDisabled"
+          :aria-label="historyButtonLabel"
+          @click="toggleHistoryView"
+        >
+          <q-icon name="fas fa-history" size="12px" aria-hidden="true" />
+          <q-tooltip class="ai-tooltip-nowrap">{{ historyButtonLabel }}</q-tooltip>
+        </button>
+        <button type="button" class="ai-header-action ai-header-action--secondary ai-header-action--icon" :disabled="isInteractionLocked" :aria-label="$t('$aiAssistantNewChat')" @click="startNewChat">
           <q-icon name="far fa-edit" size="12px" aria-hidden="true" />
           <q-tooltip class="ai-tooltip-nowrap">{{ $t('$aiAssistantNewChat') }}</q-tooltip>
         </button>
@@ -49,87 +59,134 @@
     <div
       ref="bodyRef"
       class="ai-messages"
-      :class="{ 'is-history': !HIDE_HISTORY && showHistory && messages.length === 0 }"
+      :class="{ 'is-history': isHistoryView }"
     >
-      <template v-if="!HIDE_HISTORY && showHistory && messages.length === 0">
-        <div v-if="sessions.length === 0" class="ai-history__empty">
+      <template v-if="isHistoryView">
+        <div v-if="isThreadsLoading" class="ai-history__status">
+          {{ $t('$aiAssistantHistoryLoading') }}
+        </div>
+        <div v-else-if="threadsError" class="ai-history__state">
+          <div class="ai-history__empty">
+            {{ $t('$aiAssistantHistoryLoadFailed') }}
+          </div>
+          <button type="button" class="ai-history__action" @click="retryLoadThreads">
+            {{ $t('$aiAssistantHistoryRetry') }}
+          </button>
+        </div>
+        <div v-else-if="threads.length === 0" class="ai-history__empty">
           {{ $t('$aiAssistantHistoryEmpty') }}
         </div>
         <template v-else>
           <div class="ai-history__label">{{ $t('$aiAssistantHistoryLabel') }}</div>
+          <div v-if="selectedThreadIdForRetry" class="ai-history__status ai-history__status--error">
+            <span>{{ $t('$aiAssistantHistoryLoadFailed') }}</span>
+            <button type="button" class="ai-history__status-action" @click="retryOpenThread">
+              {{ $t('$aiAssistantHistoryRetry') }}
+            </button>
+          </div>
           <button
-            v-for="session in sessions"
-            :key="session.conversationId"
+            v-for="thread in threads"
+            :key="thread.id"
             type="button"
             class="ai-history__item"
-            :disabled="isWaitingResponse"
-            @click="selectSession(session)"
+            :disabled="isInteractionLocked"
+            @click="openThread(thread)"
           >
-            <div class="ai-history__item-title">{{ truncateSessionTitle(session.title) }}</div>
-            <div class="ai-history__item-date">{{ formatSessionDate(session.updatedAt) }}</div>
+            <div class="ai-history__item-title">{{ getThreadTitle(thread) }}</div>
+            <div class="ai-history__item-date">{{ formatSessionDate(thread.updatedAt || thread.createdAt) }}</div>
+          </button>
+          <div v-if="isLoadingMoreThreads" class="ai-history__status">
+            {{ $t('$aiAssistantHistoryLoading') }}
+          </div>
+          <button
+            v-else-if="threadsNextToken"
+            type="button"
+            class="ai-history__action ai-history__action--more"
+            :disabled="isInteractionLocked"
+            @click="loadMoreThreads"
+          >
+            {{ $t('$aiAssistantHistoryLoadMore') }}
           </button>
         </template>
-      </template>
-      <div
-        v-for="message in messages"
-        :key="message.id"
-        class="ai-message"
-        :class="{
-          'is-user': message.role === 'user',
-          'is-ai': message.role === 'ai',
-          'is-summary-user':
-            message.role === 'user' && message.userMessageType === 'summary'
-        }"
-      >
-        <div
-          v-if="message.role === 'user' && message.userMessageType === 'summary'"
-          class="ai-summary-separator"
-        >
-          <span class="ai-summary-separator__label">{{ message.text?.[0] }}</span>
+        <div class="ai-history__footer">
+          <button
+            type="button"
+            class="ai-history__new-chat"
+            :disabled="isInteractionLocked"
+            @click="startNewChat"
+          >
+            <q-icon name="far fa-edit" size="12px" aria-hidden="true" />
+            <span>{{ $t('$aiAssistantNewChat') }}</span>
+          </button>
         </div>
-        <div v-else class="ai-message__bubble" :class="{ 'is-typing': message.typing }">
-          <template v-if="message.typing">
-            <div class="ai-typing__dots">
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-            <p class="ai-typing__hint">{{ $t('$aiAssistantTypingHint') }}</p>
-          </template>
-          <template v-else>
+      </template>
+      <template v-else>
+        <div v-if="isThreadMessagesLoading" class="ai-history__status">
+          {{ $t('$aiAssistantHistoryLoading') }}
+        </div>
+        <template v-else>
+          <div
+            v-for="message in messages"
+            :key="message.id"
+            class="ai-message"
+            :class="{
+              'is-user': message.role === 'user',
+              'is-ai': message.role === 'ai',
+              'is-summary-user':
+                message.role === 'user' && message.userMessageType === 'summary'
+            }"
+          >
             <div
-              v-if="message.role === 'user' && message.displayContextText"
-              class="ai-message__context-note"
+              v-if="message.role === 'user' && message.userMessageType === 'summary'"
+              class="ai-summary-separator"
             >
-              {{ message.displayContextText }}
+              <span class="ai-summary-separator__label">{{ message.text?.[0] }}</span>
             </div>
-            <div
-              v-if="message.role === 'ai'"
-              class="ai-message__markdown"
-              v-html="renderMessageMarkdown(message)"
-            ></div>
-            <template v-else>
-              <p v-for="(line, index) in message.text" :key="index">{{ line }}</p>
-            </template>
-            <div v-if="message.card" class="ai-message__card">
-              <div class="ai-message__title">{{ message.card.title }}</div>
-              <ul class="ai-bullets">
-                <li v-for="(bullet, index) in message.card.bullets" :key="index">
-                  {{ bullet }}
-                </li>
-              </ul>
-            </div>
-            <div v-if="message.grid" class="ai-message__grid">
-              <template v-for="(row, index) in message.grid" :key="index">
-                <div>{{ row[0] }}</div>
-                <div>{{ row[1] }}</div>
+            <div v-else class="ai-message__bubble" :class="{ 'is-typing': message.typing }">
+              <template v-if="message.typing">
+                <div class="ai-typing__dots">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <p class="ai-typing__hint">{{ $t('$aiAssistantTypingHint') }}</p>
+              </template>
+              <template v-else>
+                <div
+                  v-if="message.role === 'user' && message.displayContextText"
+                  class="ai-message__context-note"
+                >
+                  {{ message.displayContextText }}
+                </div>
+                <div
+                  v-if="message.role === 'ai'"
+                  class="ai-message__markdown"
+                  v-html="renderMessageMarkdown(message)"
+                ></div>
+                <template v-else>
+                  <p v-for="(line, index) in message.text" :key="index">{{ line }}</p>
+                </template>
+                <div v-if="message.card" class="ai-message__card">
+                  <div class="ai-message__title">{{ message.card.title }}</div>
+                  <ul class="ai-bullets">
+                    <li v-for="(bullet, index) in message.card.bullets" :key="index">
+                      {{ bullet }}
+                    </li>
+                  </ul>
+                </div>
+                <div v-if="message.grid" class="ai-message__grid">
+                  <template v-for="(row, index) in message.grid" :key="index">
+                    <div>{{ row[0] }}</div>
+                    <div>{{ row[1] }}</div>
+                  </template>
+                </div>
               </template>
             </div>
-          </template>
-        </div>
-      </div>
+          </div>
+        </template>
+      </template>
     </div>
-    <footer class="ai-footer">
+    <footer v-if="isChatView" class="ai-footer">
       <div
         v-if="displayContextText && !isContextChipDismissed"
         class="ai-context-chip"
@@ -137,7 +194,7 @@
         <button
           type="button"
           class="ai-context-chip__remove"
-          :disabled="isWaitingResponse"
+          :disabled="isInteractionLocked"
           :aria-label="$t('$aiAssistantDetachContext')"
           @click="dismissContextChip"
         >
@@ -152,13 +209,14 @@
         <textarea
           ref="inputRef"
           v-model="inputText"
+          :disabled="isInteractionLocked"
           :placeholder="inputPlaceholder"
           rows="1"
           @input="resizeInput"
           @keydown.meta.enter.prevent="sendMessage()"
           @keydown.ctrl.enter.prevent="sendMessage()"
         ></textarea>
-        <button type="button" class="ai-send" :disabled="isWaitingResponse" :aria-label="$t('$aiAssistantSend')" @click="sendMessage()">
+        <button type="button" class="ai-send" :disabled="isInteractionLocked" :aria-label="$t('$aiAssistantSend')" @click="sendMessage()">
           <q-icon name="fas fa-paper-plane" size="12px" aria-hidden="true" />
         </button>
       </div>
@@ -166,33 +224,33 @@
         <button
           type="button"
           class="ai-suggestions-nav is-left"
-          :disabled="isWaitingResponse || !canScrollSuggestionsLeft"
+          :disabled="isInteractionLocked || !canScrollSuggestionsLeft"
           :aria-label="$t('$aiAssistantSuggestionsScrollLeft')"
           @click="scrollSuggestions(-1)"
         >
           <q-icon name="fas fa-chevron-left" size="10px" aria-hidden="true" />
         </button>
         <div ref="suggestionsRef" class="ai-suggestions" @scroll="updateSuggestionScrollState">
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion1'))">
+          <button type="button" class="ai-chip" :disabled="isInteractionLocked" @click="sendMessage($t('$aiAssistantSuggestion1'))">
             {{ $t('$aiAssistantSuggestion1') }}
           </button>
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion2'))">
+          <button type="button" class="ai-chip" :disabled="isInteractionLocked" @click="sendMessage($t('$aiAssistantSuggestion2'))">
             {{ $t('$aiAssistantSuggestion2') }}
           </button>
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion3'))">
+          <button type="button" class="ai-chip" :disabled="isInteractionLocked" @click="sendMessage($t('$aiAssistantSuggestion3'))">
             {{ $t('$aiAssistantSuggestion3') }}
           </button>
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion4'))">
+          <button type="button" class="ai-chip" :disabled="isInteractionLocked" @click="sendMessage($t('$aiAssistantSuggestion4'))">
             {{ $t('$aiAssistantSuggestion4') }}
           </button>
-          <button type="button" class="ai-chip" :disabled="isWaitingResponse" @click="sendMessage($t('$aiAssistantSuggestion5'))">
+          <button type="button" class="ai-chip" :disabled="isInteractionLocked" @click="sendMessage($t('$aiAssistantSuggestion5'))">
             {{ $t('$aiAssistantSuggestion5') }}
           </button>
         </div>
         <button
           type="button"
           class="ai-suggestions-nav is-right"
-          :disabled="isWaitingResponse || !canScrollSuggestionsRight"
+          :disabled="isInteractionLocked || !canScrollSuggestionsRight"
           :aria-label="$t('$aiAssistantSuggestionsScrollRight')"
           @click="scrollSuggestions(1)"
         >
@@ -232,7 +290,11 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DOMPurify from 'dompurify'
 import MarkdownIt from 'markdown-it'
 
-import { sendAiMessage } from '@/api/aiAssistant'
+import {
+  getAiAssistantMessages,
+  getAiAssistantThreads,
+  sendAiMessage
+} from '@/api/aiAssistant'
 import { $t } from '@/boot/i18n'
 
 const props = defineProps({
@@ -250,7 +312,7 @@ const props = defineProps({
   }
 })
 
-const PANEL_DEFAULT_WIDTH = 380
+const PANEL_DEFAULT_WIDTH = 408
 const PANEL_MIN_WIDTH = 300
 const PANEL_MAX_WIDTH = 560
 const PANEL_MAX_RATIO = 0.6
@@ -262,15 +324,14 @@ const FOOTER_SELECTOR = '.footer, q-footer, [role="contentinfo"]'
 const MESSAGE_ID_STEP = 1
 const SUGGESTION_SCROLL_RATIO = 0.65
 const SUGGESTION_SCROLL_MIN_STEP = 120
+const THREADS_PAGE_LIMIT = 20
 const INPUT_MAX_HEIGHT = 90
 const OPEN_STATE_STORAGE_KEY = 'ai-assistant-open-state'
-const SESSIONS_STORAGE_KEY = 'ai-assistant-sessions'
-const CURRENT_CONVERSATION_STORAGE_KEY = 'ai-assistant-current-conversation-id'
-const MAX_SESSIONS = 5
 const SESSION_TITLE_MAX_LENGTH = 30
 const CONTENT_SELECTOR = '.stat-main'
-const HIDE_HISTORY = true
 const AI_CALLER_TAB = 'stat'
+const VIEW_HISTORY = 'history'
+const VIEW_CHAT = 'chat'
 
 const markdownRenderer = new MarkdownIt({
   html: false,
@@ -311,20 +372,6 @@ const readInitialOpenState = () => {
   return storedValue === '1'
 }
 
-const loadSessions = () => {
-  try {
-    const stored = window.localStorage.getItem(SESSIONS_STORAGE_KEY)
-    return stored ? JSON.parse(stored) : []
-  } catch {
-    return []
-  }
-}
-
-const loadCurrentConversationId = () => {
-  if (typeof window === 'undefined') return null
-  return window.localStorage.getItem(CURRENT_CONVERSATION_STORAGE_KEY) || null
-}
-
 // --- Panel / resize state ---
 
 const isOpen = ref(readInitialOpenState())
@@ -356,13 +403,39 @@ const hasFabTeleportTarget = ref(false)
 
 const messages = ref([])
 const messageId = ref(0)
-const sessions = ref(loadSessions())
 const currentConversationId = ref(null)
-const showHistory = ref(false)
+const currentView = ref(VIEW_CHAT)
+const threads = ref([])
+const threadsNextToken = ref(null)
+const isThreadsLoading = ref(false)
+const isLoadingMoreThreads = ref(false)
+const threadsError = ref(false)
+const isThreadMessagesLoading = ref(false)
+const selectedThreadIdForRetry = ref(null)
 const isContextChipDismissed = ref(false)
 const isWaitingResponse = ref(false)
 
 let cleanup = null
+
+const isHistoryView = computed(() => currentView.value === VIEW_HISTORY)
+const isChatView = computed(() => currentView.value === VIEW_CHAT)
+const hasChatSession = computed(
+  () =>
+    messages.value.length > 0 ||
+    Boolean(currentConversationId.value) ||
+    isThreadMessagesLoading.value
+)
+const isInteractionLocked = computed(
+  () => isWaitingResponse.value || isThreadMessagesLoading.value
+)
+const historyButtonLabel = computed(() =>
+  isHistoryView.value && hasChatSession.value
+    ? $t('$aiAssistantReturnToChat')
+    : $t('$aiAssistantHistoryButton')
+)
+const isHistoryButtonDisabled = computed(
+  () => isWaitingResponse.value || (isHistoryView.value && !hasChatSession.value)
+)
 
 const getHeaderFooterHeights = () => {
   const header = document.querySelector(HEADER_SELECTOR)
@@ -446,14 +519,9 @@ const scrollToBottom = async () => {
   body.scrollTop = body.scrollHeight
 }
 
-// --- Session management ---
-
-const saveSessions = () => {
-  try {
-    window.localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(sessions.value))
-  } catch {
-    // ignore
-  }
+const nextMessageId = () => {
+  messageId.value += MESSAGE_ID_STEP
+  return messageId.value
 }
 
 const truncateSessionTitle = (title = '') => {
@@ -464,46 +532,10 @@ const truncateSessionTitle = (title = '') => {
   return `${normalizedTitle.slice(0, SESSION_TITLE_MAX_LENGTH - 3)}...`
 }
 
-const saveCurrentSession = () => {
-  if (!currentConversationId.value) return
-  const persistMessages = messages.value.filter((m) => !m.typing)
-  if (persistMessages.length === 0) return
-  const firstUserMsg = persistMessages.find((m) => m.role === 'user')
-  const title = firstUserMsg
-    ? truncateSessionTitle(firstUserMsg.text[0])
-    : $t('$aiAssistantSessionDefaultTitle')
-  const sessionData = {
-    conversationId: currentConversationId.value,
-    title,
-    updatedAt: Date.now(),
-    messages: persistMessages
-  }
-  const existingIndex = sessions.value.findIndex(
-    (s) => s.conversationId === currentConversationId.value
-  )
-  if (existingIndex !== -1) {
-    sessions.value[existingIndex] = sessionData
-  } else {
-    sessions.value.unshift(sessionData)
-    if (sessions.value.length > MAX_SESSIONS) {
-      sessions.value = sessions.value.slice(0, MAX_SESSIONS)
-    }
-  }
-  sessions.value.sort((a, b) => b.updatedAt - a.updatedAt)
-  saveSessions()
-}
-
-const persistCurrentConversationId = (id) => {
-  if (typeof window === 'undefined') return
-  if (id) {
-    window.localStorage.setItem(CURRENT_CONVERSATION_STORAGE_KEY, id)
-  } else {
-    window.localStorage.removeItem(CURRENT_CONVERSATION_STORAGE_KEY)
-  }
-}
-
-const formatSessionDate = (timestamp) => {
-  const date = new Date(timestamp)
+const formatSessionDate = (value) => {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
   const month = date.getMonth() + 1
   const day = date.getDate()
   const hours = String(date.getHours()).padStart(2, '0')
@@ -511,30 +543,224 @@ const formatSessionDate = (timestamp) => {
   return `${month}/${day} ${hours}:${minutes}`
 }
 
-const selectSession = (session) => {
-  messages.value = [...session.messages]
-  messageId.value =
-    session.messages.length > 0
-      ? Math.max(...session.messages.map((m) => m.id))
-      : 0
-  currentConversationId.value = session.conversationId || null
-  persistCurrentConversationId(session.conversationId || null)
-  showHistory.value = false
-  nextTick(() => scrollToBottom())
+const getDateValue = (value) => {
+  if (!value) return 0
+  const timestamp = Date.parse(value)
+  return Number.isNaN(timestamp) ? 0 : timestamp
+}
+
+const sortThreads = (list = []) =>
+  [...list].sort(
+    (a, b) =>
+      getDateValue(b?.updatedAt || b?.createdAt) -
+      getDateValue(a?.updatedAt || a?.createdAt)
+  )
+
+const mergeThreads = (currentThreads = [], nextThreads = []) => {
+  const threadMap = new Map()
+  currentThreads.forEach((thread) => {
+    if (thread?.id) threadMap.set(thread.id, thread)
+  })
+  nextThreads.forEach((thread) => {
+    if (thread?.id) threadMap.set(thread.id, thread)
+  })
+  return sortThreads([...threadMap.values()])
+}
+
+const getThreadTitle = (thread) =>
+  truncateSessionTitle(thread?.title || $t('$aiAssistantSessionDefaultTitle'))
+
+const normalizeMessageLines = (value = '') => String(value).split('\n')
+
+const normalizeApiMessageContent = (rawContent) => {
+  if (rawContent && typeof rawContent === 'object' && !Array.isArray(rawContent)) {
+    return rawContent
+  }
+
+  if (typeof rawContent !== 'string') {
+    return null
+  }
+
+  try {
+    const parsedContent = JSON.parse(rawContent)
+    return parsedContent && typeof parsedContent === 'object' ? parsedContent : null
+  } catch {
+    return {
+      content: rawContent
+    }
+  }
+}
+
+const extractApiMessageText = (normalizedContent) => {
+  if (!normalizedContent || typeof normalizedContent !== 'object') {
+    return ''
+  }
+
+  if (typeof normalizedContent.content === 'string') {
+    return normalizedContent.content
+  }
+
+  if (Array.isArray(normalizedContent.parts)) {
+    return normalizedContent.parts
+      .filter((part) => part?.type === 'text' && typeof part?.text === 'string')
+      .map((part) => part.text)
+      .join('\n')
+  }
+
+  return ''
+}
+
+const replaceMessages = (nextMessages = []) => {
+  messages.value = nextMessages
+}
+
+const mapApiMessagesToUiMessages = (apiMessages = []) => {
+  const sortedMessages = [...apiMessages].sort(
+    (a, b) =>
+      getDateValue(a?.createdAt || a?.updatedAt) -
+      getDateValue(b?.createdAt || b?.updatedAt)
+  )
+
+  messageId.value = 0
+
+  return sortedMessages.map((message) => {
+    const role = message?.role === 'user' ? 'user' : 'ai'
+    const normalizedContent = normalizeApiMessageContent(message?.content)
+    const requestType = normalizedContent?.metadata?.requestType || null
+    const isSummaryUserMessage = role === 'user' && requestType === 'summary'
+    const contentText = extractApiMessageText(normalizedContent)
+
+    return {
+      id: nextMessageId(),
+      role,
+      text: isSummaryUserMessage
+        ? [$t('$aiAssistantSummaryTriggerLabel')]
+        : normalizeMessageLines(contentText),
+      displayContextText: '',
+      userMessageType: isSummaryUserMessage ? 'summary' : 'normal'
+    }
+  })
+}
+
+const loadThreads = async ({ append = false } = {}) => {
+  if (append) {
+    if (!threadsNextToken.value || isThreadsLoading.value || isLoadingMoreThreads.value) {
+      return threads.value
+    }
+  } else if (isThreadsLoading.value) {
+    return threads.value
+  }
+
+  if (!append) {
+    threadsError.value = false
+  }
+
+  const loadingRef = append ? isLoadingMoreThreads : isThreadsLoading
+  loadingRef.value = true
+
+  try {
+    const response = await getAiAssistantThreads({
+      limit: THREADS_PAGE_LIMIT,
+      nextToken: append ? threadsNextToken.value : undefined
+    })
+    const nextThreads = sortThreads(response?.threads || [])
+    threads.value = append ? mergeThreads(threads.value, nextThreads) : nextThreads
+    threadsNextToken.value = response?.nextToken || null
+    threadsError.value = false
+    return threads.value
+  } catch {
+    if (!append) {
+      threadsError.value = true
+    }
+    return threads.value
+  } finally {
+    loadingRef.value = false
+  }
+}
+
+const retryLoadThreads = () => {
+  selectedThreadIdForRetry.value = null
+  loadThreads()
+}
+
+const loadMoreThreads = () => {
+  loadThreads({ append: true })
+}
+
+const openHistoryView = () => {
+  currentView.value = VIEW_HISTORY
+  selectedThreadIdForRetry.value = null
+  loadThreads()
+}
+
+const toggleHistoryView = () => {
+  if (isHistoryView.value) {
+    if (hasChatSession.value) {
+      currentView.value = VIEW_CHAT
+    }
+    return
+  }
+
+  openHistoryView()
+}
+
+const openThread = async (thread) => {
+  if (!thread?.id || isInteractionLocked.value) return
+
+  selectedThreadIdForRetry.value = null
+  isThreadMessagesLoading.value = true
+  currentView.value = VIEW_CHAT
+
+  try {
+    const response = await getAiAssistantMessages({ threadId: thread.id })
+    replaceMessages(mapApiMessagesToUiMessages(response?.messages || []))
+    currentConversationId.value = thread.id
+    inputText.value = ''
+    resizeInput()
+    await scrollToBottom()
+  } catch {
+    currentView.value = VIEW_HISTORY
+    selectedThreadIdForRetry.value = thread.id
+  } finally {
+    isThreadMessagesLoading.value = false
+  }
+}
+
+const retryOpenThread = () => {
+  const retryThread = threads.value.find(
+    (thread) => thread.id === selectedThreadIdForRetry.value
+  )
+  if (retryThread) {
+    openThread(retryThread)
+  }
 }
 
 const startNewChat = () => {
-  if (messages.value.some((m) => !m.typing)) {
-    saveCurrentSession()
-  }
-  messages.value = []
+  replaceMessages([])
   messageId.value = 0
   currentConversationId.value = null
-  persistCurrentConversationId(null)
   isContextChipDismissed.value = false
-  showHistory.value = true
+  selectedThreadIdForRetry.value = null
+  currentView.value = VIEW_CHAT
   inputText.value = ''
   resizeInput()
+}
+
+const initializeDefaultChatView = async () => {
+  if (hasChatSession.value) {
+    currentView.value = VIEW_CHAT
+    return
+  }
+
+  const latestThreads = await loadThreads()
+  const latestThread = Array.isArray(latestThreads) ? latestThreads[0] : null
+
+  if (latestThread?.id) {
+    await openThread(latestThread)
+    return
+  }
+
+  startNewChat()
 }
 
 const dismissContextChip = () => {
@@ -561,16 +787,9 @@ const updateFabTeleportTarget = () => {
 }
 
 const initializeChat = () => {
-  sessions.value = loadSessions()
-  const lastConversationId = loadCurrentConversationId()
-  if (lastConversationId) {
-    const session = sessions.value.find((s) => s.conversationId === lastConversationId)
-    if (session) {
-      selectSession(session)
-      return
-    }
+  if (isOpen.value) {
+    initializeDefaultChatView()
   }
-  showHistory.value = sessions.value.length > 0
 }
 
 // --- Content extraction ---
@@ -601,8 +820,8 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
     userMessageLabel = null
   } = options
   const content = (displayText ?? inputText.value).trim()
-  if (!content || isWaitingResponse.value) return
-  showHistory.value = false
+  if (!content || isWaitingResponse.value || isThreadMessagesLoading.value) return
+  currentView.value = VIEW_CHAT
 
   // Build prompt
   let currentPrompt
@@ -627,7 +846,6 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
 
   // Add user message only when required by UI behavior.
   if (keepUserMessage) {
-    messageId.value += MESSAGE_ID_STEP
     const displayContextText =
       userMessageType === 'summary'
         ? ''
@@ -635,7 +853,7 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
           ? props.displayContextText
           : ''
     messages.value.push({
-      id: messageId.value,
+      id: nextMessageId(),
       role: 'user',
       text: [userMessageLabel || content],
       displayContextText,
@@ -648,8 +866,7 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
   resizeInput()
 
   // Show typing indicator
-  messageId.value += MESSAGE_ID_STEP
-  const typingId = messageId.value
+  const typingId = nextMessageId()
   messages.value.push({ id: typingId, role: 'ai', text: [], typing: true })
   scrollToBottom()
 
@@ -666,7 +883,6 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
     })
     if (response.conversationId) {
       currentConversationId.value = response.conversationId
-      persistCurrentConversationId(response.conversationId)
     }
 
     if (didAttachDisplayData) {
@@ -676,9 +892,8 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
     // Remove typing, add response
     const typingIndex = messages.value.findIndex((m) => m.id === typingId)
     if (typingIndex !== -1) messages.value.splice(typingIndex, 1)
-    messageId.value += MESSAGE_ID_STEP
-    messages.value.push({ id: messageId.value, role: 'ai', text: [response.message] })
-    saveCurrentSession()
+    messages.value.push({ id: nextMessageId(), role: 'ai', text: [response.message] })
+    loadThreads()
   } catch (error) {
     const status = error?.response?.status
     const errorMessage = status === 504
@@ -686,9 +901,8 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
       : $t('$aiAssistantErrorGeneric')
     const typingIndex = messages.value.findIndex((m) => m.id === typingId)
     if (typingIndex !== -1) messages.value.splice(typingIndex, 1)
-    messageId.value += MESSAGE_ID_STEP
     messages.value.push({
-      id: messageId.value,
+      id: nextMessageId(),
       role: 'ai',
       text: [errorMessage]
     })
@@ -699,7 +913,7 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
 }
 
 const summarizePageData = () => {
-  if (isWaitingResponse.value) return
+  if (isInteractionLocked.value) return
   const html = getMainContentHtml()
   if (!html) return
   const summaryPrompt = $t('$aiAssistantSummaryPrompt')
@@ -764,9 +978,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (cleanup) cleanup()
-  if (messages.value.some((m) => m.role === 'user')) {
-    saveCurrentSession()
-  }
   window.removeEventListener('scroll', updateLineMetrics)
   window.removeEventListener('resize', updateFabTeleportTarget)
   window.removeEventListener('resize', updateSuggestionScrollState)
@@ -786,10 +997,7 @@ watch(isOpen, async (value) => {
   await nextTick()
   updateLineMetrics()
   syncSuggestionScrollState()
-})
-
-watch(currentConversationId, (value) => {
-  persistCurrentConversationId(value)
+  initializeDefaultChatView()
 })
 
 watch(
@@ -800,11 +1008,29 @@ watch(
 )
 
 watch(shouldAttachDisplayData, (value) => {
+  if (!isChatView.value) return
   if (!value) {
     updateSuggestionScrollState()
     return
   }
   syncSuggestionScrollState()
+})
+
+watch(currentView, async (value) => {
+  await nextTick()
+  updateLineMetrics()
+  resizeInput()
+
+  if (value === VIEW_CHAT) {
+    syncSuggestionScrollState()
+    scrollToBottom()
+    return
+  }
+
+  const body = bodyRef.value
+  if (body) {
+    body.scrollTop = 0
+  }
 })
 </script>
 
@@ -813,6 +1039,7 @@ watch(shouldAttachDisplayData, (value) => {
   --ai-panel-bottom-offset: 56px;
   --ai-content-padding-right: 12px;
   --ai-content-padding-left: 20px;
+
   align-self: flex-start;
   container-type: inline-size;
   display: flex;
@@ -897,8 +1124,8 @@ watch(shouldAttachDisplayData, (value) => {
 .ai-chat-title {
   align-items: center;
   display: inline-flex;
-  gap: 6px;
   font-size: 14px;
+  gap: 6px;
 }
 
 .ai-chat-title span {
@@ -989,6 +1216,92 @@ watch(shouldAttachDisplayData, (value) => {
   color: #1f2a44;
 }
 
+.ai-history__state {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 16px;
+}
+
+.ai-history__status {
+  align-items: center;
+  color: #6b7a99;
+  display: flex;
+  font-size: 12px;
+  gap: 8px;
+  justify-content: center;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.ai-history__status--error {
+  background: #fff6f4;
+  border-bottom: 1px solid #f0d7d1;
+  border-top: 1px solid #f0d7d1;
+  color: #b54a3c;
+  flex-direction: column;
+}
+
+.ai-history__status-action,
+.ai-history__action {
+  background: #fff;
+  border: 1px solid #c5cdd8;
+  border-radius: 999px;
+  color: #3a4a5c;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+}
+
+.ai-history__status-action:hover,
+.ai-history__action:hover {
+  background: #edf1f8;
+}
+
+.ai-history__status-action:disabled,
+.ai-history__action:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ai-history__action--more {
+  align-self: center;
+  margin: 12px auto 16px;
+}
+
+.ai-history__footer {
+  display: flex;
+  justify-content: center;
+  padding: 16px 12px 20px;
+}
+
+.ai-history__new-chat {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #c5cdd8;
+  border-radius: 999px;
+  color: #3a4a5c;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 16px;
+}
+
+.ai-history__new-chat:hover {
+  background: #edf1f8;
+}
+
+.ai-history__new-chat:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .ai-history__empty {
   color: #94a0b3;
   font-size: 12px;
@@ -1021,9 +1334,19 @@ watch(shouldAttachDisplayData, (value) => {
   width: 100%;
 }
 
+.ai-history__item:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .ai-history__item:hover {
   background: #edf1f8;
   border-color: #ccd5e4;
+}
+
+.ai-history__item:disabled:hover {
+  background: #f6f8fc;
+  border-color: #e2e7f0;
 }
 
 .ai-history__item-title {
@@ -1045,8 +1368,8 @@ watch(shouldAttachDisplayData, (value) => {
 }
 
 .ai-context-chip {
-  align-self: flex-start;
   align-items: center;
+  align-self: flex-start;
   background: #edf1f6;
   border: 1px solid #d7dee9;
   border-radius: 999px;
@@ -1492,6 +1815,7 @@ watch(shouldAttachDisplayData, (value) => {
     opacity: 0.3;
     transform: translateY(0);
   }
+
   50% {
     opacity: 1;
     transform: translateY(-2px);
@@ -1516,7 +1840,7 @@ watch(shouldAttachDisplayData, (value) => {
   }
 }
 
-@container (max-width: 360px) {
+@container (max-width: 400px) {
   .ai-header-action__label {
     display: none;
   }
