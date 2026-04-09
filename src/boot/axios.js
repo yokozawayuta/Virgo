@@ -249,10 +249,15 @@ api.interceptors.response.use(
 // 添加请求拦截器
 api.interceptors.request.use(
   function (config) {
+    const method = String(config.method || 'get').toLowerCase()
     config.dl_type = config.data?.dl_type
 
     // add lang
     config.headers.Lang = store.state.lang.language || 'ja'
+
+    if (method === 'get') {
+      return config
+    }
 
     // add calculation header
     const queryData = config.data
@@ -296,6 +301,20 @@ async function _post(url, data = {}, config) {
   }
 }
 
+async function _get(url, params = {}, config = {}) {
+  if (!url) {
+    return
+  }
+
+  return api.get(url, {
+    ...config,
+    params: {
+      ...(config.params || {}),
+      ...params
+    }
+  })
+}
+
 export default boot(({ app }) => {
   // for use inside Vue files (Options API) through this.$axios and this.$api
 
@@ -308,4 +327,4 @@ export default boot(({ app }) => {
   //       so you can easily perform requests against your app's API
 })
 
-export { _post }
+export { _get, _post }
