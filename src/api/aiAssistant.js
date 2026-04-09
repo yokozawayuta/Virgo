@@ -1,4 +1,5 @@
 import { _get, _post } from '@/boot/axios'
+import store from '@/store'
 
 const AI_ASSISTANT_MESSAGES_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
 const AI_ASSISTANT_THREADS_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/threads'
@@ -8,6 +9,21 @@ const AI_ASSISTANT_REQUEST_CONFIG = {
     'X-Api-Route': 'nint-ai'
   },
   withCredentials: true
+}
+
+const AI_ASSISTANT_SYSTEM_PROMPT_BY_LANG = {
+  ja: '必ず日本語で回答してください。',
+  'en-us': 'You must answer in English.',
+  'zh-cn': '请务必使用简体中文回答。'
+}
+
+const getAiAssistantSystemPrompt = () => {
+  const rawLanguage = store?.state?.lang?.language
+  const normalizedLanguage = String(rawLanguage || 'ja').toLowerCase()
+  return (
+    AI_ASSISTANT_SYSTEM_PROMPT_BY_LANG[normalizedLanguage] ||
+    AI_ASSISTANT_SYSTEM_PROMPT_BY_LANG.ja
+  )
 }
 
 const unwrapAssistantReadPayload = (response) => {
@@ -67,14 +83,20 @@ export const getAiAssistantMessages = async ({ threadId }) => {
  */
 
 export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat', requestType = 'chat' }) => {
+  const systemPrompt = getAiAssistantSystemPrompt()
   const requestBody = {
-    input: {
+    input: [{
       content: prompt,
       role: 'user',
       metadata: {
         requestType
       }
     },
+    {
+      content: systemPrompt,
+      role: 'system',
+    }
+  ],
     metadata: {
       caller: {
         service: 'nint-ec',
