@@ -4,10 +4,10 @@ const AI_ASSISTANT_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
 
 /**
  * AIアシスタントAPIへメッセージを送信する
- * @param {{ prompt: string, conversationId?: string, tab?: string, requestType?: 'summary' | 'chat' }} params
+ * @param {{ prompt: string, html?: string, conversationId?: string, tab?: string, requestType?: 'summary' | 'chat' }} params
  * @returns {Promise<{ message: string, conversationId: string | null }>}
  */
-export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requestType = 'chat' }) => {
+export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat', requestType = 'chat' }) => {
   const requestBody = {
     input: prompt,
     metadata: {
@@ -17,6 +17,10 @@ export const sendAiMessage = async ({ prompt, conversationId, tab = 'stat', requ
         requestType
       }
     }
+  }
+
+  if (html) {
+    requestBody.referenceContent = html
   }
 
   if (conversationId) {
