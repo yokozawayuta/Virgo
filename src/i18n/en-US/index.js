@@ -326,6 +326,13 @@ export default {
   $aiAssistantCloseTooltip: 'Close AI Assistant',
   $aiAssistantHistoryEmpty: 'No chat history yet. Start a new chat.',
   $aiAssistantHistoryLabel: 'Chat History',
+  $aiAssistantHistoryButton: 'Chat History',
+  $aiAssistantReturnToChat: 'Return to chat',
+  $aiAssistantHistoryLoading: 'Loading chat history.',
+  $aiAssistantHistoryLoadFailed:
+    'Failed to load chat history. Please try again in a moment.',
+  $aiAssistantHistoryRetry: 'Retry',
+  $aiAssistantHistoryLoadMore: 'Load more',
   $aiAssistantTypingHint: 'Analyzing. It may take up to 60 seconds.',
   $aiAssistantDetachContext: 'Remove attached screen data',
   $aiAssistantAttachContextTooltip:

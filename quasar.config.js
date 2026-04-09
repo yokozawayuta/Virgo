@@ -144,8 +144,8 @@ module.exports = configure(function (ctx) {
       proxy: {
         '/api': {
           // '/api'是代理标识，用于告诉node，url前面是/api的就是使用代理的
-          target: 'https://ec-test.nint.jp/api' || env.API_URL,
-          //target: 'http://ec.tnint.jp/api',
+          target: 'https://ec-test5.nint.jp/api' || env.API_URL,
+          // target: 'http://ec.tnint.jp/api',
           changeOrigin: true, // 是否跨域
           pathRewrite: {
             // pathRewrite 的作用是把实际Request Url中的'/api'用""代替
