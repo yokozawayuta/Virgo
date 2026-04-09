@@ -1,15 +1,80 @@
-import { _post } from '@/boot/axios';
+import { _get, _post } from '@/boot/axios'
 
-const AI_ASSISTANT_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
+const AI_ASSISTANT_MESSAGES_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
+const AI_ASSISTANT_THREADS_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/threads'
+const AI_ASSISTANT_REQUEST_CONFIG = {
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Api-Route': 'nint-ai'
+  },
+  withCredentials: true
+}
+
+const unwrapAssistantReadPayload = (response) => {
+  const responseData = response?.data || {}
+  const nestedData = responseData?.data
+
+  if (nestedData && typeof nestedData === 'object' && !Array.isArray(nestedData)) {
+    return nestedData
+  }
+
+  return responseData
+}
+
+export const getAiAssistantThreads = async ({ limit, nextToken } = {}) => {
+  const params = {}
+
+  if (Number.isFinite(limit)) {
+    params.limit = limit
+  }
+
+  if (nextToken) {
+    params.nextToken = nextToken
+  }
+
+  const response = await _get(
+    AI_ASSISTANT_THREADS_ENDPOINT,
+    params,
+    AI_ASSISTANT_REQUEST_CONFIG
+  )
+
+  const responseData = unwrapAssistantReadPayload(response)
+
+  return {
+    threads: Array.isArray(responseData?.threads) ? responseData.threads : [],
+    nextToken: responseData?.nextToken || undefined
+  }
+}
+
+export const getAiAssistantMessages = async ({ threadId }) => {
+  const response = await _get(
+    `${AI_ASSISTANT_MESSAGES_ENDPOINT}/${encodeURIComponent(threadId)}`,
+    {},
+    AI_ASSISTANT_REQUEST_CONFIG
+  )
+
+  const responseData = unwrapAssistantReadPayload(response)
+
+  return {
+    messages: Array.isArray(responseData?.messages) ? responseData.messages : []
+  }
+}
 
 /**
  * AIアシスタントAPIへメッセージを送信する
  * @param {{ prompt: string, html?: string, conversationId?: string, tab?: string, requestType?: 'summary' | 'chat' }} params
  * @returns {Promise<{ message: string, conversationId: string | null }>}
  */
+
 export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat', requestType = 'chat' }) => {
   const requestBody = {
-    input: prompt,
+    input: {
+      content: prompt,
+      role: 'user',
+      metadata: {
+        requestType
+      }
+    },
     metadata: {
       caller: {
         service: 'nint-ec',
@@ -28,15 +93,9 @@ export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat'
   }
 
   const response = await _post(
-    AI_ASSISTANT_ENDPOINT,
+    AI_ASSISTANT_MESSAGES_ENDPOINT,
     requestBody,
-    {
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Api-Route': 'nint-ai'
-      },
-      withCredentials: true
-    }
+    AI_ASSISTANT_REQUEST_CONFIG
   )
 
   const responseData = response?.data || {}

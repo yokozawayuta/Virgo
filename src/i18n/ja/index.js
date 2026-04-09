@@ -346,6 +346,13 @@ export default {
   $aiAssistantHistoryEmpty:
     'チャット履歴はありません。新しいチャットを始めましょう。',
   $aiAssistantHistoryLabel: 'チャット履歴',
+  $aiAssistantHistoryButton: 'チャット履歴',
+  $aiAssistantReturnToChat: 'チャットに戻る',
+  $aiAssistantHistoryLoading: 'チャット履歴を読み込み中です。',
+  $aiAssistantHistoryLoadFailed:
+    'チャット履歴の読み込みに失敗しました。時間を置いて再度お試しください。',
+  $aiAssistantHistoryRetry: '再試行',
+  $aiAssistantHistoryLoadMore: 'もっと見る',
   $aiAssistantTypingHint: '分析中。最大60秒程度かかる場合があります。',
   $aiAssistantDetachContext: '画面データ付与を解除',
   $aiAssistantAttachContextTooltip: '現在表示中のデータを質問に添付します。',
