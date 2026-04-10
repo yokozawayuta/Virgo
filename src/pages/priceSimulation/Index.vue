@@ -221,6 +221,24 @@
             ￥{{ numFormat(rakuten.item_fee) }}
           </el-col>
         </el-row>
+        <el-row>
+          <el-col :span="5" :offset="3" class="text-right">
+            キーワード追跡(50枠)
+          </el-col>
+          <el-col :span="4" class="text-right">￥5,000</el-col>
+          <el-col :span="5" class="num">
+            <el-input-number
+              v-model="rakuten.keyword_track_num"
+              size="small"
+              :min="0"
+              @change="changeValue('rakuten', 'keyword_track', 5000)"
+            />
+            本
+          </el-col>
+          <el-col :span="4" class="text-right red">
+            ￥{{ numFormat(rakuten.keyword_track_fee) }}
+          </el-col>
+        </el-row>
 
         <!-- yahoo -->
         <el-row class="market">
@@ -411,6 +429,24 @@
             ￥{{ numFormat(yahoo.item_fee) }}
           </el-col>
         </el-row>
+        <el-row>
+          <el-col :span="5" :offset="3" class="text-right">
+            キーワード追跡(50枠)
+          </el-col>
+          <el-col :span="4" class="text-right">￥5,000</el-col>
+          <el-col :span="5" class="num">
+            <el-input-number
+              v-model="yahoo.keyword_track_num"
+              size="small"
+              :min="0"
+              @change="changeValue('yahoo', 'keyword_track', 5000)"
+            />
+            本
+          </el-col>
+          <el-col :span="4" class="text-right red">
+            ￥{{ numFormat(yahoo.keyword_track_fee) }}
+          </el-col>
+        </el-row>
 
         <!-- amazon -->
         <el-row class="market">
@@ -599,6 +635,24 @@
           </el-col>
           <el-col :span="4" class="text-right red">
             ￥{{ numFormat(amazon.item_fee) }}
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="5" :offset="3" class="text-right">
+            キーワード追跡(50枠)
+          </el-col>
+          <el-col :span="4" class="text-right">￥5,000</el-col>
+          <el-col :span="5" class="num">
+            <el-input-number
+              v-model="amazon.keyword_track_num"
+              size="small"
+              :min="0"
+              @change="changeValue('amazon', 'keyword_track', 5000)"
+            />
+            本
+          </el-col>
+          <el-col :span="4" class="text-right red">
+            ￥{{ numFormat(amazon.keyword_track_fee) }}
           </el-col>
         </el-row>
         <!-- 共通 -->
@@ -812,6 +866,8 @@ export default {
         silver_shop_fee: 0,
         item_num: 0,
         item_fee: 0,
+        keyword_track_num: 0,
+        keyword_track_fee: 0,
         category_ent_num: 0,
         category_ent_fee: 0
       },
@@ -831,6 +887,8 @@ export default {
         item100_num: 0,
         item_num: 0,
         item_fee: 0,
+        keyword_track_num: 0,
+        keyword_track_fee: 0,
         category_ent_num: 0,
         category_ent_fee: 0
       },
@@ -850,6 +908,8 @@ export default {
         item100_num: 0,
         item_num: 0,
         item_fee: 0,
+        keyword_track_num: 0,
+        keyword_track_fee: 0,
         category_ent_num: 0,
         category_ent_fee: 0
       },
