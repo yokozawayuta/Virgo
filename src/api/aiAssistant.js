@@ -6,7 +6,9 @@ const AI_ASSISTANT_THREADS_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/thre
 const AI_ASSISTANT_REQUEST_CONFIG = {
   headers: {
     'Content-Type': 'application/json',
-    'X-Api-Route': 'nint-ai'
+    'X-Api-Route': 'nint-ai',
+    'x-nint-ec-ecapi': 'v2',
+    'x-api-streaming': 'true',
   },
   withCredentials: true
 }
@@ -78,11 +80,10 @@ export const getAiAssistantMessages = async ({ threadId }) => {
 
 /**
  * AIアシスタントAPIへメッセージを送信する
- * @param {{ prompt: string, html?: string, conversationId?: string, tab?: string, requestType?: 'summary' | 'chat' }} params
+ * @param {{ prompt: string, html?: string, conversationId?: string, tab?: string, requestType?: 'summary' | 'chat', onMessage?: (chunk: string) => void }} params
  * @returns {Promise<{ message: string, conversationId: string | null }>}
  */
-
-export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat', requestType = 'chat' }) => {
+export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat', requestType = 'chat', onMessage }) => {
   const systemPrompt = getAiAssistantSystemPrompt()
   const requestBody = {
     input: [{
@@ -117,16 +118,57 @@ export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat'
   const response = await _post(
     AI_ASSISTANT_MESSAGES_ENDPOINT,
     requestBody,
-    AI_ASSISTANT_REQUEST_CONFIG
+    {
+      ...AI_ASSISTANT_REQUEST_CONFIG,
+      responseType: 'stream',
+      adapter: 'fetch'
+    }
   )
 
-  const responseData = response?.data || {}
   const responseHeaders = response?.headers || {}
-  const message = responseData?.data || responseData?.message || ''
   const nextConversationId = responseHeaders['x-nint-ai-conversation-id'] || null
+  let fullMessage = ''
+
+  const stream = response.data
+  const reader = stream.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+
+    buffer += typeof value === 'string' ? value : decoder.decode(value, { stream: true })
+    const lines = buffer.split('\n')
+    buffer = lines.pop()
+
+    for (const line of lines) {
+      if (!line.startsWith('data:')) continue
+      const data = line.slice(5).trim()
+      if (data === '[DONE]') continue
+
+      try {
+        const parsed = JSON.parse(data)
+        const chunk = parsed?.choices?.[0]?.delta?.content
+          || parsed?.delta?.content
+          || parsed?.content
+          || parsed?.data
+          || ''
+        if (chunk) {
+          fullMessage += chunk
+          onMessage?.(chunk)
+        }
+      } catch {
+        if (data) {
+          fullMessage += data
+          onMessage?.(data)
+        }
+      }
+    }
+  }
 
   return {
-    message,
+    message: fullMessage,
     conversationId: nextConversationId
   }
 }
