@@ -324,10 +324,14 @@ export default {
     '特定製品を表示したい場合、キーワード・JANを入力ください',
   $stat_placholder_item: '特定商品を表示したい場合、キーワードを入力ください',
   $stat_search_btn: '検索オプション',
-  $stat_search_option_warning: '検索オプションを含む検索では、月初7日までは当月のデータが集計・表示対象に含まれません。',
-  $stat_search_option_warning_rakuten: '検索オプションを含む検索では、月初3日までは当月のデータが集計・表示対象に含まれません。',
-  $stat_search_option_warning_yahoo: '検索オプションを含む検索では、月初3日までは当月のデータが集計・表示対象に含まれません。',
-  $stat_search_option_warning_amazon: '検索オプションを含む検索では、月初6日までは当月のデータが集計・表示対象に含まれません。',
+  $stat_search_option_warning:
+    '検索オプションを含む検索では、月初7日までは当月のデータが集計・表示対象に含まれません。',
+  $stat_search_option_warning_rakuten:
+    '検索オプションを含む検索では、当月単月指定の場合、月初３日までは結果が表示されません。',
+  $stat_search_option_warning_yahoo:
+    '検索オプションを含む検索では、当月単月指定の場合、月初３日までは結果が表示されません。',
+  $stat_search_option_warning_amazon:
+    '検索オプションを含む検索では、当月単月指定の場合、月初６日までは結果が表示されません。',
   $stat_search: '検索',
   $stat_key_like: '全部キーワードを含む',
   $stat_key_placholder: '製品名、ブランド名、JAN、ASIN',
