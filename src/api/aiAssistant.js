@@ -8,6 +8,12 @@ const AI_ASSISTANT_REQUEST_CONFIG = {
     'Content-Type': 'application/json',
     'X-Api-Route': 'nint-ai',
     'x-nint-ec-ecapi': 'v2',
+  },
+  withCredentials: true
+}
+const AI_ASSISTANT_STREAMING_REQUEST_CONFIG = {
+  headers: {
+    ...AI_ASSISTANT_REQUEST_CONFIG.headers,
     'x-api-streaming': 'true',
   },
   withCredentials: true
@@ -122,7 +128,7 @@ export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat'
     AI_ASSISTANT_MESSAGES_ENDPOINT,
     requestBody,
     {
-      ...AI_ASSISTANT_REQUEST_CONFIG,
+      ...AI_ASSISTANT_STREAMING_REQUEST_CONFIG,
       isStreaming: true,
       responseType: 'text',
       onDownloadProgress: (progressEvent) => {
