@@ -115,56 +115,30 @@ export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat'
     requestBody.conversationId = conversationId
   }
 
+  let fullMessage = ''
+  let lastIndex = 0
+
   const response = await _post(
     AI_ASSISTANT_MESSAGES_ENDPOINT,
     requestBody,
     {
       ...AI_ASSISTANT_REQUEST_CONFIG,
       isStreaming: true,
+      responseType: 'text',
+      onDownloadProgress: (progressEvent) => {
+        const responseText = progressEvent.target?.responseText || ''
+        const newText = responseText.substring(lastIndex)
+        lastIndex = responseText.length
+        if (newText) {
+          fullMessage += newText
+          onMessage?.(newText)
+        }
+      }
     }
   )
 
   const responseHeaders = response?.headers || {}
   const nextConversationId = responseHeaders['x-nint-ai-conversation-id'] || null
-  let fullMessage = ''
-
-  const stream = response.data
-  const reader = stream.getReader()
-  const decoder = new TextDecoder()
-  let buffer = ''
-
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-
-    buffer += typeof value === 'string' ? value : decoder.decode(value, { stream: true })
-    const lines = buffer.split('\n')
-    buffer = lines.pop()
-
-    for (const line of lines) {
-      if (!line.startsWith('data:')) continue
-      const data = line.slice(5).trim()
-      if (data === '[DONE]') continue
-
-      try {
-        const parsed = JSON.parse(data)
-        const chunk = parsed?.choices?.[0]?.delta?.content
-          || parsed?.delta?.content
-          || parsed?.content
-          || parsed?.data
-          || ''
-        if (chunk) {
-          fullMessage += chunk
-          onMessage?.(chunk)
-        }
-      } catch {
-        if (data) {
-          fullMessage += data
-          onMessage?.(data)
-        }
-      }
-    }
-  }
 
   return {
     message: fullMessage,
