@@ -1,4 +1,4 @@
-import { _get, _post } from '@/boot/axios'
+import { _get, superLongPublicKeyEncrypt } from '@/boot/axios'
 import store from '@/store'
 
 const AI_ASSISTANT_MESSAGES_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/messages'
@@ -115,30 +115,36 @@ export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat'
     requestBody.conversationId = conversationId
   }
 
+  const lang = store.state.lang.language || 'ja'
+  const urlParams = new URLSearchParams(window.location.search)
+  const currentMarket =
+    urlParams.get('Cpage') || store.state.example.currentMarket || 'rakuten'
+  const calculation = store.state.example.calculation[currentMarket] || ''
+
+  const response = await fetch(AI_ASSISTANT_MESSAGES_ENDPOINT, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      ...AI_ASSISTANT_REQUEST_CONFIG.headers,
+      Lang: lang,
+      Calculation: calculation,
+    },
+    body: JSON.stringify({ data: superLongPublicKeyEncrypt(requestBody) }),
+  })
+
+  const nextConversationId = response.headers.get('x-nint-ai-conversation-id') || null
+
   let fullMessage = ''
-  let lastIndex = 0
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
 
-  const response = await _post(
-    AI_ASSISTANT_MESSAGES_ENDPOINT,
-    requestBody,
-    {
-      ...AI_ASSISTANT_REQUEST_CONFIG,
-      isStreaming: true,
-      responseType: 'text',
-      onDownloadProgress: (progressEvent) => {
-        const responseText = progressEvent.target?.responseText || ''
-        const newText = responseText.substring(lastIndex)
-        lastIndex = responseText.length
-        if (newText) {
-          fullMessage += newText
-          onMessage?.(newText)
-        }
-      }
-    }
-  )
-
-  const responseHeaders = response?.headers || {}
-  const nextConversationId = responseHeaders['x-nint-ai-conversation-id'] || null
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    const chunk = decoder.decode(value, { stream: true })
+    fullMessage += chunk
+    onMessage?.(chunk)
+  }
 
   return {
     message: fullMessage,

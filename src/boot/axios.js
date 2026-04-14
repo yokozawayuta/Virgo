@@ -155,8 +155,7 @@ api.interceptors.response.use(
       response.data.authVersion !== localStorage.getItem('-version') * 1 &&
       !authAlertCount &&
       !excludeApi.includes(response.config.url) &&
-      !response.config.dl_type &&
-      !response.config.isStreaming
+      !response.config.dl_type
     ) {
       authAlertCount++
       clearLocalStorageExceptReadItem()
@@ -328,4 +327,4 @@ export default boot(({ app }) => {
   //       so you can easily perform requests against your app's API
 })
 
-export { _get, _post }
+export { _get, _post, superLongPublicKeyEncrypt }
