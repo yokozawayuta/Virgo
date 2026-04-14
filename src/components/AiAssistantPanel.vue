@@ -890,7 +890,11 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
           messages.value.splice(typingIndex, 1)
           messages.value.push(aiMessage)
         }
-        aiMessage.text[0] += chunk
+        // リアクティブ配列経由でProxy越しに更新し、DOM再描画をトリガーする
+        const msg = messages.value.find((m) => m.id === aiMessageId)
+        if (msg) {
+          msg.text = [msg.text[0] + chunk]
+        }
         scrollToBottom()
       }
     })
