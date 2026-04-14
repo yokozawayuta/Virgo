@@ -120,7 +120,6 @@ export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat'
     requestBody,
     {
       ...AI_ASSISTANT_REQUEST_CONFIG,
-      responseType: 'stream',
       isStreaming: true,
     }
   )
