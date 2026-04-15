@@ -67,7 +67,7 @@
                     {{ $t('$stat_search_btn') }}
                   </label>
                 </div>
-                <p class="search-option-warning">{{ $t('$stat_search_option_warning') }}</p>
+                <p class="search-option-warning">{{ $t(`$stat_search_option_warning_${condition.market === 'amazontree' ? 'amazon' : condition.market}`) }}</p>
 
                 <div class="grid-item-flex">
                   <el-input
