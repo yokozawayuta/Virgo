@@ -155,7 +155,8 @@ api.interceptors.response.use(
       response.data.authVersion !== localStorage.getItem('-version') * 1 &&
       !authAlertCount &&
       !excludeApi.includes(response.config.url) &&
-      !response.config.dl_type
+      !response.config.dl_type &&
+      !response.config.isStreaming
     ) {
       authAlertCount++
       clearLocalStorageExceptReadItem()
