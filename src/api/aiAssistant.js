@@ -6,7 +6,15 @@ const AI_ASSISTANT_THREADS_ENDPOINT = '/nint-ec-api-relay/nint-ec/assistant/thre
 const AI_ASSISTANT_REQUEST_CONFIG = {
   headers: {
     'Content-Type': 'application/json',
-    'X-Api-Route': 'nint-ai'
+    'X-Api-Route': 'nint-ai',
+    'x-nint-ec-ecapi': 'v2',
+  },
+  withCredentials: true
+}
+const AI_ASSISTANT_STREAMING_REQUEST_CONFIG = {
+  headers: {
+    ...AI_ASSISTANT_REQUEST_CONFIG.headers,
+    'x-nint-ec-ecapi-streaming': 'true',
   },
   withCredentials: true
 }
@@ -78,11 +86,10 @@ export const getAiAssistantMessages = async ({ threadId }) => {
 
 /**
  * AIアシスタントAPIへメッセージを送信する
- * @param {{ prompt: string, html?: string, conversationId?: string, tab?: string, requestType?: 'summary' | 'chat' }} params
+ * @param {{ prompt: string, html?: string, conversationId?: string, tab?: string, requestType?: 'summary' | 'chat', onMessage?: (chunk: string) => void }} params
  * @returns {Promise<{ message: string, conversationId: string | null }>}
  */
-
-export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat', requestType = 'chat' }) => {
+export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat', requestType = 'chat', onMessage }) => {
   const systemPrompt = getAiAssistantSystemPrompt()
   const requestBody = {
     input: [{
@@ -114,19 +121,33 @@ export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat'
     requestBody.conversationId = conversationId
   }
 
+  let fullMessage = ''
+  let lastIndex = 0
+
   const response = await _post(
     AI_ASSISTANT_MESSAGES_ENDPOINT,
     requestBody,
-    AI_ASSISTANT_REQUEST_CONFIG
+    {
+      ...AI_ASSISTANT_STREAMING_REQUEST_CONFIG,
+      isStreaming: true,
+      responseType: 'text',
+      onDownloadProgress: (progressEvent) => {
+        const responseText = progressEvent.target?.responseText || ''
+        const newText = responseText.substring(lastIndex)
+        lastIndex = responseText.length
+        if (newText) {
+          fullMessage += newText
+          onMessage?.(newText)
+        }
+      }
+    }
   )
 
-  const responseData = response?.data || {}
   const responseHeaders = response?.headers || {}
-  const message = responseData?.data || responseData?.message || ''
   const nextConversationId = responseHeaders['x-nint-ai-conversation-id'] || null
 
   return {
-    message,
+    message: fullMessage,
     conversationId: nextConversationId
   }
 }

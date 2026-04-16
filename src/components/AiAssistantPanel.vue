@@ -874,13 +874,31 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
   isWaitingResponse.value = true
   try {
     const requestType = userMessageType === 'summary' ? 'summary' : 'chat'
+    const aiMessageId = nextMessageId()
+    const aiMessage = { id: aiMessageId, role: 'ai', text: [''] }
+
     const response = await sendAiMessage({
       prompt,
       html: html || undefined,
       conversationId: currentConversationId.value || undefined,
       tab: AI_CALLER_TAB,
-      requestType
+      requestType,
+      onMessage: (chunk) => {
+        // Remove typing indicator if still there on first chunk
+        const typingIndex = messages.value.findIndex((m) => m.id === typingId)
+        if (typingIndex !== -1) {
+          messages.value.splice(typingIndex, 1)
+          messages.value.push(aiMessage)
+        }
+        // リアクティブ配列経由でProxy越しに更新し、DOM再描画をトリガーする
+        const msg = messages.value.find((m) => m.id === aiMessageId)
+        if (msg) {
+          msg.text = [msg.text[0] + chunk]
+        }
+        scrollToBottom()
+      }
     })
+
     if (response.conversationId) {
       currentConversationId.value = response.conversationId
     }
@@ -889,10 +907,13 @@ const sendMessage = async (displayText, overridePrompt, options = {}) => {
       isContextChipDismissed.value = true
     }
 
-    // Remove typing, add response
+    // Ensure typing indicator is removed even if onMessage was never called (e.g. empty response)
     const typingIndex = messages.value.findIndex((m) => m.id === typingId)
-    if (typingIndex !== -1) messages.value.splice(typingIndex, 1)
-    messages.value.push({ id: nextMessageId(), role: 'ai', text: [response.message] })
+    if (typingIndex !== -1) {
+      messages.value.splice(typingIndex, 1)
+      messages.value.push(aiMessage)
+    }
+
     loadThreads()
   } catch (error) {
     const status = error?.response?.status
