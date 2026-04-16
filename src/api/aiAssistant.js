@@ -14,7 +14,7 @@ const AI_ASSISTANT_REQUEST_CONFIG = {
 const AI_ASSISTANT_STREAMING_REQUEST_CONFIG = {
   headers: {
     ...AI_ASSISTANT_REQUEST_CONFIG.headers,
-    'x-api-streaming': 'true',
+    'x-nint-ec-ecapi-streaming': 'true',
   },
   withCredentials: true
 }
