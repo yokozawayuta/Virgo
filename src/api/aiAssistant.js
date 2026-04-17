@@ -7,16 +7,18 @@ const AI_ASSISTANT_REQUEST_CONFIG = {
   headers: {
     'Content-Type': 'application/json',
     'X-Api-Route': 'nint-ai',
-    'x-nint-ec-ecapi': 'v2',
+    'x-nint-ec-ecapi': 'v2'
   },
-  withCredentials: true
+  withCredentials: true,
+  timeout: 180000, // 180秒
 }
 const AI_ASSISTANT_STREAMING_REQUEST_CONFIG = {
   headers: {
     ...AI_ASSISTANT_REQUEST_CONFIG.headers,
     'x-nint-ec-ecapi-streaming': 'true',
   },
-  withCredentials: true
+  withCredentials: true,
+  timeout: 1000 * 60 * 3
 }
 
 const AI_ASSISTANT_SYSTEM_PROMPT_BY_LANG = {
