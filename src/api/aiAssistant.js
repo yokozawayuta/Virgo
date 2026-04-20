@@ -124,6 +124,80 @@ export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat'
 
   let fullMessage = ''
   let lastIndex = 0
+  let streamBuffer = ''
+  let isCompleted = false
+
+  const applyCompletedMessage = (responseText) => {
+    if (typeof responseText !== 'string') {
+      return
+    }
+
+    if (responseText === fullMessage) {
+      return
+    }
+
+    // completedイベントのresponse_textを最終全文として確定する
+    const remainingText = responseText.slice(fullMessage.length)
+    fullMessage = responseText
+
+    if (remainingText) {
+      onMessage?.(remainingText)
+    }
+  }
+
+  const handleJsonlLine = (line) => {
+    if (isCompleted) {
+      return
+    }
+
+    const normalizedLine = String(line || '').trim()
+
+    if (!normalizedLine) {
+      return
+    }
+
+    const rawJson = normalizedLine.startsWith('data:')
+      ? normalizedLine.slice(5).trim()
+      : normalizedLine
+
+    if (!rawJson) {
+      return
+    }
+
+    let parsed
+
+    try {
+      parsed = JSON.parse(rawJson)
+    } catch (error) {
+      return
+    }
+
+    if (parsed?.type === 'response.output_text.delta' && typeof parsed?.delta === 'string') {
+      fullMessage += parsed.delta
+      onMessage?.(parsed.delta)
+      return
+    }
+
+    if (parsed?.type === 'response.completed') {
+      isCompleted = true
+      applyCompletedMessage(parsed?.response_text)
+    }
+  }
+
+  const consumeJsonlText = (textChunk) => {
+    if (!textChunk) {
+      return
+    }
+
+    streamBuffer += textChunk
+
+    const lines = streamBuffer.split('\n')
+    streamBuffer = lines.pop() || ''
+
+    lines.forEach((line) => {
+      handleJsonlLine(line)
+    })
+  }
 
   const response = await _post(
     AI_ASSISTANT_MESSAGES_ENDPOINT,
@@ -133,16 +207,20 @@ export const sendAiMessage = async ({ prompt, html, conversationId, tab = 'stat'
       isStreaming: true,
       responseType: 'text',
       onDownloadProgress: (progressEvent) => {
-        const responseText = progressEvent.target?.responseText || ''
+        const responseText = progressEvent.target?.responseText || progressEvent.currentTarget?.responseText || ''
         const newText = responseText.substring(lastIndex)
         lastIndex = responseText.length
-        if (newText) {
-          fullMessage += newText
-          onMessage?.(newText)
-        }
+
+        consumeJsonlText(newText)
       }
     }
   )
+
+  // 改行なしで末尾に残ったJSONL行を最終処理する
+  if (streamBuffer.trim()) {
+    handleJsonlLine(streamBuffer)
+    streamBuffer = ''
+  }
 
   const responseHeaders = response?.headers || {}
   const nextConversationId = responseHeaders['x-nint-ai-conversation-id'] || null
